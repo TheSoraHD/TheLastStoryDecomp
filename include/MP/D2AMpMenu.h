@@ -3,8 +3,7 @@
 
 #include "MP/D2AMpMenu_unk.h"
 #include "atn/LH_Binary.h"
-
-// inferred: render parameters (lbl_8087EFA8); only the colour cleared by the menu
+#include "atn/NumberFormat_unk.h"
 
 namespace MP {
 

@@ -1,5 +1,8 @@
 #include "db/CharaIdTable_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/SoundRef.h"
+#include "atn/NumberFormat_unk.h"
 #include "MP/Manager2.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -10,7 +13,6 @@
 #include "chr/ControlWallUp.h"
 #include <boost/bind.hpp>
 #include "atn/Csv.h"
-#include "atn/Memory.h"
 #include "game/CharaManager.h"
 #include "game/CharaStatus.h"
 #include "game/Em303KrakenFootMp.h"
@@ -24,78 +26,38 @@
 #include "atn/ColliBase.h"
 #include "game/GameSceneFind_unk.h"
 #include "atn/TextTable_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "game/PlayerManager.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/ListClear_unk.h"
+#include "game/DamageCalc_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-#include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
+#include "game/KrakenHelpers_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/ShowMessage_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
+#include "game/WeakAccessors_unk.h"
 // inferred: multiplayer session (lbl_8087F610, as in game/Em305VampireMp.cpp)
 namespace MP {
-struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610;
-extern "C" GameTask* lbl_8087F430;
-extern "C" GameTask* fn_80121F00();
 
 // inferred: route tables of the field (as in gmk/FlamingArrow.cpp)
-extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 // inferred: element `i` of a vector (weak copy 0x802DEE18, emitted after its definition below vf0C); name invented
 template <class T>
 T* At_unk(std::vector<T>* v, unsigned int i);
-// inferred: size and empty of a vector, out of line (weak copies kept in atn/WordWrap_unk.cpp)
+// codegen: size and empty of a vector, out of line (weak copies kept in atn/WordWrap_unk.cpp)
 struct Count4_unk;
 extern "C" int fn_800E0AA8(const Count4_unk* c);
 extern "C" bool fn_800E0AB0(const Count4_unk* c);
-// inferred: clears flags of the model (weak copy 0x802D8540 of game/Em302Kraken.cpp); name invented
-inline void ClearModelFlag_unk(atn::Model* model, unsigned int flag) {
-    model->mFlags &= ~flag;
-}
 
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: the first gimmick of GimmickManager::instance_ (as in game/Em302Kraken.cpp); name invented
 inline GimmickCommon* FirstGimmick_unk() {
     return GimmickManager::instance_->mHead;
 }
-#include "game/HitParam_unk.h"
-extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
-// inferred: damage result of fn_8003EA3C (0x20 bytes); names invented
-struct KrakenMpDamage_unk {
-    KrakenMpDamage_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0), m14(-1) {
-        mFlags = 0;
-        m18 = -1;
-    }
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    int m18;
-    unsigned int mFlags : 4;
-    unsigned int m1C_0 : 28;
-};
-extern "C" void fn_8003EA3C(KrakenMpDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const HitParam_unk* param, const atn::Vector3* pos, const atn::Vector3* rot);
 
 // inferred: commands of "act_command" ({name, id}, terminated by a negative id; names invented)
 struct KrakenMpCommandName_unk {
@@ -121,34 +83,6 @@ static int fn_802DDD1C(const char* name) {
     return -1;
 }
 
-// inferred: next character of the player lists (PlayerTask::mNext)
-static inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext;
-}
-
-// inferred: node position (name invented, as in game/Em209BigGolem.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
-// inferred: plays an effect on the model (same as in game/Em305Vampire.cpp; names invented)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
 // inferred: message to the gimmick `g` (names invented)
 inline void SendGimmick_unk(GimmickCommon* g, int kind) {
     GimmickMsg_unk msg(kind);
@@ -164,66 +98,19 @@ inline void Em302KrakenMp::Reset_unk() {
     fn_8016E970(3);
 }
 
-// inferred: plays an effect at a world position (same code in game/Em302Kraken.cpp); name invented
-static inline void PlayEffectAt_unk(void* owner, int id, atn::EfpFile* efp, const atn::Vector3& pos, float scale) {
-    fn_80232B7C(owner, id);
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, pos, lbl_807C7030, color, -1, -1, 1, scale);
-}
-
-
-// inferred: same as PlayEffect_unk with the manager read first; name invented
-static inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    atn::EffectManager* mgr = lbl_8087F3C0;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: size of a list by reference, and clear() of MSL written with it (names invented)
-template <class V>
-static inline const unsigned int& SizeOf_unk(const V& v) { return v.mSize; }
-template <class V>
-static inline void ClearList_unk(V& v) {
-    unsigned int n = SizeOf_unk(v);
-    v.mSize = SizeOf_unk(v) - n;
-}
 
 Em302KrakenMp::Em302KrakenMp(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14DC(2), m14E0(2), m14E4(0), m14E8(0), m14EC(0), m14F0(-70.0f),
       m14F4(0), m14F8(0), m14FC(0), m1500(0x450), m151C(0), m1538(0), m153C(0), m1540(0), m1544(0), m1548(1),
       m154C(0), m1550(0), m1554(0), m1558(0), m155C(0x712), m15A0(0.0f, 0.0f, 0.0f), m15AC(0), m15B0(-1),
-      m15B4(1420.0f), m15B8(20.0f), m15BC(-1720.0f), m15D8(0), m15DC(0), m15E0(0), m15E4(0), m1608(0),
+      m15B4(1420.0f, 20.0f, -1720.0f), m15D8(0), m15DC(0), m15E0(0), m15E4(0), m1608(0),
       m1648(0), m164C(0), m1650(0), m165C(0) {
     mFlag22 = 1;
     mStatus.mParamB.m9C |= 0x210;
     std::string dir("database/chara/special/");
     std::string name("db_em302_00_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m1630.vf0C(path.c_str());
     m1510.LoadRequest("/effect/ef_bs030c.efp");
@@ -233,8 +120,8 @@ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, EnemyInfo_unk* info)
     m1570.LoadRequest("/effect/ef_bs029a.efp");
     m157C.LoadRequest("/effect/ef_bs029c.efp");
     m15CC.LoadRequest("/effect/ef_bd005.efp");
-    ClearList_unk(m15E8);
-    // inferred: also reset here, and overwritten below: the original gives the zero of the last store its
+    m15E8.clear();
+    // codegen: also reset here, and overwritten below: the original gives the zero of the last store its
     // register after the size of the first list only (li r7; the store at the end is the only one left)
     m1644 = 0;
     ClearList_unk(m15F4);
@@ -330,9 +217,9 @@ int Em302KrakenMp::vf0C() {
                     } else if (strcmp(key, "pos_y_offset") == 0) {
                         m14F0 = fn_800DC288(csv.fn_8005B9CC());
                     } else if (strcmp(key, "explode_center") == 0) {
-                        m15B4 = fn_800DC288(csv.fn_8005B9CC());
-                        m15B8 = fn_800DC288(csv.fn_8005B9CC());
-                        m15BC = fn_800DC288(csv.fn_8005B9CC());
+                        m15B4.x = fn_800DC288(csv.fn_8005B9CC());
+                        m15B4.y = fn_800DC288(csv.fn_8005B9CC());
+                        m15B4.z = fn_800DC288(csv.fn_8005B9CC());
                     } else if (strcmp(key, "anger_efp") == 0) {
                         m1588.LoadRequest(csv.fn_8005B9CC());
                     }
@@ -347,7 +234,7 @@ int Em302KrakenMp::vf0C() {
             }
             fn_802E1A0C();
             m14D4 = 1;
-            ClearModelFlag_unk((atn::Model*)&mMotion, 4);
+            ClearModelFlag_unk(&mMotion, 4);
         }
     } else if (m14D4 == 1) {
         if (m1588.IsLoading() == 0) {
@@ -440,7 +327,7 @@ void Em302KrakenMp::vf10() {
         }
         if (m164C == 0 && m1648 > 3) {
             m164C = 1;
-            KrakenMpDamage_unk result;
+            DamageResult_unk result;
             fn_8003EA3C(&result, fn_80219E6C(0x271), this, this, 0, &lbl_807C6B90, 0, 0);
         }
         vf104();
@@ -498,7 +385,7 @@ void Em302KrakenMp::vf100(int state) {
         m590 = lbl_8087F048->fn_800F8548();
         m58C = 8;
         fn_8016E970(3);
-        fn_800C344C("SE_EM302_013", &m614, 0, -1, 1.0f);
+        fn_800C344C("SE_EM302_013", &m614.mCenter, 0, -1, 1.0f);
         break;
     case 9:
         fn_802E1414();
@@ -522,7 +409,7 @@ void Em302KrakenMp::vf100(int state) {
 void Em302KrakenMp::vf104() {
     if (mC58.mC0 == 0 || mC58.mC4 == 0) {
         fn_8016E970(3);
-        if ((mStatus.m0C & 0x20) != 0x20 && m14DC != 1) {
+        if (!mStatus.IsState_unk(0x20) && m14DC != 1) {
             fn_802E03F0();
         }
         if (m58C == 7) {
@@ -568,10 +455,7 @@ void Em302KrakenMp::vf104() {
             break;
         case 9:
             if (mMotion.mTracks[0].m00 == 0x145) {
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x146, 0.0f, 1, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x146, 1, 0);
             } else if (m14E8 < 20) {
                 // inferred: an unused value (the original converts m14E8 to float here and pools 15.0f
                 // between the constants of vf104 and vf50)
@@ -633,7 +517,7 @@ void Em302KrakenMp::vf3C(HitMsg_unk* msg, int) {
 }
 
 void Em302KrakenMp::vf40(HitMsg_unk* hit) {
-    if ((mStatus.m0C & 0x20) == 0x20 && m1650 == 0) {
+    if (mStatus.IsState_unk(0x20) && m1650 == 0) {
         fn_802E177C();
     }
 }
@@ -649,23 +533,20 @@ void Em302KrakenMp::vf50() {
 }
 
 void Em302KrakenMp::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         MtxPtr head = mMotion.GetNodeMtx_unk("head");
-        m624.mData[0].m04.mCenter = GetNodePos_unk(head) + m5A4;
+        m624[0].m04.mCenter = GetNodePos_unk(head) + m5A4;
     }
 }
 
 void Em302KrakenMp::vf20() {
-    m620 = m5B0 - 3.0f;
+    m614.mRadius = m5B0 - 3.0f;
     MtxPtr head = mMotion.GetNodeMtx_unk("head");
-    m614 = GetNodePos_unk(head) + m5A4;
-    atn::Vector3 a = m614;
+    m614.mCenter = GetNodePos_unk(head) + m5A4;
+    atn::Vector3 a = m614.mCenter;
     atn::Vector3 b = a;
     b.y += m5B4;
-    float r = m620;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = r;
+    SetCapsule_unk(mColli, a, b, m614.mRadius);
 }
 
 // inferred: point to aim at while the head is up (state kind 1): the first collision sphere raised
@@ -675,7 +556,7 @@ int Em302KrakenMp::vfB0(atn::Vector3* out) {
         return 0;
     }
     Item14_unk* it = m624.mData;
-    *out = it->m04.mCenter + atn::Vector3(0.0f, 1.0f, 0.0f) * mColli.m54 * 0.6f;
+    *out = it->m04.mCenter + atn::Vector3(0.0f, 1.0f, 0.0f) * mColli.mCapsule.mRadius * 0.6f;
     return 1;
 }
 
@@ -709,7 +590,7 @@ inline void NextAttack_unk(Em302KrakenMp* k) {
 // above the head (see vfB0)
 boost::function<void()> Em302KrakenMp::vfB4(CharaTask* chara) {
     Item14_unk* it = m624.mData;
-    atn::Vector3 target = it->m04.mCenter + atn::Vector3(0.0f, 1.0f, 0.0f) * mColli.m54 * 0.6f;
+    atn::Vector3 target = it->m04.mCenter + atn::Vector3(0.0f, 1.0f, 0.0f) * mColli.mCapsule.mRadius * 0.6f;
     chr::ControlWallSlash* next = new ((MemoryTag)0, "", "", 0) chr::ControlWallSlash(chara, target, 0);
     return boost::bind(&CharaTask::fn_80178208, chara, next);
 }
@@ -770,7 +651,7 @@ void Em302KrakenMp::fn_802E03F0() {
                     m590 = lbl_8087F048->fn_800F8548();
                     m58C = 8;
                     fn_8016E970(3);
-                    fn_800C344C("SE_EM302_013", &m614, 0, -1, 1.0f);
+                    fn_800C344C("SE_EM302_013", &m614.mCenter, 0, -1, 1.0f);
                     m14F8 = 0;
                     m14F4++;
                 }
@@ -842,7 +723,7 @@ int Em302KrakenMp::fn_802E0890() {
     }
     int count = 0;
     for (CharaTask* c = EnemyManager::sInstance->mHead; c != 0; c = static_cast<EnemyTask*>(c)->mNext) {
-        if (c->mType == 2 && c != this && (c->mFlags & 4) != 4) {
+        if (c->mType == 2 && c != this && !c->IsFlag_unk(4)) {
             count++;
         }
     }
@@ -859,14 +740,9 @@ int Em302KrakenMp::fn_802E0890() {
     return 1;
 }
 
-// inferred: the battle manager by an accessor (name invented): it is read before the skill of the call
-static inline BattleTask* Battle_unk() {
-    return lbl_8087F048;
-}
 
 // inferred: state 4 (shades): marks the ground under the target at frame 15 (and fires a bullet there),
 // fires the shades at frame 65 (as Em302Kraken::fn_802DA718)
-// logica revisada 2026-12-23
 void Em302KrakenMp::fn_802E094C() {
     HitInfo_unk* skill = fn_80219E6C(m1500);
     if (m14E8 > 120) {
@@ -930,7 +806,7 @@ void Em302KrakenMp::fn_802E0C60() {
     }
     if (m14E8 - 100U <= 14) {
         HitInfo_unk* skill = fn_80219E6C(m155C);
-        lbl_8087F048->fn_800FAB80(this, skill, m590, (atn::Vector3*)&m15B4, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+        lbl_8087F048->fn_800FAB80(this, skill, m590, &m15B4, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
         atn::Vector3 pos;
         pos.Set_unk(1530.0f, 20.0f, -1760.0f);
         lbl_8087F048->fn_800FAB80(this, skill, m590, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
@@ -943,7 +819,7 @@ void Em302KrakenMp::fn_802E0C60() {
 // inferred: state 10 (anger, as Em302Kraken::fn_802DBC68)
 void Em302KrakenMp::fn_802E0EC8() {
     if (m14E8 == 50) {
-        fn_800C344C("SE_EM302_019", &m614, 0, -1, 1.0f);
+        fn_800C344C("SE_EM302_019", &m614.mCenter, 0, -1, 1.0f);
     }
     if (mMotion.mTracks[0].m00 == 0x14D) {
         float frame = mMotion.mTracks[0].m08;
@@ -958,10 +834,7 @@ void Em302KrakenMp::fn_802E0EC8() {
         m1560.fn_800CB5C8(0, 0);
         lbl_8087F3C0->fn_80239DAC(this, 100, 1);
         lbl_8087F3C0->fn_80239DAC(this, 101, 1);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x14D, 0, 0);
     }
 }
 
@@ -1016,7 +889,7 @@ void Em302KrakenMp::fn_802E1290() {
     mMotion.mTracks[0].m0C = -2.0f;
     mMotion.fn_80097C08(0, 0x2D, 0.0f, 0, 0, 1, 0.1f);
     mMotion.mTracks[0].m08 = mMotion.fn_80097D7C(0);
-    fn_800C344C("SE_EM302_014", &m614, 0, -1, 1.0f);
+    fn_800C344C("SE_EM302_014", &m614.mCenter, 0, -1, 1.0f);
     PlayEffectAt_unk(0, 0, &m152C, mPos + atn::Vector3(0.0f, 70.0f, 0.0f), 1.0f);
     if (m14FC >= 150 && lbl_8087F610 != 0) {
         lbl_8087F610->fn_804DA48C(1);
@@ -1030,20 +903,14 @@ void Em302KrakenMp::fn_802E1414() {
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 9;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
-    m1560 = fn_800C344C("SE_EM302_011", &m614, 0, -1, 1.0f);
+    StartMotion_unk(mMotion, 0x145, 0, 0);
+    m1560 = fn_800C344C("SE_EM302_011", &m614.mCenter, 0, -1, 1.0f);
     fn_80232B7C(this, 100);
-    PlayEffect2_unk(&m1564, (atn::Model*)&mMotion);
+    PlayEffect_unk(lbl_8087F3C0, &m1564, &mMotion);
     fn_80232B7C(this, 101);
-    PlayEffect2_unk(&m1588, (atn::Model*)&mMotion);
+    PlayEffect_unk(lbl_8087F3C0, &m1588, &mMotion);
     m15A0 = lbl_807C7030;
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x137), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    ShowCharaMessage_unk(this, 0x137);
 }
 
 // inferred: starts state 10
@@ -1057,11 +924,11 @@ void Em302KrakenMp::fn_802E1624() {
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x147, 0.0f, 0, 0, 1, 0.1f);
-    fn_800C344C("SE_EM302_012", &m614, 0, -1, 1.0f);
+    fn_800C344C("SE_EM302_012", &m614.mCenter, 0, -1, 1.0f);
     m1560.fn_800CB5C8(0, 0);
     lbl_8087F3C0->fn_80239DAC(this, 100, 1);
     fn_80232B7C(0, 0);
-    PlayEffect_unk(&m1570, (atn::Model*)&mMotion);
+    PlayEffect_unk(&m1570, &mMotion);
     m1554 = 1;
 }
 
@@ -1071,18 +938,12 @@ void Em302KrakenMp::fn_802E177C() {
     m14EC = 0;
     m14E8 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     m58C = 2;
     fn_8016E970(6);
     m560 = 23;
     mMotion.fn_80097CCC(0, 0.0f);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = -0.5f;
-    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x2E, 0, 0, -0.5f);
     mMotion.mTracks[0].m08 = mMotion.fn_80097D7C(0);
     m1654 = (int)mMotion.fn_80097D7C(0) + 30;
     for (unsigned int i = 0; i < m1624.size(); i++) {
@@ -1091,7 +952,7 @@ void Em302KrakenMp::fn_802E177C() {
         foot->fn_802E8084(3);
     }
     fn_80232B7C(0, 0);
-    PlayEffect_unk(&m15CC, (atn::Model*)&mMotion);
+    PlayEffect_unk(&m15CC, &mMotion);
     m1560.fn_800CB5C8(0, 0);
     lbl_8087F3C0->fn_80239DAC(this, 100, 1);
     lbl_8087F3C0->fn_80239DAC(this, 101, 1);
@@ -1120,7 +981,7 @@ void Em302KrakenMp::vf110(SpecialState_unk* state) {
 void Em302KrakenMp::vf114(const SpecialState_unk* state) {
     if (state->m00 == 10 && m58C != 10) {
         fn_80232B7C(0, 0);
-        PlayEffect_unk(&m1570, (atn::Model*)&mMotion);
+        PlayEffect_unk(&m1570, &mMotion);
         GameTask* field = lbl_8087F430;
         field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
         field->mCamera.mShake.mLength = 140;
@@ -1148,14 +1009,14 @@ void Em302KrakenMp::vf114(const SpecialState_unk* state) {
     m15E4 = *(const short*)&state->m0A;
 }
 
-// inferred: the named offset of the second return takes the upper stack slot, as in the original
+// codegen: the named offset of the second return takes the upper stack slot, as in the original
 atn::Vector3 Em302KrakenMp::vfAC() {
-    if (m624.mSize == 0) {
+    if (m624.size() == 0) {
         return mPos + atn::Vector3(0.0f, 15.0f, 0.0f);
     }
     atn::Vector3 offset(0.0f, 15.0f, 0.0f);
-    return m624.mData[0].m04.mCenter + offset;
+    return m624[0].m04.mCenter + offset;
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

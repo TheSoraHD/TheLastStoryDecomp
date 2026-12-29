@@ -9,19 +9,13 @@
 #include "atn/Memory.h"
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
+#include "gmk/GimmickHelpers_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameTask* lbl_8087F430;
+#include "atn/EffectApi_unk.h"
 #include "game/GameUI.h"
-extern "C" GameUI* lbl_8087F490;
+#include "game/PlayerManager.h"
 
 namespace gmk {
 
@@ -47,7 +41,7 @@ int AttractHatePoint::vf1C() {
 }
 
 void AttractHatePoint::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -96,7 +90,7 @@ void AttractHatePoint::vf10() {
     PlayerTask* player = lbl_8087F8A0->mHead;
     if (m54 == 2) {
         atn::Vector3 d = player->mPos - m6C;
-        if (PSVECSquareMag(&d) < mRadius * mRadius) {
+        if (d.LengthSq_unk() < mRadius * mRadius) {
             if (!player->mFlag6) {
                 if (!player->HasC48_unk() && !player->mFlag31) {
                     GameUI* battle = lbl_8087F490;
@@ -193,11 +187,7 @@ int AttractHatePoint::vf60() {
     if (lbl_8087F0A8->m194 != 0) {
         return 0;
     }
-    int ret = 0;
-    if (m54 >= 2 && mDesc->m7C != 0) {
-        ret = 1;
-    }
-    return ret;
+    return m54 >= 2 && mDesc->m7C != 0;
 }
 
 void AttractHatePoint::vf70(int state) {
@@ -211,12 +201,7 @@ void AttractHatePoint::vf70(int state) {
 void AttractHatePoint::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
     group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
     group->fn_8008771C("check_radius", &mRadius, 0.0f, 1000.0f, 0.1f, 0, 0);
 }

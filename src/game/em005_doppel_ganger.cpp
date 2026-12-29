@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "math/VecAssign_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "game/Em005DoppelGanger.h"
 #include "game/GameTask.h"
@@ -14,101 +15,34 @@
 #include "atn/ColliBase.h"
 #include "game/GameSceneFind_unk.h"
 #include "atn/EffectManager.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "atn/SoundRef.h"
+#include "game/PlayerManager.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
+#include <stdlib.h>
+#include <math.h>
+#include "game/StartMotion_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int atoi(const char* s);
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 // inferred: character data by name (game/CharaTask.cpp declares it with an int id; same C symbol)
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" double acos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" int rand();
-extern "C" GameTask* lbl_8087F430;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-
-// inferred: plays an effect on the model (locals in the order of game/Em305Vampire.cpp)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: same as PlayEffect_unk with the locals in the order of game/Em003LesserDaemon.cpp
-static inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
+#include "db/CharaIdTable_unk.h"
+#include "game/BattleEfp_unk.h"
 
 // inferred: PlayEffectB_unk with the manager as a parameter (loaded before the other arguments)
 static inline void PlayEffectMB_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    PlayEffect_unk(lbl_8087F3C0, efp, model);
 }
 
 #include "chr/ControlAttackBase.h" // inferred: the running controls (guard counter 10, attack setup 12)
-extern "C" int lbl_8087F3D8; // inferred: cleared by vf14 (file static)
 int lbl_8087F3D8; // .sbss of this unit
 
 // inferred: offsets of the hit sphere (static constructors at 0x80254530)
@@ -124,13 +58,7 @@ inline void ClearDoppel_unk(Em005DoppelGanger* self) {
     }
 }
 
-// inferred: field events and the doppelganger helpers called by vf10 (classes unknown)
-extern "C" SkillEffectManager* lbl_8087F9E8;
-extern "C" atn::EfpFile* fn_800EFC64(int id); // inferred: effect of a skill (game/BattleEfp_unk.cpp)
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
 Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(0), m14BC(0), m14C0(240), m14C4(0), m14F8(0),
@@ -141,15 +69,7 @@ Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, EnemyInfo_unk* info)
     std::string dir("database/chara/special/");
     std::string name("db_em005_00_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m1508.vf0C(path.c_str());
     m14E0.LoadRequest("/effect/ef_bs024a.efp");
@@ -199,10 +119,7 @@ int Em005DoppelGanger::vf0C() {
             } while (csv.fn_8005BBF8());
         }
         m14FC->m14B4 = m1504; // inferred: CopyRobotTask::m14B4 at its PC offset
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         switch (fn_80219558(m1504->m50)) {
         case 1:
             m5C = fn_8020A81C("ch2017_51");
@@ -249,7 +166,7 @@ inline void Em005DoppelGanger::Move_unk() {
     if (m55C == 7) {
         mRoute.fn_80126214();
         atn::Vector3 move = mRoute.m58;
-        dist = PSVECMag(&move);
+        dist = move.Length_unk();
         if (dist > 0.0001f) {
             rot = move.GetNormalize().ToRotation_unk();
         }
@@ -260,7 +177,7 @@ inline void Em005DoppelGanger::Move_unk() {
     fn_8013CB68(rot, 1, dist, m568);
 }
 
-// inferred: two tests of the phase; the original leaves the first value in r4 (0x80251B28, 0x80253590)
+// codegen: two tests of the phase; the original leaves the first value in r4 (0x80251B28, 0x80253590)
 inline int Em005DoppelGanger::IsHiddenPhase_unk() {
     int r = 1;
     if (m14BC != 0) {
@@ -273,18 +190,9 @@ inline int Em005DoppelGanger::IsHiddenPhase_unk() {
     return r;
 }
 
-// inferred: maximum hit points through an accessor (name invented; the original reloads it after the rate)
+// codegen: maximum hit points through an accessor (name invented; the original reloads it after the rate)
 static inline const int& MaxHp_unk(const CharaStatus& s) {
     return s.mParamB.m84;
-}
-
-// inferred: front of a rotation about y (name invented)
-static inline atn::Vector3 FrontOf_unk(const float& angle) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', angle);
-    PSMTXMultVec(m, &front, &front);
-    return front;
 }
 
 
@@ -292,7 +200,7 @@ static inline void MoveW_unk(Em005DoppelGanger* self) {
     self->Move_unk();
 }
 
-// inferred: target weights of the AI of the doppelganger (name invented; as an inline `ai` takes the register
+// codegen: target weights of the AI of the doppelganger (name invented; as an inline `ai` takes the register
 // of the original)
 static inline void UpdateAi_unk(Em005DoppelGanger* self) {
     BattleChara_unk* ai = lbl_8087F048->fn_80103F60(self);
@@ -310,12 +218,7 @@ static inline void UpdateAi_unk(Em005DoppelGanger* self) {
     }
 }
 
-// inferred: position of a node matrix (name invented)
-static inline atn::Vector3 NodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
-// inferred: state 9, turns to the target and fires on frame 58 (name invented; as an inline the stack slots
+// codegen: state 9, turns to the target and fires on frame 58 (name invented; as an inline the stack slots
 // of vf10 are the ones of the original)
 static inline void Shoot_unk(Em005DoppelGanger* self) {
     CharaTask* target = self->mC58.mC4;
@@ -328,16 +231,16 @@ static inline void Shoot_unk(Em005DoppelGanger* self) {
         self->ResetStep_unk();
         self->m58C = 0;
         self->fn_8016E970(3);
-    } else if ((float)__fabs(self->mMotion.mTracks[0].m08 - 58.0f) < 1.1920929e-7f) {
+    } else if (atn::Abs_unk(self->mMotion.mTracks[0].m08 - 58.0f) < 1.1920929e-7f) {
         HitInfo_unk* data = fn_80219E6C(0x6D6);
         atn::Vector3 pos = self->mPos;
         CopyRobotTask* robot = self->m14FC;
         if (robot != 0) {
             MtxPtr m = robot->GetModel_unk()->GetNodeMtx_unk("rightwepoint");
-            pos = NodePos_unk(m);
+            pos = GetNodePos_unk(m);
             pos.z = 2.0f * sOffsetB_unk.z - pos.z;
         }
-        atn::Vector3 dir = FrontOf_unk(self->mRot.y);
+        atn::Vector3 dir = FrontDir_unk(self->mRot.y);
         lbl_8087F048->fn_800F8574(self, data, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
     }
 }
@@ -355,7 +258,7 @@ inline float Em005DoppelGanger::HpRate_unk() {
 
 // inferred: the copy robot is shown (m54C bit 3 clear); name invented
 inline bool IsShown_unk(CharaTask* chara) {
-    return !((chara->m54C & 8) == 8);
+    return !(chara->IsFlag54C_unk(8));
 }
 
 // inferred: the running control ran out of time (name invented)
@@ -372,10 +275,7 @@ public:
     ControlCall(CharaTask* chara) : chr::ControlBase(chara) {
         chara->m560 = 0x25;
         chr::Motion_unk* motion = &mChara->mMotion;
-        motion->m34C = 1;
-        motion->mTracks[0].m20 = 1.0f;
-        motion->fn_80097C08(0, 0x141, 0.0f, 0, 0, 1, 0.1f);
-        motion->mTracks[0].m0C = 1.0f;
+        StartMotionB_unk(*motion, 0x141, 0, 0);
     }
     virtual int vf0C();
 };
@@ -427,7 +327,7 @@ void Em005DoppelGanger::vf10() {
         CopyRobotTask* robot = m14FC;
         if (robot != 0) {
             atn::Vector3 d = robot->mPos - m1530;
-            if (PSVECMag(&d) < m153C) {
+            if (d.Length_unk() < m153C) {
                 m1544++;
                 if (HpRate_unk() > 0.5f) {
                     mStatus.m04 -= 0.02f * (float)MaxHp_unk(mStatus) / 30.0f;
@@ -486,7 +386,7 @@ void Em005DoppelGanger::vf10() {
                         CopyRobotTask* robot = m14FC;
                         if (robot != 0) {
                             atn::Vector3 d = m1530 - robot->mPos;
-                            if (PSVECMag(&d) <= m153C) {
+                            if (d.Length_unk() <= m153C) {
                                 if (sOffsetC_unk.x > mPos.x) {
                                     m1530.x += m153C;
                                 } else {
@@ -496,12 +396,11 @@ void Em005DoppelGanger::vf10() {
                         }
                         fn_80232B7C(&m1530, 0);
                         float scale = m153C / 15.0f;
-                        lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, m1530, chr::lbl_807C7030, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
+                        lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, m1530, lbl_807C7030,
+                            Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
                         lbl_8087F3C0->fn_8023A02C(&m1530, 0, 16);
                         lbl_8087F3C0->fn_8023A02C(&m1530, 0, 8);
-                        if (lbl_8087F430->fn_80370A78(0xE6) == 0) {
-                            lbl_8087F430->fn_80370AE4(0xE6, 1);
-                        }
+                        SetFlagOnce_unk(0xE6);
                     }
                 }
                 b->fn_805991E0();
@@ -516,7 +415,7 @@ void Em005DoppelGanger::vf10() {
             robot->fn_8016E4C4(0);
         }
         if (m55C != 6 || (m560 != 0x7C && m560 != 0x7E && m560 != 0x7B)) {
-            PlayEffectM_unk(lbl_8087F3C0, &m14C8, &mMotion);
+            PlayEffect_unk(lbl_8087F3C0, &m14C8, &mMotion);
             fn_800C344C("SE_EM005_010_1", &mPos, 0, -1, 1.0f);
             if (m152C != 0) {
                 mPos = m152C->mPos;
@@ -576,10 +475,7 @@ void Em005DoppelGanger::vf10() {
                     ResetStep_unk();
                     m58C = 8;
                     fn_8016E970(3);
-                    mMotion.m34C = 1;
-                    mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 1, 1, 0.1f);
+                    StartMotion_unk(mMotion, 0x1EA, 0, 1);
                     if (m14FC != 0) {
                         fn_80232B7C(0, 0);
                         PlayEffectMB_unk(lbl_8087F3C0, &m14EC, &m14FC->mMotion);
@@ -690,9 +586,9 @@ void Em005DoppelGanger::vf10() {
     if (!(m14BC != 2 && m14BC != 3)) {
         CopyRobotTask* robot = m14FC;
         if (robot != 0) {
-            mColli.m3C = robot->mColli.m3C;
-            mColli.m48 = robot->mColli.m48;
-            mColli.m54 = robot->mColli.m54;
+            mColli.mCapsule.mStart = robot->mColli.mCapsule.mStart;
+            mColli.mCapsule.mEnd = robot->mColli.mCapsule.mEnd;
+            mColli.mCapsule.mRadius = robot->mColli.mCapsule.mRadius;
         }
     }
     UpdateAi_unk(this);
@@ -709,20 +605,18 @@ void Em005DoppelGanger::vf10() {
         lbl_8087F3D8 = 1;
     }
     if (m14BC != 0 && mStatus.IsState_unk(4)) {
-        if (lbl_8087F430->fn_80370A78(0xEB) == 0) {
-            lbl_8087F430->fn_80370AE4(0xEB, 1);
-        }
+        SetFlagOnce_unk(0xEB);
     }
 }
 
 void Em005DoppelGanger::vf54() {
     CharaTask::vf54();
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         if (m14BC == 0) {
-            m624.mData[0].m04.mRadius = 5.0f;
-            m624.mData[0].m04.mCenter += sSphereOffset_unk * -3.0f;
+            m624[0].m04.mRadius = 5.0f;
+            m624[0].m04.mCenter += sSphereOffset_unk * -3.0f;
         } else {
-            m624.mData[0].m04.mRadius = 5.0f;
+            m624[0].m04.mRadius = 5.0f;
         }
     }
 }
@@ -738,13 +632,11 @@ void Em005DoppelGanger::vf3C(HitMsg_unk* msg, int) {
             return;
         }
         if (m58C == 11 || m58C == 10 || m58C == 6) {
-            if (PSVECSquareMag(&msg->m10) > 0.0001f) {
-                PSVECNormalize(&msg->m10, &msg->m10);
+            if (msg->m10.LengthSq_unk() > 0.0001f) {
+                msg->m10.Normalize_unk();
             }
             msg->m10 *= 8.0f;
-            if (lbl_8087F430->fn_80370A78(0xE9) == 0) {
-                lbl_8087F430->fn_80370AE4(0xE9, 1);
-            }
+            SetFlagOnce_unk(0xE9);
         } else {
             // inferred: one-turn loop (accepted hits leave it with `break`); the original keeps its second,
             // unreachable `b` to the end of the function (0x80252BE4)
@@ -794,18 +686,15 @@ void Em005DoppelGanger::vf40(HitMsg_unk* hit) {
         } else {
             vf44();
             m58C = 2;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x14A, 0, 0);
             fn_800EB7A0();
         }
     } else if (m14BC == 2) {
         int kind = m560;
         if (kind - 20U <= 3 && ++m1520 >= m1524 && m1470.m00 != 14) {
             SetState_unk(PlayerState_unk(14));
-            if (kind != 23 && PSVECMag(&m6B8) > 0.01f) {
-                PSVECNormalize(&m6B8, &m6B8);
+            if (kind != 23 && m6B8.Length_unk() > 0.01f) {
+                m6B8.Normalize_unk();
                 m6B8 *= 5.0f;
                 mFlag5 = 0;
                 fn_8015E4B0(m6B8, -1);
@@ -836,34 +725,25 @@ void Em005DoppelGanger::fn_80252E6C() {
                 ResetStep_unk();
                 m58C = 6;
                 fn_8016E970(3);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.fn_80097C08(0, 0x140, 0.0f, 0, 1, 1, 0.1f);
-                mMotion.mTracks[0].m0C = 1.3f;
+                StartMotionB_unk(mMotion, 0x140, 0, 1, 1.3f);
                 return;
             }
             float dist = 1e16f;
             if (mC58.mC4 != 0) {
                 atn::Vector3 d = mC58.mC4->mPos - mPos;
                 d.y = 0.0f;
-                dist = PSVECMag(&d);
+                dist = d.Length_unk();
             }
             if (dist < 40.0f) {
                 ResetStep_unk();
                 m58C = 5;
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x145, 0, 0);
                 return;
             }
             ResetStep_unk();
             m58C = 9;
             fn_8016E970(3);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 1, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x142, 0, 1);
             if (m14FC != 0) {
                 fn_80232B7C(this, 100);
                 PlayEffectB_unk(&m14E0, &m14FC->mMotion);
@@ -876,15 +756,10 @@ void Em005DoppelGanger::fn_80252E6C() {
             ResetStep_unk();
             m58C = 11;
             fn_8016E970(3);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14B, 0.0f, 0, 1, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x14B, 0, 1);
             m1544 = 0;
             m1540 = m1540 < 60 ? m1540 : 60;
-            if (lbl_8087F430->fn_80370A78(0xE7) == 0) {
-                lbl_8087F430->fn_80370AE4(0xE7, 1);
-            }
+            SetFlagOnce_unk(0xE7);
         }
     } else {
         m14C4 = 0;
@@ -898,12 +773,12 @@ void Em005DoppelGanger::fn_802531F4() {
     if (m55C == 6) {
         Move_unk();
         if (m560 == 126) {
-            if ((float)__fabs(mMotion.mTracks[0].m08 - 43.0f) < 1.1920929e-7f) {
+            if (atn::Abs_unk(mMotion.mTracks[0].m08 - 43.0f) < 1.1920929e-7f) {
                 atn::EffectManager* mgr = lbl_8087F3C0;
-                PlayEffectM_unk(mgr, &m14C8, &mMotion);
+                PlayEffect_unk(mgr, &m14C8, &mMotion);
                 fn_800C344C("SE_EM005_010_1", &mPos, 0, -1, 1.0f);
             }
-            if ((float)__fabs(mMotion.mTracks[0].m08 - 55.0f) < 1.1920929e-7f) {
+            if (atn::Abs_unk(mMotion.mTracks[0].m08 - 55.0f) < 1.1920929e-7f) {
                 if (m152C != 0) {
                     mPos = m152C->mPos;
                 }
@@ -918,7 +793,7 @@ void Em005DoppelGanger::fn_802531F4() {
     if (src != 0) {
         mPos = src->mPos;
         mPos.z = 2.0f * sOffsetB_unk.z - mPos.z;
-        atn::Vector3 front = FrontOf_unk(src->mRot.y);
+        atn::Vector3 front = FrontDir_unk(src->mRot.y);
         float angle = acos(-1.0f * PSVECDotProduct(&front, &sSphereOffset_unk));
         if (front.x < 0.0f) {
             angle *= -1.0f;
@@ -945,11 +820,11 @@ void Em005DoppelGanger::vfF0() {
         return;
     }
     m1434 = 30;
-    if ((float)__fabs(mMotion.mTracks[0].m08 - 40.0f) < 1.1920929e-7f) {
+    if (atn::Abs_unk(mMotion.mTracks[0].m08 - 40.0f) < 1.1920929e-7f) {
         PlayEffect_unk(&m14C8, &mMotion);
         fn_800C344C("SE_EM005_010_1", &mPos, 0, -1, 1.0f);
     }
-    if ((float)__fabs(mMotion.mTracks[0].m08 - 50.0f) < 1.1920929e-7f) {
+    if (atn::Abs_unk(mMotion.mTracks[0].m08 - 50.0f) < 1.1920929e-7f) {
         m14BC = 3;
         fn_8016E4C4(IsHiddenPhase_unk());
     }
@@ -963,10 +838,7 @@ void Em005DoppelGanger::fn_80253884() {
             ResetStep_unk();
             m58C = 6;
             fn_8016E970(3);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, 0x140, 0.0f, 0, 1, 1, 0.1f);
-            mMotion.mTracks[0].m0C = 1.3f;
+            StartMotionB_unk(mMotion, 0x140, 0, 1, 1.3f);
         } else if (kind - 21U <= 1) {
             m58C = 10;
         } else {
@@ -1047,14 +919,14 @@ void Em005DoppelGanger::fn_80253C9C() {
     }
 }
 
-// inferred: debug menu of the doppelganger, with no caller left in the game (stripped by the linker): only its
+// codegen: debug menu of the doppelganger, with no caller left in the game (stripped by the linker): only its
 // names stay in @stringBase0, between "rightwepoint" and the std::string messages (0x80743BF0). Name invented.
 void Em005DoppelGanger::fn_DebugMenu_unk() {
     atn::MindowsFolder* group = m1550.Load("em005_DoppelGanger");
     group->fn_80087994("DebugDisp", &m1554, 0, 0);
 }
 
-// inferred: point of a call at `range`, raised; no caller left in the game (stripped by the linker). The pool of
+// codegen: point of a call at `range`, raised; no caller left in the game (stripped by the linker). The pool of
 // the original has 0.7f and 10.0f (0x8088339C) before the 110.0f that ControlCall::vf0C loads first. Name invented.
 atn::Vector3 CallPoint_unk(const atn::Vector3& pos, const atn::Vector3& dir, float range) {
     atn::Vector3 p = pos + dir * range * 0.7f;
@@ -1064,14 +936,7 @@ atn::Vector3 CallPoint_unk(const atn::Vector3& pos, const atn::Vector3& dir, flo
 
 namespace {
 
-// inferred: accessor of the collision manager, and position of the state (names invented)
-static inline ColliManager_unk* Colli_unk() {
-    return lbl_8087EE98;
-}
 
-static inline void SetPos_unk(PlayerState_unk& s, const atn::Vector3& p) {
-    s.m0C = p;
-}
 
 int ControlCall::vf0C() {
     int result = 0;
@@ -1092,35 +957,36 @@ int ControlCall::vf0C() {
             if (e == mChara) {
                 continue;
             }
-            if (!e->CanAct_unk() || (e->m54C & 0x2000) == 0x2000) {
+            if (!e->CanAct_unk() || e->IsFlag54C_unk(0x2000)) {
                 continue;
             }
             atn::Vector3 d = e->mPos - bullet->m10;
             d.y = 0.0f;
-            if (PSVECMag(&d) > bullet->m5C * bullet->m28) {
-                PSVECNormalize(&d, &d);
+            if (d.Length_unk() > bullet->m5C * bullet->m28) {
+                d.Normalize_unk();
                 PlayerState_unk st(1);
                 st.m04 = rand() % 10;
                 float range = bullet->m5C * bullet->m28;
-                SetPos_unk(st, bullet->m10 + d * range * 0.7f);
+                atn::VecAssign_unk(st.m0C, bullet->m10 + d * range * 0.7f);
                 atn::Vector3 from = bullet->m10;
                 atn::Vector3 to = st.m0C;
                 from.y += 10.0f;
                 to.y += 10.0f;
                 atn::ColliResult_unk res;
-                if (Colli_unk()->fn_8004ED34(&res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+                if (World_unk()->fn_8004ED34(&res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
                     st.m0C = res.m04;
                 }
                 from = st.m0C;
                 to = st.m0C;
                 from.y += 10.0f;
                 to.y -= 10.0f;
-                if (Colli_unk()->fn_8004ED34(&res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+                if (World_unk()->fn_8004ED34(&res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
                     st.m0C = res.m04;
                 }
                 from = st.m0C;
                 from.y += 5.0f;
-                if (Colli_unk()->fn_8004D388(&res, &from, &atn::Vector3(0.0f, 0.0f, 0.0f), e->fn_80179D44() | 0x80000000, 0, 0, 5.0f) != 0) {
+                if (World_unk()->fn_8004D388(&res, &from, &atn::Vector3(0.0f, 0.0f, 0.0f),
+                    e->fn_80179D44() | 0x80000000, 0, 0, 5.0f) != 0) {
                     st.m0C = res.m10;
                     st.m0C.y -= 5.0f;
                 }
@@ -1140,5 +1006,5 @@ int ControlCall::vf0C() {
 
 } // namespace
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

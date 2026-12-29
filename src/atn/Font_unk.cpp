@@ -8,20 +8,19 @@
 // are in the string pool)
 #include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
+#include "sdk/msl.h"
+#include <math.h>
+#include "sdk/gxvert.h"
+#include "atn/FileList.h"
 
 // inferred: font manager (file name unknown). Loads the font textures and their glyph tables
 // ("gly" files) and the SJIS/unicode conversion table, measures and draws text.
 
-extern "C" int sprintf(char* buf, const char* format, ...);
-extern "C" int fn_8006BA30();                                        // inferred: nonzero outside Japan
-extern "C" int fn_8006AA20(const char* path);                        // inferred: the file exists
-extern "C" void fn_8006AD24(std::string& path, const std::string& ext); // inferred: adds an extension
 
 using namespace atn;
 
 atn::Font_unk* lbl_8087EEC8;
 const char* lbl_8087D730 = "cp932_unicode.tbl";
-
 
 // inferred: texture name of a font
 extern "C" void fn_8006C6A0(char* buf, int font, int style, int size, int town) {
@@ -72,13 +71,6 @@ Font_unk::Font_unk() {
     m33268[0][1] = m33268[0][2] = m33268[0][3] = m33268[1][0] = m33268[1][2] = m33268[1][3] = m33268[2][0] =
         m33268[2][1] = m33268[2][3] = 0.0f;
     m33268[0][0] = m33268[1][1] = m33268[2][2] = 1.0f;
-    // asserts of the release build: without them the constructor is inlined into fn_8006C7FC
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
     memset(m3260, 0, sizeof(m3260));
     memset(m13260, 0, sizeof(m13260));
 }
@@ -158,7 +150,7 @@ void Font_unk::fn_8006D0C8(int town) {
     }
 }
 
-// inferred: finishes the reload started by fn_8006D0C8; returns 1 while loading
+// codegen: finishes the reload started by fn_8006D0C8; returns 1 while loading
 int Font_unk::fn_8006D3F8() {
     if (this->m3329C == 0) {
         return 0;
@@ -263,40 +255,6 @@ static inline float Kerning_unk() {
     return k;
 }
 
-// inferred: text drawing with GX (0x1798 bytes)
-
-union FontWGPipe_unk {
-    float f;
-    unsigned int u;
-};
-#define FONT_GX_FIFO (*(volatile FontWGPipe_unk*)0xCC008000)
-
-// inferred: the GX vertex writes of the SDK (as in atn/DrawHelper.cpp): the arguments are read
-// right to left
-static inline void GXPosition2f32(float x, float y) {
-    FONT_GX_FIFO.f = x;
-    FONT_GX_FIFO.f = y;
-}
-static inline void GXPosition3f32(float x, float y, float z) {
-    FONT_GX_FIFO.f = x;
-    FONT_GX_FIFO.f = y;
-    FONT_GX_FIFO.f = z;
-}
-static inline void GXColor1u32(unsigned int c) {
-    FONT_GX_FIFO.u = c;
-}
-static inline void GXTexCoord2f32(float s, float t) {
-    FONT_GX_FIFO.f = s;
-    FONT_GX_FIFO.f = t;
-}
-
-namespace atn {
-struct GraphicsDevice_unk;
-}
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
-extern "C" void GXBegin(int type, int fmt, unsigned short n);
-extern "C" double floor(double x);
-
 // inferred: writes a vertex to the FIFO (names invented)
 static inline void SendVertex3_unk(const FontVertex_unk& v) {
     GXPosition3f32(v.mPos.x, v.mPos.y, v.mPos.z);
@@ -368,9 +326,10 @@ static inline Vector3 TextPos_unk(const Mtx m, const Vector3& v) {
         count++;                                                                                              \
     }
 
-// inferred: the second argument is the view (unused; atn/DrawHelper passes it), the text is r5;
+// codegen: the second argument is the view (unused; atn/DrawHelper passes it), the text is r5;
 // `color` is the color of the text and `shadowColor` the one of the shadow/outline quads (flags 2, 8, 0x10)
-void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float height, const wchar_t* text, int color, unsigned int flags, int font, float spacing, unsigned int shadowColor, float ox, float oy) {
+void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float height, const wchar_t* text, int color,
+                           unsigned int flags, int font, float spacing, unsigned int shadowColor, float ox, float oy) {
     unsigned int len = wcslen(text);
     int count = 0;
     Texture_unk* curTex = 0;
@@ -400,8 +359,8 @@ void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float heigh
                 float a = GlyphFrac_unk(g.m08);
                 float gw = GlyphFrac_unk(g.m0A);
                 float b = GlyphFrac_unk(g.m0C);
-                // inferred: never read; the int to float slots alternate (r1+0x2E8, r1+0x2F0) and two conversions in a row use r1+0x2E8
-                // (0x8006DC48, 0x8006DC70): there was one more between them
+                // inferred: computed and not used by the original: its int to float slot is left (they alternate between r1+0x2E8
+                // and r1+0x2F0, and 0x8006DC48 and 0x8006DC70 both use r1+0x2E8); which field it reads is not known
                 float unused = GlyphFrac_unk(g.m0A);
                 float u0 = GlyphFrac_unk(g.m02);
                 float v0 = GlyphFrac_unk(g.m04);
@@ -522,7 +481,7 @@ extern "C" float fn_8006EF48(Font_unk* self, float size, const wchar_t* text, in
     }
     return w;
 }
-// inferred: quotient through an inline with the operands as parameters (gives the registers of the
+// codegen: quotient through an inline with the operands as parameters (gives the registers of the
 // first advance of fn_8006F17C; name invented)
 static inline float Quot_unk(float a, float b) {
     float r = a / b;
@@ -530,7 +489,7 @@ static inline float Quot_unk(float a, float b) {
 }
 
 // inferred: width of one character
-extern "C" float fn_8006F17C(Font_unk* self, unsigned int c, int proportional, int font, float size) {
+extern "C" float fn_8006F17C(Font_unk* self, unsigned int c, int proportional, float size, int font) {
     float w = 0.0f;
     if (proportional) {
         FontGlyphRef_unk ref;
@@ -553,7 +512,6 @@ extern "C" float fn_8006F17C(Font_unk* self, unsigned int c, int proportional, i
     }
     return w;
 }
-
 
 // inferred: SJIS to wide string; returns the number of characters written with the terminator
 int Font_unk::fn_8006F2F0(wchar_t* dst, const char* src, unsigned int size) {
@@ -640,7 +598,7 @@ int Font_unk::fn_8006F5E8(std::string& dst, const wchar_t* src) {
 }
 
 // inferred: reads "cp932_unicode.tbl" (pairs of SJIS and unicode codes, ended by 0xFFFF)
-// inferred: the two tables are filled in a loop of two passes: MWCC unrolls it and leaves the dead tests and stores of the
+// codegen: the two tables are filled in a loop of two passes: MWCC unrolls it and leaves the dead tests and stores of the
 // original after the first store (sthx; b; blt; sth; b; sthx; b, 0x8006F6F0-0x8006F708)
 int Font_unk::fn_8006F684(const void* data, unsigned int dataSize) {
     unsigned int uni;

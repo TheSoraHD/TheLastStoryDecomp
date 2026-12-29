@@ -139,8 +139,7 @@ public:
     atn::Vector3 m1610;       // inferred: position when the drain starts
     CharaTask* m161C;         // inferred: target of the drain
     atn::EfpFile m1620; // inferred: "/effect/ef_cm007.efp"
-    int m162C;
-    int m1630;
+    SpecialFlag_unk m162C;
     int m1634;                // inferred: "StableStart"
     CoffinFade_unk m1638;     // inferred: alpha of the material m1658
     Material_unk* m1658;      // inferred: material "em315_02" (faded out by "StableStart")

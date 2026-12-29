@@ -33,11 +33,11 @@ struct ModelJoint_unk {
     atn::Vector3 m58; // inferred: bounding box of the meshes of the joint (min, max; fn_8008EEDC)
     atn::Vector3 m64;
     int m70; // inferred: > 0 for the joints kept by atn::LoadModel (atn/LH_Model.cpp)
-    // inferred: bind pose by value (defined in atn/Model.cpp and atn/BoneCalc_unk.cpp, used by fn_80099010 and
+    // inferred: bind pose by value (used by fn_80099010 and
     // the joint walks); names invented
-    inline atn::Vector3 GetScale_unk() const;
-    inline atn::Vector3 GetRot_unk() const;
-    inline atn::Vector3 GetTrans_unk() const;
+    atn::Vector3 GetScale_unk() const { return m34; }
+    atn::Vector3 GetRot_unk() const { return m40; }
+    atn::Vector3 GetTrans_unk() const { return m4C; }
 };
 
 // inferred: node matrices block of the loaded model data (count at 0x10)
@@ -78,7 +78,7 @@ struct ModelNode_unk {
     int m28;                // inferred: color 1 stream
     int m2C[8];             // inferred: texture coordinate streams
     unsigned char m4C[0x54 - 0x4C];
-    DrawArray_unk* m54;     // inferred: vertex arrays of the file (version 2)
+    VtxArray_unk* m54;     // inferred: vertex arrays of the file (version 2)
 };
 
 // inferred: model data of the loaded file (the 'modl' chunk)
@@ -103,7 +103,7 @@ struct ModelData_unk {
     const char* m50[1]; // inferred: material names (m30 of them)
 };
 
-// inferred: pose of a model, built on the stack to compute the joint matrices (constructor
+// codegen: pose of a model, built on the stack to compute the joint matrices (constructor
 // 0x800904E0; 0x4C bytes: frame of PBoneBasic::vf10); its two callbacks are destroyed inline. Names invented.
 struct ModelPose_unk {
     void fn_8009A5CC(int, const atn::Matrix3x4*, const atn::Matrix3x4*);

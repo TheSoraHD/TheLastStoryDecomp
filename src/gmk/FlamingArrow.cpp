@@ -1,4 +1,6 @@
 #include "game/GameConfig_unk.h"
+#include "game/PlayerManager.h"
+#include "game/WeakAccessors_unk.h"
 #include "game/EnemyManager.h"
 #include "atn/SoundManager.h"
 #include "atn/EffectManager.h"
@@ -17,27 +19,19 @@
 #include "atn/ColliBase.h"
 #include "atn/Color.h"
 #include "game/GameSceneFind_unk.h"
+#include <stdlib.h>
+#include "game/TargetTest_unk.h"
+#include "macros.h"
+#include "gmk/GimmickMath_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int rand();
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data
 
 // inferred: frame time (class unknown)
-extern "C" GameConfig_unk* fn_800F52F8();
 ColliManager_unk* fn_801404F8();
-extern "C" int fn_801A03F4(atn::ColliBase* obj); // inferred: the hit object is a character (chr/ControlStickByQuark.cpp)
-extern "C" float fn_801A03E8(const atn::Vector3* a, const atn::Vector3* b); // inferred: dot product
 // inferred: effect manager (class unknown)
-extern "C" atn::EffectManager* fn_800F7FA0();
-extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int id);
-extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, void* owner, int arg);
-extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
-                            const atn::Vector3* rot, int arg5, int arg6, int arg7, float scale);
-// inferred: sounds
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 // inferred: random pitch (weak copy 0x80417E88)
 inline float atn::SoundManager::fn_80417E88() {
-    return 1.0f + (mRandomPitch * (rand() % 1001 / 1000.0f) - 0.5f * mRandomPitch);
+    return 1.0f + (mRandomPitch * Rand_unk() - 0.5f * mRandomPitch);
 }
 atn::SoundManager* GetSoundMgr_unk(); // inferred: sound manager (Event/Path.cpp)
 // inferred: model matrix helpers (translation by value: game/TransMtx_unk.h, not inlined here)
@@ -52,41 +46,12 @@ inline atn::Color* fn_80417F14(atn::Model* model) {
 inline void fn_80417F1C(atn::Model* model, const atn::Color* color) {
     *(atn::Color*)&model->mMtx.m38 = *color;
 }
-// inferred: next character of the player/enemy lists (0x14AC)
-// inferred: names invented
-inline bool IsDisabled_unk(CharaTask* chara) {
-    bool ret = false;
-    if (chara->IsFlag_unk(4) || chara->IsFlag_unk(1)) {
-        ret = true;
-    }
-    return ret;
-}
-static inline bool IsHeld_unk(CharaTask* chara) {
-    bool ret = false;
-    if (chara->m55C == 6 && chara->m560 == 28) {
-        ret = true;
-    }
-    return ret;
-}
-// inferred: flags of a word read by reference (name invented)
-static inline bool HasBits_unk(const unsigned int& word, unsigned int bits) {
-    return (word & bits) == bits;
-}
-template <class T> static inline int IsDown_unk(T* chara) {
-    return chara->IsFlag_unk(4) || HasBits_unk(chara->mFlags, 1);
-}
-static inline int IsTargetHeld_unk(CharaTask* chara) {
-    return chara->m55C == 6 && chara->m560 == 28;
-}
-template <class T> static inline bool CanTarget_unk(T* chara) {
-    return !IsDown_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20 && !IsTargetHeld_unk(chara);
-}
 // inferred: list of characters (16 entries; names invented)
 typedef atn::FixedArray_unk<CharaTask*, 16> ArrowTargets_unk;
 template <class T>
 inline void Collect_unk(ArrowTargets_unk& list, CharaManager<T>* manager) {
     for (T* chara = manager->mHead; chara != 0; chara = chara->mNext) {
-        if (CanTarget_unk(chara)) {
+        if (IsTarget_unk(chara)) {
             list.PushBack_unk(chara);
             if (list.size() >= 16) {
                 return;
@@ -94,14 +59,10 @@ inline void Collect_unk(ArrowTargets_unk& list, CharaManager<T>* manager) {
         }
     }
 }
-extern "C" CharaManager<PlayerTask>* fn_8000D9E8(); // inferred: player manager
-extern "C" EnemyManager* fn_801A03E0();  // inferred: enemy manager
-extern "C" GameTask* fn_80121F00();
 
 // inferred: sounds of the hit
 static const char* const sHitSounds[] = {"SE_DG013_001_1", "SE_DG013_001_2", "SE_DG013_001_3"};
 
-#define __MAX_FA(a, b) ((a) > (b) ? (a) : (b))
 
 namespace gmk {
 
@@ -127,7 +88,7 @@ int FlamingArrow::vf0C() {
 }
 
 void FlamingArrow::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -138,14 +99,14 @@ void FlamingArrow::vf20() {
         } else if (strcmp(field, "MODEL_ARROW") == 0) {
             const char* path = csv.fn_8005B9CC();
             for (unsigned int i = 0; i < 8; i++) {
-                (&mArrows[i].mModel)->fn_8008AD4C(path, 0);
+                mArrows[i].mModel.fn_8008AD4C(path, 0);
             }
         } else if (strcmp(field, "MOTION_BASE") == 0) {
             mModel.fn_80097A88(0, csv.fn_8005B9CC());
         } else if (strcmp(field, "MOTION_ARROW") == 0) {
             const char* path = csv.fn_8005B9CC();
             for (unsigned int i = 0; i < 8; i++) {
-                (&mArrows[i].mModel)->fn_80097A88(0, path);
+                mArrows[i].mModel.fn_80097A88(0, path);
             }
         } else if (strcmp(field, "EFP_SHOOT") == 0) {
             mEfpShoot.LoadRequest(csv.fn_8005B9CC());
@@ -203,7 +164,7 @@ FlamingArrowShot_unk* FlamingArrow::fn_8041762C() {
 }
 
 // As in the original, nothing is inlined in this function (the inline budget is exhausted), so the
-// Vector3 operators and the small helpers are called out of line. inferred: the normal, the up vector
+// Vector3 operators and the small helpers are called out of line. codegen: the normal, the up vector
 // and the rotation matrix of the spread are temporaries (stack slots below the named locals); the
 // position of the matrix through a pointer local (one induction variable less).
 void FlamingArrow::vf10() {
@@ -212,11 +173,11 @@ void FlamingArrow::vf10() {
     }
     for (unsigned int i = 0; i < 8; i++) {
         if (mArrows[i].mState == 1) {
-            mArrows[i].mVel.y += (fn_800F52F8())->fn_802F0998();
+            mArrows[i].mVel.y += fn_800F52F8()->fn_802F0998();
             atn::Vector3 from(mArrows[i].mPos);
             atn::Vector3 to = mArrows[i].mPos + mArrows[i].mVel;
             atn::ColliResult_unk result;
-            if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000004, 0, 0) != 0) {
+            if (fn_801404F8()->fn_8004ED34(&result, &from, &to, 0x80000004, 0, 0) != 0) {
                 mArrows[i].mPos = result.m04;
                 mArrows[i].mState = 2;
                 mArrows[i].mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
@@ -227,15 +188,15 @@ void FlamingArrow::vf10() {
                 if (result.m38 != 0 && fn_801A03F4(result.m38) != 0) {
                     kind = 2;
                 } else {
-                    if (fn_801A03E8(&result.m28, &atn::Vector3(0.0f, 1.0f, 0.0f)) > 0.8660254f) {
+                    if (fn_801A03E8(result.m28, atn::Vector3(0.0f, 1.0f, 0.0f)) > 0.8660254f) {
                         kind = 0;
                     }
                 }
-                (fn_800F7FA0())->fn_80239DAC(&mArrows[i].mModel, 0, 1);
+                fn_800F7FA0()->fn_80239DAC(&mArrows[i].mModel, 0, 1);
                 fn_800F7FA8(fn_800F7FA0(), &mArrows[i].mModel, 1);
                 fn_8026607C(fn_800F7FA0(), &mEfpBurnout[kind], &mArrows[i].mModel, 1);
                 fn_800F7FA8(fn_800F7FA0(), &mArrows[i].mModel, 2);
-                fn_80276AE4(fn_800F7FA0(), &mEfpHit[kind], 0, &pos, &rot, -1, -1, 1, 1.0f);
+                fn_80276AE4(fn_800F7FA0(), &mEfpHit[kind], 0, pos, rot, -1, -1, 1, 1.0f);
                 atn::SoundRef sound = fn_800C344C(sHitSounds[rand() % 3], &mArrows[i].mPos, 0, -1, 1.0f);
                 if (GetSoundMgr_unk() != 0) {
                     sound.fn_800CB688(GetSoundMgr_unk()->fn_80417E88(), 0);
@@ -254,14 +215,14 @@ void FlamingArrow::vf10() {
             mArrows[i].mModel.CalcMatrixStack(atn::ModelNodeCallback_unk(0));
             float length = mArrows[i].mModel.fn_80097D7C(0);
             if (mArrows[i].mModel.GetMotionFrame(0) >= length) {
-                (fn_800F7FA0())->fn_80239DAC(&mArrows[i].mModel, 1, 1);
+                fn_800F7FA0()->fn_80239DAC(&mArrows[i].mModel, 1, 1);
                 mArrows[i].mState = 3;
             }
         } else if (mArrows[i].mState == 3) {
             atn::Color color(*fn_80417F14(&mArrows[i].mModel));
-            color.r = __MAX_FA(0.0f, color.r - 0.02f);
-            color.g = __MAX_FA(0.0f, color.g - 0.02f);
-            color.b = __MAX_FA(0.0f, color.b - 0.02f);
+            color.r = MAX(0.0f, color.r - 0.02f);
+            color.g = MAX(0.0f, color.g - 0.02f);
+            color.b = MAX(0.0f, color.b - 0.02f);
             fn_80417F1C(&mArrows[i].mModel, &color);
             if (color.r <= 0.001f) {
                 mArrows[i].mState = 0;
@@ -304,7 +265,7 @@ void FlamingArrow::vf10() {
         dir.y = 0.0f;
         float time = dir.Length_unk() / speed;
         float height = mDesc->mPos.y - target.y;
-        float vy = time * (-0.5f * (fn_800F52F8())->fn_802F0998()) - height / time;
+        float vy = time * (-0.5f * fn_800F52F8()->fn_802F0998()) - height / time;
         dir.Normalize_unk();
         dir *= speed;
         dir.y = vy;
@@ -327,7 +288,7 @@ void FlamingArrow::vf10() {
     arrow->mModel.CalcMatrixStack(atn::ModelNodeCallback_unk(0));
     fn_80417F1C(&arrow->mModel, &atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
     fn_800F7FA8(fn_800F7FA0(), arrow, 0);
-    fn_8026607C(fn_800F7FA0(), &mEfpArrow, arrow, 1);
+    fn_8026607C(fn_800F7FA0(), &mEfpArrow, &arrow->mModel, 1);
 }
 
 void FlamingArrow::vf14() {
@@ -348,11 +309,7 @@ int FlamingArrow::vf40(GimmickMsg_unk* msg) {
 }
 
 int FlamingArrow::vf60() {
-    int ret = 0;
-    if (m54 == 2 && mDesc->m7C != 0) {
-        ret = 1;
-    }
-    return ret;
+    return m54 == 2 && mDesc->m7C != 0;
 }
 
 } // namespace gmk

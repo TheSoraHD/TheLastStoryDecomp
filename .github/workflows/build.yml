@@ -57,6 +57,12 @@ jobs:
             --binutils /binutils --compilers /compilers
         ninja all_source progress build/${{ matrix.version }}/report.json
 
+    # Link everything and compare main.dol with the original (SHA-1)
+    - name: Check main.dol
+      run: |
+        ninja
+        python tools/decomp/enumcount.py
+
     # Upload map files
     - name: Upload map
       uses: actions/upload-artifact@v4

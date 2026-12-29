@@ -15,31 +15,19 @@
 #include <boost/function.hpp>
 #include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
-
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned long strlen(const char* s);
-extern "C" void OSSleepTicks(long long ticks);
-
-
-
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: hash of a name
-extern "C" int fn_800DC12C(const char* s);          // inferred: atoi
+#include "sdk/os.h"
+#include "sdk/sc.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
 
 // inferred: per-frame callbacks (also run by atn::LoadHandle and main)
 #include "atn/FrameCallbacks_unk.h"
-
 
 #include "atn/AudioDevice.h"
 
 using atn::AudioBank_unk;
 using atn::AudioDevice;
 using atn::Sound3DManager_unk;
-
-extern "C" int lbl_8087EE80;
-extern "C" int lbl_8087EE84;
-extern "C" unsigned int* lbl_8087EE88;
-extern "C" char* lbl_8087EE8C;
-extern "C" AudioDevice* lbl_8087EE90;
 
 int lbl_8087EE80;
 int lbl_8087EE84;
@@ -55,20 +43,13 @@ extern "C" void fn_80046220(int result, unsigned long arg) {
 extern "C" void fn_80046224(int result, unsigned long arg) {
 }
 
-// inferred: calls every per-frame callback (same inline as game/main.cpp; name invented)
-static inline void CallAll_unk(FrameCallbacks_unk* callbacks) {
-    for (unsigned int i = 0; i < callbacks->size(); i++) {
-        (*callbacks)[i]();
-    }
-}
-
 // inferred: wait callback of the sound archive: runs the per-frame callbacks and sleeps 1 ms
 extern "C" void fn_80046228() {
     FrameCallbacks_unk* callbacks = lbl_8087EE94;
     if (callbacks != 0) {
         CallAll_unk(callbacks);
     }
-    OSSleepTicks((*(unsigned int*)0x800000F8 / 4) / 1000);
+    OSSleepTicks(OSMillisecondsToTicks(1));
 }
 
 // inferred: error callback of the sound archive
@@ -83,8 +64,6 @@ extern "C" void fn_800463A8() {
         lbl_8087EE90 = new ((MemoryTag)10, "", "", 0) AudioDevice;
     }
 }
-
-extern "C" void* memset(void* dst, int c, unsigned long n);
 
 // inferred: allocation of the device buffers (aligned to 32, heap 10)
 static inline void* AudioAlloc_unk(unsigned long size) {
@@ -109,15 +88,8 @@ AudioDevice::~AudioDevice() {
     lbl_8087EE8C = 0;
 }
 
-extern "C" int fn_8006BA6C();                          // inferred: current language
-extern "C" void fn_8006A9A4(std::string& path);        // inferred: path normalisation
-extern "C" std::string fn_8006B53C(const std::string& path);
-extern "C" std::string fn_8006B594(const std::string& path);
-extern "C" int fn_8006AA20(const char* path);          // inferred: the file exists
-extern "C" void fn_8006AD24(std::string& path, const std::string& name); // inferred: replaces the file name
 extern "C" void AIInit(void* stack);
 extern "C" void AXInit();
-extern "C" unsigned char SCGetSoundMode();
 
 // inferred: initializes the device with the sound archive `path`
 int AudioDevice::fn_80046EE0(const char* path) {
@@ -181,7 +153,6 @@ int AudioDevice::fn_80046EE0(const char* path) {
     return 1;
 }
 
-
 // inferred: shuts the device down
 void AudioDevice::fn_80047628() {
     UnloadBanks_unk();
@@ -205,12 +176,9 @@ void AudioDevice::fn_80047628() {
     m04 = 0;
 }
 
-// inferred: sets the size of the bank heap
-void AudioDevice::fn_80047B54(unsigned long size) {
-    ((void)0); // inferred: release asserts (the original calls this function out of line)
-    ((void)0);
-    ((void)0);
-    ((void)0);
+// codegen: sets the size of the bank heap
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void AudioDevice::fn_80047B54(unsigned long size) {
     if (m04 == 0) {
         return;
     }
@@ -230,7 +198,6 @@ void AudioDevice::fn_80047B54(unsigned long size) {
         m300.Create(m32C, size);
     }
 }
-
 
 // inferred: starts the reverb and the remote speaker
 void AudioDevice::fn_80047C74() {
@@ -255,17 +222,14 @@ void AudioDevice::fn_80047D20() {
         mReverb.ReleaseWorkBuffer();
     }
     AudioDevice::Free_unk(m8C4);
-    nw4r::snd::detail::RemoteSpeakerManager::GetInstance().GetRemoteSpeaker(0).Shutdown(reinterpret_cast<void (*)(long, long)>(fn_80046224));
+    nw4r::snd::detail::RemoteSpeakerManager::GetInstance().GetRemoteSpeaker(0).Shutdown(
+        reinterpret_cast<void (*)(long, long)>(fn_80046224));
 }
 
 // inferred: DVD read callback of the banks
 extern "C" void fn_80047DBC(long result, DVDFileInfo* fileInfo) {
     ((AudioBank_unk*)fileInfo->block.userData)->mBusy = 0;
 }
-
-extern "C" int DVDReadAsyncPrio(DVDFileInfo* file, void* addr, long length, long offset,
-                                void (*callback)(long, DVDFileInfo*), int prio);
-
 
 // inferred: updates the device and the loads of the banks
 void AudioDevice::fn_80047DCC() {
@@ -275,7 +239,7 @@ void AudioDevice::fn_80047DCC() {
     mPlayer.Update();
     if (m400 != 0) {
         for (AudioBank_unk* bank = mBankQueue.mData;
-             bank != mBankQueue.mData + mBankQueue.mSize; bank++) {
+             bank != mBankQueue.mData + mBankQueue.size(); bank++) {
             if (bank->mBusy != 0) {
                 break;
             }
@@ -317,7 +281,7 @@ void AudioDevice::fn_80047DCC() {
         }
         m400 = 0;
         for (AudioBank_unk* bank = mBankQueue.mData;
-             bank != mBankQueue.mData + mBankQueue.mSize; bank++) {
+             bank != mBankQueue.mData + mBankQueue.size(); bank++) {
             if (bank->mState != 3 && bank->mState != 4) {
                 m400 = 1;
                 return;
@@ -364,7 +328,7 @@ void AudioDevice::fn_80047DCC() {
             m404 = 0;
         }
     } else {
-        for (AudioBank_unk* bank = mBanks.mData; bank != mBanks.mData + mBanks.mSize;
+        for (AudioBank_unk* bank = mBanks.mData; bank != mBanks.mData + mBanks.size();
              bank++) {
             if (bank->mBusy != 0) {
                 return;
@@ -407,7 +371,6 @@ void AudioDevice::fn_80047DCC() {
         }
     }
 }
-
 
 // inferred: loads the banks `names` into the queue heap
 int AudioDevice::fn_8004829C(const char** names, unsigned int n) {
@@ -472,7 +435,7 @@ int AudioDevice::fn_800489F4(const char* name) {
         return 0;
     }
     unsigned int id = GetSoundId_unk(name);
-    for (AudioBank_unk* it = mBanks.mData; it != mBanks.mData + mBanks.mSize; it++) {
+    for (AudioBank_unk* it = mBanks.mData; it != mBanks.mData + mBanks.size(); it++) {
         if (id == it->mId) {
             it->mRefCount++;
             return 1;
@@ -496,7 +459,7 @@ int AudioDevice::fn_80048F8C(const char* name) {
         return 0;
     }
     if (name == 0) {
-        for (AudioBank_unk* it = mBanks.mData; it != mBanks.mData + mBanks.mSize; it++) {
+        for (AudioBank_unk* it = mBanks.mData; it != mBanks.mData + mBanks.size(); it++) {
             if (it->mState != 3 && it->mState != 4) {
                 return 1;
             }
@@ -509,7 +472,7 @@ int AudioDevice::fn_80048F8C(const char* name) {
         }
     } else if (lbl_8087EE90->GetSoundIndex_unk(name) != 0xFFFFFFFF) {
         unsigned int id = GetSoundId_unk(name);
-        for (AudioBank_unk* it = mBanks.mData; it != mBanks.mData + mBanks.mSize; it++) {
+        for (AudioBank_unk* it = mBanks.mData; it != mBanks.mData + mBanks.size(); it++) {
             if (id == it->mId && it->mState != 3 && it->mState != 4) {
                 return 1;
             }
@@ -524,7 +487,7 @@ int AudioDevice::fn_80049268(const char* name) {
         return 1;
     }
     unsigned int id = GetSoundId_unk(name);
-    for (AudioBank_unk* it = mBanks.mData; it != mBanks.mData + mBanks.mSize; it++) {
+    for (AudioBank_unk* it = mBanks.mData; it != mBanks.mData + mBanks.size(); it++) {
         if (id == it->mId) {
             return 1;
         }
@@ -542,7 +505,7 @@ void AudioDevice::fn_8004937C(const char* name) {
     }
     unsigned int id = GetSoundId_unk(name);
     AudioBank_unk* it = mBanks.mData;
-    while (it != mBanks.mData + mBanks.mSize) {
+    while (it != mBanks.mData + mBanks.size()) {
         if (id == it->mId) {
             if (--it->mRefCount <= 0) {
                 EraseBank_unk(it);
@@ -554,7 +517,7 @@ void AudioDevice::fn_8004937C(const char* name) {
         }
     }
     int level = 0;
-    for (it = mBanks.mData; it != mBanks.mData + mBanks.mSize; it++) {
+    for (it = mBanks.mData; it != mBanks.mData + mBanks.size(); it++) {
         if (level < it->mHeapState) {
             level = it->mHeapState;
         }
@@ -691,7 +654,6 @@ float AudioDevice::fn_80049E44(const atn::SoundCore* core) {
 
 #include "db/ReverbPreset_unk.h"
 
-
 #define AUDIO_MAX_UNK(a, b) ((a) > (b) ? (a) : (b))
 #define AUDIO_MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
 
@@ -727,7 +689,6 @@ void AudioDevice::fn_8004A03C() {
     m8BC = 0;
     m8C0 = 0;
 }
-
 
 // inferred: selects the reverb preset (0: none)
 void AudioDevice::fn_8004A1D4(int preset) {
@@ -778,12 +739,6 @@ void AudioDevice::fn_8004A388(int on) {
         m8CC = 0;
     }
 }
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
 
 // inferred: reads the sound id table (rsid.csv: label, id, bit, flag, bank)
 void AudioDevice::fn_8004A3FC(const char* path) {

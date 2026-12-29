@@ -1,7 +1,6 @@
-// inferred: file boundaries from the command name table (0x80752040, used by fn_803EF590 and the debug
-// menu 0x803F11F8) and the string pool 0x80752084 (used from 0x803EF780 to 0x803F1310); see
-// docs/splits-auto-C.md. The file holds the motion commands of the gimmicks (GimmickCommonB0_unk) and
-// GimmickStateCommand.
+// codegen: file boundaries from the command name table (0x80752040, used by fn_803EF590 and the debug
+// menu 0x803F11F8) and the string pool 0x80752084 (used from 0x803EF780 to 0x803F1310).
+// The file holds the motion commands of the gimmicks (GimmickCommonB0_unk) and GimmickStateCommand.
 
 #include "atn/RenderSetting_unk.h"
 #include "atn/SoundRef.h"
@@ -21,6 +20,16 @@
 #include "game/PlayerTask.h"
 #include "game/CharaManager.h"
 #include "std/vector_object_unk.h"
+#include "atn/Util_unk.h"
+#include <string.h>
+#include <stdlib.h>
+#include "atn/EffectApi_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "db/HairBackControl_unk.h"
+#include "game/PlayerManager.h"
+#include "game/SongManager.h"
+#include "db/MapIdTable_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 namespace std {
 
@@ -32,36 +41,14 @@ inline void vector<GimmickMotionCmd_unk>::__push_unk(size_type, const GimmickMot
 
 } // namespace std
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" int sprintf(char* buf, const char* format, ...);
-extern "C" int fn_802180A8(const char* name);         // inferred: motion id from its name
-extern "C" const char* fn_8021823C(int id);           // inferred: motion name from its id
-extern "C" float fn_800DC288(const char* s);          // inferred: string to float
-extern "C" unsigned int fn_800DC6B4(const char* s);   // inferred: string hash
-extern "C" bool fn_80216AFC(const char* id, int* type, int* map, int* point); // inferred: parses a map id
-extern "C" GameTask* lbl_8087F430;
 // inferred: accessor (weak copy 0x80121F00 kept from another file)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: sets the owner of the next effects
-extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
 // inferred: bullets
 struct HitInfo_unk;
 class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
 // inferred: debug menu
 
 // inferred: iterator over a std::vector (weak copies 0x803EFDB4, 0x803F05F0-0x803F0688; name invented)
@@ -79,7 +66,7 @@ inline bool operator!=(const VecIter_unk<T>& it, T* const& p) {
     return it.mPtr != p;
 }
 
-// inferred: push_back of the command list as a member of a class template with its body inside: the original emits
+// codegen: push_back of the command list as a member of a class template with its body inside: the original emits
 // its copy (0x803EFE64) in order of first use, before Resize_unk; the one of std/vector.h is defined out of the
 // class and goes behind all of them (name invented)
 template <class T>
@@ -114,10 +101,10 @@ GimmickCommonB0_unk::~GimmickCommonB0_unk() {
     fn_803F10AC(0);
 }
 
-// inferred: reads the motion commands ("MOTCMD motion frame command resource x y z scale node", with
+// codegen: reads the motion commands ("MOTCMD motion frame command resource x y z scale node", with
 // "IF map"/"ELSE"/"ENDIF" blocks) and loads their resources
 // The original is over the inlining budget and calls every inline function out of line (weak copies
-// 0x803EFCA8-0x803F069C follow it): the asserts of MapTask::GetMapType (game/MapTask.h) put it over (docs/auto-20261101d.md).
+// 0x803EFCA8-0x803F069C follow it): the asserts of MapTask::GetMapType (game/MapTask.h) put it over.
 void GimmickCommonB0_unk::fn_803EF780(void* data, int size) {
     atn::CsvTab csv(data, size);
     std::vector<std::string> names;
@@ -227,11 +214,6 @@ int GimmickCommonB0_unk::fn_803F06B0() {
     return 0;
 }
 
-// inferred: position of a node matrix (name invented; read through an inline for the register order)
-static inline atn::Vector3 NodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 // inferred: starts a shake of the field camera; the frame keeps its parity (name invented)
 static inline void StartShake_unk(int frames, float width, float height) {
     CameraShake_unk& shake = lbl_8087F430->mCamera.mShake;
@@ -253,10 +235,6 @@ static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::
 
 static inline unsigned char Loop_unk(const atn::Model* model) {
     return model->mTracks[0].m18;
-}
-
-static inline float FrameSpeed_unk() {
-    return lbl_8087EFA8->m3A4;
 }
 
 // inferred: fires the commands of the current motion of the gimmick model
@@ -331,7 +309,7 @@ void GimmickCommonB0_unk::fn_803F0764(GimmickCommon* gimmick) {
                 PSMTXMultVec(mtx, &pos, &pos);
                 MtxPtr node = model->GetNodeMtx_unk(model->fn_800928B0(cmd->mNode, 0));
                 if (node != 0) {
-                    pos += NodePos_unk(node);
+                    pos += GetNodePos_unk(node);
                 } else {
                     pos += gimmick->m6C;
                 }
@@ -354,7 +332,7 @@ void GimmickCommonB0_unk::fn_803F0764(GimmickCommon* gimmick) {
                 PSMTXMultVec(mtx, &pos, &pos);
                 MtxPtr node = model->GetNodeMtx_unk(model->fn_800928B0(cmd->mNode, 0));
                 if (node != 0) {
-                    pos += NodePos_unk(node);
+                    pos += GetNodePos_unk(node);
                 } else {
                     pos += gimmick->m6C;
                 }
@@ -381,7 +359,7 @@ void GimmickCommonB0_unk::fn_803F0764(GimmickCommon* gimmick) {
             PSMTXMultVec(mtx, &pos, &pos);
             MtxPtr node = model->GetNodeMtx_unk(model->fn_800928B0(cmd->mNode, 0));
             if (node != 0) {
-                pos += NodePos_unk(node);
+                pos += GetNodePos_unk(node);
             } else {
                 pos += gimmick->m6C;
             }
@@ -426,7 +404,7 @@ void GimmickCommonB0_unk::fn_803F11F8(atn::MindowsFolder* menu) {
     for (unsigned int i = 0; i < (unsigned int)mCmds.mSize; i++) {
         GimmickMotionCmd_unk* cmd = &mCmds[i];
         char name[0x100];
-        // inferred: the pool has a second zero after "%s %s" (offset 0x44), as if the literal ended in \0
+        // codegen: the pool has a second zero after "%s %s" (offset 0x44), as if the literal ended in \0
         sprintf(name, "%s %s\0", fn_8021823C(cmd->mMotion), sCommandNames[cmd->mType]);
         atn::MindowsFolder* sub = group->fn_8008937C(name);
         sub->fn_800874C8("Frame", &cmd->mFrame, 0, 9999, 1, 0, 0);
@@ -451,7 +429,7 @@ GimmickStateCommand::~GimmickStateCommand() {
 }
 
 // inferred: starts the sounds of the gimmick sound table when the state changes
-// inferred: accessors of the state command (names invented; read through inlines for the register order)
+// codegen: accessors of the state command (names invented; read through inlines for the register order)
 static inline int IdOf_unk(const GimmickCommon* gimmick) {
     return gimmick->mId;
 }
@@ -526,7 +504,7 @@ void GimmickStateCommand::vf10() {
                             node = mGimmick->vf38()->GetNodeMtxByHash_unk(table->mHash);
                         }
                         if (node != 0) {
-                            pos += NodePos_unk(node);
+                            pos += GetNodePos_unk(node);
                         } else {
                             pos += mGimmick->m6C;
                         }

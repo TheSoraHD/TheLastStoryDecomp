@@ -1,10 +1,18 @@
 #include "game/GameConfig_unk.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "MP/Manager2.h"
 #include "atn/EffectManager.h"
 #include "macros.h"
+#include "atn/Util_unk.h"
+#include "game/PlayerManager.h"
+#include "atn/EffectApi_unk.h"
+#include "db/TreasureBoxTable_unk.h"
+#include "gmk/ItemSlotAnime.h"
+#include "gmk/GimmickHelpers_unk.h"
 // inferred: file boundaries from the vtable/RTTI of gmk::DropItem, its own 0.0f in .sdata2 (0x808862C0) and
-// its creator 0x804093B4 (see docs/splits-auto-C.md, group 5)
+// its creator 0x804093B4
 
 #include "gmk/DropItem.h"
 #include "game/GameTask.h"
@@ -20,62 +28,18 @@
 #include "game/MapTask.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "game/GameUI.h"
+#include "game/CharaListeners_unk.h"
+#include <stdlib.h>
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-extern "C" void fn_80444CF8(wchar_t* text, int item, int count, int rare); // inferred: item name
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" atn::Vector3 lbl_807C7030;              // inferred: zero vector
 
 // inferred: the field task (lbl_8087F430)
-extern "C" GameTask* lbl_8087F430;
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager (bullet pool)
-// inferred: segment and capsule of the touch test (names invented)
-struct DropSegment_unk {
-    DropSegment_unk() {}
-    void SetA_unk(const atn::Vector3& v) { mA = v; }
-    void SetB_unk(const atn::Vector3& v) { mB = v; }
-    DropSegment_unk(const atn::Vector3& a, const atn::Vector3& b) : mA(a), mB(b) {}
-    atn::Vector3 mA;
-    atn::Vector3 mB;
-};
-struct DropCapsule_unk {
-    DropCapsule_unk() {}
-    void SetA_unk(const atn::Vector3& v) { mA = v; }
-    void SetB_unk(const atn::Vector3& v) { mB = v; }
-    DropCapsule_unk(const atn::Vector3& a, const atn::Vector3& b, float r) : mA(a), mB(b), mRadius(r) {}
-    atn::Vector3 mA;
-    atn::Vector3 mB;
-    float mRadius;
-};
-extern "C" int fn_80051BC4(const DropSegment_unk* seg, const DropCapsule_unk* capsule);
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "atn/net/Manager.h"
 #include "db/ItemParam_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "db/EquipParam_unk.h"
-extern "C" atn::net::Manager* lbl_8087F628;
 // inferred: items
 extern "C" int fn_80444EFC(CharaTask* chara);
-extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
-extern "C" int fn_80450B84(int table, int arg1, int arg2);
-extern "C" int fn_80450B60(int item);
-extern "C" int fn_8040B394(int item);
 
-// inferred: as in gmk/Item.cpp (the local static is shared with the copy in CharaTask.cpp)
-inline CharaListeners_unk* fn_8014F8F4() {
-    static CharaListeners_unk sListeners;
-    return &sListeners;
-}
 
 // inferred: sound of the pick up and pane of the prompt position
 static const char* const sGetSound = "SE_UICOM_008";
@@ -86,7 +50,7 @@ static const char* const sColorPanes[] = {"col0001_01", "col0003", "col0006"};
 
 // inferred: the player can take items (flag 8 of m54C clear; name invented)
 inline bool IsFree_unk(CharaTask* chara) {
-    return !((chara->m54C & 8) == 8);
+    return !(chara->IsFlag54C_unk(8));
 }
 
 // inferred: the attack can not take items (name invented)
@@ -151,7 +115,7 @@ DropItem::DropItem(atn::Task* parent, int id, int arg)
     if (mLayouts.size() < 2) {
         mLayouts.push_back(layout);
     }
-    for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+    for (DropLayout_unk** it = &mLayouts[0]; it != &mLayouts[mLayouts.size()]; it++) {
         if (*it != 0) {
             (*it)->fn_800D246C(1);
         }
@@ -160,12 +124,12 @@ DropItem::DropItem(atn::Task* parent, int id, int arg)
 
 int DropItem::vf0C() {
     if (fn_803EC91C() == 0 && mSlot.fn_8044E1BC() == 0 && fn_800D3FA4() != 0) {
-        for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+        for (DropLayout_unk** it = &mLayouts[0]; it != &mLayouts[mLayouts.size()]; it++) {
             if (*it != 0) {
                 (*it)->fn_800D246C(0);
             }
         }
-        for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+        for (DropLayout_unk** it = &mLayouts[0]; it != &mLayouts[mLayouts.size()]; it++) {
             if (*it != 0) {
                 (*it)->mFlags |= 4;
             }
@@ -176,7 +140,7 @@ int DropItem::vf0C() {
     return 0;
 }
 
-// inferred: the item waits on the ground until the player (or one of its bullets) touches it
+// codegen: the item waits on the ground until the player (or one of its bullets) touches it
 // The blocked test of a shot is its own if with a continue (inside the || of the other tests the inline
 // bool is kept in a register); IsFree_unk is written !(... == 8) (the original computes the bool).
 void DropItem::vf10() {
@@ -208,12 +172,12 @@ void DropItem::vf10() {
             nearDist *= 0.5f;
             rangeDist /= 1.5f;
         }
-        float camDist = PSVECSquareMag(&(m6C - atn::RenderManager::instance_->mCamera.mPos));
+        float camDist = (m6C - atn::RenderManager::instance_->mCamera.mPos).LengthSq_unk();
         if (!IsEvent_unk() && camDist < 22500.0f) {
-            atn::Vector3 pos = player->mColli.m3C;
+            atn::Vector3 pos = player->mColli.mCapsule.mStart;
             if (m6C.y - 15.0f < pos.y && pos.y < 15.0f + m6C.y) {
                 pos.y = m6C.y;
-                float dist = PSVECSquareMag(&(m6C - pos));
+                float dist = (m6C - pos).LengthSq_unk();
                 if (dist < nearDist * nearDist) {
                     near = 1;
                 }
@@ -261,14 +225,14 @@ void DropItem::vf10() {
                         }
                     }
                     if ((flags & 0x200000) != 0x200000 &&
-                        !((float)__fabs(PSVECSquareMag(&bullet->m20)) < 1.1920929e-7f)) {
-                        DropSegment_unk seg;
-                        seg.SetB_unk(bullet->m08 + bullet->m20);
-                        seg.SetA_unk(bullet->m08 - bullet->m20);
-                        DropCapsule_unk capsule;
+                        !((float)__fabs(bullet->m20.LengthSq_unk()) < 1.1920929e-7f)) {
+                        Segment_unk seg;
+                        seg.SetEnd_unk(bullet->m08 + bullet->m20);
+                        seg.SetStart_unk(bullet->m08 - bullet->m20);
+                        atn::ColliCapsuleShape_unk capsule;
                         capsule.mRadius = 3.5f;
-                        capsule.SetA_unk(m6C + atn::Vector3(0.0f, 3.5f, 0.0f));
-                        capsule.SetB_unk(m6C + atn::Vector3(0.0f, 11.0f, 0.0f));
+                        capsule.SetStart_unk(m6C + atn::Vector3(0.0f, 3.5f, 0.0f));
+                        capsule.SetEnd_unk(m6C + atn::Vector3(0.0f, 11.0f, 0.0f));
                         if (fn_80051BC4(&seg, &capsule) != 0) {
                             touch = 1;
                         }
@@ -405,11 +369,11 @@ void DropItem::vf10() {
 // inferred: draws the prompt with the item name
 // inferred: the original converts the effect colour to 0-255 (ColorToU8_unk, as atn::Color::ToU32) and does
 // not use the result: only the comparisons are left in the code
-// inferred: the layouts of the prompt are set through helpers that take the value once (the original keeps
+// codegen: the layouts of the prompt are set through helpers that take the value once (the original keeps
 // screen.x/screen.y and the pane names in registers across the loops); names invented
 static inline void SetLayoutValue1_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& layouts, const char* name, int index,
                                        float value) {
-    for (DropLayout_unk** it = &layouts.mData[0]; it != &layouts.mData[layouts.mSize]; it++) {
+    for (DropLayout_unk** it = &layouts[0]; it != &layouts[layouts.size()]; it++) {
         if (*it != 0) {
             (*it)->SetValue1_unk(name, index, value);
         }
@@ -417,7 +381,7 @@ static inline void SetLayoutValue1_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& 
 }
 static inline void SetLayoutValue3_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& layouts, const char* name, int index,
                                        float value) {
-    for (DropLayout_unk** it = &layouts.mData[0]; it != &layouts.mData[layouts.mSize]; it++) {
+    for (DropLayout_unk** it = &layouts[0]; it != &layouts[layouts.size()]; it++) {
         if (*it != 0) {
             (*it)->SetValue3_unk(name, value, index);
         }
@@ -425,21 +389,16 @@ static inline void SetLayoutValue3_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& 
 }
 static inline void SetLayoutText_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& layouts, const char* name,
                                      const wchar_t* text) {
-    for (DropLayout_unk** it = &layouts.mData[0]; it != &layouts.mData[layouts.mSize]; it++) {
+    for (DropLayout_unk** it = &layouts[0]; it != &layouts[layouts.size()]; it++) {
         if (*it != 0) {
             (*it)->SetText_unk(name, text);
         }
     }
 }
 
-// inferred: the "take" prompt is shown (the original reads the flags again after the test); distance of two points, the
+// codegen: the "take" prompt is shown (the original reads the flags again after the test); distance of two points, the
 // difference below the named vectors in the stack; names invented
 static inline bool Prompt_unk(const ItemSlotAnime& s) { return s.mFlag26 != 0; }
-static inline float Dist_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 d(a.x - b.x, a.y - b.y, a.z - b.z);
-    return PSVECMag(&d);
-}
-
 void DropItem::vf14() {
     if (vf60() == 0 || mData == 0 || lbl_8087F430 == 0) {
         return;
@@ -448,20 +407,18 @@ void DropItem::vf14() {
         mSlot.mFlag26 = 0;
         mSlot.fn_8044F96C();
     }
-    if (vf38() != 0) {
-        fn_803ED774(vf38());
-    }
-    for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+    DrawMainModel_unk(this);
+    for (DropLayout_unk** it = &mLayouts[0]; it != &mLayouts[mLayouts.size()]; it++) {
         if (*it != 0) {
             (*it)->mFlags |= 4;
         }
     }
-    for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+    for (DropLayout_unk** it = &mLayouts[0]; it != &mLayouts[mLayouts.size()]; it++) {
         if (*it != 0) {
             (*it)->mFrame = 10.0f;
         }
     }
-    for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+    for (DropLayout_unk** it = &mLayouts[0]; it != &mLayouts[mLayouts.size()]; it++) {
         if (*it != 0) {
             (*it)->mSpeed = 0.0f;
         }
@@ -479,9 +436,9 @@ void DropItem::vf14() {
         return;
     }
     const atn::Camera& cam = lbl_8087F430->mCamera.mCamera;
-    Dist_unk(m6C, cam.mPos);
+    (m6C - cam.mPos).Length_unk();
     atn::Vector3 pos(m6C.x + m184.x, m6C.y + m184.y, m6C.z + m184.z);
-    // inferred: rotation of the prompt towards the camera, never read: three dead stores of the original (0.0f in 0x38 and
+    // codegen: rotation of the prompt towards the camera, never read: three dead stores of the original (0.0f in 0x38 and
     // 0x1C, the rotation y of the camera in 0x0C of the stack; 0x8040A570-0x8040A578)
     atn::Vector3 rot;
     float zero = 0.0f;
@@ -507,9 +464,9 @@ void DropItem::vf14() {
     if (0.0f <= screen.z && screen.z <= 1.0f) {
         if (mSlot.fn_80450A78() != 0 &&
             ((mSlot.mFlag31 && (mSlot.IsState56_unk() || mSlot.fn_8044EEC0() != 0)) || !mSlot.mFlag31)) {
-            mLayouts.mData[1]->mFlags &= ~4;
+            mLayouts[1]->mFlags &= ~4;
         } else {
-            mLayouts.mData[0]->mFlags &= ~4;
+            mLayouts[0]->mFlags &= ~4;
         }
         SetLayoutValue1_unk(mLayouts, sPosPane, 0, screen.x);
         SetLayoutValue1_unk(mLayouts, sPosPane, 1, screen.y);
@@ -538,7 +495,7 @@ int DropItem::vf1C() {
 }
 
 void DropItem::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     atn::EfpFile* efp = mEfp;
     do {
         const char* field = csv.fn_8005B9CC();
@@ -598,15 +555,15 @@ int DropItem::vf40(GimmickMsg_unk* msg) {
                     m17C = 1;
                 }
             } else if (fn_8020EF04(mItem) == 0 && mItem == 10004) {
-                mCount = fn_80444EFC((CharaTask*)msg->m10);
+                mCount = fn_80444EFC(msg->m10);
             }
             ok = 1;
         }
         if (msg->m0C == 0) {
             if (msg->m10 != 0) {
-                m6C = ((CharaTask*)msg->m10)->mPos;
+                m6C = msg->m10->mPos;
                 m6C.y += 0.5f;
-                m78 = ((CharaTask*)msg->m10)->mRot;
+                m78 = msg->m10->mRot;
             }
         } else {
             m6C = msg->mVec;
@@ -616,7 +573,8 @@ int DropItem::vf40(GimmickMsg_unk* msg) {
         }
         if (m180 != 0) {
             atn::Vector3 hit;
-            if (lbl_8087EE98->fn_8004ECC0(&hit, m6C + atn::Vector3(0.0f, 10.0f, 0.0f), m6C + atn::Vector3(0.0f, -200.0f, 0.0f), 0x80000000, 0, 0) != 0) {
+            if (lbl_8087EE98->fn_8004ECC0(&hit, m6C + atn::Vector3(0.0f, 10.0f, 0.0f),
+                                          m6C + atn::Vector3(0.0f, -200.0f, 0.0f), 0x80000000, 0, 0) != 0) {
                 m6C = hit;
                 m6C.y += 0.5f;
             }
@@ -638,7 +596,7 @@ int DropItem::vf40(GimmickMsg_unk* msg) {
             m54 = msg->mType;
             m29C = 0xFF;
             mAlpha = 0.0f;
-            // inferred: address of a temporary (accepted by MWCC); a named local changes the stack slots
+            // codegen: address of a temporary (accepted by MWCC); a named local changes the stack slots
             mSlot.fn_8044E418(&(m6C + m184), 25, 25, mData, mCount, m17C, m154);
             if (lbl_8087F3C0->fn_80239D58(this, 0) == 0) {
                 lbl_8087F3C0->mSystem.mLayer = 1;
@@ -678,15 +636,7 @@ int DropItem::vf40(GimmickMsg_unk* msg) {
     msg->m04 = mItem;
     msg->m08 = mCount;
     msg->mVec = m6C;
-    CharaListeners_unk* listeners = fn_8014F8F4();
-    if (listeners->mEnabled != 0) {
-        for (int i = 0; i < (int)listeners->mList.size(); i++) {
-            CharaListener_unk& listener = listeners->mList[i];
-            if (listener.mId == -1 || listener.mId == 11) {
-                listener.mFunc(11, (CharaTask*)this, msg);
-            }
-        }
-    }
+    NotifyListeners_unk(fn_8014F8F4(), 11, this, msg);
     return m54;
 }
 

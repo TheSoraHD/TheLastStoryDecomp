@@ -1,4 +1,5 @@
 #include "atn/EffectManager.h"
+#include "game/EnemySteps_unk.h"
 #include "game/PlayerManager.h"
 #include "game/GameConfig_unk.h"
 #include "game/Np131LivingArmor.h"
@@ -9,27 +10,18 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "game/GameTask.h"
+#include "sdk/mtx.h"
+#include "atn/Pad_unk.h"
+#include "atn/SoundRef.h"
+#include "atn/EffectApi_unk.h"
+#include <stdlib.h>
+#include <math.h>
+#include "game/VecHelpers_unk.h"
 
-extern "C" int rand();
-extern "C" double cos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
-// inferred: bullets (as in gmk/LandMine.cpp)
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: field (lbl_8087F430); the event flags are read with fn_80370A78 and written with fn_80370AE4
-extern "C" GameTask* lbl_8087F430;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 namespace atn {
-struct Camera;
 }
 typedef atn::Camera Camera_unk;
-extern "C" PlayerManager* lbl_8087F8A0;
-extern "C" GameUI* lbl_8087F490;
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg, int arg2, float volume); // inferred: plays a sound
 
 // inferred: colors of the fade of the death sequence (names invented)
 static float sFadeColorFrom = 0.8f;
@@ -67,7 +59,7 @@ int Np131LivingArmor::vf0C() {
 static inline unsigned int StandBytes_unk(unsigned int n) {
     return n * sizeof(GimmickCommon*);
 }
-// inferred: this copy of the buffer's move keeps the size in bytes in a local (registers of the push_back of
+// codegen: this copy of the buffer's move keeps the size in bytes in a local (registers of the push_back of
 // PickArmorStand_unk); same code as the generic one of std/vector.h, where the local breaks other elements
 namespace std {
 template <>
@@ -113,18 +105,11 @@ inline GimmickCommon* PickArmorStand_unk() {
     return result;
 }
 
-// inferred: linear interpolation (name invented)
-inline float LerpF_unk(const float& a, const float& b, float t) {
-    return (b - a) * t + a;
-}
-
-// inferred: speed of the armor when it leaves a high place, forwards; two levels of inline (stack slots of the
+// codegen: speed of the armor when it leaves a high place, forwards; two levels of inline (stack slots of the
 // original); names invented
 static inline void SetForwardSpeed_unk(Np131LivingArmor* armor) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', armor->mRot.y);
-    PSMTXMultVec(m, &v, &v);
+    RotateVec_unk(v, 'y', armor->mRot.y);
     armor->m6B8 = v * 3.0f;
 }
 static inline void JumpOff_unk(Np131LivingArmor* armor) {
@@ -305,18 +290,14 @@ void Np131LivingArmor::fn_80546B84() {
     shape.mEnd = mPos;
     shape.mEnd.y += 0.1f;
     shape.mRadius = 3.0f;
-    *mColli.fn_80315644() = shape;
-    m624.mData[0].m04.mCenter = mPos;
-    m624.mData[0].m04.mRadius = 3.0f;
+    mColli.mCapsule = shape;
+    m624[0].m04.mCenter = mPos;
+    m624[0].m04.mRadius = 3.0f;
 }
 
 void Np131LivingArmor::vf3C(HitMsg_unk* msg, int) {
     if (m58C == 6) {
-        msg->m64 = 3;
-        msg->m90 = 0;
-        msg->m84 = 2;
-        msg->m88 = msg->mData->mC4;
-        msg->m68 = 0;
+        NoDamage_unk(msg, 3, 0, 2);
     } else {
         fn_80151448(msg);
         vf40(msg);
@@ -346,9 +327,7 @@ void Np131LivingArmor::fn_80547468() {
         dir.y = 0.0f;
         if (best < 30.0f) {
             atn::Vector3 front(0.0f, 0.0f, 1.0f);
-            Mtx m;
-            PSMTXRotRad(m, 'y', player->mRot.y);
-            PSMTXMultVec(m, &front, &front);
+            RotateVec_unk(front, 'y', player->mRot.y);
             float dot = PSVECDotProduct(&dir, &front);
             if (dot > (float)cos(0.7853982f)) {
                 if (player->m55C == 6) {

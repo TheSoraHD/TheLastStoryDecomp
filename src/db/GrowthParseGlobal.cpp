@@ -2,17 +2,8 @@
 #include "atn/LoadManager.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
-
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" unsigned long strlen(const char* s);
-extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
+#include "atn/Util_unk.h"
+#include <stdlib.h>
 
 static const char sFileNameStr[] = "/boot/growth_curve.csv";
 static const char* const sFileName = sFileNameStr; // inferred: .rodata array + .sdata2 pointer
@@ -37,8 +28,8 @@ atn::BaseNode* GrowthParseGlobal::vf0C(const char* name) {
 
 extern "C" void fn_8020F84C() {
     unsigned long size = 0;
-    void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
-    atn::Csv csv((const char*)data, size);
+    char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+    atn::Csv csv(data, size);
     int count = 0;
     db::GrowthParseGlobal tree;
     if (sEntries == 0) {
@@ -53,7 +44,7 @@ extern "C" void fn_8020F84C() {
         }
         sEntries = new ((MemoryTag)3, "", "", 0) db::GrowthEntry_unk[count];
         sCount = count;
-        csv.SetData((const char*)data, size);
+        csv.SetData(data, size);
         csv.fn_8005BBF8();
         int i = 0;
         while (csv.fn_8005BBF8() != 0) {

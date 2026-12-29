@@ -8,65 +8,23 @@
 #include "std/string_members.h"
 #include "game/GameTask.h"
 #include "game/BattleTask.h"
+#include "atn/FileList.h"
+#include "game/PlayerManager.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" atn::Vector3 lbl_807C7030;              // inferred: zero vector
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-#include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-// inferred: field (lbl_8087F430); fn_80370AE4 sets an event flag
-extern "C" GameTask* lbl_8087F430;
 
 #include "game/Color4_unk.h"
+#include <stdlib.h>
+#include "game/StartMotion_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 
-// inferred: node position (name invented, as in game/Em209BigGolem.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 // inferred: names invented
-static inline float AngleDiffDeg_unk(float a, float b) {
-    float d = fmod(57.295776f * (a - b), 360.0);
-    if (d > 180.0f) {
-        d -= 360.0f;
-    }
-    if (d < -180.0f) {
-        d += 360.0f;
-    }
-    return d;
-}
 static inline void PlayMotion_unk(atn::Model* model, int motion, int arg3, int arg4) {
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->mTracks[0].m0C = 1.0f;
-    model->fn_80097C08(0, motion, 0.0f, arg3, arg4, 1, 0.1f);
-}
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    StartMotion_unk(*model, motion, arg3, arg4);
 }
 
 Em201ZanGurg::Em201ZanGurg(atn::Task* parent, EnemyInfo_unk* info)
@@ -75,15 +33,7 @@ Em201ZanGurg::Em201ZanGurg(atn::Task* parent, EnemyInfo_unk* info)
     std::string dir("database/chara/special/");
     std::string name("db_ch3006_02_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m14B0.vf0C(path.c_str());
     mFlag22 = 1;
@@ -105,7 +55,7 @@ int Em201ZanGurg::vf0C() {
         mStatus.m18 |= 0x3800000;
         m56C = 0.1f;
         mFlag24 = 0;
-        // inferred: the colours are temporaries passed by address (named locals or a reference helper give
+        // codegen: the colours are temporaries passed by address (named locals or a reference helper give
         // other registers for the flag word and the literal)
         mMotion.fn_80094958("em201_arm_l", &Color4_unk(0.49803925f, 0.49803925f, 0.49803925f, 0.0f),
                             &Color4_unk(1.0f, 1.0f, 1.0f, 0.0f), &Color4_unk(1.0f, 1.0f, 1.0f, 0.0f));
@@ -114,10 +64,7 @@ int Em201ZanGurg::vf0C() {
         } else {
             m16E0 = 150;
         }
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;
@@ -160,7 +107,7 @@ inline void Em201ZanGurg::SelectAttack_unk() {
                 PlayMotion_unk(&mMotion, 0x145, 1, 0);
                 mFB8 = 0.0f;
                 fn_80232B7C(this, 0);
-                PlayEffect_unk(&m16F8, &mMotion);
+                PlayEffectB_unk(&m16F8, &mMotion);
             }
             m16DC = m16E0;
         }
@@ -168,7 +115,7 @@ inline void Em201ZanGurg::SelectAttack_unk() {
 }
 
 void Em201ZanGurg::vf10() {
-    m14B8 = (CharaTask*)lbl_8087F8A0->mHead;
+    m14B8 = lbl_8087F8A0->mHead;
     mLook.fn_80129978(&m14B8->mMotion, "neck", lbl_807C7030, 0.3f);
     m14C0++;
     if (mC58.mC0 == 0 || m14B8 == 0) {
@@ -254,11 +201,7 @@ void Em201ZanGurg::vf3C(HitMsg_unk* msg, int) {
         } else {
             msg->m8C = 1;
         }
-        msg->m64 = 1;
-        msg->m90 = 1;
-        msg->m84 = 1;
-        msg->m88 = msg->mData->mC4;
-        msg->m68 = 0;
+        NoDamage_unk(msg, 1, 1, 1);
         msg->m94 |= 0x8008;
         m6D0.PushBack_unk(CharaPair8_unk(msg->m34, msg->m38));
         return;
@@ -285,11 +228,8 @@ void Em201ZanGurg::vf40(HitMsg_unk* msg) {
     if (msg->m68 != 0 && m16CC == 1) {
         StartKnockback_unk(atn::Vector3(-msg->m28.x, -msg->m28.y, -msg->m28.z));
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
-        vf48();
-        fn_80178A6C();
-        fn_8015495C(0, 1, 1, 1);
-        fn_8016DA4C();
+    if (mStatus.IsState_unk(0x20)) {
+        StopActions_unk(this);
         m58C = 2;
         PlayMotion_unk(&mMotion, 0x2E, 0, 0);
         fn_800EB7A0();
@@ -462,7 +402,7 @@ void Em201ZanGurg::fn_80264C88() {
     }
 }
 
-// inferred: debug menu of the enemy; removed by the linker, only its strings are left in the pool
+// codegen: debug menu of the enemy; removed by the linker, only its strings are left in the pool
 // (after "rightwepoint"). The group name "em305" is the one in the pool.
 void Em201ZanGurg::fn_DebugMenu_unk() {
     atn::MindowsFolder* group = m1704.Load("em305");
@@ -471,5 +411,5 @@ void Em201ZanGurg::fn_DebugMenu_unk() {
     group->fn_80087994("AttackFrequicy", &m16E4, 0, 0);
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

@@ -1,4 +1,5 @@
 #include "game/EnvSeManager.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/AudioDevice.h"
 #include "game/GameTask.h"
@@ -12,42 +13,27 @@
 #include "atn/DrawHelper.h"
 #include "std/string_members.h"
 #include "game/MapTask.h"
+#include "atn/Util_unk.h"
+#include <stdlib.h>
+#include "atn/Se_unk.h"
+#include "db/MapEnvSeTable_unk.h"
+#include "game/SongManager.h"
 
 // Everything below is inferred from EnvSeManager (0x8035DF48..0x80360C5C); names are invented.
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v);
 
-// inferred: accessor of the engine (weak copy 0x8035FC00, called when the inline budget runs out)
+// codegen: accessor of the engine (weak copy 0x8035FC00, called when the inline budget runs out)
 inline atn::AudioDevice* GetEngine_unk() {
     return lbl_8087EE90;
 }
 
 // inferred: sound functions
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" int fn_800C3184(const char* group); // inferred: loads a sound group
-extern "C" int fn_800C31E4();                  // inferred: a sound group is loading
-extern "C" void fn_800C31EC();                 // inferred: releases the sound group
-extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready
 // inferred: loading sounds (db/MapEnvSeTable_unk.cpp)
-extern "C" LoadingEnvSe_unk* fn_80214ED4(int a, int b, int c, int d);
-extern "C" LoadingEnvSe_unk* fn_80214F38(unsigned int se);
-extern "C" bool fn_80215018(LoadingEnvSe_unk* entry, char* buf);
-extern "C" bool fn_80215084(LoadingEnvSe_unk* entry, char* buf);
 
 // inferred: the singleton (.sbss of this file)
 EnvSeManager* lbl_8087F418;
 
-// inferred: field and its event flags (lbl_8087F430)
-extern "C" GameTask* lbl_8087F430;
-
 // inferred: game settings (fn_800F52F8 returns lbl_8087F0A8; weak copy of another file)
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
@@ -56,20 +42,9 @@ inline int IsDebugMenu_unk(GameConfig_unk* config) {
     return config->m07C;
 }
 
-// inferred: debug drawing and camera
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector (.bss, 0x10 bytes)
-
 // inferred: debug menu entries
 typedef void (*EnvSeMenuCallback_unk)(void* arg);
 
-// inferred: shape test of the collision library (as in game/EnvSeBase.cpp)
-struct EnvSeListener_unk {
-    atn::Vector3 mCenter;
-    float mRadius;
-};
-extern "C" int fn_80051CD8(const EnvSeListener_unk* sphere, const void* box); // inferred: sphere in box
-
-extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 
 EnvSeManager* EnvSeManager::fn_8035DF48(atn::Task* parent) {
     if (parent != 0 && lbl_8087F418 == 0) {
@@ -120,7 +95,7 @@ void EnvSeManager::vf10() {
 
 // inferred: draws the name of the area (names of the two helpers invented)
 static inline void DrawName_unk(const EnvSeArea_unk& area, bool current) {
-    atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(area.mMtx.GetTrans_unk());
+    atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(area.mBox.mMtx.GetTrans_unk());
     if (0.0f < screen.z && screen.z < 1.0f) {
         char text[0x100];
         sprintf(text, "Area[%d] %s\0", area.mId, area.mData.mName);
@@ -131,7 +106,7 @@ static inline void DrawName_unk(const EnvSeArea_unk& area, bool current) {
 // inferred: draws the box and the name of the area (`id`: current area)
 static inline void DrawArea_unk(const EnvSeArea_unk& area, int id) {
     bool current = id == area.mId;
-    lbl_8087EEB0->fn_800629F0(lbl_807C7030, area.mSize, 0.0f, current ? 0xFFFF80FF : 0xFF7F407F, &area.mMtx);
+    lbl_8087EEB0->fn_800629F0(lbl_807C7030, area.mBox.mSize, 0.0f, current ? 0xFFFF80FF : 0xFF7F407F, &area.mBox.mMtx);
     DrawName_unk(area, current);
 }
 void EnvSeManager::vf14() {
@@ -197,7 +172,7 @@ void EnvSeManager::fn_8035E858() {
     }
 }
 
-// inferred: the first test reads the state through a reference (the original reads mBgmState again
+// codegen: the first test reads the state through a reference (the original reads mBgmState again
 // for the `== 2` test)
 void EnvSeManager::fn_8035EA2C() {
     if (m74 > 0) {
@@ -227,13 +202,13 @@ void EnvSeManager::fn_8035EA2C() {
             }
             if (area->m5C != 0 && lbl_8087EFE8 != 0) {
                 atn::Vector3 listener = lbl_8087EFE8->mListener.mPos;
-                atn::Vector3 d = listener - area->mMtx.GetTrans_unk();
-                float dist = PSVECSquareMag(&d);
+                atn::Vector3 d = listener - area->mBox.mMtx.GetTrans_unk();
+                float dist = d.LengthSq_unk();
                 if (bestDist > dist) {
-                    EnvSeListener_unk sphere;
+                    atn::Sphere sphere;
                     sphere.mCenter = listener;
                     sphere.mRadius = 2.5f;
-                    if (fn_80051CD8(&sphere, &area->mSize) != 0) {
+                    if (fn_80051CD8(&sphere, &area->mBox) != 0) {
                         bestDist = dist;
                         best = area;
                     }
@@ -321,7 +296,7 @@ void EnvSeManager::fn_8035ECCC() {
     }
 }
 
-// inferred: the loop is an inline of one level (in the function the counter and the offset take swapped
+// codegen: the loop is an inline of one level (in the function the counter and the offset take swapped
 // registers)
 static inline void StopRecords_unk(atn::SimpleArray<EnvSeRecord_unk>& records) {
     for (unsigned int i = 0; i < records.size(); i++) {
@@ -511,7 +486,7 @@ void EnvSeManager::fn_8035F3D4() {
     }
 }
 
-// inferred: the search is an inline of one level (with the loop in the function the counter of point
+// codegen: the search is an inline of one level (with the loop in the function the counter of point
 // sounds and the offset take swapped registers)
 static inline EnvSePoint* FindPoint_unk(atn::SimpleArray<EnvSeRecord_unk>& records, int id) {
     int n = 0;
@@ -531,7 +506,7 @@ EnvSePoint* EnvSeManager::fn_8035FF44(int id) {
     return FindPoint_unk(mRecords, id);
 }
 
-// inferred: the test reads the current id through a reference (the original reads m84 again before
+// codegen: the test reads the current id through a reference (the original reads m84 again before
 // storing it in m88)
 void EnvSeManager::fn_8035FF94(int id, int fade, int wait) {
     EnvSeArea_unk* area = FindArea_unk(id);
@@ -792,5 +767,5 @@ void EnvSeData_unk::fn_80360B40(atn::Csv* csv) {
     csv->fn_8005B9CC();
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

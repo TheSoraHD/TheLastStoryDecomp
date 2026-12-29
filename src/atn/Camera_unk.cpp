@@ -2,32 +2,13 @@
 // moved with the pad (file name invented; probably atn_camera.cpp).
 #include "atn/Camera_unk.h"
 #include "math/VecAssign_unk.h"
-
-extern "C" void C_MTXLookAt(Mtx m, const atn::Vector3* camPos, const atn::Vector3* camUp, const atn::Vector3* target);
-extern "C" void C_MTXPerspective(float m[4][4], float fovy, float aspect, float n, float f);
-extern "C" void C_MTXOrtho(float m[4][4], float t, float b, float l, float r, float n, float f);
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" double cos(double x);
-extern "C" double sin(double x);
-
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A58D0(void* pad, int port);
-extern "C" int fn_800A58F8(void* pad, int port);
-extern "C" int fn_800A55D4(void* pad, int port, int button);           // inferred: button held
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg);   // inferred: stick axis
-extern "C" float fn_800A5648(void* pad, int port, int button);          // inferred: analog button
+#include "sdk/mtx.h"
+#include <math.h>
+#include "atn/Pad_unk.h"
+#include "atn/Helpers_unk.h"
 
 using namespace atn;
 
-// inferred: same helper as in game/CharaTask.cpp
-static inline float LengthSq_unk(const Vector3& v) {
-    return PSVECSquareMag(&v);
-}
 
 // inferred: view matrix (names invented)
 inline Matrix3x4 LookAt_unk(const Vector3& pos, const Vector3& up, const Vector3& target) {
@@ -48,15 +29,6 @@ inline void Ortho_unk(Matrix44_unk& out, float t, float b, float l, float r, flo
     out = m;
 }
 
-// inferred: *this = *this * rot(axis, rad) (as in game/CharaTask.cpp; name invented)
-inline void Rotate_unk(Matrix3x4& mtx, char axis, float rad) {
-    Mtx r;
-    Mtx t;
-    PSMTXRotRad(r, axis, rad);
-    PSMTXConcat(mtx.m, r, t);
-    __MtxCopy(mtx.m, t);
-}
-
 // inferred: rotation rot_z * rot_y * rot_x (names invented)
 inline Matrix3x4 RotZYX_unk(const Vector3& rot) {
     Matrix3x4 m;
@@ -74,7 +46,7 @@ inline Matrix3x4 RotZYX_unk(const Vector3& rot) {
     return m;
 }
 
-// inferred: rotation rot_z * rot_x * rot_y (name invented)
+// codegen: rotation rot_z * rot_x * rot_y (name invented)
 // (the work matrices are declared at the top in this order: their stack slots match the original)
 inline void RotZXY_unk(Matrix3x4* p, float x, float y, float z) {
     Mtx ry;
@@ -135,26 +107,6 @@ inline Vector3 Direction_unk(const Vector3& from, const Vector3& to) {
     return (to - from).GetNormalize();
 }
 
-// inferred: name invented
-inline Vector3 Neg_unk(const Vector3& v) {
-    return Vector3(-v.x, -v.y, -v.z);
-}
-
-// inferred: float wrappers of the math library (names invented)
-static inline float CosF_unk(float x) {
-    return cos(x);
-}
-static inline float SinF_unk(float x) {
-    return sin(x);
-}
-
-// inferred: cross product by value (name invented)
-static inline Vector3 Cross_unk(const Vector3& a, const Vector3& b) {
-    Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
-
 atn::Camera::Camera(int type, int projType)
     : mType(type), mProjType(projType), mPos(1.0f, 1.0f, 1.0f), mTarget(0.0f, 0.0f, 0.0f), mUp(0.0f, 1.0f, 0.0f),
       mRot(0.7853982f, 0.7853982f, 0.0f), mRoll(0.0f), mTop(1.0f), mBottom(-1.0f), mLeft(-1.0f), mRight(1.0f),
@@ -167,7 +119,7 @@ atn::Camera::~Camera() {}
 void Camera_unk::fn_8004B378() {
     switch (mType) {
     case 0: {
-        if (Abs_unk(LengthSq_unk(mPos - mTarget)) < 1.1920929e-7f) {
+        if (Abs_unk((mPos - mTarget).LengthSq_unk()) < 1.1920929e-7f) {
             mTarget.z += 0.1f;
         }
         mView = LookAt_unk(mPos, mUp, mTarget);
@@ -194,8 +146,8 @@ void Camera_unk::fn_8004B378() {
             SetView_unk(mView, x, z, d, t.x, t.y, t.z);
         } else {
             Vector3 side(d.z, 0.0f, -d.x);
-            PSVECNormalize(&d, &d);
-            PSVECNormalize(&side, &side);
+            d.Normalize_unk();
+            side.Normalize_unk();
             Vector3 u;
             atn::VecAssign_unk(u, Cross_unk(d, side));
             float cs = CosF_unk(mRoll);
@@ -270,7 +222,7 @@ bool Camera_unk::fn_8004BF64(float speed, float rotSpeed) {
     Vector3 fwd = Direction_unk(mPos, mTarget);
     Vector3 side;
     PSVECCrossProduct(&fwd, up, &side);
-    if (PSVECSquareMag(&side) < 0.01f) {
+    if (side.LengthSq_unk() < 0.01f) {
         side.Set_unk(0.0f, 0.0f, 1.0f);
     }
 
@@ -333,7 +285,7 @@ bool Camera_unk::fn_8004BF64(float speed, float rotSpeed) {
     flat.z = target.z - pos.z;
     flat.x = target.x - pos.x;
     flat.y = 0.0f;
-    if (PSVECSquareMag(&flat) < 0.01f) {
+    if (flat.LengthSq_unk() < 0.01f) {
         flat.Set_unk(0.0f, 0.0f, 1.0f);
     } else {
         flat.Normalize_unk();

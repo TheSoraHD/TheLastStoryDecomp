@@ -17,7 +17,6 @@ struct Camera;
 }
 typedef atn::Camera Camera_unk;
 namespace atn {
-struct Model;
 }
 extern "C" char* strstr(const char* s, const char* sub);
 
@@ -32,17 +31,13 @@ class EfpFile; // atn/EfpHandle_unk.h
 }
 extern "C" void fn_80232AC4(atn::EffFile*); // inferred: marks the resource as used
 
-
-
-struct EfpData_unk; // atn/EfpData_unk.h
-
 // inferred: one effect started by Play (0x64 bytes; names invented)
 struct EffectEntry_unk {
     EffectEntry_unk() {}
     bool IsMatch_unk(const void* owner, int group) const { return mOwner == owner && (mGroup == group || group == -2); }
 
     atn::EfpFile* mRes;     // 0x00
-    void* mTarget;          // 0x04: model, or node with flag 0x10000
+    void* mTarget;          // 0x04: model, or atn::ModelInstance with flag 0x10000
     const void* mOwner;    // 0x08
     int mGroup;             // 0x0C
     unsigned int mFlags;    // 0x10
@@ -63,14 +58,14 @@ struct EffectEntry_unk {
 
 namespace atn {
 
-
 // inferred: plays the effects (efp resources) of the game
 class EffectManager : public Task, public IRender {
 public:
     void fn_8031564C(int on) { mSystem.m78 = on; } // inferred: weak copy 0x8031564C
     void fn_800F84D0(int layer) { mSystem.mLayer = layer; } // inferred: weak copy 0x800F84D0
     void fn_800F7F98(int replaying) { mSystem.mReplaying = replaying; } // inferred: weak copy 0x800F7F98
-    void* fn_8023A680(atn::EffFile*, int, int, const void*, const atn::Vector3*, const atn::Vector3*, const EffectColor_unk*, int, int, int, float);
+    void* fn_8023A680(atn::EffFile*, int, int, const void*, const atn::Vector3*, const atn::Vector3*,
+                      const EffectColor_unk*, int, int, int, float);
     int fn_8023A8B4(atn::EfpFile*, void*, void*, const atn::Vector3&, const atn::Vector3&, const EffectColor_unk&, int, int, int, float);
     int fn_80239D58(const void*, int);
     void fn_80239DAC(const void*, int, int);
@@ -93,7 +88,7 @@ public:
     void fn_8023A340(EfpFile* res);
     void fn_8023A5A8(int clear);
     void fn_8023A60C(int layer);
-    inline void SetPaused_unk(int paused); // inferred: weak copy 0x80373084 (game/GameTask.cpp); name invented
+    void SetPaused_unk(int paused) { mPaused = paused; } // inferred: weak copy 0x80373084 (game/GameTask.cpp); name invented
     void fn_8023A614(int arg);
     void fn_8023A664(void* arg);
     void fn_8023A678(unsigned int max); // inferred: the argument goes to EffectSystem_unk::fn_8022BEAC (GameTask passes 0x80 or 0x120)

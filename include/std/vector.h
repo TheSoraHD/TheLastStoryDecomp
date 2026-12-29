@@ -18,7 +18,7 @@ struct __vec_allocator_unk {
     void construct(T* p, const T& x) { new (p) T(x); }
 };
 
-// inferred: assertions of the MSL vector compiled out (they only count for the inlining budget)
+// codegen: assertions of the MSL vector compiled out (they only count for the inlining budget)
 #define MSL_VEC_ASSERT_UNK(x) ((void)0)
 #define MSL_VEC_ASSERT10_UNK                                                                                      \
     MSL_VEC_ASSERT_UNK(0);                                                                                          \
@@ -37,7 +37,7 @@ struct __vec_storage_unk {
     __vec_storage_unk() : mData(0), mSize(0), mCap(0) {}
     ~__vec_storage_unk() {
         if (mData != 0) {
-            // inferred: not through clear(); with -ipa file the extra inline level swaps the loop
+            // codegen: not through clear(); with -ipa file the extra inline level swaps the loop
             // registers in atn::FileList::~FileList (0x8006BCE4)
             __shrink_unk(0);
             ::operator delete(mData);
@@ -192,7 +192,7 @@ struct __vec_imp_unk<T*> : public __vec_ptr_base_unk<T> {
     }
 };
 
-// inferred: temporary buffer used when push_back reallocates (0x800DB3EC): storage, number of
+// codegen: temporary buffer used when push_back reallocates (0x800DB3EC): storage, number of
 // elements, capacity, allocator reference and index of the first element. Names invented. The
 // destructor lives in a base class: the original tests the buffer address for null before
 // destroying it (addic. r3, r1, 0x14), and keeps its fields in memory.
@@ -263,7 +263,7 @@ struct __vec_split_unk : public __vec_split_gbase_unk<T> {
             __destroy_front_unk();
         }
     }
-    // inferred: out of the destructor so that its dead loop (elements without a destructor) stays cheap for
+    // codegen: out of the destructor so that its dead loop (elements without a destructor) stays cheap for
     // the inlining budget (R3) of the constructor of atn::RenderManager (push_back<atn::Light>, 0x800BC874)
     void __destroy_front_unk() {
         T* first = begin();
@@ -307,7 +307,7 @@ struct __vec_split_unk : public __vec_split_gbase_unk<T> {
     }
     // inferred: moves [first, last) in front of the stored elements, last one first
     void __push_front_unk(T* first, T* last) {
-        // inferred: POD elements, elements with a destructor and elements with a trivial assignment take
+        // codegen: POD elements, elements with a destructor and elements with a trivial assignment take
         // the loop of resize; the others (assignment of their own, as the asm copy of Vec.h) compare
         // first < last (MWCC then keeps the rotated loop instead of a ctr loop)
         if (((__builtin_trivial_members(T) & 7) == 7) || !(__builtin_trivial_members(T) & 1) ||
@@ -315,7 +315,7 @@ struct __vec_split_unk : public __vec_split_gbase_unk<T> {
             __push_front_resize_unk(first, last);
             return;
         }
-        T* p = mStart + this->mData; // inferred: start index first (registers of p and last in push_back<atn::Vector3>)
+        T* p = mStart + this->mData; // codegen: start index first (registers of p and last in push_back<atn::Vector3>)
         while (first < last) {
             --p;
             --last;
@@ -502,14 +502,14 @@ public:
     // inferred: declarations without parameter names (each name takes an @N in every unit)
     template <class Iterator> vector(Iterator, Iterator);
     // inferred: weak copies 0x80513D34 and 0x80513EC4 (game/NewCampPartsGmk.cpp)
-    // inferred: the release-mode assertions of the copy only count for the inlining budget (R3): without
+    // codegen: the release-mode assertions of the copy only count for the inlining budget (R3): without
     // them the copy constructors of Event::Path (0x8057DC38) and Event::Actor are cheaper than in the
     // original, push_back<Path> takes its candidates and Event::Actor inlines the copies of its members
     // (Event/EventParser_unk ParsePATH_unk, Event/Sequence DataList_unk<Actor>::Add_unk)
     vector(const vector& x) {
         MSL_VEC_ASSERT10_UNK;
         MSL_VEC_ASSERT10_UNK;
-        // inferred: word elements (the POD implementation of MSL) go through one more inline level: with it
+        // codegen: word elements (the POD implementation of MSL) go through one more inline level: with it
         // the registers of the count and of the new storage come out as in the original (IntVector_unk copy,
         // 0x805444C0)
         if (__vec_word_unk<T>::value) {
@@ -545,7 +545,7 @@ public:
     // inferred: weak copy 0x800DB3D4 (atn/TextAnimation.cpp)
     T& back() { return this->mData[this->mSize - 1]; }
     size_type max_size() const { return size_type(-1) / sizeof(T); }
-    // inferred: weak copies of size 0x2F4 for pointer elements (0x800DB3EC, 0x80244CCC, ...),
+    // codegen: weak copies of size 0x2F4 for pointer elements (0x800DB3EC, 0x80244CCC, ...),
     // inlined in atn::LoadMaterial::vf0C (0x804742F4). Defined out of the class and split into
     // small out-of-class helpers: a function that is not declared inline is still inlined by
     // `-inline auto` when it has at most about 13 statements, and its literals go to the file pool
@@ -571,7 +571,7 @@ public:
     void reserve(size_type n) { __reserve_unk(n, (T*)0); }
     // inferred: inlined in the d2anime loader (0x801FFA04, float* elements): new elements are
     // zeroed, removed ones are dropped through __shrink_unk
-    // inferred: one inline level more than the growth (MSL resize(n) forwards; the weak copies 0x8032B314 and
+    // codegen: one inline level more than the growth (MSL resize(n) forwards; the weak copies 0x8032B314 and
     // 0x8032BE88 have the stack slots of the growth temporaries of an inlined resize)
     void resize(size_type n) { __resize_unk(n); }
     void __resize_unk(size_type n) {
@@ -581,7 +581,7 @@ public:
             this->__shrink_unk(n);
         }
     }
-    // inferred: reserve with a length check, elements moved as raw bytes (atn/Xsca_unk 0x805BD4B8,
+    // codegen: reserve with a length check, elements moved as raw bytes (atn/Xsca_unk 0x805BD4B8,
     // 8-byte entries); the check is out of the class so that its message goes to the file pool
     void __reserve_checked_unk(size_type n) {
         if (n > this->mCap) {
@@ -632,7 +632,7 @@ public:
     T* __insert_one_unk(T* pos, const T& x, const bool& flag);
 
 private:
-    // inferred: growth of resize (0x801FFA04, pointer elements); the length check is defined out
+    // codegen: growth of resize (0x801FFA04, pointer elements); the length check is defined out
     // of the class (its "vector length error" goes to the file pool) and auto-inlined
     void __append_unk(size_type n) {
         if (n > this->mCap || this->mSize > this->mCap - n) {
@@ -651,7 +651,7 @@ private:
         buf.__append_n_unk(n, T());
         __swap_out_resize_unk(buf);
     }
-    // inferred: reallocation of resize; float elements reach it through a separate inline level
+    // codegen: reallocation of resize; float elements reach it through a separate inline level
     // (0x8032BE88 keeps the capacity of the dead __recommend_cap_unk in another register)
     void __append_realloc_unk(size_type n) {
         __vec_split_unk<T> buf(&this->mCap);
@@ -685,7 +685,7 @@ private:
             }
         }
     }
-    // inferred: dead growth of expand_by, with the n of expand_by by reference: the original drops it
+    // codegen: dead growth of expand_by, with the n of expand_by by reference: the original drops it
     // whole (no stack slot, compares against 1 left) when push_back is inlined in a loop (Em301LShade
     // fn_802D6004, Event/Manager fn_80484088) and keeps the 1 on the stack otherwise (lights of Event/Manager)
     size_type __recommend_ref_unk(const size_type& n) {
@@ -710,7 +710,7 @@ private:
         }
         return cap;
     }
-    // inferred: growth without the length checks; push_back computes it once for one element and drops the
+    // codegen: growth without the length checks; push_back computes it once for one element and drops the
     // result (dead code that stays when push_back is inlined into a large function, CrowdManager 0x801EB188)
     size_type __recommend_unk(size_type n) {
         size_type cap = this->mCap;
@@ -723,7 +723,7 @@ private:
         }
         return cap;
     }
-    // inferred: same as __recommend_unk, reading the capacity through capacity() (dead code of resize,
+    // codegen: same as __recommend_unk, reading the capacity through capacity() (dead code of resize,
     // 0x8032B314)
     size_type __recommend_cap_unk(size_type n) {
         size_type cap = capacity();
@@ -736,7 +736,7 @@ private:
         }
         return cap;
     }
-    // inferred: allocation of the temporary buffer (split off so that push_back stays within the
+    // codegen: allocation of the temporary buffer (split off so that push_back stays within the
     // auto-inline limit)
     void __vec_set_buf_unk(__vec_split_unk<T>& buf, size_type cap) {
         buf.mData = __vec_alloc_sel_unk<T>::alloc(cap);
@@ -792,7 +792,7 @@ struct __vec_word_sel_unk<T, 0> {
 template <class T>
 struct __vec_alloc_sel_unk : public __vec_word_sel_unk<T, __vec_word_unk<T>::value> {};
 
-// inferred: each inline level reverses the stack slots of the callee (docs/trucos-mwcc.md): the slots of
+// codegen: each inline level reverses the stack slots of the callee (docs/trucos-mwcc.md): the slots of
 // __grow_cap_unk (n, then the two max temporaries) come out as in the original with one more level for
 // generic elements (ColorF_unk push_back 0x8000DE44: n at 0x8; KrakenCommand_unk 0x802D8854) and one level
 // less for pointer, int and float elements (vector<int>::push_back, n at 0x10): an even number of levels
@@ -815,7 +815,7 @@ struct __vec_grow_word_unk<T, 1> {
 template <class T>
 struct __vec_grow_sel_unk : public __vec_grow_word_unk<T, __vec_word_unk<T>::value> {};
 
-// inferred: expand_by with the capacity already read by push_back (its growth is dead code; n is taken by
+// codegen: expand_by with the capacity already read by push_back (its growth is dead code; n is taken by
 // reference, so it keeps a stack slot in some copies, MapPartsBase push_back<atn::AABB_unk>)
 template <class T>
 void vector<T>::__expand_by_cap_unk(size_type n, size_type c) {
@@ -825,7 +825,7 @@ void vector<T>::__expand_by_cap_unk(size_type n, size_type c) {
     __recommend_from_unk(c, n);
 }
 
-// inferred: the size is read in push_back and the capacity one inline level below, and the length check of
+// codegen: the size is read in push_back and the capacity one inline level below, and the length check of
 // the growth uses that capacity: with the size and the capacity in the same function (or the capacity
 // re-read by the check, a common subexpression) the registers of the two come out swapped either in the
 // inlined copies (~73 sites, ChaserNpc::ChaserNpc 0x801805A4) or in the weak copies (0x800DB3EC). The size is
@@ -843,7 +843,7 @@ void vector<T>::__push_unk(size_type n, const T& x) {
     __insert_realloc_unk(1, x);
 }
 
-// inferred: slow path of the push_back specializations of include/Event/EventVector_unk.h and src/Event/Manager.cpp
+// codegen: slow path of the push_back specializations of include/Event/EventVector_unk.h and src/Event/Manager.cpp
 // (0x805428A8; Event/Manager fn_80481B9C calls expand_by 0x8049003C, construct 0x80482400 and realloc
 // 0x80490098). The size is incremented after the call (0x804823C0); it fits in the budget of the constructor
 // of atn::RenderManager (0x800BC874) since the dead loop of ~__vec_split_unk is out of line
@@ -979,7 +979,7 @@ vector<T>::vector(size_type n) {
     __init_n_unk(n);
 }
 
-// inferred: body of vector(n); out of the class so that its message goes to the file pool
+// codegen: body of vector(n); out of the class so that its message goes to the file pool
 template <class T>
 void vector<T>::__init_n_unk(size_type n) {
     if (n != 0) {

@@ -7,38 +7,12 @@
 #include "game/FriendManager.h"
 #include "game/GimmickCommon.h"
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-// inferred: field (lbl_8087F430); the event flags are read with fn_80370A78 and written with fn_80370AE4
-extern "C" GameTask* lbl_8087F430;
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: length
-namespace atn {
-class EffectManager;
-}
-#include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
+#include "game/PlayEffect_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
+#include "game/VecHelpers_unk.h"
 
-// inferred: plays an effect on the model (name invented)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
-// inferred: next character of the player lists (PlayerTask::mNext)
-static inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext;
-}
 
 // inferred: event flags set for each character carried to a mirror ({flag, character id}, one table
 // per value of the flag 206)
@@ -56,7 +30,7 @@ Em002_01BlackSkelton::Em002_01BlackSkelton(atn::Task* parent, void* data)
 
 Em002_01BlackSkelton::~Em002_01BlackSkelton() {}
 
-// inferred: words read into locals of an enum type (names invented): m14A8 in r6 and the number of m14BC in r9, loaded
+// codegen: words read into locals of an enum type (names invented): m14A8 in r6 and the number of m14BC in r9, loaded
 // before the stores of the block (0x80247854, 0x80247864); integers are propagated and the four loads change places
 enum SkeltonWord_unk {
     SKELTON_WORD_NONE_UNK = 0,
@@ -73,8 +47,8 @@ int Em002_01BlackSkelton::vf0C() {
         m14CC = 60;
         SkeltonWord_unk flags = (SkeltonWord_unk)m14A8;
         m14A8 = flags & ~0x04000000;
-        SkeltonWord_unk count = (SkeltonWord_unk)m14BC.mSize;
-        m14BC.mSize = m14BC.mSize - count;
+        SkeltonWord_unk count = (SkeltonWord_unk)m14BC.size();
+        m14BC.mSize = m14BC.size() - count;
         mStatus.m18 |= 0x40;
         mStatus.m18 |= 0x80;
         mStatus.m18 |= 0x100;
@@ -248,15 +222,15 @@ void Em002_01BlackSkelton::fn_80247DA4() {
         return;
     }
     CharaTask* target = 0;
-    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
         int carried = 0;
         for (unsigned int i = 0; i < m14BC.size(); i++) {
             if (m14BC[i] == c) {
                 carried = 1;
             }
         }
-        if (!carried && c->IsActive_unk() && (c->m54C & 0x2000) != 0x2000 && c->mC54 != 0 &&
-            (c->mStatus.m0C & 0x20) == 0x20 && c->fn_8015EB2C()) {
+        if (!carried && c->IsActive_unk() && !c->IsFlag54C_unk(0x2000) && c->mC54 != 0 &&
+            c->mStatus.IsState_unk(0x20) && c->fn_8015EB2C()) {
             target = c;
             break;
         }
@@ -266,7 +240,7 @@ void Em002_01BlackSkelton::fn_80247DA4() {
         float bestDist = 1e16f;
         for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
             if (g->vf60() && g->m50 == 29) {
-                float dist = PSVECSquareMag(&(g->m6C - target->mPos));
+                float dist = (g->m6C - target->mPos).LengthSq_unk();
                 if (dist < bestDist) {
                     best = g;
                     bestDist = dist;
@@ -290,9 +264,7 @@ void Em002_01BlackSkelton::fn_80247FB0() {
             if (m14C8 != 0 && mF54 != 0) {
                 m14B0 = 1;
                 atn::Vector3 pos(0.0f, 0.0f, 5.0f);
-                Mtx m;
-                PSMTXRotRad(m, 'y', m14C8->m78.y);
-                PSMTXMultVec(m, &pos, &pos);
+                RotateVec_unk(pos, 'y', m14C8->m78.y);
                 pos += m14C8->m6C;
                 fn_80170F20(&pos, 0, -1.0f * m14C8->m78.y, -1.0f);
             } else {
@@ -337,9 +309,9 @@ void Em002_01BlackSkelton::fn_8024845C() {
         mRot = d.GetNormalize().ToRotation_unk();
         mRot.y += 3.1415927f;
     } else {
-        CharaTask* chara = (CharaTask*)mF54;
+        CharaTask* chara = mF54;
         chara->mStatus.fn_8012D8B8();
-        switch (fn_80219558(((CharaTask*)mF54)->m50)) {
+        switch (fn_80219558(mF54->m50)) {
         case 2:
             lbl_8087F430->fn_80370AE4(30, 1);
             break;
@@ -353,7 +325,7 @@ void Em002_01BlackSkelton::fn_8024845C() {
             lbl_8087F430->fn_80370AE4(33, 1);
             break;
         }
-        fn_80247C68((CharaTask*)mF54);
+        fn_80247C68(mF54);
         fn_80248A4C(0);
     }
 }
@@ -393,10 +365,7 @@ void Em002_01BlackSkelton::fn_80248A4C(int arg) {
     m14B4 = 0;
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 4;
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     mFC0 = 0;
     m1434 = 30;
     if (arg && lbl_8087F430 != 0 && lbl_8087F430->fn_80375184()) {
@@ -408,10 +377,7 @@ void Em002_01BlackSkelton::fn_80248A4C(int arg) {
             m14BC.push_back(m14B8);
         }
     }
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
-    mMotion.mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(mMotion, 0x2E, 0, 0);
     GimmickMsg_unk msg(2);
     m14C8->vf40(&msg);
     m14B8 = 0;

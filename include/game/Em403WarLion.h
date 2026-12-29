@@ -5,7 +5,7 @@
 #include "game/EnemyTask.h"
 #include "game/ResHandle.h"
 #include "std/vector.h"
-#include "Event/PathCubic.h"
+#include "Event/PathSplinePos_unk.h"
 
 namespace atn {
 struct MotionBuffer;
@@ -20,64 +20,6 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: cubic polynomial of one axis of a segment (16 bytes, read by fn_803272A8); names invented
 // (the same class as Event::PathCubic_unk: the weak vector code of this file uses its @STRING@ name)
 typedef Event::PathCubic_unk WarLionCubic_unk;
-// inferred: lengths of the segments (std::vector<float>, resized by fn_8032BE88)
-struct WarLionPathList_unk : public std::vector<float> {};
-struct WarLionPath_unk {
-    WarLionPath_unk() : m00(0), m04(0.0f) {}
-    inline void Reset_unk();
-    // inferred: point of segment `i` at `u` in [0, 1] (names invented)
-    atn::Vector3 Segment_unk(int i, float u) {
-        if (i < 0) {
-            return m08;
-        }
-        if (i >= m00 - 1) {
-            return m14;
-        }
-        if (m00 < 2) {
-            return lbl_807C7030;
-        }
-        atn::Vector3 r;
-        r.x = m20[i].Eval_unk(u);
-        r.y = m2C[i].Eval_unk(u);
-        r.z = m38[i].Eval_unk(u);
-        return r;
-    }
-    // inferred: point of segment `i` at `u` without range checks (fn_8032C1EC)
-    atn::Vector3 Eval_unk(int i, float u) {
-        atn::Vector3 r;
-        r.x = m20[i].Eval_unk(u);
-        r.y = m2C[i].Eval_unk(u);
-        r.z = m38[i].Eval_unk(u);
-        return r;
-    }
-    // inferred: point at `t` in [0, 1] of the whole path
-    atn::Vector3 GetPos_unk(float t) {
-        if (t <= 0.0f) {
-            return m08;
-        }
-        if (t >= 1.0f) {
-            return m14;
-        }
-        t = m04 * t;
-        for (int i = 0; i < m00 - 1; i++) {
-            float len = m44[i];
-            if (t <= len) {
-                return Segment_unk(i, t == 0.0f ? 0.0f : t / len);
-            }
-            t -= len;
-        }
-        return m08;
-    }
-    int m00;     // inferred: number of points
-    float m04;   // inferred: total length
-    atn::Vector3 m08; // inferred: first point
-    atn::Vector3 m14; // inferred: last point
-    std::vector<WarLionCubic_unk> m20; // inferred: x
-    std::vector<WarLionCubic_unk> m2C; // inferred: y
-    std::vector<WarLionCubic_unk> m38; // inferred: z
-    WarLionPathList_unk m44;
-};
-
 // inferred: size of a list through a reference, and its clear (as in gmk/CharaPathMove.cpp)
 template <class V>
 static inline const unsigned int& WarLionSize_unk(const V& v) {
@@ -88,7 +30,7 @@ static inline void WarLionClear_unk(V& v) {
     unsigned int n = WarLionSize_unk(v);
     v.mSize = WarLionSize_unk(v) - n;
 }
-// inferred: empties two lists; both sizes are read first (registers of 0x80322D8C-0x80322DA0)
+// codegen: empties two lists; both sizes are read first (registers of 0x80322D8C-0x80322DA0)
 template <class A, class B>
 static inline void WarLionClear2_unk(A& a, B& b) {
     unsigned int n = WarLionSize_unk(a);
@@ -96,7 +38,7 @@ static inline void WarLionClear2_unk(A& a, B& b) {
     a.mSize = WarLionSize_unk(a) - n;
     b.mSize = WarLionSize_unk(b) - m;
 }
-// inferred: vector that its constructor clears twice (names invented); the original computes `this + 0x15fc`
+// codegen: vector that its constructor clears twice (names invented); the original computes `this + 0x15fc`
 // before the stores of the constructor (0x80322C9C), as with six stores more that the compiler drops
 struct WarLionVec_unk : public atn::Vector3 {
     WarLionVec_unk() : atn::Vector3(0.0f, 0.0f, 0.0f) { Clear_unk(); }
@@ -109,14 +51,14 @@ struct WarLionVec_unk : public atn::Vector3 {
 };
 
 // inferred: empties the vectors (as gmk/CharaPathMove.cpp)
-inline void WarLionPath_unk::Reset_unk() {
-    m00 = 0;
-    m04 = 0.0f;
-    m08 = lbl_807C7030;
-    m14 = lbl_807C7030;
-    WarLionClear_unk(m20);
-    WarLionClear_unk(m2C);
-    WarLionClear2_unk(m38, m44);
+static inline void ResetPath_unk(Event::PathSpline_unk& path) {
+    path.mNumSegments = 0;
+    path.mLength = 0.0f;
+    path.mStart = lbl_807C7030;
+    path.mEnd = lbl_807C7030;
+    WarLionClear_unk(path.mX);
+    WarLionClear_unk(path.mY);
+    WarLionClear2_unk(path.mZ, path.mLengths);
 }
 
 // inferred: same as ResHandle (name invented)
@@ -162,7 +104,7 @@ public:
     int IsRaging_unk() { return m15EC > 0; }
 
     inline void SetState_unk(int state);
-    void fn_DebugMenu_unk(); // inferred: removed by the linker (only its strings are left)
+    void fn_DebugMenu_unk(); // codegen: removed by the linker (only its strings are left)
     void fn_803241E8();
     void fn_80324A38(const atn::Vector3& rot, int arg, float a, float b);
     void fn_803256F8(atn::MotionBuffer* nodes, int count); // inferred: node pose callback
@@ -195,7 +137,7 @@ public:
     void fn_80329D7C();
     int fn_80329ED8(int* count, atn::Vector3* pos, float* angle);
     void fn_8032A3D4(atn::Vector3* pos, float* angle, const atn::Vector3* target, float rot, float dist);
-    int fn_8032A9F4(WarLionPath_unk* path, int id, int* next);
+    int fn_8032A9F4(Event::PathSpline_unk* path, int id, int* next);
     atn::Vector3 fn_8032A650(int* id, int a, int b);
     atn::Vector3 fn_8032A894(int id, int* next);
     // inferred: next point of the circuit (weak copy at the end of the file)
@@ -220,7 +162,7 @@ public:
     atn::Vector3 m1500;
     atn::Vector3 m150C;
     atn::Vector3 m1518;
-    WarLionPath_unk m1524;
+    Event::PathSpline_unk m1524;
     atn::Vector3 m1574;
     atn::Vector3 m1580;
     unsigned char m158C[0x1598 - 0x158C];

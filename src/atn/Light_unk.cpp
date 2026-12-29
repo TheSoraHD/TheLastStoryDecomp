@@ -4,8 +4,9 @@
 #include "atn/Mindows_unk.h"
 #include "atn/GXDecl.h"
 #include "atn/DrawHelper.h"
+#include "atn/Helpers_unk.h"
+#include <math.h>
 
-extern "C" double sqrt(double x);
 
 atn::Light::Light()
     : mData(0), mType(4), mPos(0.0f, 0.0f, 0.0f), mDir(0.0f, 1.0f, 0.0f), mAttnType(0), mRadius(0.0f) {
@@ -61,7 +62,7 @@ void atn::Light::fn_80079210(const atn::Vector3& pos, const atn::Vector3& dir, c
     mAttnType = 2;
 }
 
-// inferred: value of a track (each call has its own frame variable on the stack)
+// codegen: value of a track (each call has its own frame variable on the stack)
 static inline float EvalTrack_unk(SceneTrack_unk& track, float value) {
     short frame = 0;
     return track.fn_8047202C(frame, value);
@@ -112,20 +113,6 @@ void atn::Light::fn_80079280(float frame) {
     }
 }
 
-// inferred: 0.0-1.0 to 0-255
-static inline unsigned int ToU8_unk(float v) {
-    return v >= 1.0f ? 255 : v <= 0.0f ? 0 : (unsigned int)(255.0f * v + 0.5f);
-}
-
-// inferred: ARGB color for the debug drawing
-static inline unsigned int ToARGB_unk(const LightColor_unk& c) {
-    unsigned int r = ToU8_unk(c.r);
-    unsigned int g = ToU8_unk(c.g);
-    unsigned int b = ToU8_unk(c.b);
-    unsigned int a = ToU8_unk(c.a);
-    return (a << 24) | (r << 16) | (g << 8) | b;
-}
-
 // inferred: radius of a light (name invented)
 static inline float RadiusOf_unk(const atn::Light* light) {
     return light->mRadius;
@@ -134,11 +121,11 @@ static inline float RadiusOf_unk(const atn::Light* light) {
 void atn::Light::fn_800795DC() {
     switch (mType) {
     case 3:
-        lbl_8087EEB0->fn_80063D3C(mPos, RadiusOf_unk(this), 0.0f, ToARGB_unk(mColor));
+        lbl_8087EEB0->fn_80063D3C(mPos, RadiusOf_unk(this), 0.0f, mColor.ToU32());
         break;
     case 2: {
-        // inferred: the color first, then the radius (order of the loads of the original)
-        unsigned int color = ToARGB_unk(mColor);
+        // codegen: the color first, then the radius (order of the loads of the original)
+        unsigned int color = mColor.ToU32();
         float r = mRadius;
         lbl_8087EEB0->fn_800641CC(mPos, mDir, color, 2.0f * r, mAngle, 0.0f);
         break;
@@ -173,12 +160,6 @@ void atn::Light::fn_800798D8(float* a, float* b, float* c) {
     }
 }
 
-// inferred: GX color of a light color
-static inline GXColor ToGXColor_unk(const LightColor_unk& c) {
-    GXColor color = {(unsigned char)(255.0f * c.r), (unsigned char)(255.0f * c.g), (unsigned char)(255.0f * c.b),
-                     (unsigned char)(255.0f * c.a)};
-    return color;
-}
 
 // inferred: direction towards the light; no caller left (stripped by the linker), only its -1.0f stays in the
 // .sdata2 pool before the 1000000.0f of fn_80079994. Body and name invented.

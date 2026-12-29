@@ -4,9 +4,9 @@
 #include "atn/Csv.h"
 #include "std/vector.h"
 
-extern "C" int atoi(const char* s);
 
 #include "game/U16Table_unk.h"
+#include <stdlib.h>
 
 // inferred: the same pair with a constructor, collected in a std::vector while building (the two words in a base: the
 // copies of the vector move them as one word); names invented
@@ -57,7 +57,7 @@ struct __vec_split_unk<U16RunPair_unk> : public __vec_split_base_unk<U16RunPair_
     unsigned int mStart;
 };
 
-// inferred: reallocation of push_back inlined in fn_803CCF68/fn_803CD598: the capacity is read through an alias and
+// codegen: reallocation of push_back inlined in fn_803CCF68/fn_803CD598: the capacity is read through an alias and
 // passed by value to the growth (r27 in the original, 0x803CD67C, ahead of the constants of the loop: with a plain
 // local it goes behind them). Same steps as __alloc_split_unk of std/vector.h
 static inline unsigned int __run_max_unk() { return (unsigned int)-1 / sizeof(U16RunPair_unk); }
@@ -67,9 +67,9 @@ static inline unsigned int __run_grow_unk(unsigned int old, unsigned int n) {
     }
     unsigned int cap = old;
     if (cap < __run_max_unk() / 3) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+        cap += __vec_max_unk((cap + 1) * 3 / 5, n);
     } else if (cap < __run_max_unk() / 3 * 2) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+        cap += __vec_max_unk((cap + 1) / 2, n);
     } else {
         cap = __run_max_unk();
     }
@@ -95,7 +95,6 @@ struct __vec_grow_sel_unk<U16RunPair_unk> {
 };
 
 } // namespace std
-
 
 
 // inferred: builds the table from `count` values

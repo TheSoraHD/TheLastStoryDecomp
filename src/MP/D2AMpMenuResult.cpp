@@ -1,10 +1,11 @@
 #include "MP/D2AMpMenu_unk.h"
+#include "macros.h"
 #include "atn/D2A_Task.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/D2A_Data.h"
 #include "MP/D2AMpMenu.h"
 #include "MP/D2AMpMenuCockpit.h"
 #include "MP/D2AMpMenuResult.h"
-#include "MP/D2AMpMenu_unk.h"
 #include "atn/TextTable_unk.h"
 #include "MP/MpLevel_unk.h"
 #include "game/Inventory.h"
@@ -13,29 +14,18 @@
 #include "db/ItemParam_unk.h"
 #include "MP/Manager2.h"
 #include "game/CharaTask.h"
-
-
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
+#include "atn/SoundRef.h"
 
 #include "db/CharaIdTable_unk.h"
 
 typedef atn::Vector4_unk MpUV_unk; // inferred: texture rectangle
-extern "C" ItemParamEntry_unk* fn_80211480(int id);
-
-extern "C" GameTask* lbl_8087F430;
-
-
-
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 
 #include "MP/MpPoint_unk.h"
+#include "MP/SessionRef_unk.h"
 
 namespace MP {
 
-
-
-// inferred: const (the store of the __sinit is scheduled after the reload of the return address)
+// codegen: const (the store of the __sinit is scheduled after the reload of the return address)
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");
 D2AMpMenuResult* D2AMpMenuResult::sInstance;
 
@@ -277,7 +267,7 @@ static inline void PlaceRows_unk(D2AMpMenuResult* menu) {
         for (int i = 0; i < 8; i++) {
             sprintf(name, "ranking_list%02d", i + 1);
             rect = GetPaneRect_unk(menu->m50, name);
-            (menu->m80[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
+            menu->m80[i]->fn_801F4728("pos0030(1)(1)(1)", &rect);
         }
 }
 // inferred: places the rows in the team mode
@@ -292,7 +282,7 @@ static inline void PlaceItems_unk(D2AMpMenuResult* menu) {
         for (int i = 0; i < 8; i++) {
             sprintf(name, "ranking_list%02d", i + 1);
             rect = GetPaneRect_unk(menu->m54, name);
-            (menu->mA0[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
+            menu->mA0[i]->fn_801F4728("pos0030(1)(1)(1)", &rect);
         }
         rect = GetPaneRect_unk(menu->m54, "item_null");
         menu->mC4->fn_801F4728("pos0026(1)", &rect);
@@ -415,8 +405,7 @@ void D2AMpMenuResult::vf14() {
         fn_800DD3FC(text, L"%s %s\0", lbl_8087F86C->Get_unk(id), result);
         float size;
         float y;
-        float x;
-        x = 319.0f;
+        float x = 319.0f;
         y = 42.0f;
         size = 24.0f;
         float w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 5, 0.0f);
@@ -480,7 +469,7 @@ void D2AMpMenuResult::fn_804C7408() {
     } else {
         rect = GetPaneRect_unk(m48, "profile_null01");
     }
-    (m5C[0])->fn_801F4728("pos0001(1)(1)(1)", &rect);
+    m5C[0]->fn_801F4728("pos0001(1)(1)(1)", &rect);
     rect = GetPaneRect_unk(m5C[0], "rank_null");
     rect.z = -1.0f;
     D2AMpMenuRankMark::sInstance->fn_804B49C0(rect, 0);
@@ -493,18 +482,11 @@ void D2AMpMenuResult::fn_804C7408() {
     }
 }
 
-// inferred: layout of a task (two levels: register of the layout in the calls that set a text)
-static inline atn::D2A_Layout_unk* LayoutOfData_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
-static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
-    return LayoutOfData_unk(&task->mData);
-}
 // inferred: experience of the next level, read through the session manager (MpLevelTable_unk::GetNext_unk)
 static inline int NextExp_unk(MP::Manager2* m, int exp) {
     return m->m610.fn_80507610(exp) != 0 ? m->m610.fn_80507610(exp)->mNext : m->m610.mLevels.mData->mExp;
 }
-// inferred: result of the game (as an inline call it keeps the register of the original)
+// codegen: result of the game (as an inline call it keeps the register of the original)
 static inline PPResult_unk* ResultOf_unk(MP::Manager2* m) {
     return &m->m2B80;
 }
@@ -518,7 +500,8 @@ void D2AMpMenuResult::fn_804C76EC() {
     PPResult_unk* result = ResultOf_unk(lbl_8087F610);
     PPRanking_unk& list = result->m08;
     for (int i = 0; i < (int)list.size(); i++) {
-        if (local->mAid != list[(unsigned int)i].mAid || local->mFlags.m22 != list[(unsigned int)i].mFlags.m22 || list[(unsigned int)i].mFlags.mActive != 1) {
+        if (local->mAid != list[(unsigned int)i].mAid || local->mFlags.m22 != list[(unsigned int)i].mFlags.m22 ||
+            list[(unsigned int)i].mFlags.mActive != 1) {
             continue;
         }
         int id1 = lbl_8087F610->fn_804DD280(1);
@@ -527,7 +510,7 @@ void D2AMpMenuResult::fn_804C76EC() {
             continue;
         }
         PPPlayer_unk* player = &list[(unsigned int)i];
-        atn::net::NetPlayerInfo_unk* slot = &lbl_8087F610->m354.mData[list[(unsigned int)i].mAid];
+        atn::net::NetPlayerInfo_unk* slot = &lbl_8087F610->m354[list[(unsigned int)i].mAid];
         CharaIdEntry_unk* chara = fn_8020924C(list[(unsigned int)i].mB0 + 700000);
         int gain = lbl_8087F610->fn_804E4D70(player);
         int exp;
@@ -570,9 +553,7 @@ void D2AMpMenuResult::fn_804C76EC() {
         if (NextExp_unk(lbl_8087F610, prev) > 0) {
             int base = lbl_8087F610->m610.fn_805075C4(prev)->mExp;
             int next = NextExp_unk(lbl_8087F610, prev);
-#define MAX_UNK(a, b) ((a) > (b) ? (a) : (b))
-#define MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
-            mD8[n] = MIN_UNK(MAX_UNK(1.0f - (float)(base - exp) / (float)next, 0.0f), 1.0f);
+            mD8[n] = MIN(MAX(1.0f - (float)(base - exp) / (float)next, 0.0f), 1.0f);
         }
         if (++n >= 3) {
             break;
@@ -608,7 +589,7 @@ void D2AMpMenuResult::fn_804C7D7C() {
     for (int i = 0; i < (int)list.size(); i++) {
         if (list[(unsigned int)i].mFlags.mActive == 1) {
             PPPlayer_unk* player = &list[(unsigned int)i];
-            atn::net::NetPlayerInfo_unk* slot = &lbl_8087F610->m354.mData[player->mAid];
+            atn::net::NetPlayerInfo_unk* slot = &lbl_8087F610->m354[player->mAid];
             int gain = lbl_8087F610->fn_804E4D70(player);
             int exp;
             if (player->mFlags.m30) {
@@ -656,7 +637,7 @@ void D2AMpMenuResult::fn_804C7D7C() {
                 }
                 sprintf(name, "ranking_list%02d", i + 1);
                 rect = GetPaneRect_unk(m50, name);
-                (m80[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
+                m80[i]->fn_801F4728("pos0030(1)(1)(1)", &rect);
             }
         } else {
             SetPaneText_unk(LayoutOf_unk(m80[i]), "string0006(1)", L"");
@@ -675,11 +656,6 @@ bool D2AMpMenuResult::fn_804C8204() {
     return result;
 }
 
-// inferred: the session manager through a reference: the second read of the global is not a common subexpression of
-// the first one (register of `rank`)
-static inline MP::Manager2*& SessionRef_unk() {
-    return *(MP::Manager2**)&lbl_8087F610;
-}
 void D2AMpMenuResult::fn_804C822C() {
     char name[0x40] = {0};
     wchar_t text[0x100] = {0};
@@ -695,7 +671,7 @@ void D2AMpMenuResult::fn_804C822C() {
     SetPaneText_unk(LayoutOf_unk(mC4), "string0013(1)", str);
     for (int i = 0; i < (int)list.size(); i++) {
         if (list[(unsigned int)i].mFlags.mActive == 1) {
-            atn::net::NetPlayerInfo_unk* slot = &lbl_8087F610->m354.mData[list[(unsigned int)i].mAid];
+            atn::net::NetPlayerInfo_unk* slot = &lbl_8087F610->m354[list[(unsigned int)i].mAid];
             PPPlayer_unk* player = &list[(unsigned int)i];
             if (player != 0) {
                 int item = result->m6B14[player->mAid];
@@ -732,7 +708,7 @@ void D2AMpMenuResult::fn_804C822C() {
                 }
                 sprintf(name, "ranking_list%02d", i + 1);
                 rect = GetPaneRect_unk(m54, name);
-                (mA0[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
+                mA0[i]->fn_801F4728("pos0030(1)(1)(1)", &rect);
             }
         } else {
             SetPaneText_unk(LayoutOf_unk(mA0[i]), "string0006(1)", L"");

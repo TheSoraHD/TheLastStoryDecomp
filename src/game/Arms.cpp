@@ -10,27 +10,20 @@
 #include "std/string_members.h"
 #include "game/BattleTask.h"
 #include "game/ReplayBuffer.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/MtxHelpers_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "sdk/msl.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" unsigned long strlen(const char* s);
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" atn::Matrix3x4 lbl_807C7060;
 
 #include "db/WeaponEffect_unk.h"
-extern "C" std::string fn_8006B2D8(const std::string& path);  // inferred: name without extension
-extern "C" HitInfo_unk* fn_80219E6C(int id);                   // inferred: bullet/skill data by id
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
-
-extern "C" GameTask* lbl_8087F430;
-
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-
+#include "math/Constants_unk.h"
 
 Arms::Arms(int kind, int id, int arg0C, CharaTask* chara, int arg5)
     : m04(kind), m08(id), m0C(arg0C), mModel(0x505), m224(0), m258(0.0f, 0.0f, 0.0f), m264(1.0f, 1.0f, 1.0f),
@@ -163,27 +156,6 @@ static inline void RotateYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
     mtx = t;
 }
 
-// inferred: mtx = mtx * scale(s) (name invented)
-static inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
-    atn::Matrix3x4 t;
-    atn::Matrix3x4 m;
-    PSMTXScale(m.m, s.x, s.y, s.z);
-    PSMTXConcat(mtx.m, m.m, t.m);
-    mtx = t;
-}
-
-// inferred: largest of three values (name invented)
-static inline float Max3_unk(const atn::Vector3& v) {
-    float yz = v.y > v.z ? v.y : v.z;
-    return v.x > yz ? v.x : (v.y > v.z ? v.y : v.z);
-}
-
-// inferred: length of the column `i` of a matrix (name invented; as in game/Gun.cpp)
-static inline float ColumnLength_unk(const atn::Matrix3x4& m, int i) {
-    atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
-    return PSVECMag(&v);
-}
-
 // inferred: sets the world matrix of a model and its largest scale axis (name invented; as in
 // game/Gun.cpp)
 static inline void SetMtx_unk(atn::Model* model, const atn::Matrix3x4& mtx) {
@@ -222,7 +194,7 @@ atn::Vector3 Arms::fn_80044BD4() {
     if (m278 >= 0) {
         return ((atn::Matrix3x4*)GetModel_unk()->GetNodeMtx_unk(m278))->GetTrans_unk();
     }
-    return ((atn::Matrix3x4*)GetModel_unk()->mMtx.m)->GetTrans_unk();
+    return GetModel_unk()->mMtx.GetTrans_unk();
 }
 
 HitInfo_unk* Arms::fn_80044C30(int i) {
@@ -245,24 +217,6 @@ int Arms::fn_80044C50(CharaTask* chara) {
         ret = 1;
     }
     return ret;
-}
-
-// inferred: plays the effect of the weapon on its model (name invented)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 void Arms::fn_80044CCC() {
@@ -412,7 +366,7 @@ int Arms::fn_80044FBC(ArmsCond_unk* cond, int a, int b, unsigned int flags, Char
                     return 1;
                 }
                 if (last != 0 && last->fn_8014FCC4() &&
-                    cond->m0C == ((Arms*)last->m648)->m274->mId - 300) {
+                    cond->m0C == last->m648->m274->mId - 300) {
                     return 1;
                 }
             }

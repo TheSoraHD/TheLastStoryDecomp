@@ -289,22 +289,9 @@ void Loader_unk::fn_80470A54(const BinChunk_unk* header, BinLocs_unk* data) {
     }
 }
 
-// The ((void)0) lines below stand for release asserts: without them these short functions are
-// autoinlined into fn_804716B8, which the original calls out of line (counts found by testing).
+// codegen: noinline in the short ones: the original calls them from fn_804716B8 with bl
 // inferred: chunk 'occt'
-void Loader_unk::fn_80470C20(const BinChunk_unk* header, BinOcct_unk* data) {
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
+__declspec(noinline) void Loader_unk::fn_80470C20(const BinChunk_unk* header, BinOcct_unk* data) {
     data->m14 = __Fix_unk(this, data->m14);
     data->m1C = __Fix_unk(this, data->m1C);
     data->m28 = __Fix_unk(this, data->m28);
@@ -337,34 +324,18 @@ void Loader_unk::fn_80470CC0(const BinChunk_unk* header, BinModel_unk* data) {
     }
 }
 
-// inferred: chunk 'mtrx'
-void Loader_unk::fn_80470FA4(const BinChunk_unk* header, BinMtrx_unk* data) {
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
+// codegen: chunk 'mtrx'
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Loader_unk::fn_80470FA4(const BinChunk_unk* header, BinMtrx_unk* data) {
     data->m18 = __Fix_unk(this, data->m18);
     data->m20 = __Fix_unk(this, data->m20);
     data->m28 = __Fix_unk(this, data->m28);
     data->m30 = __Fix_unk(this, data->m30);
 }
 
-// inferred: chunk 'mesh'
-void Loader_unk::fn_80471078(const BinChunk_unk* header, BinMesh_unk* data) {
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
+// codegen: chunk 'mesh'
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Loader_unk::fn_80471078(const BinChunk_unk* header, BinMesh_unk* data) {
     data->m10 = __Fix_unk(this, data->m10);
     data->m18 = __Fix_unk(this, data->m18);
     data->m50 = __Fix_unk(this, data->m50);
@@ -376,16 +347,9 @@ void Loader_unk::fn_80471078(const BinChunk_unk* header, BinMesh_unk* data) {
     }
 }
 
-// inferred: chunk 'data'
-void Loader_unk::fn_804711B0(const BinChunk_unk* header, BinData_unk* data) {
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
+// codegen: chunk 'data'
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Loader_unk::fn_804711B0(const BinChunk_unk* header, BinData_unk* data) {
     BinDataEntry_unk* entries = data->mEntries;
     for (int i = 0; i < data->mNumEntries; i++) {
         entries[i].m04 = __Fix_unk(this, entries[i].m04);

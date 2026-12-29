@@ -20,52 +20,35 @@
 #include "gmk/Lemon.h"
 #include "game/MapTask.h"
 #include "math/VecAssign_unk.h"
+#include "game/CharaListeners_unk.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
-// inferred: sounds
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
+#include <stdlib.h>
+#include "math/VecNegate_unk.h"
+#include "atn/ColliManagerRef_unk.h"
+#include "atn/EffectApi_unk.h"
 // inferred: weak getter 0x803D6E24 (emitted by game/GameUI)
 inline int GameTask::GetState_unk() const {
     return m54E4;
 }
-extern "C" GameTask* lbl_8087F430;
 // inferred: accessors (weak copies elsewhere; names keep the addresses)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 // inferred: arena (lbl_8087F610)
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
-extern "C" MP::Manager2* lbl_8087F610;
 extern "C" inline MP::Manager2* fn_800F7F90() {
     return lbl_8087F610;
 }
 // inferred: name invented (weak copy 0x803FAEB4)
 inline int IsArenaBattle_unk() {
-    int ret = 0;
-    if (fn_800F7F90() != 0 && (fn_800F7F90())->fn_804EB1AC() != 0) {
-        ret = 1;
-    }
-    return ret;
+    return fn_800F7F90() != 0 && fn_800F7F90()->fn_804EB1AC() != 0;
 }
 // inferred: character managers and lists (accessors, names keep the addresses)
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: player manager
 extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
@@ -85,7 +68,6 @@ extern "C" inline CharaTask* fn_801A03EC(CharaTask* chara) {
     return static_cast<EnemyTask*>(chara)->mNext;
 }
 // inferred: the segment and radius of the capsule (m3C, m48, m54) as a capsule shape (weak copy 0x80315644)
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
@@ -93,87 +75,21 @@ extern "C" inline GameConfig_unk* fn_800F52F8() {
 inline float GameConfig_unk::fn_802F0998() const {
     return -98.1f / (float)(m030 * m030);
 }
-// inferred: collision world and its tests
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-inline ColliManager_unk* fn_801404F8() {
-    return lbl_8087EE98;
-}
 // inferred: dot product
 extern "C" inline float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECDotProduct(&a, &b);
 }
-// inferred: model matrix helpers
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 #include "game/TransMtx_unk.h"
 extern "C" void fn_800F80B8(MtxPtr mtx, const atn::Vector3* rot);
 extern "C" void fn_80316E38(atn::Model* model, MtxPtr mtx);
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
-// inferred: hit request of the explosion when the bullet is of kind 3 (0x20 bytes; names invented)
-struct CannonHit_unk {
-    CannonHit_unk() {
-        m00 = 0;
-        m04 = 0;
-        m08 = 0;
-        m0C = 0;
-        m10 = 0;
-        m14 = -1;
-        m1C_31_28 = 0;
-        m18 = -1;
-    }
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    int m18;
-    unsigned int m1C_31_28 : 4;
-    unsigned int m1C_27_0 : 28;
-};
-extern "C" void fn_8003F030(CannonHit_unk* hit, HitInfo_unk* bullet, CharaTask* owner, const atn::Vector3* pos,
-                            const atn::Vector3* dir, int arg);
-// inferred: listeners (see gmk/Item.cpp)
-inline CharaListeners_unk* fn_8014F8F4() {
-    static CharaListeners_unk sListeners;
-    return &sListeners;
-}
+#include "game/DamageCalc_unk.h"
 inline atn::Vector3 VelTo_unk(const atn::Vector3& d, float frames) {
     float inv = 1.0f / frames;
     return d * inv;
 }
-// inferred: inlined copy of CharaListeners_unk::fn_8014F860 (as in gmk/SparkCube; name invented)
-static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
-    if (listeners->mEnabled != 0) {
-        for (int i = 0; i < (int)listeners->mList.size(); i++) {
-            CharaListener_unk& listener = listeners->mList[i];
-            if (listener.mId == -1 || id == listener.mId) {
-                listener.mFunc(id, (CharaTask*)chara, arg);
-            }
-        }
-    }
-}
 
 static const char* const sSe[4] = {"SE_BTCOM_036", "SE_BTCOM_037", "SE_BTCOM_038"};
 
-// inferred: plays an effect at the model (name invented)
-static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 // inferred: plays an effect at a position (name invented)
 inline void PlayEfpAt_unk(atn::EffectManager* mgr, atn::EfpFile* efp, const atn::Vector3& pos,
                           const atn::Vector3& rot) {
@@ -199,13 +115,9 @@ inline MtxPtr GetNode_unk(atn::Model* model, const char* name) {
     if (index < 0) {
         mtx = 0;
     } else {
-        mtx = model->mMtx.mNodes.mData[index].m;
+        mtx = model->mMtx.mNodes[index].m;
     }
     return mtx;
-}
-// inferred: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
-inline atn::Vector3 atn::Vector3::operator-() const {
-    return atn::Vector3(-x, -y, -z);
 }
 // inferred: vector scaled by a factor (weak copy 0x803FAE8C, also used at 0x80551108)
 inline atn::Vector3 operator*(float f, const atn::Vector3& v) {
@@ -258,7 +170,7 @@ int Cannonball::vf1C() {
 
 void Cannonball::vf20() {
     char lod[256];
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -283,7 +195,7 @@ void Cannonball::vf20() {
 }
 
 void Cannonball::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -322,8 +234,8 @@ void Cannonball::vf10() {
     }
     if (m54 == 8 && m9C == 0 && mDrop == 0) {
         mTimer--;
-        if (fn_800F7F90() != 0 && (fn_800F7F90())->fn_804EB1AC() == 0) {
-            mTimer = mTimer > 2 ? mTimer : 2;
+        if (fn_800F7F90() != 0 && fn_800F7F90()->fn_804EB1AC() == 0) {
+            mTimer = MAX(mTimer, 2);
         }
         if (mTimer <= 0) {
             m9C = 1;
@@ -349,7 +261,7 @@ void Cannonball::vf10() {
             mTimer = 180;
         }
         if (mHolder != 0 && mHolder->fn_80148334() != 0) {
-            mTimer = mTimer > 2 ? mTimer : 2;
+            mTimer = MAX(mTimer, 2);
         }
         if (mTimer <= 0) {
             if (m54 == 2) {
@@ -369,19 +281,19 @@ void Cannonball::vf10() {
         m6C = mModel.fn_80266154()->GetTrans_unk();
     } else {
         if (m54 == 3) {
-            mFallSpeed += (fn_800F52F8())->fn_802F0998();
+            mFallSpeed += fn_800F52F8()->fn_802F0998();
             m6C.y += mFallSpeed;
             atn::Vector3 from(m6C);
             from.y += 10.0f;
             atn::Vector3 hit;
-            if ((fn_801404F8())->fn_8004ECC0(&hit, &from, &m6C, 0x80000020, 0, 0) != 0) {
+            if (fn_801404F8()->fn_8004ECC0(&hit, &from, &m6C, 0x80000020, 0, 0) != 0) {
                 m54 = 4;
                 SetM520_unk(0xFF);
                 m6C = hit;
             }
         } else if (m54 == 5) {
             atn::Vector3 from(m6C);
-            mVel.y += (fn_800F52F8())->fn_802F0998();
+            mVel.y += fn_800F52F8()->fn_802F0998();
             from -= mVel;
             m6C += mVel;
             atn::Vector3 unused;
@@ -390,7 +302,7 @@ void Cannonball::vf10() {
                 mask |= 0x80000000;
             }
             atn::ColliResult_unk res;
-            if ((fn_801404F8())->fn_8004ED34(&res, &from, &m6C, mask, mIgnore, 0) != 0) {
+            if (fn_801404F8()->fn_8004ED34(&res, &from, &m6C, mask, mIgnore, 0) != 0) {
                 if (mDesc->m20 == 1) {
                     if (fn_801A03E8(res.m28, atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.70710677f) {
                         atn::Vector3 n = fn_801A03E8(res.m28, mVel) * res.m28;
@@ -416,7 +328,7 @@ void Cannonball::vf10() {
         } else if (m54 == 6) {
             atn::Vector3 prev(m6C);
             m6C += mVel;
-            mVel.y += 1.5f * (fn_800F52F8())->fn_802F0998();
+            mVel.y += 1.5f * fn_800F52F8()->fn_802F0998();
             m78 = mVel.GetNormalize().ToRotation_unk();
             m78.x += 1.5707964f;
         } else if (m54 == 7) {
@@ -424,17 +336,17 @@ void Cannonball::vf10() {
                 for (CharaTask* chara = fn_802A36B0(fn_8000D9E8()); chara != 0; chara = fn_802A4094(chara)) {
                     if (chara->CanAct_unk()) {
                         atn::Vector3 d = *chara->fn_8013C38C() - m6C;
-                        float r = (chara->GetColli_unk())->fn_80315644()->mRadius;
+                        float r = chara->GetColli_unk()->fn_80315644()->mRadius;
                         r += 1.0f;
                         if (d.LengthSq_unk() < r * r) {
                             fn_803FB870(&m6C, 0, 0);
                         }
                     }
                 }
-                for (CharaTask* chara = (fn_801A03E0())->fn_801A0408(); chara != 0; chara = fn_801A03EC(chara)) {
+                for (CharaTask* chara = fn_801A03E0()->fn_801A0408(); chara != 0; chara = fn_801A03EC(chara)) {
                     if (chara->CanAct_unk()) {
                         atn::Vector3 d = *chara->fn_8013C38C() - m6C;
-                        float r = (chara->GetColli_unk())->fn_80315644()->mRadius;
+                        float r = chara->GetColli_unk()->fn_80315644()->mRadius;
                         r += 8.0f;
                         if (d.LengthSq_unk() < r * r) {
                             fn_803FB870(&m6C, 0, 0);
@@ -457,9 +369,7 @@ void Cannonball::vf14() {
     if (fn_80121F00() != 0 && (unsigned int)(fn_80121F00()->GetState_unk() - 8) <= 3) {
         return;
     }
-    if (vf38() != 0) {
-        fn_803ED774(vf38());
-    }
+    DrawMainModel_unk(this);
 }
 
 // The .sdata2 of this file also has the 1.1920929e-7f of the weak copy of Vector3::ToRotation_unk
@@ -471,11 +381,11 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
     if (msg->m0C == 1 && msg->mType == 5 && msg->mType == m54) {
         return 0;
     }
-    if (fn_800F7F90() != 0 && (fn_800F7F90())->fn_804EB1AC() == 0 && msg->mType == 1) {
+    if (fn_800F7F90() != 0 && fn_800F7F90()->fn_804EB1AC() == 0 && msg->mType == 1) {
         m9C = 1;
     }
     m54 = msg->mType;
-    mHolder = (CharaTask*)msg->m10;
+    mHolder = msg->m10;
     switch (m54) {
     case 1:
         m9C = 1;
@@ -503,7 +413,7 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
         if (mTimer > 0 && skip == 0) {
             lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             fn_80232B7C(this, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfpFuse, &mModel);
+            PlayEffect_unk(lbl_8087F3C0, &mEfpFuse, &mModel);
         }
         if (mId % 1000 != 1) {
             fn_800C344C(sSe[0], &m6C, 0, -1, 1.0f);
@@ -523,7 +433,7 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
         mHolder = 0;
         if (msg->m0C == 1) {
             if (msg->m10 != 0) {
-                ((CharaTask*)msg->m10)->fn_801750FC();
+                msg->m10->fn_801750FC();
             }
             m6C = msg->mVec;
         }
@@ -540,12 +450,12 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
         mTarget = msg->mVec;
         atn::Vector3 d = mTarget - m6C;
         d.y = 0.0f;
-        float mag = PSVECMag(&d);
+        float mag = d.Length_unk();
         float speed = 5.0f;
         float t = mag / speed;
         float dy = m6C.y - mTarget.y;
-        float vy = t * (-0.5f * (fn_800F52F8())->fn_802F0998()) - dy / t;
-        PSVECNormalize(&d, &d);
+        float vy = t * (-0.5f * fn_800F52F8()->fn_802F0998()) - dy / t;
+        d.Normalize_unk();
         d.x *= speed;
         d.y = vy;
         d.z *= speed;
@@ -562,7 +472,7 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
         mTarget = msg->mVec;
         float frames = (float)mTimer;
         mVel = VelTo_unk(mTarget - m6C, frames);
-        float g = (fn_800F52F8())->fn_802F0998();
+        float g = fn_800F52F8()->fn_802F0998();
         mVel.y -= 0.5f * (frames * (1.5f * g));
         fn_800C344C(sSe[2], &m6C, 0, -1, 1.0f);
         break;
@@ -589,11 +499,7 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
 }
 
 int Cannonball::vf60() {
-    int ret = 0;
-    if (mDesc->m7C != 0 && mHolder == 0 && m9C != 0) {
-        ret = 1;
-    }
-    return ret;
+    return mDesc->m7C != 0 && mHolder == 0 && m9C != 0;
 }
 
 void Cannonball::vf4C(CharaTask* chara) {
@@ -627,7 +533,7 @@ void Cannonball::fn_803FB870(const atn::Vector3* pos, CharaTask* owner, int flag
         if (mCanExplode != 0) {
             if ((int)bullet->m02 == 3) {
                 if (owner != 0) {
-                    CannonHit_unk hit;
+                    DamageResult_unk hit;
                     atn::Vector3 at(*pos);
                     fn_8003F030(&hit, bullet, owner, &at, &lbl_807C7030, 0);
                 }
@@ -675,11 +581,11 @@ void Cannonball::fn_803FBC34(const atn::Vector3* pos) {
 int Cannonball::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag) {
     if (vf60() != 0 && flag == 0 && (m54 == 1 || m54 == 7 || m54 == 4)) {
         atn::Vector3 d = m6C - *pos;
-        if (PSVECSquareMag(&d) > 625.0f) {
+        if (d.LengthSq_unk() > 625.0f) {
             return 0;
         }
         atn::Vector3 n(d);
-        PSVECNormalize(&n, &n);
+        n.Normalize_unk();
         return !(PSVECDotProduct(&n, dir) < 0.25881904f);
     }
     return 0;

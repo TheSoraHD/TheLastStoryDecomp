@@ -11,44 +11,26 @@
 #include "math/VecAssign_unk.h"
 #include "atn/ColliBase.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int rand();
 
 #include "db/ColliAttrTable_unk.h"
+#include <stdlib.h>
+#include "atn/EffectApi_unk.h"
+#include "game/VecHelpers_unk.h"
 
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
 namespace atn {
 struct Camera;
-}
-
-// inferred: translation of a node matrix (name invented)
-static inline atn::Vector3 NodePos_unk(MtxPtr mtx) {
-    return atn::Vector3(mtx[0][3], mtx[1][3], mtx[2][3]);
 }
 
 inline atn::Scene* CharaTask::GetLens_unk() {
     return (mMotion.m1DC == 0) ? atn::RenderManager::instance_->mScene : mMotion.m1DC;
 }
 
-#include "math/Color4f_unk.h"
-// inferred: effect color (Color4f_unk) built from an ARGB word (as in game/CharaTask.cpp)
-struct ColorF_unk : public Color4f_unk {
-    ColorF_unk(unsigned int argb) {
-        r = (1.0f / 255.0f) * (float)((argb >> 16) & 0xFF);
-        g = (1.0f / 255.0f) * (float)((argb >> 8) & 0xFF);
-        b = (1.0f / 255.0f) * (float)(argb & 0xFF);
-        a = (1.0f / 255.0f) * (float)(argb >> 24);
-    }
-};
+#include "atn/ColorF_unk.h"
 namespace atn {
 class EffectManager;
 }
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: converts a [0,1] float channel to 0..255 (as in game/ChaserNpc.cpp)
 static inline unsigned int ToU8_unk(float f) {
@@ -94,7 +76,7 @@ void ColliAttrManager::vf10() {
 
 void ColliAttrManager::vf14() {}
 
-// inferred: the first loop is an inline (ResetAll_unk; registers of its index). efp reuses the register
+// codegen: the first loop is an inline (ResetAll_unk; registers of its index). efp reuses the register
 // of attr (assigned to attr itself).
 // inferred: every entry with its own attribute (name invented)
 static inline void ResetAll_unk(ColliAttrManager* self) {
@@ -137,15 +119,14 @@ struct EffName_unk {
     const char* mName;
 };
 
-// logica revisada 2026-12-23
 void ColliAttrManager::fn_80183FFC(int index, int id) {
-    // inferred: the manager through an alias of a local (r31, the first register given: 0x80184010)
+    // codegen: the manager through an alias of a local (r31, the first register given: 0x80184010)
     ColliAttrManager* manager;
     ColliAttrManager*& self = manager;
     self = this;
     ColliAttrEntry_unk* data = fn_8020B1E0(id);
     if (data != 0) {
-        // inferred: name of the effect in a struct of one field (its address is computed from r3, the value just
+        // codegen: name of the effect in a struct of one field (its address is computed from r3, the value just
         // returned, before mEntries is read, and mEff[0] is read again from data: 0x80184030, 0x80184054)
         EffName_unk name;
         name.mName = data->mEff;
@@ -189,7 +170,7 @@ void ColliAttrManager::fn_8018412C(const char* kind, CharaTask* chara, int useNo
 inline void ColliAttrManager::PlayEffect_unk(atn::EffFile* res, const atn::Vector3* pos, const atn::Vector3* rot,
                                              const ColorF_unk& color) {
     fn_80232B7C(this, 0);
-    lbl_8087F3C0->fn_8023A680(res, -1, 0, 0, pos, rot, &color, 0, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A680(res, -1, 0, 0, pos, rot, (const Color4f_unk*)&color, 0, -1, 1, 1.0f);
 }
 
 void ColliAttrManager::fn_80184188(int index, CharaTask* chara, int useNode, int node, const atn::Vector3* ofs) {
@@ -205,7 +186,7 @@ void ColliAttrManager::fn_80184188(int index, CharaTask* chara, int useNode, int
     atn::ColliResult_unk result;
     int attr = fn_80184864(&result, chara, useNode, node);
     if (attr >= 0 && (unsigned int)(attr - 0x1C) > 1) {
-        // inferred: through the reference returned by operator= (a plain assignment swaps r4/r5 of the copy)
+        // codegen: through the reference returned by operator= (a plain assignment swaps r4/r5 of the copy)
         atn::Vector3& p = (pos = result.m10 + *ofs);
         if ((unsigned int)(attr - 0x14) <= 1) {
             p.y = -chara->GetLens_unk()->mPlane.mDist * chara->GetLens_unk()->mPlane.mNormal.y + 0.01f;
@@ -254,7 +235,7 @@ void ColliAttrManager::fn_80184548(const char* kind, CharaTask* chara, int useNo
     atn::SoundRef sound = fn_800C344C(name, &pos, 0, -1, volume);
     atn::SoundManager* cfg = lbl_8087EFE8;
     if (cfg != 0) {
-        // inferred: written out (the inline Rand01_unk schedules the 0.5f load earlier)
+        // codegen: written out (the inline Rand01_unk schedules the 0.5f load earlier)
         sound.fn_800CB688(1.0f + (cfg->mRandomPitch * ((float)(rand() % 1001) / 1000.0f) - 0.5f * cfg->mRandomPitch), 0);
     }
 }
@@ -284,7 +265,7 @@ int ColliAttrManager::fn_80184864(atn::ColliResult_unk* result, CharaTask* chara
     atn::Vector3 to;
     if (useNode) {
         atn::Model* model = &chara->mMotion;
-        atn::VecAssign_unk(from, NodePos_unk(model->GetNodeMtx_unk(model->fn_800928B0(node, 0))) + atn::Vector3(0.0f, 5.0f, 0.0f));
+        atn::VecAssign_unk(from, GetNodePos_unk(model->GetNodeMtx_unk(model->fn_800928B0(node, 0))) + atn::Vector3(0.0f, 5.0f, 0.0f));
     } else {
         atn::VecAssign_unk(from, chara->mPos + atn::Vector3(0.0f, 5.0f, 0.0f));
     }
@@ -297,7 +278,7 @@ int ColliAttrManager::fn_80184864(atn::ColliResult_unk* result, CharaTask* chara
     ColliManager_unk* colli = lbl_8087EE98;
     if (colli->fn_8004ED34(result, &from, &to, chara->fn_80179D44(), &chara->mColli, 0)) {
         if (result->m34 != 0) {
-            return *(int*)result->m34;
+            return result->m34->mId;
         }
         return -1;
     }

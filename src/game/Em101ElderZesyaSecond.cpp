@@ -1,5 +1,6 @@
 #include "db/CharaIdTable_unk.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/EffectManager.h"
 #include "game/SkillEffectManager.h"
 #include "game/Em101ElderZesyaSecond.h"
@@ -19,53 +20,27 @@
 #include "atn/ColliBase.h"
 #include "game/GameSceneFind_unk.h"
 #include "atn/TextTable_unk.h"
+#include "atn/FileList.h"
+#include "atn/Util_unk.h"
+#include "atn/SoundRef.h"
+#include "game/PlayerManager.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
-extern "C" GameTask* lbl_8087F430;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v);
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int atoi(const char* s);
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" atn::Vector3 lbl_807C7030;              // inferred: zero vector
-// inferred: skill effect manager (lbl_8087F9E8, as in gmk/HealPoint.cpp); nonzero while the magic is active
+#include <stdlib.h>
+#include "game/ListGrowAt_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/ShowMessage_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/ReadPlaces_unk.h"
+#include "game/EnemySteps_unk.h"
 
 // inferred: sound effects of the barrier
 static const char* const sSounds_unk[] = {"SE_SP007_001", "SE_SP007_003"};
-
-// inferred: plays an effect on the model (locals in the order of game/Em305Vampire.cpp)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14CC(0), m14D0(0), m14D4(0), m14D8(0), m14DC(0), m14E0(0), m1504(0),
@@ -77,15 +52,7 @@ Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, EnemyInfo_unk* i
     std::string dir("database/chara/special/");
     std::string name("db_em101_03_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m14B0.vf0C(path.c_str());
     m1518.LoadRequest("cm002_00.efp");
@@ -105,19 +72,6 @@ Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, EnemyInfo_unk* i
 
 Em101ElderZesyaSecond::~Em101ElderZesyaSecond() {}
 
-// inferred: element of the reallocation buffer by index (name invented)
-static inline gs::WarpPoint*& BufAt_unk(std::__vec_split_unk<gs::WarpPoint*>* b, unsigned int i) { return b->begin()[i]; }
-
-// inferred: in this copy of push_back the address of the start of the buffer is computed before the index
-// (0x8025AA9C)
-template <>
-inline void std::__vec_split_unk<gs::WarpPoint*>::__append_copies_unk(unsigned int n, gs::WarpPoint* const& x) {
-    for (; n != 0; n--) {
-        BufAt_unk(this, this->mSize) = x;
-        this->mSize++;
-    }
-}
-
 int Em101ElderZesyaSecond::vf0C() {
     if (fn_8013655C() == 0 && (m1438 == 0 || (m1438->mFlags & 2) == 2) && m14B0.fn_80473F50() == 0 &&
         m1518.IsLoading() == 0 && m153C.IsLoading() == 0 && m155C.IsLoading() == 0 &&
@@ -131,14 +85,7 @@ int Em101ElderZesyaSecond::vf0C() {
                 } else if (strcmp(key, "warp_count_dist") == 0) {
                     m14BC = fn_800DC288(csv.fn_8005B9CC());
                 } else if (strcmp(key, "warp_point") == 0) {
-                    int id;
-                    do {
-                        id = fn_800DC12C(csv.fn_8005B9CC());
-                        gs::WarpPoint* place = lbl_8087F430->m10D8->FindPlace_unk(id);
-                        if (place != 0) {
-                            m14C0.push_back(place);
-                        }
-                    } while (id != 0);
+                    ReadPlaces_unk(csv, m14C0);
                 } else if (strcmp(key, "center_warp_point") == 0) {
                     m14CC = lbl_8087F430->m10D8->FindPlace_unk(atoi(csv.fn_8005B9CC()));
                 }
@@ -150,38 +97,17 @@ int Em101ElderZesyaSecond::vf0C() {
         mStatus.m18 |= 0x800000;
         mStatus.m18 |= 0xC000;
         mStatus.m18 |= 0x3000000;
-        atn::ColliSphere::Sphere_unk sphere;
+        atn::Sphere sphere;
         sphere.mRadius = 20.0f;
         sphere.mCenter = atn::Vector3(0.0f, -10000.0f, 0.0f);
         m1580.mSphere = sphere;
         m1580.mFlags |= 3;
         m1580.m0C = this;
         m1580.m20 = 0x80;
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;
-}
-
-// inferred: same as PlayEffect_unk with the manager as a parameter (name invented)
-static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: plays a colored effect on the model (name invented)
@@ -189,12 +115,7 @@ inline void PlayColorEffect_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn:
     mgr->fn_8023A8B4(efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
 }
 
-// inferred: translation of a node matrix (name invented)
-static inline atn::Vector3 GetTrans_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
-// inferred: number of players within `dist` (name invented; as an inline the FPRs f28-f31 match)
+// codegen: number of players within `dist` (name invented; as an inline the FPRs f28-f31 match)
 inline int Em101ElderZesyaSecond::CountNear_unk(float dist) {
     int count = 0;
     atn::Vector3 pos = mPos;
@@ -202,7 +123,7 @@ inline int Em101ElderZesyaSecond::CountNear_unk(float dist) {
     for (; p != 0; p = p->mNext) {
         if (!p->mStatus.IsState_unk(0x20)) {
             atn::Vector3 d = p->mPos - pos;
-            if (PSVECSquareMag(&d) < dist * dist) {
+            if (d.LengthSq_unk() < dist * dist) {
                 count++;
             }
         }
@@ -210,18 +131,10 @@ inline int Em101ElderZesyaSecond::CountNear_unk(float dist) {
     return count;
 }
 
-// inferred: sphere of a collision sphere through an accessor (name invented; the copy through it gives
-// the src/dst registers of the original)
-inline atn::ColliSphere::Sphere_unk* SphereOf_unk(atn::ColliSphere* c) {
-    return &c->mSphere;
-}
-
 // inferred: flag 0xEC while the magic control is casting (name invented)
 static inline void CheckMagic_unk(Em101ElderZesyaSecond* self) {
     if (self->m560 == 30 && self->mControl && (static_cast<chr::ControlMagic*>(self->mControl.get()))->m1D != 0) {
-        if (lbl_8087F430->fn_80370A78(0xEC) == 0) {
-            lbl_8087F430->fn_80370AE4(0xEC, 1);
-        }
+        SetFlagOnce_unk(0xEC);
     }
 }
 
@@ -244,7 +157,7 @@ static inline void PlayBarrier_unk(Em101ElderZesyaSecond* self) {
 }
 
 void Em101ElderZesyaSecond::vf10() {
-    atn::ColliSphere::Sphere_unk sphere;
+    atn::Sphere sphere;
     m14D0 = mC58.mC4;
     if (m14D0 == 0) {
         m14D0 = lbl_8087F8A0->mHead;
@@ -295,10 +208,7 @@ void Em101ElderZesyaSecond::vf10() {
                     lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
                     m58C = 9;
                     fn_8016E970(3);
-                    mMotion.m34C = 1;
-                    mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x6A, 0.0f, 0, 0, 1, 0.1f);
+                    StartMotion_unk(mMotion, 0x6A, 0, 0);
                 } else {
                     m14D4 = 0;
                     m14D8 = 0;
@@ -312,19 +222,14 @@ void Em101ElderZesyaSecond::vf10() {
         }
         case 9: {
             float frame = mMotion.mTracks[0].m08;
-            if ((float)__fabs(frame - 24.0f) < 1.1920929e-7f) {
+            if (atn::Abs_unk(frame - 24.0f) < 1.1920929e-7f) {
                 m1554 = 1;
                 m1558 = 0;
                 PlayBarrier_unk(this);
                 fn_800C344C(sSounds_unk[0], &mPos, 0, -1, 1.0f);
                 int flag = m15D4 == 0 ? 0xE9 : 0xEA;
-                if (lbl_8087F430->fn_80370A78(flag) == 0) {
-                    lbl_8087F430->fn_80370AE4(flag, 1);
-                }
-                wchar_t text[256];
-                memset(text, 0, sizeof(text));
-                fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xA5), m60->mName);
-                lbl_8087F048->fn_80109828(text);
+                SetFlagOnce_unk(flag);
+                ShowCharaMessage_unk(this, 0xA5);
             } else if (frame >= mMotion.fn_80097D7C(0)) {
                 mFB8 = 0.0f;
                 m14D4 = 0;
@@ -352,12 +257,9 @@ void Em101ElderZesyaSecond::vf10() {
                     lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
                     m58C = 10;
                     fn_8016E970(3);
-                    mMotion.m34C = 1;
-                    mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
+                    StartMotion_unk(mMotion, 0x1EA, 0, 0);
                     fn_80232B7C(this, 101);
-                    PlayEffectM_unk(lbl_8087F3C0, &m1530, &mMotion);
+                    PlayEffect_unk(lbl_8087F3C0, &m1530, &mMotion);
                 } else if (m14D0 != 0) {
                     int kind = 1;
                     SkillEffectManager* mgr = lbl_8087F9E8;
@@ -385,13 +287,14 @@ void Em101ElderZesyaSecond::vf10() {
     }
     sphere.mRadius = 20.0f;
     if (m1554 != 0) {
-        atn::Vector3 c = GetTrans_unk(mMotion.GetNodeMtx_unk("spine"));
+        atn::Vector3 c = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
         atn::VecAssign_unk(sphere.mCenter, c);
     } else {
         atn::Vector3 c(0.0f, -10000.0f, 0.0f);
         atn::VecAssign_unk(sphere.mCenter, c);
     }
-    *SphereOf_unk(&m1580) = sphere;
+    atn::Sphere& dst = m1580.mSphere;
+    dst = sphere;
 }
 
 void Em101ElderZesyaSecond::vf14() {
@@ -417,9 +320,7 @@ void Em101ElderZesyaSecond::vf3C(HitMsg_unk* msg, int) {
             }
             if (ok != 0) {
                 if (m15D0 != 0) {
-                    if (lbl_8087F430->fn_80370A78(0xE6) == 0) {
-                        lbl_8087F430->fn_80370AE4(0xE6, 1);
-                    }
+                    SetFlagOnce_unk(0xE6);
                     m15D0 = 0;
                 }
                 fn_8025C624();
@@ -471,15 +372,9 @@ void Em101ElderZesyaSecond::vf40(HitMsg_unk* msg) {
     }
     if (mStatus.IsState_unk(0x20)) {
         if (lbl_8087F430->fn_80370A78(0x26) > 0 && msg->mAttacker != 0 && msg->mAttacker->mType == 0) {
-            vf48();
-            fn_80178A6C();
-            fn_8015495C(0, 1, 1, 1);
-            fn_8016DA4C();
+            StopActions_unk(this);
             m58C = 2;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x2E, 0, 0);
             fn_800EB7A0();
         } else {
             mStatus.fn_8013322C(0x20);
@@ -495,11 +390,11 @@ void Em101ElderZesyaSecond::fn_8025B9EC() {
     atn::Vector3 rot = mRot;
     atn::Vector3 target = m14D0->mPos;
     atn::Vector3 d = target - mPos;
-    PSVECMag(&d);
+    d.Length_unk();
     if (m55C == 7) {
         mRoute.fn_80126214();
         atn::Vector3 move = mRoute.m58;
-        dist = PSVECMag(&move);
+        dist = move.Length_unk();
         if (dist > 0.0001f) {
             rot = move.GetNormalize().ToRotation_unk();
         }
@@ -537,10 +432,7 @@ void Em101ElderZesyaSecond::fn_8025BD1C() {
             lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
             m58C = 8;
             fn_8016E970(3);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x6B, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x6B, 0, 0);
         } else {
             m14D4 = 0;
             m14D8 = 0;
@@ -574,7 +466,7 @@ void Em101ElderZesyaSecond::fn_8025BF58() {
         fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlMagicEnd(this));
         return;
     }
-    if ((float)__fabs(mMotion.mTracks[0].m08 - 12.0f) < 1.1920929e-7f) {
+    if (atn::Abs_unk(mMotion.mTracks[0].m08 - 12.0f) < 1.1920929e-7f) {
         m14E4 = m14D0->mPos;
         atn::Vector3 from = m14E4 + atn::Vector3(0.0f, 1.0f, 0.0f);
         atn::Vector3 to = m14E4 + atn::Vector3(0.0f, -100.0f, 0.0f);
@@ -584,13 +476,10 @@ void Em101ElderZesyaSecond::fn_8025BF58() {
         }
         m14E4 += atn::Vector3(0.0f, 0.0f, 1.0f);
         fn_80232B7C(this, 1000);
-        lbl_8087F3C0->fn_8023A8B4(&m153C, 0, 0, m14E4, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+        PlayEffectAt_unk(&m153C, m14E4, mRot);
         fn_800C31F4("SE_SP016_001_2", 0, -1, 1.0f);
-    } else if ((float)__fabs(mMotion.mTracks[0].m08 - 62.0f) < 1.1920929e-7f) {
-        wchar_t text[256];
-        memset(text, 0, sizeof(text));
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xA3), m60->mName);
-        lbl_8087F048->fn_80109828(text);
+    } else if (atn::Abs_unk(mMotion.mTracks[0].m08 - 62.0f) < 1.1920929e-7f) {
+        ShowCharaMessage_unk(this, 0xA3);
         lbl_8087F048->fn_800FAB80(this, m638, m590, &m14E4, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
     }
 }
@@ -606,10 +495,7 @@ void Em101ElderZesyaSecond::fn_8025C29C(int kind) {
     m14E0 = kind;
     m638 = fn_80219E6C(m14FC[kind]);
     m14F0 = mPos;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x66, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x66, 1, 0);
     mFB8 = 0.0f;
     fn_80232B7C(this, 0);
     if (m14E0 == 0) {
@@ -626,10 +512,7 @@ void Em101ElderZesyaSecond::fn_8025C460() {
     lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
     m58C = 11;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x1EA, 0, 0);
     fn_8025C7A8(&m1508, &m1514);
     atn::ColliResult_unk result;
     mPos = m1508;
@@ -649,11 +532,7 @@ void Em101ElderZesyaSecond::fn_8025C624() {
     fn_80232B7C(0, 0);
     PlayEffect_unk(&m1574, &mMotion);
     fn_800C344C(sSounds_unk[1], &mPos, 0, -1, 1.0f);
-    GameTask* field = lbl_8087F430;
-    field->mCamera.mShake.mFrame %= 2;
-    field->mCamera.mShake.mLength = 5;
-    field->mCamera.mShake.mWidth = 1.0f;
-    field->mCamera.mShake.mHeight = 2.0f;
+    ShakeCamera_unk(lbl_8087F430, 5, 1.0f, 2.0f);
     m15DC++;
     if (m15DC < 2) {
         m15D4 = 0;
@@ -664,14 +543,6 @@ void Em101ElderZesyaSecond::fn_8025C624() {
     }
 }
 
-// inferred: std::swap of two pointers (name invented)
-template <class T>
-static inline void Swap_unk(T& a, T& b) {
-    T t = a;
-    a = b;
-    b = t;
-}
-
 int Em101ElderZesyaSecond::fn_8025C7A8(atn::Vector3* pos, float* rot) {
     if (m14C0.size() == 0) {
         return 0;
@@ -679,10 +550,10 @@ int Em101ElderZesyaSecond::fn_8025C7A8(atn::Vector3* pos, float* rot) {
     for (unsigned int i = 0; i < m14C0.size() - 1; i++) {
         for (unsigned int j = m14C0.size() - 1; j > i; j--) {
             atn::Vector3 a = m14C0[j]->mPos - mPos;
-            float da = PSVECSquareMag(&a);
+            float da = a.LengthSq_unk();
             unsigned int k = j - 1;
             atn::Vector3 b = m14C0[k]->mPos - mPos;
-            if (da > PSVECSquareMag(&b)) {
+            if (da > b.LengthSq_unk()) {
                 Swap_unk(m14C0[j], m14C0[k]);
             }
         }
@@ -710,5 +581,5 @@ int Em101ElderZesyaSecond::vf4C(void* attacker, HitInfo_unk* hit, int arg, const
     return 0;
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

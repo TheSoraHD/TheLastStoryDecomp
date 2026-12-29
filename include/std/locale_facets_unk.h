@@ -43,7 +43,7 @@ struct __locale_imp {
 template <class C, class T = char_traits<C> >
 class ostreambuf_iterator {
 public:
-    // inferred: result of a write, kept in an object (its register comes after the ones of the plain locals in the
+    // codegen: result of a write, kept in an object (its register comes after the ones of the plain locals in the
     // integer do_put functions, 0x8023C6F4-0x8023F5A4)
     struct __fail_unk {
         __fail_unk() : b_(false) {}
@@ -71,7 +71,7 @@ public:
     basic_streambuf<C, T>* sbuf_;
 };
 
-// inferred: the facet of a locale, created and installed on first use; the facet is built before the id is read
+// codegen: the facet of a locale, created and installed on first use; the facet is built before the id is read
 // again and the table of the locale is loaded after it (do_put(long) 0x8023C6F4, basic_ios::init 0x80393BEC)
 template <class Facet>
 inline const Facet& use_facet(const locale& loc) {
@@ -222,7 +222,7 @@ inline void __reverse_unk(I first, I last) {
     __reverse_unk(first, last, random_access_iterator_tag());
 }
 
-// inferred: a name of a facet, or nan and inf (one inline level more than operator= alone: the stack slots of the
+// codegen: a name of a facet, or nan and inf (one inline level more than operator= alone: the stack slots of the
 // iterator tags are in the order of the original, 0x80243188 and 0x8023F848)
 template <class C>
 inline void __set_name_unk(basic_string<C>& s, const basic_string<C>& n) { s = n; }
@@ -650,7 +650,7 @@ typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base&
 
 // inferred: integer output (weak copy 0x8023BA10): octal and hexadecimal go through the unsigned long put;
 // a failed put sets badbit and failbit
-// inferred: the fill goes through int (lbz r4; extsb r6,r4 at 0x8023BC74); the sentry is inlined with the bodies of
+// codegen: the fill goes through int (lbz r4; extsb r6,r4 at 0x8023BC74); the sentry is inlined with the bodies of
 // std/ostream_sentry_unk.h
 template <class C, class T>
 basic_ostream<C, T>& basic_ostream<C, T>::operator<<(int n) {

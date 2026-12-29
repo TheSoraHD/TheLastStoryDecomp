@@ -4,19 +4,12 @@
 #include "atn/GraphicsDevice.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/Memory.h"
+#include "atn/Util_unk.h"
+#include "sdk/msl.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);    // inferred: string to integer (atoi)
-
-// inferred: debug menu (class unknown): groups, toggles and sliders
 
 #include "atn/Mindows_unk.h" // inferred: the debug menu (lbl_8087EF10; its root at 0x10)
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 atn::RenderConfig* lbl_8087EFA8; // inferred: the instance (.sbss of this unit, 0x8087EFA8)
 
 // inferred: creates the render settings
@@ -37,7 +30,7 @@ static inline atn::MindowsFolder* CreateRoot_unk(atn::MindowsFolder*& handle, co
     }
     return 0;
 }
-// inferred: debug menu of the gamma block (always inlined, name invented). The slider takes the address at a byte offset
+// codegen: debug menu of the gamma block (always inlined, name invented). The slider takes the address at a byte offset
 // (i * 4): the original keeps that offset in its own register (r27, `add r5, r31, r27; addi r5, r5, 0x3E8`)
 static inline void GammaMenu_unk(GammaParams_unk* gamma, atn::MindowsFolder* menu) {
     menu->fn_80087994("Enabled", &gamma->mEnable, 0, 0);
@@ -468,15 +461,11 @@ void GammaParams_unk::fn_800BC328(RsCsv_unk* csv) {
 
 // inferred: draw sort key of a model (called by atn/ModelDraw_unk): 6 low bits of m04, bits 4-26
 // of the address of the material m08 and its sort mode (m08->m44) in the top 4 bits; names invented
+#include "atn/DrawCmd_unk.h"
 #include "atn/Material_unk.h"
-struct RsSortKey_unk {
-    unsigned int mKey;
-    unsigned int m04;
-    Material_unk* m08;
-};
-extern "C" void fn_800BC438(RsSortKey_unk* k) {
-    k->mKey = ((((unsigned int)k->m08 >> 4) & 0x7FFFFF) << 6) | (k->m04 & 0x3F);
+extern "C" void fn_800BC438(DrawCmd_unk* k) {
+    k->m00 = ((((unsigned int)k->m08 >> 4) & 0x7FFFFF) << 6) | (k->m04 & 0x3F);
     if (k->m08 != 0) {
-        k->mKey |= k->m08->m44 << 28;
+        k->m00 |= k->m08->m44 << 28;
     }
 }

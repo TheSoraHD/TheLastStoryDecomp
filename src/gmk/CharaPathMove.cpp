@@ -4,8 +4,13 @@
 #include "atn/Memory.h"
 #include "std/string_members.h"
 #include "atn/DrawHelper.h"
+#include "atn/Util_unk.h"
+#include "atn/FilePath_unk.h"
+#include <stdlib.h>
+#include "chr/ControlHelpers_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
-// inferred: the destroy loop of the strings with the size in a local, as in game/MapPartsArea (the count of ~CharaPathMove
+// codegen: the destroy loop of the strings with the size in a local, as in game/MapPartsArea (the count of ~CharaPathMove
 // opens r27, 0x8043D898, before the loop that deletes the characters takes its registers)
 namespace std {
 template <>
@@ -22,17 +27,8 @@ inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
 }
 } // namespace std
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int rand();
-extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
-extern "C" float fn_800DC288(const char* s);  // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);    // inferred: string to int
 extern "C" void fn_8032AF90(gmk::PathData_unk* path, std::vector<atn::Vector3>* points); // inferred: builds the path
 #include "std/vector_vec3_unk.h"
-// inferred: debug drawing
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: clear of a vector of trivially destructible elements (MSL erases the range; name
 // invented)
@@ -77,7 +73,7 @@ CharaPathMove::~CharaPathMove() {
 }
 
 // inferred: address of the indexed character pointer.
-// inferred: size() of a vector of pointers (MSL shares one copy for all of them; called out of line by
+// codegen: size() of a vector of pointers (MSL shares one copy for all of them; called out of line by
 // vf20, which is over the inline budget)
 extern "C" unsigned int fn_800E0AA8(const PathCharaList_unk* v);
 extern "C" PathChara_unk** fn_8043D930(PathCharaList_unk* charas, unsigned int index) {
@@ -164,87 +160,7 @@ int CharaPathMove::vf1C() {
 
 inline GmkChara* CreateChara_unk(atn::Task* parent, const std::string& path);
 
-// inferred: asserts of the debug build, empty in release: they only count for the inline budget (with
-// them vf20 goes over it and calls every helper out of line, as the original)
-#define CPM_ASSERT_UNK(x) ((void)0)
-
-// logica revisada 2026-12-23
 inline void PathData_unk::fn_8043E07C() {
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
-    CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
     m00 = 0;
     m04 = 0.0f;
     m08 = lbl_807C7030;
@@ -259,7 +175,7 @@ inline PathChara_unk::PathChara_unk(CharaPathMove* owner)
     : mOwner(owner), mState(0), mChara(0), m0C(lbl_807C7030), m18(lbl_807C7030), mSpeed(0.2f), mPoint(0),
       mTimer(0) {}
 
-// inferred: creates the character of the file `path` (name invented; also inline in gmk/CharaObj.cpp,
+// codegen: creates the character of the file `path` (name invented; also inline in gmk/CharaObj.cpp,
 // which emits its weak empty names)
 inline GmkChara* CreateChara_unk(atn::Task* parent, const std::string& path) {
     if (parent != 0) {
@@ -268,7 +184,7 @@ inline GmkChara* CreateChara_unk(atn::Task* parent, const std::string& path) {
     return 0;
 }
 
-// The original goes over the inline budget (docs/inlining.md; here with the empty asserts of fn_8043E07C): the path reset, the
+// The original goes over the inline budget (docs/inlining.md): the path reset, the
 // clears, the CSV constructor (fn_803EFCA8), the string/vector members (fn_8003E4A4,
 // fn_8020A780, fn_801207D4, push_back 0x8032AC1C, fn_8004212C, fn_800E0AA8), the character creation
 // (0x8043E134) and push_back (0x8043E1F0) are all called out of line, as here.
@@ -317,9 +233,6 @@ void CharaPathMove::vf20() {
     }
 }
 
-
-
-
 // emitted here in the original (weak copy 0x8043E1F0 after the helpers of vf20)
 } // namespace gmk
 namespace gmk {
@@ -346,7 +259,7 @@ int CharaPathMove::vf60() {
 
 } // namespace gmk
 
-// inferred: function without callers that the linker removes: in the original the .sdata2 of the file has the 1.0f
+// codegen: function without callers that the linker removes: in the original the .sdata2 of the file has the 1.0f
 // used by PathChara_unk::fn_8043E770 before the constants of CharaPathMove::vf6C; it recreates that order (name
 // and body invented, as LayerOcclusionPool_unk of atn/LayerOcclusionCPU.cpp)
 extern "C" float CharaPathMovePool_unk() {
@@ -358,12 +271,7 @@ namespace gmk {
 void CharaPathMove::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
     group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
     group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
     group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
@@ -381,17 +289,15 @@ void PathChara_unk::fn_8043E6B0(const char* motion, float speed, std::vector<std
     mSpeed = speed;
 }
 
-// inferred: upper bound of the wait between walks (name invented; read through an inline, found with the
-// Val_unk probe)
+// inferred: upper bound of the wait between walks (name invented)
 static inline int UpperIntervalOf_unk(const gmk::CharaPathMove* owner) {
     return owner->mUpperInterval;
 }
 
-// inferred: the owner in a local for the first point, the yaw with ToRotationZ_unk (z rounded once) and the
-// interval through UpperIntervalOf_unk (Val_unk probe)
-void PathChara_unk::fn_8043E770() {
-    ((void)0); // inferred: assertions compiled out (keep the function out of line in Start/vf10)
-    ((void)0);
+// codegen: the owner in a local for the first point, the yaw with ToRotationZ_unk (z rounded once) and the
+// interval through UpperIntervalOf_unk
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void PathChara_unk::fn_8043E770() {
     if (mOwner != 0 && mChara != 0) {
         CharaPathMove* owner = mOwner;
         if (owner->mPoints.size() >= 2) {
@@ -411,9 +317,6 @@ void PathChara_unk::fn_8043E770() {
 // inferred: names invented
 static inline float YawOf_unk(const atn::Vector3& rot) {
     return rot.y;
-}
-static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) {
-    chara->mPos = pos;
 }
 static inline void SetRot_unk(CharaTask* chara, const atn::Vector3& rot) {
     chara->mRot = rot;
@@ -488,5 +391,5 @@ void PathChara_unk::fn_8043EA64(int skip) {
 
 } // namespace gmk
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

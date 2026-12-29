@@ -19,7 +19,7 @@ typedef atn::D2A_TaskInstanceBase<32, 8> GameLayout_unk;
 // inferred from __vt__16GameChoiceWindow (0x8078B4D0): the four choices of a message (0x88 bytes)
 class GameChoiceWindow : public atn::Task {
 public:
-    static GameChoiceWindow* Create_unk(atn::Task* parent); // inferred: removed by the linker
+    static GameChoiceWindow* Create_unk(atn::Task* parent); // codegen: removed by the linker
     GameChoiceWindow(atn::Task* parent); // 0x803B434C
     virtual ~GameChoiceWindow();         // 0x803B443C
     virtual int vf0C();                  // 0x803B4494
@@ -61,7 +61,7 @@ public:
 class GameMessageWindow : public atn::Task {
 public:
     static GameMessageWindow* fn_803B5470(atn::Task* parent); // inferred: creates the window
-    GameMessageWindow(atn::Task* parent); // inferred: inlined in fn_803B5470, removed by the linker
+    GameMessageWindow(atn::Task* parent); // codegen: inlined in fn_803B5470, removed by the linker
     virtual ~GameMessageWindow(); // 0x803B5564
     virtual int vf0C();           // 0x803B55BC
     virtual void vf10();          // 0x803B5618

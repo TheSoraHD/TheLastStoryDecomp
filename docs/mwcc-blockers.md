@@ -1,4 +1,11 @@
-# Rama `mwcc-blockers` (2026-10-21): bloqueos recurrentes de MWCC
+# Bloqueos de MWCC: qué se investigó y qué salió
+
+Búscalo con `grep` por la dirección, la clase o el síntoma; no se lee entero. **Desde el 2026-12-29 no queda ningún bloqueo abierto:** todas las funciones están al 100 %. Lo que aquí aparece como pendiente se cerró después; vale como registro de lo que se probó y de cómo decide el compilador. Las reglas ya confirmadas están en `docs/formas-mwcc.md` y `docs/inlining.md`.
+
+> Las notas de lotes que se citan aquí (`docs/<lote>.md`) se leen con `git show 1712148e:docs/<fichero>` (ver `docs/historial.md`).
+
+## `mwcc-blockers` (2026-10-21)
+
 
 Propuesta C de `SIGUIENTE_sesion.md`: 4 agentes, uno por bloqueo, cada uno en su copia del repo y
 su rama `agent-N`, con tope de ~30 intentos documentados. Condicion de commit: `main.dol: OK`,

@@ -8,39 +8,17 @@
 #include "atn/RenderManager.h"
 #include "game/PlayerTask.h"
 #include "game/CharaManager.h"
-
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" ChaseManager* lbl_8087F098;
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include <stdlib.h>
+#include "gmk/CameraDist_unk.h"
+#include "game/PlayerManager.h"
+#include "db/HairBackControl_unk.h"
+#include "gmk/GimmickMath_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 static const char* const sSe[] = {"SE_EVCOM_013", "SE_DGCOM_010"};
 
-// inferred: squared distance of the camera (name invented)
-static inline float CameraDistSq_unk(const atn::Vector3& pos) {
-    atn::Vector3 d = atn::RenderManager::instance_->mCamera.mPos - pos;
-    return PSVECSquareMag(&d);
-}
-static inline float Rand_unk() {
-    return rand() % 1001 / 1000.0f;
-}
-// inferred: *this = *this * rot(axis, rad) (name invented)
-static inline void Rotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {
-    Mtx r;
-    Mtx t;
-    PSMTXRotRad(r, axis, rad);
-    PSMTXConcat(mtx.m, r, t);
-    __MtxCopy(mtx.m, t);
-}
 // inferred: rotation z, then y, then x (name invented)
 static inline void RotateZYX_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
     if (0.0f != rot.z) {
@@ -83,7 +61,7 @@ LemonBucket::LemonBucket(atn::Task* parent, GimmickDesc_unk* desc)
 int LemonBucket::vf0C() {
     if (fn_803EC91C() == 0 && fn_800D3FA4() != 0) {
         m54 = 1;
-        for (unsigned int i = 0; i < (unsigned int)mLemons.mSize; i++) {
+        for (unsigned int i = 0; i < (unsigned int)mLemons.size(); i++) {
             GimmickCommon* lemon = mLemons[i];
             lemon->mFlags |= 4;
         }
@@ -94,25 +72,11 @@ int LemonBucket::vf0C() {
 
 void LemonBucket::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     GimmickMsg_unk msg(1);
     vf40(&msg);
 }
 
-// inferred: updates the material fades and the node switches of the model (names invented; the
-// inlines give the loop registers of the original)
-static inline void UpdateFades_unk(atn::SimpleArray<GimmickMaterialFade_unk>& fades, atn::Model* model) {
-    for (unsigned int i = 0; i < fades.mSize; i++) {
-        fades[i].fn_803EBE74(model);
-    }
-}
-static inline void UpdateSwitches_unk(atn::SimpleArray<GimmickMotionSwitch_unk>& switches, atn::Model* model) {
-    for (unsigned int i = 0; i < switches.mSize; i++) {
-        switches[i].fn_803EC0F8(model);
-    }
-}
 
 void LemonBucket::vf10() {
     if (mDesc->m7C == 0) {
@@ -136,10 +100,10 @@ void LemonBucket::vf10() {
         vf40(&msg);
     }
     if (m54 == 3) {
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
+        PlaceMainModel_unk(this);
+        for (unsigned int i = 0; i < mFades.size(); i++) {
+            mFades[i].fn_803EBE74(&mModel2);
         }
-        UpdateFades_unk(mFades, &mModel2);
         UpdateSwitches_unk(mSwitches, &mModel2);
         if (mScattered == 0 && mModel2.mTracks[0].m08 >= mScatterFrame) {
             fn_8042FDBC();
@@ -150,9 +114,7 @@ void LemonBucket::vf10() {
                 vf40(&msg);
             }
         }
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        UpdateMainModel_unk(this);
     }
 }
 
@@ -167,14 +129,11 @@ void LemonBucket::fn_8042FDBC() {
     }
     fn_800C31F4(sSe[1], 0, -1, 1.0f);
     GimmickMsg_unk msg(2);
-    for (unsigned int i = 0; i < mLemons.mSize; i++) {
+    for (unsigned int i = 0; i < mLemons.size(); i++) {
         float z = node[2][3];
         float y = node[1][3];
         float x = node[0][3];
-        atn::Vector3 pos;
-        pos.x = x;
-        pos.y = y;
-        pos.z = z;
+        atn::Vector3 pos(x, y, z);
         pos.x += mPosRand * Rand_unk() - mPosRand / 2.0f;
         pos.y += mPosRand * Rand_unk() - mPosRand / 2.0f;
         pos.z += mPosRand * Rand_unk() - mPosRand / 2.0f;
@@ -199,9 +158,7 @@ void LemonBucket::vf14() {
         if (CameraDistSq_unk(m6C) > 62500.0f) {
             return;
         }
-        if (vf38() != 0) {
-            fn_803ED774(vf38());
-        }
+        DrawMainModel_unk(this);
     }
 }
 
@@ -213,7 +170,7 @@ int LemonBucket::vf1C() {
 }
 
 void LemonBucket::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     unsigned int fades = 0;
     unsigned int switches = 0;
@@ -240,7 +197,7 @@ void LemonBucket::vf20() {
             mScatterFrame = fn_800DC288(csv.fn_8005B9CC());
             mRange = fn_800DC288(csv.fn_8005B9CC());
             mLemons.Resize_unk(atoi(csv.fn_8005B9CC()), 0);
-            for (unsigned int i = 0; i < mLemons.mSize; i++) {
+            for (unsigned int i = 0; i < mLemons.size(); i++) {
                 mLemons[i] = Lemon::fn_8041524C(this, 30000, i);
             }
         }
@@ -250,7 +207,7 @@ void LemonBucket::vf20() {
 }
 
 void LemonBucket::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     unsigned int fade = 0;
     unsigned int sw = 0;
     do {
@@ -299,12 +256,8 @@ int LemonBucket::vf40(GimmickMsg_unk* msg) {
     case 4:
         mModel2.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         mModel2.mTracks[0].m08 = mModel2.fn_80097D7C(0);
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        PlaceMainModel_unk(this);
+        UpdateMainModel_unk(this);
         fn_8042FDBC();
         break;
     }
@@ -326,9 +279,9 @@ int LemonBucket::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag
         if (atn::Abs_unk(d.y) < 30.0f) {
             d.y = 0.0f;
         }
-        float len = PSVECSquareMag(&d);
+        float len = d.LengthSq_unk();
         if (len > 0.0f) {
-            PSVECNormalize(&d, &d);
+            d.Normalize_unk();
         }
         if (lbl_8087F098 != 0 && lbl_8087F098->mState != 0) {
             if (len < 400.0f) {
@@ -361,17 +314,8 @@ void LemonBucket::vf4C(CharaTask* chara) {
 void LemonBucket::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
-    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
-    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80087994("isShow", &m9C, 0, 0);
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
+    AddBaseMenu_unk(this, group);
     group->fn_8008771C("positionRand", &mPosRand, 0.0f, 100.0f, 0.5f, 0, 0);
     group->fn_80087858("rotationRand", &mRotRand, 0.0f, 90.0f, 1.0f, 0, 0);
     group->fn_8008771C("speedRand", &mSpeedRand, 0.0f, 100.0f, 0.5f, 0, 0);

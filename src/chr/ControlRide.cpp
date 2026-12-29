@@ -4,9 +4,6 @@
 #include "atn/Memory.h"
 #include <boost/bind.hpp>
 
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-
 namespace chr {
 
 // inferred: translation column of a node matrix (name invented)
@@ -60,9 +57,9 @@ int ControlRideBeast::vf0C() {
         float cur = motion->mTracks[0].m08;
         float rate = (0.0f == cur) ? 0.0f : cur / motion->fn_80097D7C(0);
         atn::Vector3 dir = mSeatPos - mStartPos;
-        float dist = PSVECMag(&dir);
+        float dist = dir.Length_unk();
         dist *= rate;
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         CharaTask* beast = mBeast;
         beast->mPos = mStartPos + dir * dist;
         const atn::Vector3& s = mStartRot;
@@ -81,10 +78,10 @@ void ControlRideBeast::vf1C() {
 
 boost::function<void()> ControlRideBeast::vf10() const {
     if (mRider != 0 && mRider->mC58.mC0 == 0) {
-        return boost::bind(&CharaTask::fn_8016EB48, (CharaTask*)mChara, false, false, false);
+        return boost::bind(&CharaTask::fn_8016EB48, mChara, false, false, false);
     }
     ControlRide* next = new ((MemoryTag)0, "", "", 0) ControlRide(mChara, mRider);
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+    return boost::bind(&CharaTask::fn_80178208, mChara, next);
 }
 
 } // namespace chr

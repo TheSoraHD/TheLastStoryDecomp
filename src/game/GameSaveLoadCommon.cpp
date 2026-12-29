@@ -1,6 +1,8 @@
 #include "sdk/nand.h"
 #include "atn/LoadManager.h"
 #include "atn/NandManager.h"
+#include "game/GameSaveBackground.h"
+#include "sdk/msl.h"
 // game/GameSaveLoadCommon.cpp: the slot list of the save/load menus (GameSaveLoadCommon) and the
 // file name helpers of GameSaveLoadBackgroundCommon. A file of its own: fn_803B8160 of
 // GameSaveLoadBackgroundCommon.cpp calls fn_803B83A4 out of line while the functions here inline it,
@@ -11,27 +13,10 @@
 #include "atn/DrawHelper.h"
 #include "game/MapTask.h"
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-extern "C" int sprintf(char* dst, const char* fmt, ...);
 
-// inferred: NAND file info (0xA0 bytes reserved on the stack)
-extern "C" int NANDGetHomeDir(char* out);
-extern "C" int NANDGetStatus(const char* path, NANDStatus* stat);
-extern "C" int NANDSeek(NANDFileInfo* info, int offset, int whence);
-extern "C" int NANDRead(NANDFileInfo* info, void* buf, unsigned int len);
-// inferred: NANDSafeOpen / NANDSafeClose
-extern "C" int NANDSimpleSafeOpen(const char* path, NANDFileInfo* info, unsigned char mode, void* buf, unsigned int len);
-extern "C" int NANDSimpleSafeClose(NANDFileInfo* info);
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" int lbl_8087DCC8; // inferred: some slot after the first one is used
-extern "C" int lbl_8087DCCC; // inferred: the first slot is used
-extern "C" int lbl_8087F434;
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
 // inferred: text (the float after the color is evaluated after it, see game/GameSaveTask.cpp)
 
 const char* const lbl_80885C78 = "savedata.dat"; // inferred: name of the save file
@@ -264,7 +249,7 @@ extern "C" int fn_803B8AC4(const char* path) {
     return NANDGetStatus(path, &stat) == 0;
 }
 
-// inferred: path helpers whose code the linker stripped: only their literals remain in the
+// codegen: path helpers whose code the linker stripped: only their literals remain in the
 // original @stringBase0 ("%s/save%02d.dat", "", "%s/save_sys.dat", "" after "%s/%s", "" and before
 // the slot list formats). The formats carry an extra NUL (the "" after each one).
 void SaveSlotPath_unk(char* name, const char* home, int slot) {

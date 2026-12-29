@@ -14,24 +14,12 @@
 #include "atn/DrawHelper.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskApi_unk.h"
+#include "atn/FileList.h"
+#include "sdk/msl.h"
+#include "game/CopyString_unk.h"
 
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
-extern "C" void fn_800D2338(atn::Task* task);                                     // inferred: deletes a task
-extern "C" void fn_8006AD24(std::string& path, const std::string& ext); // inferred: adds an extension
-extern "C" std::string fn_8006B174(const std::string& path);          // inferred: file name of a path
-extern "C" int fn_8006AA20(const char* path);                          // inferred: the file exists
 // inferred: reads the poses of a binary file
-extern "C" void fn_8008A00C(atn::SimpleVector<Event::PoseKey_unk>* poses, void* data, int size);
-// inferred: debug text
 
-// inferred: copies a string unless it is the destination itself (as in game/CampSaveLoad.cpp)
-static inline void CopyString_unk(char* dst, const char* src) {
-    if (src != dst) {
-        memcpy(dst, src, strlen(src) + 1);
-    }
-}
 
 namespace Event {
 
@@ -192,7 +180,7 @@ void PoseData::fn_80204230() {
     }
 }
 
-// inferred: kind of an RTMV movie (3 for ev5407); a separate function auto-inlined in the
+// codegen: kind of an RTMV movie (3 for ev5407); a separate function auto-inlined in the
 // constructor (written in the constructor, the constructor is no longer inlined in vf08)
 static int MovieKind_unk(const std::string& name) {
     unsigned int pos = name.find("ev5407");
@@ -240,7 +228,7 @@ void MovieTask::vf14() {
     }
 }
 
-// inferred: factory (name invented); with the parent as its parameter the saved registers come out
+// codegen: factory (name invented); with the parent as its parameter the saved registers come out
 // as in the original
 static inline MovieTask* Create_unk(atn::Task* parent, const std::string& name) {
     if (parent != 0) {

@@ -1,6 +1,15 @@
 #include "std/string.h"
+#include "atn/Util_unk.h"
+#include "atn/ColliTest_unk.h"
+#include "atn/Pad_unk.h"
+#include "atn/SoundRef.h"
+#include "Event/ActionHelpers_unk.h"
+#include "atn/D2A_LayoutValue_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "sdk/msl.h"
+#include "game/GameSoundControl.h"
 namespace std {
-// inferred: the length through an unsigned int local: strlen of the literal in r27, behind the literal (r25)
+// codegen: the length through an unsigned int local: strlen of the literal in r27, behind the literal (r25)
 // (ActionSoundPlay::vf0C, 0x8055F81C-0x8055F82C)
 template <>
 inline unsigned long char_traits<char>::length(const char* s) {
@@ -24,9 +33,7 @@ inline unsigned long char_traits<char>::length(const char* s) {
 #include "game/GameBgm.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/Bgm.h"
-#include "atn/SoundRef.h"
 #include "Event/Cut.h"
-#include "std/string.h"
 #include <boost/bind.hpp>
 #include "game/MapManager.h"
 #include "game/EnvSeManager.h"
@@ -52,34 +59,9 @@ inline unsigned long char_traits<char>::length(const char* s) {
 // (phase), as in Event/ActionCameraMode. Class names from the RTTI (the vtables of the last seven
 // are in the data after this file's split).
 
-namespace atn {
-
-} // namespace atn
-
-class NewStaffRoll;
-
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (frame speed at 0x3A4)
-// inferred: color gradation on / off (same arguments)
-namespace atn {
-
-struct Camera;
-} // namespace atn
 typedef atn::Camera Camera_unk;
 #include "Event/MessageLayoutPos_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects (the event manager; the group is the action)
-extern "C" unsigned int fn_800DC6B4(const char* str);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A58D0(void* pad, int port); // inferred: classic controller connected
-// inferred: point light (index, position, radius, color)
-// inferred: spot light (position, direction, two angles, color)
 
-// inferred: cloud map shadow (scale, position, rate)
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;                                // inferred: collision world
 
 // inferred: preset color matrices of ActionColorMatrix (identity, mono, sepia, negative, brightness and
 // contrast)
@@ -110,23 +92,9 @@ static RsVector4_unk sColorMatrices_unk[12][4] = {
      RsVector4_unk((1.0f - 2.0f) * 0.5f, (1.0f - 2.0f) * 0.5f, (1.0f - 2.0f) * 0.5f, 0.0f)},
 };
 
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 
-extern "C" int fn_805A38F0(const char* name, int arg2, int arg3);   // inferred: the sound can be played
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume); // 3D sound
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: starts the movie of the event (name, fade frames, the BGM is stopped...)
-extern "C" int fn_803CE160(int a, int b, int c);
 
-extern "C" int fn_80051B70(const Segment_unk* line, const atn::Sphere* sphere); // inferred: segment hits sphere
-extern "C" int fn_800A5584(void* pad, int port, int button); // inferred: button pressed
-extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-
-extern "C" GameTask* lbl_8087F430;
 
 namespace Event {
 
@@ -136,8 +104,8 @@ typedef EffectData EffectEntry_unk; // inferred: m18 the effect data, m1C its ki
 // inferred: effect `id` of the event (as EventManager_unk::FindActor_unk)
 inline EffectEntry_unk* FindEffect_unk(EventManager_unk* manager, int id) {
     for (int i = 0; i < (int)manager->mE4.size(); i++) {
-        if (id == manager->mE4[(unsigned int)i].m14) {
-            return &manager->mE4[(unsigned int)i];
+        if (id == manager->mE4[i].m14) {
+            return &manager->mE4[i];
         }
     }
     return 0;
@@ -149,7 +117,7 @@ typedef AnimationData AnimEntry_unk; // inferred: m18 the d2anime task, m1C 1 wh
 // inferred: animation `id` of the event (as EventManager_unk::FindActor_unk)
 inline AnimEntry_unk* FindAnim_unk(EventManager_unk* manager, int id) {
     for (int i = 0; i < (int)manager->mD4.size(); i++) {
-        AnimEntry_unk* entry = &manager->mD4[(unsigned int)i];
+        AnimEntry_unk* entry = &manager->mD4[i];
         if (id == entry->m14) {
             return entry;
         }
@@ -162,7 +130,7 @@ typedef MovieData MovieEntry_unk;
 // inferred: movie `id` of the event (as EventManager_unk::FindActor_unk)
 inline MovieEntry_unk* FindMovie_unk(EventManager_unk* manager, int id) {
     for (int i = 0; i < (int)manager->m144.size(); i++) {
-        MovieEntry_unk* entry = &manager->m144[(unsigned int)i];
+        MovieEntry_unk* entry = &manager->m144[i];
         if (id == entry->m14) {
             return entry;
         }
@@ -176,7 +144,7 @@ typedef StringData AudioEntry_unk; // inferred: m08 the stream name
 // inferred: stream `id` of the event (as EventManager_unk::FindActor_unk)
 inline AudioEntry_unk* FindAudio_unk(EventManager_unk* manager, int id) {
     for (int i = 0; i < (int)manager->m114.size(); i++) {
-        AudioEntry_unk* entry = &manager->m114[(unsigned int)i];
+        AudioEntry_unk* entry = &manager->m114[i];
         if (id == entry->m14) {
             return entry;
         }
@@ -186,32 +154,14 @@ inline AudioEntry_unk* FindAudio_unk(EventManager_unk* manager, int id) {
 
 } // namespace Event
 
-
 // inferred: text of the dialog balloons (atn, lbl_8087F008); the type is the one of Event/Dialog.cpp
-namespace atn {
-class TextAnimation; // inferred: the text animation (atn/TextAnimation.h)
-}
-extern "C" atn::TextAnimation* lbl_8087F008;
-extern "C" wchar_t* fn_800DC3C8(wchar_t* s, const wchar_t* delim, wchar_t** context); // inferred: wcstok
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" unsigned long wcslen(const wchar_t* s);
 
 namespace Event {
-
-// inferred: degrees to radians
-static inline float ToRad_unk(float deg) {
-    return 0.017453292f * deg;
-}
 
 // inferred: integer value of a parameter, read into a local. Name invented.
 static inline int IntL_unk(const ActionParam_unk* param) {
     int value = param->m04.i;
     return value;
-}
-
-// inferred: integer value of the parameter `n` of an action. Name invented.
-static inline int ParamInt_unk(Action* arg, int n) {
-    return arg->GetParam_unk(n)->m04.i;
 }
 
 // inferred: the file of an effect: efp (m1C 2) or model effect. Names invented.
@@ -238,9 +188,9 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
         float scale = arg->GetParam_unk(6)->m04.f;
         int follow = ParamInt_unk(arg, 7);
         atn::Vector3 rot;
-        rot.x = ToRad_unk(arg->GetParam_unk(8)->m04.f);
-        rot.y = ToRad_unk(arg->GetParam_unk(9)->m04.f);
-        rot.z = ToRad_unk(arg->GetParam_unk(10)->m04.f);
+        rot.x = atn::DegToRad_unk(arg->GetParam_unk(8)->m04.f);
+        rot.y = atn::DegToRad_unk(arg->GetParam_unk(9)->m04.f);
+        rot.z = atn::DegToRad_unk(arg->GetParam_unk(10)->m04.f);
         if (arg->GetParam_unk(12)->m04.i != 0) {
             int keyed = arg->GetParam_unk(13)->m04.i;
             int key = arg->GetParam_unk(14)->m04.i;
@@ -312,14 +262,8 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-// inferred: sets the layout value called `name` (as atn::D2A_Task::SetLayoutValue_unk of game/GameUI.cpp,
-// with the layout taken first)
-static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-
 // inferred: integer value of a parameter (as ActionParam_unk::GetIndex_unk of Event/ActionActorPosition.cpp); name
-// inferred: accessors of the parameters of an action (order of the loads and of the registers)
+// codegen: accessors of the parameters of an action (order of the loads and of the registers)
 static inline float Float_unk(const ActionParam_unk* param) {
     return param->m04.f;
 }
@@ -350,7 +294,7 @@ int ActionAnimationPlay::vf08(Action* arg) {
     return 0;
 }
 
-// inferred: the frozen tests go through IsFlag_unk (the flag word is read twice)
+// codegen: the frozen tests go through IsFlag_unk (the flag word is read twice)
 int ActionAnimationPlay::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
@@ -449,11 +393,10 @@ union CheckState_unk {
     } s;
 };
 
-// inferred: a + (b - a) * t (the value is read again for the sum); name invented
-static inline float Lerp_unk(const float& a, const float& b, float t) {
+// codegen: a + (b - a) * t (the value is read again for the sum); name invented
+static inline float Lerp_unk(const float& a, float b, float t) {
     return (b - a) * t + a;
 }
-// logica revisada 2026-12-23
 int ActionCheck::vf08(Action* arg) {
     arg->fn_805381A0();
     EventManager_unk* manager = arg->fn_805381C8();
@@ -473,9 +416,9 @@ int ActionCheck::vf08(Action* arg) {
         d1.z = 0.0f;
         float size = d1.Length_unk();
         atn::Vector3 d2 = center - bottom;
-        d1.z = 0.0f; // inferred: slip of the original for d2.z (0x8055E92C writes 0.0f to d1.z again, nobody reads it)
-        if (size > PSVECMag(&d2)) {
-            size = PSVECMag(&d2);
+        d1.z = 0.0f; // codegen: slip of the original for d2.z (0x8055E92C writes 0.0f to d1.z again, nobody reads it)
+        if (size > d2.Length_unk()) {
+            size = d2.Length_unk();
         }
         sphere.mRadius = Lerp_unk(sphere.mRadius, 50.0f * sphere.mRadius / size, 0.8f);
         lbl_8087F540->m1EA8 = 0;
@@ -486,7 +429,7 @@ int ActionCheck::vf08(Action* arg) {
         line.mStart = lbl_8087F540->GetCamera_unk()->mPos;
         line.mEnd = lbl_8087F540->GetCamera_unk()->mTarget;
         line.mEnd -= line.mStart;
-        PSVECNormalize(&line.mEnd, &line.mEnd);
+        line.mEnd.Normalize_unk();
         line.mEnd *= 800.0f;
         line.mEnd += line.mStart;
         if (fn_80051B70(&line, &sphere) == 0 && lbl_8087F540->m2448 == 0) {
@@ -596,7 +539,7 @@ int ActionCheck::vf08(Action* arg) {
             float value = fn_800A56A8(lbl_8087EF70, 0, sStickAxes_unk[axis], 0);
             if ((float)__fabs(value) > 0.1f) {
                 bool dir = !(value < 0.0f);
-                if ((int)dir != (int)state.s.mDir) { // inferred: compared as int (cmpw)
+                if (dir != (int)state.s.mDir) { // inferred: compared as int (cmpw)
                     moved = 1;
                     state.s.mDir = dir == true;
                 }
@@ -734,19 +677,17 @@ int ActionMessagePrint::vf08(Action* arg) {
 int ActionMessagePrint::vf0C(Action* arg, int phase) {
     if (phase == 0 && lbl_8087F540->m238C <= 0) {
         int window;
-        int text;
         unsigned int kind;
         int style;
         int size;
-        int wait;
         arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
         window = arg->GetParam_unk(0)->m04.i;
-        text = arg->GetParam_unk(1)->m04.i;
+        int text = arg->GetParam_unk(1)->m04.i;
         kind = arg->GetParam_unk(4)->m04.i;
         style = arg->GetParam_unk(5)->m04.i;
         size = arg->GetParam_unk(6)->m04.i;
-        wait = arg->GetParam_unk(7)->m04.i;
+        int wait = arg->GetParam_unk(7)->m04.i;
         float speed0 = 0.5f;
         float speed1 = 0.5f;
         if (kind <= 2) {
@@ -790,13 +731,9 @@ int ActionSoundPlay::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
         int is3D, noKeep, loop;
-        // inferred: the null of the first GetParam_unk copies this zero (mr r4, r27)
-        struct Kept_unk {
-            Kept_unk() : p(0) {}
-            atn::SoundObject* p;
-        };
-        Kept_unk kept;
-        atn::SoundObject*& handle = kept.p;
+        // codegen: used through a reference: the null of the first GetParam_unk copies this zero (mr r4, r27)
+        atn::SoundObject* playing = 0;
+        atn::SoundObject*& handle = playing;
         if (lbl_8087F540->mC4 == 0) {
             arg->fn_805381A0();
             EventManager_unk* manager = arg->fn_805381C8();
@@ -1235,7 +1172,6 @@ int ActionAmbientLight::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-
 // inferred: position of the cloud map: actor of parameter 0 (node of parameter 1) plus the offset of
 // parameters 2-4, seen from above
 atn::Vector2_unk ActionCloudMap::fn_80560FE8(Action* arg) {
@@ -1278,7 +1214,7 @@ inline float Rate_unk(int frames) {
     return frames > 0 ? 1.0f / frames : 1.0f;
 }
 
-// inferred: the manager of the m1F0C store in a local (register and scheduling of the original)
+// codegen: the manager of the m1F0C store in a local (register and scheduling of the original)
 int ActionCloudMap::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
@@ -1477,11 +1413,6 @@ void ActionColorMatrix::fn_80561B50(MapArea* model, void* arg) {
     *dst = *(ColorMatrixParam_unk*)arg;
 }
 
-// inferred: `a` and `b` mixed by the part `t` of `a`. Name invented.
-static inline float Mix_unk(float a, float b, float t) {
-    return a * t + b * (1.0f - t);
-}
-
 // inferred: copy of a color matrix through a setter. Name invented.
 static inline void CopyMatrix_unk(ColorMatrixParam_unk* dst, const ColorMatrixParam_unk& src) {
     *dst = src;
@@ -1551,7 +1482,7 @@ int ActionColorMatrix::vf08(Action* arg) {
     return 0;
 }
 
-// inferred: copy into the manager through a setter (with the assignment written in the caller the four
+// codegen: copy into the manager through a setter (with the assignment written in the caller the four
 // row pointers of the copy get their registers in reverse order)
 static inline void SetColorMatrix_unk(Event::Manager* mgr, const ColorMatrixParam_unk& param) {
     mgr->m1D70 = param;
@@ -1661,7 +1592,7 @@ int ActionGameSetting::vf0C(Action* arg, int phase) {
 // inferred: cut `index` of the event (as Event::EventManager_unk::FindActor_unk)
 inline Cut* FindCut_unk(EventManager_unk* manager, int index) {
     for (int i = 0; i < (int)manager->mB8.size(); i++) {
-        Cut* cut = manager->mB8[(unsigned int)i].get();
+        Cut* cut = manager->mB8[i].get();
         if (index == cut->mIndex) {
             return cut;
         }

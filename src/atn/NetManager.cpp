@@ -1,145 +1,23 @@
 // inferred: network manager of the Wi-Fi Connection (atn::net::Manager), its worker thread and the
-// ranking client of the game (DWC_Rnk). File name inferred from the class (see docs/splits-auto-D.md).
+// ranking client of the game (DWC_Rnk). File name inferred from the class.
+#include "sdk/so.h"
+#include "atn/DwcAllocator_unk.h"
 #include "atn/net/Manager.h"
 #include "atn/MemoryManager.h"
 #include "atn/net/PacketPack.h"
 #include "MP/CryptMP.h"
 #include "atn/FixedArray.h"
 #include "atn/net/NetRanking.h"
+#include "sdk/os.h"
+#include "sdk/sc.h"
+#include "sdk/msl.h"
+#include <string.h>
+#include "sdk/dwc.h"
 
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" char* strcat(char* dst, const char* src);
-extern "C" int sprintf(char* s, const char* format, ...);
-
-// OS
-extern "C" void OSInitMutex(NetOSMutex_unk* mutex);
-extern "C" void OSLockMutex(NetOSMutex_unk* mutex);
-extern "C" void OSUnlockMutex(NetOSMutex_unk* mutex);
-extern "C" int OSIsThreadSuspended(NetOSThread_unk* thread);
-extern "C" int OSIsThreadTerminated(NetOSThread_unk* thread);
-extern "C" int OSResumeThread(NetOSThread_unk* thread);
-extern "C" void OSWakeupThread(NetOSThreadQueue_unk* queue);
-extern "C" void OSSleepThread(NetOSThreadQueue_unk* queue);
-extern "C" void OSInitThreadQueue(NetOSThreadQueue_unk* queue);
-extern "C" int OSCreateThread(NetOSThread_unk* thread, void* (*func)(void*), void* param, void* stack,
-                              unsigned long stackSize, int priority, unsigned short attr);
-extern "C" void OSSleepTicks(long long ticks);
-
-#define OS_TIMER_CLOCK_UNK (*(unsigned int*)0x800000F8 / 4)
-#define OSMillisecondsToTicks_unk(msec) ((msec) * (OS_TIMER_CLOCK_UNK / 1000))
-#define OSMicrosecondsToTicks_unk(usec) (((usec) * (OS_TIMER_CLOCK_UNK / 125000)) / 8)
-
-// SO (sockets)
-struct SOLibraryConfig_unk {
-    void* (*mAlloc)(int name, long size);
-    void (*mFree)(int name, void* p, long size);
-};
-extern "C" int SOInit(SOLibraryConfig_unk* config);
-extern "C" int SOStartup();
-extern "C" int SOCleanup();
-extern "C" int SOFinish();
-
-// NET (AES)
-struct NETAESContext_unk {
-    unsigned char m00[0xFC];
-};
-extern "C" int NETAESCreate(NETAESContext_unk* ctx, const void* key, unsigned int keyLen, const void* iv);
-extern "C" int NETAESEncrypt(NETAESContext_unk* ctx, void* dst, const void* src, unsigned int len);
-extern "C" int NETAESDecrypt(NETAESContext_unk* ctx, void* dst, const void* src, unsigned int len);
-extern "C" int NETAESDelete(NETAESContext_unk* ctx);
-
-// DWC
-extern "C" int DWC_Init(int flag, const char* gameName, unsigned long gameCode, void* alloc, void* free);
-extern "C" void DWC_SetReportLevel(unsigned long level);
-extern "C" void DWC_Shutdown();
-extern "C" int DWC_GetLastErrorEx(int* code, unsigned int* type);
-extern "C" void DWC_ClearError();
-extern "C" int DWC_GetIngamesnCheckResult();
-extern "C" int DWC_SetBuddyFriendCallback(void (*cb)(int index, void* param), void* param);
-extern "C" int DWC_CheckDirtyFlag(void* data);
-extern "C" void DWC_ClearDirtyFlag(void* data);
-extern "C" int DWC_SetUserSendCallback(void (*cb)(int size, unsigned char aid, void* param), void* param);
-extern "C" int DWC_SetUserRecvCallback(void (*cb)(unsigned char aid, void* data, int size, void* param),
-                                       void* param);
-extern "C" int DWC_SetUserRecvTimeoutCallback(void (*cb)(unsigned char aid, void* param), void* param);
-extern "C" int DWC_SetUserPingCallback(void (*cb)(int latency, unsigned char aid, void* param), void* param);
-extern "C" int DWC_SetRecvBuffer(unsigned char aid, void* buf, unsigned long size);
-extern "C" int DWC_SetRecvTimeoutTime(unsigned char aid, unsigned long time);
-extern "C" int DWC_SendUnreliable(unsigned char aid, const void* data, unsigned long size);
-extern "C" int DWC_SendReliable(unsigned char aid, const void* data, unsigned long size);
-extern "C" int DWC_IsSendableReliable(unsigned char aid);
-extern "C" int DWC_Ping(unsigned char aid);
-extern "C" int DWC_CheckProfanityAsync(const wchar_t** words, int num, const char* reserved, int timeout,
-                                       void* result, int* badwordsNum);
-extern "C" int DWC_CheckProfanityProcess();
-extern "C" int DWC_RnkInitialize(const char* secretKey, void* userData);
-extern "C" int DWC_RnkShutdown();
-extern "C" int DWC_RnkPutScoreAsync(unsigned long category, int region, long score, void* data,
-                                    unsigned long size);
-extern "C" int DWC_RnkGetScoreAsync(int mode, unsigned long category, int region, void* param);
-extern "C" int DWC_RnkCancelProcess();
-extern "C" int DWC_RnkProcess();
-extern "C" int DWC_RnkGetState();
-extern "C" int DWC_RnkResGetRow(void* out, unsigned long index);
-extern "C" int DWC_RnkResGetRowCount(unsigned long* count);
-
-// DWC (unnamed in symbols.txt)
-extern "C" void fn_806A8200(int arg);
-extern "C" void fn_806A8270(void (*cb)(int aid, void* data, int size));
-extern "C" void fn_806A8280(void (*cb)(int size, int aid));
-extern "C" void fn_806A8290();
-extern "C" void fn_806A8D90(int count, void (*cb)(int error));
-extern "C" void fn_806A8DB0();
-extern "C" int fn_806A8E80(unsigned char aid, const void* data, unsigned long size, int reliable);
-extern "C" void fn_806AF6A0(MpFriendList_unk* list, int gameCode, const char* gameName, int arg3, int arg4,
-                            void* friends, int count);
-extern "C" void fn_806AF910();
-extern "C" void fn_806AFAA0();
-extern "C" int fn_806AFDB0(const wchar_t* name, int arg, void (*cb)(int error, int arg, void* param),
-                           void* param);
-extern "C" int fn_806B0180(const wchar_t* name, void (*cb0)(int error, int changed, void* param), void* param0,
-                           void (*cb1)(int index, int status, void* param), void* param1,
-                           void (*cb2)(int index, int index2, void* param), void* param2);
-extern "C" int fn_806B0260(int count, int arg1, const char* filter, void* cb0, void* p0, void* cb1, void* p1,
-                           void* cb2, void* p2, void* cb3, void* p3, void* p4);
-extern "C" int fn_806B0410(int count, int arg1, void* cb0, void* p0, void* cb1, void* p1, void* cb2, void* p2,
-                           void* p3);
-extern "C" int fn_806B05B0(int count, int index, void* cb0, void* p0, void* cb1, void* p1, void* cb2,
-                           const void* data, void* p3); // inferred: data: the room settings (MpRoomInfo_unk)
-extern "C" void fn_806B0950(void (*cb)(), void* param);
-extern "C" void DWC_CloseAllConnectionsHard();
-extern "C" void fn_806B0CF0(unsigned char value);
-extern "C" int fn_806B0EB0(unsigned char** aids);
-extern "C" int fn_806B1170(unsigned char aid);
-extern "C" void DWC_AddMatchKeyInt(int arg, const char* key, int* value);
-extern "C" void DWC_AddMatchKeyString(int arg, const char* key, const char* value);
-extern "C" int fn_806B3C20();
-extern "C" int DWC_RequestSuspendMatchAsync(int open, void (*cb)(int result, int open, void* param), void* param);
-extern "C" int DWCi_IsMatchingSuspended();
-extern "C" void fn_806CE060(unsigned long value);
-extern "C" int SCCheckPCMessageRestriction();
-
-// atn/DwcAllocator_unk.cpp
-extern "C" void fn_8050D3E8();
-extern "C" void fn_8050D484();
-extern "C" void* fn_8050D500(int name, unsigned long size, int align);
-extern "C" void fn_8050D5B8(int name, void* p, unsigned long size);
-extern "C" void* fn_8050D67C(int name, long size);
-extern "C" void fn_8050D728(int name, void* p, long size);
-
-// atn/NetFriend_unk.cpp
 
 // atn/PacketPack.cpp
 extern "C" atn::net::PacketPack* lbl_8087F62C;
 
-// inferred: name and value of the debug key of the matchmaking (weak objects emitted first by atn/PacketPack.cpp,
-// lbl_80791B00 and lbl_8087E160; also checked by PacketPack fn_804EDB0C)
-inline const char* GetDebugMatchKey_unk() { return "lw_debug"; }
-inline int& GetDebugMatchValue_unk() {
-    static int sValue = 1;
-    return sValue;
-}
 // inferred: adds the debug key of the matchmaking
 inline void __SetDebugKey_unk() {
     DWC_AddMatchKeyInt(0, GetDebugMatchKey_unk(), &GetDebugMatchValue_unk());
@@ -147,17 +25,6 @@ inline void __SetDebugKey_unk() {
 // inferred: filter of the debug key (literal in .data, lbl_80793108)
 inline void __SetDebugFilter_unk(char* dst) {
     strcpy(dst, "lw_debug = 1");
-}
-
-// inferred: empty object with a destructor, static local of an inline function of the messages (its
-// guard and storage are emitted by atn/PacketPack.cpp: lbl_8087F5F8/lbl_8087F5FC)
-struct NetMsgStatic_unk {
-    ~NetMsgStatic_unk(); // 0x804D8188 (atn/PacketPack.cpp)
-    int m00;
-};
-inline void __NetMsgStatic_unk() {
-    static NetMsgStatic_unk s;
-    s.m00 = 0;
 }
 
 // inferred: message with its size and id (only the payload is queued)
@@ -242,7 +109,7 @@ int Manager::fn_80508D9C(NetCallbacks_unk* callbacks) {
     }
     mState = 1;
     OSInitMutex(&mMutex);
-    DWC_Init(1, "laststorywii", 0x534C5350, (void*)fn_8050D500, (void*)fn_8050D5B8);
+    DWC_Init(1, "laststorywii", 0x534C5350, fn_8050D500, fn_8050D5B8);
     if (mC215 == 1 && mC218 != 1) {
         fn_806A8200(0);
     }
@@ -553,7 +420,6 @@ void Manager::fn_80509F08() {
     mBECC = 0;
 }
 
-
 // 0x80509F48
 int Manager::fn_80509F48() {
     if (fn_80508FAC() == 0) {
@@ -640,7 +506,7 @@ int Manager::fn_8050A100() {
     return 1;
 }
 
-// inferred: function removed by the linker; it explains the "" of the string pool after " and "
+// codegen: function removed by the linker; it explains the "" of the string pool after " and "
 void Manager::Stripped1_unk() {
     strcpy(m10, "");
 }
@@ -705,7 +571,7 @@ int Manager::fn_8050A634(int open) {
 // 0x8050A72C: inferred: message handler (player information)
 void fn_8050A72C(unsigned int aid, const NetPlayerInfo_unk* info) {
     Manager* mgr = lbl_8087F628;
-    if (aid >= mgr->mPlayers.mSize) {
+    if (aid >= mgr->mPlayers.size()) {
         return;
     }
     if (info->mAid != aid) {
@@ -750,7 +616,7 @@ void fn_8050A980(unsigned int aid, const void* data) {
 // 0x8050A990
 void fn_8050A990(unsigned int aid, const unsigned char* data) {
     unsigned char value = *data;
-    if (aid >= lbl_8087F628->mPlayers.mSize) {
+    if (aid >= lbl_8087F628->mPlayers.size()) {
         return;
     }
     if (lbl_8087F628->GetMyAid_unk() == lbl_8087F628->GetServerAid_unk()) {
@@ -758,25 +624,8 @@ void fn_8050A990(unsigned int aid, const unsigned char* data) {
     }
 }
 
-// 0x8050AA6C: inferred: send callback (release asserts: the original calls it out of line from
-// fn_8050AA8C)
-void fn_8050AA6C(int size, unsigned char aid, void* param) {
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
+// 0x8050AA6C: codegen: send callback. codegen: noinline: the original calls it from fn_8050AA8C with bl
+__declspec(noinline) void fn_8050AA6C(int size, unsigned char aid, void* param) {
     lbl_8087F628->mStats.AddSend_unk(size);
 }
 
@@ -785,24 +634,8 @@ void fn_8050AA8C(int size, int aid) {
     fn_8050AA6C(size, aid, 0);
 }
 
-// 0x8050AA98: inferred: receive callback (release asserts: called out of line from fn_8050AAD0)
-void fn_8050AA98(unsigned char aid, void* data, int size, void* param) {
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
+// 0x8050AA98: codegen: receive callback. codegen: noinline: called from fn_8050AAD0 with bl
+__declspec(noinline) void fn_8050AA98(unsigned char aid, void* data, int size, void* param) {
     lbl_8087F628->mStats.AddRecv_unk(size);
     if (lbl_8087F628->mCallbacks.mRecv != 0) {
         lbl_8087F628->mCallbacks.mRecv(aid, data, size);
@@ -959,12 +792,12 @@ static void fn_8050B224(int error, int cancel, int self, int isServer, int index
     if (error == 0) {
         if (cancel == 0) {
             lbl_8087F628->mPlayers.mSize = lbl_8087F628->m264;
-            for (unsigned int i = 0; i < lbl_8087F628->mPlayers.mSize; i++) {
+            for (unsigned int i = 0; i < lbl_8087F628->mPlayers.size(); i++) {
                 NetPlayerInfo_unk* info = &lbl_8087F628->mPlayers.mData[i];
                 memset(info->mName, 0, sizeof(info->mName));
                 info->m30 = 0;
             }
-            if (lbl_8087F628->GetMyAid_unk() > lbl_8087F628->mPlayers.mSize) {
+            if (lbl_8087F628->GetMyAid_unk() > lbl_8087F628->mPlayers.size()) {
                 lbl_8087F628->PushError_unk(13, 0);
                 lbl_8087F628->mState = 3;
                 return;
@@ -1133,7 +966,7 @@ extern "C" int fn_8050BA68(unsigned char** aids) {
 // 0x8050BAC4
 int Manager::fn_8050BAC4() {
     int unchanged = 1;
-    for (int i = 0; i < (int)mPlayers.mSize; i++) {
+    for (int i = 0; i < (int)mPlayers.size(); i++) {
         NetPlayerInfo_unk* info = &mPlayers.mData[(unsigned int)i];
         if (info->mAid != i) {
             info->mAid = i;
@@ -1163,7 +996,7 @@ int Manager::fn_8050BAC4() {
         }
     }
     if (mFrame % m258 == 0) {
-        for (int i = 0; i < (int)mPlayers.mSize; i++) {
+        for (int i = 0; i < (int)mPlayers.size(); i++) {
             if (mPlayers.mData[(unsigned int)i].mFlags.mConnected) {
                 if ((unsigned char)i != GetMyAid_unk() && mC215 == 0) {
                     DWC_Ping(i);
@@ -1249,7 +1082,6 @@ struct NetRankParam_unk {
     unsigned long mSince;
     unsigned long mFriends[64];
 };
-
 
 // inferred: the DWC_Rnk call succeeded
 static inline bool __RnkOk_unk(int error) {
@@ -1552,16 +1384,16 @@ inline void Manager::Cleanup_unk() {
     SOFinish();
 }
 
-// inferred: accessors of the manager and of the id of its match (the original reloads both); names invented
-static inline Manager* const& NetRef_unk() {
+// codegen: accessors of the manager and of the id of its match (the original reloads both); names invented
+static inline Manager* NetRef_unk() {
     return lbl_8087F628;
 }
-static inline const int& PidOf_unk(const Manager* m) {
+static inline int PidOf_unk(const Manager* m) {
     return m->m260;
 }
 inline int Manager::Match_unk() {
-    return fn_806B0260(PidOf_unk(NetRef_unk()), 6, m10, (void*)fn_8050B224, 0, (void*)fn_8050B670, 0, (void*)fn_8050B75C,
-                       0, (void*)fn_8050B77C, 0, 0);
+    return fn_806B0260(PidOf_unk(NetRef_unk()), 6, m10, fn_8050B224, 0, fn_8050B670, 0, fn_8050B75C,
+                       0, fn_8050B77C, 0, 0);
 }
 
 inline int Manager::IsJoined_unk() {
@@ -1617,10 +1449,10 @@ void* fn_8050CFC8(void* arg) {
         case 6: {
             int result;
             if (mgr->m90 == 1) {
-                result = fn_806B0410(mgr->m260, 6, (void*)fn_8050B224, 0, (void*)fn_8050B670, 0, (void*)fn_8050B77C, 0,
+                result = fn_806B0410(mgr->m260, 6, fn_8050B224, 0, fn_8050B670, 0, fn_8050B77C, 0,
                                      0);
             } else {
-                result = fn_806B05B0(mgr->m260, mgr->mC214, (void*)fn_8050B224, 0, (void*)fn_8050B670, 0, 0,
+                result = fn_806B05B0(mgr->m260, mgr->mC214, fn_8050B224, 0, fn_8050B670, 0, 0,
                                      &mgr->mC1, 0);
             }
             done = 1;
@@ -1642,7 +1474,7 @@ void* fn_8050CFC8(void* arg) {
                     mgr->mC0 = 1;
                     fn_806AFAA0();
                     lbl_8087F628->mC0 = 0;
-                    OSSleepTicks(OSMicrosecondsToTicks_unk((long long)16666));
+                    OSSleepTicks(OSMicrosecondsToTicks((long long)16666));
                 }
             }
             done = 1;
@@ -1658,7 +1490,7 @@ void* fn_8050CFC8(void* arg) {
             break;
         }
         if (done == 0) {
-            OSSleepTicks(OSMillisecondsToTicks_unk((long long)100));
+            OSSleepTicks(OSMillisecondsToTicks((long long)100));
         }
     }
 exit:

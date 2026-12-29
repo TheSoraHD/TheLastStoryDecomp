@@ -16,40 +16,23 @@
 #include "db/ItemParam_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "db/EquipParam_unk.h"
-
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound effect
-extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" int abs(int x);
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
+#include <stdlib.h>
+#include "game/MenuHelpers_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "db/ReverbPresetParam_unk.h"
+#include "sdk/msl.h"
 
 
-static inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
-    return layout->fn_801F4E8C(fn_800DC6B4(name));
-}
+
 // inferred: texture rectangle (as MenuUV_unk in game/MenuCommonTask.cpp)
 typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle
 // inferred: sets a texture rectangle (the rectangle is passed by value)
 static inline void SetUV_unk(atn::D2A_Task* anime, const char* name, const ShopUV_unk& uv) {
     anime->SetParam2_unk(name, uv);
 }
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-static inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
-    return D2A_TaskInstance32_unk::Create(parent, path);
-}
 
-extern "C" int fn_80219544(int member); // inferred: character id
-extern "C" GameTask* lbl_8087F430;
-extern "C" void fn_804A39EC(ShopD2A_unk* anime, int arg1, int repeat, float frame, float speed);
 
 // inferred: message ids of the parameters (weapon: 0, 4, 2; armour: 1, 3, 2)
 static const int sParamMsg[5] = {0x13, 0x16, 0x15, 0x14, 0x12};
@@ -345,7 +328,7 @@ void ShopBuySell::vf20(int result) {
 void ShopBuySell::fn_80585D08() {
     fn_805847EC(1);
     mTopCursor = mScroll.mCursor;
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         int select = mTopCursor;
         if (mKind == 4) {
@@ -375,7 +358,7 @@ void ShopBuySell::fn_80585E80() {
     fn_80584808(1);
     mCursor = mScroll.mCursor;
     mScrollTop = mScroll.mTop;
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         int error = fn_8058482C(&mEntries64.mData[mCursor]);
         if (error == 0) {
@@ -394,7 +377,7 @@ void ShopBuySell::fn_80585E80() {
 
 void ShopBuySell::fn_80585FD4() {
     fn_80580B50();
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         fn_805849E8(&mEntries64.mData[mCursor], m25B24);
         vf38((const char*)mFile.fn_80470580(), mFile.fn_8047059C());
@@ -439,9 +422,9 @@ void ShopBuySell::fn_8058621C() {
     Inventory* party = Inventory::instance_;
     mA8->mFlags &= ~4;
     mD4->mFlags &= ~4;
-    ((atn::D2A_Task*)mD4)->SetNumber_unk("myMoney", Inventory::instance_->mMoney, 0);
+    mD4->SetNumber_unk("myMoney", Inventory::instance_->mMoney, 0);
     if (mCursor < mF8) {
-        ((atn::D2A_Task*)mD4)->SetNumber_unk("itemNum", party->fn_80444564(mEntries64.mData[mCursor].m00), 0);
+        mD4->SetNumber_unk("itemNum", party->fn_80444564(mEntries64.mData[mCursor].m00), 0);
     }
     int count = mF8;
     fn_80584750(mA8, mScroll.mTop, count, 10);
@@ -449,8 +432,8 @@ void ShopBuySell::fn_8058621C() {
     for (int i = 0; i < 10; i++) {
         char name[0x40];
         sprintf(name, "list_point%d", i + 1);
-        pos = GetPanePos_unk(mA8, name);
-        mAC[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+        pos = GetPaneRect_unk(mA8, name);
+        mAC[i]->SetValues1_unk("basePos", pos);
         int index = i + mScroll.mTop;
         if (index < mF8) {
             entry = Entry_unk(this, index);
@@ -506,13 +489,6 @@ void ShopBuySell::fn_80586620(int id) {
     }
 }
 
-// inferred: layout of a task through two levels of accessors (names invented)
-static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
-static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return LayoutOf1_unk(&task->mData);
-}
 void ShopBuySell::fn_805866F4(int id, int member, int slot) {
     ShopPoint_unk pos;
     CharaIdEntry_unk* chara = fn_8020924C(fn_80219544(member));
@@ -522,7 +498,7 @@ void ShopBuySell::fn_805866F4(int id, int member, int slot) {
     anime->mFlags &= ~4;
     char name[0x40];
     sprintf(name, "list_point%d", slot + 1);
-    pos = GetPanePos_unk(base, name);
+    pos = GetPaneRect_unk(base, name);
     anime->fn_801F4728("basePos", &pos);
     SetPaneText_unk(LayoutOf_unk(anime), "name", chara->mShortName);
     if (chara->mIcon > 0) {
@@ -530,8 +506,8 @@ void ShopBuySell::fn_805866F4(int id, int member, int slot) {
         int x = index % 4;
         int y = index / 4;
         ShopUV_unk uv(0.25f * x, 0.5f * y, 0.25f * (x + 1), 0.5f * (y + 1));
-        SetUV_unk((atn::D2A_Task*)anime, "uv0001", uv);
-        SetUV_unk((atn::D2A_Task*)anime, "mask_uv0001", uv);
+        SetUV_unk(anime, "uv0001", uv);
+        SetUV_unk(anime, "mask_uv0001", uv);
     }
     int diff[3];
     void* now = 0;
@@ -609,9 +585,9 @@ void ShopBuySell::fn_805866F4(int id, int member, int slot) {
             if (layout != 0) {
                 int value = abs(diff[i]);
                 sprintf(name, "param%02d_updw", i);
-                ShopPoint_unk point = GetPanePos_unk(anime, name);
+                ShopPoint_unk point = GetPaneRect_unk(anime, name);
                 layout->mFlags &= ~4;
-                layout->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&point);
+                layout->SetValues1_unk("basePos", point);
                 layout->SetNumber_unk("paramDif", value, 0);
             }
         }
@@ -622,5 +598,5 @@ int ShopBuySell::vf3C() {
     return 0;
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

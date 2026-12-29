@@ -11,25 +11,21 @@
 #include "atn/Light_unk.h"
 #include "atn/Scene.h"
 #include "atn/CameraVector_unk.h"
-
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
+#include "atn/Util_unk.h"
+#include "atn/EffectApi_unk.h"
 
 
 // inferred: name invented (an inline: the value is set after the manager is loaded, 0x80512CF4)
 inline void SetSystemM70_unk(atn::EffectManager* mgr, int v) {
     mgr->mSystem.m70 = v;
 }
-extern "C" void fn_80232B7C(const void* owner, int group);
-// inferred: plays an effect with the default color and scale (name invented; the color is a
+// codegen: plays an effect with the default color and scale (name invented; the color is a
 // temporary of an inlined function, below the others on the stack of 0x80512C90)
 inline void PlayEfp_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
     lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, pos, rot, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
 }
-extern "C" void PSMTX44MultVec(const float m[4][4], const atn::Vector3* src, atn::Vector3* dst);
 
 #include "atn/RenderSetting_unk.h"
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 // inferred: model names searched in the "menu_back" nodes (0x8075B32C)
@@ -82,7 +78,7 @@ NewCampPartsGmk* NewCampPartsGmk::fn_805128C0(atn::Task* parent) {
     return 0;
 }
 
-// inferred: not inline (its literals are in the pool, not @STRING@); inlined into fn_805128C0 and
+// codegen: not inline (its literals are in the pool, not @STRING@); inlined into fn_805128C0 and
 // its out-of-line copy stripped by the linker
 NewCampPartsGmk::NewCampPartsGmk(atn::Task* parent) : NewCampPartsBase(parent) {
     m98 = "menu_back";
@@ -99,7 +95,7 @@ int NewCampPartsGmk::vf4C() {
     return mEfp[0].IsLoading() != 0;
 }
 
-// inferred: inline helper; it gives the register order of the original (name invented)
+// codegen: inline helper; it gives the register order of the original (name invented)
 inline void NewCampPartsGmk::SetModel_unk(NewCampPartsModel_unk* model, int i) {
     unsigned int hash = model->mHash;
     if (hash == fn_800DC6B4(sGmkNames[i].mName)) {
@@ -164,7 +160,7 @@ void NewCampPartsGmk::fn_80513020(int color, int i) {
         if (model != 0) {
             model->mFlags &= ~0x80000000;
         }
-        NewCampView_unk state = ((NewCampTask*)m48)->GetState_unk();
+        NewCampView_unk state = m48->GetState_unk();
         lbl_8087EFA8->m03C = state.mColor;
     } else {
         NewCampGmkInfo_unk* info = mInfo.mData;
@@ -178,12 +174,11 @@ void NewCampPartsGmk::fn_80513020(int color, int i) {
         }
         lbl_8087EFA8->m03C = sColors[color];
     }
-    if ((unsigned int)((NewCampTask*)m48)->m1354 <= 1) {
+    if ((unsigned int)m48->m1354 <= 1) {
         fn_80512C90(i);
     } else {
         lbl_8087F3C0->fn_80239DAC(this, 1, 0);
     }
 }
-
 
 

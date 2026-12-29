@@ -7,7 +7,6 @@
 
 // inferred: collision object behind lbl_8087EE98 (class unknown)
 struct ColliManager_unk; // inferred: the collision world (atn/ColliManager_unk.h)
-extern "C" ColliManager_unk* lbl_8087EE98;
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
@@ -30,7 +29,7 @@ ControlAppear::ControlAppear(Chara_unk* chara, const atn::Vector3& start, const 
     motion->fn_80097C08(0, 0x2B, 1.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     mChara->mPos = start;
-    m08 = mChara->mColli.m48;
+    m08 = mChara->mColli.mCapsule.mEnd;
 }
 
 int ControlAppear::vf0C() {
@@ -44,7 +43,7 @@ int ControlAppear::vf0C() {
         return 1;
     }
     atn::Vector3 from = m08;
-    atn::Vector3 to = mChara->mColli.m48;
+    atn::Vector3 to = mChara->mColli.mCapsule.mEnd;
     if (lbl_8087F048 != 0) {
         lbl_8087F048->fn_8010A308(&from, &to, mChara->m5B0);
     }
@@ -97,7 +96,7 @@ int ControlAppearEnd::vf0C() {
     atn::Vector3 rot = mChara->mRot;
     Motion_unk* motion = &mChara->mMotion;
     float frame = motion->mTracks[0].m08;
-    // inferred: the vf34 arguments are locals (loaded into f30/f29 before the first call)
+    // codegen: the vf34 arguments are locals (loaded into f30/f29 before the first call)
     float a = 0.0f;
     float b = 1.0f;
     if (frame >= motion->fn_80097D7C(0)) {

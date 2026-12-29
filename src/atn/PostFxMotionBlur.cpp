@@ -7,22 +7,11 @@
 #include "atn/MemoryManager.h"
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
-
-extern "C" double pow(double x, double y);
-extern "C" unsigned int GXGetTexBufferSize(unsigned short width, unsigned short height, unsigned int format,
-                                           unsigned char mipmap, unsigned char maxLod);
-
-// inferred: engine memory manager (class of atn/SmallAllocator_8.cpp; opaque here)
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-
-
+#include <math.h>
 
 // inferred: scalar lerp (a const float& helper; with plain floats the FPRs of the fade loop differ)
 static inline float Lerp1_unk(const float& a, const float& b, float t) { return t * (b - a) + a; }
 namespace atn {
-
 
 PostFxMotionBlur::PostFxMotionBlur()
     : mIndex(-1), mCount(0), m9C(0.0f), mA0(1.0f), mA4(0), mA8(0.0f), mDiv(0) {
@@ -52,12 +41,12 @@ void PostFxMotionBlur::fn_800AFEBC(int div) {
     }
 }
 
-// inferred: fade speed of the motion blur parameters (inline helper; with the ternary written in vf10 the
+// codegen: fade speed of the motion blur parameters (inline helper; with the ternary written in vf10 the
 // pointer of the parameters and the hoisted 0x4330 of the conversions swap registers)
 static inline float BlendSpeed_unk(const MotionBlurParam_unk& p, int enabled) {
     return enabled != 0 ? p.mStartBlendSpeed : p.mEndBlendSpeed;
 }
-// inferred: the enabled flag is read once into a local (its register is the one of the original)
+// codegen: the enabled flag is read once into a local (its register is the one of the original)
 void PostFxMotionBlur::vf10(RenderManager* view) {
     int enabled = lbl_8087EFA8->m240.mEnabled;
     if (mA4 != enabled) {

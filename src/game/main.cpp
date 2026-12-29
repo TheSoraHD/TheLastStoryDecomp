@@ -20,15 +20,21 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "atn/ResRef_unk.h"
+#include "sdk/os.h"
+#include "sdk/sc.h"
+#include "atn/Pad_unk.h"
+#include "atn/FileList.h"
+#include "atn/MindowsCommon.h"
+#include "atn/RenderSystem_unk.h"
+#include "atn/EffectLoader_unk.h"
+#include "atn/D2A_Manager.h"
+#include "atn/NandManager.h"
+#include "db/ChapterList_unk.h"
 
 extern "C" void OSInit();
-extern "C" void OSReport(const char* fmt, ...);
-extern "C" void OSInitMutex(void* mutex);
 extern "C" void DVDInit();
 extern "C" void VIInit();
 extern "C" void NWC24SuspendScheduler();
-extern "C" unsigned char SCGetLanguage();
-extern "C" unsigned long strlen(const char* s);
 
 #include "game/ResetShutdown.h"
 
@@ -37,23 +43,13 @@ extern "C" unsigned long strlen(const char* s);
 #include "game/GameConfig_unk.h"
 #include "atn/DebugMessages_unk.h"
 #include "atn/WPad_unk.h"
-extern "C" void fn_80363CE4(); // inferred: creates the ErrorManager singleton
 
 // inferred: HOME button menu (game/HomeButtonMenu.cpp), only the members used here
 // HomeButtonMenu: game/HomeButtonMenu.h
 
-// GameConfig_unk (lbl_8087F0A8): game/GameConfig_unk.h
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
 #include "game/SetConfig.h"
 
-
-extern "C" Event::Manager* lbl_8087F540;
-
 #include "atn/LoadManager.h"
-extern "C" atn::Loader* lbl_8087F518;
-
-extern "C" WPad_unk* lbl_8087F018;
 
 
 #include "atn/PostFxManager.h"
@@ -61,25 +57,7 @@ extern "C" WPad_unk* lbl_8087F018;
 namespace atn {
 struct GraphicsDevice_unk;
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" void fn_8006BA54(unsigned char lang);
-extern "C" void fn_80071220();
-extern "C" void fn_80089620(void* owner);
-extern "C" void fn_800B95C4();
-extern "C" void fn_800696C8();
-extern "C" void fn_800BC798();
-extern "C" void fn_80239794(int a, int b, int c, int d);
-extern "C" void fn_8004C9B4();
-extern "C" void fn_800A5508();
-extern "C" void fn_800463A8();
-extern "C" void fn_801F0D80(atn::Task* root);
-extern "C" void fn_800A2C48(atn::Task* root);
-extern "C" void fn_80207F80();
-extern "C" void fn_800A5554(void* pad);
 
 // inferred: inline setters of the callbacks run around the frame (weak copies here)
 inline void atn::RenderManager::fn_80479EA0(boost::function<void(void*)> func, int arg) {
@@ -96,7 +74,6 @@ inline void CreateFrameCallbacks_unk() {
     }
 }
 
-extern "C" HeapInfo_unk* lbl_8087F534;
 extern "C" atn::Task* lbl_8087F530; // inferred: root task
 atn::Task* lbl_8087F530; // .sbss of this unit
 HeapInfo_unk* lbl_8087F534; // .sbss of this unit
@@ -111,13 +88,6 @@ void fn_80479998(void*) {
 // inferred: end of the render time
 void fn_804799CC(void*) {
     lbl_8087F534->mTimer2.Stop_unk();
-}
-
-// inferred: calls every per-frame callback (name invented)
-static inline void CallAll_unk(FrameCallbacks_unk* callbacks) {
-    for (unsigned int i = 0; i < callbacks->mSize; i++) {
-        (*callbacks)[i]();
-    }
 }
 
 int main() {
@@ -167,7 +137,7 @@ int main() {
 void fn_8047A4C8() {
     OSInit();
     OSInitFastCast();
-    OSInitMutex((char*)atn::MemoryManager::Instance() + 0x1B4);
+    OSInitMutex(&atn::MemoryManager::Instance()->mMutex);
     DVDInit();
     VIInit();
     NWC24SuspendScheduler();
@@ -184,7 +154,7 @@ void fn_8047A4C8() {
     lbl_8087EEE0->fn_800713D4(640, 448);
     OSReport("0\n");
     lbl_8087F530 = new ((MemoryTag)1, "", "", 0) atn::Task(0);
-    // inferred: the owner of the debug menu is the task just created (r3 still holds it in the original)
+    // codegen: the owner of the debug menu is the task just created (r3 still holds it in the original)
     fn_80089620(lbl_8087F530);
     fn_800B95C4();
     fn_80363CE4();

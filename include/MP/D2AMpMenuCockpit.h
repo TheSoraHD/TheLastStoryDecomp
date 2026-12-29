@@ -22,7 +22,7 @@ public:
 
     void fn_804B50C0(int state);           // inferred: changes the state
     void fn_804B5360();                    // inferred: start animation
-    void UpdatePointPos_unk();             // inferred: not inline (its literals are in @stringBase0)
+    void UpdatePointPos_unk();             // codegen: not inline (its literals are in @stringBase0)
     void fn_804B5B10();                    // inferred: marks over the characters
     void fn_804B6204(int time);            // inferred: shows the remaining time
     void fn_804B671C(int value, int which); // inferred: shows a number

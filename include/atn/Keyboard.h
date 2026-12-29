@@ -24,7 +24,7 @@ public:
         unsigned short mKeys[8];
     };
 
-    // inferred: weak copy at 0x802A49BC (lwz instance_; blr)
+    // codegen: weak copy at 0x802A49BC (lwz instance_; blr)
     static Keyboard* Order() {
         return instance_;
     }

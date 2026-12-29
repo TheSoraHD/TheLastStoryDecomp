@@ -6,6 +6,7 @@ class MindowsFolder;
 }
 
 #include "atn/AABB_unk.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/AABBTree.h"
 #include "atn/FixedArray.h"
 #include "atn/LH_Binary.h"
@@ -15,7 +16,6 @@ class MindowsFolder;
 #include "atn/ResRef_unk.h"
 #include "std/string.h"
 
-#define MAPTASK_ASSERT_UNK(x) ((void)0)
 
 class MapPartsArea;
 struct MapId_unk; // db/MapIdTable_unk.h
@@ -78,36 +78,9 @@ public:
     // only) that put GimmickCommonB0_unk::fn_803EF780 over the inlining budget (docs/inlining.md R3), so
     // that it calls the three accessors as the original does.
     int GetMapType() const {
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
-        MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0); MAPTASK_ASSERT_UNK(this != 0);
+        RELEASE_ASSERT10_UNK;
+        RELEASE_ASSERT10_UNK;
+        RELEASE_ASSERT10_UNK;
         return mType;
     }
     int GetMapId() const { return mId; }
@@ -164,7 +137,7 @@ public:
     float m110;
     float m114;
     int m118;
-// inferred: allocated with 0x120 bytes (fn_8049D704) while TownTask puts its first member at 0x11C (the
+// codegen: allocated with 0x120 bytes (fn_8049D704) while TownTask puts its first member at 0x11C (the
 // compiler reuses the tail padding): 8-byte aligned like MapPartsModel (probably through atn::Task)
 } __attribute__((aligned(8)));
 

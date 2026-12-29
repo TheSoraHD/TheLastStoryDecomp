@@ -48,7 +48,7 @@ public:
     int fn_80128CF8(); // inferred: nonzero if the goal is in sight
     void fn_80129144(); // inferred: walks straight to the goal
     CharaSubSeg_unk fn_80129670(int, int); // inferred: segment from point a to point b of the route
-    atn::Vector3* fn_80139F58(); // inferred: accessors called out of line from CharaTask
+    atn::Vector3* fn_80139F58(); // codegen: accessors called out of line from CharaTask
     int fn_8013C3F4();
     CharaSubSeg_unk* fn_8013C3FC();
     int fn_8013C424();
@@ -139,7 +139,7 @@ public:
 // inferred: block of parameters, twice in CharaStatusBase (0x28 and 0xE8); names invented
 struct CharaParam_unk {
     void fn_802660EC(unsigned int flags) { m9C &= ~flags; } // inferred: weak copy 0x802660EC
-    bool fn_801404E0(unsigned int flag); // inferred: accessor called out of line from CharaTask
+    bool fn_801404E0(unsigned int flag); // codegen: accessor called out of line from CharaTask
     CharaParam_unk() : m00(0.0f), m04(0.0f), m08(0.0f), m0C(0.0f), m10(1.0f), m14(1.0f), m18(0.0f), m1C(0.0f),
                        m20(0), m24(0), m28(0.0f), m2C(0.0f), m30(0), m34(0) {
         for (int i = 0; i < 7; i++) {
@@ -406,7 +406,7 @@ public:
     int fn_80133BD8(int force) const; // inferred: level of the character
     void ClearBit_unk(int bit);
     int fn_8012E534();
-    int fn_80139F4C(); // inferred: accessor called out of line from CharaTask
+    int fn_80139F4C(); // codegen: accessor called out of line from CharaTask
     int fn_8012F3D8();
     void fn_8013310C(unsigned int flags, int both);
     int fn_801333A4(unsigned int mask);
@@ -439,7 +439,7 @@ public:
     void fn_8012D714(CharaParam_unk* dst, const StatusParam_unk* a, const StatusParam_unk* b);
     void fn_8012F034(float amount);
     void fn_8013322C(unsigned int flags);
-    // inferred: no longer defined (fn_8013322C is auto-inlined instead); the declaration stays so that the
+    // codegen: no longer defined (fn_8013322C is auto-inlined instead); the declaration stays so that the
     // labels of the units that include this header do not move. Name invented.
     void ClearFlags_unk(unsigned int flags);
     void fn_8012D8B8();

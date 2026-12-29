@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "gmk/FloatingBox.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
@@ -6,26 +7,14 @@
 #include "game/CharaTask.h"
 #include "game/GimmickManager.h"
 #include "game/PlayerTask.h"
+#include "atn/Util_unk.h"
+#include <math.h>
+#include "game/PlayerManager.h"
+#include "db/HairBackControl_unk.h"
+#include "atn/AABB_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" double sin(double x);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" int fn_80051CD8(const CharaTask::Sphere_unk* sphere, const void* box); // inferred: sphere in box
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
-// inferred: bounding box of the model resource; names invented. The corners are returned by value from
-// inline getters and assigned (temporary + copy, one load feeding both stores), as in gmk/OpenBoard.
-struct Box_unk {
-    Box_unk() {}
-    atn::Vector3 mMin;
-    atn::Vector3 mMax;
-};
-static inline atn::Vector3 BoxMin_unk(const atn::Model::Res_unk* r) { return r->mMin; }
-static inline atn::Vector3 BoxMax_unk(const atn::Model::Res_unk* r) { return r->mMax; }
 static inline float AbsF_unk(float x) {
     if (x < 0.0f) {
         x = -x;
@@ -53,9 +42,9 @@ FloatingBox::~FloatingBox() {}
 int FloatingBox::vf0C() {
     if (fn_803EC91C() == 0) {
         atn::Model::Res_unk* res = mModel.GetRes_unk();
-        Box_unk box;
-        box.mMin = BoxMin_unk(res);
-        box.mMax = BoxMax_unk(res);
+        atn::AABB_unk box;
+        box.mMin = atn::Vector3(res->mMin);
+        box.mMax = atn::Vector3(res->mMax);
         atn::Vector3 size;
         size.x = AbsF_unk(box.mMax.x - box.mMin.x) / 2.0f;
         size.y = AbsF_unk(box.mMax.y - box.mMin.y) / 2.0f;
@@ -70,9 +59,7 @@ int FloatingBox::vf0C() {
 
 void FloatingBox::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     mColli.mFlags |= 1;
     mModel.fn_80097C08(0, 0, 0.0f, 0, 1, 1, 0.1f);
     mModel.mTracks[0].m0C = 0.0f;
@@ -90,9 +77,9 @@ void FloatingBox::vf10() {
         return;
     }
     atn::Model::Res_unk* res = mModel.GetRes_unk();
-    Box_unk box;
-    box.mMin = BoxMin_unk(res);
-    box.mMax = BoxMax_unk(res);
+    atn::AABB_unk box;
+    box.mMin = atn::Vector3(res->mMin);
+    box.mMax = atn::Vector3(res->mMax);
     atn::Vector3 size;
     size.x = 1.1f * (AbsF_unk(box.mMax.x - box.mMin.x) / 2.0f);
     size.y = AbsF_unk(box.mMax.y - box.mMin.y) / 2.0f;
@@ -104,8 +91,8 @@ void FloatingBox::vf10() {
     for (PlayerTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = chara->mNext) {
         int inside = 0;
         atn::Vector3 d = m6C - chara->mPos;
-        if (PSVECSquareMag(&d) < 1.5f * (size.z * size.z)) {
-            CharaTask::Sphere_unk sphere = chara->fn_80176548(PosOf_unk(chara));
+        if (d.LengthSq_unk() < 1.5f * (size.z * size.z)) {
+            atn::Sphere sphere = chara->fn_80176548(PosOf_unk(chara));
             sphere.mCenter.y -= 5.0f;
             if (fn_80051CD8(&sphere, &mColli.m3C) != 0) {
                 inside = 1;
@@ -138,12 +125,8 @@ void FloatingBox::vf10() {
     m6C = mBasePos;
     m6C.y += mCurAmp * (float)sin(phase);
     mColli.fn_800575BC(&m6C, &m78, &size);
-    if (vf38() != 0) {
-        fn_803ED5D0(vf38());
-    }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    PlaceMainModel_unk(this);
+    UpdateMainModel_unk(this);
     if (m878) {
         for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
         }
@@ -151,8 +134,8 @@ void FloatingBox::vf10() {
 }
 
 void FloatingBox::vf14() {
-    if (lbl_8087F0A8->mDrawMap != 0 && vf38() != 0) {
-        fn_803ED774(vf38());
+    if (lbl_8087F0A8->mDrawMap != 0) {
+        DrawMainModel_unk(this);
     }
 }
 
@@ -161,7 +144,7 @@ int FloatingBox::vf1C() {
 }
 
 void FloatingBox::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     do {
         const char* field = csv.fn_8005B9CC();
@@ -210,17 +193,8 @@ void FloatingBox::vf6C(atn::MindowsFolder* menu) {
     }
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
-    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
-    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80087994("isShow", &m9C, 0, 0);
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
+    AddBaseMenu_unk(this, group);
     group->fn_800874C8("locData", &m58, 0, 99, 1, 0, 0);
     mB0.fn_803F11F8(group);
     m878 = 1.0f;

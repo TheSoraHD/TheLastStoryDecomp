@@ -12,67 +12,13 @@
 #include "std/string.h"
 #include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-extern "C" char* strchr(const char* s, int c);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-
-extern "C" char* strcat(char* dst, const char* src);
-extern "C" double fmod(double x, double y);
-extern "C" double sin(double x);
-extern "C" int fn_800D1C60(int mode); // inferred: converts a blend mode (atn/Shader_unk.cpp)
-extern "C" int fn_800D1CD4(int mode); // inferred: converts a blend factor
-extern "C" ShaderManager_unk* lbl_8087EFE0;
-
-// inferred: debug parameter menu (as in atn/Shader_unk.cpp)
-
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
+#include "sdk/msl.h"
+#include <math.h>
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
 
 extern "C" {
-
 void GXInitTexObjWrapMode(GXTexObj* obj, int wrapS, int wrapT);
-}
-
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path (atn/FileList)
-
-// inferred: loads the texture of `path` (atn/Texture_unk; the second one keeps the image)
-
-// inferred: compare of std/string.h with the length of memcmp kept in a struct of one field. The original passes the
-// arguments of memcmp from registers of their own in fn_8007C46C (0x8007E0B8 and 0x8007E1A8: lwz r5; mr r3,r6; mr r4,r18,
-// with the result of strlen still in r3); the plain expression is evaluated in place (cmplw r17; no mr). The other
-// functions of this file give the same code with both.
-template <>
-inline int std::basic_string<char, std::char_traits<char>, std::allocator<char> >::__compare_unk(size_type pos1, size_type n1, const char* s, const size_type n2) const {
-    const char* p;
-    size_type sz;
-    if (!is_long()) {
-        p = (const char*)this + 1;
-        sz = mShort.mSize & 0x7F;
-    } else {
-        p = mLong.mData;
-        sz = mLong.mSize;
-    }
-    if (pos1 > sz) {
-        pos1 = sz;
-    }
-    size_type rlen = __min(sz - pos1, n1);
-    struct { size_type n; } len = {__min(rlen, n2)};
-    int r = memcmp(p + pos1, s, len.n);
-    if (r == 0) {
-        if (rlen < n2) {
-            return -1;
-        } else if (rlen == n2) {
-            return 0;
-        } else {
-            return 1;
-        }
-    }
-    return r;
 }
 
 // inferred: keys of a material block
@@ -118,7 +64,7 @@ const float TexUv_unk::sRot = 0.0f;
 const float TexUv_unk::sTransU = 0.0f;
 const float TexUv_unk::sTransV = 0.0f;
 
-// inferred: deletes an object and clears the pointer (the destructor and the copies of the stages
+// codegen: deletes an object and clears the pointer (the destructor and the copies of the stages
 // are written with it: small enough for MWCC to inline them, as in the original)
 template <class T>
 inline void SafeDelete_unk(T*& p) {
@@ -141,8 +87,7 @@ static inline int FindName_unk(const char* const* table, const char* s, int len)
 }
 
 // inferred: skips the delimiters and returns the next token of `s` and its length (0 at the end).
-// The original calls it with bl everywhere (noinline: CLAUDE.md rule 2)
-__declspec(noinline) const char* fn_8007A994(const char* s, const char* delims, int* len) {
+const char* fn_8007A994(const char* s, const char* delims, int* len) {
     int n = 0;
     const char* start = s;
     while (*start != 0 && strchr(delims, *start) != 0) {
@@ -195,10 +140,9 @@ TexStage_unk& TexStage_unk::operator=(const TexStage_unk& o) {
     return *this;
 }
 
-extern "C" int fn_8007B078(const char* name);
 
 void TexStage_unk::fn_8007AB38(const atn::ShaderDesc_unk* desc, int index) {
-    mId = fn_8007B078(desc->mA4C[index]);
+    mId = fn_8007B078(desc->mTexNames[index]);
     SetScaleU(desc->mTexMtxs[index]->mScaleU);
     SetScaleV(desc->mTexMtxs[index]->mScaleV);
     SetRot(desc->mTexMtxs[index]->mRot);
@@ -222,11 +166,6 @@ void TexStage_unk::fn_8007AB38(const atn::ShaderDesc_unk* desc, int index) {
 // inferred: id of the texture `name`, -1 if unknown
 extern "C" int fn_8007B078(const char* name) {
     return FindName_unk(sTexNames, name, strlen(name));
-}
-
-// inferred: the texture is usable (as in atn/ModelDraw_unk.cpp)
-static inline bool TexReady_unk(atn::Texture_unk* tex) {
-    return tex->mImage != 0 || (((atn::Texture*)tex)->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
 }
 
 void TexStage_unk::fn_8007B100() {
@@ -417,7 +356,7 @@ void TexStage_unk::fn_8007C018(const char* path, int keep) {
     }
 }
 
-// inferred: debug menu of a texture stage. Not static: MWCC emits it here (its literals go first in
+// codegen: debug menu of a texture stage. Not static: MWCC emits it here (its literals go first in
 // the pool, as in the original) and also inlines it in fn_800816B4; the linker strips the copy
 void TexStageMenu_unk(atn::MindowsFolder* parent, TexStage_unk* stage) {
     char buf[0x100];
@@ -491,7 +430,7 @@ inline TexStage_unk* Material_unk::FindStage_unk(int id) {
     return 0;
 }
 
-// inferred: the same search with the id by reference (the original keeps the id of an animation in r0, 0x8007E854)
+// codegen: the same search with the id by reference (the original keeps the id of an animation in r0, 0x8007E854)
 static inline TexStage_unk* FindStageRef_unk(Material_unk* mat, const int& id) {
     for (int i = 0; i < mat->m4A; i++) {
         if (mat->m0C[i].mId == id) {
@@ -542,18 +481,7 @@ void Median3_unk(T* a, T* b, T* c, Compare& comp) {
 }
 
 // inferred: smallest element of a range (MSL min_element, as MslMinElement_unk of game/MslSort_unk.h)
-template <class T, class Compare>
-static inline T* MinElement_unk(T* first, T* last, Compare& comp) {
-    T* result(first);
-    if (first != last) {
-        for (++first; first != last; ++first) {
-            if (comp(*first, *result)) {
-                result = first;
-            }
-        }
-    }
-    return result;
-}
+#include "game/MslSort_unk.h"
 
 // 0x8007F464
 template <class T, class Compare>
@@ -561,7 +489,7 @@ void SelectionSort_unk(T* first, T* last, Compare& comp) {
     if (first != last) {
         T* end(last);
         for (--end; first != end; ++first) {
-            T* min(MinElement_unk(first, last, comp));
+            T* min(MslMinElement_unk(first, last, comp));
             if (min != first) {
                 Swap_unk(*min, *first);
             }
@@ -654,8 +582,8 @@ void Sort_unk(T* first, T* last, Compare& comp) {
     }
 }
 
-// inferred: values of Lighting (m4C); an enum: MWCC keeps the branch of 2 : 3 (0x8007E1E4)
-enum MaterialLight_unk { kLight0_unk = 0, kLight2_unk = 2, kLight3_unk = 3 };
+// codegen: values of Lighting (m4C): "OFF", "ON" or another text. An enum: MWCC keeps the branch of 2 : 3 (0x8007E1E4)
+enum MaterialLight_unk { kLightOff_unk = 0, kLightOther_unk = 2, kLightOn_unk = 3 };
 
 // inferred: MSL sort without comparison argument (its functor is a local of the inline, 0x8007E4DC)
 template <class T>
@@ -918,7 +846,7 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
                 case 14: {
                     p = fn_8007A994(p + n, sTokenDelims, &len);
                     std::string s(p, len);
-                    m4C = s == "OFF" ? kLight0_unk : s == "ON" ? kLight3_unk : kLight2_unk;
+                    m4C = s == "OFF" ? kLightOff_unk : s == "ON" ? kLightOn_unk : kLightOther_unk;
                     break;
                 }
                 case 20:
@@ -936,13 +864,13 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
         }
         p = fn_8007A994(p + len, sTokenDelims, &len);
     }
-    SortStages_unk(stages.mData, stages.mData + stages.mSize);
-    m4A = stages.mSize;
+    SortStages_unk(stages.mData, stages.mData + stages.size());
+    m4A = stages.size();
     m0C = m4A == 0 ? 0 : new ((MemoryTag)6, "", "", 0) TexStage_unk[m4A];
     for (int i = 0; i < m4A; i++) {
         m0C[i] = stages[i];
     }
-    m4B = anims.mSize;
+    m4B = anims.size();
     m10 = m4B == 0 ? 0 : new ((MemoryTag)6, "", "", 0) TexAnim_unk[m4B];
     TexAnim_unk* a;
     for (int i = 0; i < m4B; i++) {
@@ -1081,7 +1009,7 @@ void Material_unk::fn_8007FAF0(int mode) {
 }
 
 // inferred: blend modes from a shader description
-// inferred: `desc` is const (the original loads desc->mA2C before saving r31)
+// codegen: `desc` is const (the original loads desc->mA2C before saving r31)
 void Material_unk::fn_8007FE5C(const atn::ShaderDesc_unk* desc) {
     int blend = fn_800D1C60(desc->mA2C);
     m14_21 = desc->mA28;
@@ -1242,7 +1170,7 @@ static inline void CopyStage_unk(const TexStage_unk& src, TexStage_unk& dst) {
 // inferred: stage of the material by index (names invented; the reference taken from it goes after the counters)
 static inline const TexStage_unk& StageAt_unk(const Material_unk& material, int i) { return material.m0C[i]; }
 
-// inferred: stage of a texture animation. The id is kept in a one field struct: in the original it takes r0 and the
+// codegen: stage of a texture animation. The id is kept in a one field struct: in the original it takes r0 and the
 // id of each stage r4, that is, it is assigned after all the temporaries of the search
 struct StageKey_unk {
     int mId;
@@ -1321,7 +1249,7 @@ void Material_unk::fn_80080584(const Material_unk& o) {
 // inferred: names of the stages from a shader description
 void Material_unk::fn_80080B34(atn::ShaderDesc_unk* desc) {
     for (int i = 0; i < m4A; i++) {
-        m0C[i].mName = desc->mA4C[i];
+        m0C[i].mName = desc->mTexNames[i];
     }
 }
 
@@ -1418,7 +1346,7 @@ void Material_unk::fn_800816B4(atn::MindowsFolder* parent, const char* name) {
     if (name != 0) {
         sprintf(title, "%s", name);
     } else {
-        sprintf(title, "%s:%08x", (const char*)m08->mDesc->m010, m00);
+        sprintf(title, "%s:%08x", m08->mDesc->m010, m00);
     }
     title[0x1F] = 0;
     atn::MindowsFolder* group = parent->fn_8008937C(title);

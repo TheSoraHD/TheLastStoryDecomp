@@ -14,7 +14,7 @@ inline ios_base::iostate __rdstate_unk(const ios_base& ios) {
     return ios_base::iostate(ios.mState);
 }
 
-// 0x800E0A64. inferred: the two words in locals; with one statement less MWCC inlines it in the nested
+// 0x800E0A64. codegen: the two words in locals; with one statement less MWCC inlines it in the nested
 // flush of the sentry (docs/inlining.md, R5), where the original calls it
 inline void ios_base::setstate(iostate state) {
     int bits = __rdstate_unk(*this);

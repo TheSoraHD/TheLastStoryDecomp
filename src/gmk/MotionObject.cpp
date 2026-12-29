@@ -11,39 +11,18 @@
 #include "game/PlayerTask.h"
 #include "atn/ColliBase.h"
 #include "math/VecAssign_unk.h"
+#include "atn/Util_unk.h"
+#include <stdlib.h>
+#include "atn/EffectApi_unk.h"
+#include "game/PlayerManager.h"
+#include "gmk/WindyItem.h"
+#include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" atn::Matrix3x4 lbl_807C7060;
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
+#include "db/HairBackControl_unk.h"
 
-static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 // inferred: plays an effect at a position (name invented)
 static inline void PlayEfpAt_unk(atn::EffectManager* mgr, atn::EfpFile* efp, const atn::Vector3& pos,
@@ -98,9 +77,7 @@ void MotionObject::Start() {
     }
     vf40(&msg);
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     fn_804137F4();
 }
 
@@ -145,7 +122,7 @@ void MotionObject::vf10() {
             }
             fn_80232B7C(this, 0);
             if (mHasModel[m54] != 0) {
-                PlayEfp_unk(lbl_8087F3C0, &efp->mEfp, &mModels[m54]);
+                PlayEffect_unk(lbl_8087F3C0, &efp->mEfp, &mModels[m54]);
             } else {
                 PlayEfpAt_unk(lbl_8087F3C0, &efp->mEfp, m6C, m78, m90.x);
             }
@@ -165,12 +142,8 @@ void MotionObject::vf10() {
         mPrevState = m54;
         mFrame = 0;
     }
-    if (vf38() != 0) {
-        fn_803ED5D0(vf38());
-    }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    PlaceMainModel_unk(this);
+    UpdateMainModel_unk(this);
     fn_804137F4();
     fn_804139D8();
     if (model != 0 && state->mNext >= 0 && colli->mTarget == 0) {
@@ -227,7 +200,7 @@ void MotionObject::fn_804137F4() {
         if (colli->mNode != 0) {
             colli->mObject->SetMtx_unk(*(atn::Matrix3x4*)colli->mNode);
         } else {
-            colli->mObject->SetMtx_unk(*(atn::Matrix3x4*)model->mMtx.m);
+            colli->mObject->SetMtx_unk(model->mMtx);
         }
     }
     MotionTarget_unk* target = colli->mTarget;
@@ -235,33 +208,30 @@ void MotionObject::fn_804137F4() {
         atn::Vector3 base = model != 0 ? ((atn::Matrix3x4*)model->mMtx.m)->GetTrans_unk() : lbl_807C7060.GetTrans_unk();
         atn::Matrix3x4 mtx;
         mtx.SetRotationY_unk(m78.y);
-        atn::ColliSphere::Sphere_unk sphere;
+        atn::Sphere sphere;
         atn::VecAssign_unk(sphere.mCenter, base + atn::Transform_unk(mtx, target->mOffset));
         sphere.mRadius = target->mRadius;
         target->mSphere.mSphere = sphere;
     }
 }
 
-// The int index compared as unsigned gives the loop registers of the original. The three
-// release asserts keep it out of line (the original calls it from vf10 while PlayEfp_unk is inlined).
-void MotionObject::fn_804139D8() {
+// The int index compared as unsigned gives the loop registers of the original.
+// codegen: noinline: the original calls it from vf10 with bl, while PlayEfp_unk is inlined
+__declspec(noinline) void MotionObject::fn_804139D8() {
     atn::Model* model = vf38();
-    ((void)0);
-    ((void)0);
-    ((void)0);
     if (model != 0) {
-        for (unsigned int i = 0; i < (unsigned int)mFades[m54].mSize; i++) {
+        for (unsigned int i = 0; i < mFades[m54].size(); i++) {
             mFades[m54][i].fn_803EBE74(model);
         }
-        for (unsigned int i = 0; i < (unsigned int)mSwitches[m54].mSize; i++) {
+        for (unsigned int i = 0; i < mSwitches[m54].size(); i++) {
             mSwitches[m54][i].fn_803EC0F8(model);
         }
     }
 }
 
 void MotionObject::vf14() {
-    if (lbl_8087F0A8->mDrawMap != 0 && vf38() != 0) {
-        fn_803ED774(vf38());
+    if (lbl_8087F0A8->mDrawMap != 0) {
+        DrawMainModel_unk(this);
     }
 }
 
@@ -281,7 +251,7 @@ int MotionObject::vf1C() {
 }
 
 void MotionObject::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     int model = 0;
     unsigned int fades = 0;
@@ -359,7 +329,7 @@ void MotionObject::vf20() {
             action->mPos.x = fn_800DC288(csv.fn_8005B9CC());
             action->mPos.y = fn_800DC288(csv.fn_8005B9CC());
             action->mPos.z = fn_800DC288(csv.fn_8005B9CC());
-            action->mRotY = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+            action->mRotY = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
             mE8 = 6;
             mEC = 0;
         } else if (strcmp(field, "MATALPHA") == 0) {
@@ -379,7 +349,7 @@ void MotionObject::vf20() {
 }
 
 void MotionObject::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     int model = 0;
     int fade = 0;
     int sw = 0;
@@ -457,12 +427,8 @@ void MotionObject::vf70(int state) {
     atn::Model* model = vf38();
     if (model != 0 && model->mTracks[0].m18 == 0 && model->mTracks[0].m04 != 0) {
         model->mTracks[0].m08 = model->fn_80097D7C(0);
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        PlaceMainModel_unk(this);
+        UpdateMainModel_unk(this);
     }
     if (mE4 != 0) {
         mE4->m58 = 1;

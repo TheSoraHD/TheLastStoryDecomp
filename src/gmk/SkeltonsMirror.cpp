@@ -1,14 +1,13 @@
 #include "atn/EffectManager.h"
 #include "gmk/SkeltonsMirror.h"
 #include "atn/Memory.h"
+#include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
+#include "atn/EffectApi_unk.h"
 
 namespace gmk {
 
@@ -30,7 +29,7 @@ int SkeltonsMirror::vf1C() {
 
 void SkeltonsMirror::vf20() {
     char path[256];
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -50,7 +49,7 @@ void SkeltonsMirror::vf20() {
 }
 
 void SkeltonsMirror::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         csv.fn_8005B9CC();
     } while (csv.fn_8005BBF8() != 0);
@@ -65,11 +64,9 @@ void SkeltonsMirror::Start() {
     m78.y = mDesc->mRotY;
     m78.x = 0.0f;
     m78.z = 0.0f;
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     m54 = 1;
-    mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+    mColli.SetMtx_unk(mModel.mMtx);
     mColli.mFlags &= ~1;
 }
 
@@ -108,20 +105,7 @@ int SkeltonsMirror::vf40(GimmickMsg_unk* msg) {
     case 4:
         fn_80232B7C(this, 1);
         {
-            Color4f_unk color;
-            atn::Vector3 rot;
-            atn::Vector3 pos;
-            rot.x = 0.0f;
-            rot.y = 0.0f;
-            rot.z = 0.0f;
-            pos.x = 0.0f;
-            pos.y = 0.0f;
-            pos.z = 0.0f;
-            color.r = 1.0f;
-            color.g = 1.0f;
-            color.b = 1.0f;
-            color.a = 1.0f;
-            lbl_8087F3C0->fn_8023A8B4(&mEfp, &mModel, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            PlayEffect_unk(&mEfp, &mModel);
         }
         break;
     }
@@ -129,11 +113,7 @@ int SkeltonsMirror::vf40(GimmickMsg_unk* msg) {
 }
 
 int SkeltonsMirror::vf60() {
-    int ret = 0;
-    if ((unsigned int)(m54 - 2) <= 2 && mDesc->m7C != 0) {
-        ret = 1;
-    }
-    return ret;
+    return (unsigned int)(m54 - 2) <= 2 && mDesc->m7C != 0;
 }
 
 atn::Model* SkeltonsMirror::vf38() {

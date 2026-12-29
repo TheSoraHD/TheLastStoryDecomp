@@ -1,4 +1,4 @@
-// inferred: strlen declared before std/string.h: declared from inside a file named string.h MWCC takes it
+// codegen: strlen declared before std/string.h: declared from inside a file named string.h MWCC takes it
 // as an intrinsic and keeps lbl_8087F540 in a register across the call (the original reloads it, fn_8054FBE0)
 #include "std/msl_common.h"
 #include "game/SetConfig.h"
@@ -14,8 +14,8 @@
 #include "Event/Manager.h"
 #include "Event/ActionProcessors_unk.h"
 #include "atn/Memory.h"
-
-
+#include "Event/ActionHelpers_unk.h"
+#include "Event/SequenceFind_unk.h"
 
 namespace Event {
 // inferred: processor of each kind of action (.bss of this file)
@@ -302,9 +302,6 @@ extern "C" void fn_8054F380() {
         Event::sProcessors_unk[i] = 0;
     }
 }
-extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings
-extern "C" GameTask* lbl_8087F430;      // inferred: field task
-
 
 namespace Event {
 
@@ -378,12 +375,6 @@ inline Cut* CutAt_unk(Sequence* seq, int i) {
     return seq->IsCutIndex_unk(i) ? seq->mB8[i].get() : 0;
 }
 
-// inferred: empties the list, from its first node to its end node (not list::clear(), whose const_iterator
-// temporaries give the two positions of the second jump the other saved registers; name invented)
-inline void ClearList_unk(std::list<int>& list) {
-    list.erase(list.begin(), &list.mTail);
-}
-
 // inferred: leaves the current cut for m1B4 (inlined in both jumps of fn_8054FBE0)
 inline void LeaveCut_unk(Sequence* seq, int run) {
     if (run) {
@@ -391,7 +382,8 @@ inline void LeaveCut_unk(Sequence* seq, int run) {
     }
     if (CutAt_unk(seq, seq->m1A0)->mSkip != 3 || CutAt_unk(seq, seq->m1B4)->mSkip != 3) {
         Manager* mgr = lbl_8087F540;
-        ClearList_unk(mgr->mB8);
+        // codegen: the end node, not end() (nor clear()): registers of the second jump of fn_8054FBE0
+        mgr->mB8.erase(mgr->mB8.begin(), &mgr->mB8.mTail);
         lbl_8087F540->fn_8047F994(1, 1);
     }
     seq->m1A0 = seq->m1B4;
@@ -511,11 +503,6 @@ inline ActionProcessor* GetProcessor_unk(Action* action) {
 // inferred: the frame `t` was reached in this step (from m19C, with a small tolerance, up to m198)
 inline int IsStepFrame_unk(const Sequence* seq, float t) {
     return t >= seq->m19C - 0.00001f && t < seq->m198;
-}
-
-// inferred: time of a frame of the event manager
-static inline float FrameTime_unk() {
-    return lbl_8087F540->mB4;
 }
 
 // inferred: the holding action still holds the sequence (else it is released)
@@ -707,16 +694,6 @@ void Sequence::fn_80550A78() {
 } // namespace Event
 
 namespace Event {
-
-// inferred: same body as in Event/Sequence.cpp (declared inline in Event/Sequence.h)
-inline Cut* Sequence::FindCutByIndex_unk(int index) {
-    for (int i = 0; i < (int)mB8.size(); i++) {
-        if (index == mB8[i]->mIndex) {
-            return mB8[i].get();
-        }
-    }
-    return 0;
-}
 
 // inferred: plays the rest of the event at once: phase 5 of the actions met up to the end of each
 // cut, following the cuts and the jumps; then the state 13

@@ -2,17 +2,17 @@
 // the global operators new/delete). The file starts at 0x80081E54 (the MEMAllocator callbacks,
 // atn::MemoryManager::Instance and the constructor are outside the split); names invented except
 // atn::MemoryManager::Instance/Free (RSO).
+#include "atn/SmallAllocator.h"
 #include "IAllocator.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/DLAllocator.h"
 #include "atn/MemoryManager.h"
+#include "sdk/os.h"
 
-extern "C" void OSLockMutex(OSMutex_unk* mutex);
-extern "C" void OSUnlockMutex(OSMutex_unk* mutex);
 extern "C" void* OSGetMEM1ArenaHi();
 extern "C" void* OSGetMEM1ArenaLo();
 extern "C" void* OSGetMEM2ArenaHi();
 extern "C" void* OSGetMEM2ArenaLo();
-
 
 
 // inferred: locks the manager mutex while in scope
@@ -28,12 +28,9 @@ struct MemoryLock_unk {
             OSUnlockMutex(mMutex);
         }
     }
-    OSMutex_unk* mMutex;
+    OSMutex* mMutex;
 };
 
-extern "C" void* fn_80081E54(void* allocator, unsigned long size);
-extern "C" void fn_800820BC(void* allocator, void* p);
-extern "C" void* fn_80082260(void* allocator, unsigned long size);
 
 static const atn::SmallPoolConfig_unk sSmall8Config[8] = {
     {4, 0x100}, {8, 0x80}, {0x10, 0x200}, {0x20, 0x400}, {0x30, 0x100}, {0x40, 0x80}, {0x50, 0x40}, {0x60, 0x80},
@@ -75,14 +72,13 @@ atn::MemoryManager::MemoryManager()
     // inferred: three asserts compiled out in the release build. With exactly three statements more the constructor
     // still fits in MemoryManager::Instance and stops fitting where Instance comes inside operator delete, which
     // calls it (0x800846B0, and 0x80082B04, 0x80082B90, 0x80082C5C and 0x800842CC in the destructors)
-    ((void)0);
-    ((void)0);
-    ((void)0);
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
     fn_80082CAC();
 }
 
 atn::MemoryManager::~MemoryManager() {}
-
 
 
 static MEMAllocatorFunc_unk sMem1Func = {fn_80081E54, fn_800820BC};
@@ -122,24 +118,24 @@ static inline unsigned long ArenaSize_unk(unsigned char* hi, unsigned char* lo) 
 
 // inferred: lays out the heaps in the arenas and the small allocators
 void atn::MemoryManager::fn_80082CAC() {
-    // inferred: the arena end stays a variable of its own, also used for the buffers of the pools below (r31 in the four
+    // codegen: the arena end stays a variable of its own, also used for the buffers of the pools below (r31 in the four
     // places: 0x80082CC4, 0x80082D08, 0x80082F88, 0x800831F0), so it is written through a reference
     unsigned long mem2;
     unsigned char* end;
     unsigned char*& hi = end;
     hi = (unsigned char*)OSGetMEM1ArenaHi();
-    // inferred: start of the arena in a struct of one field (r28, 0x80082CD0)
+    // codegen: start of the arena in a struct of one field (r28, 0x80082CD0)
     ArenaStart_unk lo;
     lo.mPtr = (unsigned char*)OSGetMEM1ArenaLo();
     unsigned long size = ArenaSize_unk(end, lo.mPtr);
     mMatrix.fn_80084EE8(lo.mPtr, 0x100000, "MatrixBuffers");
-    // inferred: addresses kept as an enum, which the optimizer does not propagate: the address goes to r4 before the
+    // codegen: addresses kept as an enum, which the optimizer does not propagate: the address goes to r4 before the
     // heap goes to r3 (0x80082CF0, 0x80082D44)
     ArenaAddr_unk mem1 = (ArenaAddr_unk)(unsigned long)(lo.mPtr + 0x100000);
     mMem1.fn_80084EE8((void*)mem1, size - 0x100000, "MEM1");
     hi = (unsigned char*)OSGetMEM2ArenaHi();
     unsigned char* lo2 = (unsigned char*)OSGetMEM2ArenaLo();
-    // inferred: size of MEM2, enum written through a reference (r26, 0x80082D10)
+    // codegen: size of MEM2, enum written through a reference (r26, 0x80082D10)
     ArenaAddr_unk arenaSize;
     ArenaAddr_unk& size2 = arenaSize;
     size2 = (ArenaAddr_unk)ArenaSize_unk(end, lo2);
@@ -166,9 +162,9 @@ void atn::MemoryManager::fn_80082CAC() {
     this->mSdk[2].mParam1 = 0;
     this->mSdk[2].mParam2 = 0;
 
-    hi = (unsigned char*)((IAllocator*)&this->mMem1)->vf0C(this->mSmall8.GetSize_unk(), 0x20, 0, "SMA1");
+    hi = (unsigned char*)(&this->mMem1)->vf0C(this->mSmall8.GetSize_unk(), 0x20, 0, "SMA1");
     this->mSmall8.Setup_unk(hi);
-    hi = (unsigned char*)((IAllocator*)&this->mMem2)->vf0C(this->mSmall6.GetSize_unk(), 0x20, 0, "SMA2");
+    hi = (unsigned char*)(&this->mMem2)->vf0C(this->mSmall6.GetSize_unk(), 0x20, 0, "SMA2");
     this->mSmall6.Setup_unk(hi);
 }
 
@@ -176,44 +172,44 @@ void atn::MemoryManager::fn_80082CAC() {
 void* atn::MemoryManager::fn_800832AC(unsigned long size, unsigned long align, int heap) {
     MemoryLock_unk lock(this);
     if (heap == 0xD) {
-        return ((IAllocator*)&this->mOverflow)->vf0C(size, align, heap, "");
+        return this->mOverflow.vf0C(size, align, heap, "");
     }
     if (heap == 0xE) {
-        void* mindows = ((IAllocator*)&this->mMindows)->vf0C(size, align, heap, "");
+        void* mindows = this->mMindows.vf0C(size, align, heap, "");
         return mindows;
     }
     void* p;
     if (this->mMode == 0 && size <= 0x60 && this->mSmall8.m04 != 0) {
-        p = ((IAllocator*)&this->mSmall8)->vf0C(size, align, heap, "");
+        p = this->mSmall8.vf0C(size, align, heap, "");
         if (p != 0) {
             return p;
         }
         if (size <= 0x40 && this->mSmall6.m04 != 0) {
-            p = ((IAllocator*)&this->mSmall6)->vf0C(size, align, heap, "");
+            p = this->mSmall6.vf0C(size, align, heap, "");
             if (p != 0) {
                 return p;
             }
         }
     } else if (this->mMode == 1 && size <= 0x40 && this->mSmall6.m04 != 0) {
-        p = ((IAllocator*)&this->mSmall6)->vf0C(size, align, heap, "");
+        p = this->mSmall6.vf0C(size, align, heap, "");
         if (p != 0) {
             return p;
         }
     }
     if (heap == 9) {
-        p = ((IAllocator*)&this->mMatrix)->vf0C(size, align, heap, "");
+        p = this->mMatrix.vf0C(size, align, heap, "");
     } else if (this->mMode == 0) {
-        p = ((IAllocator*)&this->mMem1)->vf0C(size, align, heap, "");
+        p = this->mMem1.vf0C(size, align, heap, "");
         if (p == 0) {
-            p = ((IAllocator*)&this->mMem2)->vf0C(size, align, heap, "");
+            p = this->mMem2.vf0C(size, align, heap, "");
             if (p == 0) {
-                p = ((IAllocator*)&this->mOverflow)->vf0C(size, align, heap, "");
+                p = this->mOverflow.vf0C(size, align, heap, "");
             }
         }
     } else {
-        p = ((IAllocator*)&this->mMem2)->vf0C(size, align, heap, "");
+        p = this->mMem2.vf0C(size, align, heap, "");
         if (p == 0) {
-            p = ((IAllocator*)&this->mOverflow)->vf0C(size, align, heap, "");
+            p = this->mOverflow.vf0C(size, align, heap, "");
         }
     }
     return p;
@@ -221,7 +217,7 @@ void* atn::MemoryManager::fn_800832AC(unsigned long size, unsigned long align, i
 
 namespace atn {
 
-// inferred: takes the block `bit` of the word: the pool of the word, its address and the counts of the pool. An
+// codegen: takes the block `bit` of the word: the pool of the word, its address and the counts of the pool. An
 // inline function: its locals get their registers (r5-r8, 0x800836A8) before those of vf0C. Name invented.
 template <int N>
 static inline void* TakeBlock_unk(SmallAllocator<N>* self, const SmallPoolConfig_unk* const& config, unsigned int* word,
@@ -255,7 +251,7 @@ void* SmallAllocator<N>::vf0C(unsigned long size, unsigned long align, int heap,
                 unsigned int mask = 1 << bit;
                 if ((mask & bits) != mask) {
                     *word |= mask;
-                    // inferred: written through a reference: a variable of vf0C behind `bit` (mConfig in r10
+                    // codegen: written through a reference: a variable of vf0C behind `bit` (mConfig in r10
                     // and bit in r9: 0x8008368C, 0x800836BC)
                     const SmallPoolConfig_unk* first;
                     const SmallPoolConfig_unk*& configs = first;
@@ -280,19 +276,20 @@ void* atn::MemoryManager::fn_800838AC(unsigned long size, MemoryTag heap, const 
 }
 
 // inferred: allocation from MEM1 (heap 9: matrix buffers), then Overflow or MEM2
-void* atn::MemoryManager::fn_800838B8(unsigned long size, unsigned long align, MemoryTag heap, const char* name, const char* file, int line) {
+void* atn::MemoryManager::fn_800838B8(unsigned long size, unsigned long align, MemoryTag heap, const char* name,
+                                      const char* file, int line) {
     MemoryLock_unk lock(this);
     void* p;
     if (heap == 9) {
-        p = ((IAllocator*)&this->mMatrix)->vf0C(size, align, heap, name);
+        p = this->mMatrix.vf0C(size, align, heap, name);
     } else {
-        p = ((IAllocator*)&this->mMem1)->vf0C(size, align, heap, name);
+        p = this->mMem1.vf0C(size, align, heap, name);
     }
     if (p == 0) {
         if (this->mOverflow.fn_80084FA0() != 0) {
-            p = ((IAllocator*)&this->mOverflow)->vf0C(size, align, heap, name);
+            p = this->mOverflow.vf0C(size, align, heap, name);
         } else {
-            p = ((IAllocator*)&this->mMem2)->vf0C(size, align, heap, name);
+            p = this->mMem2.vf0C(size, align, heap, name);
         }
     }
     return p;
@@ -304,9 +301,9 @@ void* atn::MemoryManager::AllocFromMem2(unsigned long size, unsigned long align,
     void* p;
     {
         MemoryLock_unk lock(this);
-        p = ((IAllocator*)&mMem2)->vf0C(size, align, heap, name);
+        p = mMem2.vf0C(size, align, heap, name);
         if (p == 0) {
-            p = ((IAllocator*)&mOverflow)->vf0C(size, align, heap, name);
+            p = mOverflow.vf0C(size, align, heap, name);
         }
     }
     if (mayFail != 0 && p == 0) {

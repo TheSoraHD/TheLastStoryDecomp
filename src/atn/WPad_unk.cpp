@@ -4,29 +4,10 @@
 #include "atn/WPad_unk.h"
 #include "atn/MemoryManager.h"
 #include "atn/Memory.h"
+#include <string.h>
+#include <math.h>
+#include "sdk/wpad.h"
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-extern "C" double sqrt(double x);
-extern "C" double fabs(double x);
-
-// inferred: RVL SDK (KPAD/WPAD) functions, names unknown
-extern "C" void WPADRegisterAllocator(void* (*alloc)(unsigned int), int (*free)(void*));
-extern "C" void KPADInit();                                                 // inferred: KPADInit
-extern "C" void KPADSetConnectCallback(int chan, void (*cb)(int, int));                   // inferred: KPADSetConnectCallback
-extern "C" void KPADDisableDPD(int chan);                                         // inferred: KPADDisableDPD
-extern "C" void KPADEnableDPD(int chan);                                         // inferred: KPADEnableDPD
-extern "C" void KPADEnableAimingMode(int chan);
-extern "C" int KPADRead(int chan, KPADStatus_unk* samples, int count);     // inferred: KPADRead
-extern "C" void WPADSetAutoSleepTime(unsigned char minute);
-extern "C" void WPADResetAutoSleepTimeCount(int chan);
-extern "C" void WPADDisconnect(int chan);
-extern "C" int WPADGetInfo(int chan, void* info);
-extern "C" void WPADControlMotor(int chan, unsigned int command);
-
-// inferred: engine heap
-
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 extern "C" {
 
@@ -108,7 +89,6 @@ WPad_unk::WPad_unk() {
     }
 }
 
-
 #define WPAD_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define WPAD_MAX(a, b) ((a) > (b) ? (a) : (b))
 
@@ -122,7 +102,7 @@ static inline void DeadZone_unk(float& x) {
     x = sign * (v / 0.9f);
 }
 
-// inferred: reads the status of the four remotes (an inline in the original: its counter and pointer
+// codegen: reads the status of the four remotes (an inline in the original: its counter and pointer
 // take the registers of the original only this way)
 static inline void ReadAll_unk(WPad_unk* w) {
     for (int i = 0; i < 4; i++) {

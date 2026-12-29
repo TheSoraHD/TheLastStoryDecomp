@@ -38,18 +38,15 @@
 #include "std/vector_assign.h"
 #include "atn/CameraVectorAssign_unk.h"
 #include "atn/Lerp_unk.h"
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
+#include "db/ReverbPresetParam_unk.h"
+#include "game/TownTask.h"
+#include "game/WeakAccessors_unk.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound effect
-extern "C" GameTask* lbl_8087F430;
 class TownTask;
-extern "C" TownTask* lbl_8087FA20; // inferred: town task
 #include "atn/Xsca_unk.h"
 
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: 0x64-byte record of camp_font_conf.csv (list lbl_807C912C, read by vf0C): colours of a font;
 // names invented
@@ -81,10 +78,10 @@ struct NewCampElem_unk {
 };
 namespace std {
 
-// inferred: push_back of the elements of the csv (0x80530814), with the storage pieces of std/vector.h written for
+// codegen: push_back of the elements of the csv (0x80530814), with the storage pieces of std/vector.h written for
 // this element: the registers of the whole loop depend on them (0x805306E0). Names invented.
 
-// inferred: the size in bytes and the new storage share one variable: the storage takes its register (r17) behind the
+// codegen: the size in bytes and the new storage share one variable: the storage takes its register (r17) behind the
 // new capacity (r24)
 template <>
 inline NewCampElem_unk* vector<NewCampElem_unk>::__allocate(size_type n) {
@@ -96,13 +93,13 @@ inline NewCampElem_unk* vector<NewCampElem_unk>::__allocate(size_type n) {
     return (NewCampElem_unk*)n;
 }
 
-// inferred: the old capacity by reference: its register (r24) is taken between the constants of the loop
-static inline unsigned int NewCampGrow_unk(vector<NewCampElem_unk>& v, const unsigned int& cap, const unsigned int& n) {
+// codegen: the old capacity by reference: its register (r24) is taken between the constants of the loop
+static inline unsigned int NewCampGrow_unk(vector<NewCampElem_unk>& v, unsigned int cap, const unsigned int& n) {
     unsigned int grown;
     if (cap < v.max_size() / 3) {
-        grown = cap + __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+        grown = cap + __vec_max_unk((cap + 1) * 3 / 5, n);
     } else if (cap < v.max_size() / 3 * 2) {
-        grown = cap + __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+        grown = cap + __vec_max_unk((cap + 1) / 2, n);
     } else {
         grown = v.max_size();
     }
@@ -153,7 +150,6 @@ inline void vector<NewCampElem_unk>::__push_unk(size_type n, const NewCampElem_u
 static std::vector<NewCampElem_unk> sElems_unk; // inferred: cleared by the constructor
 static NewCampPair_unk sNullPair; // inferred: returned by fn_80530384 for a missing id
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 inline atn::GraphicsDevice_unk* GetGraphics_unk() {
     return lbl_8087EEE0;
 }
@@ -217,7 +213,6 @@ class Loader;
 atn::Loader* ResMgr_unk(); // inferred: loader of the game (lbl_8087F518)
 // inferred: debug menu (atn/MindowsCommon.h; arguments in the order of game/NewCampPartsBase.cpp)
 // inferred: gamma settings of the render settings (weak copy)
-extern "C" atn::RenderConfig* fn_802F0990();
 
 // inferred: loading of the camp: waits for its files, prepares the parts and the post effects and adds the debug
 // menu items
@@ -331,34 +326,34 @@ void NewCampTask::vf10() {
     }
     if (idle && m11F8 == 0) {
         if (m464 != 0) {
-            ((NewCampPartsBase*)mTop)->vf3C(0);
+            mTop->vf3C(0);
         }
         switch (m464) {
         case 0:
-            ((NewCampPartsBase*)mTop)->vf2C();
-            if (m1304 == 0 && m11F4 != 0 && m11F4 != (NewCampPartsBase*)mTop) {
+            mTop->vf2C();
+            if (m1304 == 0 && m11F4 != 0 && m11F4 != mTop) {
                 m11F4->vf3C(0);
             }
             m1304 = 1;
             break;
         case 1:
-            ((NewCampPartsBase*)mStatus)->vf2C();
+            mStatus->vf2C();
             break;
         case 2:
-            ((NewCampPartsBase*)mMapSelect)->vf2C();
+            mMapSelect->vf2C();
             break;
         case 4:
-            ((NewCampPartsBase*)mItem)->vf2C();
+            mItem->vf2C();
             break;
         case 5:
         case 7:
-            ((NewCampPartsBase*)mProtector)->vf2C();
+            mProtector->vf2C();
             break;
         case 6:
-            ((NewCampPartsBase*)mOption)->vf2C();
+            mOption->vf2C();
             break;
         case 8:
-            ((NewCampPartsBase*)mHint)->vf2C();
+            mHint->vf2C();
             break;
         }
     }
@@ -386,29 +381,19 @@ void NewCampTask::vf14() {
     }
 }
 
-extern "C" int fn_80219544(int member); // inferred: character id of a party member
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 #include "atn/PostFxManager.h"
 
 extern "C" atn::PostFxManager* fn_804ABF20(); // inferred: post effect manager
 
-extern "C" PlayerManager* lbl_8087F8A0;
-extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings (atn::RenderConfig)
-// inferred: global accessors (inline: weak copies of other files; they count for the inline budget)
+// codegen: global accessors (inline: weak copies of other files; they count for the inline budget)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 extern "C" inline PlayerManager* fn_8000D9E8() {
-    return (PlayerManager*)lbl_8087F8A0;
+    return lbl_8087F8A0;
 }
 extern "C" inline atn::RenderConfig* fn_802F0990() {
     return lbl_8087EFA8;
-}
-inline SetConfig* GetSetConfig_unk() {
-    return SetConfig::sInstance;
-}
-inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
-    m374 = p;
 }
 // inferred: weak copies of game/NewCampTask.cpp (C names: their classes are unknown)
 extern "C" inline NpcManager* fn_8052C654() {
@@ -417,14 +402,6 @@ extern "C" inline NpcManager* fn_8052C654() {
 // inferred: copies the base status of a character (the vtable too)
 inline void* NewCampPartsBase::fn_8052C680() {
     return this->m5C.fn_804786F8();
-}
-// inferred: point of the camera curves at `time` (channels x, y, z and the target channels)
-inline void atn::RenderManager::fn_8052C6C0() {
-    this->m554 = 1;
-}
-// inferred: second camera of the render manager (m558)
-inline void atn::RenderManager::fn_8052C6CC(const atn::Camera* camera) {
-    this->m558 = *camera;
 }
 // inferred: weak copy before fn_8052C108 (first used by vf10 in the original)
 
@@ -439,8 +416,8 @@ void NewCampTask::fn_8052C108(NewCampOpen_unk* open) {
     pair.mId = 0;
     pair.m04 = fn_8000D9E8()->fn_8054A33C(pair.mId);
     m1224.push_back(pair);
-    ((atn::FixedArray_unk<NewCampPair_unk, 8>*)&m1268)->push_back(pair);
-    MemberList_unk* members = fn_80217D9C(((GameTask*)fn_80121F00())->fn_8052C64C());
+    (&m1268)->push_back(pair);
+    MemberList_unk* members = fn_80217D9C(fn_80121F00()->fn_8052C64C());
     if (members != 0) {
         for (unsigned int i = 1; i < 7; i++) {
             int left = 0;
@@ -450,7 +427,7 @@ void NewCampTask::fn_8052C108(NewCampOpen_unk* open) {
                 break;
             case 1:
                 left = fn_80121F00()->fn_80370174(0x125);
-                if (((GameTask*)fn_80121F00())->fn_8052C64C() <= 109000 &&
+                if (fn_80121F00()->fn_8052C64C() <= 109000 &&
                     fn_80121F00()->fn_80370174(0x764) < 1) {
                     left = 1;
                 }
@@ -495,7 +472,7 @@ void NewCampTask::fn_8052C108(NewCampOpen_unk* open) {
             pair.m04 = chara;
             m1224.push_back(pair);
             if (chara != 0) {
-                ((atn::FixedArray_unk<NewCampPair_unk, 8>*)&m1268)->push_back(pair);
+                (&m1268)->push_back(pair);
             }
         }
     }
@@ -562,7 +539,7 @@ void NewCampTask::fn_8052C9C4() {
 // (mB1C), closes the parts and turns off the effects of the camp
 void NewCampTask::fn_8052CA6C() {
     if (lbl_8087F430 != 0) {
-        ((GameTask*)lbl_8087F430)->fn_8036E624();
+        lbl_8087F430->fn_8036E624();
     }
     mB1C.fn_8052FA44();
     mTop->vf28();
@@ -588,8 +565,7 @@ void NewCampTask::fn_8052CA6C() {
 
 // ---- fn_8052D468: camera of the camp (over the inlining budget: the accessors are weak copies) ----
 extern "C" atn::Vector3 fn_80383728(const atn::Camera* camera); // inferred: direction the camera looks at
-extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
-void* GetPad_unk();
+Pad_unk* GetPad_unk();
 // inferred: end of the lerp of the camera path (passed by address to fn_800F8524); name invented
 static float sCamPathEnd_unk = 1.0f;
 // inferred: offsets of the camera of the parts (m64: 4:3 screen, m70: 16:9)
@@ -625,7 +601,7 @@ void NewCampTask::fn_8052D468() {
         m1208 = *mCamera.GetTarget_unk();
     } else {
         if (m12AC == 1) {
-            m12D0 = fn_800F8524(&m12D0, &sCamPathEnd_unk, 0.3f);
+            m12D0 = fn_800F8524(m12D0, sCamPathEnd_unk, 0.3f);
             m12EC = m12B0.GetPos_unk(m12D0);
             m12F8 = m12B0.GetPos_unk(m12D0);
         } else {
@@ -684,36 +660,36 @@ void NewCampTask::fn_8052DEEC(int state) {
     m464 = state;
     switch (state) {
     case 0:
-        m11F0 = (NewCampPartsBase*)mTop;
+        m11F0 = mTop;
         top = 1;
         break;
     case 1:
         lbl_8087F430->fn_803750E4(0x146);
-        m11F0 = (NewCampPartsBase*)mStatus;
+        m11F0 = mStatus;
         break;
     case 2:
         lbl_8087F430->fn_803750E4(0xEC);
         if (lbl_8087FA20 != 0) {
             lbl_8087F430->fn_803750E4(0x1BA);
         }
-        m11F0 = (NewCampPartsBase*)mMapSelect;
+        m11F0 = mMapSelect;
         break;
     case 4:
-        m11F0 = (NewCampPartsBase*)mItem;
+        m11F0 = mItem;
         break;
     case 5:
-        m11F0 = (NewCampPartsBase*)mProtector;
+        m11F0 = mProtector;
         mProtector->m1E0 = 0;
         break;
     case 7:
-        m11F0 = (NewCampPartsBase*)mProtector;
+        m11F0 = mProtector;
         mProtector->m1E0 = 1;
         break;
     case 6:
-        m11F0 = (NewCampPartsBase*)mOption;
+        m11F0 = mOption;
         break;
     case 8:
-        m11F0 = (NewCampPartsBase*)mHint;
+        m11F0 = mHint;
         break;
     }
     m11F0->vf30();
@@ -731,8 +707,8 @@ void NewCampTask::fn_8052DEEC(int state) {
             m45C = -m1368;
         } else {
             m11F8 = 0;
-            m11FC = GetCurvePos_unk((NewCampPartsBase*)mStatus, 1, 2, 3);
-            m1208 = GetCurvePos_unk((NewCampPartsBase*)mStatus, 7, 8, 9);
+            m11FC = GetCurvePos_unk(mStatus, 1, 2, 3);
+            m1208 = GetCurvePos_unk(mStatus, 7, 8, 9);
         }
     } else {
         m11F8 = 1;
@@ -763,10 +739,6 @@ void NewCampView_unk::fn_8052E1A0() {
 }
 
 // inferred: sets the scene, the camera and the post effects of the view
-// inferred: setter of the color matrix (registers of the copy of the rows in fn_8052CA6C); name invented
-static inline void SetColorMatrix_unk(atn::RenderConfig* config, const ColorMatrixParam_unk& matrix) {
-    config->m324 = matrix;
-}
 void NewCampView_unk::fn_8052FA44() {
     *atn::RenderManager::instance_->fn_800C16B4() = mScene;
     atn::RenderManager::instance_->SetCamera_unk(mCamera);
@@ -774,7 +746,7 @@ void NewCampView_unk::fn_8052FA44() {
     fn_802F0990()->mDof = mDof;
     fn_802F0990()->m054 = mBloom;
     fn_802F0990()->m104 = mShadow;
-    SetColorMatrix_unk(fn_802F0990(), mColorMatrix);
+    fn_802F0990()->SetColorMatrix(mColorMatrix);
     *(fn_802F0990())->fn_8052B7F0() = mGamma;
 }
 
@@ -833,12 +805,10 @@ NewCampPair_unk& NewCampTask::fn_80530384(int id) {
     return sNullPair;
 }
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 // inferred: reads camp_config.csv: the damage effect of the camp starts from the one of the render settings
 // ("angle", "color" r g b a, "scale", "zoom")
-// inferred: not static and before fn_805303D0, so that the message of the vector comes first in the pool;
+// codegen: not static and before fn_805303D0, so that the message of the vector comes first in the pool;
 // without calls (fn_805305D0 pushes the element itself, one inline level less) and removed by the linker
 void NewCampAddElem_unk(const NewCampElem_unk& elem) {
     sElems_unk.push_back(elem);
@@ -865,8 +835,6 @@ void NewCampTask::fn_805303D0() {
     m1334.fn_80473F88();
 }
 
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 
 // inferred: reads camp_font_conf.csv into sElems_unk (lines starting with ';' are comments): name, id and the
 // sixteen colour values

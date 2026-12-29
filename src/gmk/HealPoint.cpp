@@ -7,13 +7,14 @@
 #include "game/PlayerTask.h"
 #include <boost/bind.hpp>
 #include <boost/function.hpp>
+#include "atn/Util_unk.h"
+#include <stdlib.h>
+#include "atn/EffectApi_unk.h"
+#include "game/PlayerManager.h"
+#include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: skill effect manager (class unknown); fn_8059B66C casts a skill and returns its effect,
 // the callback is called when the effect ends; fn_805991E0 stops an effect
@@ -22,8 +23,6 @@ extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* us
                                     boost::function<void(SkillEffect*)> callback, float rate);
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
 
 namespace gmk {
 
@@ -60,10 +59,8 @@ int HealPoint::vf0C() {
 
 void HealPoint::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
-    mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+    UpdateMainModel_unk(this);
+    mColli.SetMtx_unk(mModel.mMtx);
     mColli.mFlags |= 1;
     mWait = 0;
     GimmickMsg_unk msg(2);
@@ -86,16 +83,12 @@ void HealPoint::vf10() {
     if (m54 == 1 && mEffect != 0) {
         StopEffect_unk();
     }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
-    mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+    UpdateMainModel_unk(this);
+    mColli.SetMtx_unk(mModel.mMtx);
 }
 
 void HealPoint::vf14() {
-    if (vf38() != 0) {
-        fn_803ED774(vf38());
-    }
+    DrawMainModel_unk(this);
 }
 
 int HealPoint::vf1C() {
@@ -109,7 +102,7 @@ int HealPoint::vf1C() {
 }
 
 void HealPoint::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char name[0x100];
     do {
         const char* field = csv.fn_8005B9CC();
@@ -145,20 +138,7 @@ int HealPoint::vf40(GimmickMsg_unk* msg) {
         lbl_8087F3C0->mSystem.mLayer = 1;
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         fn_80232B7C(this, 0);
-        Color4f_unk color;
-        atn::Vector3 rot;
-        atn::Vector3 pos;
-        rot.x = 0.0f;
-        rot.y = 0.0f;
-        rot.z = 0.0f;
-        pos.x = 0.0f;
-        pos.y = 0.0f;
-        pos.z = 0.0f;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
-        lbl_8087F3C0->fn_8023A8B4(&mEfp, &mModel, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        PlayEffect_unk(&mEfp, &mModel);
         lbl_8087F3C0->mSystem.mLayer = 0;
         if (vf60() != 0 && mEffect == 0) {
             StartEffect_unk();
@@ -170,11 +150,7 @@ int HealPoint::vf40(GimmickMsg_unk* msg) {
 }
 
 int HealPoint::vf60() {
-    int ret = 0;
-    if (m54 == 2 && !IsFlag_unk(4)) {
-        ret = 1;
-    }
-    return ret;
+    return m54 == 2 && !IsFlag_unk(4);
 }
 
 // inferred: defined after its users so that the boost::function instances (invoker and manager)

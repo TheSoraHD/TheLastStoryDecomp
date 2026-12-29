@@ -1,9 +1,8 @@
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
 #include "game/EnemyTask.h"
+#include "db/ReverbPresetParam_unk.h"
 
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
-extern "C" int fn_80219544(int name);         // inferred: character id of a name id
 
 // inferred: list helpers of each character class (names invented)
 inline void ListAppend_unk(PlayerTask* head, PlayerTask* chara) {
@@ -28,7 +27,7 @@ void CharaManager<T>::vf10() {
         if (chara->mMotion.mFlag2_unk) {
             chara->mMotion.fn_8008B140();
         }
-        if ((chara->mFlags & 4) == 4) {
+        if (chara->IsFlag_unk(4)) {
             chara->m1418++;
         } else {
             chara->m1418 = 0;

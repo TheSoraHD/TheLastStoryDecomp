@@ -4,11 +4,11 @@
 #include "atn/CompositeCache_unk.h"
 #include "atn/Memory.h"
 #include "std/list.h"
+#include "atn/Util_unk.h"
+#include "atn/Helpers_unk.h"
 
-extern "C" unsigned int fn_800DC6B4(const char* str); // inferred: hash of a string (atn/Util_unk)
 
 namespace atn {
-
 
 
 CompositeKey_unk::CompositeKey_unk(const char* base, const CompositeLayerDesc_unk* layers, int count) {
@@ -57,12 +57,6 @@ bool CompositeKey_unk::fn_800D82BC(const CompositeKey_unk& other) const {
 
 void CompositeCacheEntry_unk::fn_800D8448() {
     mRefCount++;
-}
-
-// inferred: comparison of two iterators taken by value (0x800D8540)
-template <class A, class B>
-static inline bool IterNe_unk(A a, B b) {
-    return a.mNode != b.mNode;
 }
 
 // inferred: deletes the entries without references (inlined in 0x800D8458; the member Purge_unk of the

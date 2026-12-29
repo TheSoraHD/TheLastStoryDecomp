@@ -6,15 +6,10 @@
 #include "game/CharaManager.h"
 #include "game/CharaTask.h"
 #include "game/PlayerTask.h"
-
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" GameUI* lbl_8087F490;
+#include "atn/Util_unk.h"
+#include "game/PlayerManager.h"
+#include "db/HairBackControl_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 namespace gmk {
 
@@ -36,7 +31,7 @@ int Trap::vf1C() {
 }
 
 void Trap::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     do {
         const char* field = csv.fn_8005B9CC();
@@ -64,9 +59,7 @@ void Trap::Start() {
     m78.x = 0.0f;
     m78.z = 0.0f;
     mDamage = 0.01f * mDesc->m40;
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     m54 = 1;
 }
 
@@ -83,16 +76,11 @@ void Trap::vf10() {
             m6C = ((atn::Matrix3x4*)mtx)->GetTrans_unk();
         }
     }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
-    float frame;
+    UpdateMainModel_unk(this);
     switch (m54) {
     case 2:
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
-        frame = mModel.mTracks[0].m08;
+        PlaceMainModel_unk(this);
+        float frame = mModel.mTracks[0].m08;
         if (frame >= mModel.fn_80097D7C(0)) {
             GimmickMsg_unk msg(3);
             vf40(&msg);
@@ -100,13 +88,11 @@ void Trap::vf10() {
         break;
     case 3:
         lbl_8087F490->m728 = 1;
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         if (lbl_8087F0A8->mInput.fn_8012476C(0x22)) {
             mCount--;
         }
-        if (mPlayer != 0 && (mPlayer->mStatus.m0C & 0x20) == 0x20) {
+        if (mPlayer != 0 && mPlayer->mStatus.IsState_unk(0x20)) {
             GimmickMsg_unk msg(5);
             vf40(&msg);
         } else if (mCount < 0) {
@@ -116,9 +102,7 @@ void Trap::vf10() {
         break;
     case 4:
     case 5:
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         frame = mModel.mTracks[0].m08;
         if (frame >= mModel.fn_80097D7C(0)) {
             GimmickMsg_unk msg(6);
@@ -132,9 +116,7 @@ void Trap::vf14() {
     if (m54 == 0 || m54 == 1 || m54 == 6) {
         return;
     }
-    if (vf38() != 0) {
-        fn_803ED774(vf38());
-    }
+    DrawMainModel_unk(this);
 }
 
 int Trap::vf40(GimmickMsg_unk* msg) {

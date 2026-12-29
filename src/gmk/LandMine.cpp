@@ -6,23 +6,15 @@
 #include "atn/SoundRef.h"
 #include "game/CharaManager.h"
 #include "game/BattleTask.h"
+#include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "game/PlayerTask.h"
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-// inferred: bullets
-class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
+#include "atn/EffectApi_unk.h"
+#include "game/PlayerManager.h"
 
 namespace gmk {
 
@@ -46,7 +38,7 @@ int LandMine::vf1C() {
 }
 
 void LandMine::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -74,21 +66,16 @@ int LandMine::vf0C() {
     return 0;
 }
 
-// inferred: rotation of the placement (name invented; read through an inline, found with the Val_unk probe)
-static inline float RotYOf_unk(const GimmickDesc_unk* desc) {
-    return desc->mRotY;
-}
-
 void LandMine::Start() {
     m6C = mDesc->mPos;
-    m78.y = RotYOf_unk(mDesc);
+    m78.y = mDesc->mRotY;
     m78.x = 0.0f;
     m78.z = 0.0f;
     mRadius = mDesc->m40;
     mBulletId = mDesc->m24;
-    // inferred: the sphere is filled field by field in a local (with the constructor the 0.0f and
+    // codegen: the sphere is filled field by field in a local (with the constructor the 0.0f and
     // the radius swap their float registers)
-    atn::ColliSphere::Sphere_unk s;
+    atn::Sphere s;
     s.mCenter = m6C;
     s.mRadius = mColliRadius;
     mColli.mSphere = s;
@@ -108,8 +95,8 @@ void LandMine::vf10() {
                 if (player->m55C == 6 && player->m560 == 14) {
                     continue;
                 }
-                atn::Vector3 d(player->mPos.x - m6C.x, player->mPos.y - m6C.y, player->mPos.z - m6C.z);
-                if (PSVECSquareMag(&d) < mRadius * mRadius) {
+                atn::Vector3 d = player->mPos - m6C;
+                if (d.LengthSq_unk() < mRadius * mRadius) {
                     GimmickHitMsg_unk msg;
                     memset(&msg, 0, sizeof(msg));
                     msg.mType = 3;
@@ -155,20 +142,7 @@ int LandMine::vf40(GimmickMsg_unk* msg) {
             lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             lbl_8087F3C0->mSystem.mLayer = 1;
             fn_80232B7C(this, 0);
-            Color4f_unk color;
-            atn::Vector3 rot;
-            atn::Vector3 pos;
-            rot.x = 0.0f;
-            rot.y = 0.0f;
-            rot.z = 0.0f;
-            pos.x = 0.0f;
-            pos.y = 0.0f;
-            pos.z = 0.0f;
-            color.r = 1.0f;
-            color.g = 1.0f;
-            color.b = 1.0f;
-            color.a = 1.0f;
-            lbl_8087F3C0->fn_8023A8B4(&mEfpWait, &mModel, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            PlayEffect_unk(&mEfpWait, &mModel);
             lbl_8087F3C0->mSystem.mLayer = 0;
         }
         break;
@@ -196,11 +170,7 @@ int LandMine::vf44(GimmickHitMsg_unk* msg) {
 }
 
 int LandMine::vf60() {
-    int ret = 0;
-    if (m54 == 2 && mDesc->m7C != 0) {
-        ret = 1;
-    }
-    return ret;
+    return m54 == 2 && mDesc->m7C != 0;
 }
 
 atn::Vector3 LandMine::vf54() const {

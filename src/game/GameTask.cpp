@@ -95,14 +95,26 @@
 #include "game/BattleEfp_unk.h"
 #include "game/ReplayBuffer.h"
 #include "atn/PostFxManager.h"
+#include "sdk/mtx.h"
+#include "atn/FileList.h"
+#include "atn/Pad_unk.h"
+#include "atn/NumberFormat_unk.h"
+#include "atn/Util_unk.h"
+#include <string.h>
+#include "atn/FilePath_unk.h"
+#include <stdlib.h>
+#include "atn/ColliManagerRef_unk.h"
+#include "db/CharaParam_unk.h"
+#include "db/HairBackControl_unk.h"
+#include "db/LevelEquipTable_unk.h"
+#include "db/ReverbPresetParam_unk.h"
+#include "gmk/ItemSlotAnime.h"
+#include "game/GameLoadTask.h"
+#include "chr/ControlHelpers_unk.h"
 
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
-extern "C" GameTask* lbl_8087F430;
-extern "C" int lbl_8087F434;
 // inferred: the instance and a flag of the save screens (.sbss of this unit, 0x8087F430/0x8087F434)
 GameTask* lbl_8087F430;
 int lbl_8087F434;
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 
 #include "game/CampSaveLoad.h"
 
@@ -149,7 +161,6 @@ public:
 #include "atn/CompositeCache_unk.h"
 
 
-
 #include "game/ErrorManager.h"
 #include "game/InventoryExp_unk.h"
 #include "db/PlayerParam_unk.h"
@@ -161,68 +172,20 @@ public:
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session (null in single player)
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" atn::SoundManager* lbl_8087EFE8;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle task
-extern "C" int fn_80219558(int id);
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" WPad_unk* lbl_8087F018;
-extern "C" GameSaveData_unk* lbl_8087F460; // inferred: pending save data
 
-extern "C" void fn_80212790();
-extern "C" int fn_803CE160(int type, int map, int sub);
-extern "C" int fn_803CE154();
-extern "C" int fn_803CE148();
-extern "C" void fn_800EF588(int type, int map);
-extern "C" atn::Task* fn_8052A888(atn::Task* parent);
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 #include "db/TutorialTable_unk.h"
-extern "C" void fn_802328DC(int frame); // inferred: effect system frame
-extern "C" void fn_80450B28();         // inferred: freezes the item slot animations
-extern "C" void fn_80450B44(); // inferred: resumes the item slot animations
-extern "C" void fn_800A5B30(void* pad, int arg); // inferred: pad reset (atn/Pad_unk.cpp)
 extern "C" int VISetTimeToDimming(int type);
 extern "C" int VIEnableDimming(int enable);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
-extern "C" TacView* lbl_8087F9F8; // inferred: the tactical view
 #include "game/TownTask.h"
 #include "game/MiniMapTask.h"
 #include "MP/Manager2.h"
-extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
-extern "C" void fn_800EFA18(int type, int map);
-extern "C" int fn_800A555C(void* obj, int a, int b);
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" atn::Vector3 lbl_807C7030;
 extern "C" atn::Task* lbl_8087F440;
-extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings (atn::RenderConfig)
-extern "C" double floor(double x);
-extern "C" double fmod(double x, double y);
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, int a, int b, float f2);
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" int lbl_8087F438; // inferred: the loading time is being measured
 int lbl_8087F438;
-extern "C" HeapInfo_unk* lbl_8087F534;
-extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" EnvSeManager* lbl_8087F418;
-extern "C" int lbl_8087DD64;
-extern "C" int fn_80219544(int member); // inferred: character id of a party member
-extern "C" CharaIdEntry_unk* fn_8020924C(int id);
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name); // inferred: character data by name
-extern "C" int fn_80214394(int level, int magic); // inferred: weapon of the level
-extern "C" int fn_8021446C(int level, int magic); // inferred: second weapon of the level
-extern "C" int fn_802143EC(int level, int magic, int seed); // inferred: protector of the level
-extern "C" void fn_80218268(int type, int map, int sub);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" unsigned long strlen(const char* s);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 
-// inferred: the field of the option has no party (no battle reset; also tested by the constructor)
+// codegen: the field of the option has no party (no battle reset; also tested by the constructor)
+// codegen: noinline: the original calls it with bl
 extern "C" __declspec(noinline) int fn_8036555C(int type, int map, int sub) {
     if (type == 1) {
         return 1;
@@ -257,6 +220,7 @@ extern "C" __declspec(noinline) int fn_8036555C(int type, int map, int sub) {
     return 0;
 }
 
+// codegen: noinline: the original calls it with bl
 extern "C" __declspec(noinline) int fn_8036562C(int type, int map, int sub, int chapter) {
     if (type == 1) {
         return 1;
@@ -307,7 +271,7 @@ atn::Task* fn_80365708(atn::Task* parent, const GameTask::Option& option) {
             lbl_8087F430 = new ((MemoryTag)1, "", "", 0)
                 GameTask(parent, *(const GameTask::Option*)&sGameTaskStatic_unk.m04);
         } else if (lbl_8087F460 != 0) {
-            GameSaveFlags_unk& flags = ((GameSaveData_unk*)lbl_8087F460)->mFlags;
+            GameSaveFlags_unk& flags = lbl_8087F460->mFlags;
             GameTask::Option opt(flags.mMap, flags.mPoint, flags.mArea, 0, -1, 0, 0);
             opt.m1C = (int)lbl_8087F460;
             lbl_8087F430 = new ((MemoryTag)1, "", "", 0) GameTask(parent, opt);
@@ -322,7 +286,7 @@ atn::Task* fn_80365708(atn::Task* parent, const GameTask::Option& option) {
     return lbl_8087F430;
 }
 
-// inferred: identity color matrix; the offsets are set through a helper (registers of the original in GameTask::GameTask;
+// codegen: identity color matrix; the offsets are set through a helper (registers of the original in GameTask::GameTask;
 // names invented)
 static inline void SetRow_unk(RsVector4_unk& row, const RsVector4_unk& v) {
     row = v;
@@ -339,7 +303,7 @@ inline ColorMatrixParam_unk::ColorMatrixParam_unk(int enabled)
 inline GameMessage::~GameMessage() {}
 
 // inferred: weak copy 0x8036635C, behind the constructor (also called by atn/PacketPack)
-extern "C" inline void* fn_8036635C() {
+extern "C" inline PopupTask* fn_8036635C() {
     return lbl_8087F8A8;
 }
 
@@ -441,7 +405,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     }
     if (!fn_8036555C(option.mType, option.mMap, option.mSub)) {
         lbl_8087F048->fn_800F2C9C();
-        ((PopupTask*)fn_8036635C())->fn_8054A9A8();
+        fn_8036635C()->fn_8054A9A8();
     }
     lbl_8087EF8C->mMotionBlur.fn_800AFEBC(IsSpecialField_unk(option.mType, option.mMap, option.mSub) ? 4 : 2);
     fn_800EF588(option.mType, option.mMap);
@@ -476,7 +440,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     if (mOption.mCallback != 0) {
         mOption.mCallback(this);
     }
-    ((atn::Task*)lbl_8087F8A0)->fn_800D246C(1);
+    lbl_8087F8A0->fn_800D246C(1);
     EnemyManager::sInstance->fn_800D246C(1);
     NpcManager::sInstance->fn_800D246C(1);
     FriendManager::sInstance->fn_800D246C(1);
@@ -496,19 +460,9 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     fn_8037177C();
 }
 
-extern "C" void fn_800EF8DC(); // inferred: game/BattleEfp_unk.cpp
 
-inline DamageEffectParam_unk* atn::RenderConfig::GetDamage_unk() {
-    return &m374;
-}
-inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
-    m374 = p;
-}
 inline void atn::RenderConfig::SetMotionBlur_unk(int enabled) {
     m240.mEnabled = enabled;
-}
-inline void atn::RenderConfig::SetFrameSpeed_unk(float speed) {
-    m3A4 = speed;
 }
 
 // inferred: the field is deleted: releases the managers and restores the render settings (the bloom is
@@ -844,8 +798,6 @@ int GameTask::vf0C() {
     return 0;
 }
 
-// inferred: evaluates an atn::ParseTree compiled into a ParseCode_unk (atn/ParseTree.cpp)
-extern "C" float fn_800A6BDC(const unsigned char* code);
 
 // inferred: sets the level of the party and the enemies for the field (arg: the field starts; else the
 // saved status is restored)
@@ -952,11 +904,7 @@ int GameTask::fn_8036823C() {
 struct LessCache_unk {
     bool operator()(unsigned int a, unsigned int b) const { return a < b; }
 };
-// inferred: comparison of the sorted resource hashes (atn/Model.cpp instantiates Sort_unk<unsigned int,
-// LessU_unk&> at 0x8009246C; passed by reference like LessCache_unk: no copy of the comparator)
-struct LessU_unk {
-    bool operator()(unsigned int a, unsigned int b) const { return a < b; }
-};
+#include "game/MslSort_unk.h"
 template <class T>
 static inline void Swap_unk(T& a, T& b) {
     T t = a;
@@ -1098,7 +1046,6 @@ template <>
 void Sort_unk<unsigned int, LessU_unk&>(unsigned int* first, unsigned int* last, LessU_unk& comp);
 
 
-
 // inferred: sets the global flag 281 to the level of the dungeon of the map (from the leader)
 inline void GameTask::SetDungeonLevel_unk(int type, int id, int sub) {
     PlayerTask* leader = lbl_8087F8A0->mHead;
@@ -1142,7 +1089,7 @@ static inline gs::WarpPoint* FindWarpPointAt_unk(GameScene* scene, int id) {
 
 // inferred: milliseconds since the start (OSTicksToMilliseconds(OSGetTime()))
 static inline long long GetTimeMs_unk() {
-    return OSGetTime() / ((*(unsigned int*)0x800000F8 / 4) / 1000);
+    return OSTicksToMilliseconds(OSGetTime());
 }
 
 inline void CharaTask::SetPosition_unk(const atn::Vector3& pos) {
@@ -1155,7 +1102,7 @@ inline GameTextMessageWindow* GameUI::GetTextWindow_unk() {
     return m2640;
 }
 
-static inline bool EqualTo_unk(const unsigned int& a, const unsigned int& b) {
+static inline bool EqualTo_unk(unsigned int a, const unsigned int& b) {
     return a == b;
 }
 static inline unsigned int* AdjacentFind_unk(unsigned int* first, unsigned int* last) {
@@ -1169,7 +1116,7 @@ static inline unsigned int* AdjacentFind_unk(unsigned int* first, unsigned int* 
     }
     return last;
 }
-// inferred: index of a word of the list (an enum: MWCC keeps it as a variable of its own; name invented)
+// codegen: index of a word of the list (an enum: MWCC keeps it as a variable of its own; name invented)
 enum VecIndex_unk {
     VEC_INDEX_FIRST_UNK
 };
@@ -1246,12 +1193,6 @@ static inline atn::AudioDevice* AudioDevice_unk() {
 static inline int PauseOf_unk(const atn::RenderConfig* c) {
     return c->m414;
 }
-static inline int TypeOfTable_unk(const GameTaskTable_unk& t) {
-    return t.mType;
-}
-static inline PlayerTask* PartyLeader_unk() {
-    return lbl_8087F8A0->mHead;
-}
 static inline void StoreAnswer_unk(GameTask* t, int value) {
     t->fn_8036EE0C();
     if (t->m5754 == 1) {
@@ -1287,14 +1228,11 @@ static inline int IsDungeonExcluded_unk(const char* id) {
 }
 
 // inferred: file name of the map (accessor used by vf10 only; name invented)
-static inline const char* NameOf_unk(const MapId_unk* map) {
-    return map->mId;
-}
 static inline int IsFieldCleared_unk(GameTask* task, int type, int id, int sub) {
     int cleared = 0;
     MapId_unk* map = fn_8021771C(type, id, sub);
-    if (map != 0 && map->mType == 2 && IsDungeonListed_unk(NameOf_unk(map))) {
-        const DungeonFlag_unk* flag = FindDungeonFlag_unk(NameOf_unk(map));
+    if (map != 0 && map->mType == 2 && IsDungeonListed_unk(map->mId)) {
+        const DungeonFlag_unk* flag = FindDungeonFlag_unk(map->mId);
         if (flag == 0) {
             ChapterEntry_unk* chapter = fn_802085E0(2, map->mMap);
             if (chapter != 0 && chapter->mNext != 0) {
@@ -1312,7 +1250,7 @@ static inline int IsFieldClearedAndCounts_unk(GameTask* task, int type, int id, 
     if (map != 0 && map->mType == 2) {
         cleared = IsFieldCleared_unk(task, type, id, sub);
         if (cleared) {
-            cleared = !IsDungeonExcluded_unk(NameOf_unk(map));
+            cleared = !IsDungeonExcluded_unk(map->mId);
         }
     }
     return cleared;
@@ -1338,9 +1276,6 @@ static inline void SetFieldCleared_unk(GameTask* self) {
     self->m5698 = cleared;
 }
 
-static inline float CurrentFrameSpeed_unk() {
-    return lbl_8087EFA8->m3A4;
-}
 static inline PlayerTask* FieldLeader_unk() {
     PlayerTask* leader = lbl_8087F8A0->mHead;
     return leader;
@@ -1351,9 +1286,6 @@ static inline int CountC48_unk(const PlayerTask* p) {
         count++;
     }
     return count;
-}
-static inline GameSaveData_unk* SavedData_unk() {
-    return (GameSaveData_unk*)lbl_8087F460;
 }
 static inline void DeleteSavedData_unk(GameSaveData_unk* data) {
     if (data != 0) {
@@ -1391,7 +1323,8 @@ void GameTask::vf10() {
             char path[0x100];
             MapTask::GetMapNameFromId(name, m550C.mType, m550C.mId, m550C.mSub);
             sprintf(path, "flist/%s.flist", name);
-            if (SameField_unk(m550C.mPrevType, m550C.mType, m550C.mSub, m550C.mId) && m550C.m30 == 0 && m5764 < 20 && lbl_8087F0A8->mFileListCache != 0 &&
+            if (SameField_unk(m550C.mPrevType, m550C.mType, m550C.mSub, m550C.mId) && m550C.m30 == 0 && m5764 < 20 &&
+                lbl_8087F0A8->mFileListCache != 0 &&
                 fn_8006AA20(path)) {
                 m5764++;
                 m550C.mFile.vf0C(path);
@@ -1471,7 +1404,7 @@ void GameTask::vf10() {
                 mCamera.m8E4 = 0;
                 mCamera.fn_80389838(0);
             }
-            ((atn::Task*)lbl_8087F048)->fn_800D246C(1);
+            lbl_8087F048->fn_800D246C(1);
             lbl_8087EE68->FreezeTask();
             lbl_8087EE68->fn_80017060();
             MapManager::instance_->FreezeTask();
@@ -1600,7 +1533,7 @@ void GameTask::vf10() {
                     if (lbl_8087F8A0->mHead->IsFlag_unk(2) && !lbl_8087F8A0->mHead->fn_800EBE84() &&
                         !NpcManager::sInstance->fn_80547B54()) {
                         if (IsFieldCleared_unk(this, m550C.mType, m550C.mId, m550C.mSub)) {
-                            PlayerTask* leader = PartyLeader_unk();
+                            PlayerTask* leader = lbl_8087F8A0->mHead;
                             if (leader != 0) {
                                 MapId_unk* map = fn_8021771C(m550C.mType, m550C.mId, m550C.mSub);
                                 int level = leader->mStatus.mParamB.m78;
@@ -1618,7 +1551,7 @@ void GameTask::vf10() {
             break;
         case 6:
             lbl_8087EF8C
-                ->mMotionBlur.fn_800AFEBC(IsSpecialField_unk(TypeOfTable_unk(m550C), m550C.mId, m550C.mSub) ? 4 : 2);
+                ->mMotionBlur.fn_800AFEBC(IsSpecialField_unk(m550C.mType, m550C.mId, m550C.mSub) ? 4 : 2);
             fn_800EFA18(m550C.mType, m550C.mId);
             if (!fn_8036555C(m550C.mType, m550C.mId, m550C.mSub)) {
                 lbl_8087F048->fn_800F2C9C();
@@ -1656,7 +1589,7 @@ void GameTask::vf10() {
             if (lbl_8087F8A0->mHead->fn_800EBE84()) {
                 break;
             }
-            ((atn::Task*)lbl_8087F048)->fn_800D246C(0);
+            lbl_8087F048->fn_800D246C(0);
             lbl_8087EE68->MeltTask();
             MapManager::instance_->MeltTask();
             lbl_8087F9E8->MeltTask();
@@ -1709,7 +1642,7 @@ void GameTask::vf10() {
                 }
             }
             if (IsFieldCleared_unk(this, m550C.mType, m550C.mId, m550C.mSub)) {
-                PlayerTask* leader = PartyLeader_unk();
+                PlayerTask* leader = lbl_8087F8A0->mHead;
                 if (leader != 0) {
                     MapId_unk* map = fn_8021771C(m550C.mType, m550C.mId, m550C.mSub);
                     int level = leader->mStatus.mParamB.m78;
@@ -1728,7 +1661,7 @@ void GameTask::vf10() {
             m550C.m30 = 0;
             m550C.m14 = 0;
             m550C.m34 = 0;
-            DeleteSavedData_unk(SavedData_unk());
+            DeleteSavedData_unk(lbl_8087F460);
             m5624->mFrame = 0;
             m5624->mWait = 0;
             m5624->mDelay = 2;
@@ -1898,7 +1831,7 @@ void GameTask::vf10() {
                     m56A8 = blur;
                     blur.mEnabled = 1;
                     SetMotionBlur_unk(lbl_8087EFA8, blur);
-                    m56CC = CurrentFrameSpeed_unk();
+                    m56CC = FrameSpeed_unk();
                     lbl_8087EFA8->m3A4 = 0.2f;
                 }
             } else if (--m56A4 <= 0) {
@@ -2138,7 +2071,7 @@ void GameTask::vf10() {
     if (lbl_8087F8A0 != 0) {
         int count = 0;
         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-            if (!p->IsFlag_unk(4) && (p->m54C & 0x2000) != 0x2000 && p->m5C->m120[2] == 2) {
+            if (!p->IsFlag_unk(4) && !p->IsFlag54C_unk(0x2000) && p->m5C->m120[2] == 2) {
                 count++;
             }
         }
@@ -2189,10 +2122,10 @@ static inline void HideReplayIcons_unk(GameUI* ui) {
     ui->mB08[4]->FreezeTask();
     ui->mB08[5]->FreezeTask();
     ui->mB20[0]->FreezeTask();
-    ((atn::D2A_Task*)ui->mB08[0])->Rewind_unk();
-    ((atn::D2A_Task*)ui->mB08[1])->Rewind_unk();
-    ((atn::D2A_Task*)ui->mB08[2])->Rewind_unk();
-    ((atn::D2A_Task*)ui->mB08[3])->Rewind_unk();
+    ui->mB08[0]->Rewind_unk();
+    ui->mB08[1]->Rewind_unk();
+    ui->mB08[2]->Rewind_unk();
+    ui->mB08[3]->Rewind_unk();
 }
 
 static inline bool IsIconHidden_unk(atn::Task* task) {
@@ -2217,11 +2150,9 @@ static inline float GetHeapFree_unk(atn::DLAllocator* heap) {
     return (unsigned int)heap->fn_80084F84() / 1048576.0f;
 }
 
-static inline bool IsInfoShown_unk(const GameConfig_unk* c) {
-    return c->mDrawGameInfo != 0;
-}
 void GameTask::vf14() {
-    if (IsInfoShown_unk(lbl_8087F0A8)) {
+    bool isInfoShown = lbl_8087F0A8->mDrawGameInfo != 0;
+    if (isInfoShown) {
         lbl_8087EEB0->mA0 = 0x13;
         float y = 45.0f;
         wchar_t text[0x100];
@@ -2390,7 +2321,7 @@ void GameTask::vf14() {
         }
         m5590->fn_8056F2F8(-m5598);
         if (mFinish.m394 != 0 && m5598 == 0) {
-            ((atn::D2A_Task*)ui.mB08[5])->SetLayoutValue_unk("iconOn", 0.0f);
+            ui.mB08[5]->SetLayoutValue_unk("iconOn", 0.0f);
             showIcons = 1;
         }
         break;
@@ -2406,7 +2337,7 @@ void GameTask::vf14() {
             ui->mB08[4]->FreezeTask();
         }
         if (mFinish.m394 != 0) {
-            ((atn::D2A_Task*)ui->mB08[5])->SetLayoutValue_unk("iconOn", 0.0f);
+            ui->mB08[5]->SetLayoutValue_unk("iconOn", 0.0f);
             showIcons = 1;
             if (lbl_8087F9F8 != 0 && lbl_8087F9F8->mA70 == 0) {
                 tacView = 1;
@@ -2518,14 +2449,6 @@ void GameTask::fn_8036CA60(int warp) {
     }
 }
 
-// inferred: stores the depth of field through a reference (the reload of lbl_8087EFA8 in fn_8036CC90); name
-// invented
-inline void SetDof_unk(atn::RenderConfig* r, const DofParam_unk& d) {
-    r->mDof = d;
-}
-// inferred: typed reference to the render settings (the original reloads the global for the setter)
-static inline atn::RenderConfig*& RenderSettingRef_unk() { return *(atn::RenderConfig**)&lbl_8087EFA8; }
-
 // inferred: update of the field in state 0 (camera, leader input, depth of field, skip of the tutorial)
 void GameTask::fn_8036CC90() {
     PlayerTask* leader = lbl_8087F8A0->mHead;
@@ -2545,7 +2468,8 @@ void GameTask::fn_8036CC90() {
             dist /= 25.0f;
             dof.mNearEnd = dist * (GetCurrentMap()->mF0 - lbl_8087DCD4) + lbl_8087DCD4;
         }
-        SetDof_unk(RenderSettingRef_unk(), dof);
+        // codegen: typed reference to the render settings (the original reloads the global here)
+        (*(atn::RenderConfig**)&lbl_8087EFA8)->mDof = dof;
     }
     if (lbl_8087F610 != 0) {
         lbl_8087EFA8->mDof.mEnabled = 0;
@@ -2797,7 +2721,7 @@ int GameTask::fn_8036DAF4(GameSceneRoute_unk* route, CharaTask* chara, int check
     return scene->fn_803CB044(route, chara, check, point);
 }
 
-// inferred: `dir` is passed on in r8 but not used
+// codegen: `dir` is passed on in r8 but not used
 int GameTask::fn_8036DB24(GameSceneRoute_unk* route, CharaTask* chara, int point, int exclude, const atn::Vector3* dir) {
     GameScene* scene = m10D8;
     if (scene != 0) {
@@ -2840,8 +2764,8 @@ int GameTask::fn_8036DBC0(const atn::Vector3* pos, const atn::Vector3* move, Cha
         for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
             if ((unsigned int)(g->m50 - 30) <= 1 && !g->IsFlag_unk(4) && g->vf60()) {
                 atn::Vector3 d(g->m6C.x - chara->mPos.x, g->m6C.y - chara->mPos.y, g->m6C.z - chara->mPos.z);
-                float dist = PSVECSquareMag(&d);
-                PSVECNormalize(&d, &d);
+                float dist = d.LengthSq_unk();
+                d.Normalize_unk();
                 if (dist < 64.0f) {
                     GimmickMsg_unk msg;
                     msg.mType = 3;
@@ -2856,10 +2780,9 @@ int GameTask::fn_8036DBC0(const atn::Vector3* pos, const atn::Vector3* move, Cha
     return 0;
 }
 
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 // inferred: friend in front of the leader and close enough to talk (called by BattleCharaTask)
-// inferred: the flag is a count (found++): the assigned constant takes the register of the int-to-float constant
+// codegen: the flag is a count (found++): the assigned constant takes the register of the int-to-float constant
 EnemyTask* GameTask::fn_8036DDD4() {
     PlayerTask* leader = lbl_8087F8A0->mHead;
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
@@ -2870,7 +2793,7 @@ EnemyTask* GameTask::fn_8036DDD4() {
         if (chara->IsFlag_unk(4) || chara->mF50 != 0 || chara->fn_80175AEC()) {
             continue;
         }
-        if ((chara->mStatus.m0C & 0x20) == 0x20 && !chara->fn_8015EB2C()) {
+        if (chara->mStatus.IsState_unk(0x20) && !chara->fn_8015EB2C()) {
             continue;
         }
         if (chara->mStatus.m0C == 0 && !(chara->mStatus.m04 / (float)chara->mStatus.mParamB.m84 < 1.0f) &&
@@ -2883,8 +2806,8 @@ EnemyTask* GameTask::fn_8036DDD4() {
             }
         }
         atn::Vector3 d(chara->mPos.x - leader->mPos.x, chara->mPos.y - leader->mPos.y, chara->mPos.z - leader->mPos.z);
-        float dist = PSVECSquareMag(&d);
-        PSVECNormalize(&d, &d);
+        float dist = d.LengthSq_unk();
+        d.Normalize_unk();
         float range = 30.0f;
         if (lbl_8087F0A8->mPlayer.mTouchHelp != 0) {
             range *= 0.667f;
@@ -3131,7 +3054,7 @@ void GameTask::fn_8036E92C(int arg) {
 void GameTask::fn_8036E964() {
     fn_8036EE0C();
     if (MenuSaveTask::sInstance != 0) {
-        fn_800D2338((atn::Task*)MenuSaveTask::sInstance);
+        fn_800D2338(MenuSaveTask::sInstance);
     }
 }
 
@@ -3162,7 +3085,7 @@ void GameTask::fn_8036EA6C(int state) {
     case 1:
         m10D8->FreezeTask();
         GetCurrentMap()->FreezeTask();
-        ((atn::Task*)lbl_8087F048)->FreezeTask();
+        lbl_8087F048->FreezeTask();
         lbl_8087F8A0->FreezeTask();
         EnemyManager::sInstance->FreezeTask();
         NpcManager::sInstance->FreezeTask();
@@ -3200,7 +3123,7 @@ void GameTask::fn_8036EA6C(int state) {
     case 4:
     case 5:
         MapManager::instance_->fn_800D246C(1);
-        ((atn::Task*)lbl_8087F048)->fn_800D246C(1);
+        lbl_8087F048->fn_800D246C(1);
         lbl_8087F8A0->fn_800D246C(1);
         EnemyManager::sInstance->fn_800D246C(1);
         NpcManager::sInstance->fn_800D246C(1);
@@ -3236,18 +3159,13 @@ void GameTask::fn_8036EA6C(int state) {
     }
 }
 
-// inferred: menu states that keep the menu tasks running when fn_8036EE0C leaves them; name invented
-inline bool KeepMenu_unk(int s) {
-    return s == 1 || s == 3 || s == 4 || s == 5 || s == 14;
-}
-
 // inferred: leaves the menu state entered by fn_8036EA6C and goes back to the previous state
 void GameTask::fn_8036EE0C() {
     switch (m54E4) {
     case 1:
         m10D8->MeltTask();
         GetCurrentMap()->MeltTask();
-        ((atn::Task*)lbl_8087F048)->MeltTask();
+        lbl_8087F048->MeltTask();
         lbl_8087F8A0->MeltTask();
         EnemyManager::sInstance->MeltTask();
         NpcManager::sInstance->MeltTask();
@@ -3285,7 +3203,7 @@ void GameTask::fn_8036EE0C() {
     case 4:
     case 5:
         MapManager::instance_->fn_800D246C(0);
-        ((atn::Task*)lbl_8087F048)->fn_800D246C(0);
+        lbl_8087F048->fn_800D246C(0);
         lbl_8087F8A0->fn_800D246C(0);
         EnemyManager::sInstance->fn_800D246C(0);
         NpcManager::sInstance->fn_800D246C(0);
@@ -3302,7 +3220,8 @@ void GameTask::fn_8036EE0C() {
         lbl_8087F8A0->mHead->m54C &= ~0x10;
         break;
     }
-    int keep = KeepMenu_unk(m5680);
+    // inferred: menu states that keep the menu tasks running
+    int keep = m5680 == 1 || m5680 == 3 || m5680 == 4 || m5680 == 5 || m5680 == 14;
     if (!keep) {
         MenuCommonTask::sInstance->fn_804A2FBC();
         GameTimer::sInstance->MeltTask();
@@ -3623,7 +3542,7 @@ void GameTask::fn_8036FE74(atn::Vector3* pos, atn::Vector3* rot) {
         return;
     }
     if (this->m550C.mScene != 0) {
-        GameScene* table = (GameScene*)this->m550C.mScene;
+        GameScene* table = this->m550C.mScene;
         gs::WarpPoint* place = FindRoutePlace_unk(table, this->m550C.m14);
         if (place == 0) {
             int id = table->m70;
@@ -3642,7 +3561,7 @@ void GameTask::fn_8036FE74(atn::Vector3* pos, atn::Vector3* rot) {
         return;
     }
     if (this->m10D8 != 0) {
-        GameScene* table = (GameScene*)this->m10D8;
+        GameScene* table = this->m10D8;
         gs::WarpPoint* place = FindRoutePlace_unk(table, this->mOption.m10);
         if (place == 0) {
             int id = table->m70;
@@ -3924,7 +3843,7 @@ void GameTask::fn_80370CD0() {
     }
     if (lbl_8087F498 != 0 && m5638 == 0 && lbl_8087F8A0 != 0) {
         PlayerTask* leader = lbl_8087F8A0->mHead;
-        if (leader != 0 && !fn_80219558(leader->m50) && (leader->mStatus.m0C & 0x20) == 0x20) {
+        if (leader != 0 && !fn_80219558(leader->m50) && leader->mStatus.IsState_unk(0x20)) {
             lbl_8087F498->fn_803EA77C(0, 0x26, 0, 1.0f, 10.0f);
         }
     }
@@ -3943,7 +3862,7 @@ void GameTask::fn_80370CD0() {
     lbl_8087F490->m263C->fn_803B57B0(1);
     lbl_8087F490->m263C->fn_803B57EC();
     lbl_8087F490->m2640->fn_803B6C88(1);
-    ((atn::Task*)lbl_8087F048)->FreezeTask();
+    lbl_8087F048->FreezeTask();
     lbl_8087EE68->FreezeTask();
     lbl_8087F8A0->fn_800D246C(1);
     EnemyManager::sInstance->fn_800D246C(1);
@@ -3978,7 +3897,7 @@ void GameTask::fn_80370F8C(int count, void* save, int stay) {
         lbl_8087FA20->m258->MeltTask();
     }
     lbl_8087F490->MeltTask();
-    ((atn::Task*)lbl_8087F048)->MeltTask();
+    lbl_8087F048->MeltTask();
     lbl_8087EE68->MeltTask();
     lbl_8087F8A0->fn_800D246C(1);
     EnemyManager::sInstance->fn_800D246C(1);
@@ -4032,7 +3951,7 @@ void GameTask::fn_80371164() {
 }
 
 void GameTask::fn_803712BC() {
-    atn::FadeColor* fade = atn::FadeColor::Create((atn::Task*)m20, 5, 0xFF000000, 0xFF000000);
+    atn::FadeColor* fade = atn::FadeColor::Create(m20, 5, 0xFF000000, 0xFF000000);
     fade->mActive = 1;
     fade->mDeleteAtEnd = 1;
     sSequenceBoot_unk->SetNext_unk("Title");
@@ -4046,7 +3965,7 @@ void GameTask::fn_80371320(PlayerTask* player) {
 }
 
 
-// inferred: starts an event of the field (field state 8; called by game/GameEventScript); the depth of field is
+// codegen: starts an event of the field (field state 8; called by game/GameEventScript); the depth of field is
 // edited through a pointer to the copy (an address-taken local: the original reloads lbl_8087EFA8 for the store)
 void GameTask::fn_80371334() {
     m54E4 = 8;
@@ -4142,7 +4061,6 @@ void GameTask::fn_8037177C() {
 // inferred: helpers defined further down (inline)
 inline void RotateYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot);
 extern "C" inline void fn_80316E38(atn::Model* model, const atn::Matrix3x4* mtx);
-extern "C" PlayerParam_unk* fn_80219160(int kind, int level); // db/PlayerParam_unk.cpp
 
 // inferred: *this = *this * rot_y * rot_x * rot_z, with the three turns in an inline of their own (as
 // Matrix3x4::RotateZYX_unk; names invented)
@@ -4166,7 +4084,6 @@ inline void RotateYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
     PSMTXConcat(mtx.m, p->m, t.m);
     mtx = t;
 }
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: *this = *this * scale(s) (weak copy, called by game/TutorialTask; name invented)
 inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
     atn::Matrix3x4 t;
@@ -4369,12 +4286,9 @@ void GameTask::fn_803727DC() {
     }
 }
 
-// inferred: empty release asserts (rule of the autoinline threshold, as GHOUL_ASSERT_UNK in game/Em309Ghoul.cpp)
-#define GT_ASSERT_UNK(x) ((void)0)
 
 // inferred: multiplayer session (lbl_8087F610; layout from MP/D2AMpMenuResult.cpp); names invented
-extern "C" SkillEffectManager* lbl_8087F9E8;
-// inferred: global accessors (weak copies of other files, called out of line by fn_803729B4)
+// codegen: global accessors (weak copies of other files, called out of line by fn_803729B4)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
@@ -4414,37 +4328,10 @@ struct AimControl_unk {
 extern "C" inline AimControl_unk* fn_80318F90(CharaTask* chara) {
     return (AimControl_unk*)chara->mControl.get();
 }
-// inferred: rotation matrix z, y, x (weak copy, as in game/Em203GreaterDaemon.cpp)
-extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
-    atn::Matrix3x4 m;
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.y) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.x) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
+#include "math/RotationMtx_unk.h"
 inline float MtxColumn_unk(const atn::Matrix3x4& m, int i) {
     atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
-    return PSVECMag(&v);
+    return v.Length_unk();
 }
 static inline float Max3_unk(const atn::Vector3& v) {
     float yz = v.y > v.z ? v.y : v.z;
@@ -4463,9 +4350,6 @@ extern "C" inline void fn_80316E38(atn::Model* model, const atn::Matrix3x4* mtx)
 inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
 }
-inline ColliManager_unk* fn_801404F8() {
-    return lbl_8087EE98;
-}
 extern "C" inline MP::Manager2* fn_800F7F90() {
     return lbl_8087F610;
 }
@@ -4473,14 +4357,8 @@ extern "C" inline MP::Manager2* fn_800F7F90() {
 
 // inferred: *this = *this * rot_y * rot_x * rot_z (weak copy; name invented)
 
-inline void atn::EffectManager::SetPaused_unk(int paused) {
-    mPaused = paused;
-}
 inline CharaLook_unk* CharaTask::GetLook_unk() {
     return &mLook;
-}
-inline ColorMatrixParam_unk* atn::RenderConfig::GetColorMatrix_unk() {
-    return &m324;
 }
 
 extern "C" unsigned int fn_800E0AA8(const std::vector<EnemyTask*>* v); // inferred: size() (weak copy shared by several vectors)
@@ -4583,7 +4461,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
     GameUI::Get_unk()->GetMessageWindow_unk()->fn_803B57B0(1);
     GameUI::Get_unk()->GetTextWindow_unk()->fn_803B6C88(1);
     fn_8013A194()->fn_80371664();
-    ((PopupTask*)fn_8036635C())->fn_8054E51C();
+    fn_8036635C()->fn_8054E51C();
     fn_802F0990()->SetMotionBlur_unk(0);
     ColorMatrixParam_unk cm(*fn_802F0990()->GetColorMatrix_unk());
     cm.mMono = 0;
@@ -4640,7 +4518,7 @@ void GameTask::fn_803731E8() {
     mFinish.m394 = 1;
     CharaTask* chara = mFinish.mChara;
     mFinish.fn_803786FC(lbl_8087F8A0->mHead == chara ? 0 : 30);
-    ((atn::Task*)lbl_8087F048)->FreezeTask();
+    lbl_8087F048->FreezeTask();
     lbl_8087F8A0->FreezeTask();
     EnemyManager::sInstance->FreezeTask();
     NpcManager::sInstance->FreezeTask();
@@ -4718,7 +4596,7 @@ void GameTask::fn_803737C0() {
     m55B0 = 0;
     m55B4 = 0;
     mFinish.fn_80378CCC();
-    ((atn::Task*)lbl_8087F048)->MeltTask();
+    lbl_8087F048->MeltTask();
     lbl_8087F8A0->MeltTask();
     EnemyManager::sInstance->MeltTask();
     NpcManager::sInstance->MeltTask();
@@ -4768,7 +4646,6 @@ void GameTask::fn_803737C0() {
     lbl_8087EFA8->m3A4 = m55C0;
 }
 
-extern "C" const char* fn_800EFE3C(int id); // inferred: sound name of a voice
 // inferred: render settings (accessor; name invented)
 static inline atn::RenderConfig* Render_unk() {
     return lbl_8087EFA8;
@@ -4883,7 +4760,7 @@ void GameTask::fn_80373FC4() {
     m55B8 = 2;
     mFinish.m394 = 1;
     mFinish.fn_80378CAC();
-    ((atn::Task*)lbl_8087F048)->fn_800D246C(1);
+    lbl_8087F048->fn_800D246C(1);
     lbl_8087F8A8->FreezeTask();
     lbl_8087F8A0->fn_800D246C(1);
     EnemyManager::sInstance->fn_800D246C(1);
@@ -4949,7 +4826,7 @@ void GameTask::fn_803743AC() {
     mFinish.fn_80378CCC();
     m55B8 = 0;
     m55BC = 0;
-    ((atn::Task*)lbl_8087F048)->fn_800D246C(0);
+    lbl_8087F048->fn_800D246C(0);
     lbl_8087F8A8->MeltTask();
     lbl_8087F8A0->fn_800D246C(0);
     EnemyManager::sInstance->fn_800D246C(0);
@@ -5105,7 +4982,7 @@ void GameTask::fn_80374964(int kind) {
         if (lbl_8087F0A8->mBattleEndReset != 0) {
             player->fn_80164DCC(1);
         }
-        if ((player->mStatus.m0C & 0x20) == 0x20) {
+        if (player->mStatus.IsState_unk(0x20)) {
             HitInfo_unk* data = fn_80219E6C(10001);
             DamageResult_unk result;
             fn_8003EA3C(&result, data, player, player, 0, &lbl_807C6B90, 0, 0);
@@ -5133,7 +5010,6 @@ void GameTask::fn_80374964(int kind) {
     lbl_8087F490->fn_803E0D84();
 }
 
-extern "C" PlayerParam_unk* fn_80219074(PlayerTask* player); // inferred: skill parameters of a player
 
 // inferred: sets the global flags of the skills learnt by the party (tutorials of the skills)
 void GameTask::fn_80374D64() {
@@ -5372,7 +5248,7 @@ int GameTask::fn_80375B78(int arg) {
     return level;
 }
 
-// inferred: fn_803754F0 as inlined in fn_80375D0C (the original keeps the map type in r29 and the id in r28 there,
+// codegen: fn_803754F0 as inlined in fn_80375D0C (the original keeps the map type in r29 and the id in r28 there,
 // the other way round in the out-of-line copy); name invented
 static inline int InClearedDungeon_unk(GameTask* task) {
     if (task->m5694 != 0 && task->GetCurrentMap() != 0) {
@@ -5496,7 +5372,7 @@ void GameTask::fn_80376254(int delay, int frames) {
     }
 }
 
-// inferred: shows the help `id` (queued while another help is shown); the count is tested through a const
+// codegen: shows the help `id` (queued while another help is shown); the count is tested through a const
 // reference (the original reloads it for the push)
 void GameTask::fn_80376324(int id) {
     TutorialEntry_unk* data = fn_8021F09C(id);

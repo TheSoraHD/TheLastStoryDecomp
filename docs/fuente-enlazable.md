@@ -1,9 +1,7 @@
-# Fuente enlazable (regla 10 de CLAUDE.md)
+# Fuente enlazable
 
-Una unidad solo cuenta de verdad cuando pasa a `matching: true` y se enlaza en el `.dol`. Hasta
-entonces `main.dol: OK` no la valida (no se enlaza) y objdiff compara función a función, así que
-un fuente puede dar muchos 100% y aun así no poder enlazar nunca. Esto recoge los patrones que lo
-impiden, vistos en la revisión de 2026-10-29 (`docs/revision-2026-10-29.md`), y cómo evitarlos.
+Desde el 2026-12-29 todas las unidades salen del fuente, así que `main.dol: OK` valida cada cambio. Esto recoge qué
+hace que una unidad deje de enlazar aunque cada función siga siendo igual, y cómo evitarlo.
 
 ## 1. Orden del `.dol`
 
@@ -52,9 +50,7 @@ Si la clase aún no se conoce, declararla `_unk` con relleno (`unsigned char m00
   vtable es un método: va dentro de la clase (`vfXX`, `fn_<addr>`). `extern "C"` con nombre
   automático solo para funciones sin clase conocida.
 - Accesos por offset (`*(int*)((char*)self + 0x9C)`) y `reinterpret_cast` entre vistas parciales del
-  mismo objeto: definir el tipo una vez en `include/` y usarlo en todas partes. Ejemplo pendiente:
-  `lbl_8087EFB4` está descrito con tres structs distintos en `atn/LayerShadow.cpp`,
-  `atn/ModelDraw_unk.cpp` y `atn/RenderSystem_unk.cpp`.
+  mismo objeto: definir el tipo una vez en `include/` y usarlo en todas partes.
 - Macros que generan código (`#define D2A_DRAW_DUAL(...)`) no son algo que un desarrollador
   habría escrito así en este código: preferir funciones `inline`.
 
@@ -73,15 +69,3 @@ propio split queda sin definir al enlazar. `poolcheck.py` comprueba floats y cad
   unidad a enlazar.
 - Codex y otros agentes leen `AGENTS.md`, que remite a `CLAUDE.md`: mismas reglas, rama propia y
   merge tras la checklist, nunca commits directos en `main`.
-
-## 6. Borradores (`DRAFT`)
-
-Un `NONMATCHING` puede ser casi igual (registros, orden, profundidad de inline: hace lo mismo) o un borrador
-escrito para que el compilador emita copias débiles, para ordenar el pool de cadenas o como stub (no hace lo
-mismo). Para un port hay que distinguirlos:
-
-- Encima de la línea `// NONMATCHING: X% - motivo` (que se queda, regla 1) va `// DRAFT: <qué falta>` si la
-  función no es equivalente al original o nadie lo ha comprobado (borrador sin descripción).
-- Sin `DRAFT`, un `NONMATCHING` afirma que el código es equivalente: solo cambian registros, orden, pila o inline.
-- `tools/decomp/drafts.py [--route] [--count] [unidad...]` lista los `DRAFT` por unidad y marca los de la ruta
-  de arranque (`docs/ruta-arranque.md`). Al terminar un borrador, quitar la línea `DRAFT`.

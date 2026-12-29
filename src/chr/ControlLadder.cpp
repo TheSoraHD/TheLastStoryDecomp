@@ -4,22 +4,21 @@
 // are still asm.
 #include "chr/ControlLadder.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "game/GameVoice.h"
 #include "game/CharaTask.h"
 #include "macros.h"
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
 #include "atn/ColliBase.h"
+#include "atn/Pad_unk.h"
+#include "game/VecHelpers_unk.h"
+#include <stdlib.h>
+#include "game/StartMotion_unk.h"
+#include "game/PlayerManager.h"
+#include "chr/ControlHelpers_unk.h"
 
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" int fn_80051A88(const atn::ColliSphereShape_unk* a, const atn::ColliSphereShape_unk* b); // inferred: spheres touch
-extern "C" int rand();
 
 namespace chr {
 
@@ -34,12 +33,8 @@ ControlLadder::ControlLadder(Chara_unk* chara, const atn::Vector3& start, const 
     : ControlBase(chara), mStart(start), mEnd(end), m4C(0.0f) {
     chara->SetControlId_unk(0x54);
     Motion_unk* m = &mChara->mMotion;
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag31_unk(this);
+    LeaveFlag6_unk(this);
     m->m34C = 1;
     m->mTracks[0].m0C = m->mTracks[0].m20 = 1.0f;
     m->fn_80097C08(0, mStart.y < mEnd.y ? 0x56 : 0x55, 0.0f, 0, 0, 1, 0.1f);
@@ -57,17 +52,6 @@ ControlLadder::ControlLadder(Chara_unk* chara, const atn::Vector3& start, const 
     mUp = mDir.y > 0.0f;
 }
 
-
-// inferred: (b - a) * t + a (name invented)
-static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
-// inferred: -v component by component (name invented)
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
-
 // inferred: front of the character (z axis turned by its yaw; name invented)
 static inline atn::Vector3 Front_unk(CharaTask* chara) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
@@ -77,10 +61,6 @@ static inline atn::Vector3 Front_unk(CharaTask* chara) {
     return v;
 }
 
-// inferred: setters of the position and of the rotation of a character (names invented)
-static inline void SetPos_unk(CharaTask* c, const atn::Vector3& v) {
-    c->mPos = v;
-}
 static inline void SetRot_unk(CharaTask* c, const atn::Vector3& v) {
     c->mRot = v;
 }
@@ -301,14 +281,9 @@ void ControlLadder::vf40() {
 ControlAlleyWay::ControlAlleyWay(Chara_unk* chara, const atn::Vector3& start, const atn::Vector3& target)
     : ControlBase(chara), mStart(start), mTarget(target) {
     chara->SetControlId_unk(0x28);
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag6_unk(this);
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x4B, 0.0f, 1, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*m, 0x4B, 1, 0);
     mChara->mPos = start;
     atn::Vector3 dir = target - start;
     float dist = dir.Length_unk();
@@ -379,10 +354,7 @@ int ControlAlleyWay::vf0C() {
 ControlClimbDeck::ControlClimbDeck(Chara_unk* chara, const atn::Vector3& rot) : ControlBase(chara), m08(0) {
     chara->m560 = 0x6C;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x59, 1.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    BlendMotionB_unk(*m, 0x59, 1.0f, 0, 0);
     m->mTracks[0].m08 = 30.0f;
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 mtx;
@@ -425,10 +397,7 @@ ControlCrawling::ControlCrawling(Chara_unk* chara, const atn::Vector3& start, co
     : ControlBase(chara), mStart(start), mTarget(target), mState(0) {
     chara->SetControlId_unk(0x78);
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x207, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.25f;
+    StartMotionB_unk(*m, 0x207, 0, 0, 1.25f);
     mChara->mPos = start;
     atn::Vector3 dir = target - start;
     float dist = dir.Length_unk();

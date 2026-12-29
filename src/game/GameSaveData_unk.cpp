@@ -1,6 +1,7 @@
 // game/GameSaveData_unk.cpp (0x803B9804-0x803BEBAC): collection and restoration of the save data
 // (GameSaveData_unk, the 0x134A8-byte game state) and of the header of a save slot (GameSaveSlot_unk).
 #include "game/GameSaveData.h"
+#include "atn/Util_unk.h"
 #include "game/GameTask.h"
 #include "game/GameSaveLoadBackgroundCommon.h"
 #include "game/GameConfig_unk.h"
@@ -29,17 +30,11 @@
 #include "game/NpcTask.h"
 #include "game/MapPartsLocatorSet.h"
 #include "game/GameSceneFind_unk.h"
+#include <stdlib.h>
+#include "game/FieldHelpers_unk.h"
+#include "db/TutorialTable_unk.h"
+#include "game/GameLoadTask.h"
 
-extern "C" GameTask* lbl_8087F430; // inferred: the field
-
-extern "C" int rand();
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-extern "C" unsigned int fn_800DC500(const void* data, unsigned long len); // inferred: checksum
-extern "C" int lbl_8087DD64;                   // inferred: format of the loaded save data
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" PlayerManager* lbl_8087F8A0;
-extern "C" int fn_8021150C(int code);                     // inferred: index of an item code in the bag
 
 // inferred: inline members of include/game/GameSaveData.h (defined here so that the units that include
 // the header keep their label numbering)
@@ -73,9 +68,9 @@ inline void GameSaveGimmick_unk::Set_unk(GimmickCommon* gimmick) {
     m04 = gimmick->m4C;
 }
 
-// inferred: named accessors of GimmickCommon::mId/m4C (by const reference: the original loads the saved entry first)
-static inline const int& GimmickIdOf_unk(const GimmickCommon* g) { return g->mId; }
-static inline const int& GimmickSubOf_unk(const GimmickCommon* g) { return g->m4C; }
+// inferred: named accessors of GimmickCommon::mId/m4C (the original loads the saved entry first)
+static inline int GimmickIdOf_unk(const GimmickCommon* g) { return g->mId; }
+static inline int GimmickSubOf_unk(const GimmickCommon* g) { return g->m4C; }
 inline int GameSaveGimmicks_unk::FindGimmick_unk(GimmickCommon* gimmick) {
     int i;
     for (i = 0; i < 0x200; i++) {
@@ -140,7 +135,7 @@ static inline bool IsKeptFlag_unk(int flag) {
 }
 
 // inferred: MSL map::operator[] of the finished events (GameEventScript::Done_unk in game/GameEventScript.cpp), over the tree
-static inline bool& DoneAt_unk(ScriptTree_unk<ScriptDoneNode_unk>& mDone, const int& key) {
+static inline bool& DoneAt_unk(ScriptTree_unk<ScriptDoneNode_unk>& mDone, int key) {
     ScriptDoneNode_unk* pred;
     bool left;
     bool leftmost;
@@ -176,7 +171,7 @@ static inline void NextDone_unk(ScriptDoneNode_unk*& node) {
 // inferred: entry before `cmd` in the ring of orders of a team, 0 at the end (name invented)
 static inline TeamCmd_unk* PrevCmd_unk(TeamRing_unk<TeamCmd_unk, 32>& ring, TeamCmd_unk* cmd) {
     unsigned int pos = ((char*)cmd - (char*)ring.mData) / sizeof(TeamCmd_unk);
-    int i = pos > 31 ? -1 : (int)pos;
+    int i = pos > 31 ? -1 : pos;
     if (i == -1) {
         return 0;
     }
@@ -185,12 +180,6 @@ static inline TeamCmd_unk* PrevCmd_unk(TeamRing_unk<TeamCmd_unk, 32>& ring, Team
         return 0;
     }
     return &ring.mData[i];
-}
-
-// inferred: route table of the game task and its event script (names invented; read through an inline, found
-// with the Val_unk probe)
-static inline GameScene* TableOf_unk(GameTask* task) {
-    return task->m10D8;
 }
 
 static inline GameEventScript* ScriptOf_unk(GameScene* scene) {
@@ -448,16 +437,6 @@ void GameSaveFlags_unk::fn_803BA120(int mode) {
     }
 }
 
-// inferred: route point and hide point of the table (names invented; read through an inline, found with the
-// Val_unk probe: register numbering of the original in fn_803BA408)
-static inline const gs::MovePoint& MovePointAt_unk(const GameScene* table, int i) {
-    return table->m98.mData[i];
-}
-
-static inline const gs::HidePoint& HidePointAt_unk(const GameScene* table, int i) {
-    return table->mAC.mData[i];
-}
-
 void GameSavePlayers_unk::fn_803BA408() {
     for (int i = 0; i < 16; i++) {
         mEntries[i].mFlags = 0;
@@ -482,17 +461,17 @@ void GameSavePlayers_unk::fn_803BA408() {
         mEntries[n].m03 = player->m674;
         if (player->m55C == 7 || (player->m55C == 6 && player->m564 == 7)) {
             mEntries[n].mFlags |= 0x10;
-            GameScene* table = lbl_8087F430 ? (GameScene*)lbl_8087F430->m10D8 : 0; // inferred: GameScene is a view of GameScene
+            GameScene* table = lbl_8087F430 ? lbl_8087F430->m10D8 : 0; // inferred: GameScene is a view of GameScene
             if (table) {
                 RouteWalker_unk& route = player->mRoute;
                 mEntries[n].mRouteMode = route.m44;
                 mEntries[n].mRouteFlag = route.m48;
                 switch (route.m44) {
                 case 0:
-                    mEntries[n].mRouteTarget = MovePointAt_unk(table, route.mPointB - 1).mId;
+                    mEntries[n].mRouteTarget = table->m98[route.mPointB - 1].mId;
                     break;
                 case 1:
-                    mEntries[n].mRouteTarget = HidePointAt_unk(table, route.mLink - 1).mId;
+                    mEntries[n].mRouteTarget = table->mAC[route.mLink - 1].mId;
                     break;
                 case 3:
                     mEntries[n].mRouteTarget = route.mPlace;
@@ -509,7 +488,7 @@ void GameSavePlayers_unk::fn_803BA408() {
     }
 }
 
-// inferred: state of a player from its entry (inlined in fn_803BA620: its locals are on the stack in the order
+// codegen: state of a player from its entry (inlined in fn_803BA620: its locals are on the stack in the order
 // of an inline; name invented)
 static inline void RestorePlayer_unk(const GameSavePlayer_unk* entry, PlayerTask* player) {
     player->mPos = entry->mPos;
@@ -748,7 +727,7 @@ void GameSaveGimmicks_unk::fn_803BB248() {
     }
 }
 
-// inferred: the loop over the parts is written here and not the one of the compiler for an array of a class with a
+// codegen: the loop over the parts is written here and not the one of the compiler for an array of a class with a
 // constructor: the original takes the end again from the first part (0x803BB524)
 inline MP::SaveElemBParts_unk::SaveElemBParts_unk() : m00(-1) {
     SaveElemBPart_unk* first = m04.m;
@@ -763,8 +742,6 @@ MP::SaveElemB_unk::SaveElemB_unk() : m000(-1), m004(-1), m008(-1) {
     m294 = 0;
 }
 
-extern "C" unsigned long wcslen(const wchar_t* s);
-extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 
 // inferred: the game task (name invented)
 static inline GameTask* const& Game_unk() { return lbl_8087F430; }
@@ -820,7 +797,6 @@ void GameSaveInventory_unk::fn_803BB584() {
     }
 }
 
-extern "C" void fn_80212790();                                     // inferred: clears the found items
 
 // inferred: restores the inventory: money, bag (format 10: 8-byte items, older: 0xC-byte items), and from
 // format 3 the costume sets, the shown equipment and the upgraded equipment; then the equipment (the
@@ -1042,7 +1018,7 @@ void GameSaveInventory_unk::fn_803BD6C0(int mode) {
     }
 }
 
-// inferred: the config pointer read through a copy (the original loads lbl_8087F0A8 again for the copy
+// codegen: the config pointer read through a copy (the original loads lbl_8087F0A8 again for the copy
 // back of the player block); name invented
 static inline GameConfig_unk* ConfigOf_unk(GameConfig_unk* const& config) { return config; }
 

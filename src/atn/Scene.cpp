@@ -9,11 +9,8 @@
 #include "atn/Camera_unk.h"
 #include "atn/Memory.h"
 #include "std/vector.h"
-
-extern "C" double fmod(double x, double y);
-
-
-// inferred: debug menu entries (see game/GimmickCommon.cpp)
+#include "atn/Helpers_unk.h"
+#include "atn/SceneTrack_unk.h"
 
 using namespace atn;
 
@@ -61,8 +58,8 @@ void CharaLightData_unk::fn_800C18BC() {
 
 int CharaLightData_unk::fn_800C1990() {
     int busy = 0;
-    for (unsigned int i = 0; i < mTextures.mSize; i++) {
-        busy = busy || mTextures.mData[i].fn_800D59B8();
+    for (unsigned int i = 0; i < mTextures.size(); i++) {
+        busy = busy || mTextures[i].fn_800D59B8();
     }
     return busy;
 }
@@ -73,25 +70,6 @@ struct SceneLightData_unk {
     SceneTrack_unk mColor[4]; // 0x18
 };
 
-
-// inferred: value of a track at frame 0 (as in atn/LH_Scene.cpp)
-static inline float __EvalTrack_unk(SceneTrack_unk& track) {
-    short frame = 0;
-    return track.fn_8047202C(frame, 0.0f);
-}
-
-// inferred: rows and translation of a matrix (names invented)
-inline void SetRow_unk(Matrix3x4& m, int i, const Vector3& v) {
-    m.m[i][0] = v.x;
-    m.m[i][1] = v.y;
-    m.m[i][2] = v.z;
-}
-inline void SetTrans_unk(Matrix3x4& m, const Vector3& v) {
-    m.m[0][3] = v.x;
-    m.m[1][3] = v.y;
-    m.m[2][3] = v.z;
-}
-
 // inferred: plane from its normal and distance (name invented)
 static inline Plane_unk MakePlane_unk(const Vector3& n, float d) {
     Plane_unk p;
@@ -101,9 +79,10 @@ static inline Plane_unk MakePlane_unk(const Vector3& n, float d) {
 }
 
 // Every override of the scene is a flag + value, as the copies of the scene in game/NewCampTask.cpp show (they copy the flag and call
-// the operator= of the value; see docs/decisiones-20261206.md)
+// the operator= of the value)
 Scene::Scene()
-    : mReady(0), mLightOn(0), m074(0), mLightMask(-1), mFloorLightOn(0), mReflectChara(0), mGodRaySet(0), mRainSet(0), mHazeSet(0), mShadowSet(0), mColorMatrixSet(0) {
+    : mReady(0), mLightOn(0), m074(0), mLightMask(-1), mFloorLightOn(0), mReflectChara(0), mGodRaySet(0), mRainSet(0),
+      mHazeSet(0), mShadowSet(0), mColorMatrixSet(0) {
     mAmbient = Color(0.0f, 0.0f, 0.0f, 1.0f);
     m02C = Color(1.0f, 1.0f, 1.0f, 1.0f);
     mLS = Color(0.3f, 0.3f, 0.3f, 1.0f);
@@ -122,7 +101,7 @@ int Scene::fn_800C2108() {
         fn_800C2274();
     }
     bool loaded = mWhite.mImage != 0 || (mWhite.fn_800D59B8() == 0 &&
-                                         ((LoadHandle*)&mWhite.m20)->fn_80473EFC() == 3);
+                                         mWhite.m20.fn_80473EFC() == 3);
     if (!loaded) {
         mWhite.fn_800D5908("common/sys_white.texture");
     }
@@ -157,7 +136,7 @@ void Scene::fn_800C2274() {
 
 // inferred: number of lights (name invented)
 inline int NumLights_unk(Scene* scene) {
-    int n = scene->mLights.mSize;
+    int n = scene->mLights.size();
     int m = scene->mFile.fn_80477FDC();
     return m + n;
 }
@@ -167,7 +146,7 @@ int Scene::fn_800C23E8() {
 }
 
 int Scene::fn_800C2418() {
-    int n = mCameras.mSize;
+    int n = mCameras.size();
     int m = mFile.fn_80477FF8();
     return m + n;
 }
@@ -178,7 +157,7 @@ inline Light* LightAt_unk(Scene* scene, int i) {
         return &scene->mFile.fn_80477FA4()[i];
     }
     i -= scene->mFile.fn_80477FDC();
-    return &scene->mLights.mData[i];
+    return &scene->mLights[i];
 }
 
 Light* Scene::GetLight(int i) {
@@ -194,7 +173,7 @@ Camera* Scene::fn_800C2520(int i) {
         return &mFile.fn_80477FC0()[i];
     }
     int j = i - mFile.fn_80477FF8();
-    return &mCameras.mData[j];
+    return &mCameras[j];
 }
 
 // inferred: the floor light when pos is inside its rectangle
@@ -265,7 +244,7 @@ void Scene::fn_800C2B24(const Vector2_unk* pos, const Vector2_unk* size, const c
     mFloorLight.m14 = Vector2_unk(0.0f, 0.0f);
 }
 
-// inferred: reflection matrix, written here because the constructor and fn_800C2EE0 inline it. The four coefficients and the 1.0 are
+// codegen: reflection matrix, written here because the constructor and fn_800C2EE0 inline it. The four coefficients and the 1.0 are
 // references: with values the compiler shares -2*z in the last row and fn_800C2EE0 loses its frsp (0x800C2F50)
 void Scene::fn_800C2C20(const Plane_unk* plane) {
     mPlane = *plane;
@@ -274,7 +253,7 @@ void Scene::fn_800C2C20(const Plane_unk* plane) {
     const float& x = plane->mNormal.x;
     const float& y = plane->mNormal.y;
     const float& z = plane->mNormal.z;
-    const float& d = plane->mDist;
+    float d = plane->mDist;
     SetRow_unk(m, 0, Vector3(-2.0f * x * x + one, -2.0f * x * y, -2.0f * x * z));
     SetRow_unk(m, 1, Vector3(-2.0f * y * x, -2.0f * y * y + one, -2.0f * y * z));
     SetRow_unk(m, 2, Vector3(-2.0f * z * x, -2.0f * z * y, -2.0f * z * z + one));

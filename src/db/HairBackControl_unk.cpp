@@ -1,16 +1,13 @@
+#include "db/HairBackControl_unk.h"
 #include "db/MapIdTable_unk.h"
 #include "atn/Csv.h"
 #include "atn/LH_Binary.h"
 #include "atn/Memory.h"
 #include "std/string.h"
 #include "std/string_members.h"
-
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: hash of a name
-extern "C" std::string fn_8006B174(const std::string& s); // inferred: normalised copy of a name
-// inferred: loads a resource synchronously (path relative to the data root)
-// fn_80473FCC is atn::LoadHandle::fn_80473FCC (atn/LoadHandle.h)
-
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include <string.h>
 
 // inferred: motion names: ids 0-569 (sNames) and 570- (sNames2), see fn_802180A8
 static const char* const sNames[570] = {

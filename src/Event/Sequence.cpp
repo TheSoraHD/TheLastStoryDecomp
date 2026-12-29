@@ -1,10 +1,18 @@
+#include "atn/ReleaseAssert_unk.h"
 #include "Event/EventSpVector_unk.h"
+#include "atn/FileList.h"
+#include "atn/Util_unk.h"
+#include "sdk/msl.h"
+#include <stdlib.h>
+#include "atn/Se_unk.h"
+#include "atn/Font_unk.h"
+#include "atn/D2A_Message.h"
 
 namespace Event {
 struct Actor;
 class Path;
 }
-// inferred: the classes of the helpers are named here first: MWCC emits their weak copies in reverse order (0x80544650-
+// codegen: the classes of the helpers are named here first: MWCC emits their weak copies in reverse order (0x80544650-
 // 0x80545CE4: growth, buffer and move of Actor, buffer and move of Path, storage of Path and of Actor)
 namespace std {
 template <class T> struct __vec_event_reserve_unk;
@@ -17,85 +25,35 @@ typedef __vec_event_buf_unk<Event::Actor> __actor_buf_unk;
 typedef __vec_event_grow_unk<Event::Path> __path_grow_unk;
 typedef __vec_event_grow_unk<Event::Actor> __actor_grow_unk;
 }
-#include "Event/PathCubic.h"
+#include "Event/PathVectors_unk.h"
 
 namespace std {
-// inferred: copy of the vectors of Event::PathSpline_unk (0x805437E4): the count goes through an inline function,
-// as distance() of MSL (it gets its register after the new storage). Declared before Event/PathSpline.h, whose
-// implicit copy constructor uses them. Names invented.
-template <class T>
-unsigned int __copy_count_unk(const T* first, const T* last) { return last - first; }
-template <class T>
-const T* __copy_begin_unk(const vector<T>& v) { return v.mData; }
-template <class T>
-const T* __copy_end_unk(const vector<T>& v) { return v.mData + v.mSize; }
-template <>
-inline vector<Event::PathCubic_unk>::vector(const vector<Event::PathCubic_unk>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
-    __init_unk(__copy_begin_unk(x), __copy_end_unk(x));
-}
-// inferred: count of a range as a signed difference (distance() of MSL): in the move of vector<Event::Path> (0x805455CC)
-// the counts take their registers behind the ends of the ranges
-template <class T>
-int __copy_dist_unk(const T* first, const T* last) { return last - first; }
-template <>
-inline void vector<Event::PathCubic_unk>::__init_unk(const Event::PathCubic_unk* first, const Event::PathCubic_unk* last) {
-    size_type n = __copy_dist_unk(first, last);
-    if (n != 0) {
-        __check_length_unk(n);
-        // inferred: stored through a reference: the storage takes its register in front of the constants of the loop
-        vector<Event::PathCubic_unk>& self = *this;
-        self.mData = __vec_alloc_sel_unk<Event::PathCubic_unk>::alloc(n);
-        self.mCap = n;
-        __construct_at_end_unk(first, last);
-    }
-}
-// inferred: the sum goes through an inline function (0x80545B44: the size in r3 and the count in r0)
-inline unsigned int __add_size_unk(unsigned int a, unsigned int b) { return a + b; }
-template <>
-inline void vector<float>::__construct_at_end_unk(const float*& first, const float* const& last) {
-    memmove(this->mData + this->mSize, first, (last - first) * sizeof(float));
-    this->mSize = __add_size_unk(this->mSize, __dist_unk(first, last));
-}
-template <>
-inline void vector<float>::__init_unk(const float* first, const float* last) {
-    size_type n = __copy_dist_unk(first, last);
-    if (n != 0) {
-        __check_length_unk(n);
-        vector<float>& self = *this;
-        self.mData = __vec_alloc_sel_unk<float>::alloc(n);
-        self.mCap = n;
-        __construct_at_end_unk(first, last);
-    }
-}
+// codegen: copy of the vectors of Event::PathSpline_unk (0x805437E4), with the ranges of Event/CopyRange_unk.h
 template <>
 inline vector<float>::vector(const vector<float>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     __init_unk(__copy_begin_unk(x), __copy_end_unk(x));
 }
-// inferred: the end of the range goes through an inline function, as end() of MSL, and is read again for the count: in
+// codegen: the end of the range goes through an inline function, as end() of MSL, and is read again for the count: in
 // the copy of Event::ActorAnim_unk (0x80543C00) it takes its register (r26, 0x80543E58) behind the new storage of the
 // first vector (r30, 0x80543C6C), and in the copy of IntVector_unk (0x805444C0) behind the count
 template <>
 inline vector<int>::vector(const vector<int>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
     const int* first = __copy_begin_unk(x);
     const int* last = __copy_end_unk(x);
     size_type n = __copy_count_unk(first, __copy_end_unk(x));
     if (n != 0) {
         __check_length_unk(n);
-        this->mData = __vec_alloc_sel_unk<int>::alloc(n);
-        this->mCap = n;
+        mData = __vec_alloc_sel_unk<int>::alloc(n);
+        mCap = n;
         __construct_at_end_unk(first, last);
     }
 }
 } // namespace std
-#include "Event/Path.h"
+#include "Event/PathPointAlloc_unk.h"
 namespace std {
-// inferred: copy of vector<PathPoint_unk> as in Event/Path.cpp: the size in bytes and the new storage share one variable
+// codegen: copy of vector<PathPoint_unk> as in Event/Path.cpp: the size in bytes and the new storage share one variable
 // and __allocate only checks it (r17 at 0x8054577C, behind the constants of the loop)
 template <class T>
 unsigned int __copy_count2_unk(const T* first, const T* last) {
@@ -103,22 +61,9 @@ unsigned int __copy_count2_unk(const T* first, const T* last) {
     return n;
 }
 template <>
-inline Event::PathPoint_unk* vector<Event::PathPoint_unk>::__allocate(size_type n) {
-    if (n == 0) {
-        __msl_error("Memory allocation failure");
-    }
-    return (Event::PathPoint_unk*)n;
-}
-template <class T>
-inline T* __copy_alloc_unk(unsigned int n) {
-    n = n * sizeof(T);
-    n = (unsigned int)::operator new(n);
-    return vector<T>::__allocate(n);
-}
-template <>
 inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     const Event::PathPoint_unk* first = __copy_begin_unk(x);
     const Event::PathPoint_unk* last = __copy_end_unk(x);
     size_type n = __copy_count2_unk(__copy_begin_unk(x), __copy_end_unk(x));
@@ -134,25 +79,25 @@ inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& 
 
 #include "math/Vec.h"
 namespace std {
-// inferred: copy of the points of a curve (0x80542684): the ends of the range go through inline functions, as begin() and
+// codegen: copy of the points of a curve (0x80542684): the ends of the range go through inline functions, as begin() and
 // end() of MSL, and the start is read again for the count: it takes its register (r30, 0x805426B0) in front of the end (r29)
 template <>
 inline vector<atn::Vector3>::vector(const vector<atn::Vector3>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     const atn::Vector3* first = __copy_begin_unk(x);
     const atn::Vector3* last = __copy_end_unk(x);
     size_type n = __copy_dist_unk(__copy_begin_unk(x), last);
     if (n != 0) {
         __check_length_unk(n);
-        this->mData = __vec_alloc_sel_unk<atn::Vector3>::alloc(n);
-        this->mCap = n;
-        // inferred: the loop written here (not through __construct_at_end_unk): in the move of the entries of the slow
+        mData = __vec_alloc_sel_unk<atn::Vector3>::alloc(n);
+        mCap = n;
+        // codegen: the loop written here (not through __construct_at_end_unk): in the move of the entries of the slow
         // push_back (0x80542D2C) the start keeps r19 and the end r29
-        atn::Vector3* p = this->mData + this->mSize;
+        atn::Vector3* p = mData + mSize;
         for (; first != last; ++first, ++p) {
             new (p) atn::Vector3(*first);
-            ++this->mSize;
+            ++mSize;
         }
     }
 }
@@ -163,7 +108,7 @@ inline vector<atn::Vector3>::vector(const vector<atn::Vector3>& x) {
 // of an event. One TU with the inline virtuals of Event::StringData/DummyData (0x805430E8) and the
 // template instances emitted after them (vector growth, DataList_unk::SetOwner_unk...).
 #include "Event/Sequence.h"
-// inferred: never called (the linker removes it): storage of the lists of the sequence; the messages of
+// codegen: never called (the linker removes it): storage of the lists of the sequence; the messages of
 // std::vector<T>::__allocate of the lists of data are in the .data of this file in the original (0x80794480-0x807945E9), in
 // the order of the members mB8 to m184, and no function that is left uses those of mC4 to m144. Names invented.
 namespace Event {
@@ -192,7 +137,7 @@ void AllocLists_unk(Sequence* seq, std::vector<ActorPair_unk>* pairs, unsigned i
 #include "Event/EventVector_unk.h"
 
 namespace std {
-// inferred: the element is made one inline level deeper than in the generic loop (stack slots of the two iterator tags
+// codegen: the element is made one inline level deeper than in the generic loop (stack slots of the two iterator tags
 // of the strings: 0x8 and 0xC for the first one)
 inline void __construct_path_unk(Event::Path* p, const Event::Path& x) { new (p) Event::Path(x); }
 template <>
@@ -203,7 +148,7 @@ inline void __vec_event_buf_unk<Event::Path>::__push_front_loop_unk(Event::Path*
         --last;
         __construct_path_unk(p, *last);
         mStart--;
-        this->mSize++;
+        mSize++;
     }
 }
 } // namespace std
@@ -236,70 +181,40 @@ inline void __vec_event_buf_unk<Event::Path>::__push_front_loop_unk(Event::Path*
 #include "game/MapTask.h"
 #include "std/string_find_last_of.h"
 #include "Event/EffectListsSet_unk.h"
-// inferred: the messages of the out-of-line members of basic_string are in the pool of the original (weak
+// codegen: the messages of the out-of-line members of basic_string are in the pool of the original (weak
 // copies dropped by the linker)
 #include "std/string_substr.h"
+#include "MP/D2AMpMenu_unk.h"
 
-extern "C" GameTask* lbl_8087F430; // inferred: the field
 
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
-
-extern "C" PlayerManager* lbl_8087F8A0;         // inferred: the party manager
-extern "C" atn::RenderConfig* lbl_8087EFA8;     // inferred: render settings
-extern "C" GameConfig_unk* lbl_8087F0A8;        // inferred: game settings
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int fn_8006AA20(const char* path);    // inferred: the file exists
-extern "C" void fn_800C3094(const char* name);   // inferred: loads a message group
-extern "C" void fn_800C3124(const char* name);   // inferred: releases a message group
-extern "C" int fn_800C310C(const char* name);    // inferred: nonzero while the message group loads
-extern "C" void fn_800D2338(atn::Task* task);    // inferred: deletes the task
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-// inferred: layout pane by name and value by name hash (atn::D2A_Layout_unk)
-// inferred: text of a pane (returned by value) and its width with the font lbl_8087EEC8
-extern "C" std::basic_string<wchar_t> fn_800A4450(void* pane, int a, int b);
-namespace atn {
-class Font_unk;
-}
-extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (screen size)
-extern "C" unsigned long wcslen(const wchar_t* s);
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" wchar_t* fn_800DC3C8(wchar_t* s, const wchar_t* delim, wchar_t** context); // inferred: wcstok
-extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: path without its extension
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
 
 namespace std {
-// inferred: copy of a list of equipment (0x80544294): the count is taken from the words, the bytes to move from the
+// codegen: copy of a list of equipment (0x80544294): the count is taken from the words, the bytes to move from the
 // pointers and the new size from the bytes: the difference is computed again for memmove (0x80544340) and shared by
 // the other two (r30, 0x805442BC and 0x8054436C)
 template <>
 inline void vector<chr::CharaEquip_unk*>::__copy_init_unk(chr::CharaEquip_unk* const* first, chr::CharaEquip_unk* const* last) {
     chr::CharaEquip_unk* const* end;
-    chr::CharaEquip_unk* const*& endRef = end; // inferred: the end in its register (r26, 0x805442B8) behind the storage
+    chr::CharaEquip_unk* const*& endRef = end; // codegen: the end in its register (r26, 0x805442B8) behind the storage
     endRef = last;
     size_type n = (const int*)end - (const int*)first;
     if (n != 0) {
         __check_length_unk(n);
-        this->mData = __vec_alloc_sel_unk<chr::CharaEquip_unk*>::alloc(n);
-        this->mCap = n;
-        memmove(this->mData + this->mSize, first, (end - first) * sizeof(chr::CharaEquip_unk*));
-        this->mSize += ((const char*)end - (const char*)first) / (int)sizeof(chr::CharaEquip_unk*);
+        mData = __vec_alloc_sel_unk<chr::CharaEquip_unk*>::alloc(n);
+        mCap = n;
+        memmove(mData + mSize, first, (end - first) * sizeof(chr::CharaEquip_unk*));
+        mSize += ((const char*)end - (const char*)first) / (int)sizeof(chr::CharaEquip_unk*);
     }
 }
 } // namespace std
 
 namespace std {
-// inferred: slow path of push_back of the entries of m184 (0x805428A8). Same steps as __vec_event_unk
+// codegen: slow path of push_back of the entries of m184 (0x805428A8). Same steps as __vec_event_unk
 // (Event/EventVector_unk.h), all inlined here; how many levels each one goes through decides the stack slots of the
 // growth temporaries (8-0x10 for the dead growth of expand_by, 0x14-0x1C for the real one) and the registers. All the
 // names are invented.
 typedef Event::EffectEntry24_unk __entry_unk;
-// inferred: enum type: the optimizer does not propagate a local of it
+// codegen: enum type: the optimizer does not propagate a local of it
 enum __entry_index_unk { __entry_index_zero_unk = 0, __entry_index_max_unk = 0x7fffffff };
 
 inline __entry_unk* __entry_prev_unk(__entry_unk* p) { return p - 1; }
@@ -307,7 +222,7 @@ inline __entry_unk* __entry_advance_unk(__entry_unk* p, unsigned int n) {
     p += n;
     return p;
 }
-// inferred: the position goes through a function that returns it: it gets its register (r17) behind the one of the
+// codegen: the position goes through a function that returns it: it gets its register (r17) behind the one of the
 // destructor of its lists (r16, 0x80542F1C)
 inline void __destroy_entries_unk(__entry_unk* first, unsigned int n) {
     __entry_unk* last = first + n;
@@ -316,25 +231,15 @@ inline void __destroy_entries_unk(__entry_unk* first, unsigned int n) {
         last->~__entry_unk();
     }
 }
-// inferred: the start index in an enum: the first entry in r20 (0x80542EF0) and the buffer in r15 (0x80542ECC)
+// codegen: the start index in an enum: the first entry in r20 (0x80542EF0) and the buffer in r15 (0x80542ECC)
 inline void __destroy_front_entries_unk(__entry_unk* data, unsigned int start, unsigned int n) {
     __entry_index_unk index = (__entry_index_unk)start;
-    __destroy_entries_unk(__entry_advance_unk(data, (unsigned int)index), n);
+    __destroy_entries_unk(__entry_advance_unk(data, index), n);
 }
 template <>
 inline void __vec_split_unk<__entry_unk>::__destroy_front_unk() {
-    __destroy_front_entries_unk(this->mData, mStart, this->mSize);
-    this->mSize = 0;
-}
-// inferred: the address of the allocator is kept in a local before the fields are cleared (r6, 0x8054297C)
-template <>
-inline __vec_split_gbase_unk<__entry_unk>::__vec_split_gbase_unk(void* alloc) {
-    void* a = alloc;
-    unsigned int* w = (unsigned int*)this;
-    w[0] = 0;
-    w[1] = 0;
-    w[2] = 0;
-    mAlloc = a;
+    __destroy_front_entries_unk(mData, mStart, mSize);
+    mSize = 0;
 }
 template <>
 inline __vec_split_gbase_unk<__entry_unk>::~__vec_split_gbase_unk() {
@@ -374,9 +279,9 @@ inline void __push_front_entries_unk(__vec_split_unk<__entry_unk>& buf, vector<_
 }
 inline void __realloc_entries_unk(vector<__entry_unk>& v, const __entry_unk& x) {
     __vec_split_unk<__entry_unk> buf(__entry_alloc_unk(v));
-    unsigned int cap = __vec_event_grow_unk<__entry_unk>::__grow_by_unk(v, v.mSize + 1 - v.mCap);
+    unsigned int cap = __vec_event_grow_unk<__entry_unk>::__grow_by_unk(v, v.size() + 1 - v.mCap);
     __vec_event_reserve_unk<__entry_unk>::__reserve_unk(buf, 0, cap);
-    buf.mStart = v.mSize;
+    buf.mStart = v.size();
     buf.push_back(x);
     __push_front_entries_unk(buf, v);
     __vec_swap_unk(v.mCap, buf.mCap);
@@ -385,7 +290,7 @@ inline void __realloc_entries_unk(vector<__entry_unk>& v, const __entry_unk& x) 
 }
 inline void __push_entry_slow_unk(vector<__entry_unk>& v, const __entry_unk& x) {
     if (__expand_entries_unk(v, 1)) {
-        v.__alloc_unk().construct(v.mData + v.mSize, x);
+        v.__alloc_unk().construct(v.mData + v.size(), x);
         ++v.mSize;
     } else {
         __realloc_entries_unk(v, x);
@@ -393,9 +298,9 @@ inline void __push_entry_slow_unk(vector<__entry_unk>& v, const __entry_unk& x) 
 }
 template <>
 inline void vector<__entry_unk>::__push_back_slow_unk(const __entry_unk& x) {
-    // inferred: the assertions only count for the inlining budget: Sequence::fn_8054204C calls this function
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
+    // codegen: the assertions only count for the inlining budget: Sequence::fn_8054204C calls this function
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     __push_entry_slow_unk(*this, x);
 }
 } // namespace std
@@ -404,14 +309,14 @@ namespace std {
 // inferred: push_back of the cuts (see Event/EventSpVector_unk.h)
 template <>
 inline void vector<boost::shared_ptr<Event::Cut> >::__push_unk(size_type n, const boost::shared_ptr<Event::Cut>& x) {
-    size_type c = this->mCap;
+    size_type c = mCap;
     if (n < c) {
         this->__push_fast_unk(n, x);
         return;
     }
     __vec_sp_unk<boost::shared_ptr<Event::Cut> >::__push_slow_unk(*this, x);
 }
-// inferred: destroy loop of ~vector<shared_ptr<Cut>> (0x8053D4D0), as that of the reallocation buffer. The count is
+// codegen: destroy loop of ~vector<shared_ptr<Cut>> (0x8053D4D0), as that of the reallocation buffer. The count is
 // used through a reference: it lives in memory until the back end rewrites it, and the original keeps `this` in r25
 static inline void __destroy_cuts_unk(boost::shared_ptr<Event::Cut>* p, unsigned int& size, unsigned int newSize) {
     unsigned int n = size - newSize;
@@ -424,7 +329,7 @@ static inline void __destroy_cuts_unk(boost::shared_ptr<Event::Cut>* p, unsigned
 }
 template <>
 inline void __vec_storage_unk<boost::shared_ptr<Event::Cut> >::__shrink_unk(unsigned int newSize) {
-    __destroy_cuts_unk(this->mData + this->mSize, this->mSize, newSize);
+    __destroy_cuts_unk(mData + mSize, mSize, newSize);
 }
 } // namespace std
 
@@ -489,24 +394,11 @@ static const ParamDef_unk sSequenceParams_unk[27] = {
     {"backup_loc", fn_800DC880("backup_loc"), 2, ParamDefault_unk(0)},
 };
 
-// inferred: the assertions put the constructor over the inlining budget, as in the original
 inline void Sequence::SetFlag3_unk(int on) {
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
     m98_3 = on != 0;
 }
 
-// inferred: the constructor passes the inlining budget: every inline it uses is called out of line
+// codegen: the constructor passes the inlining budget: every inline it uses is called out of line
 // (weak copies 0x8053D3E0-0x8053E658 behind it, in order of first use)
 Sequence::Sequence(atn::Task* parent) : atn::Task(parent), m50(0), m54(0), m94(0), mB4(0.0f), m190(-1), m194(1),
     m198(0.0f), m19C(0.0f), m1A0(0), m1A4(-1), mLabelCount(0), m1AC(0), m1BC(0), m1C0(0), m1CC(0), m1D0(0),
@@ -563,14 +455,6 @@ void Sequence::fn_8053E8C8(int state) {
 static inline GameScene* GetScene_unk() {
     return lbl_8087F430 != 0 ? lbl_8087F430->m10D8 : (lbl_8087F540->m1A6C != 0 ? lbl_8087F540->m1A6C : 0);
 }
-
-// inferred: accessors of the render settings (as in game/GameTask.cpp; members of another namespace, defined
-// outside namespace Event as standard C++ requires)
-} // namespace Event
-inline ColorMatrixParam_unk* atn::RenderConfig::GetColorMatrix_unk() {
-    return &m324;
-}
-namespace Event {
 
 // inferred: start of the event: stops the characters and the managers the event hides
 void Sequence::fn_8053E8D0() {
@@ -795,7 +679,7 @@ void Sequence::fn_8053F1B4() {
         fn_8053E8D0();
         m194 = 10;
         if ((unsigned int)(m190 - 0x238D) <= 5) {
-            atn::D2A_Task* task = static_cast<atn::D2A_Task*>(mD4.mData[0].m18);
+            atn::D2A_Task* task = static_cast<atn::D2A_Task*>(mD4[0].m18);
             float width =
                 fn_8006EF48(lbl_8087EEC8, 20.0f, fn_800A4450(task->mData.m10.fn_801FEC74("mapName"), 0, 0).c_str(), 1, 1, 0.0f);
             task->mData.m10.fn_801FECE0(fn_800DC6B4("strLength"), width);
@@ -1004,7 +888,7 @@ void Sequence::fn_8053F818() {
     }
 }
 
-// inferred: instantiated here: its "basic_string: out_of_range" follows the strings of fn_8053F818 in the
+// codegen: instantiated here: its "basic_string: out_of_range" follows the strings of fn_8053F818 in the
 // pool (before "vector length error" of fn_80540A08)
 } // namespace Event
 
@@ -1178,7 +1062,7 @@ Cut* Sequence::fn_80540A08() {
 
 // inferred: index of a cut (-1 if missing)
 int Sequence::fn_80541198(Cut* cut) {
-    Cut* target = cut; // inferred: read once (0x805414CC: r6 in the inlined copy of fn_8054136C)
+    Cut* target = cut; // codegen: read once (0x805414CC: r6 in the inlined copy of fn_8054136C)
     for (unsigned int i = 0; i < mB8.size(); i++) {
         if (target == mB8[i].get()) {
             return i;
@@ -1254,7 +1138,7 @@ void Sequence::fn_8054136C(int label) {
     }
     if (label & 0x8000) {
         int index = label & ~0x8000;
-        Sequence* seq = this; // inferred: the search gives the cut its register (r5 at 0x80541398) before the index
+        Sequence* seq = this; // codegen: the search gives the cut its register (r5 at 0x80541398) before the index
         Cut* cut = seq->FindCutByIndex_unk(index);
         fn_80541520(fn_80541198(cut), 0);
     } else {
@@ -1459,11 +1343,11 @@ int Sequence::fn_80541CFC(int kind, int num) {
     return 0;
 }
 
-// inferred: actor of a character section (the id is read inside the inline: it gets its register after the actor);
+// codegen: actor of a character section (the id is read inside the inline: it gets its register after the actor);
 // name invented
 static inline Actor* SectionActor_unk(Sequence* seq, Section* section) {
     int id = section->m10;
-    for (int i = 0; i < (int)seq->m164.mSize; i++) {
+    for (int i = 0; i < (int)seq->m164.size(); i++) {
         Actor* actor = &seq->m164.mData[(unsigned int)i];
         if (id == actor->m14) {
             return actor;
@@ -1525,7 +1409,6 @@ void Sequence::fn_8054204C(int id, const EffectLists_unk& lists) {
 }
 
 
-
 // inferred: effect lists of the entry `id` of the list at 0x184
 EffectLists_unk* Sequence::fn_80543060(int id) {
     for (int i = 0; i < (int)m184.size(); i++) {
@@ -1556,14 +1439,12 @@ void* Sequence::fn_805430BC(unsigned int index, int key) {
 
 // TAIL: the functions below come after all the others of the file
 
-// inferred: returns 1 (li r3, 0x1)
 int StringData::vf10() const { return 1; }
 
 void StringData::vf0C() {}
 
 void StringData::vf08() {}
 
-// inferred: returns 1 (li r3, 0x1)
 int DummyData::vf10() const { return 1; }
 
 void DummyData::vf0C() {}
@@ -1576,7 +1457,7 @@ T* DataList_unk<T>::Add_unk(const char* name, int arg) {
     return &this->back();
 }
 
-// inferred: never called (the linker removes it): makes room for `n` more paths; it emits here the weak copies of the
+// codegen: never called (the linker removes it): makes room for `n` more paths; it emits here the weak copies of the
 // reallocation of vector<Path> that the original keeps in this file (0x80544748, 0x80545290, 0x805455CC,
 // 0x80545B90) and that Event/EventParser_unk.cpp calls. It appends nothing: the copies that append (0x8057DB14,
 // 0x8057DC38, 0x8057E274) are in Event/EventParser_unk.cpp in the original
@@ -1586,7 +1467,7 @@ T* DataList_unk<T>::AddSlow_unk(const char*, int n) {
     return this->mData;
 }
 
-// inferred: never called (the linker removes it): see AllocLists_unk
+// codegen: never called (the linker removes it): see AllocLists_unk
 void GrowPaths_unk(Sequence* seq, int n) { seq->m154.AddSlow_unk("", n); }
 
 } // namespace Event

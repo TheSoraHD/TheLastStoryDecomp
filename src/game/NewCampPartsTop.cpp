@@ -19,37 +19,21 @@
 #include "game/GameLoadBackground.h"
 #include "game/GameLoadTask.h"
 #include "string.h"
+#include "atn/NumberFormat_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
+#include "atn/Font_unk.h"
+#include "atn/D2A_Message.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "game/MenuHelpers_unk.h"
+#include "game/PlayerManager.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: swprintf
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
-extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system sound effect
-extern "C" void fn_800D2338(atn::Task* task);        // inferred: deletes the task
 
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-// inferred: text parameter of a d2anime message (fn_801FEC74)
-namespace atn {
-struct D2A_TextParam_unk;
-}
-extern "C" std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, int index, int table); // inferred
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 
 
-// inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
-extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d);
-extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, float d);
-extern "C" void fn_805115D0(atn::Task* anime, int a, int b, float c, float d);
-
-
-
-extern "C" GameTask* lbl_8087F430;
-extern "C" GameSaveData_unk* lbl_8087F460;
-extern "C" atn::Task* lbl_8087F8A0;
 #include "game/EnemyManager.h"
 #include "game/NpcManager.h"
 #include "game/GameBgm.h"
@@ -58,13 +42,6 @@ extern "C" atn::Task* lbl_8087F8A0;
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
 #include "game/MenuCommonTask.h"
-extern "C" void fn_804A436C(int* cursor, int count, int wrap, int step, int arg); // inferred: moves a cursor
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
-extern "C" void* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" int lbl_8087DCCC;
-extern "C" int lbl_8087DCC8;
-extern "C" int lbl_8087F434;
 
 static const NewCampPartsFile_unk sFile = {"menu_board01_0001", "main_menu.d2a", 0};
 static const char* const sBoard = "board01_01_01";
@@ -75,25 +52,9 @@ static const NewCampTopInfo_unk sInfo[8] = {
 static const int sActions[3] = {0, 1, 2};
 static const int sActionsB[3] = {3, 1, 2};
 
-static inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
-    return layout->fn_801F4E8C(fn_800DC6B4(name));
-}
-// inferred: set a text/value of the pane `name` (names invented)
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-// inferred: the layout taken before the hash (name invented)
-static inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
-    atn::D2A_Layout_unk* layout = &task->mData.m10;
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-
 // inferred: starts a fade (name invented)
 inline void StartFade_unk(int wait) {
-    atn::FadeColor* fade = atn::FadeColor::Create((atn::Task*)lbl_8087F430->m20, 0, 0, 0);
+    atn::FadeColor* fade = atn::FadeColor::Create(lbl_8087F430->m20, 0, 0, 0);
     fade->mDeleteAtEnd = 1;
     fade->mFrame = 0;
     fade->mDelay = 0;
@@ -165,7 +126,7 @@ void NewCampPartsTop::vf10() {
     }
 }
 
-// inferred: zero declared first and assigned after one (saved FPRs f30/f29 of the loop constants); the value
+// codegen: zero declared first and assigned after one (saved FPRs f30/f29 of the loop constants); the value
 // of enableLoad in a local declared after them and set in an if/else (f29 of the original), a second local in
 // the other branch
 void NewCampPartsTop::vf14() {
@@ -192,13 +153,13 @@ void NewCampPartsTop::vf14() {
         } else {
             sprintf(name, "ListPoint%02d", i);
         }
-        NewCampPartsPoint_unk pos = GetPanePos_unk(m50[0].mAnime->GetTask(), name);
-        entry->mList->GetTask()->SetValues1_unk("basePoint", *(atn::D2A_DrawRect*)&pos);
+        NewCampPartsPoint_unk pos = GetPaneRect_unk(m50[0].mAnime->GetTask(), name);
+        entry->mList->GetTask()->SetValues1_unk("basePoint", pos);
         entry->mList->GetTask()->SetValue0_unk("index", entry->mInfo.mIndex);
         entry->mList->GetTask()->SetText_unk("title", fn_80116FC0(0, entry->mInfo.mTitle));
         entry->mList->GetTask()->SetText_unk("titleSub", fn_80116FC0(0, entry->mInfo.mTitle));
         entry->mList->GetTask()->SetText_unk("titleLang", fn_80116FC0(0, entry->mInfo.mTitleLang));
-        entry->mShine->GetTask()->SetValues1_unk("basePoint", *(atn::D2A_DrawRect*)&pos);
+        entry->mShine->GetTask()->SetValues1_unk("basePoint", pos);
         entry->mShine->GetTask()->SetText_unk("title", fn_80116FC0(0, entry->mInfo.mTitle));
         entry->mShine->GetTask()->SetValue0_unk("index", entry->mInfo.mIndex);
         if (i == m80) {
@@ -210,7 +171,7 @@ void NewCampPartsTop::vf14() {
         }
     }
     if (m50[0].mAnime != 0 && m50[0].mAnime->GetTask() != 0) {
-        atn::D2A_Task* task = (atn::D2A_Task*)m50[0].mAnime->GetTask();
+        atn::D2A_Task* task = m50[0].mAnime->GetTask();
         wchar_t time[0x100];
         unsigned int sec = lbl_8087F430->m5744 / 30;
         unsigned int min = sec / 60;
@@ -300,21 +261,21 @@ void NewCampPartsTop::vf2C() {
             switch (actions[mCursor]) {
             case 0:
             case 1:
-                ((NewCampTask*)m48)->fn_8052CA6C();
+                m48->fn_8052CA6C();
                 lbl_8087F430->fn_80370F8C(0, lbl_8087F460, 0);
                 if (lbl_8087F430->m10D8 != 0) {
                     lbl_8087F430->m10D8->mFlags |= 4;
                 }
                 break;
             case 2:
-                fn_800D2338((atn::Task*)lbl_8087F430);
+                fn_800D2338(lbl_8087F430);
                 sSequenceBoot_unk->SetNext_unk("Title");
                 break;
             case 3:
-                ((NewCampTask*)m48)->fn_8052CA6C();
+                m48->fn_8052CA6C();
                 lbl_8087F430->fn_80370320(0x1B, 1, 0);
                 if (lbl_8087F430->m10D8 != 0) {
-                    ((GameScene*)lbl_8087F430->m10D8)->fn_803CCC70(999999);
+                    lbl_8087F430->m10D8->fn_803CCC70(999999);
                 }
                 lbl_8087F490->m263C->fn_803B57B0(1);
                 lbl_8087F490->m2640->fn_803B6C88(1);
@@ -414,7 +375,7 @@ void NewCampPartsTop::vf2C() {
         }
     } else if (m7C == 1) {
         fn_804A436C(&mCursor, 3, 3, 1, 3);
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         if (fn_800A555C(pad, 0, 4)) {
             switch (actions[mCursor]) {
             case 0:
@@ -461,44 +422,44 @@ void NewCampPartsTop::vf2C() {
         }
     } else if (m7C == 0) {
         fn_80510D64(1, 3);
-        atn::D2A_Task* task = (atn::D2A_Task*)m50[0].mAnime->GetTask();
+        atn::D2A_Task* task = m50[0].mAnime->GetTask();
         float width;
         {
             std::basic_string<wchar_t> text = fn_800A4450(task->mData.m10.fn_801FEC74("string0004(1)(1)"), 0, 0);
             width = fn_8006EF48(lbl_8087EEC8, 16.0f, text.data(), 1, 1, 0.0f);
         }
         task->mData.m10.fn_801FED24(fn_800DC6B4("TimePos"), 0, 18.0f + width);
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         if (fn_800A555C(pad, 0, 4)) {
             switch (mList[m80]->mId) {
             case 4:
-                ((NewCampTask*)m48)->fn_8052DEEC(4);
+                m48->fn_8052DEEC(4);
                 break;
             case 0:
-                ((NewCampTask*)m48)->fn_8052DEEC(5);
+                m48->fn_8052DEEC(5);
                 if (lbl_8087EFE8 != 0) {
                     lbl_8087EFE8->fn_800CFBA0(1, 1, 0x20, 30);
                     lbl_8087EFE8->fn_800CFBA0(2, 1, 0x20, 15);
                 }
                 break;
             case 1:
-                ((NewCampTask*)m48)->fn_8052DEEC(7);
+                m48->fn_8052DEEC(7);
                 if (lbl_8087EFE8 != 0) {
                     lbl_8087EFE8->fn_800CFBA0(1, 1, 0x20, 30);
                     lbl_8087EFE8->fn_800CFBA0(2, 1, 0x20, 15);
                 }
                 break;
             case 2:
-                ((NewCampTask*)m48)->fn_8052DEEC(2);
+                m48->fn_8052DEEC(2);
                 break;
             case 3:
-                ((NewCampTask*)m48)->fn_8052DEEC(1);
+                m48->fn_8052DEEC(1);
                 break;
             case 6:
-                ((NewCampTask*)m48)->fn_8052DEEC(6);
+                m48->fn_8052DEEC(6);
                 break;
             case 5:
-                ((NewCampTask*)m48)->fn_8052DEEC(8);
+                m48->fn_8052DEEC(8);
                 break;
             case 7:
                 m7C = 1;
@@ -511,7 +472,7 @@ void NewCampPartsTop::vf2C() {
             }
             fn_80117228(6);
         } else if (fn_800A555C(pad, 0, 5)) {
-            ((NewCampTask*)m48)->fn_8052C9C4();
+            m48->fn_8052C9C4();
         }
     }
 }

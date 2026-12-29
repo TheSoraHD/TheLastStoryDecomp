@@ -27,10 +27,13 @@
 #include "atn/SceneColorMatrix_unk.h"
 #include "std/vector_object_unk.h"
 #include "math/VecAssign_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/FilePath_unk.h"
+#include "sdk/msl.h"
 
 namespace std {
 
-// inferred: order of the "Memory allocation failure" strings in .data (boxes, records, colors: the reverse of the
+// codegen: order of the "Memory allocation failure" strings in .data (boxes, records, colors: the reverse of the
 // instantiation); the linker drops the copy of the function
 template MapArea::MatColorInfo* vector<MapArea::MatColorInfo>::__allocate(size_type);
 
@@ -48,7 +51,7 @@ inline void vector<atn::AABB_unk>::__push_unk(size_type, const atn::AABB_unk& x)
     __vec_object_unk<atn::AABB_unk>::__push_unk(*this, x);
 }
 
-// inferred: the destroy loop of the strings with the size and the data in locals (same form as Event/DebugInfo_unk.cpp;
+// codegen: the destroy loop of the strings with the size and the data in locals (same form as Event/DebugInfo_unk.cpp;
 // registers r23/r24 of ~MapPartsArea, 0x80492250-0x804922B0)
 template <>
 inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
@@ -63,7 +66,7 @@ inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
         p->~string();
     }
 }
-// inferred: same as the generic one with the new size in a local (the area of ~MapPartsArea goes to r26, behind
+// codegen: same as the generic one with the new size in a local (the area of ~MapPartsArea goes to r26, behind
 // `this` and the delete flag: one neighbour less in the register allocation)
 template <>
 inline void __vec_storage_unk<MapPartsAreaParam_unk>::__shrink_unk(unsigned int newSize) {
@@ -78,13 +81,8 @@ inline void __vec_storage_unk<MapPartsAreaParam_unk>::__shrink_unk(unsigned int 
 #include "atn/SceneAddLight_unk.h" // after the specialization that it uses
 
 
-// inferred: copies of inline functions of other classes that the original emits here (their caller,
+// codegen: copies of inline functions of other classes that the original emits here (their caller,
 // fn_80494354, is not written yet: then they become the weak copies of inline functions again)
-extern "C" float fn_800DC288(const char* text);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
-extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
 namespace Event {
 // inferred: key light of the render manager (weak copy 0x804848C4 in Event/Manager.cpp; GetKeyLight in the RSO?)
 atn::Light* GetViewLight_unk(atn::RenderManager* view);
@@ -101,9 +99,6 @@ MapPartsArea* MapPartsArea::fn_80491F94(atn::Task* parent, int type, const char*
     return 0;
 }
 
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: names invented (same inline in game/CharaTask.cpp and game/ColliAttrManager.cpp)
 inline atn::Scene* CharaTask::GetLens_unk() {
@@ -153,11 +148,6 @@ int MapPartsArea::vf0C() {
     return 0;
 }
 
-extern "C" int fn_800DC12C(const char* text); // inferred: atoi
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" float PSVECSquareMag(const atn::Vector3* v);
 
 // inferred: assignment through an inline (name invented; the addresses of the copy are computed as in the original)
 static inline void Vec2Assign_unk(atn::Vector2_unk& dst, const atn::Vector2_unk& src) {
@@ -392,7 +382,7 @@ void MapPartsArea::fn_80494354() {
             ParseScene(&area->mScene, csv);
         } else if (strcmp(key, "AREA") == 0) {
             MapArea* newArea = new ((MemoryTag)12, "", "", 0) MapArea;
-            MapArea* added = newArea; // inferred: the original keeps the pointer in a register and in the stack
+            MapArea* added = newArea; // codegen: the original keeps the pointer in a register and in the stack
             strncpy(added->mName, csv.fn_8005B9CC(), 0x20);
             added->mName[0x1F] = 0;
             added->mHash = fn_800DC6B4(added->mName);
@@ -425,8 +415,8 @@ void MapPartsArea::fn_80494354() {
             cylinder.mPos.x = fn_800DC288(csv.fn_8005B9CC());
             cylinder.mPos.y = fn_800DC288(csv.fn_8005B9CC());
             cylinder.mPos.z = fn_800DC288(csv.fn_8005B9CC());
-            cylinder.m10 = fn_800DC288(csv.fn_8005B9CC());
-            cylinder.mC = fn_800DC288(csv.fn_8005B9CC());
+            cylinder.mHeight = fn_800DC288(csv.fn_8005B9CC());
+            cylinder.mRadius = fn_800DC288(csv.fn_8005B9CC());
             area->mParams.push_back(cylinder);
         } else if (strcmp(key, "EFF_CONFIG") == 0) {
             if (area != 0) {
@@ -455,7 +445,6 @@ void MapPartsArea::fn_80494354() {
 
 
 // inferred: debug menu items (atn/MindowsCommon.h; folders are void* as in the other users)
-extern "C" int sprintf(char* buf, const char* format, ...);
 
 // inferred: element of the array of a vector (name invented)
 static inline MapArea*& AreaAt_unk(MapArea** areas, unsigned int i) {
@@ -554,8 +543,7 @@ void MapPartsArea::vf10() {
 
 
 // inferred: draws the boxes and cylinders of the areas and the lights of their scenes (debug)
-// inferred: the area declared before the loop and the index as int give the registers of the original (found by
-// regperm, permuta-20261207)
+// codegen: the area declared before the loop and the index as int give the registers of the original
 void MapPartsArea::vf14() {
     if (lbl_8087F0A8->mDrawMapBounds != 0) {
         MapArea* area;
@@ -569,7 +557,7 @@ void MapPartsArea::vf14() {
             }
             for (unsigned int k = 0; k < area->mParams.size(); k++) {
                 MapPartsAreaParam_unk& cyl = area->mParams[k];
-                lbl_8087EEB0->fn_80062C8C(0x10, cyl.mPos.x, cyl.mPos.y, cyl.mPos.z, 0.0f, cyl.mC, cyl.m10,
+                lbl_8087EEB0->fn_80062C8C(0x10, cyl.mPos.x, cyl.mPos.y, cyl.mPos.z, 0.0f, cyl.mRadius, cyl.mHeight,
                         0xFFFFFFFF);
             }
             area->mScene.fn_800C2D88();
@@ -591,7 +579,6 @@ atn::AABB_unk MapPartsArea::vf24(atn::AABBTree* tree) {
     return box;
 }
 
-extern "C" int fn_80070D04(const MapPartsAreaParam_unk* cylinder, const atn::Sphere* sphere); // inferred: cylinder hit by the sphere
 
 // inferred: iterator of a vector, a class that holds a pointer (as std::__string_iterator_unk); name invented
 struct AreaIter_unk {
@@ -621,5 +608,5 @@ MapArea* MapPartsArea::fn_804962B0(const atn::Sphere* sphere) {
     return 0;
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

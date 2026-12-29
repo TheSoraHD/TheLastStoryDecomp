@@ -4,7 +4,7 @@
 #include "math/Vec.h"
 #include "game/CharaTask.h"
 
-// inferred: rotation z, y, x from the angles `rot` into `*p` (name invented; inlined by fn_800F80B8, fn_800F8574,
+// codegen: rotation z, y, x from the angles `rot` into `*p` (name invented; inlined by fn_800F80B8, fn_800F8574,
 // fn_800FC410 and fn_800FCD24 of game/BattleTask.cpp and by atn/PacketPack; the temporaries of the rotations get
 // the stack slots of the original)
 inline void MakeRotZYX_unk(atn::Matrix3x4* p, const atn::Vector3& rot) {
@@ -25,9 +25,9 @@ inline void MakeRotZYX_unk(atn::Matrix3x4* p, const atn::Vector3& rot) {
 inline atn::Vector3 HitCenter_unk(CharaTask* chara) {
     atn::Vector3 center;
     if (chara->mFlagB29) {
-        atn::Vector3 start = chara->mColli.m3C;
-        atn::Vector3 end = chara->mColli.m48;
-        center = chara->mColli.m3C;
+        atn::Vector3 start = chara->mColli.mCapsule.mStart;
+        atn::Vector3 end = chara->mColli.mCapsule.mEnd;
+        center = chara->mColli.mCapsule.mStart;
         float half = 0.5f * (end.y - start.y);
         center.y += half;
     } else {

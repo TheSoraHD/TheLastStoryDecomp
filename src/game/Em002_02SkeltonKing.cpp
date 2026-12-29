@@ -1,15 +1,13 @@
 #include "game/Em002_02SkeltonKing.h"
+#include "game/VecHelpers_unk.h"
 #include "game/EnemyManager.h"
 #include "chr/ControlStickByQuark.h"
 #include "game/GameTask.h"
 #include "math/VecAssign_unk.h"
+#include "game/FieldHelpers_unk.h"
 
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-// inferred: field (lbl_8087F430, as in game/CharaTask.cpp)
-extern "C" GameTask* lbl_8087F430;
 
-// inferred: const info (as EnemyJill): the load of info->m20 is scheduled before the register saves
+// codegen: const info (as EnemyJill): the load of info->m20 is scheduled before the register saves
 Em002_02SkeltonKing::Em002_02SkeltonKing(atn::Task* parent, const EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), mTarget(0), mLastTarget(0), mWalkTime(0) {
     m54C |= 0x2000000;
@@ -21,7 +19,7 @@ int Em002_02SkeltonKing::vf0C() {
         mStatus.m18 |= 0x10000;
         mStatus.m18 |= 0x50;
         MtxPtr neck = mMotion.GetNodeMtx_unk("neck");
-        atn::Vector3 center = neck != 0 ? ((atn::Matrix3x4*)neck)->GetTrans_unk() : lbl_807C7030;
+        atn::Vector3 center = neck != 0 ? GetNodePos_unk(neck) : lbl_807C7030;
         mHead.mSphere.mCenter = center;
         mHead.mSphere.mRadius = 5.0f;
         mHead.mFlags = (mHead.mFlags & ~1) | 2;
@@ -32,7 +30,7 @@ int Em002_02SkeltonKing::vf0C() {
     return 0;
 }
 
-// inferred: releases the grabbed skeleton (inlined four times; static, its literals are in the pool)
+// codegen: releases the grabbed skeleton (inlined four times; static, its literals are in the pool)
 static void ReleaseTarget_unk(Em002_02SkeltonKing* king) {
     if (king->mTarget != 0) {
         king->mTarget->fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlThrownBreakSkelton(king->mTarget));
@@ -60,13 +58,13 @@ void Em002_02SkeltonKing::vf10() {
     int update = 1;
     if (mC58.mC0 == 1 && m55C == 2 && mC58.mC4 != 0) {
         atn::Vector3 toEnemy = mC58.mC4->mPos - mPos;
-        if (PSVECSquareMag(&toEnemy) > 400.0f) {
+        if (toEnemy.LengthSq_unk() > 400.0f) {
             CharaTask* target = fn_80249224();
             mTarget = target;
             if (target != 0) {
                 atn::Vector3 toTarget = target->mPos - mPos;
-                float dt = PSVECSquareMag(&toTarget);
-                if (dt < PSVECSquareMag(&toEnemy)) {
+                float dt = toTarget.LengthSq_unk();
+                if (dt < toEnemy.LengthSq_unk()) {
 
                     m58C = 6;
                     fn_80170A20(mTarget, -1.0f, 0);
@@ -92,7 +90,7 @@ CharaTask* Em002_02SkeltonKing::fn_80249224() {
         if (enemy->CanAct_unk() && enemy != this && !enemy->mStatus.IsState_unk(0x40) && mLastTarget != enemy &&
             enemy->m55C == 2) {
             atn::Vector3 d = enemy->mPos - mPos;
-            float dist = PSVECSquareMag(&d);
+            float dist = d.LengthSq_unk();
             if (best == 0 || dist < bestDist) {
                 best = enemy;
                 bestDist = dist;
@@ -105,7 +103,7 @@ CharaTask* Em002_02SkeltonKing::fn_80249224() {
 void Em002_02SkeltonKing::fn_80249394() {
     if (m55C == 7 && mTarget != 0 && mTarget->CanAct_unk() && mWalkTime < 300) {
         atn::Vector3 d = mTarget->mPos - mPos;
-        if (PSVECSquareMag(&d) < 1225.0f) {
+        if (d.LengthSq_unk() < 1225.0f) {
             m58C = 7;
             mMotion.fn_80097C08(0, 0x6C, 0.0f, 0, 0, 1, 0.1f);
             mMotion.m34C = 1;
@@ -125,16 +123,7 @@ void Em002_02SkeltonKing::fn_80249394() {
     }
 }
 
-// inferred: front direction for a rotation about y (name invented)
-static inline atn::Vector3 FrontDir_unk(const float& rot) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(rot);
-    PSMTXMultVec(m.m, &front, &front);
-    return front;
-}
-
-// inferred: the target is tested through a cast for CanAct_unk (the original reloads m55C there, as if mTarget
+// codegen: the target is tested through a cast for CanAct_unk (the original reloads m55C there, as if mTarget
 // were stored with another type); the throw point uses FrontDir_unk (stack slots of the original)
 void Em002_02SkeltonKing::fn_80249588() {
     int motion = mMotion.mTracks[0].m00;
@@ -173,9 +162,7 @@ void Em002_02SkeltonKing::fn_80249588() {
             if (mTarget != 0) {
                 mTarget->fn_80178208(new ((MemoryTag)3, "", "", 0) chr::ControlThrownSkelton(mTarget, to, fn_80219E6C(0x69F)));
                 mTarget = 0;
-                if (lbl_8087F430->fn_80370A78(0xE6) == 0) {
-                    lbl_8087F430->fn_80370AE4(0xE6, 1);
-                }
+                SetFlagOnce_unk(0xE6);
             }
         }
         float frame = mMotion.mTracks[0].m08;
@@ -209,20 +196,18 @@ void Em002_02SkeltonKing::vf20() {
     atn::Vector3 a;
     atn::Vector3 b;
     atn::Vector3 c;
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     MtxPtr left = mMotion.GetNodeMtx_unk("leftleg");
     MtxPtr right = mMotion.GetNodeMtx_unk("rightleg");
-    atn::VecAssign_unk(a, (((atn::Matrix3x4*)left)->GetTrans_unk() + ((atn::Matrix3x4*)right)->GetTrans_unk()) * 0.5f);
+    atn::VecAssign_unk(a, (GetNodePos_unk(left) + GetNodePos_unk(right)) * 0.5f);
     MtxPtr neck = mMotion.GetNodeMtx_unk("neck");
-    b = ((atn::Matrix3x4*)neck)->GetTrans_unk();
+    b = GetNodePos_unk(neck);
     b.y -= 10.0f;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = m620;
+    SetCapsule_unk(mColli, a, b, m614.mRadius);
     mColli.mFlags &= ~0x80000000;
-    c = neck != 0 ? ((atn::Matrix3x4*)neck)->GetTrans_unk() : b;
+    c = neck != 0 ? GetNodePos_unk(neck) : b;
     mHead.mSphere.mCenter = c;
     mHead.mSphere.mRadius = 4.8f;
 }

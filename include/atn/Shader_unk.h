@@ -8,10 +8,9 @@ class MindowsFolder;
 // Shaders of the models (src/atn/Shader_unk.cpp) and their manager (src/atn/ShaderManager_unk.cpp).
 // All names are invented.
 #include "atn/Array_unk.h"
+#include "atn/Util_unk.h"
 #include "atn/GXDecl.h"
 #include "std/vector.h"
-
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 
 namespace atn {
 class LH_Model;
@@ -89,6 +88,26 @@ struct ShaderTevStage_unk {
     int mIndAlphaSel;  // 0x84
 };
 
+// inferred: array of a model file {count, data}. Not atn::SimpleArray: the description is a plain structure (the
+// constructor of ShaderTex_unk reads it before storing its own members, 0x800C4338)
+template <class T>
+struct ShaderArray_unk {
+    unsigned int size() const { return mSize; }
+    T& operator[](int i) const { return mData[i]; }
+    int mSize;
+    T* mData;
+};
+
+// inferred: color channel (0x18 bytes; arguments of GXSetChanCtrl)
+struct ShaderChan_unk {
+    int mId;     // 0x00
+    int mEnable; // 0x04
+    int mAmbSrc; // 0x08
+    int mMatSrc; // 0x0C
+    int mDiffFn; // 0x10
+    int mAttnFn; // 0x14
+};
+
 // inferred: material description of a model file (layout from the readers below, names invented)
 struct ShaderDesc_unk {
     unsigned char m000[0x10];
@@ -96,31 +115,22 @@ struct ShaderDesc_unk {
     GXColor m014;
     GXColor m018;
     GXColor m01C;
-    unsigned char m020[4];
+    GXColor m020;
     int m024[12];
-    unsigned char m054;
-    unsigned char m055[0x60 - 0x55];
+    GXColor m054;
+    unsigned char m058[0x60 - 0x58];
     GXColor mKColor3; // 0x060: GXSetTevKColor(GX_KCOLOR3)
     int m064;
     unsigned char m068[0x74 - 0x68];
     int m074;
     unsigned char m078[4];
     int m07C;
-    int mNumChans; // 0x080: GXSetNumChans(mNumChans / 2)
-    unsigned char m084[0x8C - 0x84];
-    int m08C;
-    int m090;
-    unsigned char m094[0xA4 - 0x94];
-    int m0A4;
-    int m0A8;
-    unsigned char m0AC[0xE4 - 0xAC];
-    int m0E4; // inferred: number of texture stages
-    ShaderTexInfo_unk** mTexInfos;   // 0x0E8
-    int mTexGenCount;                // 0x0EC
-    ShaderTexGen_unk** mTexGens;     // 0x0F0
-    unsigned char m0F4[0xF8 - 0xF4];
-    ShaderTexMtx_unk** mTexMtxs;     // 0x0F8
-    unsigned char m0FC[4];
+    int mChanCount;                  // 0x080: color and alpha channels
+    ShaderChan_unk mChans[4];        // 0x084
+    ShaderArray_unk<ShaderTexInfo_unk*> mTexInfos; // 0x0E4: texture stages
+    ShaderArray_unk<ShaderTexGen_unk*> mTexGens;   // 0x0EC: texture coordinates
+    ShaderArray_unk<ShaderTexMtx_unk*> mTexMtxs;   // 0x0F4
+    int mIndMtxCount;                // 0x0FC
     float mIndUv[3][5];              // 0x100: UV transform of the indirect stages
     int mIndStageCount;              // 0x13C
     ShaderIndStage_unk mIndStages[4]; // 0x140
@@ -139,8 +149,7 @@ struct ShaderDesc_unk {
     int mA3C;
     int mA40;
     unsigned char mA44[4];
-    unsigned int mA48;    // inferred: number of textures
-    const char** mA4C;    // inferred: texture names
+    ShaderArray_unk<const char*> mTexNames; // 0xA48
 };
 
 } // namespace atn
@@ -224,5 +233,11 @@ struct ShaderManager_unk {
     std::vector<atn::LH_Model*> mModels; // inferred: the shader files
     std::vector<ShaderLOD_unk*> mLODs;
 };
+
+extern "C" int fn_8007B078(const char* name);   // inferred: id of a texture name, -1 if unknown
+extern "C" const char* fn_80081C34(int id);     // inferred: path of the default texture of an id
+extern "C" int fn_800D1C60(int mode);           // inferred: mapping tables (atn/Task.cpp)
+extern "C" int fn_800D1CD4(unsigned int mode);
+extern "C" ShaderManager_unk* lbl_8087EFE0;
 
 #endif

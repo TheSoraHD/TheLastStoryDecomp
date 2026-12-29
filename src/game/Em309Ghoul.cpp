@@ -1,9 +1,13 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/Helpers_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/EffectManager.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "game/Em309Ghoul.h"
+#include "game/WeakAccessors_unk.h"
 #include "game/GameTask.h"
 #include "atn/Keyboard.h"
 #include "atn/Camera_unk.h"
@@ -13,6 +17,7 @@
 #include "game/GimmickManager.h"
 #include "game/PlayerTask.h"
 #include "math/Vec.h"
+#include "sdk/msl.h"
 #include <string.h>
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
@@ -21,76 +26,46 @@
 #include "atn/ColliBase.h"
 #include "game/GameSceneFind_unk.h"
 #include "atn/TextTable_unk.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/SoundRef.h"
+#include "game/PlayerManager.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include <math.h>
+#include "game/FieldHelpers_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/ShowMessage_unk.h"
+#include "game/EnemySteps_unk.h"
+#include "game/CocoonHelpers_unk.h"
+#include "game/HitUtil_unk.h"
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" double sqrt(double x);
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
-// inferred: debug drawing (lbl_8087EEB0, see game/CharaTask.cpp)
-
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
-// inferred: [0,1] float channel to 0..255 (name invented; with `?:` the channels take the registers of
-// fn_80301DDC; by const float& the saved FPR of fn_80304B40 are those of the original)
-inline unsigned int GhoulToU8_unk(const float& f) {
-    return f >= 1.0f ? 255 : (f <= 0.0f ? 0 : (unsigned int)(f * 255.0f + 0.5f));
-}
 // inferred: RGBA color of the engine (atn::Color4f_unk, see game/Em310Gargoyle.cpp)
 #include "math/Color4f_unk.h"
 // inferred: 0xAARRGGBB value of a color (name invented)
 inline unsigned int ColorU32_unk(const Color4f_unk& c) {
-    unsigned int ur = GhoulToU8_unk(c.r);
-    unsigned int ug = GhoulToU8_unk(c.g);
-    unsigned int ub = GhoulToU8_unk(c.b);
-    unsigned int ua = GhoulToU8_unk(c.a);
+    unsigned int ur = ToU8_unk(c.r);
+    unsigned int ug = ToU8_unk(c.g);
+    unsigned int ub = ToU8_unk(c.b);
+    unsigned int ua = ToU8_unk(c.a);
     return (ua << 24) | (ur << 16) | (ug << 8) | ub;
 }
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name); // inferred: character data by name
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameTask* lbl_8087F430;
 // inferred: accessors (weak copies of other files, as in game/Em310Gargoyle.cpp and gmk/Cannonball.cpp)
-// inferred: empty release asserts (rule of the autoinline threshold, as GARGOYLE_ASSERT_UNK in
-// game/Em310Gargoyle.cpp): the original calls every inline helper of fn_802FFFF8 out of line
-#define GHOUL_ASSERT_UNK(x) ((void)0)
 extern "C" inline GameTask* fn_80121F00() {
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
     return lbl_8087F430;
 }
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" inline CharaManager<PlayerTask>* fn_8000D9E8() {
+extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
-extern "C" inline CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr) {
+extern "C" inline CharaTask* fn_802A36B0(PlayerManager* mgr) {
     return mgr->mHead;
 }
-extern "C" double sqrt(double x);
 // inferred: length in the xz plane (weak copy 0x801C3910)
 extern "C" inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data by id
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" double fmod(double x, double y);
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
-// inferred: loaded scene (name invented; register order of the searches of the constructor)
-static inline GameScene* GhoulScene_unk() { return lbl_8087F430->m10D8; }
-
-// inferred: GameScene::FindPlace_unk with the id first (register order; name invented)
+// codegen: GameScene::FindPlace_unk with the id first (register order; name invented)
 static inline gs::WarpPoint* GhoulFindPlaceId_unk(int id, GameScene* table) {
     for (unsigned int i = 0; i < table->m78.size(); i++) {
         if (id == table->m78[i].mId) {
@@ -120,7 +95,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, EnemyInfo_unk* info)
     m15A0.LoadRequest("ef_bs068.efp");
     m1674[0].vf0C("camera/battle/cm000_em309_00.xsca");
     m1674[1].vf0C("camera/battle/cm000_em309_01.xsca");
-    if ((int)info->m20 == 0x497C9) {
+    if (info->m20 == 0x497C9) {
         mFlag22 = 1;
         mStatus.mParamB.m9C |= 0x10;
     }
@@ -139,7 +114,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, EnemyInfo_unk* info)
         }
     }
     for (int i = 0; i < 3; i++) {
-        gs::WarpPoint* place = GhoulFindPlaceId_unk(m1500[i], GhoulScene_unk());
+        gs::WarpPoint* place = GhoulFindPlaceId_unk(m1500[i], Scene_unk());
         if (place != 0) {
             m150C[i] = place;
         } else {
@@ -147,7 +122,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, EnemyInfo_unk* info)
             m1668 = 1;
         }
     }
-    GameScene* table = GhoulScene_unk();
+    GameScene* table = Scene_unk();
     gs::WarpPoint* center = GhoulFindPlaceId_unk(0x385, table);
     if (center != 0) {
         m1600 = center;
@@ -187,11 +162,6 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, EnemyInfo_unk* info)
 
 Em309Ghoul::~Em309Ghoul() {}
 
-// inferred: node position (name invented, as in game/Em205Ogre.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 int Em309Ghoul::vf0C() {
     int ret = 1;
     if (fn_8013655C() != 0) {
@@ -210,10 +180,7 @@ int Em309Ghoul::vf0C() {
     }
     if (ret != 0) {
         fn_803057A8();
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         // inferred: by the member (0x10D8 is the Wii offset)
         if (lbl_8087F430 != 0 && lbl_8087F430->m10D8 != 0) {
             m1518 = m150C[0];
@@ -244,29 +211,10 @@ inline void Em309Ghoul::StartAttack_unk() {
     mMotion.fn_80097CCC(2, 0.0f);
     m58C = 7;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x147, 0.0f, 0, 0, 1, 0.1f);
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x143), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    StartMotion_unk(mMotion, 0x147, 0, 0);
+    ShowCharaMessage_unk(this, 0x143);
 }
 
-// inferred: rotation z, y, x from the angles `rot` into `*p` (as MakeRotZYX_unk of game/HitUtil_unk.h; name invented)
-static inline void MakeRot_unk(atn::Matrix3x4* p, const atn::Vector3& rot) {
-    p->SetIdentity();
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'z', rot.z);
-    }
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'x', rot.x);
-    }
-}
 // inferred: back to the idle state 0 (name invented)
 inline void Em309Ghoul::ResetState_unk() {
     m14F0 = 0;
@@ -411,38 +359,17 @@ inline void Em309Ghoul::Die_unk(int motion, int flag) {
     mMotion.fn_80097CCC(2, 0.0f);
     m58C = 2;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, motion, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, motion, 0, 0);
     m1684 = flag;
     m1688 = 0.0f;
     lbl_8087F430->fn_80370320(0xD0, 1, 0);
-}
-
-// inferred: effect `efp` on the model at its origin (as in Em202ForestSpider)
-static inline void EffOrigin_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: hits: the head spear (0x134) or a hit while weak (m40 == 1 outside state 10) knock the ghoul back
 // and start the rolling state 10 away from the attacker (bent towards the home place); other hits only do
 // damage while the ghoul is under the coffin (state 12)
 void Em309Ghoul::vf3C(HitMsg_unk* msg, int) {
-    int weak = *(int*)&msg->m3C[4]; // inferred: HitMsg_unk+0x40 (as in game/Em205Ogre.cpp)
+    int weak = msg->m40;
     if ((weak == 1 && m58C != 10) || msg->mData->mId == 0x134) {
         if (weak == 1) {
             lbl_8087F430->fn_80376254(3, 5);
@@ -463,15 +390,15 @@ void Em309Ghoul::vf3C(HitMsg_unk* msg, int) {
         if (!(m58C - 10U <= 2)) {
             atn::Vector3 dir = mPos - msg->mAttacker->mPos;
             dir.y = 0.0f;
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             if (m1518 != 0) {
                 atn::Vector3 home = m1608 - m1518->mPos;
                 home.y = 0.0f;
-                PSVECNormalize(&home, &home);
+                home.Normalize_unk();
                 float dot = PSVECDotProduct(&home, &dir);
                 if ((float)__fabs(dot) < 0.70710677f) {
                     dir = dir * 1.2f + home * (dot >= 0.0f ? 1.0f : -1.0f);
-                    PSVECNormalize(&dir, &dir);
+                    dir.Normalize_unk();
                 }
             }
             m15CC = dir.ToRotation_unk();
@@ -488,7 +415,7 @@ void Em309Ghoul::vf3C(HitMsg_unk* msg, int) {
             m15CC.y = a;
             fn_80300AD8();
         }
-        EffOrigin_unk(lbl_8087F3C0, &m1594, &mMotion);
+        PlayEffect_unk(lbl_8087F3C0, &m1594, &mMotion);
         m14F8 = 1;
         return;
     }
@@ -513,7 +440,7 @@ void Em309Ghoul::vf40(HitMsg_unk* msg) {
         m14F0 = 0;
         m14F4 = 0;
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         if (m58C == 12) {
             vf44();
             Die_unk(0x37, 1);
@@ -550,7 +477,7 @@ void Em309Ghoul::vf50() {
 }
 
 void Em309Ghoul::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         m624[0].m04.mRadius = 10.0f;
         m624[0].m04.mCenter = mPos + m5A4;
         m624[0].m04.mCenter.y += m624[0].m04.mRadius;
@@ -573,7 +500,7 @@ atn::Vector3 Em309Ghoul::vf64(int center) {
     } else if (lbl_8087F430->fn_80370A78(0xA1) == 0) {
         result = mPos;
     } else {
-        result = m624.mData[1].m04.mCenter;
+        result = m624[1].m04.mCenter;
     }
     return result;
 }
@@ -591,23 +518,19 @@ void Em309Ghoul::vf44() {
     }
 }
 
-
 void Em309Ghoul::vf20() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     atn::Vector3 base(mPos.x, mPos.y, mPos.z);
     atn::Vector3 head;
     atn::VecAssign_unk(head, base);
-    head.y += 1.5f * m620;
-    float r = m620;
-    mColli.m3C = base;
-    mColli.m48 = head;
-    mColli.m54 = r;
+    head.y += 1.5f * m614.mRadius;
+    SetCapsule_unk(mColli, base, head, m614.mRadius);
 }
 
 void Em309Ghoul::fn_802FF6C4() {
-    mC58.mC8 = (int)mC58.mC4;
+    mC58.mC8 = mC58.mC4;
     if (fn_80304B40()) {
         m1524++;
     } else {
@@ -833,14 +756,8 @@ void Em309Ghoul::fn_80300654() {
     mMotion.fn_80097CCC(2, 0.0f);
     m58C = 1;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x156, 0.0f, 0, 0, 1, 0.1f);
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x141), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    StartMotion_unk(mMotion, 0x156, 0, 0);
+    ShowCharaMessage_unk(this, 0x141);
 }
 
 void Em309Ghoul::fn_8030073C() {
@@ -850,10 +767,7 @@ void Em309Ghoul::fn_8030073C() {
     mMotion.fn_80097CCC(2, 0.0f);
     m58C = 6;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x145, 0, 0);
     if (m14EC != 0) {
         mRot = (m14EC->mPos - mPos).ToRotationZ_unk();
     }
@@ -866,14 +780,8 @@ void Em309Ghoul::fn_803009F4() {
     mMotion.fn_80097CCC(2, 0.0f);
     m58C = 9;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x143, 0.0f, 0, 0, 1, 0.1f);
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x145), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    StartMotion_unk(mMotion, 0x143, 0, 0);
+    ShowCharaMessage_unk(this, 0x145);
 }
 
 void Em309Ghoul::fn_80300AD8() {
@@ -883,10 +791,7 @@ void Em309Ghoul::fn_80300AD8() {
     mMotion.fn_80097CCC(2, 0.0f);
     m58C = 10;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14A, 0, 0);
     float z = m16BC;
     m15D8.x = 0.0f;
     m15D8.y = 0.0f;
@@ -919,31 +824,15 @@ void Em309Ghoul::fn_80300AD8() {
     mRot = m15CC;
     m15C8 = 1;
     lbl_8087F430->fn_80370AE4(0xA4, 1);
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x147), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    ShowCharaMessage_unk(this, 0x147);
     if (mFlag22) {
         lbl_8087F430->fn_80370AE4(0xA7, 1);
     }
     fn_80232B7C(this, 400);
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(&m15A0, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    PlayEffect_unk(&m15A0, &mMotion);
 }
 
-// inferred: the rotation matrices of the three axes are function-scope locals (stack order of the original)
+// codegen: the rotation matrices of the three axes are function-scope locals (stack order of the original)
 void Em309Ghoul::fn_80300DF4() {
     m14F0 = 0;
     m14F4 = 0;
@@ -951,10 +840,7 @@ void Em309Ghoul::fn_80300DF4() {
     mMotion.fn_80097CCC(2, 0.0f);
     m58C = 11;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14A, 0, 0);
     m15D8.x = 0.0f;
     m15D8.y = 0.0f;
     m15D8.z = 0.0f;
@@ -989,20 +875,7 @@ void Em309Ghoul::fn_80300DF4() {
     lbl_8087F430->fn_80370AE4(0xA4, 1);
     lbl_8087F430->fn_80370AE4(0xA5, 1);
     fn_80232B7C(this, 400);
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(&m15A0, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    PlayEffect_unk(&m15A0, &mMotion);
 }
 
 void Em309Ghoul::fn_803010BC() {
@@ -1012,10 +885,7 @@ void Em309Ghoul::fn_803010BC() {
     mMotion.fn_80097CCC(2, 0.0f);
     m58C = 12;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14D, 0, 0);
     fn_8017A300(m1670);
     wchar_t text[256];
     memset(text, 0, sizeof(text));
@@ -1035,75 +905,21 @@ void Em309Ghoul::fn_80301200() {
     mMotion.fn_80097CCC(2, 0.0f);
     m58C = 13;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 2, 1, 0);
     lbl_8087F430->fn_80370AE4(0xA3, 1);
 }
 
-// inferred: plays effect `efp` on `model` with default placement (name invented)
-inline void GhoulEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" atn::Vector3 lbl_807C7030;
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" double tan(double x);
-extern "C" double atan(double x);
 #include "atn/Xsca_unk.h"
-
-// inferred: same with the manager passed in (name invented)
-inline void GhoulEffect2_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 // inferred: same at a world position (name invented)
 inline void GhoulEffectAt_unk(atn::EffectManager* mgr, atn::EfpFile* efp, const atn::Vector3& pos,
                               const atn::Vector3& rot) {
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
+    Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
     mgr->fn_8023A8B4(efp, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-static inline const Camera_unk& GameCam_unk(const GameTask* g) {
+static inline const Camera_unk& GhoulCam_unk(const GameTask* g) {
     return g->mCamera.m1F4;
-}
-
-static inline float Step_unk() {
-    return lbl_8087EFA8->m3A4;
 }
 
 // inferred: death: slow motion, effects and fall, then the event 0xD0; the camera follows the xsca curve
@@ -1119,7 +935,7 @@ void Em309Ghoul::vfEC() {
                 lbl_8087F3C0->fn_80239DAC(this, 300, 1);
                 if (fn_80219E6C(0xFA2) != 0) {
                     fn_80232B7C(0, 0);
-                    GhoulEffect2_unk(lbl_8087F3C0, &m1534, &mMotion);
+                    PlayEffect_unk(lbl_8087F3C0, &m1534, &mMotion);
                     fn_800C344C("SE_EM309_001", &mPos, 0, -1, 1.0f);
                     lbl_8087F048->fn_800F8548();
                 }
@@ -1137,7 +953,7 @@ void Em309Ghoul::vfEC() {
         lbl_8087EFA8->m3A4 = 0.5f;
         if (m15B0 > 0 && --m15B0 == 0) {
             fn_80232B7C(this, 300);
-            GhoulEffect2_unk(lbl_8087F3C0, &m1528, &mMotion);
+            PlayEffect_unk(lbl_8087F3C0, &m1528, &mMotion);
         }
         if (m1684 != 0) {
             float f = mMotion.mTracks[0].m08;
@@ -1179,7 +995,7 @@ void Em309Ghoul::vfEC() {
         }
     }
     XsfCurveSet_unk* curve = ((Xsca_unk*)m1674[m1684].fn_804786F8())->fn_805BDCBC(0);
-    Camera_unk camera(GameCam_unk(lbl_8087F430));
+    Camera_unk camera(GhoulCam_unk(lbl_8087F430));
     atn::Vector3 eye;
     atn::Vector3 target;
     curve->fn_805BF410(m1688, &eye.x, 1, 2, 3);
@@ -1202,16 +1018,16 @@ void Em309Ghoul::vfEC() {
     } else {
         float f = mMotion.mTracks[0].m08;
         if (f > f) {
-            m1688 += Step_unk() * 0.5f;
+            m1688 += FrameTime_unk() * 0.5f;
         } else {
-            m1688 = m1688 + Step_unk();
+            m1688 = m1688 + FrameTime_unk();
         }
     }
     camera.mPos = eye;
     camera.mTarget = target;
     float fov = curve->fn_805BF204(m1688, 0);
     float aspect = camera.mAspect;
-    camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * (0.017453292f * fov)) / aspect);
+    camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * atn::DegToRad_unk(fov)) / aspect);
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
     atn::Vector3 roll;
     curve->fn_805BF410(m1688, &roll.x, 4, 5, 6);
@@ -1222,17 +1038,6 @@ void Em309Ghoul::vfEC() {
     fn_8008B964()->SetCamera_unk(camera);
 }
 
-// inferred: rotates `m` around `axis` when the angle is not zero (as in fn_80302B84; name invented)
-inline void GhoulRotate_unk(atn::Matrix3x4& m, char axis, float rad) {
-    if (0.0f != rad) {
-        Mtx r;
-        PSMTXRotRad(r, axis, rad);
-        Mtx t;
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-}
-
 // inferred: update of state 6: after "ChargeTime" frames plays motion 0x147 with the effects m1540/m1558 and
 // shows message 0x14D; the shake (fn_80304FC0) starts at frame 40
 void Em309Ghoul::fn_80301DDC() {
@@ -1240,26 +1045,17 @@ void Em309Ghoul::fn_80301DDC() {
         if (m14F4 > m16A0) {
             m14F4 = 0;
             m14F0 = 1;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x147, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x147, 0, 0);
             fn_80232B7C(this, 0x12E);
-            GhoulEffect2_unk(lbl_8087F3C0, &m1540, &mMotion);
+            PlayEffect_unk(lbl_8087F3C0, &m1540, &mMotion);
             fn_80232B7C(this, 0x140);
-            GhoulEffect2_unk(lbl_8087F3C0, &m1558, &mMotion);
-            wchar_t text[256];
-            memset(text, 0, sizeof(text));
-            fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x14D), m60->mName);
-            lbl_8087F048->fn_80109828(text);
+            PlayEffect_unk(lbl_8087F3C0, &m1558, &mMotion);
+            ShowCharaMessage_unk(this, 0x14D);
         }
         if (mMotion.mTracks[0].m00 == 0x145) {
             float frame = mMotion.mTracks[0].m08;
             if (frame >= mMotion.fn_80097D7C(0)) {
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x146, 0.0f, 1, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x146, 1, 0);
             }
         }
     } else if (m14F0 == 1) {
@@ -1276,14 +1072,14 @@ void Em309Ghoul::fn_80301DDC() {
             atn::Matrix3x4 mb;
             Mtx rb;
             atn::Vector3 a(0.0f, 0.0f, m16AC);
-            MakeRot_unk(&ma, mRot);
+            MakeRotZYX_unk(&ma, mRot);
             PSMTXMultVec(ma.m, &a, &a);
-            PSMTXRotRad(ra, 'y', 0.017453292f * (-m16A4 / 2.0f));
+            PSMTXRotRad(ra, 'y', atn::DegToRad_unk(-m16A4 / 2.0f));
             PSMTXMultVec(ra, &a, &a);
             atn::Vector3 b(0.0f, 0.0f, m16AC);
-            MakeRot_unk(&mb, mRot);
+            MakeRotZYX_unk(&mb, mRot);
             PSMTXMultVec(mb.m, &b, &b);
-            PSMTXRotRad(rb, 'y', 0.017453292f * (m16A4 / 2.0f));
+            PSMTXRotRad(rb, 'y', atn::DegToRad_unk(m16A4 / 2.0f));
             PSMTXMultVec(rb, &b, &b);
             lbl_8087EEB0->fn_80063764(mPos, a + mPos, 100.0f, ColorU32_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)));
             lbl_8087EEB0->fn_80063764(mPos, b + mPos, 100.0f, ColorU32_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)));
@@ -1298,24 +1094,18 @@ void Em309Ghoul::fn_803026F0() {
         if (m14F4 > m16A0) {
             m14F4 = 0;
             m14F0 = 1;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x147, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x147, 0, 0);
         }
         if (mMotion.mTracks[0].m00 == 0x145) {
             float frame = mMotion.mTracks[0].m08;
             if (frame >= mMotion.fn_80097D7C(0)) {
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x146, 0.0f, 1, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x146, 1, 0);
             }
         }
     } else if (m14F0 == 1) {
         atn::Matrix3x4 m;
         atn::Vector3 dir(0.0f, 0.0f, 5.0f);
-        MakeRot_unk(&m, mRot);
+        MakeRotZYX_unk(&m, mRot);
         PSMTXMultVec(m.m, &dir, &dir);
         if ((float)m14F4 > 30.0f) {
             m14F4 = 0;
@@ -1398,7 +1188,6 @@ void Em309Ghoul::fn_80302B84() {
     }
 }
 
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
 // inferred: camera shake of the field (lbl_8087F430 + 0x96C, as in game/Em301LShade.cpp)
 struct GhoulShake_unk {
     int m96C;
@@ -1415,31 +1204,6 @@ inline void GhoulShake_unk_Set(int frames, float a, float b) {
     shake->m978 = b;
 }
 
-// inferred: small helpers of fn_80302F94 (names invented)
-static inline void RotAxis2_unk(atn::Matrix3x4& m, char axis, const float& angle) {
-    if (0.0f != angle) {
-        Mtx r;
-        Mtx t;
-        PSMTXRotRad(r, axis, angle);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-}
-static inline void SetRotZYX2_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    RotAxis2_unk(m, 'z', rot.z);
-    RotAxis2_unk(m, 'y', rot.y);
-    RotAxis2_unk(m, 'x', rot.x);
-}
-static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
-static inline void CopyTo_unk(atn::Vector3& dst, const atn::Vector3& src) {
-    dst = src;
-}
 static inline const atn::Vector3& Goal_unk(const Em309Ghoul* self) {
     return self->m1608;
 }
@@ -1471,13 +1235,10 @@ void Em309Ghoul::fn_80302F94() {
         if (frame >= mMotion.fn_80097D7C(0)) {
             mRot = m15CC;
             m15D8.Set_unk(0.0f, 0.0f, h);
-            SetRotZYX2_unk(m1, mRot);
+            SetRotZYX_unk(m1, mRot);
             PSMTXMultVec(m1.m, &m15D8, &m15D8);
             m14F0 = 0;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14B, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x14B, 1, 0);
             m14F4 = 0;
         }
         scale = 1.0f;
@@ -1514,11 +1275,11 @@ void Em309Ghoul::fn_80302F94() {
         }
         m15D8.Set_unk(0.0f, 0.0f, h);
         atn::Vector3 yaw(0.0f, mRot.y, 0.0f);
-        SetRotZYX2_unk(m2, yaw);
+        SetRotZYX_unk(m2, yaw);
         PSMTXMultVec(m2.m, &m15D8, &m15D8);
         int hit = 0;
         atn::ColliResult_unk res;
-        CharaTask::Sphere_unk sphere;
+        atn::Sphere sphere;
         sphere.mCenter = mPos;
         sphere.mCenter.y += 16.0f * (1.0f - scale);
         sphere.mRadius = m16E0;
@@ -1550,18 +1311,18 @@ void Em309Ghoul::fn_80302F94() {
             if (m15E4 >= 5) {
                 float dot = PSVECDotProduct(&home, &dir);
                 if (dot > 0.9659258f) {
-                    CopyTo_unk(dir, home);
+                    atn::VecAssign_unk(dir, home);
                 } else if (dot < 0.0f) {
-                    CopyTo_unk(dir, LerpTo_unk(dir, Neg_unk(home), (float)(m15E4 - 5) / 5.0f));
+                    atn::VecAssign_unk(dir, LerpTo_unk(dir, Neg_unk(home), (float)(m15E4 - 5) / 5.0f));
                 } else {
-                    CopyTo_unk(dir, LerpTo_unk(dir, home, (float)(m15E4 - 5) / 5.0f));
+                    atn::VecAssign_unk(dir, LerpTo_unk(dir, home, (float)(m15E4 - 5) / 5.0f));
                 }
             }
             m15CC.y = dir.ToRotation_unk().y;
             mRot = m15CC;
             m15CC.y = mRot.y;
             atn::Vector3 yaw3(0.0f, mRot.y, 0.0f);
-            SetRotZYX2_unk(m3, yaw3);
+            SetRotZYX_unk(m3, yaw3);
             m15D8.Set_unk(0.0f, 0.0f, 25.0f + h);
             PSMTXMultVec(m3.m, &m15D8, &m15D8);
             m1618 = res.m10;
@@ -1588,7 +1349,7 @@ void Em309Ghoul::fn_80302F94() {
                     a += 6.2831855f;
                 }
                 k = 0.04761905f;
-                CopyTo_unk(m15D8, (c - mPos) * k);
+                atn::VecAssign_unk(m15D8, (c - mPos) * k);
                 m15CC.y = a;
                 m15D8.y = 0.0f;
                 m14F0 = 1;
@@ -1626,7 +1387,7 @@ void Em309Ghoul::fn_80302F94() {
         fn_803010BC();
         lbl_8087F3C0->fn_80239DAC(this, 400, 1);
         fn_80232B7C(this, 0x130);
-        GhoulEffect_unk(&m1564, m1614->vf38());
+        PlayEffect_unk(&m1564, m1614->vf38());
         lbl_8087F430->fn_80370AE4(0xA4, 0);
     }
 }
@@ -1639,34 +1400,7 @@ extern "C" inline void fn_8028CFB8(GameCamera* input, int frames, float a, float
     input->mShake.mFrame = input->mShake.mFrame % 2;
     input->mShake.mHeight = b;
 }
-// inferred: rotation matrix from euler angles, z then y then x (weak copy 0x800109E0, as in
-// game/Em203GreaterDaemon.cpp)
-extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
-    atn::Matrix3x4 m;
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.y) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.x) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
+#include "math/RotationMtx_unk.h"
 // inferred: managers (weak copies 0x800F7FA0 and 0x8013A194 of other files)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
@@ -1730,7 +1464,7 @@ void Em309Ghoul::fn_803041C8() {
                 mPos = m1518->mPos;
                 mRot.x = 0.0f;
                 fn_80301200();
-                (fn_800F7FA0())->fn_80239DAC(this, 400, 1);
+                fn_800F7FA0()->fn_80239DAC(this, 400, 1);
                 fn_80121F00()->fn_80370AE4(0xA4, 0);
             }
         } else if (m1624 == 1) {
@@ -1775,7 +1509,7 @@ void Em309Ghoul::fn_803041C8() {
 
 // inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em202_01_BSpider.cpp)
 static inline gs::WarpPoint* GhoulFindPlace_unk(GameScene* table, int id) {
-    for (unsigned int i = 0; i < (unsigned int)table->m78.mSize; i++) {
+    for (unsigned int i = 0; i < table->m78.size(); i++) {
         gs::WarpPoint* data = table->m78.mData;
         if (data[i].mId == id) {
             return &data[i];
@@ -1789,12 +1523,9 @@ void Em309Ghoul::fn_80304718() {
         if (mMotion.mTracks[0].m00 == 0x14D) {
             float frame = mMotion.mTracks[0].m08;
             if (frame >= mMotion.fn_80097D7C(0)) {
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x14E, 0.0f, 1, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x14E, 1, 0);
                 fn_80232B7C(this, 0x131);
-                GhoulEffect_unk(&m1570, m1614->vf38());
+                PlayEffect_unk(&m1570, m1614->vf38());
                 return;
             }
             if (mMotion.mTracks[0].m08 <= 10.0f) {
@@ -1825,24 +1556,19 @@ void Em309Ghoul::fn_80304718() {
         if (frame >= 19.0f && frame < 20.0f) {
             lbl_8087F3C0->fn_80239DAC(this, 0x131, 1);
             fn_80232B7C(this, 0x132);
-            GhoulEffect_unk(&m157C, m1614->vf38());
+            PlayEffect_unk(&m157C, m1614->vf38());
             fn_8017A300(fn_8020A81C("em_dg010Boss"));
             fn_8014C540();
         }
         frame = mMotion.mTracks[0].m08;
         if (frame >= 25.0f && frame < 26.0f) {
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x14A, 0, 0);
         }
         mRot.y += 6.2831855f / (1.0f + mMotion.fn_80097D7C(0));
         GameScene* table = lbl_8087F430->m10D8;
         atn::Vector3 step(0.0f, 0.0f, 50.0f / mMotion.fn_80097D7C(0));
         gs::WarpPoint* place = GhoulFindPlace_unk(table, 0x385);
-        Mtx m;
-        PSMTXRotRad(m, 'y', place->m14);
-        PSMTXMultVec(m, &step, &step);
+        RotateVec_unk(step, 'y', place->m14);
         mPos -= step;
     }
 }
@@ -1906,15 +1632,15 @@ void Em309Ghoul::fn_80304FC0() {
     atn::Vector3 d0(0.0f, 0.0f, 10.0f);
     atn::Vector3 d1(0.0f, 0.0f, 10.0f);
     atn::Vector3 d2(0.0f, 0.0f, 10.0f);
-    MakeRot_unk(&m0, mRot);
+    MakeRotZYX_unk(&m0, mRot);
     PSMTXMultVec(m0.m, &d0, &d0);
     atn::Vector3 rot1(mRot);
     rot1.y += 0.1308997f;
-    MakeRot_unk(&m1, rot1);
+    MakeRotZYX_unk(&m1, rot1);
     PSMTXMultVec(m1.m, &d1, &d1);
     atn::Vector3 rot2(mRot);
     rot2.y += -0.1308997f;
-    MakeRot_unk(&m2, rot2);
+    MakeRotZYX_unk(&m2, rot2);
     PSMTXMultVec(m2.m, &d2, &d2);
     // inferred: d1 and d2 are scaled from d0 (the rotated d1/d2 are lost; as in the original)
     atn::VecAssign_unk(d0, d0 * (float)m15BC);
@@ -1931,8 +1657,6 @@ void Em309Ghoul::fn_80304FC0() {
     }
     m15BC++;
 }
-
-// inferred: debug menu items (atn::Mindows, see gmk/FloatingBox.cpp)
 
 // inferred: "AllDirCharaNum" is added twice in the original
 void Em309Ghoul::fn_803057A8() {

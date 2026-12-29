@@ -20,4 +20,14 @@ struct HitInfo_unk : public BulletParam_unk {
     const int* GetRates_unk() const { return m98; }
 };
 
+extern "C" void fn_8021996C();
+extern "C" HitInfo_unk* fn_80219EB4();
+extern "C" int fn_80219EBC();
+
+namespace atn {
+class CsvU;
+}
+
+extern "C" void fn_80219F1C(atn::CsvU* csv, int* a, int* b);
+
 #endif

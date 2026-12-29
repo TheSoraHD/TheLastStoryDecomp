@@ -1,19 +1,20 @@
 // atn/BoneCalc_unk.cpp: calculo recursivo de las matrices de los huesos de un modelo (nombre de fichero
 // inventado).
 //
-// fn_8009A584 y fn_8009A5A8 llaman a la primera funcion de cada pareja con el nodo 0. fn_8009A5CC (0x7D8, llamada por ModelPose_unk::fn_8009A584) recorre los nodos desde la pose de reposo y
-// fn_8009ADA4 (0xB94, llamada por ModelPose_unk::fn_8009A5A8 y
-// atn::PBoneBasic::vf10) recorre los nodos desde un motion. La funcion vacia del final (0x8009B938) es
-// boost::function3<...>::dummy::nonnull de ModelNodeCallback_unk, que emite el `if (callback)`; las tres
-// constantes de .data (0x80778930) son su puntero a miembro.
+// fn_8009A584 y fn_8009A5A8 llaman a la primera funcion de cada pareja con el nodo 0. fn_8009A5CC (0x7D8, llamada por
+// ModelPose_unk::fn_8009A584) recorre los nodos desde la pose de reposo y fn_8009ADA4 (0xB94, llamada por
+// ModelPose_unk::fn_8009A5A8 y atn::PBoneBasic::vf10) recorre los nodos desde un motion. La funcion vacia del final
+// (0x8009B938) es boost::function3<...>::dummy::nonnull de ModelNodeCallback_unk, que emite el `if (callback)`; las
+// tres constantes de .data (0x80778930) son su puntero a miembro.
 #include "atn/ModelPose_unk.h"
 #include "atn/NodeChunk.h"
 #include "atn/LH_Motion.h"
 #include "atn/EulerToQuat_unk.h"
 #include "Event/PoseKey_unk.h"
 #include "math/Vec.h"
+#include "sdk/mtx.h"
+#include "atn/Helpers_unk.h"
 
-extern "C" void PSMTXScale(Mtx m, float xS, float yS, float zS);
 
 extern atn::Quaternion_unk lbl_807C7050; // inferred: identity quaternion (atn/Math_unk.cpp)
 
@@ -26,7 +27,7 @@ struct ModelNodeCallbackContext {
 };
 } // namespace atn
 
-// inferred: the original keeps the result of empty() in a register before each test of the callbacks (cntlzw; srwi. at 0x8009AA84,
+// codegen: the original keeps the result of empty() in a register before each test of the callbacks (cntlzw; srwi. at 0x8009AA84,
 // 0x8009AB24 and the four tests of fn_8009ADA4; every other unit with a boost::function gives cmpwi). MWCC only does that when
 // the inline that is expanded returns a named local, so the bool conversion and the call are specialised here for the node callback
 // with the bodies of boost/function/function_template.hpp and the test in an inline (name invented).
@@ -54,18 +55,6 @@ inline void NodeCallback3_unk::operator()(atn::Matrix3x4* mtx, const atn::NodeCh
 }
 } // namespace boost
 
-inline atn::Vector3 ModelJoint_unk::GetScale_unk() const {
-    return m34;
-}
-
-inline atn::Vector3 ModelJoint_unk::GetRot_unk() const {
-    return m40;
-}
-
-inline atn::Vector3 ModelJoint_unk::GetTrans_unk() const {
-    return m4C;
-}
-
 // inferred: flag test of a node edit (name invented)
 static inline bool EditFlag_unk(const Event::PoseKey_unk* edit, unsigned int flag) {
     return (edit->m04 & flag) == flag;
@@ -82,20 +71,6 @@ static inline const Event::PoseKey_unk* FindEdit_unk(const ModelPose_unk* pose, 
 // inferred: rot = r * rot (name invented)
 static inline void RotateBy_unk(atn::Quaternion_unk& rot, const atn::Quaternion_unk& r) {
     PSQUATMultiply(&r, &rot, &rot);
-}
-
-// inferred: scale matrix (name invented)
-static inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& s) {
-    atn::Matrix3x4 m;
-    PSMTXScale(m.m, s.x, s.y, s.z);
-    return m;
-}
-
-// inferred: matrix product (name invented)
-static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 r;
-    PSMTXConcat(a.m, b.m, r.m);
-    return r;
 }
 
 void ModelPose_unk::fn_8009A584(const atn::Matrix3x4& root) {
@@ -170,7 +145,7 @@ void ModelPose_unk::fn_8009A5CC(int joint, const atn::Matrix3x4* parent, const a
 
         if (this->m18) {
             for (unsigned int k = this->m48; k < this->m44; k++) {
-                if ((unsigned int)index == this->m40[k]) {
+                if (index == this->m40[k]) {
                     ModelNodeCallbackContext ctx;
                     ctx.mParent = &base;
                     ctx.mRot = &quat;
@@ -212,7 +187,7 @@ void ModelPose_unk::fn_8009ADA4(int joint, const atn::MotionBuffer* motion, cons
         Matrix3x4 base = *parent;
         Matrix3x4 local;
         Matrix3x4 childScale;
-        const MotionPose_unk* key = (const MotionPose_unk*)motion + index;
+        const atn::MotionBuffer* key = motion + index;
         const Event::PoseKey_unk* edit = FindEdit_unk(this, index);
 
         Vector3 pos = ((key->m00 & 1) == 1) ? key->mPos : node->GetTrans_unk();
@@ -290,7 +265,7 @@ void ModelPose_unk::fn_8009ADA4(int joint, const atn::MotionBuffer* motion, cons
 
         if (this->m18) {
             for (unsigned int k = this->m48; k < this->m44; k++) {
-                if ((unsigned int)index == this->m40[k]) {
+                if (index == this->m40[k]) {
                     ModelNodeCallbackContext ctx;
                     ctx.mParent = &base;
                     ctx.mRot = &quat;

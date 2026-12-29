@@ -4,7 +4,7 @@
 #include "atn/String_unk.h"
 
 // inferred: hash of an attribute name (CRC-32 style, 0x800DC880); the second argument is not read
-extern "C" unsigned int fn_800DC880(const char* str, int arg = 0);
+#include "atn/Util_unk.h"
 
 namespace Event {
 
@@ -59,7 +59,6 @@ struct CommandDef_unk {
     int mVariantCount;             // 0x20
     const ParamDef_unk** mVariants;     // 0x24: inferred: attributes of each variant
 };
-
 
 // inferred: base of the event tree nodes (vtable 0x80793AD8)
 class Node {

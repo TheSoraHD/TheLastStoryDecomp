@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "chr/ControlPushedDown.h"
 #include "game/GameTask.h"
 #include "game/GameVoice.h"
@@ -12,49 +13,26 @@
 #include <boost/bind.hpp>
 #include <string.h>
 #include "macros.h"
+#include "sdk/mtx.h"
+#include <stdlib.h>
+#include "game/StartMotion_unk.h"
+#include "game/PlayerManager.h"
 
-extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-
-
-extern "C" GameTask* lbl_8087F430;
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 float lbl_8087DA40 = 1.5f; // inferred: side step speed at the start (.sdata, global)
 float lbl_8087DA44 = 0.5f; // inferred: side step speed at the end (.sdata, global)
 
 #include "atn/Segment_unk.h"
-// inferred: segment against capsule test (nonzero on a hit)
-extern "C" int fn_80053BD0(void* out, const Segment_unk* seg, const atn::Vector3* capsule);
+#include "game/VecHelpers_unk.h"
+#include "game/CharaPos_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
-// inferred: flag read through an accessor (the flag word is loaded again before it is cleared);
+// codegen: flag read through an accessor (the flag word is loaded again before it is cleared);
 // name invented
 inline unsigned int GetFlag5_unk(const CharaTask* chara) {
     return chara->mFlag5;
 }
 
-// inferred: negated vector (inline form of atn::Vector3::operator-); name invented
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
 
-// inferred: squared length through PSVECSquareMag (name invented)
-inline float SqLen_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
-}
-
-// inferred: front direction of the character (name invented)
-static inline atn::Vector3 GetFrontDir_unk(CharaTask* chara) {
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx mtx;
-    PSMTXRotRad(mtx, 'y', chara->mRot.y);
-    PSMTXMultVec(mtx, &dir, &dir);
-    return dir;
-}
 
 static const char* const sSe[] = {"SE_BTCOM_041"};
 
@@ -99,9 +77,6 @@ static int CanComplain_unk(CharaTask* chara) {
     return 1;
 }
 
-inline atn::Vector3* CharaTask::fn_8013C38C() {
-    return &mPos;
-}
 
 namespace chr {
 
@@ -109,9 +84,7 @@ ControlPushedDown::ControlPushedDown(Chara_unk* chara, const atn::Vector3& dir, 
     : ControlBase(chara), m2C(b), m30(a), m34(c) {
     chara->m560 = 0x44;
     mChara->fn_80155DAC(0);
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag31_unk(this);
     Chara_unk* c2 = mChara;
     c2->mMotion.fn_80097CCC(3, 0.0f);
     c2->m12BC = -1;
@@ -177,8 +150,8 @@ ControlPushedDown::ControlPushedDown(Chara_unk* chara, const atn::Vector3& dir, 
     }
 }
 
-// inferred: frame, zero and one declared in this order (saved FPRs f30, f31, f29 as in the original)
-// inferred: absolute values through double, like fabs/fabsf of MSL_C (fabsf is (float)fabs((double)x));
+// codegen: frame, zero and one declared in this order (saved FPRs f30, f31, f29 as in the original)
+// codegen: absolute values through double, like fabs/fabsf of MSL_C (fabsf is (float)fabs((double)x));
 // the double value and the rounded one get registers of their own (names invented)
 inline double AbsD_unk(double x) {
     return __fabs(x);
@@ -203,7 +176,7 @@ int ControlPushedDown::vf0C() {
                 mode = 0;
             }
             if (lbl_8087F8A0 != 0 && lbl_8087F8A0->mHead != 0) {
-                if (SqLen_unk(lbl_8087F8A0->mHead->mPos - mChara->mPos) >= 10000.0f) {
+                if ((lbl_8087F8A0->mHead->mPos - mChara->mPos).LengthSq_unk() >= 10000.0f) {
                     mode = 0;
                 }
             }
@@ -241,8 +214,8 @@ int ControlPushedDown::vf0C() {
         if (player != 0) {
             Chara_unk* c = mChara;
             atn::Vector3 d = player->mPos - c->mPos;
-            if (!((float)__fabs(PSVECSquareMag(&d)) < 1.1920929e-7f)) {
-                PSVECNormalize(&d, &d);
+            if (!((float)__fabs(d.LengthSq_unk()) < 1.1920929e-7f)) {
+                d.Normalize_unk();
             }
             d.fn_80139F60();
             float a = atn::WrapAngle_unk(d.y - mChara->mRot.y);
@@ -258,10 +231,7 @@ int ControlPushedDown::vf0C() {
             if (AbsF_unk(a) < lim) {
                 m08 = mChara->mRot;
                 m38 = 2;
-                motion->m34C = 1;
-                motion->mTracks[0].m20 = 1.0f;
-                motion->mTracks[0].m0C = 1.0f;
-                motion->fn_80097C08(0, 0x95, 0.0f, 0, 1, 1, 0.1f);
+                StartMotion_unk(*motion, 0x95, 0, 1);
             }
         } else {
             m38 = 3;
@@ -289,7 +259,7 @@ int ControlPushedDown::vf0C() {
         motion->mTracks[0].m0C = 1.2f;
         atn::Vector3 pos = mChara->mPos;
         atn::Vector3 d = m14 - pos;
-        float len = PSVECMag(&d);
+        float len = d.Length_unk();
         if (len < 0.01f) {
             atn::Vector3 r = mChara->mRot;
             float a = atn::WrapAngle_unk(m20.y - r.y);
@@ -305,7 +275,7 @@ int ControlPushedDown::vf0C() {
             }
         } else {
             if (len > 0.3f) {
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
                 pos += d * 0.3f;
             } else {
                 pos = m14;
@@ -335,9 +305,7 @@ ControlOttotto::ControlOttotto(Chara_unk* chara, const atn::Vector3* dir, int ti
     : ControlBase(chara), m08(*dir), m14(time) {
     chara->m560 = 0x61;
     mChara->fn_80155DAC(0);
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag31_unk(this);
     if (GetFlag5_unk(mChara)) {
         mChara->mFlag5 = 0;
     }
@@ -362,9 +330,7 @@ ControlOttotto::ControlOttotto(Chara_unk* chara, const atn::Vector3* dir, int ti
     Chara_unk* c2 = mChara;
     c2->m570 = 0.0f;
     mChara->m574 = atn::Vector3(0.0f, 0.0f, 0.0f);
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x13, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0x13);
 }
 
 int ControlOttotto::vf0C() {
@@ -390,9 +356,7 @@ int ControlOttotto::vf0C() {
         return 1;
     }
     mChara->vf34(m08.ToRotation_unk(), 0, 0.0f, 1.0f);
-    Chara_unk* c = mChara;
-    c->m580 = 0.0f;
-    c->m584 = 0.0f;
+    StopMove_unk(this);
     return 0;
 }
 
@@ -400,9 +364,7 @@ ControlPushedAvoid::ControlPushedAvoid(Chara_unk* chara, const atn::Vector3& dir
     : ControlBase(chara), m30(0.0f), m34(other), m38(chara->m560 == 0x68) {
     chara->m560 = 0x45;
     mChara->fn_80155DAC(0);
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag31_unk(this);
     Chara_unk* c = mChara;
     c->mMotion.fn_80097CCC(3, 0.0f);
     c->m12BC = -1;
@@ -438,7 +400,7 @@ ControlPushedAvoid::ControlPushedAvoid(Chara_unk* chara, const atn::Vector3& dir
 int ControlPushedAvoid::vf0C() {
     int ret = 0;
     float time = lbl_8087EFA8->m3A4;
-    m30 = m30 + time;
+    m30 += time;
     Motion_unk* motion = &mChara->mMotion;
     switch (m2C) {
     case 0: {
@@ -470,13 +432,13 @@ int ControlPushedAvoid::vf0C() {
     }
     case 1: {
         atn::Vector3 d = m14 - m34->mPos;
-        if (PSVECMag(&d) > 5.0f) {
+        if (d.Length_unk() > 5.0f) {
             Segment_unk seg;
             seg.mStart = mChara->mPos;
             seg.mEnd = m14;
             seg.mStart.y += 5.0f;
             seg.mEnd.y += 5.0f;
-            if (!fn_80053BD0(0, &seg, &m34->mColli.m3C)) {
+            if (!fn_80053BD0(0, &seg, &m34->mColli.mCapsule)) {
                 motion->fn_80097C08(0, mChara->m484[1], 0.0f, 1, 0, 1, 0.1f);
                 motion->m34C = 1;
                 motion->mTracks[0].m0C = 2.0f;
@@ -488,13 +450,13 @@ int ControlPushedAvoid::vf0C() {
     case 2: {
         atn::Vector3 pos = mChara->mPos;
         atn::Vector3 d = m14 - pos;
-        float len = PSVECMag(&d);
+        float len = d.Length_unk();
         if (len < 0.01f) {
             ret = 1;
             mChara->mColli.mFlags |= 1;
         } else {
             if (len > 0.8f) {
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
                 pos += d * 0.8f;
             } else {
                 pos = m14;
@@ -523,7 +485,7 @@ void ControlPushedAvoid::vf1C() {
 boost::function<void()> ControlPushedAvoid::vf10() const {
     if (m38) {
         ControlChaseFollow* next = new ((MemoryTag)0, "", "", 0) ControlChaseFollow(mChara);
-        return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+        return boost::bind(&CharaTask::fn_80178208, mChara, next);
     }
     return ControlBase::vf10();
 }

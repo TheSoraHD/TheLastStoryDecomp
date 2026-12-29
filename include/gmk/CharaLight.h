@@ -35,7 +35,6 @@ public:
     virtual void vf6C(atn::MindowsFolder* menu);
     virtual void vf70(int state);
 
-
     GimmickDesc_unk* mDesc;    // 0xF4
     CharaLightData_unk mLight; // 0xF8
     void* mTarget;             // 0x148: inferred: character followed by the light

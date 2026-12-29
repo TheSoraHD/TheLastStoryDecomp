@@ -5,68 +5,25 @@
 #include "game/CharaTask.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
+#include "gmk/GimmickMath_unk.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "sdk/msl.h"
+#include <stdlib.h>
+#include "gmk/WindyItem.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" int sprintf(char* buf, const char* format, ...);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 // inferred: name buffer (.bss of this unit)
 extern "C" {
 char lbl_807C88A0[0x40];
 }
-extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
-extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "atn/ColliManager_unk.h"
-// inferred: sphere test, returns the number of results
-// inferred: rotation matrix z * y * x (same as GimmickCommon.cpp)
-static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-}
-static inline void __SetTrans_unk(atn::Matrix3x4& m, float x, float y, float z) {
-    m.m[0][3] = x;
-    m.m[1][3] = y;
-    m.m[2][3] = z;
-}
+#include "atn/Segment_unk.h"
 // inferred: sphere passed to the collision test
-// inferred: segment from the base to the top of the object (unused)
-struct LemonSegment_unk {
-    LemonSegment_unk() {}
-    LemonSegment_unk(const atn::Vector3& a, const atn::Vector3& b) : mA(a), mB(b) {}
-    atn::Vector3 mA;
-    atn::Vector3 mB;
-};
-
-// inferred: the four members are cleared from one local: with four literal zeros the `li r10, 0` of 0x80415FA8 comes out in r0
+// codegen: the four members are cleared from one local: with four literal zeros the `li r10, 0` of 0x80415FA8 comes out in r0
 // and the 60 instructions of the first block of Lemon::fn_80415F6C in another order
 inline atn::ColliResult_unk::ColliResult_unk(int) {
     int zero = 0;
-    m34 = (void*)zero;
+    m34 = (const ColliAttr_unk*)zero;
     m38 = (atn::ColliBase*)zero;
     m3C = zero;
     m40 = (void*)zero;
@@ -123,7 +80,7 @@ void Lemon::vf10() {
     atn::Matrix3x4 offset;
     __MakeRotation_unk(offset, m84);
     PSMTXConcat(offset.m, mtx.m, mtx.m);
-    __SetTrans_unk(mtx, m6C.x, m6C.y, m6C.z);
+    __SetTrans3_unk(mtx, m6C.x, m6C.y, m6C.z);
     mInst.fn_8009EE30(mtx);
     m6C.y -= 0.5f;
     if (m54 == 2) {
@@ -148,7 +105,7 @@ int Lemon::vf1C() {
 }
 
 void Lemon::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -176,7 +133,7 @@ void Lemon::Start() {
     atn::Matrix3x4 offset;
     __MakeRotation_unk(offset, m84);
     PSMTXConcat(offset.m, mtx.m, mtx.m);
-    __SetTrans_unk(mtx, m6C.x, m6C.y, m6C.z);
+    __SetTrans3_unk(mtx, m6C.x, m6C.y, m6C.z);
     mInst.fn_8009EE30(mtx);
 }
 
@@ -207,15 +164,15 @@ int Lemon::vf40(GimmickMsg_unk* msg) {
 static inline atn::Vector3 Scale_unk(const atn::Vector3& a, float s) { return a * s; }
 static inline atn::Vector3 Neg_unk(const atn::Vector3& a) { return atn::Vector3(-a.x, -a.y, -a.z); }
 
-// inferred: `seg` is never read: the original fills it (0xA8 and 0xB4 of the stack, 0x80416004-0x80416030)
+// codegen: `seg` is never read: the original fills it (0xA8 and 0xB4 of the stack, 0x80416004-0x80416030)
 void Lemon::fn_80415F6C() {
     if (m54 != 2) {
         return;
     }
-    LemonSegment_unk seg;
+    Segment_unk seg;
     mVel.y += -98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030);
-    seg.mA = m6C;
-    seg.mB = m6C + atn::Vector3(0.0f, mRadius, 0.0f);
+    seg.mStart = m6C;
+    seg.mEnd = m6C + atn::Vector3(0.0f, mRadius, 0.0f);
     atn::ColliResult_unk res(0);
     atn::ColliSphereShape_unk sphere;
     sphere.mCenter = m6C;
@@ -224,8 +181,8 @@ void Lemon::fn_80415F6C() {
     if (fn_80416268(&res, &sphere.mCenter, &mVel, sphere.mRadius) != 0) {
         atn::Vector3 newPos = res.m10 - atn::Vector3(0.0f, mRadius, 0.0f);
         atn::Vector3 d = newPos - (m6C + mVel);
-        if (PSVECSquareMag(&d) > 0.0f) {
-            PSVECNormalize(&d, &d);
+        if (d.LengthSq_unk() > 0.0f) {
+            d.Normalize_unk();
         }
         float dot = PSVECDotProduct(&d, &mVel);
         atn::Vector3 proj = Scale_unk(d, dot);
@@ -245,15 +202,15 @@ int Lemon::fn_80416268(atn::ColliResult_unk* out, const atn::Vector3* pos, const
     int hit = 0;
     int count = 0;
     atn::ColliResult_unk* results = lbl_8087EE98->mResults;
-    void* obj = 0;
+    const ColliAttr_unk* obj = 0;
     unsigned int flags = 0;
     atn::ColliSphereShape_unk sphere;
     atn::Vector3 v = *vel;
     sphere.mCenter = *pos;
     sphere.mRadius = radius;
-    // inferred: never read; the original keeps its three dead stores (0.0f in 0x98, 1.0f in 0x0C, 0.0f in 0x1C of the stack)
+    // codegen: never read; the original keeps its three dead stores (0.0f in 0x98, 1.0f in 0x0C, 0.0f in 0x1C of the stack)
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
-    if (PSVECSquareMag(&v) > 0.25f * (radius * radius)) {
+    if (v.LengthSq_unk() > 0.25f * (radius * radius)) {
         atn::ColliResult_unk res;
         atn::Vector3 to = v + *pos;
         if (lbl_8087EE98->fn_8004ED34(&res, pos, &to, 0xE, 0, 0) != 0) {

@@ -2,6 +2,7 @@
 // "psycho") and their restore controls; the out-of-line virtuals of ControlBase are at the end.
 #include "db/CharaIdTable_unk.h"
 #include "atn/RenderSetting_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "game/GameConfig_unk.h"
 #include "chr/ControlCdn.h"
 #include "chr/ControlDamage.h"
@@ -10,41 +11,17 @@
 #include <boost/bind.hpp>
 #include "game/TownTask.h"
 #include "game/BattleTask.h"
+#include "atn/Util_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: length
-extern "C" int fn_800DD3FC(wchar_t* dst, const wchar_t* fmt, ...);
 #include "atn/TextTable_unk.h"
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text (shared by the text tables, as in MP/Text.cpp)
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: nonzero in the arena (the betrayal of an enemy has no time limit)
-
-// inferred: vector rotated by a matrix (by value; name invented, as in chr/ControlDropDown.cpp)
-static inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {
-    atn::Vector3 r(v);
-    PSMTXMultVec(m, &r, &r);
-    return r;
-}
-
-// inferred: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
-inline atn::Vector3 atn::Vector3::operator-() const {
-    return atn::Vector3(-x, -y, -z);
-}
-
-// inferred: facing direction of the rotation `rot` (name invented)
-static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx mtx;
-    PSMTXRotRad(mtx, 'y', rot.y);
-    PSMTXMultVec(mtx, &v, &v);
-    return v;
-}
+#include "game/VecHelpers_unk.h"
+#include "math/VecNegate_unk.h"
+#include "game/StartMotion_unk.h"
 
 namespace chr {
 
-// inferred: function removed by the linker (no reference in the DOL): its constants 150.0f and
+// codegen: function removed by the linker (no reference in the DOL): its constants 150.0f and
 // 450.0f (time of the dizziness, as in the ControlCdnPiyo ctor) stay first in .sdata2. Name and
 // body invented.
 float ControlCdnPiyo::Stripped1_unk(int flag) {
@@ -61,15 +38,9 @@ ControlCdnStone::ControlCdnStone(Chara_unk* chara, int a) : ControlBase(chara), 
     mChara->mF94 = 0;
     mChara->mFlag5 = 0;
     mChara->fn_8016DA4C();
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->HasC48_unk()) {
-        mChara->fn_80154344();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag31_unk(this);
+    LeaveC48_unk(this);
+    LeaveFlag6_unk(this);
     mChara->fn_80164DCC(1);
     Mtx mtx;
     PSMTXRotRad(mtx, 'y', mChara->mRot.y - 1.5707964f);
@@ -114,7 +85,7 @@ int ControlCdnStone::vf0C() {
     }
     if (mChara->mType != 2 || (mChara->m54C & 0x2000) != 0x2000) {
         mChara->fn_8013CB68(mChara->mRot, 0, 0.0f, 1.0f);
-        if ((mChara->mStatus.m0C & 0x20) == 0x20) {
+        if (mChara->mStatus.IsState_unk(0x20)) {
             return 1;
         }
     }
@@ -139,17 +110,17 @@ inline ControlCdnRestoreStone::ControlCdnRestoreStone(Chara_unk* chara) : Contro
 }
 
 boost::function<void()> ControlCdnStone::vf10() const {
-    if (mChara != 0 && (mChara->mStatus.m0C & 0x20) == 0x20) {
+    if (mChara != 0 && mChara->mStatus.IsState_unk(0x20)) {
         mChara->vf44();
         atn::Vector3 dir(0.0f, 0.0f, -0.01f);
         Mtx mtx;
         PSMTXRotRad(mtx, 'y', mChara->mRot.y);
         PSMTXMultVec(mtx, &dir, &dir);
         ControlKnockdown* next = new ((MemoryTag)0, "", "", 0) ControlKnockdown(mChara, dir, -1, 0);
-        return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+        return boost::bind(&CharaTask::fn_80178208, mChara, next);
     }
     ControlCdnRestoreStone* next = new ((MemoryTag)0, "", "", 0) ControlCdnRestoreStone(mChara);
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+    return boost::bind(&CharaTask::fn_80178208, mChara, next);
 }
 
 int ControlCdnRestoreStone::vf0C() {
@@ -162,20 +133,11 @@ ControlCdnParalyzed::ControlCdnParalyzed(Chara_unk* chara) : ControlBase(chara) 
     mChara->mStatus.fn_8013310C(0x80, 0);
     mChara->mFlag5 = 0;
     mChara->fn_8016DA4C();
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->HasC48_unk()) {
-        mChara->fn_80154344();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag31_unk(this);
+    LeaveC48_unk(this);
+    LeaveFlag6_unk(this);
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x1DC, 0.0f, 1, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x1DC, 1, 0);
     lbl_8087F048->fn_801076D0(motion, motion);
 }
 
@@ -192,7 +154,7 @@ void ControlCdnParalyzed::vf1C() {
 
 boost::function<void()> ControlCdnParalyzed::vf10() const {
     ControlCdnRestoreParalyzed* next = new ((MemoryTag)0, "", "", 0) ControlCdnRestoreParalyzed(mChara);
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+    return boost::bind(&CharaTask::fn_80178208, mChara, next);
 }
 
 ControlCdnRestoreParalyzed::ControlCdnRestoreParalyzed(Chara_unk* chara) : ControlBase(chara) {
@@ -242,10 +204,10 @@ ControlCdnBetray::ControlCdnBetray(Chara_unk* chara, int a, int b) : ControlBase
 int ControlCdnBetray::vf0C() {
     Motion_unk* motion = &mChara->mMotion;
     if (m0C != 0) {
-        if ((mChara->mStatus.m0C & 0x10000) != 0x10000) {
+        if (!mChara->mStatus.IsState_unk(0x10000)) {
             return 1;
         }
-    } else if ((mChara->mStatus.m0C & 0x100) != 0x100) {
+    } else if (!mChara->mStatus.IsState_unk(0x100)) {
         lbl_8087F048->fn_80107850(motion);
         return 1;
     }
@@ -267,9 +229,9 @@ int ControlCdnBetray::vf0C() {
 
 boost::function<void()> ControlCdnBetray::vf10() const {
     if (mChara->mType == 0) {
-        return boost::bind(&CharaTask::fn_8016E970, (CharaTask*)mChara, (CharaTask::CONTROL_MODE)2);
+        return boost::bind(&CharaTask::fn_8016E970, mChara, (CharaTask::CONTROL_MODE)2);
     }
-    return boost::bind(&CharaTask::fn_8016E970, (CharaTask*)mChara, mChara->m564);
+    return boost::bind(&CharaTask::fn_8016E970, mChara, mChara->m564);
 }
 
 void ControlCdnBetray::vf1C() {
@@ -290,20 +252,11 @@ ControlCdnSleep::ControlCdnSleep(Chara_unk* chara) : ControlBase(chara), m08(0),
     mChara->mStatus.fn_8013310C(0x10, 0);
     mChara->mFlag5 = 0;
     mChara->fn_8016DA4C();
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->HasC48_unk()) {
-        mChara->fn_80154344();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag31_unk(this);
+    LeaveC48_unk(this);
+    LeaveFlag6_unk(this);
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 7, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 7, 0, 0);
     if (lbl_8087F048 != 0) {
         lbl_8087F048->fn_80107FD8(motion, motion);
     }
@@ -322,7 +275,7 @@ int ControlCdnSleep::vf0C() {
 
 boost::function<void()> ControlCdnSleep::vf10() const {
     ControlCdnRestoreSleep* next = new ((MemoryTag)0, "", "", 0) ControlCdnRestoreSleep(mChara);
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+    return boost::bind(&CharaTask::fn_80178208, mChara, next);
 }
 
 ControlCdnRestoreSleep::ControlCdnRestoreSleep(Chara_unk* chara) : ControlBase(chara) {
@@ -330,10 +283,7 @@ ControlCdnRestoreSleep::ControlCdnRestoreSleep(Chara_unk* chara) : ControlBase(c
     mChara->m560 = 0x6B;
     mChara->mStatus.fn_8013322C(0x10);
     Motion_unk* motion = mChara->GetModel_unk();
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 8, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 8, 0, 0);
     if (lbl_8087F048 != 0) {
         lbl_8087F048->fn_80108080(motion);
     }
@@ -349,7 +299,7 @@ boost::function<void()> ControlCdnRestoreSleep::vf10() const {
     if (mChara->m564 == 7) {
         return ControlBase::vf10();
     }
-    return boost::bind(&CharaTask::fn_8016EB48, (CharaTask*)mChara, false, false, false);
+    return boost::bind(&CharaTask::fn_8016EB48, mChara, false, false, false);
 }
 
 ControlCdnPiyo::ControlCdnPiyo(Chara_unk* chara, const atn::Vector3& dir, int time, int flag)
@@ -359,19 +309,12 @@ ControlCdnPiyo::ControlCdnPiyo(Chara_unk* chara, const atn::Vector3& dir, int ti
     mChara->mStatus.fn_8013310C(0x4000, 0);
     mChara->mFlag5 = 0;
     mChara->fn_8016DA4C();
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag31_unk(this);
+    LeaveFlag6_unk(this);
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, flag != 0 ? 0x1E1 : 0x35, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, flag != 0 ? 0x1E1 : 0x35, 0, 0);
     m14 = dir;
-    if (!(atn::Abs_unk(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
+    if (!(atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f)) {
         m20 = (-dir).ToRotation_unk();
         m14.Normalize_unk();
     } else {
@@ -415,16 +358,13 @@ int ControlCdnPiyo::vf0C() {
         float frame = motion->mTracks[0].m08;
         if (frame >= motion->fn_80097D7C(0)) {
             m08 = 1;
-            motion->m34C = 1;
-            motion->mTracks[0].m20 = 1.0f;
-            motion->fn_80097C08(0, 0x1E2, 0.0f, 1, 0, 1, 0.1f);
-            motion->mTracks[0].m0C = 1.0f;
+            StartMotionB_unk(*motion, 0x1E2, 1, 0);
         }
         break;
     }
     case 1:
         mChara->m6B8 = atn::Vector3(0.0f, 0.0f, 0.0f);
-        if (m0C < 0.0f || (mChara->mStatus.m0C & 0x4000) != 0x4000) {
+        if (m0C < 0.0f || !mChara->mStatus.IsState_unk(0x4000)) {
             done = 1;
         }
         break;
@@ -434,7 +374,7 @@ int ControlCdnPiyo::vf0C() {
 }
 
 boost::function<void()> ControlCdnPiyo::vf10() const {
-    return boost::bind(&CharaTask::fn_801684A0, (CharaTask*)mChara);
+    return boost::bind(&CharaTask::fn_801684A0, mChara);
 }
 
 ControlCdnRestorePiyo::ControlCdnRestorePiyo(Chara_unk* chara) : ControlBase(chara) {
@@ -442,10 +382,7 @@ ControlCdnRestorePiyo::ControlCdnRestorePiyo(Chara_unk* chara) : ControlBase(cha
     mChara->m560 = 0x37;
     mChara->mStatus.fn_8013322C(0x4000);
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x1E3, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x1E3, 0, 0);
 }
 
 int ControlCdnRestorePiyo::vf0C() {
@@ -462,7 +399,7 @@ boost::function<void()> ControlCdnRestorePiyo::vf10() const {
     if (mChara->m564 == 7) {
         return ControlBase::vf10();
     }
-    return boost::bind(&CharaTask::fn_8016EB48, (CharaTask*)mChara, false, false, false);
+    return boost::bind(&CharaTask::fn_8016EB48, mChara, false, false, false);
 }
 
 ControlCdnPsycho::ControlCdnPsycho(Chara_unk* chara, int flag) : ControlBase(chara), m08(0), m0C(210.0f), m10(flag) {
@@ -470,12 +407,8 @@ ControlCdnPsycho::ControlCdnPsycho(Chara_unk* chara, int flag) : ControlBase(cha
     mChara->mStatus.fn_8013310C(0x20000, 0);
     mChara->mFlag5 = 0;
     mChara->fn_8016DA4C();
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag31_unk(this);
+    LeaveFlag6_unk(this);
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
@@ -504,10 +437,7 @@ int ControlCdnPsycho::vf0C() {
         float frame = motion->mTracks[0].m08;
         if (frame >= motion->fn_80097D7C(0)) {
             m08 = 1;
-            motion->m34C = 1;
-            motion->mTracks[0].m20 = 1.0f;
-            motion->fn_80097C08(0, 0x1E2, 0.0f, 1, 0, 1, 0.1f);
-            motion->mTracks[0].m0C = 1.0f;
+            StartMotionB_unk(*motion, 0x1E2, 1, 0);
         }
         break;
     }
@@ -522,7 +452,7 @@ int ControlCdnPsycho::vf0C() {
 }
 
 boost::function<void()> ControlCdnPsycho::vf10() const {
-    return boost::bind(&CharaTask::fn_80168B1C, (CharaTask*)mChara);
+    return boost::bind(&CharaTask::fn_80168B1C, mChara);
 }
 
 ControlCdnRestorePsycho::ControlCdnRestorePsycho(Chara_unk* chara) : ControlBase(chara) {
@@ -539,7 +469,7 @@ boost::function<void()> ControlCdnRestorePsycho::vf10() const {
     if (mChara->m564 == 7) {
         return ControlBase::vf10();
     }
-    return boost::bind(&CharaTask::fn_8016EB48, (CharaTask*)mChara, false, false, false);
+    return boost::bind(&CharaTask::fn_8016EB48, mChara, false, false, false);
 }
 
 } // namespace chr

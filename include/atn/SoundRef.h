@@ -12,6 +12,7 @@ class BasicSound;
 namespace atn {
 
 struct SoundCategory_unk;
+class SoundCore;
 class Vector3;
 
 // inferred: object holding a sound (its 0x04 field is stopped with
@@ -36,7 +37,7 @@ public:
     SoundRef();                          // 0x800CB360
     SoundRef(const SoundRef& other);     // 0x800CB36C
     ~SoundRef();                         // 0x800CB3A0
-    // inferred: both return void (r3 is reused as a scratch register before blr)
+    // codegen: both return void (r3 is reused as a scratch register before blr)
     void operator=(SoundObject* p); // 0x800CB404
     void operator=(const SoundRef& other); // 0x800CB440
     void Reset();                        // 0x800CB480
@@ -59,9 +60,16 @@ public:
     void fn_800CB6E4(const Vector3*); // inferred: moves the sound
     int fn_800CB6F8();
 
+    // inferred: the sound with its own class (atn/SoundCore.h; SoundObject is the name in the symbol of operator=)
+    SoundCore* Core_unk() const { return (SoundCore*)mPtr; }
+
     SoundObject* mPtr;
 };
 
 } // namespace atn
+
+// inferred: play a sound effect by name (atn/Se_unk.cpp); fn_800C344C at the position `pos`
+extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
+extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 #endif

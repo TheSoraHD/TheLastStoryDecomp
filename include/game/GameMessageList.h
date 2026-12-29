@@ -36,4 +36,6 @@ struct GameMessageList {
     atn::LH_Binary mFile;                  // 0x10
 };
 
+extern "C" int fn_803B3D2C(std::basic_string<wchar_t>* text); // inferred: converts the tags of a text
+
 #endif

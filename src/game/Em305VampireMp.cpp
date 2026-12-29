@@ -13,36 +13,21 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/ListClear_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/ReadPlaces_unk.h"
+#include "game/EnemySteps_unk.h"
+#include <stdlib.h>
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
 extern "C" double strtod(const char* str);
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
-extern "C" GameTask* lbl_8087F430;
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-// inferred: arena of the multiplayer mode (lbl_8087F490); fn_803E6850 shows the arrows left
-extern "C" GameUI* lbl_8087F490;
 // inferred: multiplayer session (lbl_8087F610)
 namespace MP {
-struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610;
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-#include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 #include "atn/ColorF_unk.h"
 
@@ -57,31 +42,6 @@ inline bool HasTarget_unk(CharaTask* chara) {
     }
     return result;
 }
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: size of a list by reference, and clear() of MSL written with it (names invented)
-template <class V>
-static inline const unsigned int& SizeOf_unk(const V& v) { return v.mSize; }
-template <class V>
-static inline void ClearList_unk(V& v) {
-    unsigned int n = SizeOf_unk(v);
-    v.mSize = SizeOf_unk(v) - n;
-}
 
 Em305VampireMp::Em305VampireMp(atn::Task* parent, EnemyInfo_unk* info) : Em305Vampire(parent, info), m162C(0) {
     mFlag22 = 1;
@@ -92,15 +52,7 @@ Em305VampireMp::Em305VampireMp(atn::Task* parent, EnemyInfo_unk* info) : Em305Va
     std::string dir("database/chara/special/");
     std::string name("db_em305_00_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m14D4.vf0C(path.c_str());
     m1564.LoadRequest("/effect/ef_uc031.efp");
@@ -121,14 +73,7 @@ int Em305VampireMp::vf0C() {
             do {
                 const char* key = csv.fn_8005B9CC();
                 if (strcmp(key, "weaken_route") == 0) {
-                    int id;
-                    do {
-                        id = fn_800DC12C(csv.fn_8005B9CC());
-                        gs::WarpPoint* place = lbl_8087F430->m10D8->FindPlace_unk(id);
-                        if (place != 0) {
-                            m14E8.push_back(place);
-                        }
-                    } while (id != 0);
+                    ReadPlaces_unk(csv, m14E8);
                 } else if (strcmp(key, "door_route") == 0) {
                     int a = fn_800DC12C(csv.fn_8005B9CC());
                     int b = fn_800DC12C(csv.fn_8005B9CC());
@@ -181,10 +126,7 @@ int Em305VampireMp::vf0C() {
         mStatus.m18 |= 0x1C0;
         mStatus.m18 |= 0x1C011;
         mStatus.m18 |= 0x3000000;
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         m15D4 = 2.0f;
         return 1;
     }
@@ -394,7 +336,7 @@ void Em305VampireMp::vf3C(HitMsg_unk* msg, int) {
 }
 
 void Em305VampireMp::vf40(HitMsg_unk* msg) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_802EC280();
         return;
     }
@@ -483,7 +425,7 @@ void Em305VampireMp::vf11C() {
         } else {
             gs::WarpPoint* place = m14E8[m1560];
             atn::Vector3 d(mPos.x - place->mPos.x, 0.0f, mPos.z - place->mPos.z);
-            if (PSVECSquareMag(&d) < 100.0f) {
+            if (d.LengthSq_unk() < 100.0f) {
                 m1560++;
                 if (m1560 >= (int)m14E8.size()) {
                     m1560 = 0;
@@ -496,5 +438,5 @@ void Em305VampireMp::vf11C() {
 
 void Em305VampireMp::vf108() {}
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

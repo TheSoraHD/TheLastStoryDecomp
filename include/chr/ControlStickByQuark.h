@@ -6,7 +6,7 @@
 #include "atn/SoundRef.h"
 
 class EnemyQuarkStand;
-class SwordAttack_unk;
+class Bullet;
 
 namespace chr {
 
@@ -134,7 +134,7 @@ public:
     virtual int vf0C();
     bool fn_80196C68() const; // inferred: can be cancelled
     unsigned char m08[0x14 - 0x08];
-    ::SwordAttack_unk* mAttack; // 0x14
+    ::Bullet* mAttack; // 0x14: inferred: special sword attack
     int mState;                     // 0x18
 };
 
@@ -161,7 +161,7 @@ public:
     virtual int vf0C();
     virtual boost::function<void()> vf10() const;
     virtual void vf1C();
-    int mMtx;   // 0x08: inferred: node matrix of the mat (copied to CharaTask::mF1C)
+    atn::Matrix3x4* mMtx; // 0x08: inferred: node matrix of the mat (copied to CharaTask::mF1C)
     int mCount; // 0x0C: inferred: swings left
 };
 
@@ -196,7 +196,7 @@ public:
     virtual ~ControlThrownAway();
     virtual int vf0C();
     virtual atn::Vector3 vf14() const;
-    int mMtx;    // 0x08: inferred: matrix the character follows
+    atn::Matrix3x4* mMtx; // 0x08: inferred: matrix the character follows
     int mFrames; // 0x0C
 };
 
@@ -206,7 +206,7 @@ public:
     virtual int vf0C();
     virtual boost::function<void()> vf10() const;
     virtual atn::Vector3 vf14() const;
-    int mMtx;          // 0x08
+    atn::Matrix3x4* mMtx; // 0x08
     atn::Vector3 mDir; // 0x0C
 };
 
@@ -363,7 +363,6 @@ public:
     atn::Vector3 mPos; // 0x08
     atn::Vector3 mDir; // 0x14
 };
-
 
 } // namespace chr
 

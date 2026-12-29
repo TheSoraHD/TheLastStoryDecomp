@@ -10,33 +10,9 @@
 #include "game/EnemyTask.h"
 #include "game/PlayerTask.h"
 #include "game/GameSceneFind_unk.h"
-
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameTask* lbl_8087F430;
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
-// inferred: inlined here (the local static is shared with the out-of-line copy in CharaTask.cpp)
-inline CharaListeners_unk* fn_8014F8F4() {
-    static CharaListeners_unk sListeners;
-    return &sListeners;
-}
-// inferred: inlined copy of CharaListeners_unk::fn_8014F860 (name invented)
-static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
-    if (listeners->mEnabled != 0) {
-        for (int i = 0; i < (int)listeners->mList.size(); i++) {
-            CharaListener_unk& listener = listeners->mList[i];
-            if (listener.mId == -1 || id == listener.mId) {
-                listener.mFunc(id, (CharaTask*)chara, arg);
-            }
-        }
-    }
-}
-
-// inferred: flag test through an accessor (the flag word is loaded again before it is changed);
-// name invented
-static inline bool HasCharaFlag_unk(const CharaTask* chara, unsigned int flag) {
-    return (chara->m54C & flag) == flag;
-}
+#include "game/CharaListeners_unk.h"
+#include "game/PlayerManager.h"
+#include "chr/ControlHelpers_unk.h"
 
 // inferred: the four values are built in a temporary (constructor); name invented
 struct Float4Init_unk : public atn::Model::Float4_unk {
@@ -102,7 +78,7 @@ void ReinforcePoint::Start() {
 // inferred: accessor of the game task and search of a place by its id (names invented)
 static inline GameTask* Game_unk() { return lbl_8087F430; }
 static inline gs::WarpPoint* Find_unk(GameScene* table, int id) {
-    for (unsigned int i = 0; i < (unsigned int)table->m78.mSize; i++) {
+    for (unsigned int i = 0; i < table->m78.size(); i++) {
         if (id == table->m78[i].mId) {
             return &table->m78[i];
         }
@@ -119,7 +95,7 @@ void ReinforcePoint::vf10() {
     if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 8) {
         return;
     }
-    if ((mChara->mStatus.m0C & 0x20) == 0x20 && mDown == 0) {
+    if (mChara->mStatus.IsState_unk(0x20) && mDown == 0) {
         mDown = 1;
         mCount++;
     }

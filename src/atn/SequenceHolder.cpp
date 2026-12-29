@@ -6,8 +6,6 @@
 #include <boost/lambda/lambda.hpp>
 #include <boost/lambda/bind.hpp>
 
-// inferred: lookups used through a void* by SequenceControl (see include/atn/SequenceControl.h)
-
 namespace atn {
 
 // inferred: id of the sequence called `name` (0 if there is none)
@@ -28,12 +26,12 @@ SequenceHolder::SequenceHolder() : mCount(0) {
     ReserveUnits_unk(0x80, mUnits);
 }
 
-// inferred: not static and before its caller, so that its literal comes first in the pool; auto-inlined
+// codegen: not static and before its caller, so that its literal comes first in the pool; auto-inlined
 // into fn_800C3990 and the out-of-line copy is removed by the linker (approved exception 2026-11-20)
 void SequenceHolderAddUnit_unk(SequenceHolder* holder, SequenceHolder::SequenceUnitBase* unit) {
     holder->Add_unk(unit);
 }
-// inferred: the copy of the unit through an auto-inlined function too (its destructors are emitted right after it,
+// codegen: the copy of the unit through an auto-inlined function too (its destructors are emitted right after it,
 // before fn_800C3990, as in the original)
 SequenceHolder::SequenceUnit* SequenceHolderCopyUnit_unk(const SequenceHolder::SequenceUnit& unit) {
     return new ((MemoryTag)1, "", "", 0) SequenceHolder::SequenceUnit(unit);
@@ -96,7 +94,7 @@ __declspec(noinline) SequenceHolder::SequenceUnitBase* SequenceHolder::fn_800C3D
     return __Find_unk(this, *boost::lambda::_1 == name);
 }
 
-// inferred: end of the range in a struct of one field: the end is allocated before the words of the member pointer
+// codegen: end of the range in a struct of one field: the end is allocated before the words of the member pointer
 // (0x800C3ED4: add r31, r27, r0; member pointer in r28-r30)
 struct UnitEnd_unk {
     UnitEnd_unk(SequenceHolder::SequenceUnitBase** pos) : mPos(pos) {}
@@ -133,6 +131,5 @@ SequenceHolder::SequenceUnitBase* SequenceHolder::fn_800C3FB0(int index) {
 Task* SequenceHolder::SequenceUnit::vf0C(Task* parent) {
     return mFunc(parent);
 }
-
 
 } // namespace atn

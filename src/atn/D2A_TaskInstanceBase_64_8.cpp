@@ -1,4 +1,5 @@
 #include "atn/D2A_TaskInstanceC.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/D2A_Data.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskApi_unk.h"
@@ -7,19 +8,13 @@
 #include "std/string_members.h"
 #include "atn/D2A_Manager.h"
 #include "atn/Color.h"
+#include "atn/Util_unk.h"
 
 // Instances of d2anime files: each one keeps its own frame and pane values and applies them to the
 // D2A_Task of the file (shared by all the instances of the same path) before drawing it. Three
 // instantiations: <64, 8> (GameUI), <32, 8> (menus, D3AnimeInstance) and <8, 2> (GameUI).
 
-extern "C" unsigned int fn_800DC6B4(const char* s);                  // inferred: string hash
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-extern "C" unsigned long wcslen(const wchar_t* s);
-extern "C" void fn_800D2338(atn::Task* task); // inferred: kills the task
-
-// inferred: functions of the d2anime layout at D2A_Data + 0x10 (automatic names)
-
-// inferred: setters of the layout of a task (names invented; the extra inline level gives the
+// codegen: setters of the layout of a task (names invented; the extra inline level gives the
 // order of the argument loads of the original)
 inline void SetLayoutValue_unk(atn::D2A_Task* task, unsigned int id, float value) {
     task->mData.m10.fn_801FECE0(id, value);
@@ -33,10 +28,6 @@ inline void SetLayoutValue2_unk(atn::D2A_Task* task, unsigned int id, int index,
 inline void SetLayoutValue3_unk(atn::D2A_Task* task, unsigned int id, int index, float value) {
     task->mData.m10.fn_801FEDBC(id, index, value);
 }
-inline void SetLayoutInt_unk(atn::D2A_Task* task, unsigned int id, int value) {
-    task->mData.m10.fn_801FEEFC(id, value);
-}
-
 
 namespace atn {
 
@@ -198,7 +189,7 @@ void D2A_TaskInstanceBase<N, M>::Apply() {
             SetLayoutValue3_unk(mTask, p.mHash, p.mIndex, p.mValue.f);
             break;
         case 5:
-            SetLayoutInt_unk(mTask, p.mHash, p.mValue.i);
+            mTask->mData.m10.fn_801FEEFC(p.mHash, p.mValue.i);
             break;
         }
     }
@@ -436,7 +427,7 @@ template void D2A_TaskInstanceBase<8, 2>::SetValue0_unk(const char* name, float 
 template void D2A_TaskInstanceBase<8, 2>::SetValue1_unk(const char* name, int index, float value);
 template void D2A_TaskInstanceBase<8, 2>::SetNumber_unk(const char* name, int value, int digits);
 
-// inferred: only <8, 2> has it; removed by the linker (its format L"%f\0" is left in the wide string pool).
+// codegen: only <8, 2> has it; removed by the linker (its format L"%f\0" is left in the wide string pool).
 // An explicit specialization is not forced into the link as an explicit instantiation is
 template <>
 void D2A_TaskInstanceBase<8, 2>::SetFloat_unk(const char* name, float value) {

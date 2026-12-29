@@ -8,14 +8,14 @@ namespace std {
 // inferred: push_back of the actions (see Event/EventSpVector_unk.h)
 template <>
 inline void vector<boost::shared_ptr<Event::Action> >::__push_unk(size_type n, const boost::shared_ptr<Event::Action>& x) {
-    size_type c = this->mCap;
+    size_type c = mCap;
     if (n < c) {
         this->__push_fast_unk(n, x);
         return;
     }
     __vec_sp_unk<boost::shared_ptr<Event::Action> >::__push_slow_unk(*this, x);
 }
-// inferred: the elements are destroyed one inline level below (register order of the destroy loop)
+// codegen: the elements are destroyed one inline level below (register order of the destroy loop)
 template <>
 inline void __vec_storage_unk<boost::shared_ptr<Event::Action> >::__shrink_unk(unsigned int newSize) {
     __vec_sp_unk<boost::shared_ptr<Event::Action> >::__shrink_loop_unk(*this, newSize);

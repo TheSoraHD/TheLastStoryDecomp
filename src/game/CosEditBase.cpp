@@ -27,38 +27,26 @@
 #include "game/BattleTask.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "db/WeaponParam_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
+#include "db/EquipParam_unk.h"
+#include "game/MenuCommonTask.h"
+#include "game/PlayerManager.h"
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;                     // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 namespace atn {
 struct GraphicsDevice_unk;
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;                     // inferred: loading screen
-extern "C" atn::SoundRef fn_80117228(int id);      // inferred: plays a system sound effect
 class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
-extern "C" int fn_80219558(int id); // inferred: party member of a character id (negative for others)
-extern "C" WeaponParamEntry_unk* fn_80206C50(int item); // inferred: item data
-extern "C" WeaponParamEntry_unk* fn_80206B14(int second, int item); // inferred: weapon data
-extern "C" EquipParamEntry_unk* fn_8020ED84(int kind, int id);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 #include "atn/D2APoint_unk.h"
 
 #include "atn/RenderSetting_unk.h"
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (the motion blur at 0x240)
 
 
-extern "C" ChaseManager* lbl_8087F098;
 
 // inferred: the eight statics of the .bss (0x807C7CB8-0x807C7D18; one label in the DOL, named after them in
 // symbols.txt)
@@ -71,7 +59,7 @@ static atn::Vector3 sPrevPos = sCenter + atn::Vector3(-700.0f, 0.0f, 100.0f);
 static atn::Vector3 sMainPos = sCenter;
 static atn::Vector3 sNextPos = sCenter + atn::Vector3(700.0f, 0.0f, 100.0f);
 
-// inferred: allocation of a piece of equipment for fn_801CEA98 (name invented). Not static: MWCC emits
+// codegen: allocation of a piece of equipment for fn_801CEA98 (name invented). Not static: MWCC emits
 // it here, so the "" of new opens the string pool as in the original, and inlines it into its caller
 // (the linker drops the copy).
 chr::CharaEquip_unk* NewCharaEquip_unk(int slot, int item, int index, CharaTask* chara, void* data, int c) {
@@ -147,7 +135,7 @@ CosEditBase::CosEditBase(atn::Task* parent)
 
 CosEditBase::~CosEditBase() {}
 
-// inferred: inline helper of vf10 (its temporaries are below the caller's on the stack)
+// codegen: inline helper of vf10 (its temporaries are below the caller's on the stack)
 inline void SetCharaRot_unk(CosEditBase* self) {
     if (self->mChara[0]) {
         self->mChara[0]->fn_801E9218(atn::Vector3(0.0f, self->mE0, 0.0f), sScale);
@@ -235,7 +223,7 @@ void CosEditBase::vf20() {
     if (m96) {
         int ready = 1;
         for (int i = 0; i < m4C; i++) {
-            if (m50[i].mAnime && ((atn::D3Anime*)m50[i].mAnime)->mState == 1) {
+            if (m50[i].mAnime && m50[i].mAnime->mState == 1) {
                 ready = 0;
                 break;
             }
@@ -294,7 +282,7 @@ void CosEditBase::fn_801CD648() {
         }
     } else {
         if (mChara[0]) {
-            if (fn_8050FD20() && ((NewCampTask*)m48)->m458 >= 25.0f) {
+            if (fn_8050FD20() && m48->m458 >= 25.0f) {
                 mChara[0]->mVisible = 1;
             } else {
                 mChara[0]->mVisible = 0;
@@ -370,7 +358,7 @@ void CosEditBase::fn_801CDA00(CosEditList_unk* list) {
                     sprintf(name, "scroll_point");
                     task = AnimeTask_unk(base);
                     pos = task->fn_801F4E8C(fn_800DC6B4(name));
-                    scroll->GetTask()->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+                    scroll->GetTask()->SetValues1_unk("basePos", *&pos);
                 }
             }
             for (int i = 0; i < 13; i++) {
@@ -384,7 +372,7 @@ void CosEditBase::fn_801CDA00(CosEditList_unk* list) {
                     sprintf(name, "camp_list%d", i + 1);
                     task = AnimeTask_unk(base);
                     pos = task->fn_801F4E8C(fn_800DC6B4(name));
-                    item->GetTask()->SetValues1_unk("base_point", *(atn::D2A_DrawRect*)&pos);
+                    item->GetTask()->SetValues1_unk("base_point", *&pos);
                 }
             }
         }
@@ -400,15 +388,16 @@ void CosEditBase::vf14() {
 
 void CosEditBase::vf64() {}
 
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) NewCampPair_unk* CosEditBase::fn_801CDD9C(int step) {
     if (!mChara[0]) {
         return 0;
     }
     int count;
     if (m1E0 == 0) {
-        count = ((NewCampTask*)m48)->m1224.mSize;
+        count = m48->m1224.mSize;
     } else {
-        count = ((NewCampTask*)m48)->m1268.mSize;
+        count = m48->m1268.mSize;
     }
     int index = m100 + step;
     if (index < 0) {
@@ -418,9 +407,9 @@ __declspec(noinline) NewCampPair_unk* CosEditBase::fn_801CDD9C(int step) {
         index = 0;
     }
     if (m1E0 == 0) {
-        return &((NewCampTask*)m48)->m1224.mData[index];
+        return &m48->m1224.mData[index];
     }
-    return &((NewCampTask*)m48)->m1268.mData[index];
+    return &m48->m1268.mData[index];
 }
 
 // inferred: face id of a costume chara (name invented)
@@ -466,9 +455,9 @@ void CosEditBase::fn_801CDE14(NewCampPair_unk* member, int dir) {
     }
     int count;
     if (m1E0 == 0) {
-        count = ((NewCampTask*)m48)->m1224.mSize;
+        count = m48->m1224.mSize;
     } else {
-        count = ((NewCampTask*)m48)->m1268.mSize;
+        count = m48->m1268.mSize;
     }
     if ((m100 += mF4) < 0) {
         m100 = count - 1;
@@ -487,7 +476,7 @@ static inline bool IsFace_unk(int id, int face) {
 }
 static inline bool IsPair_unk(const CostumeEditChara* chara, int id) { return id == chara->mFace; }
 // inferred: the character of one side becomes the main one and the main one goes to the other side
-static inline void Shift_unk(CostumeEditChara* const& from, CostumeEditChara*& main, CostumeEditChara*& to) {
+static inline void Shift_unk(CostumeEditChara* from, CostumeEditChara*& main, CostumeEditChara*& to) {
     CostumeEditChara* old = main;
     to = old;
     main = from;
@@ -530,7 +519,7 @@ void CosEditBase::fn_801CE148(NewCampPair_unk* member) {
         Shift_unk(mChara[1], mChara[0], mChara[2]);
         NewCampPair_unk* next = fn_801CDD9C(1);
         if (!next) {
-            next = ((NewCampTask*)m48)->m1268.mData;
+            next = m48->m1268.mData;
         }
         if (IsPair_unk(mChara[2], next->mId)) {
             mChara[1] = 0;
@@ -633,7 +622,7 @@ void CosEditBase::fn_801CEA50(int member, CharaTask* chara, int slot, int a, int
 }
 
 // inferred: shows item `item` in `slot` on `chara` and on every character using the same model
-// inferred: the parameter `a` (not read) is reused for the inventory index (registers of the original)
+// codegen: the parameter `a` (not read) is reused for the inventory index (registers of the original)
 void CosEditBase::fn_801CEA98(int member, CharaTask* chara, int slot, int item, int a, int b, int c, int d) {
     a = slot + member * 4;
     if (b) {

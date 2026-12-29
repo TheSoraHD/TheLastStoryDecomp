@@ -1,5 +1,6 @@
 // inferred: heap of the DWC (Nintendo Wi-Fi Connection) library: a 1 MB atn::DLAllocator taken from
 // the engine memory manager, with the alloc/free callbacks given to the SDK. Name invented.
+#include "atn/DwcAllocator_unk.h"
 #include "IAllocator.h"
 #include "atn/net/Manager.h"
 #include "atn/DLAllocator.h"
@@ -7,17 +8,12 @@
 #include "atn/Memory.h"
 
 
-
-
-// inferred: network manager (its mutex: lock 0x80509A88, unlock 0x80509A90)
-extern "C" atn::net::Manager* lbl_8087F628;
-
 IAllocator* lbl_8087F878;
 
 extern "C" void fn_8050D3E8() {
     atn::MemoryManager* mgr = atn::MemoryManager::Instance();
     mgr->mUseMutex = 1;
-    lbl_8087F878 = (IAllocator*)new ((MemoryTag)5, "", "", 0) atn::DLAllocator;
+    lbl_8087F878 = new ((MemoryTag)5, "", "", 0) atn::DLAllocator;
     void* base = atn::MemoryManager::Instance()->AllocFromMem2(0x100000, 0x20, (MemoryTag)5, "", "", 0, 0);
     ((atn::DLAllocator*)lbl_8087F878)->fn_80084EE8(base, 0x100000, "DwcAllocator");
 }
@@ -56,7 +52,7 @@ extern "C" void fn_8050D5B8(int name, void* p, unsigned long size) {
 }
 
 // inferred: alloc callback of another library (32-byte aligned)
-extern "C" void* fn_8050D67C(int arg, unsigned long size) {
+extern "C" void* fn_8050D67C(int arg, long size) {
     lbl_8087F628->fn_80509A88();
     void* p = lbl_8087F878->vf0C(size, 0x20, 5, "DWCAlloc");
     lbl_8087F628->fn_80509A90();

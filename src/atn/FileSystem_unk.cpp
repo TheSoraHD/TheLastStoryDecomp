@@ -4,16 +4,14 @@
 #include "atn/FileList.h"
 #include "atn/LH_Binary.h"
 #include "atn/PfsArchive_unk.h"
+#include "sdk/msl.h"
 #include <string.h>
 #include <ctype.h>
 #include "std/string.h"
 #include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
-
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int DVDConvertPathToEntrynum(const char* name);                  // inferred: opens the archive file
-extern "C" std::string fn_8006AC08(const std::string& path);     // inferred: extension of a path
-
+#include "sdk/dvd.h"
+#include "atn/Helpers_unk.h"
 
 // inferred: directory of the archive file table (0x18 bytes)
 struct PfsDir_unk {
@@ -33,26 +31,15 @@ struct PfsTable_unk {
     PfsDir_unk mDirs[1]; // 0x10, then the name offsets of the directories and of the files
 };
 
-
 namespace atn {
 
-// inferred: copy of the path only when it is not the same buffer
-inline void __CopyName_unk(char* dst, const char* src) {
-    if (src != dst) {
-        memcpy(dst, src, strlen(src) + 1);
-    }
-}
-
-template <class A, class B>
-static inline bool IterNe_unk(A a, B b) {
-    return a.mNode != b.mNode;
-}
 PfsArchive_unk* Loader::fn_8046F460(const char* path) {
     if (*path == '/') {
         path++;
     }
     unsigned int hash = fn_800DC6B4(path);
-    for (std::list<PfsArchive_unk*>::iterator it(mArchives.begin()); IterNe_unk(it, ((const std::list<PfsArchive_unk*>&)mArchives).end()); ++it) {
+    for (std::list<PfsArchive_unk*>::iterator it(mArchives.begin());
+         IterNe_unk(it, ((const std::list<PfsArchive_unk*>&)mArchives).end()); ++it) {
         if (hash == (*it)->mHash) {
             return *it;
         }
@@ -60,7 +47,7 @@ PfsArchive_unk* Loader::fn_8046F460(const char* path) {
     return 0;
 }
 
-// inferred: the loop runs over const_iterators (registers of the list end and the iterator)
+// codegen: the loop runs over const_iterators (registers of the list end and the iterator)
 int Loader::fn_8046F4D4(const char* path) {
     const std::list<PfsArchive_unk*>& mounted = mMounted;
     for (std::list<PfsArchive_unk*>::const_iterator it = mounted.begin(); it != mounted.end(); ++it) {
@@ -71,7 +58,7 @@ int Loader::fn_8046F4D4(const char* path) {
     return 0;
 }
 
-// inferred: the loop runs over const_iterators (registers of the list end and the iterator)
+// codegen: the loop runs over const_iterators (registers of the list end and the iterator)
 int Loader::fn_8046F544(FileList* out, const char* dir, const char* ext, int flags) {
     int count = 0;
     const std::list<PfsArchive_unk*>& mounted = mMounted;
@@ -242,7 +229,7 @@ void* PfsArchive_unk::fn_8046FD2C(int index) {
     return (char*)((PfsHandle_unk*)&mData)->fn_80470564() + mEntries[index].mOffset;
 }
 
-// inferred: function without calls, dropped by the linker: the string pool of the original starts with "pfs"
+// codegen: function without calls, dropped by the linker: the string pool of the original starts with "pfs"
 // (0x80755B88), which no function of the .dol uses (approved 2026-12-22 for the strings of dropped functions)
 bool IsPfsName_unk(const char* path) { return strstr(path, "pfs") != 0; }
 

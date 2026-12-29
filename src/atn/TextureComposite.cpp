@@ -5,32 +5,9 @@
 #include "atn/IRender.h"
 #include "atn/TextureComposite.h"
 #include "atn/PostFxManager.h"
-
-// inferred: GX/OS functions not in atn/GXDecl.h (enums as int)
-extern "C" {
-int GXGetTexObjFmt(const GXTexObj* obj);
-unsigned int GXGetTexBufferSize(unsigned short width, unsigned short height, unsigned int format, unsigned char mipmap,
-                                unsigned char maxLod);
-void GXInvalidateTexAll();
-void GXFlush();
-void GXSetTevKColor(int id, GXColor color);
-void GXSetTevKColorSel(int stage, int sel);
-void GXSetTevKAlphaSel(int stage, int sel);
-void GXSetTevSwapModeTable(int table, int red, int green, int blue, int alpha);
-void GXSetTevSwapMode(int stage, int rasSel, int texSel);
-void GXSetTevColorIn(int stage, int a, int b, int c, int d);
-void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
-void GXSetTevColorOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
-void GXSetTevAlphaOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
-void DCInvalidateRange(void* addr, unsigned int size);
-void DCFlushRange(void* addr, unsigned int size);
-}
-
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" void fn_800C0FBC(void* image, int format, int width, int height); // inferred: untiles an image
-extern "C" void fn_8006945C(const unsigned char* src, int width, int height, unsigned char* dst); // inferred: DXT1
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void GXDrawDone();
+#include "sdk/os.h"
+#include "atn/RenderSystem_unk.h"
+#include "atn/FileUtil_unk.h"
 
 
 // inferred: reverses the four 2-bit indices of a byte (name invented)
@@ -70,7 +47,7 @@ extern "C" void fn_800D6BE0(unsigned char* dst, const unsigned char* src, int wi
         }
     } else {
         int half = bw / 2;
-        // inferred: block counter in a struct of one field: the original gives it r7, before the terms of the
+        // codegen: block counter in a struct of one field: the original gives it r7, before the terms of the
         // destination (r8 and r9, 0x800D6CF8); a plain local goes in r29 or r30
         struct {
             int i;
@@ -133,7 +110,7 @@ void TextureComposite::Request_unk(Texture_unk* texture, int format) {
     atn::RenderManager::instance_->AddRender(this, 1, 0.0f);
 }
 
-// inferred: not inline; every use is auto-inlined and the out-of-line copy is removed by the linker,
+// codegen: not inline; every use is auto-inlined and the out-of-line copy is removed by the linker,
 // but its 255.0f stays first in .sdata2 (before the 0.25f of MaskIntensitySingle::vf0C)
 GXColor CompositeColor_unk::ToGX() const {
     GXColor c;

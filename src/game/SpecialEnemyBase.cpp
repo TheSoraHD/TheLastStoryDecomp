@@ -1,7 +1,9 @@
 #include "game/GameUI.h"
+#include "game/VecHelpers_unk.h"
 #include "game/GameTask.h"
 #include "game/SpecialEnemyBase.h"
 #include "atn/Csv.h"
+#include "atn/ColliTest_unk.h"
 #include "math/VecAssign_unk.h"
 #include "atn/ColliBase.h"
 #include "game/GimmickCommon.h"
@@ -67,31 +69,22 @@
 #include "game/LastCocoonChrysalis.h"
 #include "game/Np131LivingArmor.h"
 #include "atn/RenderManager.h"
+#include "sdk/mtx.h"
+#include "atn/SoundRef.h"
+#include "game/PlayerManager.h"
+#include "db/CharaIdTable_unk.h"
+#include "sdk/msl.h"
+#include <stdlib.h>
+#include <math.h>
+#include "gmk/GimmickMath_unk.h"
+#include "game/AimResult_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int atoi(const char* s);
-extern "C" double cos(double x);
-extern "C" double acos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;  // inferred: player manager
-extern "C" CharaIdEntry_unk* fn_8020924C(int id);
-// inferred: debug menu entries (as in gmk/SwingObject.cpp)
 // inferred: the field task (lbl_8087F430): event flags (fn_80370A78/fn_80370AE4), global flags
 // (fn_80370174/fn_80370320) and its camera (GameCamera::m7FC sub mode, mCamera position, target and
 // inverse view matrix)
-extern "C" GameTask* lbl_8087F430;
 namespace atn {
-struct Camera;
 }
 typedef atn::Camera Camera_unk;
-// inferred: segment against sphere test; the segment is the camera eye and its point at 800 (contiguous in the original)
-extern "C" int fn_80051B70(const Segment_unk* line, const atn::Vector3* sphere);
-extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 // inferred: reference to a flag of the data files ("G" = global flag, else event flag); names invented
 // inferred: half size of the mark (passed to GameUI::fn_803E3050) and its screen center
@@ -136,7 +129,7 @@ int SpecialEnemyBase::fn_805A3D68(char* name, const char* params) {
     return 0;
 }
 
-// inferred: instantiated right after its first use, as in atn/FileUtil_unk (0x80069BF4): its
+// codegen: instantiated right after its first use, as in atn/FileUtil_unk (0x80069BF4): its
 // "basic_string: out_of_range" follows the strings of fn_805A3D68 in the pool (the linker drops the copy)
 template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;
 
@@ -192,7 +185,7 @@ dead:
 }
 
 void SpecialEnemyBase::fn_805A4188(HitMsg_unk* msg) {
-    if ((mStatus.m0C & 0x40) != 0x40 && mC58.m11C.fn_8011D21C() == 0) {
+    if (!mStatus.IsState_unk(0x40) && mC58.m11C.fn_8011D21C() == 0) {
         if (msg->mAttacker != 0 && msg->mAttacker->mFlag28) {
             mC58.m11C.fn_8011CD84(this, 1);
         } else if (mC58.m11C.m08 >= 0 && mC58.m11C.m00 >= 2) {
@@ -210,7 +203,7 @@ void SpecialEnemyBase::fn_805A4254() {
     float scale = 1.0f;
     atn::Vector3 rot = mRot;
     if (m55C == 2) {
-        if (m1400.mSize >= 2 && fn_8017B3C0()) {
+        if (m1400.size() >= 2 && fn_8017B3C0()) {
             fn_8017B434();
         }
     } else if (m55C == 7) {
@@ -226,7 +219,7 @@ void SpecialEnemyBase::fn_805A4254() {
         if ((mC58.m11C.m20 & 1) == 1) {
             scale *= 0.3f;
         }
-        if (m1400.mSize >= 2) {
+        if (m1400.size() >= 2) {
             bool loop = false;
             if (m140C >= 0 && mFlagB14) {
                 loop = true;
@@ -256,14 +249,14 @@ int SpecialEnemyBase::fn_805A45F8(float radius, float angle, float rotOffset) {
     PSMTXMultVec(m.m, &front, &front);
     PSMTXRotRad(m2, 'y', rotOffset);
     PSMTXMultVec(m2, &front, &front);
-    float limit = cos(0.017453292f * angle);
+    float limit = cos(atn::DegToRad_unk(angle));
     if (lbl_8087F8A0 != 0) {
         for (CharaTask* c = (CharaTask*)lbl_8087F8A0->mHead; c != 0; c = ((EnemyTask*)c)->mNext) {
-            if (c->CanAct_unk() && (c->m54C & 0x2000) != 0x2000 && !c->fn_8016F3D0(this, 1)) {
+            if (c->CanAct_unk() && !c->IsFlag54C_unk(0x2000) && !c->fn_8016F3D0(this, 1)) {
                 atn::Vector3 d = c->mPos - mPos;
-                float len = PSVECSquareMag(&d);
+                float len = d.LengthSq_unk();
                 if (len > 0.0f) {
-                    PSVECNormalize(&d, &d);
+                    d.Normalize_unk();
                 }
                 if (!(len > radius * radius) && !(PSVECDotProduct(&front, &d) < limit)) {
                     count++;
@@ -273,11 +266,11 @@ int SpecialEnemyBase::fn_805A45F8(float radius, float angle, float rotOffset) {
     }
     if (EnemyManager::sInstance != 0) {
         for (EnemyTask* c = EnemyManager::sInstance->mHead; c != 0; c = c->mNext) {
-            if (c->CanAct_unk() && (c->m54C & 0x2000) != 0x2000 && !c->fn_8016F3D0(this, 1)) {
+            if (c->CanAct_unk() && !c->IsFlag54C_unk(0x2000) && !c->fn_8016F3D0(this, 1)) {
                 atn::Vector3 d = c->mPos - mPos;
-                float len = PSVECSquareMag(&d);
+                float len = d.LengthSq_unk();
                 if (len > 0.0f) {
-                    PSVECNormalize(&d, &d);
+                    d.Normalize_unk();
                 }
                 if (!(len > radius * radius) && !(PSVECDotProduct(&front, &d) < limit)) {
                     count++;
@@ -315,16 +308,6 @@ void SpecialEnemyBase::fn_805A4A1C(SpecialFlag_unk* flag, int value) {
     }
 }
 
-// inferred: screen position of `pos` (as in game/Em206EggMonster.cpp; name invented)
-static inline atn::Vector3 ToScreen_unk(const atn::Vector3& pos) {
-    atn::Vector3 r = atn::RenderManager::instance_->GetScreenPosition(pos);
-    return r;
-}
-
-// inferred: name invented
-static inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return (a - b).Length_unk();
-}
 // inferred: aim of the crossbow at the enemy (same test as Em206EggMonster::fn_802C5F5C): marks it on the
 // HUD; 1 when the camera ray hits it
 int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
@@ -338,21 +321,19 @@ int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
         line.mStart = field->mCamera.mCamera.mPos;
         line.mEnd = field->mCamera.mCamera.mTarget;
         line.mEnd -= line.mStart;
-        PSVECNormalize(&line.mEnd, &line.mEnd);
+        line.mEnd.Normalize_unk();
         line.mEnd *= 800.0f;
         line.mEnd += line.mStart;
         atn::Sphere sphere;
-        atn::VecAssign_unk(sphere.mCenter, ((const atn::Matrix3x4*)aim->mNode)->GetTrans_unk() + aim->mOffset);
+        atn::VecAssign_unk(sphere.mCenter, GetNodePos_unk(aim->mNode) + aim->mOffset);
         sphere.mRadius = aim->mRadius;
         atn::Sphere target = sphere;
-        float dist = Distance_unk(target.mCenter, field->mCamera.mCamera.mPos);
+        float dist = Dist_unk(target.mCenter, field->mCamera.mCamera.mPos);
         atn::Vector3 lo(-sphere.mRadius, -sphere.mRadius, 0.0f);
         atn::Vector3 hi(sphere.mRadius, sphere.mRadius, 0.0f);
         Mtx m;
         __MtxCopy(m, field->mCamera.mCamera.mInvView.m);
-        m[0][3] = 0.0f;
-        m[1][3] = 0.0f;
-        m[2][3] = 0.0f;
+        ClearTrans_unk(m);
         PSMTXMultVec(m, &lo, &lo);
         PSMTXMultVec(m, &hi, &hi);
         atn::Vector3 a = sphere.mCenter + lo;
@@ -363,7 +344,7 @@ int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
         atn::Vector2_unk size(0.5f * atn::Abs_unk(a.x - b.x), 0.5f * atn::Abs_unk(a.y - b.y));
         size.x += 12.0f;
         size.y += 12.0f;
-        if (fn_80051B70(&line, &target.mCenter) != 0 && fn_803ABE54(&line.mStart, &target.mCenter, target.mRadius) != 0) {
+        if (fn_80051B70(&line, &target) != 0 && fn_803ABE54(&line.mStart, &target.mCenter, target.mRadius) != 0) {
             lbl_8087F490->fn_803E6ADC(sphere.mCenter + lo, sphere.mCenter + hi);
             fn_800C31F4(sSound, 0, -1, 1.0f);
             return 1;
@@ -409,7 +390,7 @@ void SpecialEnemyBase::vf118(HitMsg_unk* hit) {
             }
         }
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf44();
     }
 }
@@ -427,7 +408,7 @@ extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float 
                 dist -= size->mSphere.mRadius;
             }
             if (dist <= radius) {
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
                 atn::Vector3 v;
                 v.Assign_unk(*dir);
                 v.y = 0.0f;
@@ -450,5 +431,5 @@ void SpecialEnemyBase::fn_805A5220(atn::MindowsFolder* group) {
     group->fn_8008771C("moveSpeed", &m568, 0.0f, 9999.0f, 0.05f, 0, 0);
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

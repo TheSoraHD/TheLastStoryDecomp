@@ -39,8 +39,8 @@ class RenderManager {
 public:
     atn::Texture_unk* fn_804ABF44();
     atn::IRenderLayer* fn_804ABEEC(int i) { return mLayers[i]; } // inferred: weak copy 0x804ABEEC
-    inline void fn_8052C6C0();
-    inline void fn_8052C6CC(const atn::Camera*);
+    void fn_8052C6C0() { m554 = 1; }
+    void fn_8052C6CC(const atn::Camera* camera) { m558 = *camera; }
 
     // inferred: callback run around the frame (0x18 bytes; constructor 0x800BD94C)
     struct FrameCallbackEntry {
@@ -91,7 +91,7 @@ public:
     // game/MapManager.cpp); name invented
     inline void SetMapHit_unk(MapHitFunc_unk func, void* arg);
     inline void Push_unk(const DrawCmd_unk& cmd); // inferred: queues a draw command (defined in atn/ModelDraw_unk.cpp)
-    inline int GetPass_unk() const; // inferred: weak copy 0x8008E2D4 (defined in atn/Model.cpp); name invented
+    int GetPass_unk() const { return m2F8; } // inferred: weak copy 0x8008E2D4 (atn/Model.cpp); name invented
     // inferred: weak copy 0x80116BD4 (game/Event/Path area); the callers that do not inline it call it on
     // fn_8008B964(); name invented
     void SetCamera_unk(const Camera& camera) { mCamera = camera; }
@@ -147,7 +147,7 @@ public:
 
 } // namespace atn
 
-// inferred: the getter of the render manager (atn::RenderManager::instance_). Inline: the callers that stay
+// codegen: the getter of the render manager (atn::RenderManager::instance_). Inline: the callers that stay
 // under the inlining budget read instance_ directly; the others call the weak copy 0x8008B964, emitted by
 // atn/Model.cpp after its first use (fn_8008B140).
 extern "C" inline atn::RenderManager* fn_8008B964() {

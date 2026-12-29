@@ -5,28 +5,11 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "atn/D2A_TaskInstanceC.h"
-
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" double sqrt(double x);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-
-// inferred: d2anime task functions (automatic names)
-
-
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-
-// inferred: frustum of the camera of the render manager and sphere test (inlined; names invented)
-static inline Frustum_unk* GetFrustum_unk(atn::RenderManager* manager) {
-    return &manager->mCamera.mFrustum;
-}
-static inline bool IsCulled_unk(Frustum_unk* frustum, const atn::Sphere& sphere) {
-    return frustum->fn_8004FF58(&sphere) == 0;
-}
+#include "sdk/mtx.h"
+#include <math.h>
+#include "atn/D3AnimeHelpers_unk.h"
 
 namespace atn {
-
 
 D3AnimeInstance* D3AnimeInstance::Create(Task* parent, const char* name, int load) {
     if (parent != 0) {
@@ -104,19 +87,19 @@ inline float GetScaleX_unk(const Matrix3x4& m) {
     float z = m.m[2][0];
     float y = m.m[1][0];
     Vector3 v(m.m[0][0], y, z);
-    return PSVECMag(&v);
+    return v.Length_unk();
 }
 inline float GetScaleY_unk(const Matrix3x4& m) {
     float z = m.m[2][1];
     float y = m.m[1][1];
     Vector3 v(m.m[0][1], y, z);
-    return PSVECMag(&v);
+    return v.Length_unk();
 }
 inline float GetScaleZ_unk(const Matrix3x4& m) {
     float z = m.m[2][2];
     float y = m.m[1][2];
     Vector3 v(m.m[0][2], y, z);
-    return PSVECMag(&v);
+    return v.Length_unk();
 }
 inline Vector3 GetScale_unk(const Matrix3x4& m) { return Vector3(GetScaleX_unk(m), GetScaleY_unk(m), GetScaleZ_unk(m)); }
 inline Vector3 GetPos_unk(const Matrix3x4& m) { return Vector3(m.m[0][3], m.m[1][3], m.m[2][3]); }
@@ -130,7 +113,7 @@ inline float SafeInv_unk(float x) {
 inline bool IsVisible_unk(const Vector3& pos) {
     Sphere sphere;
     sphere.mCenter = pos + Vector3(300.0f, 300.0f, 0.0f);
-    ::Frustum_unk* frustum = GetFrustum_unk(RenderManager::instance_);
+    ::Frustum_unk* frustum = &RenderManager::instance_->mCamera.mFrustum;
     sphere.mRadius = sqrt(300.0f * 300.0f + 300.0f * 300.0f + 0.0f * 0.0f);
     return !IsCulled_unk(frustum, sphere);
 }
@@ -177,43 +160,7 @@ void D3AnimeInstance::UpdateMtx() {
     __MtxCopy(mtx.m, m);
 }
 
-// inferred: matrix helpers of the engine (names invented)
-static inline Matrix3x4 MakeScale_unk(const Vector3& v) {
-    Matrix3x4 r;
-    PSMTXScale(r.m, v.x, v.y, v.z);
-    return r;
-}
-static inline Matrix3x4 MakeTrans_unk(const Vector3& v) {
-    Matrix3x4 r;
-    PSMTXTrans(r.m, v.x, v.y, v.z);
-    return r;
-}
-inline Matrix3x4 operator*(const Matrix3x4& a, const Matrix3x4& b) {
-    Matrix3x4 r;
-    PSMTXConcat(a.m, b.m, r.m);
-    return r;
-}
-inline Vector3 operator*(const Matrix3x4& m, const Vector3& v) {
-    Vector3 r(v);
-    PSMTXMultVec(m.m, &r, &r);
-    return r;
-}
-// inferred: scale matrix from components (the vector temporary is built inside)
-static inline Matrix3x4 MakeScale_unk(float x, float y, float z) {
-    return MakeScale_unk(Vector3(x, y, z));
-}
-// inferred: m = m * trans(x, y, z); the translation is declared before the product (stack order)
-static inline void Translate_unk(Matrix3x4& m, float x, float y, float z) {
-    Matrix3x4 t = MakeTrans_unk(Vector3(x, y, z));
-    m = m * t;
-}
-
-// inferred: DrawHelper singleton accessor (weak copy fn_800F7250 in other units; read through it the
-// pointer is reloaded in the registers of the original)
-static inline DrawHelper* GetDrawHelper_unk() {
-    return lbl_8087EEB0;
-}
-// inferred: the screen size is converted before the camera view is read (volatile registers of the original)
+// codegen: the screen size is converted before the camera view is read (volatile registers of the original)
 void D3AnimeInstance::Draw() {
     int iw = lbl_8087EEE0->mWidth;
     int ih = lbl_8087EEE0->mHeight;

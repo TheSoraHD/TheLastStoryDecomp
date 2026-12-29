@@ -1,4 +1,5 @@
 #include "game/CosEditProtector.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/D2A_Data.h"
 #include "game/GameTask.h"
 #include "game/NewCampTask.h"
@@ -22,28 +23,21 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "db/ItemParam_unk.h"
 #include "db/WeaponParam_unk.h"
+#include "atn/NumberFormat_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
+#include "db/ReverbPresetParam_unk.h"
+#include "sdk/msl.h"
 
 // Third file of CosEditProtector (inferred file name, game/CosEditProtector.cpp and
 // game/CosEditPalette_unk.cpp have the rest): the equipment lists of the costume menu (states 0, 2,
 // 3, 11-13), their item lists and the std::sort copies of the lists.
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s);          // inferred: string hash
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;                                // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" atn::SoundRef fn_80117228(int id);                 // inferred: plays a system sound effect
-extern "C" const wchar_t* fn_80116FC0(int a, int id);         // inferred: system text
-extern "C" GameTask* lbl_8087F430;                            // inferred: field
 // inferred: not used by this file (only its __sinit is left; as game/CosEditPalette_unk.cpp)
 static atn::Vector3 sHidePos(0.0f, -600.0f, 0.0f);
 
 
-// inferred: face (member id) of the selected member; name invented
-static inline int SelectedFace_unk(CosEditBase* menu) {
-    return menu->fn_801CF334()->mFace;
-}
-// inferred: equipment of a member; name invented
+// codegen: equipment of a member; name invented
 // (not static: the original emits the copies of GetEquip_unk and Order at the start of the file, 0x801D80A0; the
 // linker drops this one)
 Inventory::Equip_unk* EquipOf_unk(int member) {
@@ -53,10 +47,6 @@ Inventory::Equip_unk* EquipOf_unk(int member) {
 // inferred: the common menu task (read before the arguments of the call); name invented
 static inline MenuCommonTask* Menu_unk() {
     return MenuCommonTask::sInstance;
-}
-// inferred: character of the selected member; name invented
-static inline CharaTask* SelectedChara_unk(CosEditBase* menu) {
-    return menu->fn_801CF334()->mChara;
 }
 // inferred: state 0, the top page: four slots (two protectors, two equipments) and the costume
 // page; A opens the list of the slot, B closes the menu
@@ -88,7 +78,7 @@ void CosEditProtector::fn_801D80BC() {
         mSelect->fn_801E7EA8(0, 1);
         break;
     }
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         if (m1B98 == 4) {
             if (lbl_8087F430->fn_80370174(0xC6) == 0) {
@@ -151,10 +141,8 @@ void CosEditProtector::fn_801D80BC() {
     }
 }
 
-extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int a, int b); // inferred: moves a list cursor
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);                  // inferred: wide sprintf
-extern "C" const wchar_t lbl_808813D0;
 #include "atn/TextTable_unk.h"
+#include "atn/D2A_LayoutValue_unk.h"
 #include "db/CharaIdTable_unk.h" // fn_8020924C: character data (its name and face icon)
 #include "std/vector_podbuf_unk.h"
 
@@ -165,7 +153,6 @@ static inline CosEditWeaponItem_unk* NewWeaponItems_unk(unsigned int n) {
 }
 
 STD_VECTOR_PODBUF_PUSH_UNK(CosEditItem_unk)
-extern "C" int fn_80219558(int id);            // inferred: party member of a character id
 
 // inferred: puts the cursor of the list `list` on the entry of `item`, keeping its row on the page (the protector
 // list has its own function, CosEditProtector::fn_801E7098); name invented
@@ -200,7 +187,7 @@ void CosEditProtector::fn_801D8560() {
             }
         }
     }
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         if (mB34[m1E4].mSize != 0 && m80 < (int)mB34[m1E4].mSize) {
             CharaTask* chara = SelectedChara_unk(this);
@@ -234,7 +221,7 @@ void CosEditProtector::fn_801D8560() {
                 }
                 int other = fn_80219558(e->mOwner);
                 Inventory::Equip_unk* own = EquipOf_unk(member);
-                CharaTask* otherChara = (CharaTask*)((NewCampTask*)m48)->fn_80530384(other).m04;
+                CharaTask* otherChara = m48->fn_80530384(other).m04;
                 CosEditItem_unk back;
                 back.Clear_unk();
                 back.mItem = cur;
@@ -242,7 +229,7 @@ void CosEditProtector::fn_801D8560() {
                 back.mIndex = own->mProtectors[m1E4].mId;
                 back.mOwner = -1;
                 back.mEnabled = 1;
-                if (((EquipParamEntry_unk*)cur)->fn_8020EF4C()) {
+                if (cur->fn_8020EF4C()) {
                     fn_801DC42C(other, otherChara, &back, 0, 0);
                     ok = fn_801DC42C(member, chara, e, 0, 0);
                 } else {
@@ -310,7 +297,7 @@ void CosEditProtector::fn_801D8CC4() {
             MenuCommonTask::sInstance->fn_804A3C24(data->mText, 0);
         }
     }
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         if (fn_801D5420(fn_801CF334()->mFace, m1E4) == 0) {
             fn_80117228(0xB);
@@ -339,7 +326,7 @@ void CosEditProtector::fn_801D8CC4() {
                     return;
                 }
                 int other = fn_80219558(e->mOwner);
-                CharaTask* otherChara = (CharaTask*)((NewCampTask*)m48)->fn_80530384(other).m04;
+                CharaTask* otherChara = m48->fn_80530384(other).m04;
                 CosEditWeaponItem_unk back;
                 back.mItem = cur;
                 back.mId = cur->fn_80206BE4();
@@ -397,7 +384,7 @@ void CosEditProtector::fn_801D8CC4() {
 // inferred: state 11, the best equipment page: A applies it (state 12) or takes everything off
 // (state 13), B goes back
 void CosEditProtector::fn_801D924C() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         switch (m1BBC) {
         case 1:
@@ -440,25 +427,12 @@ void CosEditProtector::fn_801D9388() {
     vf34(0);
 }
 
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 
 typedef MslIter_unk<CosEditItem_unk> CosEditItemIter_unk;
-// inferred: release asserts (empty). The original is over the inlining budget (R3) in the sorts with the two
+// codegen: release asserts (empty). The original is over the inlining budget (R3) in the sorts with the two
 // predicates in the anonymous namespace below and in fn_801E07A4 (their iterator operators, vector accessors,
 // selection sort and predicate are called out of line): the predicates and the begin()/end() of the weapon
 // lists are larger than their code; names invented
-#define COSEDIT_ASSERT_UNK(x) ((void)0)
-#define COSEDIT_ASSERT10_UNK(x)                                                                              \
-    COSEDIT_ASSERT_UNK(x);                                                                                   \
-    COSEDIT_ASSERT_UNK(x);                                                                                   \
-    COSEDIT_ASSERT_UNK(x);                                                                                   \
-    COSEDIT_ASSERT_UNK(x);                                                                                   \
-    COSEDIT_ASSERT_UNK(x);                                                                                   \
-    COSEDIT_ASSERT_UNK(x);                                                                                   \
-    COSEDIT_ASSERT_UNK(x);                                                                                   \
-    COSEDIT_ASSERT_UNK(x);                                                                                   \
-    COSEDIT_ASSERT_UNK(x);                                                                                   \
-    COSEDIT_ASSERT_UNK(x)
 
 inline CosEditItemIter_unk CosEditBegin_unk(std::vector<CosEditItem_unk>& list);
 inline CosEditItemIter_unk CosEditEnd_unk(std::vector<CosEditItem_unk>& list);
@@ -466,23 +440,20 @@ inline CosEditItemIter_unk CosEditEnd_unk(std::vector<CosEditItem_unk>& list);
 typedef MslIter_unk<CosEditWeaponItem_unk> CosEditWeaponIter_unk;
 inline CosEditWeaponIter_unk CosEditBegin_unk(std::vector<CosEditWeaponItem_unk>& list);
 inline CosEditWeaponIter_unk CosEditEnd_unk(std::vector<CosEditWeaponItem_unk>& list);
-// inferred: predicates of the std::sort of the lists: by kind (out of line, below), for the members who wear
+// codegen: predicates of the std::sort of the lists: by kind (out of line, below), for the members who wear
 // armour (physical defence first) and for the others (magic defence first); the members' own pieces first,
 // then by value and name
-extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
-extern "C" unsigned long wcslen(const wchar_t* s);
 
 namespace {
 // inferred: in an anonymous namespace (its L"%s" goes to the @wstringBase0 pool of the file, as ShopBase)
 struct CosEditEquipLess_unk {
     bool operator()(const CosEditItem_unk& a, const CosEditItem_unk& b) const {
-        COSEDIT_ASSERT_UNK(&a != 0);
-        COSEDIT_ASSERT_UNK(&b != 0);
-        COSEDIT_ASSERT_UNK(a.mItem != 0);
-        COSEDIT_ASSERT_UNK(b.mItem != 0);
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
         if (a.mIndex == b.mIndex) {
-            COSEDIT_ASSERT_UNK(a.mOwner >= -1);
-            COSEDIT_ASSERT_UNK(b.mOwner >= -1);
             if (a.mOwner >= 0 && b.mOwner >= 0) {
                 return a.mOwner < b.mOwner;
             }
@@ -492,45 +463,31 @@ struct CosEditEquipLess_unk {
             return false;
         }
         ItemParamEntry_unk* na = fn_80211480(a.mItem->fn_8020EF80());
-        COSEDIT_ASSERT_UNK(na != 0);
-        COSEDIT_ASSERT_UNK(na->mName != 0);
         ItemParamEntry_unk* nb = fn_80211480(b.mItem->fn_8020EF80());
-        COSEDIT_ASSERT_UNK(nb != 0);
-        COSEDIT_ASSERT_UNK(nb->mName != 0);
         wchar_t sa[64];
-        COSEDIT_ASSERT_UNK(wcslen(na->mName) < 64);
         fn_800DD3FC(sa, L"%s\0", na->mName);
         wchar_t* plus = wcschr(sa, L'+');
         if (plus != 0) {
-            COSEDIT_ASSERT_UNK(plus > sa);
             *plus = 0;
         }
         wchar_t sb[64];
-        COSEDIT_ASSERT_UNK(wcslen(nb->mName) < 64);
         fn_800DD3FC(sb, L"%s\0", nb->mName);
         plus = wcschr(sb, L'+');
         if (plus != 0) {
-            COSEDIT_ASSERT_UNK(plus > sb);
             *plus = 0;
         }
         if (wcscmp(sa, sb) == 0) {
             int la = wcslen(na->mName);
             int lb = wcslen(nb->mName);
-            COSEDIT_ASSERT_UNK(la > 0);
-            COSEDIT_ASSERT_UNK(lb > 0);
             if (la != lb) {
-                COSEDIT_ASSERT_UNK(la < 64);
-                COSEDIT_ASSERT_UNK(lb < 64);
                 return la < lb;
             }
         }
-        COSEDIT_ASSERT_UNK(na != nb);
-        COSEDIT_ASSERT_UNK(&a != &b);
         return wcscmp(na->mName, nb->mName) < 0;
     }
 };
 } // namespace
-// inferred: absolute value that reuses its parameter (the registers of the four predicates below depend on it;
+// codegen: absolute value that reuses its parameter (the registers of the four predicates below depend on it;
 // name invented)
 inline float FAbs_unk(float x) {
     x = (float)__fabs(x);
@@ -547,12 +504,12 @@ struct CosEditArmourLess_unk {
             }
             return false;
         }
-        if (FAbs_unk(((EquipParamEntry_unk*)a.mItem)->m08 - ((EquipParamEntry_unk*)b.mItem)->m08) < 1.1920929e-7f) {
+        if (FAbs_unk(a.mItem->m08 - b.mItem->m08) < 1.1920929e-7f) {
             ItemParamEntry_unk* na = fn_80211480(a.mItem->fn_8020EF80());
             ItemParamEntry_unk* nb = fn_80211480(b.mItem->fn_8020EF80());
             return wcscmp(na->mName, nb->mName) < 0;
         }
-        return ((EquipParamEntry_unk*)a.mItem)->m08 > ((EquipParamEntry_unk*)b.mItem)->m08;
+        return a.mItem->m08 > b.mItem->m08;
     }
 };
 struct CosEditRobeLess_unk {
@@ -566,12 +523,12 @@ struct CosEditRobeLess_unk {
             }
             return false;
         }
-        if (FAbs_unk(((EquipParamEntry_unk*)a.mItem)->m0C - ((EquipParamEntry_unk*)b.mItem)->m0C) < 1.1920929e-7f) {
+        if (FAbs_unk(a.mItem->m0C - b.mItem->m0C) < 1.1920929e-7f) {
             ItemParamEntry_unk* na = fn_80211480(a.mItem->fn_8020EF80());
             ItemParamEntry_unk* nb = fn_80211480(b.mItem->fn_8020EF80());
             return wcscmp(na->mName, nb->mName) < 0;
         }
-        return ((EquipParamEntry_unk*)a.mItem)->m0C > ((EquipParamEntry_unk*)b.mItem)->m0C;
+        return a.mItem->m0C > b.mItem->m0C;
     }
 };
 
@@ -588,7 +545,7 @@ inline void PushFront_unk(atn::FixedArray_unk<NewCampPair_unk*, 8>& list, NewCam
 
 static inline int MemberOf_unk(NewCampPair_unk* p) { return p->mId; }
 static inline CharaTask* CharaOf_unk(NewCampPair_unk* p) { return p->m04; }
-// inferred: empties a list of items; the sizes of the four lists are read into separate registers and the
+// codegen: empties a list of items; the sizes of the four lists are read into separate registers and the
 // stores come later (0x801D9910), so each step has its own local. Name invented
 static inline void ClearItems_unk(std::vector<CosEditItem_unk>& list) {
     unsigned int& size = list.mSize;
@@ -607,9 +564,9 @@ void CosEditProtector::fn_801D94D0() {
         m1C0C.clear();
         m1C30.clear();
         m1C54.clear();
-        int count = ((NewCampTask*)m48)->GetPairCount_unk();
+        int count = m48->GetPairCount_unk();
         for (int i = 0; i < count; i++) {
-            NewCampPair_unk* pair = &((NewCampTask*)m48)->m1224[(unsigned int)i];
+            NewCampPair_unk* pair = &m48->m1224[(unsigned int)i];
             Inventory::Equip_unk* equip = EquipOf_unk(pair->mId);
             for (int slot = 0; slot < 2; slot++) {
                 if (slot == 1 && pair->mId != 3) {
@@ -638,7 +595,7 @@ void CosEditProtector::fn_801D94D0() {
         }
         m1BC8 = fn_801CF334()->mFace;
         for (int i = 0; i < count; i++) {
-            NewCampPair_unk* pair = &((NewCampTask*)m48)->GetPair_unk((unsigned int)i);
+            NewCampPair_unk* pair = &m48->GetPair_unk((unsigned int)i);
             if (pair != 0) {
                 if (pair->mId == m1BC8) {
                     PushFront_unk(m1C0C, pair);
@@ -761,7 +718,7 @@ void CosEditProtector::fn_801D94D0() {
                     }
                 }
                 if (pick >= 0 && pick < (int)m1C0C.size()) {
-                    found = m1C0C[(unsigned int)pick];
+                    found = m1C0C[pick];
                     m1C0C.erase(m1C0C.begin() + (unsigned int)pick);
                 }
             }
@@ -804,7 +761,7 @@ void CosEditProtector::fn_801D94D0() {
                 } else {
                     m1C30.push_back(found);
                 }
-                fn_801DC42C(found->mId, (CharaTask*)found->m04, best, 0, 1);
+                fn_801DC42C(found->mId, found->m04, best, 0, 1);
             }
             return;
         }
@@ -834,10 +791,9 @@ inline CosEditItemIter_unk CosEditEnd_unk(std::vector<CosEditItem_unk>& list) {
     return CosEditItemIter_unk(list.end());
 }
 
-extern "C" int fn_80219544(int member); // inferred: character id of a party member
 
 
-// inferred: equips the equipment entry on the member (a: puts the old one back in the inventory, b:
+// codegen: equips the equipment entry on the member (a: puts the old one back in the inventory, b:
 // takes the new one out); a full-body piece also fills the second slot, and taking one off puts the
 // preferred free piece in it. 0 when nothing changes
 // (fn_801DC8C8 is not auto-inlined in the original: one empty assert in it puts it over the threshold)
@@ -845,7 +801,7 @@ int CosEditProtector::fn_801DC42C(int member, CharaTask* chara, CosEditItem_unk*
     if (e != 0 && e->mIndex >= 0) {
         Inventory::Equip_unk* equip = &Inventory::instance_->mEquip[member];
         int slot = 0;
-        int kind = ((EquipParamEntry_unk*)e->mItem)->mKind;
+        int kind = e->mItem->mKind;
         if (kind == 1 || kind == 3) {
             slot = 1;
         }
@@ -908,10 +864,10 @@ int CosEditProtector::fn_801DC42C(int member, CharaTask* chara, CosEditItem_unk*
 }
 
 
-// inferred: forgets the record of the equipment of the slot when the new item `id` is of another
+// codegen: forgets the record of the equipment of the slot when the new item `id` is of another
 // kind (or the slot was empty)
-void CosEditProtector::fn_801DC8C8(int member, int slot, int id) {
-    COSEDIT_ASSERT_UNK(slot >= 0 && slot < 4);
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void CosEditProtector::fn_801DC8C8(int member, int slot, int id) {
     EquipParamEntry_unk* cur = fn_8020ED84(slot, Inventory::instance_->mEquip[member].mProtectors[slot].mId);
     EquipParamEntry_unk* next = fn_8020ED84(slot, id);
     int index = slot + member * 4;
@@ -928,16 +884,7 @@ void CosEditProtector::fn_801DC8C8(int member, int slot, int id) {
     }
 }
 
-// inferred: equipment priorities of a member (fn_80218BB4/fn_80218BC4) and the data they compare
-// (weapon or protector parameters); names invented
-struct CosEditStat_unk {
-    int mKind;
-    int mValue;
-};
-struct CosEditPriority_unk {
-    int m00;
-    CosEditStat_unk mList[30];
-};
+#include "db/PlayerPriority_unk.h"
 // inferred: the preferred of two weapons: the first criterion of the member priorities that differs decides (kinds 1-4:
 // a stat, 6: the strength of an element); a when the priorities end
 void* CosEditProtector::fn_801DC9A4(void* priorities, void* a, void* b) {
@@ -952,9 +899,9 @@ void* CosEditProtector::fn_801DC9A4(void* priorities, void* a, void* b) {
     }
     EquipParamEntry_unk* ga = (EquipParamEntry_unk*)a;
     EquipParamEntry_unk* gb = (EquipParamEntry_unk*)b;
-    CosEditPriority_unk* p = (CosEditPriority_unk*)priorities;
+    PlayerPriority_unk* p = (PlayerPriority_unk*)priorities;
     for (int i = 0; i < 30; i++) {
-        CosEditStat_unk* c = &p->mList[i];
+        PlayerPriorityItem_unk* c = &p->mItems[i];
         if (c->mKind == 0) {
             break;
         }
@@ -1040,9 +987,9 @@ void* CosEditProtector::fn_801DCBA8(void* priorities, void* a, void* b) {
     }
     WeaponParamEntry_unk* ga = (WeaponParamEntry_unk*)a;
     WeaponParamEntry_unk* gb = (WeaponParamEntry_unk*)b;
-    CosEditPriority_unk* p = (CosEditPriority_unk*)priorities;
+    PlayerPriority_unk* p = (PlayerPriority_unk*)priorities;
     for (int i = 0; i < 30; i++) {
-        CosEditStat_unk* c = &p->mList[i];
+        PlayerPriorityItem_unk* c = &p->mItems[i];
         if (c->mKind == 0) {
             break;
         }
@@ -1114,12 +1061,10 @@ void* CosEditProtector::fn_801DCBA8(void* priorities, void* a, void* b) {
     return a;
 }
 
-extern "C" void* fn_80218BC4(int member); // inferred: protector priorities of a member
-
 // inferred: free entry of the protector list that the priorities of the member prefer for the slot
 // (a: from the protector it wears)
 CosEditWeaponItem_unk* CosEditProtector::fn_801DCDAC(int member, int slot, int a) {
-    void* priorities = fn_80218BC4(member);
+    PlayerPriority_unk* priorities = fn_80218BC4(member);
     WeaponParamEntry_unk* best = fn_801CFA5C(member, slot);
     CosEditWeaponItem_unk* result = 0;
     if (a == 0) {
@@ -1140,13 +1085,11 @@ CosEditWeaponItem_unk* CosEditProtector::fn_801DCDAC(int member, int slot, int a
     return result;
 }
 
-extern "C" void* fn_80218BB4(int member); // inferred: equipment priorities of a member
-
 // inferred: free entry of the equipment list `slot` that the priorities of the member prefer (a: from
 // the item it wears)
 CosEditItem_unk* CosEditProtector::fn_801DCE88(int member, int slot, int a) {
-    EquipParamEntry_unk* item; // inferred: declared at the top (register numbering of the original)
-    void* priorities = fn_80218BB4(member);
+    EquipParamEntry_unk* item; // codegen: declared at the top (register numbering of the original)
+    PlayerPriority_unk* priorities = fn_80218BB4(member);
     CosEditItem_unk* result = 0;
     EquipParamEntry_unk* best = fn_801CFAA8(member, slot);
     if (a == 0) {
@@ -1198,7 +1141,7 @@ void CosEditProtector::fn_801DCF60(int member, CharaTask* chara, int slot, int a
                         back.mEnabled = 1;
                         back.m14 = -1;
                         fn_801CF3C0(member, chara, &back, slot, 0, 0);
-                        fn_801CF3C0(other->mId, (CharaTask*)other->m04, give, j, 0, 1);
+                        fn_801CF3C0(other->mId, other->m04, give, j, 0, 1);
                         return;
                     }
                 }
@@ -1229,8 +1172,8 @@ CosEditWeaponItem_unk* CosEditProtector::fn_801DD12C(NewCampPair_unk* member, in
                     mB64.mOwner = -1;
                     mB64.mEnabled = 1;
                     mB64.m14 = -1;
-                    fn_801CF3C0(member->mId, (CharaTask*)member->m04, &mB64, slot, 0, 0);
-                    fn_801CF3C0(other->mId, (CharaTask*)other->m04, give, j, 0, 1);
+                    fn_801CF3C0(member->mId, member->m04, &mB64, slot, 0, 0);
+                    fn_801CF3C0(other->mId, other->m04, give, j, 0, 1);
                     return &mB64;
                 }
             }
@@ -1239,7 +1182,7 @@ CosEditWeaponItem_unk* CosEditProtector::fn_801DD12C(NewCampPair_unk* member, in
     return 0;
 }
 
-// inferred: builds the lists of the two protector slots for the member: the pieces worn by the party
+// codegen: builds the lists of the two protector slots for the member: the pieces worn by the party
 // (enabled when both can swap them), then the free pieces of the inventory that the member can wear
 // (one entry per item, after the worn copies of the same piece); finally sorts them
 // (over the inlining budget as the original: Inventory::Order, Inventory::GetEquip_unk, the pair accessors of
@@ -1253,8 +1196,8 @@ void CosEditProtector::fn_801DD26C(int member) {
     if (Inventory::Order() != 0) {
         for (int slot = 0; slot < 2; slot++) {
             EquipParamEntry_unk* cur = fn_801CFAA8(member, slot);
-            for (int j = 0; j < (int)((NewCampTask*)m48)->GetPairCount_unk(); j++) {
-                NewCampPair_unk* pair = &((NewCampTask*)m48)->GetPair_unk(j);
+            for (int j = 0; j < (int)m48->GetPairCount_unk(); j++) {
+                NewCampPair_unk* pair = &m48->GetPair_unk(j);
                 Inventory::Equip_unk* other = Inventory::Order()->GetEquip_unk(pair->mId);
                 int chara = fn_80219544(pair->mId);
                 EquipParamEntry_unk* entry = fn_8020ED84(slot, other->mProtectors[slot].mId);
@@ -1264,7 +1207,7 @@ void CosEditProtector::fn_801DD26C(int member) {
                 item.mOwner = chara;
                 item.mItem = entry;
                 item.mEnabled = 0;
-                if (entry->fn_8020F0AC(member) && ((EquipParamEntry_unk*)cur)->fn_8020F0AC(pair->mId)) {
+                if (entry->fn_8020F0AC(member) && cur->fn_8020F0AC(pair->mId)) {
                     item.mEnabled = 1;
                 }
                 worn[slot].push_back(item);
@@ -1349,9 +1292,6 @@ void CosEditProtector::fn_801DD26C(int member) {
     }
 }
 
-extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" unsigned long wcslen(const wchar_t* s);
 
 // inferred: order of the equipment list (std::sort predicate): items worn first (by member), then
 // by name without the "+n" suffix, the shorter name first; names invented
@@ -1367,13 +1307,15 @@ namespace {
 // CosEditEquipLess_unk (in the anonymous namespace too)
 struct CosEditArmorLess_unk {
     bool operator()(const CosEditWeaponItem_unk& a, const CosEditWeaponItem_unk& b) const {
-        COSEDIT_ASSERT_UNK(&a != 0);
-        COSEDIT_ASSERT_UNK(&b != 0);
-        COSEDIT_ASSERT_UNK(a.mItem != 0);
-        COSEDIT_ASSERT_UNK(b.mItem != 0);
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
         if (a.mId == b.mId) {
-            COSEDIT_ASSERT_UNK(a.mOwner >= -1);
-            COSEDIT_ASSERT_UNK(b.mOwner >= -1);
             if (a.mOwner >= 0 && b.mOwner >= 0) {
                 if (a.mOwner == b.mOwner) {
                     return a.m14 < b.m14;
@@ -1386,40 +1328,26 @@ struct CosEditArmorLess_unk {
             return false;
         }
         ItemParamEntry_unk* na = fn_80211480(a.mItem->fn_80206BE4());
-        COSEDIT_ASSERT_UNK(na != 0);
-        COSEDIT_ASSERT_UNK(na->mName != 0);
         ItemParamEntry_unk* nb = fn_80211480(b.mItem->fn_80206BE4());
-        COSEDIT_ASSERT_UNK(nb != 0);
-        COSEDIT_ASSERT_UNK(nb->mName != 0);
         wchar_t sa[64];
-        COSEDIT_ASSERT_UNK(wcslen(na->mName) < 64);
         fn_800DD3FC(sa, L"%s\0", na->mName);
         wchar_t* plus = wcschr(sa, L'+');
         if (plus != 0) {
-            COSEDIT_ASSERT_UNK(plus > sa);
             *plus = 0;
         }
         wchar_t sb[64];
-        COSEDIT_ASSERT_UNK(wcslen(nb->mName) < 64);
         fn_800DD3FC(sb, L"%s\0", nb->mName);
         plus = wcschr(sb, L'+');
         if (plus != 0) {
-            COSEDIT_ASSERT_UNK(plus > sb);
             *plus = 0;
         }
         if (wcscmp(sa, sb) == 0) {
             int la = wcslen(na->mName);
             int lb = wcslen(nb->mName);
-            COSEDIT_ASSERT_UNK(la > 0);
-            COSEDIT_ASSERT_UNK(lb > 0);
             if (la != lb) {
-                COSEDIT_ASSERT_UNK(la < 64);
-                COSEDIT_ASSERT_UNK(lb < 64);
                 return la < lb;
             }
         }
-        COSEDIT_ASSERT_UNK(na != nb);
-        COSEDIT_ASSERT_UNK(&a != &b);
         return wcscmp(na->mName, nb->mName) < 0;
     }
 };
@@ -1469,7 +1397,7 @@ struct CosEditWeaponRobeLess_unk {
     }
 };
 
-// inferred: builds the weapon list of the hand for the member: the weapons worn by the party (mB58, enabled
+// codegen: builds the weapon list of the hand for the member: the weapons worn by the party (mB58, enabled
 // when both can swap them), then the free weapons of the inventory that the member can hold (one entry per
 // item, after the worn copies of the same weapon); finally sorts it
 // (over the inlining budget as the original: asserts of the weapon begin()/end(); the unused
@@ -1479,8 +1407,8 @@ void CosEditProtector::fn_801E07A4(int member, int slot) {
     mB58.clear();
     WeaponParamEntry_unk* cur = fn_801CFA5C(member, slot);
     CosEditWeaponItem_unk item;
-    for (int j = 0; j < (int)((NewCampTask*)m48)->GetPairCount_unk(); j++) {
-        NewCampPair_unk* pair = &((NewCampTask*)m48)->GetPair_unk(j);
+    for (int j = 0; j < (int)m48->GetPairCount_unk(); j++) {
+        NewCampPair_unk* pair = &m48->GetPair_unk(j);
         Inventory::Order()->GetEquip_unk(pair->mId);
         for (int k = 0; k < 4; k++) {
             WeaponParamEntry_unk* weapon = fn_801CFA5C(pair->mId, k);
@@ -1550,21 +1478,21 @@ void CosEditProtector::fn_801E07A4(int member, int slot) {
     }
 }
 inline CosEditWeaponIter_unk CosEditBegin_unk(std::vector<CosEditWeaponItem_unk>& list) {
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     return CosEditWeaponIter_unk(list.begin());
 }
 inline CosEditWeaponIter_unk CosEditEnd_unk(std::vector<CosEditWeaponItem_unk>& list) {
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     return CosEditWeaponIter_unk(list.end());
 }
 
@@ -1603,12 +1531,12 @@ void CosEditProtector::fn_801E6714() {
         fn_801D4E74(fn_801CF334()->mFace, mLists[0].mBase->GetTask(), m1B98);
     }
     for (int i = 0; i < m8C; i++) {
-        CosEditListLayout_unk* task = (CosEditListLayout_unk*)mLists[0].mItems[i]->GetTask();
+        CosEditListLayout_unk* task = mLists[0].mItems[i]->GetTask();
         int index = m88 + i;
         if (index >= 0 && index < (int)mB34[m1E4].size()) {
             CosEditItem_unk* e = &mB34[m1E4][index];
             int sub = 0;
-            int kind = ((EquipParamEntry_unk*)e->mItem)->mKind;
+            int kind = e->mItem->mKind;
             if (kind == 1 || kind == 3) {
                 sub = 1;
             }
@@ -1620,7 +1548,7 @@ void CosEditProtector::fn_801E6714() {
             if (data != 0) {
                 task->SetText_unk("item01", data->mName);
             } else if (e->mItem != 0) {
-                task->SetText_unk("item01", ((EquipParamEntry_unk*)e->mItem)->mName);
+                task->SetText_unk("item01", e->mItem->mName);
             }
             SetListUV_unk("iconUv01", task, uv);
             if (e->mOwner >= 0) {
@@ -1665,7 +1593,7 @@ void CosEditProtector::fn_801E6B10() {
     }
     int member = SelectedFace_unk(this);
     for (int i = 0; i < m8C; i++) {
-        CosEditListLayout_unk* task = (CosEditListLayout_unk*)mLists[0].mItems[i]->GetTask();
+        CosEditListLayout_unk* task = mLists[0].mItems[i]->GetTask();
         int index = m88 + i;
         if (index >= 0 && index < (int)mB4C.size()) {
             CosEditWeaponItem_unk* e = &mB4C[index];
@@ -1857,28 +1785,11 @@ void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
     }
 }
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" int fn_8021C6A4(wchar_t* out, const CosEditStat_unk* skill); // inferred: name of a skill
+#include "db/SpText_unk.h"
 
 // inferred: stats of a member with an equipment changed (as in game/NewCampPartsBase.cpp)
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);
-extern "C" const char* fn_80117200(int stat); // inferred: prefix of a stat name ("atk_", ...)
-// inferred: stat colours of game/MenuCommon_unk.cpp (up, down, same)
-struct CosEditListColor_unk {
-    float r, g, b, a;
-};
-extern "C" CosEditListColor_unk lbl_807C7898;
-extern "C" CosEditListColor_unk lbl_807C78A8;
-extern "C" CosEditListColor_unk lbl_807C78B8;
-// inferred: layout parameters of a d2anime task by name (as in game/GameUI.cpp)
-inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, float value) {
-    mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
-}
-inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, int index, float value) {
-    mData.m10.fn_801FED24(fn_800DC6B4(name), index, value);
-}
 // inferred: differences between the stats with the selected item and the current ones (the agility does not
 // change with the equipment)
 inline void StatDiff_unk(int* diff, int* values, const CharaParam_unk& cur, const CharaParam_unk& next) {
@@ -1892,22 +1803,19 @@ inline void StatDiff_unk(int* diff, int* values, const CharaParam_unk& cur, cons
     }
 }
 
-// inferred: first stat of the list (the prefix of fn_80117200(0)) as a whole number; name invented
-static inline int FirstStat_unk(const CharaParam_unk& param) {
-    return (int)param.m00;
-}
 
 // inferred: shows the stats of the member with the selected equipment (values, up/down arrows and colours)
 void CosEditProtector::fn_801E75F8(int member, CharaStatus* status, atn::D3Anime* base, NewCampPartsEntry_unk* entry) {
     if (entry == 0 || entry->mAnime == 0 || entry->mAnime->GetTask() == 0) {
         return;
     }
-    atn::D2A_Task* task = (atn::D2A_Task*)entry->mAnime->GetTask();
+    atn::D2A_Task* task = entry->mAnime->GetTask();
     Inventory::Equip_unk* equip = EquipOf_unk(member);
     CharaParam_unk cur = fn_80134800(status, member, 0, 0, 0, 0, 0, 0);
     int values[5];
     int diff[5];
-    values[0] = FirstStat_unk(cur);
+    int attack = (int)cur.m00;
+    values[0] = attack;
     values[1] = (int)cur.m08;
     values[4] = (int)cur.m04;
     values[3] = (int)cur.m0C;
@@ -1923,7 +1831,7 @@ void CosEditProtector::fn_801E75F8(int member, CharaStatus* status, atn::D3Anime
             int kindB = 0;
             int itemB = 0;
             if (m1E4 == 0) {
-                if (((EquipParamEntry_unk*)sel->mItem)->fn_8020EF4C()) {
+                if (sel->mItem->fn_8020EF4C()) {
                     itemB = sel->mIndex;
                     kindB = 2;
                     indexB = 1;
@@ -1991,18 +1899,12 @@ void CosEditProtector::fn_801E75F8(int member, CharaStatus* status, atn::D3Anime
             fn_80511258(entry, arrow, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
             arrow->mVisible = 1;
             float x = rect.x;
-            ((atn::D2A_Task*)arrow->GetTask())->SetLayoutValue_unk("basePos", 0, x);
+            arrow->GetTask()->SetLayoutValue_unk("basePos", 0, x);
             float y = rect.y;
-            ((atn::D2A_Task*)arrow->GetTask())->SetLayoutValue_unk("basePos", 1, y);
+            arrow->GetTask()->SetLayoutValue_unk("basePos", 1, y);
         }
     }
 }
-
-// inferred: skill entry of an item (0x14 bytes)
-struct CosEditSkill_unk {
-    CosEditStat_unk mStat;
-    unsigned char m08[0xC];
-};
 
 // inferred: writes the names of the two skills of the protector (dashes without one, question marks
 // while it is not known)
@@ -2013,14 +1915,16 @@ void atn::D3Anime::fn_801E7D78(void* item, int known) {
     wchar_t names[2][64];
     memset(names[0], 0, sizeof(names[0]));
     memset(names[1], 0, sizeof(names[1]));
-    CosEditSkill_unk* skills = (CosEditSkill_unk*)&((WeaponParamEntry_unk*)item)->mC4[0];
+    ArmsCond_unk* skills = ((WeaponParamEntry_unk*)item)->mC4;
     for (int i = 0; i < 2; i++) {
+        wchar_t* text = names[i];
+        ArmsCond_unk* skill = &skills[i];
         if (item == 0) {
-            wcscpy(names[i], L"-----");
+            wcscpy(text, L"-----");
         } else if (known == 0) {
-            wcscpy(names[i], L"?????");
-        } else if (&skills[i] == 0 || !fn_8021C6A4(names[i], &skills[i].mStat)) {
-            wcscpy(names[i], L"-----");
+            wcscpy(text, L"?????");
+        } else if (skill == 0 || !fn_8021C6A4(text, skill)) {
+            wcscpy(text, L"-----");
         }
         char name[0x40];
         sprintf(name, "skill_name%02d", i);
@@ -2037,14 +1941,16 @@ void atn::D3Anime::fn_801E7EA8(void* entry, int known) {
     wchar_t names[2][64];
     memset(names[0], 0, sizeof(names[0]));
     memset(names[1], 0, sizeof(names[1]));
-    CosEditSkill_unk* skills = (CosEditSkill_unk*)&((EquipParamEntry_unk*)entry)->mE4[0];
+    ArmsCond_unk* skills = ((EquipParamEntry_unk*)entry)->mE4;
     for (int i = 0; i < 2; i++) {
+        wchar_t* text = names[i];
+        ArmsCond_unk* skill = &skills[i];
         if (entry == 0) {
-            wcscpy(names[i], L"-----");
+            wcscpy(text, L"-----");
         } else if (known == 0) {
-            wcscpy(names[i], L"?????");
-        } else if (&skills[i] == 0 || !fn_8021C6A4(names[i], &skills[i].mStat)) {
-            wcscpy(names[i], L"-----");
+            wcscpy(text, L"?????");
+        } else if (skill == 0 || !fn_8021C6A4(text, skill)) {
+            wcscpy(text, L"-----");
         }
         char name[0x40];
         sprintf(name, "skill_name%02d", i);

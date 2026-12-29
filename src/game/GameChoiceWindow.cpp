@@ -13,14 +13,13 @@
 #include "game/GameConfig_unk.h"
 #include "atn/WordWrap_unk.h"
 #include "std/string_substr.h"
+#include "atn/Pad_unk.h"
+#include "db/VoiceLengthTable_unk.h"
 
 // inferred: layouts of the message windows (names invented)
 static const char* const sMessageLayout_unk = "/data/d2anime/ui_talk.d2a";
 static const char* const sTextLayout_unk = "/data/d2anime/ui_friend_mes.d2a";
 
-extern "C" int fn_803B3D2C(std::basic_string<wchar_t>* text); // game/GameMessageList: converts the tags of a text
-extern "C" GameTask* lbl_8087F430;
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 
 // inferred: plays a sound of the interface
 extern "C" atn::SoundRef fn_803B42E8(const char* name, float volume) {
@@ -40,13 +39,8 @@ extern "C" atn::SoundRef fn_803B4338(int index, float volume) {
     return fn_803B42E8(sSounds_unk[index], volume);
 }
 
-// inferred: sets a texture rectangle (D2A_TaskInstanceBase<32, 8>::SetValues2_unk; the rectangle is copied)
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings
 
-// inferred: creates the window, as fn_803B5470 and fn_803B612C for the other windows; unused, so removed
+// codegen: creates the window, as fn_803B5470 and fn_803B612C for the other windows; unused, so removed
 // by the linker (not in the DOL), but its literal is the first one of @stringBase0
 GameChoiceWindow* GameChoiceWindow::Create_unk(atn::Task* parent) {
     if (parent != 0) {
@@ -57,16 +51,16 @@ GameChoiceWindow* GameChoiceWindow::Create_unk(atn::Task* parent) {
 
 GameChoiceWindow::GameChoiceWindow(atn::Task* parent)
     : atn::Task(parent), mMessage(0), mTimer(0), mState(0), mChoice(0), mCount(0) {
-    mMain = (GameLayout_unk*)D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_select_4.d2a");
+    mMain = D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_select_4.d2a");
     mMain->mLoop = 0;
     mMain->fn_800D246C(1);
-    mOptions[0] = (GameLayout_unk*)D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_select_4_l.d2a");
+    mOptions[0] = D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_select_4_l.d2a");
     mOptions[0]->fn_800D246C(1);
-    mOptions[1] = (GameLayout_unk*)D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_select_4_r.d2a");
+    mOptions[1] = D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_select_4_r.d2a");
     mOptions[1]->fn_800D246C(1);
-    mOptions[2] = (GameLayout_unk*)D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_select_4_u.d2a");
+    mOptions[2] = D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_select_4_u.d2a");
     mOptions[2]->fn_800D246C(1);
-    mOptions[3] = (GameLayout_unk*)D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_select_4_d.d2a");
+    mOptions[3] = D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_select_4_d.d2a");
     mOptions[3]->fn_800D246C(1);
     mSelected = 0;
 }
@@ -195,7 +189,7 @@ int GameChoiceWindow::fn_803B4C24() {
     return mState == 3;
 }
 
-// inferred: font size of the choices, in a normal function that the linker removed: its 13.0f (0x80885C38) goes before
+// codegen: font size of the choices, in a normal function that the linker removed: its 13.0f (0x80885C38) goes before
 // the 100000.0f (0x80885C3C) of its only user, which loads them the other way round (name invented)
 float ChoiceSize_unk() {
     return 13.0f;
@@ -248,7 +242,7 @@ GameMessageWindow* GameMessageWindow::fn_803B5470(atn::Task* parent) {
 
 
 GameMessageWindow::GameMessageWindow(atn::Task* parent) : atn::Task(parent), mMessage(0), mState(0), mTimer(0) {
-    mLayout = (GameLayout_unk*)D2A_TaskInstance32_unk::Create(this, sMessageLayout_unk);
+    mLayout = D2A_TaskInstance32_unk::Create(this, sMessageLayout_unk);
     mLayout->mLoop = 0;
     mLayout->fn_800D246C(1);
     mChoices = this != 0 ? new ((MemoryTag)1, "", "", 0) GameChoiceWindow(this) : 0;
@@ -327,7 +321,7 @@ void GameMessageWindow::fn_803B5830(GameMessage* msg, int time) {
 
 void GameMessageWindow::fn_803B583C(int id) {
     if (lbl_8087F430 != 0 && lbl_8087F430->m10D8 != 0) {
-        GameMessage* msg = ((GameScene*)lbl_8087F430->m10D8)->fn_803CC6B4(id);
+        GameMessage* msg = lbl_8087F430->m10D8->fn_803CC6B4(id);
         if (msg != 0) {
             mChoices->Open_unk(msg);
             if (IsShown_unk()) {
@@ -406,7 +400,7 @@ GameTextMessageWindow* GameTextMessageWindow::fn_803B612C(atn::Task* parent) {
 GameTextMessageWindow::GameTextMessageWindow(atn::Task* parent)
     : atn::Task(parent), mLayout(0), mMessage(0), mState(0), m54(0), m58(0), m5C(0), m60(0.0f), m64(15), m68(0.0f), m70(0),
       m71(0), m74(0), m78(0), m7C(0), m80(0), m84(0), m88(0), m8C(0), mAC(0), mB0(0), mCount(0), mHead(0) {
-    mLayout = (GameLayout_unk*)D2A_TaskInstance32_unk::Create(this, sTextLayout_unk);
+    mLayout = D2A_TaskInstance32_unk::Create(this, sTextLayout_unk);
     mLayout->mLoop = 0;
     mLayout->fn_800D246C(1);
 }
@@ -423,7 +417,7 @@ int GameTextMessageWindow::vf0C() {
 }
 
 // inferred: the message has a talker name, the voice manager exists and has the voice (names invented)
-// inferred: the three tests are kept as flags cleared first, voice to name (li 0 / li 1 of each, 0x803B6A24); as a
+// codegen: the three tests are kept as flags cleared first, voice to name (li 0 / li 1 of each, 0x803B6A24); as a
 // struct they come after the flag of CanChoose_unk in the register allocation
 struct VoiceTest_unk {
     bool name, can, voice;
@@ -443,11 +437,6 @@ inline bool HasVoice_unk(GameTextMessageWindow* w) {
     return t.voice;
 }
 
-// inferred: command being run by the event script, or 0 (name invented)
-inline ScriptCmd_unk* RunningCmd_unk(GameEventScript* script) {
-    return script->m8C != 0 ? script->m90 : 0;
-}
-
 // inferred: the choice window may open with the message (the game holds the input and the script does
 // not run the commands 0x5C or 0x61; name invented)
 inline bool CanChoose_unk() {
@@ -455,11 +444,11 @@ inline bool CanChoose_unk() {
     if (lbl_8087F0A8->mInput.fn_80124B60() != 0) {
         r = true;
         if (lbl_8087F430 != 0) {
-            GameScene* scene = (GameScene*)lbl_8087F430->m10D8;
+            GameScene* scene = lbl_8087F430->m10D8;
             if (scene != 0) {
                 GameEventScript* script = scene->m134;
                 if (script != 0) {
-                    ScriptCmd_unk* cmd = RunningCmd_unk(script);
+                    ScriptCmd_unk* cmd = script->m8C != 0 ? script->m90 : 0;
                     if (cmd != 0 && (cmd->mCmd == 0x5C || cmd->mCmd == 0x61)) {
                         r = false;
                     }
@@ -472,7 +461,6 @@ inline bool CanChoose_unk() {
 
 wchar_t lbl_8087F468[1]; // inferred: empty text of the message of the choice window
 
-extern "C" int fn_8021F3E8(const char* name); // inferred: length of the voice `name` (db/VoiceLengthTable_unk)
 
 // inferred: time of the choice window and voice of the message (inlined in fn_803B6970 and fn_803B6E04;
 // name invented)
@@ -533,18 +521,13 @@ inline GameMessage* GameTextMessageWindow::Pop_unk() {
     return msg;
 }
 
-// inferred: message window of the HUD with choices, or 0 (name invented)
-inline GameMessageWindow* GetMessageWindow_unk() {
-    return lbl_8087F490 != 0 ? lbl_8087F490->m263C : 0;
-}
-
 void GameTextMessageWindow::vf10() {
     if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 8) {
         mLayout->FreezeTask();
         return;
     }
     if (m70 != 0 && (mState == 1 || mState == 2) && !CanChoose_unk()) {
-        GameMessageWindow* window = GetMessageWindow_unk();
+        GameMessageWindow* window = lbl_8087F490 != 0 ? lbl_8087F490->m263C : 0;
         if (window != 0 && window->IsShown_unk()) {
             window->fn_803B57B0(0);
         }
@@ -635,7 +618,7 @@ void GameTextMessageWindow::fn_803B6C88(int enabled) {
         fn_803B78E8();
     }
     if (m70 != 0 && lbl_8087F490 != 0 && lbl_8087F490->m263C != 0) {
-        GameMessageWindow* window = (GameMessageWindow*)lbl_8087F490->m263C;
+        GameMessageWindow* window = lbl_8087F490->m263C;
         if (window->IsShown_unk()) {
             window->fn_803B57B0(enabled);
         }
@@ -725,6 +708,6 @@ void GameTextMessageWindow::fn_803B78E8() {
     }
 }
 
-// inferred: instantiated at the end of the file: its error text goes before the ones of reserve and do_replace in
+// codegen: instantiated at the end of the file: its error text goes before the ones of reserve and do_replace in
 // the pool (0x8074FEF7)
 template std::basic_string<wchar_t> std::basic_string<wchar_t>::substr(unsigned long, unsigned long) const;

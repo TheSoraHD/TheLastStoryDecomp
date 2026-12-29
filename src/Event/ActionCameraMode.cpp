@@ -1,6 +1,7 @@
 #include "Event/Section.h"
 #include "Event/Cut.h"
 #include "atn/RenderManager.h"
+#include "atn/RenderReset_unk.h"
 #include "Event/Manager.h"
 #include "Event/Behavior.h"
 #include "Event/ActionProcessors_unk.h"
@@ -12,25 +13,12 @@
 #include "macros.h"
 #include "atn/SoundManager.h"
 #include <boost/bind.hpp>
+#include "Event/ActionHelpers_unk.h"
+#include "Event/SequenceFind_unk.h"
 
 // Camera actions of the events: processors with vf08 (per frame) and vf0C (phase 0: start, 3/4:
 // end), as the Event::Behavior* ones. Class names from the RTTI; the order of the vtables is
 // Inertia, Motion, Focus, Setting, Shake, Effect, Mode.
-
-namespace atn {
-
-
-} // namespace atn
-
-extern "C" atn::Vector3 lbl_807C7030;      // inferred: zero vector
-
-namespace Event {
-
-} // namespace Event
-
-extern "C" atn::RenderConfig* lbl_8087EFA8; namespace atn {
-class RenderManager;
-}
 
 namespace Event {
 
@@ -39,20 +27,7 @@ inline EventCamera_unk* GetCamera_unk(Section* section) {
     return &lbl_8087F540->mCameras[section->m10];
 }
 
-// inferred: lookup of a path by id (as in Event/ActionActorPosition.cpp)
-inline Path* EventManager_unk::FindPath_unk(int id) {
-    std::vector<Path>& list = m154;
-    for (int i = 0; i < (int)list.size(); i++) {
-        Path* path = &list[(unsigned int)i];
-        if (id == path->m14) {
-            return path;
-        }
-    }
-    return 0;
-}
-
 } // namespace Event
-
 
 namespace Event {
 
@@ -63,10 +38,6 @@ inline void EventCamera_unk::SetFront_unk(atn::Vector3 dir) {
     m274 = dir;
 }
 
-// inferred: matrix of the node `name` of the model of an actor (name invented)
-static inline MtxPtr ActorNodeMtx_unk(Actor* actor, const char* name) {
-    return actor->fn_8001296C()->GetNodeMtx_unk(name);
-}
 // inferred: integer value of a parameter (as in Event/ActionEffectPlay.cpp)
 static inline int IntL_unk(const ActionParam_unk* param) {
     int v = param->m04.i;
@@ -88,19 +59,11 @@ static inline int IsPos_unk(int n) {
 static inline int IdOf_unk(const CommonData& d) {
     return d.m14;
 }
-static inline EventCamera_unk* CameraOf_unk(const Section* section) {
-    Manager* m = lbl_8087F540;
-    return &m->mCameras[section->m10];
-}
-static inline float Div_unk(const Action* a, float v) {
-    int n = a->m14 - a->m10;
-    return v / n;
-}
 static inline Actor* FindActor2_unk(EventManager_unk* m, int id) {
     std::vector<Actor>& list = m->m164;
     for (int i = 0; i < (int)list.size(); i++) {
-        if (id == IdOf_unk(list[(unsigned int)i])) {
-            return &list[(unsigned int)i];
+        if (id == IdOf_unk(list[i])) {
+            return &list[i];
         }
     }
     return 0;
@@ -108,8 +71,8 @@ static inline Actor* FindActor2_unk(EventManager_unk* m, int id) {
 static inline Path* FindPath2_unk(EventManager_unk* m, int id) {
     std::vector<Path>& list = m->m154;
     for (int i = 0; i < (int)list.size(); i++) {
-        if (id == IdOf_unk(list[(unsigned int)i])) {
-            return &list[(unsigned int)i];
+        if (id == IdOf_unk(list[i])) {
+            return &list[i];
         }
     }
     return 0;
@@ -126,7 +89,8 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
         int mode = arg->GetParam_unk(0)->m04.i;
         int a = arg->GetParam_unk(1)->m04.i;
         int b = arg->GetParam_unk(2)->m04.i;
-        EventCamera_unk* camera = CameraOf_unk(section);
+        Manager* mgr = lbl_8087F540;
+        EventCamera_unk* camera = &mgr->mCameras[section->m10];
         camera->fn_80112918(a, arg->m18, b);
         if (mode != 1) {
             lbl_8087F540->fn_80481818();
@@ -170,7 +134,7 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
             float yaw = atn::DegToRad_unk(arg->GetParam_unk(8)->m04.f);
             float pitch = atn::DegToRad_unk(arg->GetParam_unk(9)->m04.f);
             int keep = ParamValue_unk(arg->GetParam_unk(10));
-            // inferred: read and never used (0x8055AA08: cmpwi r0,11 without a branch, between the reads of 10 and 12)
+            // codegen: read and never used (0x8055AA08: cmpwi r0,11 without a branch, between the reads of 10 and 12)
             int fade = arg->GetParam_unk(11)->m04.i;
             int reset = arg->GetParam_unk(12)->m04.i;
             int head = arg->GetParam_unk(13)->m04.i;
@@ -179,7 +143,7 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
             camera->m640 = head;
             if (head != 0) {
                 atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-                atn::Matrix3x4 m(*(atn::Matrix3x4*)ActorNodeMtx_unk(eyeActor, "head"));
+                atn::Matrix3x4 m(*(atn::Matrix3x4*)eyeActor->fn_8001296C()->GetNodeMtx_unk("head"));
                 m.m[0][3] = 0.0f;
                 m.m[1][3] = 0.0f;
                 m.m[2][3] = 0.0f;
@@ -256,7 +220,9 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
             }
             float roll = atn::DegToRad_unk(arg->GetParam_unk(10)->m04.f);
             int id = arg->GetParam_unk(11)->m04.i;
-            float speed = Div_unk(arg, FloatL_unk(arg->GetParam_unk(12)));
+            float total = FloatL_unk(arg->GetParam_unk(12));
+            int frames = arg->m14 - arg->m10;
+            float speed = total / frames;
             float t = arg->GetParam_unk(13)->m04.f;
             int reset = arg->GetParam_unk(14)->m04.i;
             CameraTarget_unk at(atActor, atNode, offset, atPath);
@@ -302,8 +268,6 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
     }
     return 0;
 }
-
-// inferred: screen effect of the camera mode action (fade/flash: kind, two times and an ARGB color)
 
 int ActionCameraMode::vf08(Action* arg) {
     EventManager_unk* manager = arg->fn_805381C8();
@@ -371,8 +335,6 @@ int ActionCameraSetting::vf08(Action* arg) {
     EventManager_unk* manager = arg->fn_805381C8();
     float fovy;
     float curFovy;
-    float aspect;
-    float curAspect;
     float now = manager->m198;
     float left = (float)(arg->m10 + arg->m18) - now;
     float t;
@@ -392,9 +354,9 @@ int ActionCameraSetting::vf08(Action* arg) {
         camera->m1FC = f;
         camera->mFovy = f;
     }
-    aspect = arg->GetParam_unk(2)->m04.f;
+    float aspect = arg->GetParam_unk(2)->m04.f;
     if (aspect != 0.0f) {
-        curAspect = camera->mAspect;
+        float curAspect = camera->mAspect;
         camera->mAspect = curAspect + t * (aspect - curAspect);
     }
     // inferred: two more parameters are tested but not used
@@ -409,7 +371,6 @@ int ActionCameraSetting::vf08(Action* arg) {
     return 0;
 }
 
-// (tried locals and a const accessor); the color part matches
 void ActionCameraEffect::fn_8055BB08(MapArea* area, const void* data) {
     Action* arg = (Action*)data;
     if (arg->GetParam_unk(1)->m04.i != 0) {
@@ -428,25 +389,18 @@ void ActionCameraEffect::fn_8055BC5C(MapArea* area, void* arg) {
     area->mScene.mHaze = *(HazeParam_unk*)arg;
 }
 
-} // namespace Event
-// inferred: weak copy of game/GameTask.cpp (by value: the argument is a copy)
-inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
-    m374 = p;
-}
-namespace Event {
-
 // inferred: fog colour from a packed ARGB parameter (name invented)
 inline void SetFogColor_unk(atn::Scene* view, unsigned int c) {
     view->mFog.mColor = atn::Color4f_unk((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF),
                                          (1.0f / 255.0f) * (c & 0xFF), (1.0f / 255.0f) * (c >> 24));
 }
 
-// inferred: copy of a haze setting (one inline level more, as atn::VecAssign_unk; name invented)
+// codegen: copy of a haze setting (one inline level more, as atn::VecAssign_unk; name invented)
 inline void HazeAssign_unk(HazeParam_unk& dst, const HazeParam_unk& src) {
     dst = src;
 }
 
-// inferred: phase 0 sets the effect of type param 0 (1 bloom, 2 fog, 3 wait, 4 damage, 5 rain, 6 haze,
+// codegen: phase 0 sets the effect of type param 0 (1 bloom, 2 fog, 3 wait, 4 damage, 5 rain, 6 haze,
 // 7 screen fade), phase 2 fades the screen back and phase 3 restores the settings. The haze vectors are
 // filled member by member: with the constructors the function goes over the inlining budget
 // (docs/inlining.md R3) and GetParam_unk is called out of line (32%). The bias/scale loops and the kernel
@@ -606,11 +560,6 @@ int ActionCameraEffect::vf0C(Action* arg, int phase) {
 
 // inferred: 0 to 1 over the fade in (m18 frames from the start), 1 to 0 over the fade out (m1C frames
 // before the end), 1 in between
-// inferred: read through a function (its register comes after the one of the action, vf08 of ActionCameraEffect)
-inline int FadeOut_unk(const Action* arg) {
-    return arg->m1C;
-}
-
 inline float FadeRate_unk(Action* arg, float now, int start, int end) {
     float rate;
     if (start <= now && now <= start + arg->m18) {
@@ -633,34 +582,15 @@ inline float FadeRate_unk(Action* arg, float now, int start, int end) {
     return rate;
 }
 
-// inferred: damage effect of the parameters of `arg` (zoom faded in and out)
-inline DamageEffectParam_unk GetDamage_unk(Action* arg, float now, int start, int end) {
-    DamageEffectParam_unk damage;
-    damage.mEnabled = 1;
-    unsigned int c = arg->GetParam_unk(1)->m04.i;
-    damage.mColor = RsColor_unk((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF),
-                                (1.0f / 255.0f) * (c & 0xFF), (1.0f / 255.0f) * (c >> 24));
-    damage.mAngle = arg->GetParam_unk(2)->m04.f;
-    damage.mScale = arg->GetParam_unk(3)->m04.f;
-    float rate = FadeRate_unk(arg, now, start, end);
-    float wide = arg->GetParam_unk(4)->m04.f;
-    float zoom = rate * (1.0f + wide);
-    damage.mZoom = MIN(MAX(zoom - 1.0f, -1.0f), 0.05f);
-    DamageEffectParam_unk result = damage;
-    return result;
-}
-
 // inferred: per frame: 0 motion blur, 3 waits for the fade of the event, 4 damage effect, 7 fade of the
 // screen to a color
 int ActionCameraEffect::vf08(Action* arg) {
     EventManager_unk* manager = arg->fn_805381C8();
     int start;
     int end;
-    int fadeIn;
-    float now;
-    fadeIn = arg->m18;
-    now = manager->m198;
-    const int& fadeOut = FadeOut_unk(arg);
+    int fadeIn = arg->m18;
+    float now = manager->m198;
+    int fadeOut = arg->m1C;
     start = arg->m10;
     end = arg->m14;
     switch (arg->GetParam_unk(0)->m04.i) {
@@ -726,12 +656,6 @@ int ActionCameraEffect::vf08(Action* arg) {
     return 0;
 }
 
-// inferred: declared in Event/Action.h and defined in each file that uses it (as in
-// Event/ActionActorPosition.cpp: a new inline body in a shared header renumbers the @N labels)
-inline int ActionParam_unk::GetIndex_unk() const {
-    return m04.i;
-}
-
 // inferred: speeds of the focus change selected by parameter 5 (pairs of the same value)
 static float sFocusSpeed_unk[5][2] = {
     {0.5f, 0.5f}, {1.0f, 1.0f}, {1.5f, 1.5f}, {0.1f, 0.1f}, {0.01f, 0.01f},
@@ -758,18 +682,6 @@ int ActionCameraFocus::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-// inferred: DataList_unk::Find_unk (Event/Sequence.h), defined here as in Event/ActionActorPosition.cpp;
-// inlined in ActionCameraMotion::vf0C
-template <class T>
-T* DataList_unk<T>::Find_unk(int id) {
-    for (int i = 0; i < (int)this->size(); i++) {
-        T* p = &(*this)[i];
-        if (id == p->m14) {
-            return p;
-        }
-    }
-    return 0;
-}
 // inferred: camera animation of an entry (no null test of the entry, as in the original)
 inline Xsca_unk* GetCameraAnim_unk(CameraData* anim) {
     return anim->m18 != 0 ? (Xsca_unk*)anim->m18->fn_804786F8() : 0;

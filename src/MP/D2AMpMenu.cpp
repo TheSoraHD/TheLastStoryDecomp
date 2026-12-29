@@ -3,12 +3,13 @@
 #include "MP/D2AMpMenu.h"
 #include "MP/Manager2.h"
 #include "atn/D2A_Common.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "MP/MpLevel_unk.h"
 #include "atn/net/Manager.h"
 #include "atn/RenderSetting_unk.h"
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (atn::RenderConfig)
+#include "sdk/sc.h"
 #include "MP/D2AMpMenu_unk.h"
 #include "atn/TextTable_unk.h"
 #include "MP/D2AMpMenuFriendRoom.h"
@@ -24,20 +25,8 @@ extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (atn::R
 #include "MP/D2AMpMenuMessageList.h"
 #include "game/GameConfig_unk.h"
 #include "atn/net/NetRanking.h"
-
-
-extern "C" int atoi(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
-
-// inferred: setters of the session rules (the last argument: 1 = default)
-extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-// inferred: changes the state of the session (as atn/PacketPack.cpp)
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (screen size)
-extern "C" void fn_800D2338(atn::Task* task);                 // inferred: removes the task
-extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound); // inferred: moves a cursor
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" int SCCheckPCMessageRestriction();
+#include <stdlib.h>
+#include "sdk/msl.h"
 
 namespace MP {
 
@@ -71,7 +60,6 @@ static inline void ClearList_unk(D2AMpMenu::RANKING_DATA_LIST* list) {
 D2AMpMenu::D2AMpMenu(atn::Task* parent)
     : atn::Task(parent), mBC(0), mC4(0), mC8(0), mCC(-1), mD0(0), mD4(0), mD8(0), mDC(0), mE4(0), mE8(-1),
       m154(3) {
-    int i;
     RsColor_unk color(0.0f, 0.0f, 0.0f, 0.0f);
     lbl_8087EFA8->m03C = color;
     mLists[0] = &mNear;
@@ -125,10 +113,10 @@ D2AMpMenu::D2AMpMenu(atn::Task* parent)
     for (int n = 0; n < 3; n++) {
         ClearList_unk(mLists[n]);
     }
-    for (i = 0; i < 2; i++) {
+    for (int i = 0; i < 2; i++) {
         mEC[i] = -1;
     }
-    for (i = 0; i < 23; i++) {
+    for (int i = 0; i < 23; i++) {
         mF4[i] = -1;
     }
     m299C.Clear();
@@ -182,13 +170,7 @@ int D2AMpMenu::vf0C() {
     return 0;
 }
 
-static inline atn::D2A_Layout_unk* LayoutOfData_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
-static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
-    return LayoutOfData_unk(&task->mData);
-}
-// inferred: Play_unk and FitCursor_unk of the panes of the state change: `task` is read twice (test and call), so that
+// codegen: Play_unk and FitCursor_unk of the panes of the state change: `task` is read twice (test and call), so that
 // it is a common subexpression and not a parameter of the inline function
 static inline void PlayFrom_unk(MpD2A_unk* task, int repeat, float speed) {
     task->fn_800D246C(0);
@@ -707,7 +689,7 @@ static inline void* Track_unk(MpD2A_unk* task, const char* name) {
 }
 
 // inferred: the pad of the menus
-static inline void* Pad_unk() {
+static inline Pad_unk* GetPad_unk() {
     return lbl_8087EF70;
 }
 // inferred: input of the match selection (state 9)
@@ -744,7 +726,7 @@ void D2AMpMenu::fn_804B1528() {
     if (mE4 == 1 && mD4 == 0) {
         mE4 = 0;
     }
-    void* pad = Pad_unk();
+    Pad_unk* pad = GetPad_unk();
     do {
         fn_804A436C(&mE4, 5, 5, 1, 3);
     } while (mE4 == 1 && mD4 == 0);
@@ -824,7 +806,7 @@ void D2AMpMenu::fn_804B1C88() {
 static inline atn::FixedArray_unk<atn::net::NetRankData_unk, 65>* Rows_unk() {
     return &lbl_8087F5A4->mRows;
 }
-// inferred: copies the received ranking into the current list and shows it (the unused locals are in the
+// codegen: copies the received ranking into the current list and shows it (the unused locals are in the
 // original: they give its stack frame)
 inline void D2AMpMenu::RefreshRanking_unk() {
     wchar_t text[32] = {0};
@@ -855,9 +837,9 @@ inline void D2AMpMenu::RefreshRanking_unk() {
     mDC = 1;
 }
 
-// inferred: Decide_unk of MP/D2AMpMenu_unk.h with the pad read through Pad_unk (register of the pad)
+// codegen: Decide_unk of MP/D2AMpMenu_unk.h with the pad read through Pad_unk (register of the pad)
 static inline int DecidePad_unk(int* cursor, int count) {
-    void* pad = Pad_unk();
+    Pad_unk* pad = GetPad_unk();
     int decide = 0;
     fn_804A436C(cursor, count, count, 1, 3);
     if (fn_800A555C(pad, 0, 4) != 0) {
@@ -874,11 +856,11 @@ static inline int DecidePad_unk(int* cursor, int count) {
 void D2AMpMenu::fn_804B1E48() {
     char name[64] = "";
     MpRect_unk rect;
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     for (int i = 0; i < 10; i++) {
         sprintf(name, "ranking_list%02d", i + 1);
         rect = GetPaneRect_unk(m80, name);
-        (m8C[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
+        m8C[i]->fn_801F4728("pos0030(1)(1)(1)", &rect);
     }
     int decide = DecidePad_unk(&mE4, 1);
     if (decide == 1) {
@@ -994,7 +976,7 @@ void D2AMpMenu::fn_804B274C() {
     }
 }
 
-// inferred: places the cursor on the selected item of `base` and shows its help (a static function:
+// codegen: places the cursor on the selected item of `base` and shows its help (a static function:
 // with it the rectangle gets the lowest stack slot, as in the original)
 static void SetTopCursor_unk(D2AMpMenu* menu, MpD2A_unk* base) {
     if (MenuCommonTask::sInstance != 0 && D2ACommonDialog::sInstance->m4C == 0) {
@@ -1061,12 +1043,11 @@ void D2AMpMenu::fn_804B2934() {
     }
 }
 
-// inferred: typed reference to the network manager (case 12 of vf14 reloads it)
+// codegen: typed reference to the network manager (case 12 of vf14 reloads it)
 static inline atn::net::Manager*& NetManagerRef_unk() { return *(atn::net::Manager**)&lbl_8087F628; }
 
 // inferred: draws the fade of the menu
 static inline void DrawFade_unk(int mode, const D2AMpMenu::Work_unk& fade) {
-    unsigned int color;
     int alpha = 255;
     if (fade.m08 != 0) {
         alpha = 255 / fade.m08 * fade.m04;
@@ -1076,7 +1057,7 @@ static inline void DrawFade_unk(int mode, const D2AMpMenu::Work_unk& fade) {
         alpha = 255 - alpha;
     }
     bool black = mode == 1 || mode == 2;
-    color = black ? 0 : 0xFFFFFF;
+    unsigned int color = black ? 0 : 0xFFFFFF;
     FillScreen_unk(-10000.0f, color + (alpha << 24));
 }
 // inferred: draw of the menu: shows the windows of the current state, then the fade
@@ -1224,7 +1205,7 @@ void D2AMpMenu::fn_804B3494() {
                 lbl_8087F610->fn_804DCA4C(id, 2) != 0) {
                 m58[0]->mFlags &= ~4;
                 MpRect_unk rect = GetPaneRect_unk(m50, "friend_online");
-                (m58[0])->fn_801F4728("pos0009(1)", &rect);
+                m58[0]->fn_801F4728("pos0009(1)", &rect);
                 break;
             }
             id = lbl_8087F628->mFriendList.fn_8050F664(0);
@@ -1269,12 +1250,12 @@ void D2AMpMenu::fn_804B39F8() {
                 if (lbl_8087F610->fn_804DCA4C(id, 2) != 0) {
                     m58[0]->mFlags &= ~4;
                     MpRect_unk rect = GetPaneRect_unk(m68, "friend_online1");
-                    (m58[0])->fn_801F4728("pos0009(1)", &rect);
+                    m58[0]->fn_801F4728("pos0009(1)", &rect);
                 }
                 if (lbl_8087F610->fn_804DCA4C(id, 0) != 0) {
                     m58[1]->mFlags &= ~4;
                     MpRect_unk rect = GetPaneRect_unk(m68, "friend_online2");
-                    (m58[1])->fn_801F4728("pos0009(1)", &rect);
+                    m58[1]->fn_801F4728("pos0009(1)", &rect);
                 }
                 id = lbl_8087F628->mFriendList.fn_8050F664(0);
             }
@@ -1297,7 +1278,7 @@ static inline void SideName_unk(wchar_t* text, int side) {
 }
 
 // inferred: shows the change of side from `before` to `after` (animated backwards if `back`)
-__declspec(noinline) void D2AMpMenu::fn_804B3C78(int before, int after, int back) {
+void D2AMpMenu::fn_804B3C78(int before, int after, int back) {
     wchar_t textBefore[256] = {0};
     wchar_t textAfter[256] = {0};
     SideName_unk(textBefore, before);
@@ -1330,8 +1311,6 @@ __declspec(noinline) void D2AMpMenu::fn_804B3C78(int before, int after, int back
         Play_unk(m88, 0, -1.0f);
     }
 }
-
-// inferred: layout of a menu task through two accessors, as the original takes it in some calls (names invented)
 
 // inferred: fills the rows of the ranking with `count` entries of the list `list` from `first`
 void D2AMpMenu::fn_804B3EFC(int list, int first, int count) {
@@ -1508,7 +1487,7 @@ void D2AMpMenuRankMark::fn_804B47E0(int exp, int index) {
 }
 
 void D2AMpMenuRankMark::fn_804B49C0(MpRect_unk rect, int index) {
-    (mMarks[index])->fn_801F4728("pos0026(1)", &rect);
+    mMarks[index]->fn_801F4728("pos0026(1)", &rect);
 }
 
 // inferred: colours the mark `index` with the colours of the rank of the experience `exp`

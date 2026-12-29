@@ -24,33 +24,17 @@
 #include "Event/Channel.h"
 #include "Event/Action.h"
 #include "game/GameConfig_unk.h"
+#include "atn/FileList.h"
+#include "atn/Pad_unk.h"
+#include "atn/Font_unk.h"
+#include "macros.h"
 
 // Everything below is inferred from Event::Dialog (0x802280B4..0x80229DF0); names are invented.
 
 
-namespace Event {
-class Dialog;
-}
-
-extern "C" int fn_8006AA20(const char* path); // inferred: nonzero if the file exists
-
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-
 #include "atn/TextAnimation.h"
 
 // inferred: parameters of a text (fn_800DAB68)
-struct DialogColor_unk {
-    DialogColor_unk(unsigned int color) {
-        r = (1.0f / 255.0f) * (float)((color >> 16) & 0xFF);
-        g = (1.0f / 255.0f) * (float)((color >> 8) & 0xFF);
-        b = (1.0f / 255.0f) * (float)(color & 0xFF);
-        a = (1.0f / 255.0f) * (float)(color >> 24);
-    }
-    float r, g, b, a;
-};
-struct DialogColor4_unk {
-    float r, g, b, a;
-};
 struct DialogText_unk {
     DialogText_unk() {}
     int mSlot;
@@ -60,18 +44,15 @@ struct DialogText_unk {
     int mAlign;
     int mKind;
     int m24;
-    DialogColor4_unk mColor;
+    ColorF_unk mColor;
     float mSize;
     float m3C;
     int m40;
 };
 
-// inferred: the field task (lbl_8087F430): map of its options and sub mode of its camera
-extern "C" GameTask* lbl_8087F430;
-
 #include "atn/PostFxManager.h"
+#include "atn/ColorF_unk.h"
 
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (the dof at 0xD4, the color matrix at 0x324)
 // inferred: fog and bloom targets of the dialog (.sdata of this unit, values of the original; the zero stays in
 // .sdata with explicit_zero_data)
 extern "C" float lbl_8087DBB8 = 1.0f;
@@ -86,20 +67,6 @@ extern "C" float lbl_8087DBD0 = 0.0f;
 #pragma pop
 extern "C" float lbl_8087DBD4 = 0.3f;
 extern "C" wchar_t lbl_8087DBD8[2] = L"\x3000"; // inferred: one ideographic space
-
-// inferred: pad and font, as declared by the menus of MP/D2AMpMenu_unk.h
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-namespace atn {
-class Font_unk;
-}
-extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
-
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 
 
@@ -124,7 +91,7 @@ inline void Dialog::ResetPos_unk() {
     float w = lbl_8087EEE0->mWidth;
     float h = lbl_8087EEE0->mHeight;
     for (int i = 0; i < 4; i++) {
-        // inferred: y computed before x, stored x then y (load and register order of the original)
+        // codegen: y computed before x, stored x then y (load and register order of the original)
         float y = h * sPos[i].y;
         float x = w * sPos[i].x;
         mSlots[i].mXY.x = x;
@@ -180,8 +147,7 @@ struct BalloonArgs_unk {
 // inferred: copies the default lip sync keys. Name invented.
 static inline void CopyKeys_unk(Dialog* dialog) {
     const LipSyncKey_unk* key;
-    unsigned int i;
-    for (i = 0; i < dialog->m184.mCount; i++) {
+    for (unsigned int i = 0; i < dialog->m184.mCount; i++) {
         key = &dialog->m190.mKeys[i];
         dialog->m184.mKeys[i] = *key;
     }
@@ -303,7 +269,7 @@ void Dialog::fn_80228AF8(int slot, Actor* actor, int kind, int arg, int frames, 
 
 void Dialog::fn_80228CA0(int slot, const wchar_t* text, int align, int size, int arg, float f1, float f2,
                          unsigned int color, int mode, int offset) {
-    float fontSize = 0.0f; // inferred: the pool of the original has this 0.0f (0x80883094) before the 16.0f
+    float fontSize = 0.0f; // codegen: the pool of the original has this 0.0f (0x80883094) before the 16.0f
     if (size == 0) {
         fontSize = 16.0f;
     } else if (size == 1) {
@@ -346,11 +312,7 @@ void Dialog::fn_80228CA0(int slot, const wchar_t* text, int align, int size, int
         break;
     }
     param.m24 = 1;
-    DialogColor_unk c(color);
-    param.mColor.r = c.r;
-    param.mColor.g = c.g;
-    param.mColor.b = c.b;
-    param.mColor.a = c.a;
+    param.mColor = ColorF_unk(color);
     param.mSize = fontSize;
     param.m3C = f2;
     param.m40 = offset;
@@ -364,10 +326,9 @@ static inline bool IsTalking_unk(Actor* actor) {
 }
 
 void Dialog::fn_80228FD8() {
-    Actor* actor;
     Sequence* event = (Sequence*)m20;
     for (int i = 0; i < (int)event->m164.size(); i++) {
-        actor = &event->m164[i];
+        Actor* actor = &event->m164[i];
         if (IsTalking_unk(actor)) {
             if (actor->fn_800128FC()->m55C == 6) {
                 actor->fn_800128FC()->fn_8016EB48(0, 0, 0);
@@ -528,14 +489,13 @@ int Dialog::vf0C() {
     return 1;
 }
 
-#define DIALOG_MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
 
 // inferred: a + t * (b - a) with the target by reference (name invented)
 static inline float LerpF_unk(float a, const float& b, float t) {
     return a + t * (b - a);
 }
 
-// inferred: the render settings through an accessor: the original keeps both loads (0x80229964, 0x802299B4) in r8, behind
+// codegen: the render settings through an accessor: the original keeps both loads (0x80229964, 0x802299B4) in r8, behind
 // the fields of the fog (name invented)
 static inline atn::RenderConfig* Render_unk() {
     return lbl_8087EFA8;
@@ -544,7 +504,7 @@ static inline atn::RenderConfig* Render_unk() {
 // inferred: fog of the render settings faded from `src` to the dialog fog (name invented)
 static inline void FadeFog_unk(const DofParam_unk& src, float t) {
     DofParam_unk fog = src;
-    // inferred: turned on in two steps: the original gives its 1 the register before the integer fields (li r3 at
+    // codegen: turned on in two steps: the original gives its 1 the register before the integer fields (li r3 at
     // 0x8022990C, r0/r4-r7 for the fields); any constant assigned directly (more than 300 forms) takes the last one, r8
     fog.mEnabled = 0;
     fog.mEnabled++;
@@ -573,7 +533,7 @@ void Dialog::fn_802297AC() {
         lbl_8087F0A8->mInput.fn_80122330(0);
     }
     if (m150 >= 0 && ++m150 <= 30) {
-        float t = DIALOG_MIN_UNK(1.0f, m150 / 30.0f);
+        float t = MIN(1.0f, m150 / 30.0f);
         FadeFog_unk(mFog, t);
         ColorMatrixParam_unk bloom = Render_unk()->m324;
         bloom.mEnabled = 1;
@@ -587,7 +547,7 @@ void Dialog::vf14() {
     if (m150 >= 0) {
         float w = lbl_8087EEE0->mWidth;
         float h = lbl_8087EEE0->mHeight;
-        float t = DIALOG_MIN_UNK(1.0f, m150 / 30.0f);
+        float t = MIN(1.0f, m150 / 30.0f);
         atn::Color c(0.0f, 0.0f, 0.0f, 0.75f * t);
         lbl_8087EEB0->fn_8005E7F4(c.ToU32(), 0, &m120, 0.0f, h - 256.0f, 100.0f, w, 256.0f, 0.0f, 0.0f, 1.0f, 1.0f);
     }

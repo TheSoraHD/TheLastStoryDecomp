@@ -16,4 +16,21 @@ struct MapLinkJump_unk {
 
 extern "C" MapLinkJump_unk* fn_80216544(int id, int chapter, int flag); // inferred: route data of the map table
 
+extern "C" void fn_802150F0();
+extern "C" const wchar_t* fn_802168BC(int id);
+extern "C" int fn_80216908(int id);
+extern "C" int fn_80216954(int index);
+extern "C" int fn_80216988();
+
+// inferred: how a map link is shown (2 bytes)
+struct MapLinkDisp_unk {
+    MapLinkDisp_unk() : mKind(0), mBold(0) {}
+    bool operator==(const MapLinkDisp_unk& other) const { return mKind == other.mKind && mBold == other.mBold; }
+
+    signed char mKind;
+    unsigned char mBold : 1; // inferred: "bold"
+};
+
+extern "C" MapLinkDisp_unk* fn_80216700(int id, int a, int b);
+
 #endif

@@ -62,4 +62,13 @@ struct NANDCommandBlock {
     unsigned long unkB8;        // 0xB8
 };
 
+extern "C" {
+long NANDRead(NANDFileInfo* info, void* buf, unsigned long length);
+long NANDSeek(NANDFileInfo* info, long offset, long whence);
+long NANDGetHomeDir(char* path);
+long NANDGetStatus(const char* path, NANDStatus* stat);
+long NANDSimpleSafeOpen(const char* path, NANDFileInfo* info, unsigned char mode, void* buf, unsigned long length);
+long NANDSimpleSafeClose(NANDFileInfo* info);
+}
+
 #endif

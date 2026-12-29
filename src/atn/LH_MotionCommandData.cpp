@@ -6,7 +6,7 @@
 #include "atn/static_string.h"
 #include "game/MotionCmdData_unk.h"
 
-typedef void (*MotionCmdParser_unk)(atn::MotionCommandData* data, void* buffer, void* size);
+typedef void (*MotionCmdParser_unk)(atn::MotionCommandData* data, void* buffer, int size);
 
 namespace atn {
 
@@ -29,7 +29,7 @@ void LoadMotionCommandData::vf0C() {
     if (mState == 2) {
         if (m5C != 0) {
             if (mParser != 0) {
-                mParser(&mData, m54, m50);
+                mParser(&mData, m54, (int)m50);
             }
             if (m64 == 0) {
                 fn_80473130();
@@ -45,7 +45,7 @@ void LH_MotionCommandData::vf0C(const char* path) {
     fn_80473F88();
     LoadMotionCommandData* core = lbl_8087F518->Get_unk<LoadMotionCommandData>(path, 1);
     mCore = core;
-    core->mParser = (MotionCmdParser_unk)mCallback;
+    core->mParser = mCallback;
 }
 
 void* LH_MotionCommandData::fn_80476CE4() {

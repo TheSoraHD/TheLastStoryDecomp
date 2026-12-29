@@ -1,5 +1,7 @@
 #include "db/ItemParam_unk.h"
 #include "atn/D2A_MessageTable_unk.h"
+#include "atn/NumberFormat_unk.h"
+#include "game/MenuCommonTask.h"
 // inferred file name (splits-auto): shared menu helpers (texts of the message manager, system sounds,
 // item category table, colors). The real name is unknown.
 #include "std/string.h"
@@ -7,21 +9,12 @@
 #include "atn/SoundRef.h"
 #include "atn/D2A_Manager.h"
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-
 // inferred: text table of the d2anime manager (lbl_8087F138)
 struct MenuMsg_unk;
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 #include "atn/TextTable_unk.h"
-extern "C" int fn_800DD3FC(wchar_t* dst, const wchar_t* fmt, ...); // inferred: swprintf
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 
 
-// inferred: color with a constructor (initialized by the __sinit)
-struct MenuColor_unk {
-    MenuColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 
 // inferred: menu category (7 entries)
 struct MenuCategory_unk {
@@ -54,20 +47,14 @@ const MenuCategory_unk lbl_807369E0[] = {
     {806, 1, 6, {-1, -1, -1, -1}},
 };
 
-MenuColor_unk lbl_807C7898(20.0f, 100.0f, 200.0f, 255.0f);
-MenuColor_unk lbl_807C78A8(205.0f, 90.0f, 90.0f, 255.0f);
-MenuColor_unk lbl_807C78B8(50.0f, 50.0f, 50.0f, 255.0f);
-MenuColor_unk lbl_807C78C8(220.0f, 220.0f, 220.0f, 255.0f);
+Color4f_unk lbl_807C7898(20.0f, 100.0f, 200.0f, 255.0f);
+Color4f_unk lbl_807C78A8(205.0f, 90.0f, 90.0f, 255.0f);
+Color4f_unk lbl_807C78B8(50.0f, 50.0f, 50.0f, 255.0f);
+Color4f_unk lbl_807C78C8(220.0f, 220.0f, 220.0f, 255.0f);
 static std::basic_string<wchar_t> lbl_807C78E4(L""); // inferred: text returned by the getters
 static wchar_t lbl_807C78F0[0x100];                  // inferred: formatted text (fn_801170C8)
 
 // inferred: text `id` of source `kind` (0: message manager, 1: message table)
-extern "C" const wchar_t* fn_80116FC0(int kind, int id);
-
-struct MenuTextRef_unk {
-    int mKind;
-    int mId;
-};
 
 extern "C" const wchar_t* fn_80116EB8(const MenuTextRef_unk* ref) {
     return fn_80116FC0(ref->mKind, ref->mId);

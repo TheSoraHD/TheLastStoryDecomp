@@ -1,11 +1,13 @@
 #ifndef CHR_CONTROL_APPEAR_HEADERS_UNK_H
 #define CHR_CONTROL_APPEAR_HEADERS_UNK_H
 
-// inferred: headers read by chr/control_appear.cpp before its anonymous enum MOTION_ID. The compiler numbers the enum by the
+// codegen: headers read by chr/control_appear.cpp before its anonymous enum MOTION_ID. The compiler numbers the enum by the
 // declarations before it (named parameters and inline bodies), and its number is in the RTTI of the original
 // ("@enum$24281control_appear_cpp" at 0x80738D14): the original file read about three times as many as its code needs. Which ones
 // is not known: THIS LIST IS CHOSEN SO THAT THE NUMBER COMES OUT (approved by the user, 2026-12-29). Any new inline or parameter
 // name in one of them, or in the headers of the unit, moves it: tools/decomp/enumcount.py prints the number and fits the list.
+// The headers of its own subject are not enough: with all of chr, every enemy, the effects, the model and the map the number is
+// 13441; it takes the whole engine, the events and the multiplayer to get near.
 #include "game/NewCampTask.h"
 #include "MP/D2AMpMenuSetMessage.h"
 #include "atn/AudioDevice.h"
@@ -62,24 +64,7 @@
 #include "game/LogMessageTask.h"
 #include "game/MapPartsFlare.h"
 #include "chr/ControlCharge.h"
-#include "MP/D2AMpMenuFriend.h"
-#include "game/LibraryTask.h"
-#include "MP/D2AMpMenuSetRule.h"
-#include "game/LastCocoonImago.h"
-#include "game/Em305VampireMp.h"
-#include "game/Em202Spider.h"
-#include "chr/ControlAttackBase.h"
-#include "game/MapManager.h"
-#include "gmk/AutomaticDoor.h"
-#include "gmk/CharaPathMove.h"
-#include "gmk/RandomItem.h"
-#include "game/EnemyJill.h"
-#include "gmk/Leaf.h"
-#include "game/MarketTask.h"
-#include "gmk/FloatingBox.h"
-#include "gmk/Chain.h"
+#include "Event/PostSequence.h"
 #include "MP/SoftKeyboard.h"
-#include "gmk/LottaSummon.h"
-#include "game/BattleResult.h"
 
 #endif

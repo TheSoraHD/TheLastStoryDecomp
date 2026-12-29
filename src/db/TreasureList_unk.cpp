@@ -2,15 +2,8 @@
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 
-extern "C" int atoi(const char* s);
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
-
 #include "db/TreasureList_unk.h"
+#include <stdlib.h>
 
 static const char sFileNameStr[] = "/boot/treasure_list.csv";
 static const char* const sFileName = sFileNameStr; // inferred: .rodata array + .sdata2 pointer
@@ -24,8 +17,8 @@ extern "C" void fn_8021EB04() {
     if (sEntries == 0) {
         unsigned long size;
         int ofs;
-        void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
-        csv.SetData((const char*)data, size);
+        char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+        csv.SetData(data, size);
         while (csv.fn_8005BBF8() != 0) {
             if (*csv.fn_8005B9CC() == '\0') {
                 sCount++;
@@ -33,7 +26,7 @@ extern "C" void fn_8021EB04() {
         }
         sEntries = new ((MemoryTag)12, "", "", 0) TreasureListEntry_unk[sCount];
         ofs = 0;
-        csv.SetData((const char*)data, size);
+        csv.SetData(data, size);
         while (csv.fn_8005BBF8() != 0) {
             if (*csv.fn_8005B9CC() != '\0') {
                 continue;

@@ -5,31 +5,25 @@
 // Order of the classes: Task, SoftKeyboardU, SoftKeyboard and then ptr_string_base<wchar_t, 0> (the vtables and the
 // RTTI of the original go in the reverse order of their definitions)
 #include "MP/SoftKeyboard.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/D2A_Task.h"
 #include "game/MenuCommonTask.h"
 #include "MP/D2AMpMenu_unk.h"
 #include "MP/D2ACommonDialog.h"
 #include <boost/bind.hpp>
 #include "atn/DrawHelper.h"
-
-extern "C" unsigned long wcslen(const wchar_t* s);
-extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
-extern "C" int rand();
-extern "C" int fn_8006BA30(); // inferred: language
-extern "C" int fn_800A58D0(void* pad, int port);
-extern "C" int fn_804F7F18();
+#include <stdlib.h>
+#include "atn/Pad_unk.h"
+#include "atn/FileList.h"
 
 
 #include "atn/net/Manager.h" // inferred: lbl_8087F628; the name of the local player is mFriendList.mName
 
 #include "atn/TextTable_unk.h"
 
-// inferred: debug drawing (lbl_8087EEB0, see game/CharaTask.cpp)
-
 #include "atn/ptr_string_base.h"
 
-
-// inferred: characters of the keys for each keyboard layout (QWERTY, AZERTY, QWERTZ); 0x2190
+// codegen: characters of the keys for each keyboard layout (QWERTY, AZERTY, QWERTZ); 0x2190
 // deletes, 0x2193 confirms, '+' picks a random name, 0 is no key (rows 2 and 3, column 9). Three arrays, not one [3][4][11]: fn_805028D8
 // adds 0x58/0xB0 to the common base register before the row and the column (separate objects)
 static const wchar_t sKeyChars_unk[4][11] = {
@@ -61,39 +55,16 @@ static const wchar_t sKeyCharsDe_unk[4][11] = {
 // inferred: character of a key for the current language
 // inferred: sets a 2D vector (weak copy at 0x805030FC, called by the constructor of SoftKeyboard). A free
 // function here: a new member in math/Vec.h would renumber the labels of every unit.
-#define SOFTKB_ASSERT_UNK(x) ((void)0)
 namespace atn {
 inline void SetVector2_unk(Vector2_unk& v, float x, float y) {
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
     v.x = x;
     v.y = y;
 }
@@ -208,11 +179,7 @@ int SoftKeyboard::vf0C() {
     return 0;
 }
 
-// inferred: layout of a task (name invented)
-static inline atn::D2A_Layout_unk* TaskLayout_unk(atn::D2A_Task* task) {
-    return &task->mData.m10;
-}
-// inferred: text kept in an object (registers of 0x80505510). Name invented.
+// codegen: text kept in an object (registers of 0x80505510). Name invented.
 struct TextRef_unk {
     const wchar_t* m;
 };
@@ -229,10 +196,10 @@ void SoftKeyboard::fn_80504C00() {
             wchar_t c[8] = {0};
             c[0] = text.m[(unsigned int)i];
             c[1] = 0;
-            SetPaneText_unk(TaskLayout_unk(m4C), name, c);
+            SetPaneText_unk(LayoutOf_unk(m4C), name, c);
             m25B4++;
         } else {
-            SetPaneText_unk(TaskLayout_unk(m4C), name, L"_");
+            SetPaneText_unk(LayoutOf_unk(m4C), name, L"_");
         }
     }
 }
@@ -305,31 +272,31 @@ void SoftKeyboard::vf14() {
         MpRect_unk rect = GetPaneRect_unk(m4C, name);
         (m50[i])->fn_801F4728("pos0003(1)", &rect);
         const wchar_t* label = KeyLabel_unk(i);
-        SetPaneText_unk(TaskLayout_unk(m50[i]), "num", label);
+        SetPaneText_unk(LayoutOf_unk(m50[i]), "num", label);
     }
     for (int i = 0; i < 4; i++) {
         sprintf(name, "null_020%d", i + 1);
         MpRect_unk rect = GetPaneRect_unk(m4C, name);
         (mE8[i])->fn_801F4728("pos0068(1)", &rect);
         const wchar_t* text = lbl_8087F1E4->GetPair_unk(sSpecialText_unk[i]);
-        SetPaneText_unk(TaskLayout_unk(mE8[i]), "string0066(1)", text);
+        SetPaneText_unk(LayoutOf_unk(mE8[i]), "string0066(1)", text);
     }
     if (fn_800A58D0(lbl_8087EF70, 0) != 0) {
-        SetPaneText_unk(TaskLayout_unk(mE8[0]), "string0001(1)", L"$B+");
-        SetPaneText_unk(TaskLayout_unk(mE8[3]), "string0001(1)", L"$B-");
+        SetPaneText_unk(LayoutOf_unk(mE8[0]), "string0001(1)", L"$B+");
+        SetPaneText_unk(LayoutOf_unk(mE8[3]), "string0001(1)", L"$B-");
     } else {
-        SetPaneText_unk(TaskLayout_unk(mE8[0]), "string0001(1)", L"$B-");
-        SetPaneText_unk(TaskLayout_unk(mE8[3]), "string0001(1)", L"$B+");
+        SetPaneText_unk(LayoutOf_unk(mE8[0]), "string0001(1)", L"$B-");
+        SetPaneText_unk(LayoutOf_unk(mE8[3]), "string0001(1)", L"$B+");
     }
     sprintf(name, "cursor_%04d", m25B0 + 1);
     MpRect_unk rect = GetPaneRect_unk(m4C, name);
     (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &rect, 0);
     if (wcslen(lbl_8087F628->mFriendList.mName) == 0) {
-        SetPaneValue_unk(TaskLayout_unk(m4C), "pos0017", 0, 1000.0f);
-        SetPaneValue_unk(TaskLayout_unk(m4C), "pos0007", 0, 1000.0f);
+        SetPaneValue_unk(LayoutOf_unk(m4C), "pos0017", 0, 1000.0f);
+        SetPaneValue_unk(LayoutOf_unk(m4C), "pos0007", 0, 1000.0f);
     } else {
-        SetPaneValue_unk(TaskLayout_unk(m4C), "pos0017", 0, 475.0f);
-        SetPaneValue_unk(TaskLayout_unk(m4C), "pos0007", 0, 496.0f);
+        SetPaneValue_unk(LayoutOf_unk(m4C), "pos0017", 0, 475.0f);
+        SetPaneValue_unk(LayoutOf_unk(m4C), "pos0007", 0, 496.0f);
     }
 }
 
@@ -382,13 +349,13 @@ void SoftKeyboard::fn_80505510(int row, int col, const Key& key) {
                 sprintf(name, "string00%d", i + 1);
                 c[0] = random.mPtr[i];
                 c[1] = 0;
-                SetPaneText_unk(TaskLayout_unk(m4C), name, c);
+                SetPaneText_unk(LayoutOf_unk(m4C), name, c);
             }
             for (; i < 8; i++) {
                 sprintf(name, "string00%d", i + 1);
                 c[0] = L'_';
                 c[1] = 0;
-                SetPaneText_unk(TaskLayout_unk(m4C), name, c);
+                SetPaneText_unk(LayoutOf_unk(m4C), name, c);
             }
         }
         fn_80117228(1);
@@ -398,7 +365,7 @@ void SoftKeyboard::fn_80505510(int row, int col, const Key& key) {
             sprintf(name, "string00%d", m25B4 + 1);
             c[0] = key.m04;
             c[1] = 0;
-            SetPaneText_unk(TaskLayout_unk(m4C), name, c);
+            SetPaneText_unk(LayoutOf_unk(m4C), name, c);
             if (++m25B4 >= 8) {
                 mKeyboard.fn_800C7568(3, 10);
             }
@@ -461,7 +428,7 @@ void SoftKeyboard::fn_80505AB4() {
     if (m25B4 > 0) {
         fn_80117228(8);
         sprintf(name, "string00%d", m25B4);
-        SetPaneText_unk(TaskLayout_unk(m4C), name, L"_");
+        SetPaneText_unk(LayoutOf_unk(m4C), name, L"_");
         m25B4--;
     }
 }

@@ -3,7 +3,7 @@
 
 #include "atn/Color.h"
 
-// inferred: colour of a 0xAARRGGBB value (constructor: the callers use the `this` it returns). Weak copy 0x800F8014
+// codegen: colour of a 0xAARRGGBB value (constructor: the callers use the `this` it returns). Weak copy 0x800F8014
 // (game/BattleTask.cpp); game/LastCocoonEgg.cpp emits another one behind vf0C, dropped by the linker (its int to
 // float constant is the first one of the .rodata of that file)
 inline atn::Color::Color(unsigned int rgba) {

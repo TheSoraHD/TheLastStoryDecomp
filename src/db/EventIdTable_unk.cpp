@@ -2,15 +2,10 @@
 #include "atn/FileList.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
-#include "std/string_members.h" // inferred: the pool ends with the basic_string error messages
-
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-
-// inferred: loads a whole file / releases it
-extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int arg);
+#include "std/string_members.h" // codegen: the pool ends with the basic_string error messages
+#include "atn/Util_unk.h"
+#include <string.h>
+#include <stdlib.h>
 
 static const char sFileNameStr[] = "/boot/event_id_table.csv";
 static const char* const sFileName = sFileNameStr; // inferred: .rodata array + .sdata2 pointer
@@ -40,16 +35,15 @@ static inline int ParseMode_unk(const char* mode) {
 }
 
 // inferred: loads /boot/event_id_table.csv
-// The unsigned index of the store and i declared after the entry give the registers of the original
 void EventIdTable_unk::fn_8020F248() {
     unsigned long size = 0;
-    void* data = fn_8006BA8C(sFileName, &size, 0);
+    char* data = (char*)fn_8006BA8C(sFileName, &size, 0);
     if (data == 0) {
         return;
     }
     atn::Csv csv;
     int count = 0;
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     while (csv.fn_8005BBF8() != 0) {
         const char* field = csv.fn_8005B9CC();
         if (*field == '\0' || *field == '#') {
@@ -60,7 +54,7 @@ void EventIdTable_unk::fn_8020F248() {
     mEntries.Resize_unk(count, 4);
     int i = 0;
     EventIdEntry_unk entry;
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     while (csv.fn_8005BBF8() != 0) {
         const char* field = csv.fn_8005B9CC();
         if (*field == '\0' || *field == '#') {
@@ -81,10 +75,10 @@ void EventIdTable_unk::fn_8020F248() {
         entry.m58 = strcmp(csv.fn_8005B9CC(), "") == 0 ? 1.0f : fn_800DC288(csv.mField);
         entry.m5C = strcmp(csv.fn_8005B9CC(), "") == 0 ? 1.0f : fn_800DC288(csv.mField);
         entry.mFlags |= atoi(csv.fn_8005B9CC()) != 0 ? 0x10 : 0;
-        mEntries.mData[(unsigned int)i] = entry;
+        mEntries[i] = entry;
         i++;
     }
-    atn::FileFreeBuffer((char*)data, false);
+    atn::FileFreeBuffer(data, false);
 }
 
 EventIdEntry_unk* EventIdTable_unk::fn_8020F71C(int id) {
@@ -97,10 +91,10 @@ EventIdEntry_unk* EventIdTable_unk::fn_8020F71C(int id) {
     return 0;
 }
 
-// inferred: id of the first entry whose name appears in `name`, -1 if none
+// codegen: id of the first entry whose name appears in `name`, -1 if none
 // The unsigned index makes MWCC increment i before the byte offset, as in the original
 int EventIdTable_unk::fn_8020F75C(const char* name) {
-    int count = mEntries.mSize;
+    int count = mEntries.size();
     EventIdEntry_unk* entry;
     for (int i = 0; i < count; i++) {
         entry = &mEntries.mData[(unsigned int)i];

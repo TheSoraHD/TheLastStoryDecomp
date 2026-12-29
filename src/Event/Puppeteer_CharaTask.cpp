@@ -1,7 +1,14 @@
 // Event/Puppeteer_CharaTask.cpp (0x8000CBD0-0x800142C4): Event::Puppeteer<CharaTask>, Event::Puppeteer<atn::Model>
 // and Event::Actor, the actors of an event sequence.
+#include "atn/ReleaseAssert_unk.h"
 #include "std/vector.h"
 #include "atn/ColorF_unk.h"
+#include "atn/Util_unk.h"
+#include "sdk/msl.h"
+#include <stdlib.h>
+#include "math/VecNegate_unk.h"
+#include "math/RotationMtx_unk.h"
+#include "game/StartMotion_unk.h"
 
 // inferred: the material colors saved by an actor (m158 and m170 of Event::Actor). Not used by name: it completes
 // std::vector<ColorF_unk> before std::vector<int> (game/IntVector_unk.h, read by Event/Actor.h), and the "Memory allocation
@@ -34,20 +41,13 @@ struct ActorColors_unk {
 #include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
 
-// inferred: never called (the linker removes it): its direct uses make reserve and do_replace come out behind ~basic_string and in
+// codegen: never called (the linker removes it): its direct uses make reserve and do_replace come out behind ~basic_string and in
 // front of ~__vec_split_unk<int> (0x80013D60-0x800142C4). Name invented.
 void AppendName_unk(std::string& s, const char* p) {
     s.reserve(16);
     s.replace(0, 1, p, p + 1);
 }
-extern "C" GameTask* lbl_8087F430; // inferred: the field
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int atoi(const char* s);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_800D2338(atn::Task* task);       // inferred: removes the task
-extern "C" PlayerManager* lbl_8087F8A0;             // inferred: the party manager
 // inferred: motion resource info (as in game/CharaTask.cpp: fn_802096A8 looks it up by the motion name)
 #include "db/CharaMotionParam_unk.h"
 
@@ -75,45 +75,23 @@ extern "C" inline Event::Manager* fn_8000DB1C() {
     return lbl_8087F540;
 }
 
+#include "Event/SequenceFind_unk.h"
+
 namespace Event {
-// inferred: as in Event/ActionActorPosition.cpp (inlined in Event::Actor::fn_8000E6B0 and fn_8000E7B8)
-template <class T>
-T* DataList_unk<T>::Find_unk(int id) {
-    for (int i = 0; i < (int)this->size(); i++) {
-        T* p = &(*this)[i];
-        if (id == p->m14) {
-            return p;
-        }
-    }
-    return 0;
-}
 } // namespace Event
 
-// inferred: loaded data of the first level of the model (weak copy 0x8000DD04)
+// codegen: loaded data of the first level of the model (weak copy 0x8000DD04)
 // The empty asserts put the callers that keep it out of line over the inline budget, as in the
 // original (Event::Actor::fn_8000DB24 and fn_8000E474 call all their inlines).
 inline atn::Model::Res_unk* atn::Model::fn_8000DD04() {
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
     return GetRes_unk();
 }
 
 namespace Event {
-// inferred: largest of three values (std::max by reference)
-inline float MaxScale_unk(const float& a, const float& b) {
-    return (a > b) ? a : b;
-}
-
 // inferred: column of a matrix (inlined; name invented)
 inline atn::Vector3 MtxCol_unk(const atn::Matrix3x4& m, int i) {
     return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
@@ -127,10 +105,8 @@ static inline void SetModelMtx_unk(atn::Model* model, const atn::Matrix3x4& m) {
     float sx = MtxCol_unk(m, 0).Length_unk();
     atn::Vector3 scale(sx, sy, sz);
     // inferred: a max macro (the inner max is evaluated again for the result)
-    model->m54 = scale.x > MaxScale_unk(scale.y, scale.z) ? scale.x : MaxScale_unk(scale.y, scale.z);
+    model->m54 = MAX(scale.x, MAX(scale.y, scale.z));
 }
-
-
 
 
 template <>
@@ -207,7 +183,7 @@ void Puppeteer<CharaTask>::vf10() {
                 m58.fn_801479E4(t);
             }
             m88 = Concat_unk(mtx, m58);
-            m48->mF1C = (int)&m88;
+            m48->mF1C = &m88;
         }
         m48->fn_80145334();
         if (m54 != 0) {
@@ -322,7 +298,7 @@ extern "C" CharaTask* fn_8000D8C0(int type, int id) {
         }
     }
     if (FriendManager::sInstance != 0) {
-        for (PlayerTask* c = (PlayerTask*)FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
+        for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
             if (type == c->mType && id == c->m50) {
                 return c;
             }
@@ -348,7 +324,7 @@ extern "C" CharaTask* fn_8000DA00(int type, int point) {
         }
     }
     if (FriendManager::sInstance != 0) {
-        for (PlayerTask* c = (PlayerTask*)FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
+        for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
             if (type == c->mType && point == c->m58) {
                 return c;
             }
@@ -373,7 +349,7 @@ extern "C" int fn_8000DAF0(int type, int point) {
 // inferred: copies the node edits of a model to an empty list (inlined in fn_8000F1EC). Name invented.
 static inline void CopyEdits_unk(atn::SimpleVector<PoseKey_unk>& list, const atn::SimpleVector<PoseKey_unk>& edits) {
     list.Resize_unk(edits.size());
-    for (unsigned int i = 0; i < list.mSize; i++) {
+    for (unsigned int i = 0; i < list.size(); i++) {
         list.mData[i] = edits[i];
     }
 }
@@ -417,7 +393,7 @@ void Actor::fn_8000DB24(Sequence* seq, int kind, int id) {
     }
 }
 
-// inferred: instantiated behind their first caller, as in the original (their "vector length error" opens the
+// codegen: instantiated behind their first caller, as in the original (their "vector length error" opens the
 // string pool)
 } // namespace Event
 namespace Event {
@@ -706,7 +682,7 @@ inline bool ToBool_unk(unsigned int v) {
     return v != 0;
 }
 
-// inferred: bit 24 of m18 (m18_7), read from the word: the original reloads m18 after the test (inlined;
+// codegen: bit 24 of m18 (m18_7), read from the word: the original reloads m18 after the test (inlined;
 // name invented)
 static inline bool IsNoReset_unk(const unsigned int& flags) {
     return ((flags >> 24) & 1) == 1;
@@ -744,7 +720,7 @@ void Actor::fn_8000F1EC() {
         m18_21 = ToBool_unk(GetChara_unk()->mFlag18);
         m18_22 = ToBool_unk(GetChara_unk()->m1220.m10);
         CharaTask* chara = ((Puppeteer<CharaTask>*)m1C)->m48;
-        // inferred: the list is emptied here, with the old data in a local: it takes its register (r7, 0x8000F35C) behind
+        // codegen: the list is emptied here, with the old data in a local: it takes its register (r7, 0x8000F35C) behind
         // the character (r6, 0x8000F358)
         const atn::SimpleVector<PoseKey_unk>& edits = chara->GetModel_unk()->mD8;
         atn::SimpleVector<PoseKey_unk>& saved = m24.m00;
@@ -762,7 +738,7 @@ void Actor::fn_8000F1EC() {
         atn::FixedArray_unk<atn::PBoneInterface*, 8>& bones = GetChara_unk()->GetModel_unk()->m384;
         m24.m28.clear();
         for (int i = 0; i < (int)bones.size(); i++) {
-            m24.m28.push_back(bones.mData[(unsigned int)i]->vf24());
+            m24.m28.push_back(bones[(unsigned int)i]->vf24());
         }
         GetChara_unk()->fn_8016E970(8);
         GetChara_unk()->mFlags |= 4;
@@ -921,7 +897,7 @@ void Actor::fn_8000FAE8() {
             int i = 0;
             atn::FixedArray_unk<atn::PBoneInterface*, 8>& bones = GetChara_unk()->GetModel_unk()->m384;
             for (; i < (int)bones.size(); i++) {
-                bones.mData[(unsigned int)i]->vf20(m24.m28[i]);
+                bones[(unsigned int)i]->vf20(m24.m28[i]);
             }
             CharaTask* chara = GetChara_unk();
             CharaTask* const& mount = chara->m13FC;
@@ -929,7 +905,7 @@ void Actor::fn_8000FAE8() {
                 chara->m13FC->fn_80176ACC();
                 MtxPtr node = NodeMtx_unk(chara->m13FC->GetModel_unk(), "seatpoint");
                 if (node != 0) {
-                    chara->mF1C = (int)node;
+                    chara->mF1C = (atn::Matrix3x4*)node;
                 }
                 SetCameraOffsetY_unk(10.0f);
             }
@@ -1006,44 +982,6 @@ atn::Vector3 Actor::fn_80010374() {
     return lbl_807C7030;
 }
 
-} // namespace Event
-// inferred: as in gmk/Cannonball.cpp (out-of-line copy 0x8013C3B4 in game/CharaTask.cpp)
-inline atn::Vector3 atn::Vector3::operator-() const {
-    return atn::Vector3(-x, -y, -z);
-}
-namespace Event {
-
-} // namespace Event
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
-// inferred: rotation matrix from euler angles, z then y then x (weak copy 0x800109E0)
-extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
-    atn::Matrix3x4 m;
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.y) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.x) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
-namespace Event {
-
 // inferred: sets the rotation of the actor (radians; a model or a dummy keeps its translation); same body as
 // fn_80010490, inlined in fn_80011420 (name invented)
 // inferred: sets the rotation of a dummy, keeping its translation (name invented)
@@ -1080,7 +1018,7 @@ inline void Actor::SetRotation_unk(const atn::Vector3& rot) {
     }
 }
 
-// inferred: written out and not through SetRotation_unk: the original keeps the matrix of the case 3 at the
+// codegen: written out and not through SetRotation_unk: the original keeps the matrix of the case 3 at the
 // top of the frame, as when the body sits one inline level higher than in fn_80011420
 void Actor::fn_80010490(const atn::Vector3& rot) {
     switch (m20) {
@@ -1178,7 +1116,7 @@ inline void atn::Vector3::fn_80011410(const atn::Matrix3x4& m) {
 namespace Event {
 
 // inferred: front of the actor (z axis of its rotation)
-// inferred: const (the original loads m20 before saving r31)
+// codegen: const (the original loads m20 before saving r31)
 atn::Vector3 Actor::fn_800112E0() const {
     atn::Vector3 front;
     switch (m20) {
@@ -1295,10 +1233,7 @@ void Actor::fn_800119C0(int kind, int motion, int arg3, int frames, void* seqp, 
         }
         atn::Model* model = fn_8001296C();
         model->fn_80097A9C(motion - 229, &seq->mC4.Find_unk(motion)->m18->mMotion);
-        model->m34C = 1;
-        model->mTracks[0].m20 = 1.0f;
-        model->fn_80097C08(0, motion - 229, 0.0f, arg3, 1, 1, 0.1f);
-        model->mTracks[0].m0C = speed;
+        StartMotionB_unk(*model, motion - 229, arg3, 1, speed);
         model->mTracks[0].m14 = 1.0f / frames;
         model->mTracks[0].m08 = frame;
     } else if (m20 == 3) {
@@ -1319,7 +1254,7 @@ void Actor::fn_800119C0(int kind, int motion, int arg3, int frames, void* seqp, 
 }
 
 
-// inferred: character of a puppet (0 if none), the pointer by reference: it is read again for the model (0x80011EE0 r4,
+// codegen: character of a puppet (0 if none), the pointer by reference: it is read again for the model (0x80011EE0 r4,
 // 0x80011F34 r3). Name invented.
 template <class T>
 static inline CharaTask* CharaOf_unk(T* const& puppet) {
@@ -1360,10 +1295,7 @@ void Actor::fn_80012054(int slot, int arg2, int frames, float speed, float frame
         int motion = MotionOf_unk(GetChara_unk(), slot);
         atn::Model* model = fn_8001296C();
         m58 = model->mTracks[0].m00;
-        model->m34C = 1;
-        model->mTracks[0].m20 = 1.0f;
-        model->fn_80097C08(0, motion, 0.0f, arg2, 1, 1, 0.1f);
-        model->mTracks[0].m0C = speed;
+        StartMotionB_unk(*model, motion, arg2, 1, speed);
         model->mTracks[0].m14 = frames == 0 ? 1.0f : 1.0f / frames;
         model->mTracks[0].m08 = frame;
     }
@@ -1383,7 +1315,7 @@ void Actor::fn_800121F0(int motion, float distance) {
 inline int GetTrackMode_unk(atn::Model* model, int track, int motion) {
     switch (track) {
     case 0: {
-        atn::LH_Motion* handle = (atn::LH_Motion*)model->fn_80097D40(motion);
+        atn::LH_Motion* handle = model->fn_80097D40(motion);
         if (handle != 0) {
             if (handle->fn_804768D0() == 4) {
                 return 4;
@@ -1543,8 +1475,8 @@ int Actor::fn_800127CC(int id, int b) {
         return 0;
     }
     FixedArray_unk<chr::CharaPart_unk*, 8>& parts = GetChara_unk()->mParts;
-    for (int i = 0; i < (int)parts.mSize; i++) {
-        if (id == parts.mData[(unsigned int)i]->m04) {
+    for (int i = 0; i < (int)parts.size(); i++) {
+        if (id == parts[(unsigned int)i]->m04) {
             return 1;
         }
     }
@@ -1563,8 +1495,8 @@ void Actor::fn_8001282C(int id, int b) {
             CharaTask* chara = GetChara_unk();
             int i;
             FixedArray_unk<chr::CharaPart_unk*, 8>& parts = chara->mParts;
-            for (i = 0; i < (int)parts.mSize; i++) {
-                if (id == parts.mData[(unsigned int)i]->m04) {
+            for (i = 0; i < (int)parts.size(); i++) {
+                if (id == parts[(unsigned int)i]->m04) {
                     chara->fn_8014DEE4(i, 0, 0);
                     return;
                 }
@@ -1593,7 +1525,7 @@ CharaTask* Actor::fn_80012934() {
     return 0;
 }
 
-// inferred: model of the actor (same code as fn_80012A1C; the compiler inlines it in fn_800119C0 and fn_80012054, which
+// codegen: model of the actor (same code as fn_80012A1C; the compiler inlines it in fn_800119C0 and fn_80012054, which
 // are in front of it: the weak copy of vf38 comes out behind this function, 0x80012A14)
 atn::Model* Actor::fn_8001296C() {
     switch (m20) {
@@ -1643,7 +1575,7 @@ atn::Model* Actor::fn_80012A1C() {
 }
 
 // inferred: matrix of the node `node` (name hash) of the actor, its world matrix for 0
-// inferred: const (the original loads m20 before saving r31 and r30)
+// codegen: const (the original loads m20 before saving r31 and r30)
 MtxPtr Actor::fn_80012AC4(unsigned int node) const {
     switch (m20) {
     case 7:
@@ -1668,7 +1600,7 @@ MtxPtr Actor::fn_80012AC4(unsigned int node) const {
     return 0;
 }
 
-// inferred: never called (the linker removes it): first use of `+=` (weak copy 0x80012C88, behind fn_80012AC4). Name invented.
+// codegen: never called (the linker removes it): first use of `+=` (weak copy 0x80012C88, behind fn_80012AC4). Name invented.
 void Actor::Offset_unk(const atn::Vector3& v) {
     mC4 += v;
 }
@@ -1698,14 +1630,11 @@ void Actor::fn_80012D0C(float speed) {
 extern "C" inline int fn_80013444(const atn::Vector3* a, const atn::Vector3* b) {
     return !(a->x == b->x && a->y == b->y && a->z == b->z);
 }
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 namespace Event {
 
 // inferred: name of the model file of a part of the costume of the hero ("pc101_up_.chr"...). Not in the
 // .dol (no callers: the linker strips it); it is here for its literals, which the original pool has
 // between "seatpoint" and "eye_R"
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" char* strcat(char* dst, const char* src);
 void MakeCostumePartName_unk(char* name, int part) {
     strcpy(name, "");
     strcat(name, "pc101_");
@@ -1839,7 +1768,7 @@ static inline ColorF_unk MatColor_unk(GXColor c) {
 // inferred: restores the material colours of the model from the ones saved by Actor::vf08 (m158/m164 copied
 // to m170/m17C) and sets them back on the materials (ActionActorMaterial::vf0C)
 void Actor::fn_80013558() {
-    // inferred: m17C is emptied before the count of m170 is put to 0: the original loads m170 (lwz r0,372) and m17C
+    // codegen: m17C is emptied before the count of m170 is put to 0: the original loads m170 (lwz r0,372) and m17C
     // (lwz r4,384) first and subtracts later (0x8001357C-0x80013594); two clear() swap r0/r4 in either order
     unsigned int count = m170.mSize;
     m17C.clear();
@@ -1852,7 +1781,8 @@ void Actor::fn_80013558() {
             m17C.push_back(m164[i]);
             unsigned int hash = fn_800DC6B4(res->m50[i]);
             Material_unk* mat = ((Puppeteer<CharaTask>*)m1C)->GetTarget_unk()->GetModel_unk()->fn_800929C0(hash);
-            ((Puppeteer<CharaTask>*)m1C)->GetTarget_unk()->GetModel_unk()->fn_80094958(res->m50[i], &m158[i], &MatColor_unk(mat->m20), &MatColor_unk(mat->m1C));
+            ((Puppeteer<CharaTask>*)m1C)->GetTarget_unk()->GetModel_unk()->fn_80094958(res->m50[i], &m158[i],
+                                                                                       &MatColor_unk(mat->m20), &MatColor_unk(mat->m1C));
         }
     }
 }

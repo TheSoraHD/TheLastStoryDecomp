@@ -20,23 +20,19 @@
 #include "atn/SoundRef.h"
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
+#include "atn/Util_unk.h"
+#include "game/PlayerManager.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "game/DamageCalc_unk.h"
+#include "sdk/msl.h"
+#include <stdlib.h>
+#include "game/FieldHelpers_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int atoi(const char* s);
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 #include "game/GameCameraSetMode_unk.h"
-extern "C" GameTask* lbl_8087F430;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-// inferred: skill effect manager (lbl_8087F9E8); fn_8059C2A8 shows the skill of a character
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-// inferred: collision world and its ray test (see game/ChaserNpc.cpp)
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-// inferred: debug menu entries (as in game/Em315Coffin.cpp)
 
 EnemyQuarkFirst::EnemyQuarkFirst(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14D8(2), m14DC(1), m14E0(300.0f), m14E8(60.0f), m1504(40),
@@ -75,10 +71,7 @@ int EnemyQuarkFirst::vf0C() {
     mStatus.m18 |= 0x10000;
     mStatus.m18 |= 0x209;
     mStatus.m18 |= 0x3800000;
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     vfFC();
     mStatus.fn_80134674(2);
     mStatus.fn_80134674(3);
@@ -185,9 +178,7 @@ void EnemyQuarkFirst::vf10() {
     }
     if (m157C != 0 && m58C != 8 && m58C != 2) {
         GameTask* field = lbl_8087F430;
-        field->mCamera.m834 = 0;
-        field->mCamera.m46C.mMode = 0;
-        field->mCamera.mTarget.m00 = 0;
+        ResetCamera_unk(field);
         m157C = 0;
     }
     fn_8014C540();
@@ -197,7 +188,7 @@ void EnemyQuarkFirst::vf10() {
 }
 
 int EnemyQuarkFirst::vf10C(HitMsg_unk* msg) {
-    if (m58C == 2 || m58C == 10 || (mStatus.m0C & 0x20) == 0x20) {
+    if (m58C == 2 || m58C == 10 || mStatus.IsState_unk(0x20)) {
         return 0;
     }
     int done = 0;
@@ -230,7 +221,7 @@ int EnemyQuarkFirst::vf10C(HitMsg_unk* msg) {
 }
 
 void EnemyQuarkFirst::vf40(HitMsg_unk* msg) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf100(2);
         float k = 5.0f;
         atn::Vector3 push(msg->m28.x * k, 0.0f, msg->m28.z * k);
@@ -269,36 +260,7 @@ void EnemyQuarkFirst::vfFC() {
 
 
 
-extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
-
-#include "game/HitParam_unk.h"
-extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
-// inferred: damage result of fn_8003EA3C (0x20 bytes, as in game/Em302KrakenMp.cpp); names invented
-struct QuarkDamage_unk {
-    QuarkDamage_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0), m14(-1) {
-        mFlags = 0;
-        m18 = -1;
-    }
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    int m18;
-    unsigned int mFlags : 4;
-    unsigned int m1C_0 : 28;
-};
-extern "C" void fn_8003EA3C(QuarkDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const HitParam_unk* param, const atn::Vector3* pos, const atn::Vector3* rot);
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
 // inferred: plays motion `motion` on track 0 (inlined in the states); name invented
 inline void EnemyQuarkFirst::PlayMotion_unk(int motion, int loop) {
@@ -324,20 +286,20 @@ float QuarkLerpAngle_unk(float a, float b, float rate) {
 
 // inferred: turns towards m14E4 by `rate` of the difference; true if the turn reaches `limit` degrees (always with 0:
 // the original keeps the dead comparison, 0x80335EC4-0x80335EC8); name invented
-// inferred: plain functions, as QuarkLerpAngle_unk above (the linker drops them): their constants come in the original
+// codegen: plain functions, as QuarkLerpAngle_unk above (the linker drops them): their constants come in the original
 // .sdata2 before those of vf100, which inlines them
 bool QuarkTurn_unk(EnemyQuarkFirst* self, float rate, float limit) {
     if (self->m14E4 != 0) {
         atn::Vector3 dir = self->m14E4->mPos - self->mPos;
-        if (!((float)__fabs(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
-            PSVECNormalize(&dir, &dir);
+        if (!((float)__fabs(dir.LengthSq_unk()) < 1.1920929e-7f)) {
+            dir.Normalize_unk();
         }
         atn::Vector3 rot = dir.ToRotation_unk();
         float y = QuarkLerpAngle_unk(self->mRot.y, rot.y, rate);
         float diff = atn::WrapAngle_unk(y - self->mRot.y);
         self->mRot.y = y;
         atn::WrapAngle_unk(self->mRot.y);
-        if ((float)__fabs(57.295776f * diff) >= limit) {
+        if (atn::Abs_unk(57.295776f * diff) >= limit) {
             return true;
         }
     }
@@ -348,8 +310,8 @@ bool QuarkTurn_unk(EnemyQuarkFirst* self, float rate, float limit) {
 static inline void QuarkTurnOnly_unk(EnemyQuarkFirst* self, float rate) {
     if (self->m14E4 != 0) {
         atn::Vector3 dir = self->m14E4->mPos - self->mPos;
-        if (!((float)__fabs(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
-            PSVECNormalize(&dir, &dir);
+        if (!((float)__fabs(dir.LengthSq_unk()) < 1.1920929e-7f)) {
+            dir.Normalize_unk();
         }
         atn::Vector3 rot = dir.ToRotation_unk();
         float y = QuarkLerpAngle_unk(self->mRot.y, rot.y, rate);
@@ -357,24 +319,6 @@ static inline void QuarkTurnOnly_unk(EnemyQuarkFirst* self, float rate) {
         self->mRot.y = y;
         atn::WrapAngle_unk(self->mRot.y);
     }
-}
-
-// inferred: plays `efp` on `model` at the origin (name invented)
-static inline void QuarkPlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 void EnemyQuarkFirst::vf100(int state) {
@@ -446,7 +390,7 @@ void EnemyQuarkFirst::vf100(int state) {
         }
         lbl_8087F9E8->fn_8059C2A8(this, m1520);
         lbl_8087F9E8->fn_8059C2A8(this, m1524);
-        QuarkDamage_unk result;
+        DamageResult_unk result;
         fn_8003EA3C(&result, (&m1520)[m14D8], this, this, 0, &lbl_807C6B90, 0, 0);
         if (m14D8 == 0) {
             if (fn_805A49E4(&m155C) == 0) {
@@ -471,7 +415,7 @@ void EnemyQuarkFirst::vf100(int state) {
         mFlag30 = 1;
         if (m58C == 10) {
             fn_80232B7C(this, 0);
-            QuarkPlayEffect_unk(&m1528, &mMotion);
+            PlayEffectB_unk(&m1528, &mMotion);
         }
         break;
     case 11:
@@ -492,11 +436,7 @@ void EnemyQuarkFirst::vf100(int state) {
     case 2:
         vf44();
         fn_8016E970(2);
-        // inferred: motion 0x36 played once and restarted (loop 0, force 1: li r6, 0 / li r7, 1 in the original)
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.fn_80097C08(0, 0x36, 0.0f, 0, 1, 1, 0.1f);
-        mMotion.mTracks[0].m0C = 1.0f;
+        StartMotionB_unk(mMotion, 0x36, 0, 1);
         if (lbl_8087F498 != 0) {
             lbl_8087F498->fn_803EA77C(this, 2, 0, 1.0f, 10.0f);
         }
@@ -511,9 +451,7 @@ inline int EnemyQuarkFirst::FindJumpPlace_unk() {
     ColliManager_unk* world; // inferred: read before the mask call in the original
     for (int i = 0; i < 8; i++) {
         atn::Vector3 d(0.0f, 0.0f, 12.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', 3.1415927f * (float)((i + 2) % 8) / 4.0f);
-        PSMTXMultVec(m, &d, &d);
+        RotateVec_unk(d, 'y', 3.1415927f * (float)((i + 2) % 8) / 4.0f);
         atn::VecAssign_unk(m14EC, atn::Vector3(target.x + d.x, target.y + d.y, target.z + d.z));
         atn::Vector3 from = target;
         from.y += 3.0f;
@@ -570,7 +508,7 @@ void EnemyQuarkFirst::vf104() {
             vf100(7);
         } else if (mControl.get() == 0) {
             if (mFlag31) {
-                if (PSVECSquareMag(&dir) < m14E8 * m14E8) {
+                if (dir.LengthSq_unk() < m14E8 * m14E8) {
                     vf100(1);
                 } else {
                     vf100(7);
@@ -644,7 +582,6 @@ void EnemyQuarkFirst::vf104() {
     }
 }
 
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 
 // inferred: the counter attack reaches m14E4 (name invented)
 inline bool EnemyQuarkFirst::CanHitTarget_unk(HitInfo_unk* hit) {
@@ -654,10 +591,6 @@ inline bool EnemyQuarkFirst::CanHitTarget_unk(HitInfo_unk* hit) {
     return false;
 }
 
-// inferred: point between `a` and `b` (name invented)
-static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 // inferred: the attack of the final scene on the party leader (name invented)
 static inline void ShootEnd_unk(BattleTask* mgr, CharaTask* c, const CharaTask* s) {
     mgr->fn_800FAB80(c, fn_80219E6C(0x780), mgr->fn_800F8548(), &s->mPos, &s->mRot, 0, 30, -1, -1, 0.0f, 1.0f);
@@ -669,7 +602,7 @@ static inline atn::Vector3 FrontOf_unk(const CharaTask* c) {
     PSMTXMultVec(m, &dir, &dir);
     return dir;
 }
-// inferred: as QuarkPlayEffect_unk, with the vectors below the color on the stack; chained assignments (separate ones put
+// codegen: as PlayEffect_unk, with the vectors below the color on the stack; chained assignments (separate ones put
 // vf108 over the inlining budget) (name invented)
 static inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
@@ -679,19 +612,6 @@ static inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
     pos.z = pos.y = pos.x = 0.0f;
     color.a = color.b = color.g = color.r = 1.0f;
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-// inferred: target of the field camera (name invented)
-static inline GameCameraTarget_unk* CamTargetOf_unk(GameTask* field) {
-    GameCameraTarget_unk* target = &field->mCamera.mTarget;
-    return target;
-}
-// inferred: GameCamera::fn_8026610C with the target as a parameter (name invented)
-static inline void SetCamTarget_unk(GameCameraTarget_unk* const& t, const atn::Vector3& pos, float fovy, int keep) {
-    t->m01 = t->m00;
-    t->m00 = 1;
-    t->mPos = pos;
-    t->m24 = fovy;
-    t->m04 = keep != 0 ? t->m08 : 0;
 }
 // inferred: update of the states: movement (states 7, 10, 11), end of the motions, the final scene
 // (state 2) and, out of control mode 2, the counter attack (state 1) and the camera of state 8
@@ -713,7 +633,7 @@ void EnemyQuarkFirst::vf108() {
             }
             {
                 atn::Vector3 step = mC58.m0C.m58;
-                dist = PSVECSquareMag(&step);
+                dist = step.LengthSq_unk();
                 if (dist > 0.0001f) {
                     rot = step.GetNormalize().ToRotation_unk();
                 } else {
@@ -751,7 +671,7 @@ void EnemyQuarkFirst::vf108() {
             }
             {
                 atn::Vector3 step = mC58.m0C.m58;
-                dist = PSVECSquareMag(&step);
+                dist = step.LengthSq_unk();
                 if (dist > 0.0001f) {
                     rot = step.GetNormalize().ToRotation_unk();
                 } else {
@@ -969,9 +889,9 @@ int EnemyQuarkFirst::fn_803383E4() {
     atn::Vector3 dir = target->mPos - mPos;
     dir.y = 0.0f;
 
-    float dist = PSVECMag(&dir);
+    float dist = dir.Length_unk();
     if (dist > 12.0f) {
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         atn::ColliResult_unk result;
         atn::Vector3 from = mPos;
         from.y += 5.0f;

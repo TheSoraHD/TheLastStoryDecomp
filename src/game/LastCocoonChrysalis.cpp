@@ -9,25 +9,16 @@
 #include "atn/RenderManager.h"
 #include "game/GameTask.h"
 #include "atn/TextTable_unk.h"
+#include "game/PlayerManager.h"
+#include "atn/FilePath_unk.h"
+#include "atn/Font_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameTask* lbl_8087F430;
-// inferred: debug drawing (lbl_8087EEB0) and the font used to measure the text (lbl_8087EEC8)
 namespace atn {
-class Font_unk;
-}
-extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
-namespace atn {
-struct Camera;
 }
 typedef atn::Camera Camera_unk;
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); // inferred: a + b
 
-// inferred: over the inlining budget (R3 of docs/inlining.md): every candidate is called out of line
+// codegen: over the inlining budget (R3 of docs/inlining.md): every candidate is called out of line
 // (std::string, tokenizer and iterator members, LH_Binary and ResHandle ctors); the ResHandle
 // constructor carries the empty asserts that tip it over.
 LastCocoonChrysalis::LastCocoonChrysalis(atn::Task* parent, EnemyInfo_unk* info)
@@ -63,7 +54,7 @@ int LastCocoonChrysalis::vf0C() {
         m14D8 = 5;
         m14C8 = 6;
         m14D4 = lbl_8087F8A0->Find_unk(m14D0);
-        m14DC = (EnemyTask*)EnemyManager::sInstance->Find_unk(m14D8);
+        m14DC = EnemyManager::sInstance->Find_unk(m14D8);
         m14CC = (CopyRobotTask*)EnemyManager::sInstance->Find_unk(m14C8);
         m14A8 &= ~0x04000000;
         return 1;
@@ -78,12 +69,12 @@ void LastCocoonChrysalis::vf10() {
     }
     if (lbl_8087F430->fn_80370A78(200) == 1) {
         if (m14CC != 0) {
-            m14CC->m14B4 = (CharaTask*)m14D4;
+            m14CC->m14B4 = m14D4;
         }
         lbl_8087F430->fn_80370AE4(200, 2);
     }
     if (lbl_8087F430->fn_80370A78(230) == 1) {
-        CharaTask* leader = (CharaTask*)lbl_8087F8A0->mHead;
+        CharaTask* leader = lbl_8087F8A0->mHead;
         leader->fn_8016DF3C(0);
         leader->fn_80154654(leader->mC50, 1);
         leader->fn_8015495C(0, 1, 1, 1);
@@ -91,7 +82,7 @@ void LastCocoonChrysalis::vf10() {
         leader->fn_8016DF3C(3);
         lbl_8087F430->fn_80370AE4(230, 0);
     } else if (lbl_8087F430->fn_80370A78(230) == 2) {
-        CharaTask* leader = (CharaTask*)lbl_8087F8A0->mHead;
+        CharaTask* leader = lbl_8087F8A0->mHead;
         leader->fn_8015495C(0, 1, 1, 1);
         leader->mC58.mC4 = 0;
         leader->fn_8016DF3C(0);
@@ -114,7 +105,7 @@ void LastCocoonChrysalis::vf10() {
             lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, screen.y, 0.0f, size, size, text, 0xA000FFFF, 1, 1,
                 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
         }
-        CharaTask* leader = (CharaTask*)lbl_8087F8A0->mHead;
+        CharaTask* leader = lbl_8087F8A0->mHead;
         if (leader->m55C == 6 && leader->m560 == 10) {
             lbl_8087F430->fn_80370AE4(231, 3);
         }
@@ -123,7 +114,7 @@ void LastCocoonChrysalis::vf10() {
         }
     } else if (lbl_8087F430->fn_80370A78(231) == 3) {
         m14DC->fn_80178668(fn_80219E6C(0x1395), 0, 2, m14DC, 0);
-        if (((CharaTask*)lbl_8087F8A0->mHead)->fn_80158BB4()) {
+        if (lbl_8087F8A0->mHead->fn_80158BB4()) {
             lbl_8087F430->fn_80370AE4(91, 1);
         }
     }

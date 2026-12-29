@@ -1,4 +1,5 @@
 #include "game/PlayerManager.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -10,61 +11,38 @@
 #include "math/Vec.h"
 #include "std/string.h"
 #include "std/string_members.h"
+#include "sdk/msl.h"
 #include <boost/function.hpp>
 #include "atn/DrawHelper.h"
 #include "game/BattleTask.h"
 #include "math/VecAssign_unk.h"
 #include "atn/ColliBase.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "atn/Pad_unk.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/CrabHelpers_unk.h"
+#include "game/DamageCalc_unk.h"
+#include <stdlib.h>
+#include <math.h>
+#include "game/StartMotion_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/ReadPlaces_unk.h"
+#include "game/EnemySteps_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" GameTask* lbl_8087F430;
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" double cos(double x);
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
-#include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" PlayerManager* lbl_8087F8A0;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: skill effect manager (lbl_8087F9E8, as in gmk/HealPoint.cpp); fn_8059C6DC tests whether the
 // skill is already running for the user; the callback is empty here
 struct CrabSkill_unk;
 extern "C" CrabSkill_unk* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
                                       const atn::Vector3* pos, const atn::Vector3* rot,
                                       boost::function<void(CrabSkill_unk*)> callback, float rate);
-// inferred: parameters of fn_8003EA3C (defined in CharaTask.cpp); result as DamageResult_unk of
-// game/Em002Skelton.cpp
-struct HitParam_unk;
-extern "C" HitParam_unk lbl_807C6B90;
-#include "game/CrabDamage_unk.h"
-extern "C" void fn_80040B40(CrabDamage_unk* result, HitInfo_unk* data, CharaStatus* status, CharaStatus* owner,
-                            unsigned int flags, const HitParam_unk* param); // inferred: applies the skill
 // inferred: the tutorial request is the GameUIElem1C_unk of the HUD (GameUI::m764)
 #include "game/GameUI.h"
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
-extern "C" double sqrt(double x);
-// inferred: debug drawing (lbl_8087EEB0, as in gmk/Brazier.cpp)
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
 Em308InvertCrab::Em308InvertCrab(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14E4(60), m14E8(70.0f), m14F0(180.0f), m1524(30.0f),
@@ -73,15 +51,7 @@ Em308InvertCrab::Em308InvertCrab(atn::Task* parent, EnemyInfo_unk* info)
     std::string dir("database/chara/special/");
     std::string name("db_em308_00_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m15C4.vf0C(path.c_str());
     m568 = 0.5f;
@@ -121,14 +91,7 @@ int Em308InvertCrab::vf0C() {
                         m157C |= 8;
                     }
                 } else if (strcmp(key, "BasePoints") == 0) {
-                    int id;
-                    do {
-                        id = fn_800DC12C(csv.fn_8005B9CC());
-                        gs::WarpPoint* place = lbl_8087F430->m10D8->FindPlace_unk(id);
-                        if (place != 0) {
-                            m1570.push_back(place);
-                        }
-                    } while (id != 0);
+                    ReadPlaces_unk(csv, m1570);
                 } else if (strcmp(key, "NeedleChargeTime") == 0) {
                     m14E4 = atoi(csv.fn_8005B9CC());
                 } else if (strcmp(key, "AttackDist") == 0) {
@@ -145,7 +108,7 @@ int Em308InvertCrab::vf0C() {
                         m152C = 179.0f;
                     }
                 } else if (strcmp(key, "NeedleTheta") == 0) {
-                    m14F0 = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+                    m14F0 = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
                 } else if (strcmp(key, "TackleID") == 0) {
                     m1528 = fn_80219E6C(atoi(csv.fn_8005B9CC()));
                 } else if (strcmp(key, "NeedleID") == 0) {
@@ -169,36 +132,10 @@ int Em308InvertCrab::vf0C() {
         mRoute.mA0 = 2;
         atn::MindowsFolder* group = m15CC.Load("em308_ParmCrab");
         group->fn_80087994("DebugDisp", &m15D0, 0, 0);
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;
-}
-
-// inferred: plays an effect on the model (as in game/Em305Vampire.cpp)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: gravity per frame (as fn_802F0998 of gmk/Cannonball.cpp)
-static inline float Gravity_unk(GameConfig_unk* s) {
-    return -98.1f / (float)(s->m030 * s->m030);
 }
 
 // inferred: resets the attack sub-state (name invented)
@@ -217,9 +154,9 @@ static inline void CrabFall_unk(Em308InvertCrab* self) {
 
 // inferred: state machine of the crab
 void Em308InvertCrab::vf10() {
-    m1580 = (int)mC58.mC4;
+    m1580 = mC58.mC4;
     if (m1580 == 0) {
-        m1580 = (int)lbl_8087F8A0->mHead;
+        m1580 = lbl_8087F8A0->mHead;
     }
     if (m1584 == 0) {
         m1584 = m1580;
@@ -296,10 +233,7 @@ void Em308InvertCrab::vf10() {
                 m58C = 15;
                 m574 = lbl_807C7030;
                 mMotion.fn_80097CCC(0, 0.0f);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x14A, 0.0f, 1, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x14A, 1, 0);
             }
             break;
         case 15:
@@ -312,10 +246,7 @@ void Em308InvertCrab::vf10() {
                 m58C = 17;
                 m54C &= ~0x2000;
                 mMotion.fn_80097CCC(0, 0.0f);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x14C, 0.0f, 1, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x14C, 1, 0);
                 m1594 = 1;
                 m1598 = 0;
             }
@@ -333,7 +264,7 @@ void Em308InvertCrab::vf10() {
             if (m55C - 6U > 1) {
                 m55C = 3;
                 int id = m15A8;
-                fn_80170A20((CharaTask*)m1580, -1.0f, id);
+                fn_80170A20(m1580, -1.0f, id);
             }
             fn_802F33A0();
             fn_802F389C();
@@ -346,7 +277,7 @@ void Em308InvertCrab::vf10() {
             fn_8059B66C(lbl_8087F9E8, m1550, this, this, &mPos, &mRot, boost::function<void(CrabSkill_unk*)>(),
                         1.0f);
         } else {
-            CrabDamage_unk result;
+            DamageResult_unk result;
             fn_80040B40(&result, m1550, &mStatus, &mStatus, 0, &lbl_807C6B90);
         }
     }
@@ -369,10 +300,7 @@ void Em308InvertCrab::vf10() {
                 ResetAttack_unk();
                 m58C = 18;
                 mMotion.fn_80097CCC(0, 0.0f);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 0.5f;
-                mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x2E, 0, 0, 0.5f);
                 fn_800C31F4("SE_UICOM_011", 0, -1, 1.0f);
             }
         }
@@ -383,47 +311,28 @@ void Em308InvertCrab::vf14() {
     fn_80149A30();
 }
 
-// inferred: capsule from the centre down by 0.7 * radius; in state 8 it is moved 10 units forwards
-// inferred: the front vector as inline helper with mRot.y in a local (PSMTXRotRad scheduling); the scaled
-// offset computed into a local before the copy into `off` (copied in place, r3/r4 swap)
-static inline atn::Vector3 CrabFront_unk(const atn::Vector3& rot) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    float ry = rot.y;
-    PSMTXRotRad(m, 'y', ry);
-    PSMTXMultVec(m, &front, &front);
-    return front;
-}
-
 
 void Em308InvertCrab::vf20() {
     atn::Vector3 pos = mPos;
     atn::Vector3 off(0.0f, 0.0f, 0.0f);
     atn::Vector3 bottom;
     if (m58C == 8) {
-        atn::Vector3 v = CrabFront_unk(mRot) * 10.0f;
+        atn::Vector3 v = FrontDir_unk(mRot) * 10.0f;
         atn::VecAssign_unk(off, v);
     }
     pos += off;
-    m620 = 0.7f * m5B0;
-    m614 = pos;
+    m614.mRadius = 0.7f * m5B0;
+    m614.mCenter = pos;
     bottom = pos;
-    m614.y -= 0.7f * m5B0;
+    m614.mCenter.y -= 0.7f * m5B0;
     bottom.y = mPos.y - 0.7f * m5B0;
-    mColli.m3C = pos;
-    mColli.m48 = bottom;
-    mColli.m54 = m620;
+    SetCapsule_unk(mColli, pos, bottom, m614.mRadius);
 }
 
-// inferred: the ground under the crab (ray from 5 above to 100 below) has an attribute 0x14, 0x15 or
+// codegen: the ground under the crab (ray from 5 above to 100 below) has an attribute 0x14, 0x15 or
 // 0x1A-0x1D (sand/water?)
-// inferred: the original calls it out of line from vf10: empty release asserts keep it over the auto-inline
-// threshold
-int Em308InvertCrab::fn_802F2C50() {
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
+// codegen: noinline: the original calls it from vf10 with bl
+__declspec(noinline) int Em308InvertCrab::fn_802F2C50() {
     int ret = 0;
     atn::Vector3 to;
     atn::Vector3 from = mPos;
@@ -432,21 +341,12 @@ int Em308InvertCrab::fn_802F2C50() {
     to.y -= 100.0f;
     atn::ColliResult_unk result;
     if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x20000000, 0, 0) != 0 && result.m34 != 0) {
-        unsigned int attr = *(int*)result.m34;
+        unsigned int attr = result.m34->mId;
         if (attr == 0x14 || attr == 0x15 || attr - 0x1A <= 3) {
             ret = 1;
         }
     }
     return ret;
-}
-
-// inferred: CharaTask::IsDown_unk with the two flags tested in place (name invented)
-static inline bool IsFallen_unk(const CharaStatus& status) {
-    bool result = true;
-    if ((status.m0C & 0x80000) != 0x80000 && (status.m0C & 0x1000000) != 0x1000000) {
-        result = false;
-    }
-    return result;
 }
 
 // inferred: the crab only takes knockback while it is down or from behind (guard angle m152C)
@@ -466,7 +366,7 @@ void Em308InvertCrab::vf3C(HitMsg_unk* msg, int) {
             atn::Vector3 dir;
             atn::Vector3 d = msg->m1C - mPos;
             atn::VecAssign_unk(dir, d);
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             if (m58C == 8) {
                 dir *= -1.0f;
             }
@@ -503,7 +403,7 @@ void Em308InvertCrab::vf40(HitMsg_unk* msg) {
         m590 = lbl_8087F048->fn_800F8548();
         m1514.fn_800CB5C8(15, 0);
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         if (msg->mData->mId != 0xD1) {
             mStatus.fn_8013322C(0x20);
             mStatus.m04 = 1.0f;
@@ -513,10 +413,7 @@ void Em308InvertCrab::vf40(HitMsg_unk* msg) {
             m58C = 14;
             m54C |= 0x2000;
             mMotion.fn_80097CCC(0, 0.0f);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 0.5f;
-            mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x14, 1, 0, 0.5f);
         } else if (m15D0 != 0) {
             mStatus.fn_8013322C(0x20);
             mStatus.m04 = 1.0f;
@@ -526,22 +423,13 @@ void Em308InvertCrab::vf40(HitMsg_unk* msg) {
             m58C = 17;
             m54C &= ~0x2000;
             mMotion.fn_80097CCC(0, 0.0f);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14C, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x14C, 1, 0);
             m1594 = 1;
             m1598 = 0;
         } else {
             fn_802F66CC();
         }
     }
-}
-
-// inferred: vector / scalar (name invented; the inverse in a local of the inline gives the order of the original)
-static inline atn::Vector3 Div_unk(const atn::Vector3& v, float t) {
-    float s = 1.0f / t;
-    return atn::Vector3(v.x * s, v.y * s, v.z * s);
 }
 
 // inferred: start of the jump to pos + offset (name invented)
@@ -560,10 +448,7 @@ void Em308InvertCrab::vf80(const atn::Vector3& pos, const atn::Vector3& offset) 
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 13;
     mMotion.fn_80097CCC(0, 0.0f);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x68, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x68, 0, 0);
     CrabJump_unk(this, pos, offset);
     m159C = 0;
     mColli.mFlags &= ~1;
@@ -587,7 +472,7 @@ void Em308InvertCrab::fn_802F33A0() {
         if (speed > 0.0001f) {
             rot = v.GetNormalize().ToRotation_unk();
         }
-        CharaTask* target = (CharaTask*)m1580;
+        CharaTask* target = m1580;
         v = target->mPos - mPos;
         v.y = 0.0f;
         v.Normalize_unk();
@@ -608,23 +493,23 @@ void Em308InvertCrab::fn_802F33A0() {
 void Em308InvertCrab::fn_802F389C() {
     m15A0--;
     if (m1554 >= m1558 && m1570.size() != 0) {
-        fn_802F693C((CharaTask*)m1580);
+        fn_802F693C(m1580);
     }
-    if ((unsigned int)m1580 != (unsigned int)m1584) {
+    if (m1580 != m1584) {
         fn_8016E970(3);
         m15A0 = m14EC != 0 ? m14EC->m68 : 90;
-        if (fn_802F62A0((CharaTask*)m1580, 6) != 0) {
+        if (fn_802F62A0(m1580, 6) != 0) {
             return;
         }
     }
-    CharaTask* target = (CharaTask*)m1580;
+    CharaTask* target = m1580;
     atn::Vector3 d = target->mPos - mPos;
     float dist = sqrt(d.x * d.x + d.z * d.z);
     if (m15A0 < 0) {
         fn_8016E970(3);
         if (dist <= m14E8) {
-            if (fn_802F62A0((CharaTask*)m1580, 8) == 0) {
-                fn_802F5F20((CharaTask*)m1580);
+            if (fn_802F62A0(m1580, 8) == 0) {
+                fn_802F5F20(m1580);
             }
         } else {
             m15A0 = m14EC != 0 ? m14EC->m68 : 90;
@@ -638,57 +523,25 @@ void Em308InvertCrab::fn_802F389C() {
             }
             if (dist < reach) {
                 fn_8016E970(3);
-                if (fn_802F62A0((CharaTask*)m1580, 11) == 0) {
+                if (fn_802F62A0(m1580, 11) == 0) {
                     ResetAttack_unk();
                     m58C = 11;
                     mMotion.fn_80097CCC(0, 0.0f);
-                    mMotion.m34C = 1;
-                    mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
+                    StartMotion_unk(mMotion, 0x14, 1, 0);
                     m159C = m1528 != 0 ? m1528->m68 : 60;
                     m1584 = m1580;
                 }
             } else if (dist < m1524) {
                 fn_8016E970(3);
-                if (fn_802F62A0((CharaTask*)m1580, 10) == 0) {
+                if (fn_802F62A0(m1580, 10) == 0) {
                     ResetAttack_unk();
                     m58C = 10;
                     mMotion.fn_80097CCC(0, 0.0f);
-                    mMotion.m34C = 1;
-                    mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
+                    StartMotion_unk(mMotion, 0x14, 1, 0);
                     m1584 = m1580;
                 }
             }
         }
-    }
-}
-
-// inferred: rotation z, y, x of the identity (as ChaserRotZYX_unk of game/ChaserNpc.cpp; name invented)
-static inline void CrabRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (rot.z != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.y != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.x != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
     }
 }
 
@@ -703,10 +556,7 @@ void Em308InvertCrab::fn_802F3BE8() {
             fn_80232B7C(this, 0);
             PlayEffect_unk(&m1518, &mMotion);
             m1514 = fn_800C344C(m14F4, &mPos, 0, -1, 1.0f);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x143, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x143, 1, 0);
         }
         break;
     }
@@ -718,10 +568,7 @@ void Em308InvertCrab::fn_802F3BE8() {
             m560 = 4;
             lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             m1514.fn_800CB5C8(15, 0);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x144, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x144, 0, 0);
         }
         break;
     case 2:
@@ -731,8 +578,8 @@ void Em308InvertCrab::fn_802F3BE8() {
             fn_8016E970(3);
         } else if (mMotion.mTracks[0].m08 >= 7.0f && mMotion.mTracks[0].m08 < 8.0f) {
             atn::Model* model = &mMotion;
-            atn::Vector3 pos = ((atn::Matrix3x4*)model->GetNodeMtx_unk("hips"))->GetTrans_unk();
-            atn::Vector3 rot = (((CharaTask*)m1580)->fn_80148B0C(0)->m04.mCenter - pos).ToRotationZ_unk();
+            atn::Vector3 pos = GetNodePos_unk(model->GetNodeMtx_unk("hips"));
+            atn::Vector3 rot = (m1580->fn_80148B0C(0)->m04.mCenter - pos).ToRotationZ_unk();
             float d = rot.y - mRot.y;
             if (d >= m14F0 / 2.0f) {
                 rot.y = m14F0 / 2.0f;
@@ -741,7 +588,7 @@ void Em308InvertCrab::fn_802F3BE8() {
             }
 
             atn::Matrix3x4 m;
-            CrabRotZYX_unk(m, rot);
+            SetRotZYX_unk(m, rot);
             atn::Vector3 dir(0.0f, 0.0f, 1.0f);
             PSMTXMultVec(m.m, &dir, &dir);
             if (m14EC != 0) {
@@ -774,28 +621,22 @@ void Em308InvertCrab::fn_802F42CC() {
                 ResetAttack_unk();
                 m58C = 10;
                 mMotion.fn_80097CCC(0, 0.0f);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x14, 1, 0);
                 m1584 = m1580;
             }
             break;
         case 11:
-            if (fn_802F62A0((CharaTask*)m1580, 11) == 0) {
+            if (fn_802F62A0(m1580, 11) == 0) {
                 ResetAttack_unk();
                 m58C = 11;
                 mMotion.fn_80097CCC(0, 0.0f);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x14, 1, 0);
                 m159C = m1528 != 0 ? m1528->m68 : 60;
                 m1584 = m1580;
             }
             break;
         case 12:
-            fn_802F693C((CharaTask*)m1580);
+            fn_802F693C(m1580);
             break;
         }
         BattleChara_unk* w = lbl_8087F048->fn_80103F60(this);
@@ -817,7 +658,7 @@ void Em308InvertCrab::fn_802F42CC() {
 // not used (the original keeps the call, ToRotation_unk has atan2 calls)
 void Em308InvertCrab::fn_802F469C() {
     atn::Vector3 rot;
-    CharaTask* target = (CharaTask*)m1580;
+    CharaTask* target = m1580;
     atn::Vector3 d = target->mPos - mPos;
     float dist = sqrt(d.x * d.x + d.z * d.z);
     rot = d.ToRotation_unk();
@@ -826,30 +667,27 @@ void Em308InvertCrab::fn_802F469C() {
         reach = m1528->m40;
     }
     if (m1554 >= m1558 && m1570.size() != 0) {
-        fn_802F693C((CharaTask*)m1580);
+        fn_802F693C(m1580);
     }
     if (dist < reach) {
         fn_8016E970(3);
-        if (fn_802F62A0((CharaTask*)m1580, 11) == 0 && fn_802F62A0((CharaTask*)m1580, 11) == 0) {
+        if (fn_802F62A0(m1580, 11) == 0 && fn_802F62A0(m1580, 11) == 0) {
             ResetAttack_unk();
             m58C = 11;
             mMotion.fn_80097CCC(0, 0.0f);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x14, 1, 0);
             m159C = m1528 != 0 ? m1528->m68 : 60;
             m1584 = m1580;
         }
     } else if (dist > m1524) {
         fn_8016E970(3);
-        if (fn_802F62A0((CharaTask*)m1580, 8) == 0) {
-            fn_802F5F20((CharaTask*)m1580);
+        if (fn_802F62A0(m1580, 8) == 0) {
+            fn_802F5F20(m1580);
         }
     } else {
         if (m55C - 6U > 1) {
             m55C = 3;
-            fn_80170A20((CharaTask*)m1580, -1.0f, m15A8);
+            fn_80170A20(m1580, -1.0f, m15A8);
         }
         fn_802F33A0();
     }
@@ -863,38 +701,35 @@ void Em308InvertCrab::fn_802F4A98() {
     float dist;
     float rate = 1.0f;
     atn::Vector3 rot;
-    atn::Vector3 d = ((CharaTask*)m1580)->mPos - mPos;
+    atn::Vector3 d = m1580->mPos - mPos;
     dist = sqrt(d.x * d.x + d.z * d.z);
     rot = d.ToRotation_unk();
     if (m1554 >= m1558 && m1570.size() != 0) {
-        fn_802F693C((CharaTask*)m1580);
+        fn_802F693C(m1580);
         return;
     }
     if (dist > m1524) {
         fn_8016E970(3);
-        if (fn_802F62A0((CharaTask*)m1580, 8) == 0) {
-            fn_802F5F20((CharaTask*)m1580);
+        if (fn_802F62A0(m1580, 8) == 0) {
+            fn_802F5F20(m1580);
         }
         return;
     }
     if (dist > 0.8f * m1524) {
         fn_8016E970(3);
-        if (fn_802F62A0((CharaTask*)m1580, 10) == 0 && fn_802F62A0((CharaTask*)m1580, 10) == 0) {
+        if (fn_802F62A0(m1580, 10) == 0 && fn_802F62A0(m1580, 10) == 0) {
             ResetAttack_unk();
             m58C = 10;
             mMotion.fn_80097CCC(0, 0.0f);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x14, 1, 0);
             m1584 = m1580;
         }
         return;
     }
     if (m159C < 0) {
         fn_8016E970(3);
-        if (fn_802F62A0((CharaTask*)m1580, 7) == 0) {
-            fn_802F5BCC((CharaTask*)m1580);
+        if (fn_802F62A0(m1580, 7) == 0) {
+            fn_802F5BCC(m1580);
         }
         return;
     }
@@ -918,7 +753,7 @@ void Em308InvertCrab::fn_802F4A98() {
     } else if (m1590 == 2) {
         dist *= dist / reach;
     }
-    CharaTask* target = (CharaTask*)m1580;
+    CharaTask* target = m1580;
     mRot.y = (target->mPos - mPos).ToRotationZ_unk().y;
     fn_801426A4(&rot, dist, m568 * rate);
     m159C--;
@@ -934,8 +769,8 @@ void Em308InvertCrab::fn_802F5370() {
     if (dist < 20.0f) {
         fn_8016E970(3);
         m1554 = 0;
-        if (fn_802F62A0((CharaTask*)m1580, 8) == 0) {
-            fn_802F5F20((CharaTask*)m1580);
+        if (fn_802F62A0(m1580, 8) == 0) {
+            fn_802F5F20(m1580);
         }
     } else {
         if (m55C - 6U > 1) {
@@ -957,7 +792,7 @@ void Em308InvertCrab::fn_802F566C() {
     atn::Vector3 vel = m574;
     vel.y += Gravity_unk(lbl_8087F0A8);
     atn::ColliResult_unk result;
-    Sphere_unk sphere = fn_80176548(mPos);
+    atn::Sphere sphere = fn_80176548(mPos);
     atn::Vector3 next = mPos + vel;
     if (next.y <= sphere.mRadius) {
         landed = 1;
@@ -972,10 +807,7 @@ void Em308InvertCrab::fn_802F566C() {
         m590 = lbl_8087F048->fn_800F8548();
         m58C = 16;
         mMotion.fn_80097CCC(0, 0.0f);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x14B, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x14B, 0, 0);
         fn_800C344C("SE_EM308_005", &mPos, 0, -1, 1.0f);
     } else {
         mPos += vel;
@@ -1031,27 +863,18 @@ void Em308InvertCrab::vfEC() {
         m58C = 14;
         m54C |= 0x2000;
         mMotion.fn_80097CCC(0, 0.0f);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 0.5f;
-        mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x14, 1, 0, 0.5f);
     } else {
         m1434 = 30;
     }
 }
 
-// inferred: normalized direction (name invented)
-static inline atn::Vector3 CrabDir_unk(const atn::Vector3& from, const atn::Vector3& to) {
-    atn::Vector3 dir = atn::Vector3(to - from);
-    PSVECNormalize(&dir, &dir);
-    return dir;
-}
 // inferred: without the flag 2 of m157C attacks the target (fn_802F5F20), with it walks towards it (state 7,
 // motion 0x145); both turn first when needed (as Em308ParmCrab::fn_802FB6AC)
 void Em308InvertCrab::fn_802F5BCC(CharaTask* target) {
     if ((m157C & 2) != 2) {
         if (fn_802F62A0(target, 8) == 0) {
-            fn_802F5F20((CharaTask*)m1580);
+            fn_802F5F20(m1580);
         }
     } else if (fn_802F62A0(target, 7) == 0) {
         ResetAttack_unk();
@@ -1065,10 +888,7 @@ void Em308InvertCrab::fn_802F5BCC(CharaTask* target) {
         mRot.x = 0.0f;
         mRot.z = 0.0f;
         mMotion.fn_80097CCC(0, 0.0f);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x145, 0, 0);
     }
 }
 
@@ -1093,10 +913,7 @@ void Em308InvertCrab::fn_802F5F20(CharaTask* target) {
             mRot.z = 0.0f;
             m15A4 = 0;
             mMotion.fn_80097CCC(0, 0.0f);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x142, 0, 0);
         }
     }
 }
@@ -1129,10 +946,7 @@ int Em308InvertCrab::fn_802F62A0(CharaTask* target, int next) {
     ResetAttack_unk();
     m58C = 9;
     mMotion.fn_80097CCC(0, 0.0f);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 2.0f;
-    mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14D, 0, 0, 2.0f);
     return 1;
 }
 
@@ -1143,22 +957,16 @@ void Em308InvertCrab::fn_802F66CC() {
     m1590 = 0;
     m15A0 = m14EC != 0 ? m14EC->m68 : 90;
     m590 = lbl_8087F048->fn_800F8548();
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     m58C = 2;
     mMotion.fn_80097CCC(0, 0.0f);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x2E, 0, 0);
     CharaTask* player = lbl_8087F8A0->mHead;
     atn::Model* model = (atn::Model*)&player->m648->mModel;
     MtxPtr node = model->GetNodeMtx_unk("hit_top");
     atn::Vector3 pos(0.0f, 0.0f, 0.0f);
     if (node != 0) {
-        atn::VecAssign_unk(pos, ((atn::Matrix3x4*)model->GetNodeMtx_unk("hit_top"))->GetTrans_unk());
+        atn::VecAssign_unk(pos, GetNodePos_unk(model->GetNodeMtx_unk("hit_top")));
         pos.y += 6.0f;
     } else {
         pos = mPos;
@@ -1170,12 +978,6 @@ void Em308InvertCrab::fn_802F66CC() {
     m6B8 = lbl_807C7030;
 }
 
-// inferred: horizontal length; the vector is taken by value (copy on the stack, as in the original); name
-// invented
-static inline float CrabLengthXZ_unk(atn::Vector3 d) {
-    return sqrt(d.x * d.x + d.z * d.z);
-}
-
 // inferred: starts the escape (state 12, motion 0x14): picks the base point m1570 farthest from the crab (the
 // distance counts double behind it) and runs there; without base points goes back to state 6
 void Em308InvertCrab::fn_802F693C(CharaTask* target) {
@@ -1183,10 +985,7 @@ void Em308InvertCrab::fn_802F693C(CharaTask* target) {
         ResetAttack_unk();
         m58C = 12;
         mMotion.fn_80097CCC(0, 0.0f);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x14, 1, 0);
         float best = 0.0f;
         m1584 = m1580;
         m1560 = 0;
@@ -1215,5 +1014,5 @@ void Em308InvertCrab::fn_802F693C(CharaTask* target) {
     }
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

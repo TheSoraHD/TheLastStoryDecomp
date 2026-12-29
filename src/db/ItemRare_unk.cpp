@@ -1,3 +1,4 @@
+#include "db/ItemRare_unk.h"
 #include "atn/Csv.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
@@ -5,20 +6,9 @@
 #include "db/WeaponParam_unk.h"
 #include "db/EquipParam_unk.h"
 #include "db/ItemParam_unk.h"
-
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" char* strchr(const char* s, int c);
-extern "C" int atoi(const char* s);
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
-
-extern "C" void fn_80216AFC(const char* id, int* a, int* b, int* c); // inferred: splits an id
-
+#include <string.h>
+#include <stdlib.h>
+#include "db/MapIdTable_unk.h"
 
 // inferred: one item of a rare table row: kind (1 "ws"/"wg", 2 "qu"/"ql", 0 other, 3 none), sub kind,
 // number and the number after '_' (upper bound of a range)
@@ -87,9 +77,9 @@ extern "C" bool fn_80212F68(const char* id, int* kind, int* sub, int* num) {
 extern "C" void fn_802130BC() {
     atn::Csv csv;
     unsigned long size;
-    void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+    char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
     int count = 0;
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     while (csv.fn_8005BBF8() != 0) {
         if (*csv.fn_8005B9CC() == '\0') {
             count++;
@@ -97,7 +87,7 @@ extern "C" void fn_802130BC() {
     }
     sEntries = new ((MemoryTag)1, "", "", 0) RareEntry_unk[count];
     sCount = count;
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     int i = 0;
     while (csv.fn_8005BBF8() != 0) {
         if (*csv.fn_8005B9CC() != '\0') {
@@ -155,8 +145,8 @@ extern "C" RareEntry_unk* fn_80213B08(int kind, int sub, int num) {
 
 // inferred: whether a row has an item of a kind and sub kind whose number (range) contains value
 static inline int HasItem_unk(RareEntry_unk* entry, int kind, int sub, int value) {
-    for (unsigned int i = 0; i < entry->mItems.mSize; i++) {
-        RareItem_unk* item = &entry->mItems.mData[(int)i];
+    for (unsigned int i = 0; i < entry->mItems.size(); i++) {
+        RareItem_unk* item = &entry->mItems[i];
 
         if (item->mKind == kind && item->mSub == sub) {
             if (item->mNum2 > 0) {
@@ -169,8 +159,8 @@ static inline int HasItem_unk(RareEntry_unk* entry, int kind, int sub, int value
 }
 // inferred: the same with the value before the sub kind (second copy used by fn_80213E60)
 static inline int HasItem2_unk(RareEntry_unk* entry, int kind, int value, int sub) {
-    for (unsigned int i = 0; i < entry->mItems.mSize; i++) {
-        RareItem_unk* item = &entry->mItems.mData[(int)i];
+    for (unsigned int i = 0; i < entry->mItems.size(); i++) {
+        RareItem_unk* item = &entry->mItems[i];
 
         if (item->mKind == kind && item->mSub == sub) {
             if (item->mNum2 > 0) {
@@ -182,7 +172,7 @@ static inline int HasItem2_unk(RareEntry_unk* entry, int kind, int value, int su
     return false;
 }
 
-// inferred: whether an item is rare for a row
+// codegen: whether an item is rare for a row
 // The int index compared as unsigned gives the register order of the original
 extern "C" bool fn_80213B78(int id, int kind, int sub, int num) {
     ItemParamEntry_unk* item = fn_80211480(id);

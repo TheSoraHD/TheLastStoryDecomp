@@ -9,7 +9,6 @@
 #include "game/CharaTask.h"
 #include "game/TownTask.h"
 
-extern "C" atn::Vector3 lbl_807C7030;
 // inferred: clears the marker of the game UI if it shows `chara` (inlined; as GameUI::fn_803CF74C); name invented
 static inline void ClearMarker_unk(GameUI* ui, atn::Task* chara) {
     if (ui->mD40.m10 == chara) {
@@ -23,9 +22,6 @@ static inline void ClearMarker_unk(GameUI* ui, atn::Task* chara) {
     }
 }
 
-extern "C" GameTask* lbl_8087F430;
-extern "C" GameUI* lbl_8087F490;
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 
 
 TownTpcLoader* TownTpcLoader::fn_805B9B08(atn::Task* parent, int cellX, int cellZ, atn::Task* wait) {
@@ -35,7 +31,7 @@ TownTpcLoader* TownTpcLoader::fn_805B9B08(atn::Task* parent, int cellX, int cell
     return 0;
 }
 
-// inferred: starts the loaded characters (name invented; the inline gives the loop registers)
+// codegen: starts the loaded characters (name invented; the inline gives the loop registers)
 static inline void StartCharas_unk(atn::FixedArray_unk<atn::Task*, 64>& charas) {
     for (int i = 0; i < charas.size(); i++) {
         ((CharaTask*)charas[i])->fn_8016E970(2);
@@ -49,12 +45,12 @@ int TownTpcLoader::vf0C() {
             GameScene* list = lbl_8087F430->m10D8;
             if (list->m48 > 0) {
                 for (unsigned int i = 0; i < list->m80.mSize; i++) {
-                    atn::Vector3 pos = ((GameScene*)list)->fn_803CC754(i);
+                    atn::Vector3 pos = list->fn_803CC754(i);
                     int x = 0;
                     int z = 0;
                     lbl_8087FA20->fn_805B8110(&pos, &x, &z);
                     if (x == mCellX && z == mCellZ) {
-                        atn::Task* chara = ((GameScene*)list)->fn_803C0634(i);
+                        atn::Task* chara = list->fn_803C0634(i);
                         if (chara != 0) {
                             mCharas.push_back(chara);
                         }
@@ -82,9 +78,9 @@ int TownTpcLoader::vf0C() {
 void TownTpcLoader::fn_805B9D58() {
     GameScene* list = lbl_8087F430->m10D8;
     for (int i = 0; i < mCharas.size(); i++) {
-        ((GameScene*)list)->fn_803CC774(mCharas[i]);
+        list->fn_803CC774(mCharas[i]);
         list->m134->fn_803957F0(((CharaTask*)mCharas[i])->m58);
-        ((GameScene*)list)->fn_803CC718(mCharas[i], 0);
+        list->fn_803CC718(mCharas[i], 0);
         if (lbl_8087F498 != 0) {
             lbl_8087F498->fn_803EAC3C((CharaTask*)mCharas[i]);
         }

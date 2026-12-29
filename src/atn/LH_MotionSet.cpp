@@ -9,7 +9,6 @@
 #include "atn/ResRef_unk.h"
 #include "atn/Model_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 
 // inferred: one "MOTION" line of the set file: id given by the callback and motion path
 struct MotionSetLine_unk {
@@ -25,13 +24,15 @@ typedef int (*MotionSetCallback_unk)(const char* name); // inferred: motion name
 namespace std {
 // inferred: push_back of the lines (as __vec_object_unk of std/vector_object_unk.h) with the size read once: the
 // growth uses the one of push_back (0x80477094). Names invented.
-static inline void LineAlloc_unk(vector<MotionSetLine_unk>& v, __vec_object_buf_unk<MotionSetLine_unk>& buf, unsigned int size, unsigned int n) {
+static inline void LineAlloc_unk(vector<MotionSetLine_unk>& v, __vec_object_buf_unk<MotionSetLine_unk>& buf,
+                                 unsigned int size, unsigned int n) {
     unsigned int cap = v.__grow_cap_unk(size + n - v.mCap);
     buf.mData = __vec_alloc_sel_unk<MotionSetLine_unk>::alloc(cap);
     buf.mCap = cap;
-    buf.mStart = v.mSize;
+    buf.mStart = v.size();
 }
-static inline void LineAlloc2_unk(vector<MotionSetLine_unk>& v, __vec_object_buf_unk<MotionSetLine_unk>& buf, unsigned int size, unsigned int n) { LineAlloc_unk(v, buf, size, n); }
+static inline void LineAlloc2_unk(vector<MotionSetLine_unk>& v, __vec_object_buf_unk<MotionSetLine_unk>& buf,
+                                  unsigned int size, unsigned int n) { LineAlloc_unk(v, buf, size, n); }
 template <>
 inline void vector<MotionSetLine_unk>::__push_unk(size_type n, const MotionSetLine_unk& x) {
     if (n < this->mCap) {
@@ -83,8 +84,8 @@ void LoadMotionSet::vf0C() {
                 fn_80473104(5);
             } else {
                 int done = 1;
-                for (unsigned int i = 0; i < mEntries.mSize; i++) {
-                    if (mEntries.mData[i].mSlot.mMotion.fn_800A0448() != 0) {
+                for (unsigned int i = 0; i < mEntries.size(); i++) {
+                    if (mEntries[i].mSlot.mMotion.fn_800A0448() != 0) {
                         done = 0;
                     }
                 }
@@ -125,10 +126,10 @@ void LoadMotionSet::fn_80476ED4() {
             }
         }
     } while (csv.fn_8005BBF8() != 0);
-    mEntries.Resize_unk(lines.mSize, 6);
-    for (unsigned int i = 0; i < mEntries.mSize; i++) {
-        mEntries.mData[i].mId = lines.begin()[i].mId;
-        mEntries.mData[i].mSlot.mMotion.fn_800A03E4(lines.begin()[i].mPath.c_str());
+    mEntries.Resize_unk(lines.size(), 6);
+    for (unsigned int i = 0; i < mEntries.size(); i++) {
+        mEntries[i].mId = lines.begin()[i].mId;
+        mEntries[i].mSlot.mMotion.fn_800A03E4(lines.begin()[i].mPath.c_str());
     }
     fn_80473130();
 }
@@ -137,7 +138,7 @@ void LH_MotionSet::vf0C(const char* path) {
     fn_80473F88();
     LoadMotionSet* core = lbl_8087F518->Get_unk<LoadMotionSet>(path, 1);
     mCore = core;
-    core->mCallback = (MotionSetCallback_unk)mCallback;
+    core->mCallback = mCallback;
 }
 } // namespace atn
 
@@ -145,11 +146,11 @@ void LH_MotionSet::vf0C(const char* path) {
 void atn::LH_MotionSet::fn_80477694(const char* path) {
     this->fn_80473F88();
     this->mCore = lbl_8087F518->Get_unk<atn::LoadMotionSet>(path, 0);
-    ((atn::LoadMotionSet*)this->mCore)->mCallback = (MotionSetCallback_unk)this->mCallback;
+    ((atn::LoadMotionSet*)this->mCore)->mCallback = this->mCallback;
     ((atn::LoadMotionSet*)this->mCore)->m70 = 1;
 }
 
-// inferred: loop over the entries in an inline (gives the counter/offset registers of the original);
+// codegen: loop over the entries in an inline (gives the counter/offset registers of the original);
 // name invented
 inline void ApplyMotions_unk(atn::LoadMotionSet* core, atn::Model* model) {
     for (unsigned int i = 0; i < core->mEntries.size(); i++) {

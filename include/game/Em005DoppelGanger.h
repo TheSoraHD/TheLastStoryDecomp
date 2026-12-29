@@ -13,7 +13,8 @@ struct WarpPoint;
 
 // inferred from __vt__17Em005DoppelGanger (0x80784210): doppelganger enemy (copies a character,
 // "SrcCopyCharaId"/"DstCopyRobotId"). Data file "database/chara/special/" + db_name (default
-// "db_em005_00_00.csv"). Only the small functions are written (game/em005_doppel_ganger.cpp, real file name from the RTTI of @unnamed@em005_doppel_ganger_cpp@::ControlCall).
+// "db_em005_00_00.csv"). The file name
+// (game/em005_doppel_ganger.cpp) is the real one, from the RTTI of @unnamed@em005_doppel_ganger_cpp@::ControlCall.
 // Names invented; the factory allocates 0x1558 bytes.
 class Em005DoppelGanger : public EnemyTask {
 public:
@@ -33,7 +34,7 @@ public:
     inline void ResetStep_unk();
     void fn_80253884(); // inferred: state 1 (spell / move along the route)
     inline void Move_unk();
-    void fn_DebugMenu_unk(); // inferred: removed by the linker (only its strings are left)
+    void fn_DebugMenu_unk(); // codegen: removed by the linker (only its strings are left)
     inline int IsHiddenPhase_unk();
     inline float HpRate_unk();
     void fn_802531F4(); // inferred: state of the appearance (copies the character and shows itself)

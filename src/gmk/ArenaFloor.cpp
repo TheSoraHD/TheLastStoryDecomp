@@ -8,35 +8,8 @@
 #include "game/MapPartsGimmickLoc_unk.h"
 #include "game/MapPartsLocatorSet.h"
 #include "game/MapPartsModel.h"
-
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-// inferred: a macro (the inner maximum is evaluated twice)
-#define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
-// inferred: sets the translation of a matrix (name invented)
-static inline void __SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
-    m.m[0][3] = v.x;
-    m.m[1][3] = v.y;
-    m.m[2][3] = v.z;
-}
-
-// inferred: length of a column of a matrix (name invented)
-static inline float ColLen_unk(const atn::Matrix3x4& mtx, int i) {
-    atn::Vector3 v(mtx.m[0][i], mtx.m[1][i], mtx.m[2][i]);
-    return PSVECMag(&v);
-}
-// inferred: largest scale of the axes of a matrix (name invented)
-static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
-    float sz = ColLen_unk(mtx, 2);
-    float sy = ColLen_unk(mtx, 1);
-    float sx = ColLen_unk(mtx, 0);
-    atn::Vector3 s(sx, sy, sz);
-    return __MAX_unk(s.x, __MAX_unk(s.y, s.z));
-}
+#include "atn/Util_unk.h"
+#include "gmk/GimmickMath_unk.h"
 
 namespace gmk {
 
@@ -63,7 +36,7 @@ int ArenaFloor::vf0C() {
                     count++;
                     break;
                 case 4:
-                    count += ((MapPartsLocatorSet*)part)->mInstances.mSize;
+                    count += ((MapPartsLocatorSet*)part)->mInstances.size();
                     break;
                 case 5:
                     for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
@@ -79,8 +52,7 @@ int ArenaFloor::vf0C() {
             for (MapPartsBase* part = mGroup->mParts; part != 0; part = part->mNext) {
                 Entry_unk* p;
                 atn::Model* model;
-                int type;
-                type = part->mType;
+                int type = part->mType;
                 switch (type) {
                 case 0:
                     p = mEntries.mData;
@@ -93,8 +65,7 @@ int ArenaFloor::vf0C() {
                 case 4: {
                     MapInstance_unk* obj;
                     Entry_unk* e;
-                    int i;
-                    for (i = 0; i < ((MapPartsLocatorSet*)part)->mInstances.mSize; i++) {
+                    for (int i = 0; i < ((MapPartsLocatorSet*)part)->mInstances.mSize; i++) {
                         obj = ((MapPartsLocatorSet*)part)->mInstances[i];
                         e = &mEntries.mData[n];
                         n++;
@@ -108,7 +79,7 @@ int ArenaFloor::vf0C() {
                     ((MapPartsGimmickLoc*)part)->fn_8049994C(m6C, m78);
                     for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
                         if (g->m20 == part) {
-                            Entry_unk& e = mEntries.mData[n++];
+                            Entry_unk& e = mEntries[n++];
                             e.mType = part->mType;
                             e.mObject = g;
                             e.mPos = g->m6C + m6C;
@@ -165,14 +136,13 @@ void ArenaFloor::vf10() {
 
 // inferred: places the entries at their position plus `t` times the offset
 void ArenaFloor::fn_8041E480(float t) {
-    Entry_unk* e;
     atn::Model* model;
-    for (unsigned int i = 0; i < mEntries.mSize; i++) {
-        e = &mEntries.mData[i];
+    for (unsigned int i = 0; i < mEntries.size(); i++) {
+        Entry_unk* e = &mEntries[i];
         switch (e->mType) {
         case 0: {
             model = (atn::Model*)e->mObject;
-            atn::Matrix3x4 mtx = *(atn::Matrix3x4*)model->mMtx.m;
+            atn::Matrix3x4 mtx = model->mMtx;
             __SetTrans_unk(mtx, e->mPos + mOffset * t);
             __MtxCopy(model->mMtx.m, mtx.m);
             model->m54 = MaxScale_unk(mtx);
@@ -192,6 +162,7 @@ void ArenaFloor::fn_8041E480(float t) {
     }
 }
 
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) void ArenaFloor::fn_8041E7E4(int on) {
     if (on) {
         for (MapPartsBase* part = mGroup->mParts; part != 0; part = part->mNext) {
@@ -220,7 +191,7 @@ int ArenaFloor::vf1C() {
 // The owner is tested in the same condition as the field name (an absent owner falls through to the
 // next field name), kept in a register across the call that reads the map name.
 void ArenaFloor::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     atn::Task* owner;
     do {
         const char* field = csv.fn_8005B9CC();
@@ -228,7 +199,7 @@ void ArenaFloor::vf20() {
             continue;
         }
         // inferred: atn::Task::m20 is the parent (void*)
-        if (strcmp(field, "MAP") == 0 && (owner = (atn::Task*)m20) != 0) {
+        if (strcmp(field, "MAP") == 0 && (owner = m20) != 0) {
             mGroup = MapTask::SetTask(owner, csv.fn_8005B9CC());
             if (mGroup != 0) {
                 mGroup->mF4 = 1;

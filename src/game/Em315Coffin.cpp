@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "game/PlayEffect_unk.h"
 #include "game/Em315Coffin.h"
 #include "atn/ColliManager_unk.h"
 #include "game/BattleTask.h"
@@ -10,60 +11,31 @@
 #include "atn/ColliBase.h"
 #include "atn/Lerp_unk.h"
 #include "atn/EffectManager.h"
+#include "sdk/mtx.h"
+#include "atn/SoundRef.h"
+#include "atn/Util_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "game/MatColor_unk.h"
+#include "sdk/msl.h"
+#include <stdlib.h>
+#include "game/EnemySteps_unk.h"
+#include "gmk/GimmickMath_unk.h"
+#include "game/WeakAccessors_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int atoi(const char* s);
 extern "C" CharaRes_unk* fn_80204E04(int type, int arg);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
-// inferred: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
+// codegen: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
 
-class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 #include "game/GameConfig_unk.h"
-extern "C" GameConfig_unk* fn_800F52F8();
 BattleTask* fn_8013A194();
-extern "C" int fn_80267B20(CharaTask* chara); // inferred: returns m55C
-extern "C" int fn_80267B28(CharaTask* chara); // inferred: returns m560
-extern "C" atn::RenderConfig* fn_802F0990(); // inferred: returns lbl_8087EFA8
-extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
-extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg); // inferred: fn_80232B7C(owner, arg)
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
-                            const atn::Vector3* rot, int a, int b, int c, float scale);
 ColliManager_unk* fn_801404F8();
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-
-// inferred: color as four floats (as ColorF_unk in game/Em305VampireMp.cpp)
-struct ColorF_unk {
-    ColorF_unk() {}
-    ColorF_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
-    GXColor ToGX() const {
-        GXColor c;
-        c.r = (unsigned char)(255.0f * r);
-        c.g = (unsigned char)(255.0f * g);
-        c.b = (unsigned char)(255.0f * b);
-        c.a = (unsigned char)(255.0f * a);
-        return c;
-    }
-    float r, g, b, a;
-};
 
 // inferred: statics of the file (.sdata 0x8087DC40/0x8087DC44)
-// inferred: the original keeps the zero in .sdata, which MWCC only does with explicit_zero_data (approved
+// codegen: the original keeps the zero in .sdata, which MWCC only does with explicit_zero_data (approved
 // exception, only around the zero definition; without it the variable goes to .sbss).
 #pragma push
 #pragma explicit_zero_data on
@@ -72,11 +44,11 @@ static float sZero_unk = 0.0f;
 static float sOne_unk = 1.0f;
 
 Em315Coffin::Em315Coffin(atn::Task* parent, EnemyInfo_unk* info)
-    : SpecialEnemyBase(parent, info), m15B8(90), m162C(-1), m1630(0), m1634(0), m1638(sZero_unk, sZero_unk) {
+    : SpecialEnemyBase(parent, info), m15B8(90), m1634(0), m1638(sZero_unk, sZero_unk) {
     char name[0x100];
     char path[0x100];
     if (fn_805A3D68(name, info->m2C)) {
-        // inferred: the pool keeps a second terminator after this string and the next one
+        // codegen: the pool keeps a second terminator after this string and the next one
         sprintf(path, "/database/chara/special/%s\0", name);
     } else {
         sprintf(path, "/database/chara/special/db_em315_00_00.csv\0");
@@ -121,10 +93,7 @@ int Em315Coffin::vf0C() {
     mStatus.m18 |= 0xC010;
     mStatus.m18 |= 0x2000000;
     mStatus.m18 |= 0x4;
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     vfFC();
     return 1;
 }
@@ -150,13 +119,13 @@ void Em315Coffin::fn_80313AAC(const char* text, int length) {
         } else if (strcmp(key, "BattleMoveRange") == 0) {
             m14D4.m30 = fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(key, "CatchNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m162C, &csv);
+            fn_805A4980(&m162C, &csv);
         } else if (strcmp(key, "StableStart") == 0) {
             m1634 = atoi(csv.fn_8005B9CC());
             if (m1634 != 0) {
                 m1658 = mMotion.fn_80092954("em315_02");
                 if (m1658 != 0) {
-                    ColorF_unk c(m1658->mColor);
+                    MatColor_unk c(m1658->mColor);
                     c.a = 0.0f;
                     m1658->mColor = c.ToGX();
                 }
@@ -179,7 +148,7 @@ void Em315Coffin::vf10() {
     }
     if (m58C != 9) {
         mRot.x *= 0.8f;
-        if ((float)__fabs(mRot.x) < 0.03141593f) {
+        if (atn::Abs_unk(mRot.x) < 0.03141593f) {
             mRot.x = 0.0f;
         }
     }
@@ -203,7 +172,7 @@ void Em315Coffin::vf40(HitMsg_unk* hit) {
         m15E8.Reset_unk();
         fn_80315FE0();
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf100(2);
     } else if (m58C != 9) {
         vf100(6);
@@ -279,7 +248,7 @@ void Em315Coffin::vf100(int state) {
         mFlag30 = 0;
         break;
     case 2:
-        if ((mStatus.m0C & 0x20) == 0x20 && prev != 2) {
+        if (mStatus.IsState_unk(0x20) && prev != 2) {
             vf44();
         }
         fn_805A4F1C(0x2E, 0, 1, 1.0f, 0.0f);
@@ -314,7 +283,7 @@ void Em315Coffin::vf104() {
     if (m1638.IsActive_unk()) {
         m1638.Update_unk();
         if (m1658 != 0) {
-            ColorF_unk c(m1658->mColor);
+            MatColor_unk c(m1658->mColor);
             c.a = m1638.mValue;
             m1658->mColor = c.ToGX();
         }
@@ -323,7 +292,7 @@ void Em315Coffin::vf104() {
         CharaTask* target;
         if (mC58.mC0 == 0 || (target = mC58.mC4) == 0 || target->mC58.mC0 == 0) {
             vf100(6);
-        } else if (target != (CharaTask*)mC58.mC8) {
+        } else if (target != mC58.mC8) {
             vf100(6);
         }
     }
@@ -353,18 +322,18 @@ void Em315Coffin::vf104() {
         float r = m64->m30;
         if (dist > 2.0f * (2.0f * (r * r))) {
             vf100(7);
-        } else if (m15D8.mCount <= 0 && m125C.mSize >= 2) {
+        } else if (m15D8.mCount <= 0 && m125C.size() >= 2) {
             vf100(9);
         } else if (m15E8.mCount <= 0 && mC58.mC4->mFlag10 && mC58.mC4->mStatus.m0C == 0) {
             CharaTask* target = mC58.mC4;
             if (!(target->m55C == 6 && target->m560 == 0x7A)) {
                 target->fn_80164168(m15B8, m15E8.mId);
-                fn_805A4A1C((SpecialFlag_unk*)&m162C, mC58.mC4->mType == 0 ? -1 : mC58.mC4->m58);
+                fn_805A4A1C(&m162C, mC58.mC4->mType == 0 ? -1 : mC58.mC4->m58);
             }
             mC58.mC4->fn_8016F530(this);
             vf100(10);
         } else if (m15C8.mCount <= 0) {
-            if ((mC58.mC4->m125C.mSize < 2 || mC58.mC4->mStatus.m0C != 0) && CanLinkTo_unk(this)) {
+            if ((mC58.mC4->m125C.size() < 2 || mC58.mC4->mStatus.m0C != 0) && CanLinkTo_unk(this)) {
                 mC58.mC4->fn_8016F530(this);
                 vf100(9);
             }
@@ -407,41 +376,6 @@ void Em315Coffin::vf104() {
         break;
     }
 }
-
-// inferred: node position (name invented, as in game/Em205Ogre.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
-// inferred: identity rotated by z, y and x (name invented, as in game/ChaserNpc.cpp)
-inline atn::Matrix3x4& CoffinRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (rot.z != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.y != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.x != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
-
-// inferred: the segment and radius of the capsule as a capsule shape (weak copy 0x80315644, as in gmk/Cannonball.cpp)
-// inferred: sets the owner of the next effects (weak copy; name keeps the address)
 
 void Em315Coffin::vf108() {
     float speed = 0.0f;
@@ -531,7 +465,7 @@ void Em315Coffin::vf108() {
                 from.y += 1.0f;
                 atn::Vector3 to = from;
                 to.y -= 20.0f;
-                if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
+                if (fn_801404F8()->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
                     m15F8.y = result.m04.y;
                 }
                 if (m15F8.y - mPos.y >= 35.0f) {
@@ -542,7 +476,7 @@ void Em315Coffin::vf108() {
                 m1604 = d.ToRotation_unk();
                 m1604.x -= 1.5707964f;
                 float rate2 = GetStatus_unk()->fn_8012DB04();
-                float k = (fn_802F0990())->fn_802F0988();
+                float k = fn_802F0990()->fn_802F0988();
                 float step = k * rate2;
                 mPos.y += step;
                 mRot.y = m1604.y;
@@ -608,7 +542,7 @@ void Em315Coffin::vf108() {
                     m15E8.Reset_unk();
                     m15C8.Reset_unk();
                     fn_80315FE0();
-                    (fn_800F7FA0())->fn_80239DAC(this, 0, 1);
+                    fn_800F7FA0()->fn_80239DAC(this, 0, 1);
                 }
             } else if (frame >= mMotion.fn_80097D7C(0)) {
                 mFlag31 = 1;
@@ -640,10 +574,10 @@ void Em315Coffin::vf108() {
         case 2: {
             float frame = mMotion.GetMotionFrame(0);
             if (frame >= mMotion.fn_80097D7C(0)) {
-                (fn_800F7FA0())->fn_8031564C(1);
+                fn_800F7FA0()->fn_8031564C(1);
                 fn_800F7FA8(fn_800F7FA0(), 0, 0);
-                fn_80276AE4(fn_800F7FA0(), &m1620, 0, &mPos, &mRot, -1, -1, 1, 3.0f);
-                (fn_800F7FA0())->fn_8031564C(0);
+                fn_80276AE4(fn_800F7FA0(), &m1620, 0, mPos, mRot, -1, -1, 1, 3.0f);
+                fn_800F7FA0()->fn_8031564C(0);
                 fn_800C344C("SE_BTCOM_023", &mPos, 0, -1, 1.0f);
                 mFlag31 = 1;
             }
@@ -661,19 +595,10 @@ void Em315Coffin::vf108() {
     }
 }
 
-
-// inferred: collision capsule set through an inline (with the Assign inlines above, the copies keep the
-// registers of the original)
-template <class C> static inline void CoffinSet_unk(C& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
-    c.m3C = a;
-    c.m48 = b;
-    c.m54 = r;
-}
-
 void Em315Coffin::fn_80315654() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     atn::Vector3 center(mPos.x, mPos.y + m5B0, mPos.z);
     MtxPtr hips = mMotion.GetNodeMtx_unk("hips");
     if (hips != 0) {
@@ -681,43 +606,20 @@ void Em315Coffin::fn_80315654() {
     }
     atn::Vector3 head;
     atn::VecAssign_unk(head, center);
-    atn::Vector3 off(0.0f, m5B4 - 2.0f * m620, 0.0f);
+    atn::Vector3 off(0.0f, m5B4 - 2.0f * m614.mRadius, 0.0f);
     atn::Matrix3x4 m;
-    CoffinRotZYX_unk(m, mRot);
+    SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &off, &off);
     head += off;
-    CoffinSet_unk(mColli, center, head, m620);
+    SetCapsule_unk(mColli, center, head, m614.mRadius);
     mColli.m20 = 0x80;
 }
 
-// inferred: plays `efp` on `model` with default placement (name invented)
-inline void CoffinEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    (fn_800F7FA0())->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
-// inferred: matrix helpers of the ray (names invented)
-inline atn::Matrix3x4 CoffinTrans_unk(const atn::Vector3& v) {
-    atn::Matrix3x4 m;
-    PSMTXTrans(m.m, v.x, v.y, v.z);
-    return m;
-}
 inline void CoffinMulRot_unk(atn::Matrix3x4* m, const atn::Vector3& rot) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 r;
-    PSMTXConcat(m->m, CoffinRotZYX_unk(r, rot).m, t.m);
+    PSMTXConcat(m->m, SetRotZYX_unk(r, rot).m, t.m);
     *m = t;
 }
 inline void CoffinMulScale_unk(atn::Matrix3x4* m, const atn::Vector3& v) {
@@ -738,17 +640,17 @@ void Em315Coffin::fn_80315964() {
     if (lbl_8087F3C0->fn_80239D58(this, 0)) {
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
     }
-    atn::Vector3 from = mColli.m48;
-    atn::Vector3 to = mC58.mC4->mColli.m48;
+    atn::Vector3 from = mColli.mCapsule.mEnd;
+    atn::Vector3 to = mC58.mC4->mColli.mCapsule.mEnd;
     atn::Vector3 dir = to - from;
-    float len = PSVECMag(&dir);
-    if (!((float)__fabs(len) < 1.1920929e-7f)) {
-        PSVECNormalize(&dir, &dir);
+    float len = dir.Length_unk();
+    if (!(atn::Abs_unk(len) < 1.1920929e-7f)) {
+        dir.Normalize_unk();
     }
     fn_80232B7C(this, 0);
-    CoffinEffect_unk(&m1564, &mMotion);
-    CoffinEffect_unk(&m157C, &mC58.mC4->mMotion);
-    m1588 = CoffinTrans_unk(from);
+    PlayEffect_unk(fn_800F7FA0(), &m1564, &mMotion);
+    PlayEffect_unk(fn_800F7FA0(), &m157C, &mC58.mC4->mMotion);
+    m1588 = TransMtx_unk(from);
     atn::Vector3 rot = dir.ToRotation_unk();
     CoffinMulRot_unk(&m1588, rot);
     CoffinScaleLen_unk(&m1588, len);

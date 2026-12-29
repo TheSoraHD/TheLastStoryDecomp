@@ -1,4 +1,7 @@
 #include "game/Em202MothersSpider.h"
+#include "math/VecAssign_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/SoundRef.h"
 #include "db/BulletParam_unk.h"
 #include "atn/EffectManager.h"
@@ -11,85 +14,23 @@
 #include "atn/Segment_unk.h"
 #include "game/GameTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/SpiderHelpers_unk.h"
+#include <stdlib.h>
+#include <math.h>
+#include "game/ListGrowSize_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/ReadPlaces_unk.h"
+#include "game/EnemySteps_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" double cos(double x);
-extern "C" double sqrt(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v);
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
 
-extern "C" GameTask* lbl_8087F430;
-extern "C" PlayerManager* lbl_8087F8A0;
-// inferred: link of the character lists of the managers (CharaTask + 0x14AC, as in game/Em202Spider.cpp)
-// inferred: every caller walks the player list (lbl_8087F8A0)
-static inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext;
-}
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
-extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
-// inferred: segment against sphere test (fn_80050A1C <= radius^2; radius at 0xC, 0x80051B98)
-extern "C" int fn_80051B70(const Segment_unk* line, const atn::ColliSphereShape_unk* sphere);
-// inferred: zero vector
-extern "C" atn::Vector3 lbl_807C7030;
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0 (as in game/Em202Spider.cpp)
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-#include "math/Color4f_unk.h"
+#include "game/SpecialEnemyBase.h"
 
-// inferred: effect `efp` on a model with no offset (name invented, as in game/Em202ForestSpider.cpp)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: front direction of the character (name invented)
-static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(rot.y);
-    PSMTXMultVec(m.m, &v, &v);
-    return v;
-}
-
-// inferred: position of a node (name invented)
-static inline atn::Vector3 NodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-// inferred: vector copy, destination first (name invented)
-static inline void Assign_unk(atn::Vector3& d, const atn::Vector3& s) {
-    d = s;
-}
-
-// inferred: difference on the ground plane (name invented, as in game/Em202Spider.cpp)
-static inline void SetFlat_unk(atn::Vector3& v, float x, float z) {
-    v.z = z;
-    v.x = x;
-    v.y = 0.0f;
-}
 
 // inferred: the character can be targeted (CanAct_unk with the flags reloaded; name invented)
 static inline bool IsTargetable_unk(CharaTask* c) {
@@ -108,27 +49,6 @@ Em202MothersSpider::Em202MothersSpider(atn::Task* parent, EnemyInfo_unk* info)
 }
 
 Em202MothersSpider::~Em202MothersSpider() {}
-
-// inferred: in this copy of push_back the number of elements of the buffer is read once into a local: the
-// address of the element comes before the new size (0x8027A0D0)
-template <>
-inline void std::__vec_split_unk<gs::WarpPoint*>::__append_copies_unk(unsigned int n, gs::WarpPoint* const& x) {
-    for (; n != 0; n--) {
-        unsigned int size = this->mSize;
-        begin()[size] = x;
-        this->mSize = size + 1;
-    }
-}
-// inferred: in this copy of push_back the number of elements of the buffer is read once into a local: the
-// address of the element comes before the new size (0x8027A33C)
-template <>
-inline void std::__vec_split_unk<EnemyTask*>::__append_copies_unk(unsigned int n, EnemyTask* const& x) {
-    for (; n != 0; n--) {
-        unsigned int size = this->mSize;
-        begin()[size] = x;
-        this->mSize = size + 1;
-    }
-}
 
 int Em202MothersSpider::vf0C() {
     int loading = 0;
@@ -179,14 +99,7 @@ int Em202MothersSpider::vf0C() {
                 } else if (strcmp(key, "SpitOutPoint") == 0) {
                     m1968 = lbl_8087F430->m10D8->FindPlace_unk(fn_800DC12C(csv.fn_8005B9CC()));
                 } else if (strcmp(key, "ThreadPoint") == 0) {
-                    int id;
-                    do {
-                        id = fn_800DC12C(csv.fn_8005B9CC());
-                        gs::WarpPoint* place = lbl_8087F430->m10D8->FindPlace_unk(id);
-                        if (place != 0) {
-                            m14C0.push_back(place);
-                        }
-                    } while (id != 0);
+                    ReadPlaces_unk(csv, m14C0);
                 } else if (strcmp(key, "ReinforceChara") == 0) {
                     int id;
                     do {
@@ -205,10 +118,7 @@ int Em202MothersSpider::vf0C() {
         mStatus.m18 |= 0x3800000;
         mFlagB11 = 1;
         fn_802797DC();
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;
@@ -236,16 +146,16 @@ void Em202MothersSpider::vf10() {
                             float radius = 0.7f * head->m638->m58;
                             atn::Model* model = t->m88->GetModel_unk();
                             MtxPtr m = model->GetNodeMtx_unk("spine");
-                            atn::Vector3 a = NodePos_unk(m);
+                            atn::Vector3 a = GetNodePos_unk(m);
                             MtxPtr hm = mMotion.GetNodeMtx_unk("head");
-                            atn::Vector3 b = NodePos_unk(hm);
+                            atn::Vector3 b = GetNodePos_unk(hm);
                             atn::Vector3 pos = head->mPos;
                             a.y = 0.0f;
                             b.y = 0.0f;
                             pos.y = 0.0f;
                             Segment_unk seg;
-                            Assign_unk(seg.mStart, a);
-                            Assign_unk(seg.mEnd, b);
+                            atn::VecAssign_unk(seg.mStart, a);
+                            atn::VecAssign_unk(seg.mEnd, b);
                             atn::ColliSphereShape_unk ball(pos, radius);
                             if (fn_80051B70(&seg, &ball) != 0) {
                                 hit = 1;
@@ -347,9 +257,7 @@ void Em202MothersSpider::vf10() {
     atn::Vector3 bottom = mPos;
     atn::Vector3 top = bottom;
     top.y = mPos.y + m5B0;
-    mColli.m3C = bottom;
-    mColli.m48 = top;
-    mColli.m54 = m5B0;
+    SetCapsule_unk(mColli, bottom, top, m5B0);
     m1500++;
     if (m1500 > 10 && (m58C == 6 || m58C == 16)) {
         fn_80277BC0();
@@ -367,9 +275,7 @@ void Em202MothersSpider::vf10() {
     off.Set_unk(0.0f, 24.0f, -2.0f);
     PSMTXMultVec(m196C.m, &off, &off);
     base += off;
-    m196C.m[0][3] = base.x;
-    m196C.m[1][3] = base.y;
-    m196C.m[2][3] = base.z;
+    m196C.fn_801479E4(base);
 }
 
 // inferred: dot of the direction to `pos` with the front of `rot` (local helper: its vectors go to the bottom of
@@ -423,9 +329,9 @@ void Em202MothersSpider::vf3C(HitMsg_unk* msg, int) {
             msg->m10 = lbl_807C7030;
         }
     }
-    float len = PSVECSquareMag(&msg->m10);
-    if (!((float)__fabs(len) < 1.1920929e-7f) && len >= 25.0f) {
-        PSVECNormalize(&msg->m10, &msg->m10);
+    float len = msg->m10.LengthSq_unk();
+    if (!(atn::Abs_unk(len) < 1.1920929e-7f) && len >= 25.0f) {
+        msg->m10.Normalize_unk();
         msg->m10 *= 4.9f;
     }
     if (m58C - 19U <= 1) {
@@ -475,7 +381,7 @@ int Em202MothersSpider::vf4C(void* attacker, HitInfo_unk* hit, int arg, const at
 }
 
 void Em202MothersSpider::vfF8() {
-    mC58.mC8 = (int)mC58.mC4;
+    mC58.mC8 = mC58.mC4;
     if (m58C - 9U <= 2) {
         m1454 = 0;
         m14D4 = m18E8;
@@ -484,7 +390,7 @@ void Em202MothersSpider::vfF8() {
         m14D4 = mC58.mC4;
     }
     if (m14D4 == 0) {
-        for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+        for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
             if (!c->mFlagB9) {
                 m14D4 = c;
             }
@@ -508,7 +414,7 @@ void Em202MothersSpider::vfFC() {
     if (m55C == 7) {
         mRoute.fn_80126214();
         atn::Vector3 dir = mRoute.m58;
-        mag = PSVECMag(&dir);
+        mag = dir.Length_unk();
         if (mag > 0.0001f) {
             rot = dir.GetNormalize().ToRotation_unk();
         }
@@ -517,8 +423,8 @@ void Em202MothersSpider::vfFC() {
         // inferred: first value overwritten at once: the original keeps 1.0e16 in .sdata2 (0x8088391C) between the constants
         // of this function (-1.5707964 and 2.5), before those of vf170 (the only one that reads it)
         float dist = 1.0e16f;
-        dist = PSVECMag(&dir);
-        PSVECNormalize(&dir, &dir);
+        dist = dir.Length_unk();
+        dir.Normalize_unk();
         dir.fn_80139F60();
         float yaw = dir.y;
         mRot.y = yaw;
@@ -567,12 +473,9 @@ void Em202MothersSpider::vf100() {
 void Em202MothersSpider::vf14C() {
     fn_8027688C();
     m58C = 11;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x148, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x148, 0, 0);
     atn::Vector3 d = m18EC->mPos - mPos;
-    PSVECNormalize(&d, &d);
+    d.Normalize_unk();
     mRot = d.ToRotation_unk();
     m18F0 = 0;
     lbl_8087F3C0->fn_80239DAC(&m1538[0], 103, 1);
@@ -606,7 +509,7 @@ void Em202MothersSpider::vf118() {
         m1908.push_back(m18EC);
         m18EC->fn_8016EB48(0, 0, 0);
         m18EC->mFlagB9 = 1;
-        m18EC->mF1C = (int)&m196C;
+        m18EC->mF1C = &m196C;
         m18EC->fn_8015495C(0, 1, 1, 1);
         m18EC = 0;
         fn_80279054();
@@ -630,7 +533,7 @@ void Em202MothersSpider::vf178() {
 void Em202MothersSpider::vf17C() {
     atn::Vector3 d;
     SetFlat_unk(d, mPos.x - m1968->mPos.x, mPos.z - m1968->mPos.z);
-    if (PSVECSquareMag(&d) < 100.0f) {
+    if (d.LengthSq_unk() < 100.0f) {
         m14F8 = 0;
         vf180();
     } else {
@@ -644,25 +547,11 @@ void Em202MothersSpider::vf180() {
     fn_8016E970(3);
     mRot = atn::Vector3(0.0f, m1968->m14, 0.0f);
     m19A0 = 0;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x142, 0, 0);
 }
 
-// inferred: position of a node of the model (name invented)
-static inline atn::Vector3 NodeP_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-// inferred: a swallowed character is free again (names invented; by reference, the original reloads the pointer)
-static inline void ClearB9_unk(CharaTask* const& chara) {
-    chara->mFlagB9 = 0;
-}
-static inline void ClearF1C_unk(CharaTask* const& chara) {
-    chara->mF1C = 0;
-}
 void Em202MothersSpider::vf184() {
-    for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
     }
     switch (m14D8) {
     case 0: {
@@ -672,10 +561,7 @@ void Em202MothersSpider::vf184() {
             fn_80232B7C(this, 100);
             PlayEffect_unk(&m19B4, &mMotion);
             m19C0 = fn_800C344C("SE_EM202_008", &mPos, 0, -1, 1.0f);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x143, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x143, 1, 0);
         }
         break;
     }
@@ -686,10 +572,7 @@ void Em202MothersSpider::vf184() {
             m19A0 = 0;
             lbl_8087F3C0->fn_80239DAC(this, 100, 1);
             m19C0.fn_800CB5C8(0, 0);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x144, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x144, 0, 0);
         }
         break;
     case 2: {
@@ -698,20 +581,20 @@ void Em202MothersSpider::vf184() {
             atn::Vector3 fwd = FrontDir_unk(mRot);
             atn::Model* model = &mMotion;
             MtxPtr m = model->GetNodeMtx_unk("hips");
-            atn::Vector3 pos = NodeP_unk(m);
+            atn::Vector3 pos = GetNodePos_unk(m);
             pos += fwd * 10.0f;
             if (m1908.size() != 0) {
                 for (unsigned int i = 0; i < m1908.size(); i++) {
-                    ClearB9_unk(m1908[i]);
-                    ClearF1C_unk(m1908[i]);
+                    CharaTask* const& eaten = m1908[i];
+                    eaten->mFlagB9 = 0;
+                    CharaTask* const& follower = m1908[i];
+                    follower->mF1C = 0;
                     m1908[i]->mPos = pos;
                     m1908[i]->mStatus.fn_8012F440(0x8000, 300, 0, 0, 0, 0, 1);
                     m1908[i]->fn_8016EB48(0, 0, 0);
                     m1908[i]->fn_8015E7A0(fwd * 25.0f, -1, 0);
                     if (m1908[i]->mType == 0) {
-                        if (lbl_8087F430->fn_80370A78(0xE8) == 0) {
-                            lbl_8087F430->fn_80370AE4(0xE8, 1);
-                        }
+                        SetFlagOnce_unk(0xE8);
                     } else if (lbl_8087F430->fn_80370A78(0xE9) == 0) {
                         lbl_8087F430->fn_80370AE4(0xE9, 1);
                     }
@@ -737,7 +620,7 @@ gs::WarpPoint* Em202MothersSpider::vf170() {
     float bestDist = 1.0e16f;
     for (unsigned int i = 0; i < m14C0.size(); i++) {
         atn::Vector3 d = center - m14C0[i]->mPos;
-        float dist = PSVECSquareMag(&d);
+        float dist = d.LengthSq_unk();
         if (bestDist > dist) {
             bestDist = dist;
             best = m14C0[i];
@@ -748,7 +631,7 @@ gs::WarpPoint* Em202MothersSpider::vf170() {
 
 CharaTask* Em202MothersSpider::vf174() {
     CharaTask* found = m14D4;
-    for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
         if (fn_8027851C(c) != 0 && (found == 0 || rand() % 100 < 70)) {
             found = c;
         }

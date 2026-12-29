@@ -1,6 +1,7 @@
 // atn/PostFxGamma.cpp: gamma (tone) post effect: averages the luminance of the last frames on a 1x1
 // texture and maps the frame through a gamma ramp chosen by that luminance.
 #include "atn/PostFx.h"
+#include "atn/RenderSystem_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/PostFxGamma.h"
 #include "atn/Texture_unk.h"
@@ -8,23 +9,9 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "atn/RenderSetting_unk.h"
-
-extern "C" double pow(double x, double y);
-extern "C" unsigned int GXGetTexObjFmt(const GXTexObj* obj);
-extern "C" void GXSetIndTexOrder(int stage, int coord, int map);
-extern "C" void GXSetIndTexCoordScale(int stage, int scaleS, int scaleT);
-extern "C" void GXSetIndTexMtx(int id, const float offset[2][3], signed char scaleExp);
-extern "C" void GXSetTevIndirect(int stage, int indStage, int format, int biasSel, int matrixSel, int wrapS, int wrapT,
-                                 unsigned char addPrev, unsigned char utcLod, int alphaSel);
-
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-
-extern "C" void fn_800C0D4C(void* image, int format, int width, int height); // inferred: converts to texture tiles
-
-// inferred: scales an indirect matrix until its values are below 1 (exp gets the scale exponent)
-extern "C" void fn_800ACFC8(float m[2][3], int* exp);
+#include <math.h>
+#include "atn/Color.h"
+#include "atn/Helpers_unk.h"
 
 // inferred: limits of the ramp values (writable globals in .sdata; names invented)
 // inferred: in .sdata in the original (zero data of .sdata needs explicit_zero_data, approved 2026-11-19)
@@ -51,31 +38,6 @@ inline int Log2_unk(int v) {
     return r;
 }
 
-// inferred: largest power of two not above v (name invented)
-inline int Pow2Floor_unk(int v) {
-    return 1 << Log2_unk(v);
-}
-
-// inferred: float color (names invented)
-struct GammaColor_unk {
-    GammaColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
-
-inline GXColor ToGXColor_unk(const GammaColor_unk& c) {
-    GXColor r;
-    r.r = 255.0f * c.r;
-    r.g = 255.0f * c.g;
-    r.b = 255.0f * c.b;
-    r.a = 255.0f * c.a;
-    return r;
-}
-
-// inferred: max that returns a reference (std::max)
-static inline const float& MaxRef_unk(const float& a, const float& b) {
-    return a < b ? b : a;
-}
-
 extern "C" void fn_800ACFC8(float m[2][3], int* exp) {
     *exp = 0;
     int first = 1;
@@ -85,7 +47,7 @@ extern "C" void fn_800ACFC8(float m[2][3], int* exp) {
         again = 0;
         for (int i = 0; i < 2; i++) {
             for (int j = 0; j < 3; j++) {
-                mx = MaxRef_unk(mx, m[i][j]);
+                mx = Max_unk(mx, m[i][j]);
             }
         }
         if (atn::Abs_unk(mx) >= 1.0f) {
@@ -105,7 +67,6 @@ extern "C" void fn_800ACFC8(float m[2][3], int* exp) {
 
 namespace atn {
 
-
 PostFxGamma::PostFxGamma() : mNumFrames(0), mFrame(0) {
     mAverage.fn_800D5B58(1, 1, 1, 1, "AverageLum");
     GXInitTexObjLOD(&mAverage.mObj, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
@@ -122,7 +83,7 @@ PostFxGamma::PostFxGamma() : mNumFrames(0), mFrame(0) {
 }
 
 // inferred: rebuilds the ramps when the parameters change
-// inferred: the gamma of the settings is read at a byte offset (i * 4): the original advances that offset (r5) before
+// codegen: the gamma of the settings is read at a byte offset (i * 4): the original advances that offset (r5) before
 // the pointer to mParams (r6) and the counter (r10) at the end of the unrolled loop; an index gives it last
 void PostFxGamma::fn_800AD340() {
     const GammaParams_unk* p;
@@ -143,9 +104,10 @@ static inline void ConvertImage_unk(void* image, const GXTexObj* obj) {
     int width;
     int height = GXGetTexObjHeight(obj);
     width = GXGetTexObjWidth(obj);
-    fn_800C0D4C(image, GXGetTexObjFmt(obj), width, height);
+    fn_800C0D4C((unsigned char*)image, GXGetTexObjFmt(obj), width, height);
 }
-// inferred: builds the ramp texture (one row per exponent)
+// codegen: builds the ramp texture (one row per exponent)
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) void PostFxGamma::fn_800AD484() {
     unsigned char* data = (unsigned char*)mRamp.mImage;
     for (int y = 0; y < GXGetTexObjHeight(&mRamp.mObj); y++) {
@@ -166,7 +128,7 @@ void PostFxGamma::fn_800AD648() {
     GXSetNumChans(0);
     GXSetNumTevStages(8);
     GXSetNumIndStages(0);
-    GammaColor_unk color(0.125f, 0.125f, 0.125f, 0.125f);
+    atn::Color color(0.125f, 0.125f, 0.125f, 0.125f);
     GXSetTevKColor(0, ToGXColor_unk(color));
     for (int i = 0; i < 8; i++) {
         lbl_8087EEE0->fn_800763FC(&mFrames[(i + mFrame) % 8].mObj, i);

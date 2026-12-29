@@ -41,7 +41,7 @@ public:
     ArmsCond_unk* fn_80045694(int kind, int value, int kind2, int value2); // inferred: finds a condition
 
     atn::Model* GetModel_unk() { return mModel.GetModel_unk(); }
-    int fn_8013C43C(); // inferred: accessor called out of line from CharaTask (0x8013C43C)
+    int fn_8013C43C(); // codegen: accessor called out of line from CharaTask (0x8013C43C)
 
     int m04; // inferred: kind (0 sword, 1 and 2 guns; see fn_800457A4)
     int m08;
@@ -63,5 +63,7 @@ public:
     int m2A0;                 // inferred: the effect is playing
     WeaponEffect_unk* m2A4;
 };
+
+extern "C" Arms* fn_800457A4(int kind, int id, int arg0C, CharaTask* chara, int arg5); // inferred: creates a weapon
 
 #endif

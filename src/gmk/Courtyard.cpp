@@ -2,14 +2,10 @@
 #include "gmk/Courtyard.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
-
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" GameConfig_unk* lbl_8087F0A8;
+#include "atn/Util_unk.h"
+#include <stdlib.h>
+#include "db/HairBackControl_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 namespace gmk {
 
@@ -33,11 +29,9 @@ int Courtyard::vf0C() {
 
 void Courtyard::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
-    mColli0.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
-    mColli1.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+    UpdateMainModel_unk(this);
+    mColli0.SetMtx_unk(mModel.mMtx);
+    mColli1.SetMtx_unk(mModel.mMtx);
     GimmickMsg_unk msg(1);
     if (m58 == 1) {
         msg.mType = 4;
@@ -53,11 +47,9 @@ void Courtyard::vf10() {
         GimmickMsg_unk msg(3);
         vf40(&msg);
     }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
-    mColli0.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
-    mColli1.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+    UpdateMainModel_unk(this);
+    mColli0.SetMtx_unk(mModel.mMtx);
+    mColli1.SetMtx_unk(mModel.mMtx);
     switch (m54) {
     case 1:
         if (mModel.fn_80097D40(1) != 0 && vf38() != 0) {
@@ -65,9 +57,7 @@ void Courtyard::vf10() {
         }
         break;
     case 3: {
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         float frame = mModel.mTracks[0].m08;
         if (frame >= mModel.fn_80097D7C(0)) {
             GimmickMsg_unk msg(4);
@@ -76,9 +66,7 @@ void Courtyard::vf10() {
         break;
     }
     case 5:
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         if (mModel.mTracks[0].m08 <= 0.0f) {
             GimmickMsg_unk msg(1);
             vf40(&msg);
@@ -88,8 +76,8 @@ void Courtyard::vf10() {
 }
 
 void Courtyard::vf14() {
-    if (lbl_8087F0A8->mDrawMap != 0 && vf38() != 0) {
-        fn_803ED774(vf38());
+    if (lbl_8087F0A8->mDrawMap != 0) {
+        DrawMainModel_unk(this);
     }
 }
 
@@ -104,7 +92,7 @@ int Courtyard::vf1C() {
 }
 
 void Courtyard::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     do {
         const char* field = csv.fn_8005B9CC();
@@ -148,12 +136,8 @@ int Courtyard::vf40(GimmickMsg_unk* msg) {
         }
         mColli0.mFlags |= 1;
         mColli1.mFlags &= ~1;
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        UpdateMainModel_unk(this);
+        PlaceMainModel_unk(this);
         break;
     case 2:
     case 3:
@@ -167,12 +151,8 @@ int Courtyard::vf40(GimmickMsg_unk* msg) {
         mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
         mColli0.mFlags &= ~1;
         mColli1.mFlags |= 1;
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        UpdateMainModel_unk(this);
+        PlaceMainModel_unk(this);
         break;
     case 5:
         mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);

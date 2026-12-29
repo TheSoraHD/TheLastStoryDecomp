@@ -13,72 +13,25 @@
 #include "game/EnemyTask.h"
 #include "game/PlayerTask.h"
 #include "game/MapTask.h"
+#include "atn/Util_unk.h"
+#include <stdlib.h>
+#include <math.h>
+#include "atn/EffectApi_unk.h"
+#include "MP/Manager2.h"
+#include "db/CharaIdTable_unk.h"
+#include "game/PlayerManager.h"
+#include "db/MapIdTable_unk.h"
+#include "macros.h"
+#include "game/PlayEffect_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" double sqrt(double x);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" int fn_80208748(const char* name); // inferred: character type from its id string
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
-extern "C" MP::Manager2* lbl_8087F610; // inferred: arena mode
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-struct HitInfo_unk;
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
+#include "game/CharaListeners_unk.h"
+#include "game/MatColor_unk.h"
+#include "db/HairBackControl_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 // inferred: map id test of the "IF" blocks (see game/GimmickStateCommand.cpp)
-extern "C" bool fn_80216AFC(const char* id, int* type, int* map, int* point);
-extern "C" GameTask* lbl_8087F430;
 // debug menu (see gmk/Cannon.cpp)
-#define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
-#define __MIN_unk(a, b) ((a) < (b) ? (a) : (b))
-
-// inferred: float color (as in game/GimmickCommon.cpp)
-struct FragileColor_unk {
-    FragileColor_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
-    GXColor ToGX() const {
-        GXColor c;
-        c.r = (unsigned char)(255.0f * r);
-        c.g = (unsigned char)(255.0f * g);
-        c.b = (unsigned char)(255.0f * b);
-        c.a = (unsigned char)(255.0f * a);
-        return c;
-    }
-    float r, g, b, a;
-};
-
-static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: listeners (see gmk/Item.cpp)
-inline CharaListeners_unk* fn_8014F8F4() {
-    static CharaListeners_unk sListeners;
-    return &sListeners;
-}
 
 namespace gmk {
 
@@ -128,13 +81,11 @@ int FragileObject::vf0C() {
 }
 
 inline void FragileObject::UpdateColli_unk() {
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
-    atn::Matrix3x4 mtx(*(atn::Matrix3x4*)mModelBefore.mMtx.m);
+    UpdateMainModel_unk(this);
+    atn::Matrix3x4 mtx(mModelBefore.mMtx);
     mColliBefore.SetMtx_unk(mtx);
     mColliAfter.SetMtx_unk(mtx);
-    atn::ColliSphere::Sphere_unk sphere;
+    atn::Sphere sphere;
     atn::Matrix3x4 rot;
     atn::Vector3 base = mtx.GetTrans_unk();
     rot.SetRotationY_unk(m78.y);
@@ -157,7 +108,7 @@ void FragileObject::Start() {
     vf40(&msg);
 }
 
-// inferred: loops over the parts in inlines (registers of the counter and the offset); names invented
+// codegen: loops over the parts in inlines (registers of the counter and the offset); names invented
 inline void UpdateGlows_unk(atn::SimpleArray<FragileGlow_unk>& glows, atn::Model* model) {
     for (unsigned int i = 0; i < glows.size(); i++) {
         glows[i].fn_803F42C8(model);
@@ -166,11 +117,6 @@ inline void UpdateGlows_unk(atn::SimpleArray<FragileGlow_unk>& glows, atn::Model
 inline void UpdateFades_unk(atn::SimpleArray<GimmickMaterialFade_unk>& fades, atn::Model* model) {
     for (unsigned int i = 0; i < fades.size(); i++) {
         fades[i].fn_803EBE74(model);
-    }
-}
-inline void UpdateSwitches_unk(atn::SimpleArray<GimmickMotionSwitch_unk>& switches, atn::Model* model) {
-    for (unsigned int i = 0; i < switches.size(); i++) {
-        switches[i].fn_803EC0F8(model);
     }
 }
 
@@ -272,9 +218,7 @@ void FragileObject::vf10() {
                 mDrawOffWait = 150.0f;
             }
         }
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         UpdateFades_unk(mFades, &mModelAfter);
         UpdateSwitches_unk(mSwitches, &mModelAfter);
     } else if (m54 == 6) {
@@ -310,7 +254,7 @@ int FragileObject::vf1C() {
 }
 
 void FragileObject::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     unsigned int fades = 0;
     unsigned int switches = 0;
@@ -398,7 +342,7 @@ inline void FragileGlow_unk::Read_unk(atn::CsvTab* csv, atn::Model* model) {
 }
 
 void FragileObject::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     const char* flag = csv.mField;
     unsigned int fade = 0;
     unsigned int sw = 0;
@@ -516,7 +460,7 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         if (mEfpWait.mResource != 0) {
             fn_80232B7C(this, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfpWait, &mModelBefore);
+            PlayEffect_unk(lbl_8087F3C0, &mEfpWait, &mModelBefore);
         }
         if (m9C == 0) {
             m9C = 1;
@@ -528,14 +472,12 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         m54 = type;
         mTarget.mHp = 0;
         mSphere.mFlags &= ~1;
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        UpdateMainModel_unk(this);
         mModelBefore.fn_80097C08(0, 1, 0.0f, 1, 0, 1, 0.1f);
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         if (mEfpBefore.mResource != 0) {
             fn_80232B7C(this, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfpBefore, &mModelBefore);
+            PlayEffect_unk(lbl_8087F3C0, &mEfpBefore, &mModelBefore);
         }
         break;
     case 4:
@@ -543,14 +485,12 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         mCrushFrame = 0;
         mTarget.mHp = 0;
         mSphere.mFlags &= ~1;
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        UpdateMainModel_unk(this);
         mModelAfter.fn_80097C08(0, 0, 1.0f, (mCrushFlags >> 2) & 1, 1, 1, 0.1f);
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         if (mEfp.mResource != 0) {
             fn_80232B7C(this, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfp, &mModelAfter);
+            PlayEffect_unk(lbl_8087F3C0, &mEfp, &mModelAfter);
         }
         break;
     case 5:
@@ -566,12 +506,8 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         }
         mModelAfter.fn_80097C08(0, 0, 1.0f, (mCrushFlags >> 2) & 1, 0, 1, 0.1f);
         mModelAfter.mTracks[0].m08 = mModelAfter.fn_80097D7C(0);
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        PlaceMainModel_unk(this);
+        UpdateMainModel_unk(this);
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         break;
     case 1000:
@@ -583,15 +519,7 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         mBlendBefore.mUp = 0;
         break;
     }
-    CharaListeners_unk* listeners = fn_8014F8F4();
-    if (listeners->mEnabled != 0) {
-        for (int i = 0; i < (int)listeners->mList.size(); i++) {
-            CharaListener_unk& listener = listeners->mList[i];
-            if (listener.mId == -1 || listener.mId == 11) {
-                listener.mFunc(11, (CharaTask*)this, msg);
-            }
-        }
-    }
+    NotifyListeners_unk(fn_8014F8F4(), 11, this, msg);
     return m54;
 }
 
@@ -621,17 +549,8 @@ int FragileObject::vf44(GimmickHitMsg_unk* msg) {
 void FragileObject::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
-    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
-    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80087994("isShow", &m9C, 0, 0);
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
+    AddBaseMenu_unk(this, group);
     atn::MindowsFolder* target = group->fn_8008937C("targetCollision");
     target->fn_80087E9C("offset", &mTarget.mOffset, -9999.0f, 9999.0f, 1.0f, 0, 0);
     target->fn_8008771C("size", &mTarget.mSize, 0.0f, 9999.0f, 1.0f, 0, 0);
@@ -670,7 +589,7 @@ void FragileObject::vf70(int state) {
     }
 }
 
-// inferred: float sqrt and radius read through inlines (registers after sqrt); names invented
+// codegen: float sqrt and radius read through inlines (registers after sqrt); names invented
 inline float GlowRadius_unk(CharaTask* c) {
     return c->m5B0;
 }
@@ -685,7 +604,7 @@ void FragileGlow_unk::fn_803F42C8(atn::Model* model) {
         for (CharaTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = static_cast<PlayerTask*>(chara)->mNext) {
             if ((!chara->IsFlag_unk(4) || chara->m55C == 8) && mType == chara->fn_80179AB4() &&
                 mId == chara->fn_80179A34() / 10000) {
-                float dist = PSVECSquareMag(&(((atn::Matrix3x4*)model->mMtx.m)->GetTrans_unk() - chara->mPos));
+                float dist = (((atn::Matrix3x4*)model->mMtx.m)->GetTrans_unk() - chara->mPos).LengthSq_unk();
                 if (dist < best) {
                     best = dist;
                     nearest = chara;
@@ -698,7 +617,7 @@ void FragileGlow_unk::fn_803F42C8(atn::Model* model) {
              chara = static_cast<EnemyTask*>(chara)->mNext) {
             if ((!chara->IsFlag_unk(4) || chara->m55C == 8) && mType == chara->fn_80179AB4() &&
                 mId == chara->fn_80179A34() / 10000) {
-                float dist = PSVECSquareMag(&(((atn::Matrix3x4*)model->mMtx.m)->GetTrans_unk() - chara->mPos));
+                float dist = (((atn::Matrix3x4*)model->mMtx.m)->GetTrans_unk() - chara->mPos).LengthSq_unk();
                 if (dist < best) {
                     best = dist;
                     nearest = chara;
@@ -710,11 +629,11 @@ void FragileGlow_unk::fn_803F42C8(atn::Model* model) {
     if (nearest != 0) {
         float dist = GlowSqrt_unk(best) - GlowRadius_unk(nearest);
         if (mRange > 0.0f) {
-            t = __MIN_unk(__MAX_unk(1.0f - dist / mRange, 0.0f), 1.0f);
+            t = MIN(MAX(1.0f - dist / mRange, 0.0f), 1.0f);
         }
     }
     float a = mFrom + t * (mTo - mFrom);
-    FragileColor_unk color(mMaterial->mColor);
+    MatColor_unk color(mMaterial->mColor);
     color.a = a;
     mMaterial->mColor = color.ToGX();
     if (a < 0.99f) {

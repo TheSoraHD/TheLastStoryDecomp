@@ -8,56 +8,11 @@
 #include "atn/IRender.h"
 #include "atn/Lerp_unk.h"
 #include "atn/Rain.h"
+#include "sdk/mtx.h"
+#include <stdlib.h>
+#include "sdk/gxvert.h"
+#include "atn/Helpers_unk.h"
 
-extern "C" int rand();
-
-// inferred: GX functions not in atn/GXDecl.h (enums as int)
-extern "C" {
-void GXClearVtxDesc();
-void GXSetVtxAttrFmt(int fmt, int attr, int cnt, int type, unsigned char frac);
-void GXSetVtxDesc(int attr, int type);
-void GXSetChanMatColor(int chan, GXColor color);
-void GXSetChanAmbColor(int chan, GXColor color);
-void GXSetCurrentMtx(unsigned int id);
-void GXLoadPosMtxImm(const Mtx m, unsigned int id);
-void GXLoadNrmMtxImm(const Mtx m, unsigned int id);
-void GXSetTevKColor(int id, GXColor color);
-void GXSetTevKColorSel(int stage, int sel);
-void GXSetTevKAlphaSel(int stage, int sel);
-void GXSetTevColorIn(int stage, int a, int b, int c, int d);
-void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
-void GXSetTevColorOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
-void GXSetTevAlphaOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
-void GXSetPointSize(unsigned char size, int texOffsets);
-void GXSetLineWidth(unsigned char width, int texOffsets);
-void GXEnableTexOffsets(int coord, unsigned char line, unsigned char point);
-void GXBegin(int type, int fmt, unsigned short count);
-void PSMTXInverse(const Mtx src, Mtx inv);
-void PSMTXTranspose(const Mtx src, Mtx xpose);
-}
-
-// inferred: write gather pipe of the GX FIFO
-union PPCWGPipe_unk {
-    float f;
-    unsigned int u;
-};
-#define GXWGFifo (*(volatile PPCWGPipe_unk*)0xCC008000)
-
-// inferred: GXPosition3f32 of the SDK (inline)
-inline void GXPosition3f32_unk(float x, float y, float z) {
-    GXWGFifo.f = x;
-    GXWGFifo.f = y;
-    GXWGFifo.f = z;
-}
-
-// inferred: render state and debug menu functions (automatic names)
-namespace atn {
-struct GraphicsDevice_unk;
-}
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-// inferred: ray test against the map (start, end, hit), returns nonzero on hit
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
 // inferred: draws the drops as lines (1) or points (0)
 static int sRainLines = 1;
@@ -74,14 +29,6 @@ static inline float RandRange_unk(float min, float max) {
     return (max - min) * ((float)(rand() % 1001) / 1000.0f) + min;
 }
 
-inline GXColor ToGXColor_unk(const RainColor_unk& c) {
-    GXColor gx;
-    gx.r = (unsigned char)(255.0f * c.r);
-    gx.g = (unsigned char)(255.0f * c.g);
-    gx.b = (unsigned char)(255.0f * c.b);
-    gx.a = (unsigned char)(255.0f * c.a);
-    return gx;
-}
 
 Rain::Rain() {
     mDrops.mCapacity = 0;
@@ -108,7 +55,6 @@ void Rain::fn_800B1C1C() {
     atn::RenderManager::instance_->AddRender(this, 8, -1.0f);
 }
 
-
 void Rain::vf10(RenderManager* camera) {
     if (camera->m2F8 == 8) {
         fn_800B1C44(camera);
@@ -132,7 +78,7 @@ void Rain::fn_800B1C44(RenderManager* camera) {
     GXSetNumChans(1);
     GXSetChanCtrl(4, 0, 0, 0, 1, 0, 2);
     GXSetChanMatColor(4, ToGXColor_unk(this->mColor));
-    GXSetChanAmbColor(4, ToGXColor_unk(RainColor_unk(1.0f, 1.0f, 1.0f, 1.0f)));
+    GXSetChanAmbColor(4, ToGXColor_unk(atn::Color(1.0f, 1.0f, 1.0f, 1.0f)));
     GXSetCurrentMtx(0);
     Matrix3x4 view(camera->mCamera.mView);
     GXLoadPosMtxImm(view.m, 0);
@@ -163,7 +109,7 @@ void Rain::fn_800B1C44(RenderManager* camera) {
     if (sRainLines == 0) {
         GXBegin(0xB8, 0, this->mCount);
         for (unsigned int i = 0; i < this->mCount; i++) {
-            GXPosition3f32_unk(this->mDrops[i].mPos.x, this->mDrops[i].mPos.y,
+            GXPosition3f32(this->mDrops[i].mPos.x, this->mDrops[i].mPos.y,
                                this->mDrops[i].mPos.z);
         }
     } else {
@@ -172,8 +118,8 @@ void Rain::fn_800B1C44(RenderManager* camera) {
             RainDrop_unk* drop = &this->mDrops[i];
             Vector3 pos(drop->mPos);
             Vector3 end = pos + this->mDirection * this->mLength;
-            GXPosition3f32_unk(pos.x, pos.y, pos.z);
-            GXPosition3f32_unk(end.x, end.y, end.z);
+            GXPosition3f32(pos.x, pos.y, pos.z);
+            GXPosition3f32(end.x, end.y, end.z);
         }
     }
 }
@@ -181,7 +127,7 @@ void Rain::fn_800B1C44(RenderManager* camera) {
 void Rain::fn_800B2180() {
     mDrops.Resize_unk(mCount);
     for (int i = 0; i < mCount; i++) {
-        fn_800B257C(&mDrops.mData[i], 1);
+        fn_800B257C(&mDrops[i], 1);
     }
 }
 
@@ -202,7 +148,7 @@ void Rain::fn_800B23C8(atn::MindowsFolder* menu) {
 // inferred: larger of two values, both by value (the floor is loaded before the hit height)
 static inline float Max_unk(float a, float b) { return (a >= b) ? a : b; }
 
-// inferred: the ray ends are named locals built from temporaries (stack order of the original)
+// codegen: the ray ends are named locals built from temporaries (stack order of the original)
 void Rain::fn_800B257C(RainDrop_unk* drop, int randomY) {
     float x = RandRange_unk(mArea.mMin.x, mArea.mMax.x);
     float y = mArea.mMax.y;
@@ -228,15 +174,14 @@ void Rain::fn_800B257C(RainDrop_unk* drop, int randomY) {
     }
 }
 
-// inferred: (b - a) * t + a with the factor by reference (the shared Lerp_unk takes it by value, and the original keeps
-// `t` in a lower register than the differences); names invented
+// inferred: (b - a) * t + a; name invented
 template <class T>
-static inline T LerpRef_unk(const T& a, const T& b, const float& t) {
+static inline T LerpRef_unk(const T& a, const T& b, float t) {
     return (b - a) * t + a;
 }
-// inferred: interpolated count. `down` is never read: the original compares the two counts (`cmpw r0, r7` at 0x800B2998)
+// inferred: interpolated count. `down` is not used by the original either: it compares the two counts (`cmpw r0, r7` at 0x800B2998)
 // and has no branch after it
-static inline int LerpCount_unk(int a, int b, const float& t) {
+static inline int LerpCount_unk(int a, int b, float t) {
     int down = 0;
     if (a > b) {
         down++;
@@ -261,7 +206,7 @@ void Rain::fn_800B28F8(const Rain* a, const Rain* b, float t) {
 
 void Rain::fn_800B2D2C() {
     for (int i = 0; i < mCount; i++) {
-        RainDrop_unk* drop = &mDrops.mData[i];
+        RainDrop_unk* drop = &mDrops[i];
         Vector3 step = mDirection * drop->mSpeed;
         drop->mPos += step;
         float y = drop->mPos.y - drop->mFloor;

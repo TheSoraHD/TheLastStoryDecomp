@@ -15,20 +15,15 @@
 #include "atn/RenderManager.h"
 #include "atn/D2A_Manager.h"
 #include "math/VecAssign_unk.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
+#include "game/MtxHelpers_unk.h"
+#include "db/PlayerParam_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system sound effect
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;                       // inferred: pad
-extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
-extern "C" void* fn_8021946C(int chara, int a, int b);
 // debug menu (see game/CosEditBase.cpp)
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);
-
 
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
@@ -61,23 +56,9 @@ inline atn::Matrix3x4 NodeWorld_unk(NewCampPartsEntry_unk* entry, const char* no
     PSMTXConcat(entry->mModel->mMtx.m, mtx.m, mtx.m);
     return mtx;
 }
-// inferred: componentwise reciprocal (name invented)
-inline atn::Vector3 Recip_unk(const atn::Vector3& v) {
-    return atn::Vector3(1.0f / v.x, 1.0f / v.y, 1.0f / v.z);
-}
-static inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& v) {
-    atn::Matrix3x4 m;
-    PSMTXScale(m.m, v.x, v.y, v.z);
-    return m;
-}
 // inferred: scale matrix by the reciprocal of `s`, removing the scale of a matrix (name invented)
 inline atn::Matrix3x4 InvScaleMtx_unk(const atn::Vector3& s) {
-    return ScaleMtx_unk(Recip_unk(s));
-}
-static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 m;
-    PSMTXConcat(a.m, b.m, m.m);
-    return m;
+    return ScaleMtx_unk(atn::Vector3(1.0f / s.x, 1.0f / s.y, 1.0f / s.z));
 }
 
 // inferred: world matrix of the node `node` of the entry model, identity without it (names invented)
@@ -91,7 +72,7 @@ inline atn::Matrix3x4 GetNodeWorld_unk(NewCampPartsEntry_unk* entry, const char*
     return mtx;
 }
 
-// inferred: creator of the base parts, removed by the linker; only its "" is left at the start of the
+// codegen: creator of the base parts, removed by the linker; only its "" is left at the start of the
 // string pool (the "" of fn_8050FB38/fn_8050FC04 is a separate "\0" right after it)
 NewCampPartsBase* NewCampPartsBase::Create_unk(atn::Task* parent) {
     if (parent != 0) {
@@ -101,7 +82,7 @@ NewCampPartsBase* NewCampPartsBase::Create_unk(atn::Task* parent) {
 }
 
 NewCampPartsBase::NewCampPartsBase(atn::Task* parent)
-    : atn::Task(parent), m48(parent), m4C(0), m58(-1.0f), m64(0.0f, 0.0f, 0.0f), m70(0.0f, 0.0f, 0.0f), m7C(0),
+    : atn::Task(parent), m48((NewCampTask*)parent), m4C(0), m58(-1.0f), m64(0.0f, 0.0f, 0.0f), m70(0.0f, 0.0f, 0.0f), m7C(0),
       m80(0), m84(0), m88(0), m8C(0), m90(0), m94(1), m95(0), m96(0), mA4(0.0f, 0.0f, 0.0f), mB0(1.0f, 1.0f, 1.0f),
       mBC(1.0f, 1.0f, 1.0f), mC8(0.0f, 0.0f, 0.0f) {
     m50.Reset_unk(0);
@@ -255,11 +236,6 @@ void NewCampPartsBase::vf54(NewCampPartsEntry_unk* entry, const char* node) {
 }
 
 // inferred: componentwise product in place and scale of a matrix (names invented)
-static inline void ScaleVec_unk(atn::Vector3& v, const atn::Vector3& s) {
-    v.x *= s.x;
-    v.y *= s.y;
-    v.z *= s.z;
-}
 static inline void ScaleBy_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
     mtx = MulMtx_unk(mtx, ScaleMtx_unk(s));
 }
@@ -287,7 +263,7 @@ void NewCampPartsBase::vf50(NewCampPartsEntry_unk* entry, atn::ModelBase* model,
             atn::Vector3 pos = InstanceOf_unk(entry->mModel)->mMtx.GetTrans_unk();
             PSMTXMultVec(entry->mModel->mMtx.m, &pos, &pos);
             PSMTXMultVec(view->m, &pos, &pos);
-            ((atn::Model*)model)->m98 = -pos.z;
+            model->m98 = -pos.z;
             if (entry->mAnime != 0) {
                 atn::Matrix3x4 mtx;
                 mtx.SetIdentity();
@@ -296,7 +272,7 @@ void NewCampPartsBase::vf50(NewCampPartsEntry_unk* entry, atn::ModelBase* model,
                     PSMTXConcat(entry->mModel->mMtx.m, mtx.m, mtx.m);
                 }
                 if (entry->m04 == 1) {
-                    ((atn::D3AnimeInstance*)entry->mAnime)->mPos = mtx.GetTrans_unk();
+                    entry->mAnime->mPos = mtx.GetTrans_unk();
                 } else {
                     entry->mAnime->mPos = mtx.GetTrans_unk();
                 }
@@ -308,7 +284,7 @@ void NewCampPartsBase::vf50(NewCampPartsEntry_unk* entry, atn::ModelBase* model,
 void NewCampPartsBase::vf5C(NewCampPartsEntry_unk* entry) {
     if (entry->mAnime != 0 && entry->GetInstance_unk() != 0) {
         if (entry->m04 == 1) {
-            ((atn::D3AnimeInstance*)entry->mAnime)->mScale = GetScale_unk(entry->GetInstance_unk()->mMtx);
+            entry->mAnime->mScale = GetScale_unk(entry->GetInstance_unk()->mMtx);
         } else {
             entry->mAnime->mScale = GetScale_unk(entry->GetInstance_unk()->mMtx);
         }
@@ -327,7 +303,7 @@ void NewCampPartsBase::vf58(NewCampPartsEntry_unk* entry, const char* node) {
         atn::Vector3 s = GetScale_unk(mtx);
         mtx = MulMtx_unk(mtx, InvScaleMtx_unk(s));
         if (entry->m04 == 1) {
-            ((atn::D3AnimeInstance*)entry->mAnime)->mRot = mtx;
+            entry->mAnime->mRot = mtx;
         } else {
             entry->mAnime->mRot = mtx;
         }
@@ -385,7 +361,7 @@ void NewCampPartsBase::vf60(NewCampPartsEntry_unk* entry, NewCampPartsMotion_unk
         entry->GetInstance_unk()->fn_8009EE30(mtx);
         if (entry->mAnime != 0) {
             if (entry->m04 == 1) {
-                ((atn::D3AnimeInstance*)entry->mAnime)->mScale = motion->mPose.mScale;
+                entry->mAnime->mScale = motion->mPose.mScale;
             } else {
                 entry->mAnime->mScale = motion->mPose.mScale;
             }
@@ -406,7 +382,7 @@ void NewCampPartsBase::vf14() {
 
 void NewCampPartsBase::fn_80510D64(int wrap, int se) {
     if (m84 > 0) {
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         int prev = m80;
         if (fn_800A55AC(pad, 0, 0x1A) != 0 || fn_800A55AC(pad, 0, 0) != 0) {
             if (--m80 < 0) {
@@ -433,7 +409,7 @@ void NewCampPartsBase::fn_80510D64(int wrap, int se) {
 }
 
 void NewCampPartsBase::fn_80510E94(int wrap, int se) {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int prev = m80;
     if (fn_800A55AC(pad, 0, 0x17) != 0 || fn_800A55AC(pad, 0, 2) != 0) {
         if (--m80 < 0) {
@@ -459,7 +435,7 @@ void NewCampPartsBase::fn_80510E94(int wrap, int se) {
 }
 
 void NewCampPartsBase::fn_80510FB8(int wrap, int se) {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int prev = m80;
     if (fn_800A55AC(pad, 0, 0) != 0 || fn_800A55AC(pad, 0, 0x1A) != 0) {
         if (--m80 < 0) {
@@ -545,16 +521,16 @@ extern "C" void fn_805113E8(atn::D3Anime* anime, int visible, int loop, float fr
         anime->fn_800D246C(0);
         anime->mVisible = visible;
         if (anime->GetTask() != 0) {
-            atn::D2A_Task* task = (atn::D2A_Task*)anime->GetTask();
+            atn::D2A_Task* task = anime->GetTask();
             task->mRepeat = loop;
-            ((atn::D2A_Task*)anime->GetTask())->mSpeed = speed;
-            ((atn::D2A_Task*)anime->GetTask())->mFrame = frame;
+            anime->GetTask()->mSpeed = speed;
+            anime->GetTask()->mFrame = frame;
             // inferred: one task pointer per callback (GetTask() is called before each address is loaded)
-            atn::D2A_Task* t0 = (atn::D2A_Task*)anime->GetTask();
+            atn::D2A_Task* t0 = anime->GetTask();
             t0->mData.m9C = fn_80511668;
-            atn::D2A_Task* t1 = (atn::D2A_Task*)anime->GetTask();
+            atn::D2A_Task* t1 = anime->GetTask();
             t1->mData.mA0 = (void*)fn_80511704;
-            atn::D2A_Task* t2 = (atn::D2A_Task*)anime->GetTask();
+            atn::D2A_Task* t2 = anime->GetTask();
             t2->mData.mA4 = (int)fn_8051170C;
         }
     }
@@ -566,16 +542,16 @@ extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int visible, int loop, 
         anime->fn_800D246C(0);
         anime->mVisible = visible;
         if (anime->GetTask() != 0) {
-            Inst* tl = (Inst*)anime->GetTask();
+            Inst* tl = anime->GetTask();
             tl->mLoop = loop != 0;
-            ((Inst*)anime->GetTask())->mSpeed = speed;
-            ((Inst*)anime->GetTask())->mFrame = frame;
+            anime->GetTask()->mSpeed = speed;
+            anime->GetTask()->mFrame = frame;
             // inferred: one data pointer per callback (as in fn_805113E8)
-            atn::D2A_Data* d0 = ((Inst*)anime->GetTask())->GetData();
+            atn::D2A_Data* d0 = anime->GetTask()->GetData();
             d0->m9C = fn_80511668;
-            atn::D2A_Data* d1 = ((Inst*)anime->GetTask())->GetData();
+            atn::D2A_Data* d1 = anime->GetTask()->GetData();
             d1->mA0 = (void*)fn_80511704;
-            atn::D2A_Data* d2 = ((Inst*)anime->GetTask())->GetData();
+            atn::D2A_Data* d2 = anime->GetTask()->GetData();
             d2->mA4 = (int)fn_8051170C;
         }
     }
@@ -593,7 +569,7 @@ extern "C" void fn_805115D0(atn::D2A_Task* task, int a, int loop, float frame, f
     }
 }
 
-// inferred: empty in this build (a log of the anime event?); the original calls it with bl
+// codegen: empty in this build (a log of the anime event?); the original calls it with bl
 __declspec(noinline) void fn_80511664(int event) {}
 
 void fn_80511668(atn::D2A_Common* element, atn::D2A_DrawColor* color, void* outlineColor) {
@@ -618,7 +594,7 @@ void fn_8051170C() {
 void NewCampPartsBase::vf44() {
     for (int i = 0; i < m4C; i++) {
         if (GetModelData_unk(m50[i].mModel) != 0) {
-            ((NewCampTask*)m48)->fn_80530D88(0, GetModelData_unk(m50[i].mModel));
+            m48->fn_80530D88(0, GetModelData_unk(m50[i].mModel));
         }
     }
 }
@@ -641,7 +617,7 @@ void NewCampPartsBase::vf48() {
         } else {
             atn::D3Anime* anime = entry->mAnime;
             if (anime != 0 && anime->GetTask() != 0) {
-                SetRate_unk((atn::D2A_Task*)m50[i].mAnime->GetTask(), "frameOn", frameOn);
+                SetRate_unk(m50[i].mAnime->GetTask(), "frameOn", frameOn);
             }
         }
     }

@@ -8,25 +8,12 @@
 #include "game/CharaTask.h"
 #include "atn/Memory.h"
 #include <boost/bind.hpp>
-
-extern "C" int rand();
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-
-extern "C" GameTask* lbl_8087F430;
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-// inferred: pad (lbl_8087EF70); fn_800A55D4 tests a button of a player
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A55D4(void* pad, int player, int button);
-
-// inferred: collision (lbl_8087EE98); fn_8004ECC0 casts a ray
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-
+#include "game/VecHelpers_unk.h"
+#include "sdk/mtx.h"
+#include "atn/Pad_unk.h"
+#include <stdlib.h>
+#include "game/CharaPos_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 // inferred: linear interpolation with the product first (name invented)
 inline atn::Vector3 LerpCliff_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
@@ -39,12 +26,8 @@ ControlCliffhang::ControlCliffhang(Chara_unk* chara, int a, int flags, float f)
     : ControlBase(chara), m08(0), m0C(0), m7C(1), m80(flags), m94(0), m98(0) {
     chara->m560 = 0x3A;
     mChara->fn_8016DA4C();
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag6_unk(this);
+    LeaveFlag31_unk(this);
     if ((m80 & 2) == 2) {
         m7C = 0;
         m98 = 1;
@@ -54,11 +37,7 @@ ControlCliffhang::ControlCliffhang(Chara_unk* chara, int a, int flags, float f)
 
 // inferred: weak accessor of the position (0x8013C38C), inlined here (a member of CharaTask: defined outside
 // namespace chr, as standard C++ requires)
-} // namespace chr
-inline atn::Vector3* CharaTask::fn_8013C38C() {
-    return &mPos;
-}
-namespace chr {
+} namespace chr {
 
 // inferred: unit vector of a facing (name invented)
 static inline atn::Vector3 FrontY_unk(const float& yaw) {
@@ -116,8 +95,7 @@ int ControlCliffhang::vf0C() {
                 float frame;
                 float speed2;
                 float frame2;
-                float speed;
-                speed = m6C / PSVECMag(&(m14 - m20));
+                float speed = m6C / (m14 - m20).Length_unk();
                 float length = motion->fn_80097D7C(0) - 1.0f;
                 if (length > 0.0f) {
                     float dt = lbl_8087EFA8->m3A4;
@@ -189,9 +167,9 @@ int ControlCliffhang::vf0C() {
 
 boost::function<void()> ControlCliffhang::vf10() const {
     if (m94 != 0) {
-        return boost::bind(&CharaTask::vf8C, (CharaTask*)mChara, lbl_807C7030);
+        return boost::bind(&CharaTask::vf8C, mChara, lbl_807C7030);
     }
-    return boost::bind(&CharaTask::fn_801696E0, (CharaTask*)mChara);
+    return boost::bind(&CharaTask::fn_801696E0, mChara);
 }
 
 void ControlCliffhang::fn_801AB6B8(int route, int first, float angle) {
@@ -245,18 +223,11 @@ void ControlCliffhang::fn_801AB6B8(int route, int first, float angle) {
     m08 = m78;
 }
 
-// inferred: the slope test, the fallback axes, the probe point and the final cross product are
+// codegen: the slope test, the fallback axes, the probe point and the final cross product are
 // temporaries (the named locals get the upper stack slots, the temporaries follow in order)
 // inferred: dot product of two vectors by reference (name invented)
 static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECDotProduct(&a, &b);
-}
-
-// inferred: a x b by value (name invented, as in chr/ControlChant.cpp)
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
 }
 
 int ControlCliffhang::fn_801AB9E4(int route) {
@@ -292,16 +263,16 @@ int ControlCliffhang::fn_801AB9E4(int route) {
     }
     if (m40 != 0) {
         atn::Vector3 dir = b->mPos - a->mPos;
-        if (!((float)__fabs(PSVECMag(&dir)) < 1.1920929e-7f)) {
-            PSVECNormalize(&dir, &dir);
+        if (!((float)__fabs(dir.Length_unk()) < 1.1920929e-7f)) {
+            dir.Normalize_unk();
         }
         atn::Vector3 side;
         PSVECCrossProduct(&dir, &atn::Vector3(0.0f, 1.0f, 0.0f), &side);
-        if ((float)__fabs(PSVECSquareMag(&side)) < 1.1920929e-7f) {
+        if ((float)__fabs(side.LengthSq_unk()) < 1.1920929e-7f) {
             atn::VecAssign_unk(side, Cross_unk(dir, atn::Vector3(0.0f, 0.0f, -1.0f)));
         }
-        if (!((float)__fabs(PSVECSquareMag(&side)) < 1.1920929e-7f)) {
-            PSVECNormalize(&side, &side);
+        if (!((float)__fabs(side.LengthSq_unk()) < 1.1920929e-7f)) {
+            side.Normalize_unk();
         }
         if (lbl_8087EE98->fn_8004ECC0(0, &a->mPos, &(a->mPos + side * 5.0f), 0x80000000, 0, 0) != 0) {
             atn::VecAssign_unk(normal, side);

@@ -12,34 +12,17 @@
 #include "atn/SoundRef.h"
 #include "std/string_substr.h"
 #include "atn/D2A_TaskInstanceC.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
+#include <string.h>
+#include "atn/Se_unk.h"
+#include "game/MenuHelpers_unk.h"
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" char* strcat(char* dst, const char* src);
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
-extern "C" void fn_804A39EC(atn::D2A_Task* anime, int arg1, int repeat, float frame, float speed);
-extern "C" void fn_804A3A68(MenuLayout_unk* layout, int arg1, int repeat, float frame, float speed);
-extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int arg4, int sound);
-extern "C" void fn_804A4930(MenuLayout_unk* layout, int pos, int count, int page);
-extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group
-extern "C" void fn_800C3124(const char* group); // inferred: releases a sound group
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
-extern "C" atn::SoundRef fn_80117228(int id);
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
-
-// inferred: event flags of the field
-extern "C" GameTask* lbl_8087F430;
-
 
 // inferred: parameters of the text (debug menu "Library"; .sdata of this unit, values of the original)
 extern "C" float lbl_8087E030 = 14.0f; // FontW
@@ -50,30 +33,6 @@ extern "C" float lbl_8087E040 = 2.0f; // LineSpace
 
 static const char* const sSeTable[] = {"SE_EV1605_001", "SE_EV1605_003", "SE_EV1605_002"};
 
-static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-inline void SetLayoutValueAt_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
-static inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-// inferred: layout of a task through two accessors (the layout is allocated after the text); names invented
-static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
-static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return LayoutOf1_unk(&task->mData);
-}
-inline bool IsEnd_unk(atn::D2A_Task* task) {
-    float last = task->mData.mEndFrame;
-    return task->mFrame >= last;
-}
-static inline atn::D2A_DrawRect GetPanePos_unk(atn::D2A_Task* task, const char* name) {
-    return task->fn_801F4E8C(fn_800DC6B4(name));
-}
-
 LibraryTask* LibraryTask::sInstance;
 
 LibraryTask* LibraryTask::fn_80468F54(atn::Task* parent) {
@@ -83,7 +42,7 @@ LibraryTask* LibraryTask::fn_80468F54(atn::Task* parent) {
     return sInstance;
 }
 
-// inferred: creates one item of the list from its path (the path is an argument, so it gets its register
+// codegen: creates one item of the list from its path (the path is an argument, so it gets its register
 // before the offset of the loop, as game/SelectMember)
 static inline MenuLayout_unk* NewItem_unk(LibraryTask* self, const char* path) {
     return D2A_TaskInstance32_unk::Create(self, path);
@@ -155,7 +114,7 @@ void LibraryTask::vf10() {
     switch (mState) {
     case 2: {
         fn_804A4494(&mCursor, &mTop, mBooks.size(), 10, 1, 3);
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         if (fn_800A555C(pad, 0, 4)) {
             fn_800C31F4(sSeTable[0], 0, -1, 1.0f);
             vf1C(3);
@@ -180,18 +139,18 @@ void LibraryTask::vf10() {
 // inferred: flash of the two arrows of the book; name invented
 static inline void SetFlashes_unk(atn::D2A_Task*& left, atn::D2A_Task*& right, int l, int r) {
         if (l > 7) {
-            SetLayoutValue_unk(LayoutOf_unk(left), "flash", (10 - l) / 3.0f);
+            SetPaneFloat_unk(LayoutOf_unk(left), "flash", (10 - l) / 3.0f);
         } else if (l < 3) {
-            SetLayoutValue_unk(LayoutOf_unk(left), "flash", l / 3.0f);
+            SetPaneFloat_unk(LayoutOf_unk(left), "flash", l / 3.0f);
         } else {
-            SetLayoutValue_unk(LayoutOf_unk(left), "flash", 1.0f);
+            SetPaneFloat_unk(LayoutOf_unk(left), "flash", 1.0f);
         }
         if (r > 7) {
-            SetLayoutValue_unk(LayoutOf_unk(right), "flash", (10 - r) / 3.0f);
+            SetPaneFloat_unk(LayoutOf_unk(right), "flash", (10 - r) / 3.0f);
         } else if (r < 3) {
-            SetLayoutValue_unk(LayoutOf_unk(right), "flash", r / 3.0f);
+            SetPaneFloat_unk(LayoutOf_unk(right), "flash", r / 3.0f);
         } else {
-            SetLayoutValue_unk(LayoutOf_unk(right), "flash", 1.0f);
+            SetPaneFloat_unk(LayoutOf_unk(right), "flash", 1.0f);
         }
 }
 void LibraryTask::vf14() {
@@ -206,8 +165,8 @@ void LibraryTask::vf14() {
     if (mBook != 0) {
         SetFlashes_unk(m84, m88, mBook->mFlashL, mBook->mFlashR);
     } else {
-        SetLayoutValue_unk(LayoutOf_unk(m84), "flash", 0.0f);
-        SetLayoutValue_unk(LayoutOf_unk(m88), "flash", 0.0f);
+        SetPaneFloat_unk(LayoutOf_unk(m84), "flash", 0.0f);
+        SetPaneFloat_unk(LayoutOf_unk(m88), "flash", 0.0f);
     }
     switch (mState) {
     case 2:
@@ -251,14 +210,14 @@ void LibraryTask::fn_80469AB8() {
     fn_8046A20C();
     int cursor = mCursor;
     if (mBooks.size() != 0) {
-        if (IsEnd_unk(m50)) {
+        if (IsAnimeEnd_unk(m50)) {
             char name[0x40];
             sprintf(name, "list_cursor%d", cursor - mTop + 1);
-            atn::D2A_DrawRect rect = GetPanePos_unk(m54, name);
+            atn::D2A_DrawRect rect = GetPaneRect_unk(m54, name);
             (MenuCommonTask::sInstance)->fn_804A55FC(m58[mCursor - mTop], 0, &rect, 0);
         }
-        atn::D2A_DrawRect pos = GetPanePos_unk(m54, "sb_null");
-        m80->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+        atn::D2A_DrawRect pos = GetPaneRect_unk(m54, "sb_null");
+        m80->SetValues1_unk("basePos", pos);
         m80->SetValue0_unk("s_hightMax", 250.0f);
         m80->mFlags &= ~4;
         fn_804A4930(m80, mTop, mBooks.size(), 10);
@@ -337,7 +296,7 @@ static inline void SwapBooks_unk(LibraryBooks_unk& v, LibraryBookBuf_unk& buf) {
     buf.mSize = 0;
 }
 
-// inferred: same as the generic member, but the buffer is freed through a pointer to it instead of by its
+// codegen: same as the generic member, but the buffer is freed through a pointer to it instead of by its
 // destructor: the original keeps its address in r19 (addi r19, r1, 0x14; cmpwi r19, 0 before the
 // free), behind the new storage (mr r20, r3); the `this` of the destructor goes in front of it
 template <>
@@ -383,8 +342,8 @@ void LibraryTask::fn_8046A20C() {
     for (int i = 0; i < 10; i++) {
         char name[0x40];
         sprintf(name, "list_point%d", i + 1);
-        pos = GetPanePos_unk(m54, name);
-        m58[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+        pos = GetPaneRect_unk(m54, name);
+        m58[i]->SetValues1_unk("basePos", pos);
         int index = i + mTop;
         if (index < (int)mBooks.size()) {
             LibraryBook_unk* book = &mBooks[index];
@@ -431,7 +390,7 @@ int BookTask::vf0C() {
         }
         fn_8046B798(mFile.fn_80470580(), mFile.fn_8047059C());
         fn_804A39EC(m50, 1, 0, 0.0f, 1.0f);
-        SetLayoutValue_unk(&m50->mData.m10, "fade", 0.0f);
+        SetPaneFloat_unk(&m50->mData.m10, "fade", 0.0f);
         m50->mFlags |= 4;
         for (int i = 0; i < 3; i++) {
             fn_804A39EC(m54[i], 1, 0, 0.0f, 1.0f);
@@ -448,10 +407,10 @@ int BookTask::vf0C() {
         }
         LibraryPage_unk* page = &mPages[0];
         if (page->mLeft == 2) {
-            m54[2]->fn_801F4E30("picture", ((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
+            m54[2]->fn_801F4E30("picture", page->mPicture.m20.fn_80473F18());
         }
         if (page->mRight == 2) {
-            m60[2]->fn_801F4E30("picture", ((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
+            m60[2]->fn_801F4E30("picture", page->mPicture.m20.fn_80473F18());
         }
         mLoad = 2;
         return 1;
@@ -526,7 +485,7 @@ void BookTask::fn_8046A9D0() {
         break;
     case 3:
         m50->mSpeed = 2.0f;
-        if (IsEnd_unk(m50)) {
+        if (IsAnimeEnd_unk(m50)) {
             vf1C(1);
         }
         break;
@@ -558,10 +517,10 @@ void BookTask::fn_8046A9D0() {
             }
             LibraryPage_unk* page = &mPages[mPage];
             if (page->mLeft == 2) {
-                m54[2]->fn_801F4E30("picture", ((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
+                m54[2]->fn_801F4E30("picture", page->mPicture.m20.fn_80473F18());
             }
             if (page->mRight == 2) {
-                m60[2]->fn_801F4E30("picture", ((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
+                m60[2]->fn_801F4E30("picture", page->mPicture.m20.fn_80473F18());
             }
         } else if (frame > m50->mData.mEndFrame - 6.0f) {
             mTextFade = 1.0f - (m50->mData.mEndFrame - frame) / 6.0f;
@@ -574,7 +533,7 @@ void BookTask::fn_8046A9D0() {
 }
 
 void BookTask::fn_8046ACDC() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 5)) {
         fn_800C31F4(sSeTable[1], 0, -1, 1.0f);
         vf1C(2);
@@ -598,22 +557,22 @@ static inline std::basic_string<wchar_t>& Line_unk(std::basic_string<wchar_t>* l
 void BookTask::fn_8046AE7C() {
     m50->mFlags &= ~4;
     float width = fn_8006EF48(lbl_8087EEC8, 20.0f, mTitle.c_str(), 1, 1, 0.0f);
-    SetLayoutValue_unk(LayoutOf_unk(m50), "strLength", width);
-    SetLayoutValue_unk(LayoutOf_unk(m50), "fade", mFade);
-    SetLayoutText_unk(LayoutOf_unk(m50), "bookName", mTitle.c_str());
+    SetPaneFloat_unk(LayoutOf_unk(m50), "strLength", width);
+    SetPaneFloat_unk(LayoutOf_unk(m50), "fade", mFade);
+    SetPaneText_unk(LayoutOf_unk(m50), "bookName", mTitle.c_str());
     m50->SetNumber_unk("page", mPage + 1, 0);
     m50->SetNumber_unk("pageSdw", mPage + 1, 0);
     m50->SetNumber_unk("pageMax", mPages.mSize, 0);
     m50->SetNumber_unk("pageMaxSdw", mPages.mSize, 0);
     atn::D2A_DrawRect left;
     atn::D2A_DrawRect right;
-    left = GetPanePos_unk(m50, "page_l");
-    right = GetPanePos_unk(m50, "page_r");
+    left = GetPaneRect_unk(m50, "page_l");
+    right = GetPaneRect_unk(m50, "page_r");
     for (int i = 0; i < 3; i++) {
-        SetLayoutValue_unk(LayoutOf_unk(m54[i]), "fade", mTextFade);
-        (m54[i])->fn_801F4728("basePos", &left);
-        SetLayoutValue_unk(LayoutOf_unk(m60[i]), "fade", mTextFade);
-        (m60[i])->fn_801F4728("basePos", &right);
+        SetPaneFloat_unk(LayoutOf_unk(m54[i]), "fade", mTextFade);
+        m54[i]->fn_801F4728("basePos", &left);
+        SetPaneFloat_unk(LayoutOf_unk(m60[i]), "fade", mTextFade);
+        m60[i]->fn_801F4728("basePos", &right);
     }
     LibraryPage_unk* page = &mPages[mPage];
     m54[page->mLeft]->mFlags &= ~4;
@@ -639,42 +598,42 @@ void BookTask::fn_8046AE7C() {
         }
     }
     if (page->mLeft != 2) {
-        SetLayoutText_unk(LayoutOf_unk(m54[0]), "text", lines[0].c_str());
-        SetLayoutText_unk(LayoutOf_unk(m54[1]), "text", lines[0].c_str());
-        SetLayoutText_unk(LayoutOf_unk(m60[0]), "text", lines[1].c_str());
-        SetLayoutText_unk(LayoutOf_unk(m60[1]), "text", lines[1].c_str());
+        SetPaneText_unk(LayoutOf_unk(m54[0]), "text", lines[0].c_str());
+        SetPaneText_unk(LayoutOf_unk(m54[1]), "text", lines[0].c_str());
+        SetPaneText_unk(LayoutOf_unk(m60[0]), "text", lines[1].c_str());
+        SetPaneText_unk(LayoutOf_unk(m60[1]), "text", lines[1].c_str());
     } else {
-        SetLayoutText_unk(LayoutOf_unk(m54[0]), "text", lines[0].c_str());
-        SetLayoutText_unk(LayoutOf_unk(m54[1]), "text", lines[0].c_str());
-        SetLayoutText_unk(LayoutOf_unk(m60[0]), "text", lines[0].c_str());
-        SetLayoutText_unk(LayoutOf_unk(m60[1]), "text", lines[0].c_str());
+        SetPaneText_unk(LayoutOf_unk(m54[0]), "text", lines[0].c_str());
+        SetPaneText_unk(LayoutOf_unk(m54[1]), "text", lines[0].c_str());
+        SetPaneText_unk(LayoutOf_unk(m60[0]), "text", lines[0].c_str());
+        SetPaneText_unk(LayoutOf_unk(m60[1]), "text", lines[0].c_str());
     }
-    SetLayoutValueAt_unk(&m54[0]->mData.m10, "textPos", 2, lbl_8087E030);
-    SetLayoutValueAt_unk(&m54[0]->mData.m10, "textPos", 3, lbl_8087E034);
-    SetLayoutValueAt_unk(&m54[1]->mData.m10, "textPos", 2, lbl_8087E030);
-    SetLayoutValueAt_unk(&m54[1]->mData.m10, "textPos", 3, lbl_8087E034);
-    SetLayoutValueAt_unk(&m60[0]->mData.m10, "textPos", 2, lbl_8087E030);
-    SetLayoutValueAt_unk(&m60[0]->mData.m10, "textPos", 3, lbl_8087E034);
-    SetLayoutValueAt_unk(&m60[1]->mData.m10, "textPos", 2, lbl_8087E030);
-    SetLayoutValueAt_unk(&m60[1]->mData.m10, "textPos", 3, lbl_8087E034);
+    SetPaneValue_unk(&m54[0]->mData.m10, "textPos", 2, lbl_8087E030);
+    SetPaneValue_unk(&m54[0]->mData.m10, "textPos", 3, lbl_8087E034);
+    SetPaneValue_unk(&m54[1]->mData.m10, "textPos", 2, lbl_8087E030);
+    SetPaneValue_unk(&m54[1]->mData.m10, "textPos", 3, lbl_8087E034);
+    SetPaneValue_unk(&m60[0]->mData.m10, "textPos", 2, lbl_8087E030);
+    SetPaneValue_unk(&m60[0]->mData.m10, "textPos", 3, lbl_8087E034);
+    SetPaneValue_unk(&m60[1]->mData.m10, "textPos", 2, lbl_8087E030);
+    SetPaneValue_unk(&m60[1]->mData.m10, "textPos", 3, lbl_8087E034);
     m54[0]->fn_801F4DDC("textObj", lbl_8087E040);
     m54[1]->fn_801F4DDC("textObj", lbl_8087E040);
     m60[0]->fn_801F4DDC("textObj", lbl_8087E040);
     m60[1]->fn_801F4DDC("textObj", lbl_8087E040);
 }
 
-// inferred: instantiated right after its first use, as in atn/FileUtil_unk: its "basic_string:
+// codegen: instantiated right after its first use, as in atn/FileUtil_unk: its "basic_string:
 // out_of_range" follows the strings of fn_8046AE7C in the pool (the linker drops the copy)
 template std::basic_string<wchar_t> std::basic_string<wchar_t>::substr(std::basic_string<wchar_t>::size_type pos,
     std::basic_string<wchar_t>::size_type n) const;
 
-// inferred: the text of a font field converted to a path; the arguments are evaluated from the last (inline with
-// the font at the end, as the callrev form of cierres-20261201b; regperm, mixto4-20261213)
+// inferred: the text of a font field converted to a path; the arguments are evaluated from the last; inline with
+// the font at the end
 static inline int FontText_unk(int size, const wchar_t* text, char* out, atn::Font_unk* font) {
     return font->fn_8006F420(out, text, size);
 }
 
-// inferred: the CsvU address in a saved register as in the original (empty ~CsvBase())
+// codegen: the CsvU address in a saved register as in the original (empty ~CsvBase())
 void BookTask::fn_8046B798(const void* data, unsigned int size) {
     mPages.Free_unk();
     atn::CsvU csv((const wchar_t*)data, size / 2);
@@ -715,5 +674,5 @@ void BookTask::fn_8046B798(const void* data, unsigned int size) {
 
 LibraryPage_unk::LibraryPage_unk() {}
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<wchar_t>::reserve(std::basic_string<wchar_t>::size_type);

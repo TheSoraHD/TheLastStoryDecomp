@@ -16,80 +16,28 @@
 #include "atn/DrawHelper.h"
 #include "game/GameTask.h"
 #include "atn/EffectManager.h"
+#include "atn/Util_unk.h"
+#include <stdlib.h>
+#include "atn/EffectApi_unk.h"
+#include "game/PlayerManager.h"
+#include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-// inferred: collision world (lbl_8087EE98)
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" GameConfig_unk* lbl_8087F0A8;
+#include "game/CharaListeners_unk.h"
+#include "db/HairBackControl_unk.h"
 // inferred: the field task (lbl_8087F430); the frustum of its camera tests the spawn points
-extern "C" GameTask* lbl_8087F430;
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-struct HitInfo_unk;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 // inferred: name invented
 inline PPPlayer_unk* GetArenaEntry_unk(int i) {
     MP::Manager2* arena = lbl_8087F610;
     if (i >= 0 && i < (int)arena->mPlayers.size()) {
-        return &arena->mPlayers[(unsigned int)i];
+        return &arena->mPlayers[i];
     }
     return 0;
 }
-// inferred: listeners (see gmk/Item.cpp)
-inline CharaListeners_unk* fn_8014F8F4() {
-    static CharaListeners_unk sListeners;
-    return &sListeners;
-}
-// inferred: inlined copy of CharaListeners_unk::fn_8014F860 (as in gmk/SparkCube; name invented)
-static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
-    if (listeners->mEnabled != 0) {
-        for (int i = 0; i < (int)listeners->mList.size(); i++) {
-            CharaListener_unk& listener = listeners->mList[i];
-            if (listener.mId == -1 || id == listener.mId) {
-                listener.mFunc(id, (CharaTask*)chara, arg);
-            }
-        }
-    }
-}
 
 static const char* const sSe[] = {"SE_DGCOM_004", "SE_DGCOM_005"};
-
-// inferred: plays an effect at the model (name invented)
-static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-// inferred: the position is too near the character (name invented)
-inline bool IsNear_unk(const atn::Vector3& pos, const CharaTask* chara, float r) {
-    atn::Vector3 d = pos - chara->mPos;
-    return PSVECSquareMag(&d) < r * r;
-}
 
 namespace gmk {
 
@@ -176,9 +124,7 @@ void Brazier::vf10() {
     switch (m54) {
     case 3:
     case 4: {
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         if (mSound.mPtr != 0) {
             mSound.fn_800CB6E4(&m6C);
         }
@@ -197,24 +143,20 @@ void Brazier::vf10() {
         break;
     }
     case 5:
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         if (fn_80407E8C() != 0) {
             Start();
         }
         break;
     }
-    mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+    mColli.SetMtx_unk(mModel.mMtx);
 }
 
 void Brazier::vf14() {
     if (mDesc != 0 && mDesc->m7C == 0) {
         return;
     }
-    if (vf38() != 0) {
-        fn_803ED774(vf38());
-    }
+    DrawMainModel_unk(this);
     if (lbl_8087F0A8->mDrawCollision != 0) {
         atn::Vector3 pos(m6C);
         pos.y += mRadius;
@@ -242,7 +184,7 @@ int Brazier::vf1C() {
 
 void Brazier::vf20() {
     char motion[256];
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -308,20 +250,20 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
         fn_803ED5D0(&mModelCrush);
         mModel.mTracks[0].m08 = 0.0f;
         mModelCrush.mTracks[0].m08 = 0.0f;
-        mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+        mColli.SetMtx_unk(mModel.mMtx);
         mColli.mFlags |= 1;
         lbl_8087F3C0->mSystem.mLayer = 1;
         lbl_8087F3C0->fn_80239DAC(this, 1, 0);
         fn_80232B7C(this, 1);
-        PlayEfp_unk(lbl_8087F3C0, &mEfp, &mModel);
+        PlayEffect_unk(lbl_8087F3C0, &mEfp, &mModel);
         lbl_8087F3C0->mSystem.mLayer = 0;
         break;
     }
     case 3:
     case 4:
         mDir = msg->mVec;
-        if (!(atn::Abs_unk(PSVECSquareMag(&mDir)) < 1.1920929e-7f)) {
-            PSVECNormalize(&mDir, &mDir);
+        if (!(atn::Abs_unk(mDir.LengthSq_unk()) < 1.1920929e-7f)) {
+            mDir.Normalize_unk();
         } else {
             mDir.x = 0.0f;
             mDir.y = 0.0f;
@@ -336,7 +278,7 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
         mColli.mFlags &= ~1;
         lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         fn_80232B7C(this, 1);
-        PlayEfp_unk(lbl_8087F3C0, &mEfpRoll, &mModel);
+        PlayEffect_unk(lbl_8087F3C0, &mEfpRoll, &mModel);
         mSound = fn_800C344C(sSe[0], &m6C, 0, -1, 1.0f);
         break;
     case 5: {
@@ -344,17 +286,16 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
         mModelCrush.mTracks[0].m0C = 1.0f;
         lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         fn_80232B7C(this, 1);
-        PlayEfp_unk(lbl_8087F3C0, &mEfpCrush, &mModelCrush);
+        PlayEffect_unk(lbl_8087F3C0, &mEfpCrush, &mModelCrush);
         mSound.fn_800CB5C8(0, 0);
         fn_800C344C(sSe[1], &m6C, 0, -1, 1.0f);
-        BattleTask* mgr;
         CharaTask* player = 0;
         if (lbl_8087F8A0 != 0) {
             player = lbl_8087F8A0->mHead;
         }
         if (lbl_8087F048 != 0) {
             lbl_8087F048->m3E39C = 1;
-            mgr = lbl_8087F048;
+            BattleTask* mgr = lbl_8087F048;
             mgr->fn_800FAB80(player, fn_80219E6C(mBulletId), mgr->fn_800F8548(), &m6C, &m78, 0, 30, -1, -1, 4.0f,
                         1.0f);
             lbl_8087F048->m3E39C = 0;
@@ -380,7 +321,7 @@ int Brazier::vf44(GimmickHitMsg_unk* msg) {
     }
     atn::Vector3 dir(msg->mDir);
     dir.y = 0.0f;
-    if (!(atn::Abs_unk(PSVECSquareMag(&dir)) < 1.1920929e-7f) && m54 < 5) {
+    if (!(atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f) && m54 < 5) {
         GimmickMsg_unk push(3);
         push.mVec = dir;
         vf40(&push);
@@ -395,7 +336,7 @@ void Brazier::fn_80407D24() {
     }
     m6C += mDir * mSpeed;
     atn::ColliResult_unk res;
-    CharaTask::Sphere_unk sphere;
+    atn::Sphere sphere;
     sphere.mCenter = m6C;
     sphere.mCenter.y += mRadius;
     sphere.mRadius = mRadius;
@@ -444,11 +385,11 @@ int Brazier::fn_80407E8C() {
         for (CharaTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = static_cast<PlayerTask*>(chara)->mNext) {
             if (!chara->IsFlag_unk(4)) {
                 atn::Vector3 d1 = pos - chara->mPos;
-                if (PSVECSquareMag(&d1) < r * r) {
+                if (d1.LengthSq_unk() < r * r) {
                     return 0;
                 }
                 atn::Vector3 d2 = home - chara->mPos;
-                if (PSVECSquareMag(&d2) < r * r) {
+                if (d2.LengthSq_unk() < r * r) {
                     return 0;
                 }
             }
@@ -459,11 +400,11 @@ int Brazier::fn_80407E8C() {
              chara = static_cast<EnemyTask*>(chara)->mNext) {
             if (chara->CanAct_unk()) {
                 atn::Vector3 d1 = pos - chara->mPos;
-                if (PSVECSquareMag(&d1) < r * r) {
+                if (d1.LengthSq_unk() < r * r) {
                     return 0;
                 }
                 atn::Vector3 d2 = home - chara->mPos;
-                if (PSVECSquareMag(&d2) < r * r) {
+                if (d2.LengthSq_unk() < r * r) {
                     return 0;
                 }
             }
@@ -477,11 +418,11 @@ int Brazier::fn_80407E8C() {
                 CharaTask* chara = entry->mRef.mChara;
                 if (chara != 0 && entry->mFlags.mActive) {
                     atn::Vector3 d1 = pos - chara->mPos;
-                    if (PSVECSquareMag(&d1) < r * r) {
+                    if (d1.LengthSq_unk() < r * r) {
                         return 0;
                     }
                     atn::Vector3 d2 = home - chara->mPos;
-                    if (PSVECSquareMag(&d2) < r * r) {
+                    if (d2.LengthSq_unk() < r * r) {
                         return 0;
                     }
                 }

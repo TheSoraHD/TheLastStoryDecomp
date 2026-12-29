@@ -2,6 +2,7 @@
 #include "gmk/WindyItem.h"
 #include "gmk/RandomItem.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/Camera_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/BattleTask.h"
@@ -41,30 +42,23 @@
 #include "atn/RenderManager.h"
 #include "atn/DrawHelper.h"
 #include "game/AiTarget.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/FilePath_unk.h"
+#include "atn/Se_unk.h"
+#include "MP/Manager2.h"
+#include "game/MtxHelpers_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "db/ReverbPresetParam_unk.h"
+#include "game/GameSoundControl.h"
+#include "game/PlayerList_unk.h"
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
-extern "C" int abs(int x);
-extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" int rand();
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" double sin(double x);
-extern "C" double cos(double x);
 struct GameTask;
-extern "C" int fn_80051CD8(const atn::ColliSphereShape_unk* sphere, const atn::ColliBoxShape_unk* box); // inferred: sphere in box
-extern "C" int fn_80219544(int member); // inferred: character id of a party member
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v); // inferred: size (weak copy)
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
-extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
-extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext); // inferred: sets the extension
 // inferred: Boost 1.34 lexical_cast, defined (weak copy 0x80393BEC) in game/GameEventScript.cpp
 namespace boost {
 template <typename Target, typename Source>
@@ -72,15 +66,6 @@ Target lexical_cast(const Source&);
 template <>
 std::string lexical_cast<std::string, int>(const int&); // inferred: specialised in game/GameEventScript.cpp
 } // namespace boost
-extern "C" GameEventScript* fn_80393610(atn::Task* parent, const char* path, int area, int map); // inferred: event script
-extern "C" int fn_803CE160(int area, int map, int sub); // inferred: the map uses the town BGM groups
-extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group
-extern "C" int fn_800C3118(const char* group); // inferred: the sound group is loaded
-extern "C" void fn_800C317C();
-extern "C" void fn_800C31EC();
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes a task
-extern "C" void fn_803EC374(atn::Task* parent, gs::Gimmick* gimmick); // inferred: creates a gimmick of the scene
-extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index); // inferred: creates a gimmick
 #include "game/GameSaveData.h"
 
 #include "game/ErrorManager.h"
@@ -109,24 +94,12 @@ void __vec_object_links_unk<T>::Push(vector<T>& v, unsigned int, const T& x) {
     __vec_object_unk<T>::__push_unk(v, x);
 }
 } // namespace std
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
-
-extern "C" GameTask* lbl_8087F430;
-
 
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session
 
-extern "C" EnvSeManager* lbl_8087F418;
-extern "C" TownTask* lbl_8087FA20;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" PlayerManager* lbl_8087F8A0;
-extern "C" atn::SoundManager* lbl_8087EFE8;
-
-// inferred: element of a list of the scene for the functions before vf14: a member defined out of its class template and
+// codegen: element of a list of the scene for the functions before vf14: a member defined out of its class template and
 // not `inline` (MWCC inlines it), so that these uses of SimpleArray::operator[] do not count as the first ones: the
 // original has the weak copies of operator[] for MovePoint, HidePoint, AiArea, InteractionPoint and InteractionConnection
 // after vf14. Name invented.
@@ -167,7 +140,7 @@ inline SimpleArray<int>& SimpleArray<int>::operator=(const SimpleArray<int>& o) 
 }
 } // namespace atn
 
-// inferred: paths of the scene script and of the message table of a map (inline: "li r0, 1" before the
+// codegen: paths of the scene script and of the message table of a map (inline: "li r0, 1" before the
 // test; names invented)
 static inline bool GetScenePath_unk(char* out, int area, int map, int sub) {
     char name[0x100];
@@ -298,7 +271,7 @@ GameScene::GameScene(atn::Task* parent, int area, int map, int sub)
         ArenaTask::fn_8004318C(this);
     }
     if (lbl_8087F430 != 0 && SongManager::fn_805A2404(area, map, sub)) {
-        SongManager::fn_805A2240((atn::Task*)lbl_8087F430);
+        SongManager::fn_805A2240(lbl_8087F430);
     }
     m190.clear();
 }
@@ -433,7 +406,7 @@ int GameScene::vf0C() {
             }
         }
         for (unsigned int i = 0; i < mDC.size(); i++) {
-            if (((atn::Model*)mDC[i].m04)->fn_8008B140()) {
+            if (mDC[i].m04->fn_8008B140()) {
                 done = 0;
                 break;
             }
@@ -589,9 +562,6 @@ atn::Task* GameScene::fn_803C0C2C(unsigned int index) {
 
 static inline CrowdManager* Crowd_unk() {
     return CrowdManager::sInstance;
-}
-static inline PlayerTask* Leader_unk() {
-    return lbl_8087F8A0->mHead;
 }
 void GameScene::fn_803C0F48(int warp) {
     for (unsigned int i = 0; i < 6; i++) {
@@ -791,19 +761,6 @@ static inline void SetModelMtx_unk(atn::Model* model, const atn::Matrix3x4& m) {
     model->m54 = scale.x > (scale.y > scale.z ? scale.y : scale.z) ? scale.x : (scale.y > scale.z ? scale.y : scale.z);
 }
 
-// inferred: m = m * rot_z * rot_y * rot_x (name invented)
-static inline void RotateZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
-    }
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
-    }
-}
-
 void GameScene::vf10() {
     fn_803C1CAC();
     fn_803C1E3C();
@@ -814,7 +771,7 @@ void GameScene::vf10() {
         }
         atn::Matrix3x4 m;
         m.SetIdentity();
-        RotateZYX_unk(m, c.m10);
+        RotateAxes_unk(m, c.m10);
         PSMTXConcat(c.m0C->m, m.m, m.m);
         SetModelMtx_unk(c.m04, m);
         c.m04->CalcMatrixStack(atn::ModelNodeCallback_unk());
@@ -853,7 +810,7 @@ inline int CheckTime_unk(const int* cond) {
     return ok;
 }
 
-// inferred: the map is showing its default camera (an inline bool: the original reloads mDefaultCamera
+// codegen: the map is showing its default camera (an inline bool: the original reloads mDefaultCamera
 // for the call after the comparison)
 static inline bool IsDefaultCamera_unk(const MapTask* map) {
     return map->mCamera == map->mDefaultCamera;
@@ -1234,7 +1191,7 @@ void GameScene::fn_803C380C(int* values, atn::Csv& csv) {
     }
 }
 
-// inferred: specialization for int (weak copy 0x8000E18C): its "vector length error" enters the string pool before
+// codegen: specialization for int (weak copy 0x8000E18C): its "vector length error" enters the string pool before
 // the names of the member templates below, which the generic push_back (generated after them) does not give
 namespace std {
 template <>
@@ -1999,10 +1956,9 @@ extern "C" gs::NpcSetPoint* fn_803C795C(const atn::SimpleArray<gs::NpcSetPoint>*
 }
 
 
-
 typedef gs::CharaGroup<gs::NpcSetPoint> NpcGroup_unk;
 
-// inferred: a group is shown at this time of the day (IsShown_unk with the condition and the scene in locals:
+// codegen: a group is shown at this time of the day (IsShown_unk with the condition and the scene in locals:
 // register order of fn_803CA0F4; name invented)
 static inline bool IsGroupShown_unk(const NpcGroup_unk& g) {
     int when;
@@ -2103,7 +2059,7 @@ void GameScene::fn_803CA0F4() {
 void GameScene::fn_803CA530() {
     if (m64 != 0) {
         for (unsigned int i = 0; i < m104.size(); i++) {
-            fn_803EC374(this, &m104[i]);
+            fn_803EC374(this, (GimmickDesc_unk*)&m104[i]);
         }
         if (m64->mType == 1 && lbl_8087F430 != 0) {
             if (m64->mId != 3) {
@@ -2115,12 +2071,8 @@ void GameScene::fn_803CA530() {
     }
 }
 
-// inferred: facing of an event box through an inline (registers of the second rotation; name invented)
-static inline float BoxYaw_unk(const gs::EventBox& box) {
-    return box.m14;
-}
 
-// inferred: the counter n is reused for the gimmick index (registers of the original); scale as a
+// codegen: the counter n is reused for the gimmick index (registers of the original); scale as a
 // temporary and the boxes by reference give the stack slots of the original
 void GameScene::fn_803CA604() {
     int reset = 0;
@@ -2181,7 +2133,8 @@ void GameScene::fn_803CA604() {
         atn::Vector3 size(4.5f, 6.0f, 8.0f);
         atn::Vector3 center(0.0f, 0.0f, 1.0f + (size.z - 2.8f));
         Mtx m2;
-        PSMTXRotRad(m2, 'y', BoxYaw_unk(box));
+        float yaw = box.m14;
+        PSMTXRotRad(m2, 'y', yaw);
         PSMTXMultVec(m2, &center, &center);
         center += pos;
         box.mPos = center;
@@ -2261,35 +2214,25 @@ void GameScene::fn_803CAED0(GameSceneRoute_unk* out, const gs::HideLink_unk* lin
     out->mToIndex = link->mTo + 1;
 }
 
-// inferred: squared distance from a point to a segment; the closest point goes to `out`
-extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);
 
 // inferred: larger of two values, as a double (the original rounds the result with frsp; name invented)
 inline double MaxD_unk(float a, float b) {
     return a > b ? a : b;
 }
 
-// inferred: step of the character (CharaTask::m570) through an inline: read before the constant 4 (name
-// invented)
-static inline float StepOf_unk(const CharaTask* c) {
-    return c->m570;
-}
 // inferred: cross and dot products by reference (names invented; the vectors can be temporaries)
 static inline void CrossV_unk(const atn::Vector3& a, const atn::Vector3& b, atn::Vector3* out) {
     PSVECCrossProduct(&a, &b, out);
 }
-static inline float DotV_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECDotProduct(&a, &b);
-}
 
-// inferred: sum through an inline with the operands as parameters (operand order and destination of the
+// codegen: sum through an inline with the operands as parameters (operand order and destination of the
 // fadds of the height in fn_803CB044; name invented)
 static inline float Sum_unk(float b, float a) {
     float t = a + b;
     return t;
 }
 
-// inferred: the stack slots match with the distance, up and the normal as temporaries
+// codegen: the stack slots match with the distance, up and the normal as temporaries
 int GameScene::fn_803CB044(GameSceneRoute_unk* out, CharaTask* chara, int check, int point) {
     ColliManager_unk* world;
     atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
@@ -2298,7 +2241,8 @@ int GameScene::fn_803CB044(GameSceneRoute_unk* out, CharaTask* chara, int check,
     float yaw = chara->mRot.y;
     PSMTXRotRad(m, 'y', yaw);
     PSMTXMultVec(m, &fwd, &fwd);
-    float reach = 4.0f * StepOf_unk(chara);
+    float step = chara->m570;
+    float reach = 4.0f * step;
     float best = 1e16f;
     gs::HideLink_unk* found = 0;
     point -= 1;
@@ -2312,14 +2256,14 @@ int GameScene::fn_803CB044(GameSceneRoute_unk* out, CharaTask* chara, int check,
         if (point >= 0 && link.mFrom != point && link.mTo != point) {
             continue;
         }
-        if (atn::Vector3(link.mMid.x - chara->m614.x, link.mMid.y - chara->m614.y, link.mMid.z - chara->m614.z)
+        if (atn::Vector3(link.mMid.x - chara->m614.mCenter.x, link.mMid.y - chara->m614.mCenter.y, link.mMid.z - chara->m614.mCenter.z)
                 .LengthSq_unk() > 10000.0f) {
             continue;
         }
         Segment_unk seg;
         seg.mStart = a.mPos;
         seg.mEnd = b.mPos;
-        float h = Sum_unk(chara->m620, chara->m5A4.y);
+        float h = Sum_unk(chara->m614.mRadius, chara->m5A4.y);
         seg.mStart.y += h;
         seg.mEnd.y += h;
         atn::Vector3 dir(seg.mEnd.x - seg.mStart.x, seg.mEnd.y - seg.mStart.y, seg.mEnd.z - seg.mStart.z);
@@ -2331,15 +2275,15 @@ int GameScene::fn_803CB044(GameSceneRoute_unk* out, CharaTask* chara, int check,
             continue;
         }
         atn::ColliSphereShape_unk sphere;
-        sphere.mCenter = chara->m614;
-        sphere.mRadius = chara->m620;
+        sphere.mCenter = chara->m614.mCenter;
+        sphere.mRadius = chara->m614.mRadius;
         sphere.mRadius = dot * reach + (float)MaxD_unk(sphere.mRadius, 16.0f);
         atn::Vector3 closest;
         float dist = fn_80050A1C(&sphere.mCenter, &seg, &closest);
         if (dist < sphere.mRadius * sphere.mRadius && dist < best) {
-            atn::Vector3 off(closest.x - chara->m614.x, 0.0f, closest.z - chara->m614.z);
+            atn::Vector3 off(closest.x - chara->m614.mCenter.x, 0.0f, closest.z - chara->m614.mCenter.z);
             if (!(off.LengthSq_unk() < 4.0f)) {
-                if (!(DotV_unk(off.GetNormalize(), fwd) > 0.5f)) {
+                if (!(Dot_unk(off.GetNormalize(), fwd) > 0.5f)) {
                     continue;
                 }
             }
@@ -2428,23 +2372,15 @@ int GameScene::fn_803CB618(GameSceneRoute_unk* out, CharaTask* chara) {
     return 0;
 }
 
-extern "C" int fn_8005361C(atn::ColliResult_unk* result, const atn::ColliCapsuleShape_unk* seg,
-                           const atn::ColliSphereShape_unk* sphere); // inferred: segment against sphere
 
-// inferred: a x b
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
 // inferred: starts the interaction (ledge, ladder, climb...) of the connection that `chara` touches moving in
 // `move`: the connection must be enabled, near, faced in its direction and touched by the capsule of the
 // character; returns 1 when one was started
 int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, CharaTask* chara) {
-    CharaTask::Sphere_unk body = chara->fn_80176548(*pos);
+    atn::Sphere body = chara->fn_80176548(*pos);
     atn::ColliResult_unk result;
     atn::Vector3 dir = *move;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     for (unsigned int i = 0; i < mCC.size(); i++) {
         gs::InteractionPoint& a = mC4[mCC[i].m00];
         gs::InteractionPoint& b = mC4[mCC[i].m04];
@@ -2471,7 +2407,7 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
             continue;
         }
         atn::Vector3 link = b.mPos - a.mPos;
-        PSVECNormalize(&link, &link);
+        link.Normalize_unk();
         atn::Vector3 normal;
         switch (a.m14) {
         case 0:
@@ -2513,7 +2449,7 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
             }
             normal = link;
             normal.y = 0.0f;
-            PSVECNormalize(&normal, &normal);
+            normal.Normalize_unk();
             if (atn::Abs_unk(PSVECDotProduct(&dir, &normal)) < 0.7f) {
                 continue;
             }
@@ -2532,7 +2468,7 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
         if (a.m14 == 10) {
             sphere.mRadius += 2.0f;
         }
-        if (fn_8005361C(&result, (const atn::ColliCapsuleShape_unk*)&seg, &sphere) == 0) {
+        if (fn_8005361C(&result, &seg, &sphere) == 0) {
             continue;
         }
         atn::Vector3 rot = normal.ToRotation_unk();
@@ -2624,7 +2560,7 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
 }
 
 int GameScene::fn_803CC198(const atn::Vector3* pos, const atn::Vector3* dir, CharaTask* chara) {
-    return fn_803CC1A4(pos, chara->m620, 0.5f, dir);
+    return fn_803CC1A4(pos, chara->m614.mRadius, 0.5f, dir);
 }
 
 
@@ -2659,7 +2595,7 @@ int GameScene::fn_803CC1A4(const atn::Vector3* pos, float radius, float cosMin, 
 
 int GameScene::fn_803CC3BC(const atn::Vector3* pos, const atn::Vector3* dir, CharaTask* chara) {
     float cosMin = cos(1.0471975803375244);
-    float radius = chara->m620;
+    float radius = chara->m614.mRadius;
     for (unsigned int i = 0; i < mB4.size(); i++) {
         gs::HideLink_unk& link = mB4[i];
         if (link.m08 == 0) {
@@ -2752,7 +2688,7 @@ int GameScene::fn_803CC77C() const {
     }
     if (EnemyManager::sInstance != 0) {
         for (EnemyTask* e = EnemyManager::sInstance->mHead; e != 0; e = e->mNext) {
-            if (e->CanAct_unk() && (e->m54C & 0x2000) != 0x2000) {
+            if (e->CanAct_unk() && !e->IsFlag54C_unk(0x2000)) {
                 n += e->vfF4();
             }
         }
@@ -2781,7 +2717,7 @@ int GameScene::fn_803CC900() const {
     }
     if (EnemyManager::sInstance != 0) {
         for (EnemyTask* e = EnemyManager::sInstance->mHead; e != 0; e = e->mNext) {
-            if (e->CanAct_unk() && (e->m54C & 0x2000) != 0x2000) {
+            if (e->CanAct_unk() && !e->IsFlag54C_unk(0x2000)) {
                 n += e->vfF4();
             }
         }
@@ -2954,7 +2890,7 @@ template locale::id numpunct<char>::id;
 
 #include "std/string_members.h"
 
-// inferred: instantiated here: "basic_string::reserve length_error" and the two literals of do_replace end the string
+// codegen: instantiated here: "basic_string::reserve length_error" and the two literals of do_replace end the string
 // pool of the original (0x807500DC + 0x3E0; the linker drops the copies)
 template void std::string::reserve(std::string::size_type);
 template std::string& std::string::do_replace(std::string::size_type pos, std::string::size_type n1, const char* j1,

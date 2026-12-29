@@ -5,32 +5,16 @@
 #include "atn/Memory.h"
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
-
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" double fabs(double x);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
-extern "C" void PSMTXTranspose(const Mtx src, Mtx dst);
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" GameConfig_unk* lbl_8087F0A8;
-namespace atn {
-struct Camera;
-}
+#include "math/SafeNormalize_unk.h"
+#include "db/HairBackControl_unk.h"
 typedef atn::Camera Camera_unk;
-
-// inferred: normalizes unless the vector is (almost) zero; name invented
-static inline void SafeNormalize_unk(atn::Vector3* v) {
-    if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
-        return;
-    }
-    PSVECNormalize(v, v);
-}
 
 namespace gmk {
 
@@ -68,9 +52,7 @@ int WaterLevel::vf0C() {
 
 void WaterLevel::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     mBoxPos = m6C;
     GimmickMsg_unk msg(1);
     vf40(&msg);
@@ -80,12 +62,8 @@ void WaterLevel::vf10() {
     if (m54 == 0) {
         Start();
     }
-    if (vf38() != 0) {
-        fn_803ED5D0(vf38());
-    }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    PlaceMainModel_unk(this);
+    UpdateMainModel_unk(this);
     UpdateBox_unk(this);
     mColli.mFlags |= 1;
     if (mReflect != 0 && mNode != -1) {
@@ -109,8 +87,8 @@ void WaterLevel::vf10() {
 }
 
 void WaterLevel::vf14() {
-    if (lbl_8087F0A8->mDrawMap != 0 && vf38() != 0) {
-        fn_803ED774(vf38());
+    if (lbl_8087F0A8->mDrawMap != 0) {
+        DrawMainModel_unk(this);
     }
 }
 
@@ -122,7 +100,7 @@ int WaterLevel::vf1C() {
 }
 
 void WaterLevel::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     do {
         const char* field = csv.fn_8005B9CC();
@@ -145,7 +123,7 @@ void WaterLevel::vf20() {
 }
 
 void WaterLevel::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -181,24 +159,8 @@ int WaterLevel::vf40(GimmickMsg_unk* msg) {
         m54 = 0;
     }
     if (m54 == 2) {
-        mModel.m34C = 1;
-        mModel.mTracks[0].m20 = 1.0f;
-        mModel.mTracks[0].m0C = 1.0f;
-        mModel.fn_80097C08(0, 0, 0.0f, 0, 0, 1, 0.1f);
-        Color4f_unk color;
-        atn::Vector3 rot;
-        atn::Vector3 pos;
-        rot.x = 0.0f;
-        rot.y = 0.0f;
-        rot.z = 0.0f;
-        pos.x = 0.0f;
-        pos.y = 0.0f;
-        pos.z = 0.0f;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
-        lbl_8087F3C0->fn_8023A8B4(&mEfp, &mModel, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        StartMotion_unk(mModel, 0, 0, 0);
+        PlayEffect_unk(&mEfp, &mModel);
     }
     return m54;
 }
@@ -211,17 +173,8 @@ void WaterLevel::vf70(int state) {
 void WaterLevel::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
-    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
-    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80087994("isShow", &m9C, 0, 0);
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
+    AddBaseMenu_unk(this, group);
     group->fn_800874C8("locData", &m58, 0, 99, 1, 0, 0);
     mB0.fn_803F11F8(group);
 }

@@ -4,8 +4,7 @@
 // inferred: box of a transformed box (weak copy 0x8008F5F8 in atn/Model.cpp; inlined in atn/Model and
 // atn/ModelInstance fn_8009EE30)
 #include "atn/AABB_unk.h"
-
-extern "C" void PSMTXMultVecArray(const Mtx, const atn::Vector3*, atn::Vector3*, unsigned int);
+#include "sdk/mtx.h"
 
 // inferred: one corner of a box; name invented
 inline atn::Vector3 Corner_unk(const float& x, const float& y, const float& z) {

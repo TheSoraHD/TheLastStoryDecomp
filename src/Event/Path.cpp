@@ -2,91 +2,44 @@
 // event looks from an eye target to a look target (actors, nodes, offsets or paths), moves
 // towards them over the time curve of the event manager, can be turned and zoomed with the pad,
 // shaken, and driven by a camera animation (Xsca).
+#include "atn/ReleaseAssert_unk.h"
 #include "std/string.h"
 #include "std/vector.h"
 #include "Event/EventSpVector_unk.h"
 #include "Event/PathCubic.h"
-namespace std {
-// inferred: the long bit read through an inline function returning bool (0x80113158: cntlzw/srwi twice, with the first
-// word in r6). Name invented.
-template <class F>
-inline bool __long_bit_unk(const F& flags) { return flags.mIsLong; }
-template <>
-inline string::basic_string(const string& str) {
-    if (!__long_bit_unk(str.mFlags)) {
-        mRaw = str.mRaw;
-    } else {
-        __zero();
-        reserve(str.mLong.mSize);
-        do_replace(0, 0, str.mLong.mData, str.mLong.mData + str.mLong.mSize, random_access_iterator_tag());
-    }
-}
-}
+#include "sdk/mtx.h"
+#include "atn/PadRef_unk.h"
+#include "Event/StringCopy_unk.h"
 
+#include "Event/CopyRange_unk.h"
+#include <stdlib.h>
+#include <math.h>
+#include "game/InputOf_unk.h"
+#include "game/WeakAccessors_unk.h"
 namespace std {
-// inferred: copies of the vectors of Event::Path (0x80113128): the ends of the range and the count go through inline
-// functions, as begin(), end() and distance() of MSL (order of the registers). Names invented.
-template <class T>
-unsigned int __copy_count_unk(const T* first, const T* last) { return last - first; }
-template <class T>
-const T* __copy_begin_unk(const vector<T>& v) { return v.mData; }
-template <class T>
-const T* __copy_end_unk(const vector<T>& v) { return v.mData + v.mSize; }
+// codegen: copies of the vectors of Event::Path (0x80113128), with the ranges of Event/CopyRange_unk.h
 template <>
 inline vector<Event::PathCubic_unk>::vector(const vector<Event::PathCubic_unk>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
     __copy_init_unk(__copy_begin_unk(x), __copy_end_unk(x));
-}
-template <>
-inline vector<float>::vector(const vector<float>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
-    __copy_init_unk(x.mData, x.mData + x.mSize);
 }
 } // namespace std
 
 #include "atn/RenderSetting_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/XsfCurveSet_unk.h"
-#include "Event/Path.h"
+#include "Event/PathPointAlloc_unk.h"
 namespace std {
-// inferred: the check of the new storage (its message is the weak string of __allocate). The callers reserve it: with
-// one body for both, either the copy of Event::Path (0x80113128) or the growth of push_back (fn_80112B64) gets other registers.
-// Specialized members of std::vector and of its helper; the parameter holds the address.
-template <>
-inline Event::PathPoint_unk* vector<Event::PathPoint_unk>::__allocate(size_type n) {
-    if (n == 0) {
-        __msl_error("Memory allocation failure");
-    }
-    return (Event::PathPoint_unk*)n;
-}
-template <>
-inline Event::PathPoint_unk* __vec_word_sel_unk<Event::PathPoint_unk, 0>::alloc(unsigned int n) {
-    void* p = ::operator new(n * sizeof(Event::PathPoint_unk));
-    return vector<Event::PathPoint_unk>::__allocate((unsigned int)p);
-}
-// inferred: the size in bytes and the new storage share one variable: in the copy the new storage takes its register
-// (r26 at 0x801132D0) behind the counts of all the other vectors. Name invented.
-template <class T>
-inline T* __copy_alloc_unk(unsigned int n) {
-    n = n * sizeof(T);
-    n = (unsigned int)::operator new(n);
-    return vector<T>::__allocate(n);
-}
-// inferred: the ends of the range are read again for the count (0x80113274: the end in r31, in front of the start in
+// codegen: the ends of the range are read again for the count (0x80113274: the end in r31, in front of the start in
 // r30; with one read it takes r25)
 template <>
 inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
     const Event::PathPoint_unk* first = __copy_begin_unk(x);
     const Event::PathPoint_unk* last = __copy_end_unk(x);
     size_type n = __copy_count_unk(__copy_begin_unk(x), __copy_end_unk(x));
     if (n != 0) {
         __check_length_unk(n);
-        this->mData = __copy_alloc_unk<Event::PathPoint_unk>(n);
-        this->mCap = n;
+        mData = __copy_alloc_unk<Event::PathPoint_unk>(n);
+        mCap = n;
         __construct_at_end_unk(first, last);
     }
 }
@@ -108,58 +61,14 @@ inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& 
 #include "math/VecAssign_unk.h"
 #include "atn/Lerp_unk.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-
-extern "C" Event::Manager* fn_8000DB1C(); // inferred: returns lbl_8087F540 (weak copy of another file)
-
-// inferred: screen (lbl_8087EEE0)
-namespace atn {
-struct GraphicsDevice_unk;
-}
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 #include "atn/Xsca_unk.h"
-#include "std/vector_object_cap_unk.h"
+#include "Event/PathPointPush_unk.h"
 
-namespace std {
-// inferred: push_back of the points of the paths (as in Event/EventParser_unk.cpp)
-template <>
-inline void vector<Event::PathPoint_unk>::__push_unk(size_type, const Event::PathPoint_unk& x) {
-    __vec_object_cap_unk<Event::PathPoint_unk>::__push_unk(*this, x);
-}
-} // namespace std
 
-extern "C" int rand();
-extern "C" double sin(double x);
-extern "C" double cos(double x);
-extern "C" double sqrt(double x);
-extern "C" double atan2(double y, double x);
-extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
-extern "C" void PSQUATMultiply(const atn::Quaternion_unk* a, const atn::Quaternion_unk* b, atn::Quaternion_unk* ab);
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
-// inferred: pad (lbl_8087EF70)
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
-extern "C" int fn_800A58D0(void* pad, int port);                     // inferred: second stick available
-
-// inferred: weak copy 0x801156BC (GetSetConfig_unk and GetCameraConfig_unk: game/CameraConfig_unk.h)
-inline void* GetPad_unk() {
-    return lbl_8087EF70;
-}
-
-// inferred: weak copy 0x80116BAC
-inline Input_unk* GameConfig_unk::fn_80116BAC() {
-    return &mInput;
-}
-extern "C" GameConfig_unk* fn_800F52F8(); // inferred: returns lbl_8087F0A8 (weak copy of another file)
 
 // inferred: lerp of two floats
-extern "C" float fn_800F8524(const float* a, const float* b, float t);
 // inferred: rotation matrix from angles (x, y, z)
 extern "C" atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot);
 
@@ -167,7 +76,6 @@ extern "C" atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot);
 inline void atn::SoundManager::SetListener_unk(const atn::Vector3& pos, const atn::Vector3& rot) {
     mListener.fn_800C7F08(pos, rot);
 }
-extern "C" atn::SoundManager* lbl_8087EFE8;
 // inferred: weak copy 0x80116E64
 inline atn::SoundManager* GetSoundMgr_unk() {
     return lbl_8087EFE8;
@@ -176,8 +84,6 @@ inline atn::SoundManager* GetSoundMgr_unk() {
 // inferred: tuning of the pad zoom (lbl_8087D980/lbl_8087D984)
 static float sZoomMin = 0.2f;
 static float sZoomMax = 1.0f;
-
-// inferred: path helpers of game/PathData_unk.cpp
 
 // inferred: translation of a matrix (name invented)
 inline atn::Vector3 GetMtxPos_unk(MtxPtr m) {
@@ -268,9 +174,9 @@ void EventCamera_unk::fn_80112918(int a, int b, int id) {
     m28C = lbl_8087F540->fn_8048B3B8(id);
 }
 
-// inferred: never called (the linker removes it): the weak copies of GetTarget_unk and SetTarget_unk (0x80112958,
-// 0x80112960) come out behind fn_80112918, so a function that used them was here (ten forms without it do not
-// put them there). Name and body invented.
+// codegen: never called (the linker removes it): the weak copies of GetTarget_unk and SetTarget_unk (0x80112958,
+// 0x80112960) come out behind fn_80112918, so a function that used them was here. Name and body
+// invented.
 void fn_ResetTarget_unk(EventCamera_unk* camera) {
     const atn::Vector3* target = camera->GetTarget_unk();
     camera->SetTarget_unk(*target);
@@ -311,11 +217,6 @@ atn::Vector3 EventCamera_unk::fn_80112A00(const CameraTarget_unk& target, float 
     return base + offset;
 }
 
-// inferred: adds a point and rebuilds the curve (name invented)
-static inline void AddPoint_unk(Path* path, const PathPoint_unk& point) {
-    path->mPoints.push_back(point);
-    path->fn_8054875C();
-}
 void EventCamera_unk::fn_80112B64(atn::Vector3 pos, Path path, int keep) {
     Sequence* owner = lbl_8087F540->fn_80112F54();
     if (owner == 0) {
@@ -443,7 +344,7 @@ void EventCamera_unk::fn_8011447C(float a, float b, float c, float d, float e, f
 }
 
 // inferred: `from` moved a fraction t towards `to` (name invented)
-inline float LerpDof_unk(const float& from, const float& to, float t) {
+inline float LerpDof_unk(float from, const float& to, float t) {
     float a = from;
     return t * (to - a) + a;
 }
@@ -699,7 +600,7 @@ void EventCamera_unk::fn_801151A4() {
     }
     atn::Vector3 dir = m274;
     dir.y = 0.0f;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
     atn::Vector3 side;
     PSVECCrossProduct(&up, &dir, &side);
@@ -717,7 +618,7 @@ void EventCamera_unk::fn_801151A4() {
     m.m[2][3] = lbl_807C7030.z;
     atn::Vector3 v2 = m274;
     PSMTXMultVec(m.m, &v2, &v2);
-    PSVECNormalize(&v2, &v2);
+    v2.Normalize_unk();
     v2 *= 50.0f;
     v2 += m204;
     m228 = v2;
@@ -748,7 +649,7 @@ inline void EventCamera_unk::MoveTarget_unk(const atn::Vector3& goal) {
         atn::Vector3 g = goal;
         atn::Vector3 d = g - cur;
         float len = PSVECMag(&d);
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         d *= len * m3B0;
         mTarget = cur + d;
     } else {
@@ -826,10 +727,10 @@ void EventCamera_unk::fn_801157DC() {
             d1 = Approach_unk(d0, d1, posDiv);
             atn::Vector3 a = mPos - mTarget;
             a.y = 0.0f;
-            PSVECNormalize(&a, &a);
+            a.Normalize_unk();
             atn::Vector3 b = m204 - m228;
             b.y = 0.0f;
-            PSVECNormalize(&b, &b);
+            b.Normalize_unk();
             // inferred: atan2(z, x), as the asm loads them (f1 = z, f2 = x); the position is rebuilt with x = cos, z = sin
             float angA = AngleOf_unk(a.z, a.x);
             float angB = AngleOf_unk(b.z, b.x);
@@ -849,7 +750,7 @@ void EventCamera_unk::fn_801157DC() {
             pos = Approach_unk(mTarget + (mPos - mTarget).GetNormalize(), m228 + (m204 - m228).GetNormalize(), posDiv);
             pos = pos - target;
             pos.y = 0.0f;
-            PSVECNormalize(&pos, &pos);
+            pos.Normalize_unk();
             pos *= d1;
             pos += target;
             pos.y = y;
@@ -958,7 +859,7 @@ void EventCamera_unk::fn_801162A4(int arg) {
     if (padControl) {
         atn::Vector2_unk ang;
         float k = MAX(0.0f, MIN(1.0f, (GetFovy_unk() - atn::DegToRad_unk(15.0f)) / atn::DegToRad_unk(25.0f)));
-        float scale = fn_800F8524(&sZoomMin, &sZoomMax, k);
+        float scale = fn_800F8524(sZoomMin, sZoomMax, k);
         ang.x = scale * (m648 * atn::DegToRad_unk(8.0f));
         ang.y = scale * (m644 * atn::DegToRad_unk(8.0f));
         atn::Vector3 pos(*GetPosition_unk());
@@ -983,7 +884,7 @@ void EventCamera_unk::fn_801162A4(int arg) {
         float fovy2;
         float fovy = GetFovy_unk();
         fovy2 = m444.GetFovy_unk();
-        SetFovy_unk(fn_800F8524(&fovy2, &fovy, t));
+        SetFovy_unk(fn_800F8524(fovy2, fovy, t));
     }
     fn_8004B378();
     if (arg && !IsFlag1_unk()) {

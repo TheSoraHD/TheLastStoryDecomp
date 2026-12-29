@@ -1,18 +1,13 @@
 #include "atn/D2A_Data.h"
 #include "atn/D2A_Common.h"
 #include "math/Vec.h"
+#include "atn/Util_unk.h"
+#include "atn/ParseTree.h"
+#include "sdk/msl.h"
 
 // Base class of the elements of a d2anime layout: animated position, color, rotation, blend and
 // shadow, registered in the layout of the owner, and the draw parameters combined with the parent.
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-// inferred: key tables (atn/D2A_ParamTable_unk.cpp)
-extern "C" void fn_801F0364(atn::D2A_IntParamTable* table, int key, int value, int arg);
-extern "C" int fn_801F03AC(atn::D2A_IntParamTable* table, int key);
-// inferred: unregister the animated values from the layout (automatic names)
-// inferred: evaluates an expression of the element with `x` as argument (atn/ParseTree.cpp)
-extern "C" float fn_800A6BD4(const unsigned char* code, float x);
 
 namespace atn {
 
@@ -23,7 +18,7 @@ struct D2A_Shadow_unk {
     float r, g, b, a;
 };
 
-// inferred: register an animated value in the layout (names invented; with this extra inline
+// codegen: register an animated value in the layout (names invented; with this extra inline
 // level the registers of the original come out, as in D2A_Message)
 inline void Add_unk(D2A_Layout_unk* layout, D2A_IntAnim_unk& anim) {
     layout->mIntAnims.PushBackRef_unk(anim);
@@ -36,14 +31,6 @@ inline void Add_unk(D2A_Layout_unk* layout, D2A_Anim_unk<5>& anim) {
 }
 inline void Add_unk(D2A_Layout_unk* layout, D2A_Anim_unk<1>& anim) {
     layout->mAnims1.PushBackRef_unk(anim);
-}
-
-// inferred: current values at frame `frame` (name invented)
-template <int N>
-inline void UpdateAnim_unk(D2A_Anim_unk<N>& anim, int frame) {
-    for (int i = 0; i < N; i++) {
-        anim.mValues[i] = anim.mTables[i].fn_801F0544(frame);
-    }
 }
 
 D2A_Common::D2A_Common(D2A_Data* owner, int id)
@@ -218,7 +205,7 @@ void D2A_Common::fn_801ED928(D2A_DrawRect* rect, D2A_DrawColor* color, D2A_DrawE
 void D2A_Common::vf18() {}
 
 int D2A_Common::fn_801EDC78() {
-    D2A_Data* owner = (D2A_Data*)mFC;
+    D2A_Data* owner = mFC;
     if (owner != 0) {
         float frame = owner->mFrame;
         if (m14 <= frame && frame <= m18) {

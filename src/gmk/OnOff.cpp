@@ -14,99 +14,32 @@
 #include "game/MapPartsLocatorSet.h"
 #include "game/MapPartsModel.h"
 #include "atn/EffectManager.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "gmk/WindyItem.h"
+#include "game/PlayerManager.h"
+#include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
+#include "gmk/GimmickMath_unk.h"
+#include "db/HairBackControl_unk.h"
 
 
-
-#define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
-
-// inferred: rotation matrix z * y * x (same as GimmickCommon.cpp)
-static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-}
-static inline void __SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
-    m.m[0][3] = v.x;
-    m.m[1][3] = v.y;
-    m.m[2][3] = v.z;
-}
-// inferred: sets the translation column (the arguments are read z first, see GimmickCommon.cpp)
-static inline void __SetTrans3_unk(atn::Matrix3x4& m, float x, float y, float z) {
-    m.m[0][3] = x;
-    m.m[1][3] = y;
-    m.m[2][3] = z;
-}
-// inferred: flag test through an accessor (the flags are loaded again before they are changed)
+// codegen: flag test through an accessor (the flags are loaded again before they are changed)
 inline bool IsColliOn_unk(const atn::ColliBase* colli) {
     return (colli->mFlags & 1) == 1;
 }
-// inferred: oriented box assigned to atn::ColliBox::m3C (size, then matrix)
-struct OnOffBox_unk {
-    OnOffBox_unk() {}
-    OnOffBox_unk(const atn::Vector3& size, const atn::Matrix3x4& mtx) {
-        mMtx = mtx;
-        mSize = size;
-    }
-    atn::Vector3 mSize;
-    atn::Matrix3x4 mMtx;
-};
 // inferred: names invented
-inline void SetBox_unk(atn::ColliBox* colli, const OnOffBox_unk& box) {
-    *(OnOffBox_unk*)&colli->m3C = box;
+inline void SetBox_unk(atn::ColliBox* colli, const atn::ColliBoxShape_unk& box) {
+    colli->m3C = box;
     colli->fn_800577D8();
 }
 inline void SetSphere_unk(atn::ColliSphere* colli, const atn::Vector3& center, float radius) {
     colli->mSphere.mCenter = center;
     colli->mSphere.mRadius = radius;
-}
-// inferred: plays an effect at the model (name invented)
-static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: plays an effect at a position (name invented)
@@ -152,19 +85,6 @@ OnOff::OnOff(atn::Task* parent, int id, int arg)
 
 OnOff::~OnOff() {}
 
-// inferred: length of a column of a matrix (name invented, as in gmk/ArenaFloor.cpp)
-static inline float ColLen_unk(const atn::Matrix3x4& mtx, int i) {
-    atn::Vector3 v(mtx.m[0][i], mtx.m[1][i], mtx.m[2][i]);
-    return PSVECMag(&v);
-}
-// inferred: largest scale of the axes of a matrix (name invented, as in gmk/ArenaFloor.cpp)
-static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
-    float sz = ColLen_unk(mtx, 2);
-    float sy = ColLen_unk(mtx, 1);
-    float sx = ColLen_unk(mtx, 0);
-    atn::Vector3 s(sx, sy, sz);
-    return __MAX_unk(s.x, __MAX_unk(s.y, s.z));
-}
 
 int OnOff::vf0C() {
     if (fn_803EC91C() == 0) {
@@ -180,7 +100,7 @@ int OnOff::vf0C() {
             switch (part->mType) {
             case 0: {
                 atn::Model* model = &((MapPartsModel*)part)->mModel;
-                mtx = *(atn::Matrix3x4*)model->mMtx.m;
+                mtx = model->mMtx;
                 __MakeRotation_unk(rot, m78);
                 PSMTXConcat(rot.m, mtx.m, mtx.m);
                 __SetTrans_unk(mtx, mtx.GetTrans_unk() + m6C);
@@ -247,14 +167,10 @@ void OnOff::vf10() {
         vf40(&msg);
     }
     if (mOn != 0 || (mFlags & 0x80) == 0x80) {
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
     }
     if (mHasModel != 0) {
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        UpdateMainModel_unk(this);
     }
     fn_803F8324();
     if ((m54 == 1 && mOn != 0) || (m54 == 2 && mOn == 0)) {
@@ -277,9 +193,9 @@ void OnOff::vf10() {
 void OnOff::fn_803F8324() {
     if (mHasBox != 0) {
         atn::Matrix3x4 mtx;
-        OnOffBox_unk box;
+        atn::ColliBoxShape_unk box;
         __MtxCopy(mtx.m, mMtx.m);
-        MtxPtr mp = mtx.m; // inferred: the address stays in r3 from the copy to the call
+        MtxPtr mp = mtx.m; // codegen: the address stays in r3 from the copy to the call
         atn::Vector3 pos = mtx.GetTrans_unk();
         mtx.m[0][3] = 0.0f;
         mtx.m[1][3] = 0.0f;
@@ -300,7 +216,7 @@ void OnOff::fn_803F8324() {
     }
     if (mHasColli != 0) {
         if (mHasModel != 0) {
-            mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+            mColli.SetMtx_unk(mModel.mMtx);
         } else {
             mColli.SetMtx_unk(mMtx);
         }
@@ -312,9 +228,7 @@ void OnOff::vf14() {
         return;
     }
     if (lbl_8087F0A8->mDrawMap != 0 && mHasModel != 0 && (mOn != 0 || (mFlags & 1) == 1)) {
-        if (vf38() != 0) {
-            fn_803ED774(vf38());
-        }
+        DrawMainModel_unk(this);
     }
     if (lbl_8087F0A8->mDrawCollision != 0 && mHasBox == 0 && mHasSphere == 0 && mHasColli == 0) {
         lbl_8087EEB0->fn_80063D3C(m6C, 3.0f, 0.0f, 0xFFFFFF00);
@@ -342,7 +256,7 @@ int OnOff::vf1C() {
 
 void OnOff::vf20() {
     char path[256];
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -517,12 +431,12 @@ void OnOff::fn_803F8F30(int on) {
             lbl_8087F3C0->mSystem.mLayer = 7;
         }
         atn::EffectManager* mgr = lbl_8087F3C0;
-        mgr->fn_8023A680(&mEff, -1, 5, (atn::Model*)&mMtx, 0, 0, 0, 0, -1, 1, 1.0f);
+        mgr->fn_8023A680(&mEff, -1, 5, &mMtx, 0, 0, 0, 0, -1, 1, 1.0f);
         CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
         if ((mFlags & 0x10) == 0x10 && player != 0) {
-            PlayEfp_unk(lbl_8087F3C0, &mEfp, player->GetModel_unk());
+            PlayEffect_unk(lbl_8087F3C0, &mEfp, player->GetModel_unk());
         } else if (vf38() != 0) {
-            PlayEfp_unk(lbl_8087F3C0, &mEfp, vf38());
+            PlayEffect_unk(lbl_8087F3C0, &mEfp, vf38());
         } else {
             atn::Vector3 pos(0.0f, 0.0f, 0.0f);
             atn::Vector3 rot(0.0f, 0.0f, 0.0f);

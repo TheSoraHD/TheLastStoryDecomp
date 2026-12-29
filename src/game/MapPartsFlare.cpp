@@ -1,7 +1,7 @@
 #include "game/MapPartsFlare.h"
 #include "atn/Memory.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* str);
 // The game calls this without an end pointer (r4 is not set), so it is declared with one argument.
 extern "C" double strtod(const char* str);
 

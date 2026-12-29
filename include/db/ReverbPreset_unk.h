@@ -1,8 +1,6 @@
 #ifndef DB_REVERBPRESET_UNK_H
 #define DB_REVERBPRESET_UNK_H
 
-
-
 // inferred: one row of /boot/reverb_preset_param.csv (0x24 bytes, no constructor)
 struct ReverbPreset_unk {
     int mId;

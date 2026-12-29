@@ -1,6 +1,7 @@
 // atn::Loader: path resolution (language suffix, override directory, data/<kind>/ prefix from the
 // extension), creation of the loader, update of the pending loads, cache purge, loading screen and
 // the archives opened at boot. Other methods: atn/LoadManager_unk.cpp and atn/FileSystem_unk.cpp.
+#include "atn/D2A_Message.h"
 #include "atn/D2A_Task.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/D2A_Data.h"
@@ -11,44 +12,23 @@
 #include "atn/PfsArchive_unk.h"
 #include "atn/FileList.h"
 #include "std/string_members.h"
+#include "sdk/msl.h"
 #include <string.h>
+#include "sdk/dvd.h"
+#include "atn/Pad_unk.h"
+#include "atn/Font_unk.h"
+#include "atn/Helpers_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
 
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strrchr(const char* s, int c); // inferred: strrchr
-extern "C" int DVDConvertPathToEntrynum(const char* path);      // inferred: DVDConvertPathToEntrynum
-extern "C" void fn_8006A9A4(std::string& path);    // inferred: path normalisation
-extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 
-// inferred: engine memory manager (see atn/DwcAllocator_unk.cpp)
-
-extern "C" void fn_8046C1C8();
-struct _FILE_unk;
 extern "C" _FILE_unk* fopen(const char* path, const char* mode);
-extern "C" int fprintf(_FILE_unk* file, const char* format, ...);
 extern "C" int fclose(_FILE_unk* file);
 
 #include "atn/D2APoint_unk.h"
-extern "C" std::basic_string<wchar_t> fn_800A4450(void* text, int index, int table);
+#include "game/MenuHelpers_unk.h"
 namespace atn {
-class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A55D4(void* pad, int player, int button);
-extern "C" int fn_800A5B38(void* pad); // inferred: battery level
-namespace atn {
-class NandManager;
-}
-extern "C" atn::NandManager* lbl_8087EF68;
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 extern "C" atn::Loader* lbl_8087F518 = 0;
 
@@ -60,22 +40,14 @@ inline atn::Loader* ResMgr_unk() {
 namespace atn {
 
 // inferred: sets the value of the pane `name` (see game/MenuCommonTask.cpp)
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
-inline D2APoint_unk GetPanePos_unk(D2A_Task* layout, const char* name) {
-    return layout->fn_801F4E8C(fn_800DC6B4(name));
-}
 
-// inferred: first functions of the file (0x8046CBB0, 0x8046CBBC); the constructor and the destructor call
+// codegen: first functions of the file (0x8046CBB0, 0x8046CBBC); the constructor and the destructor call
 // them with bl, so they are noinline here (MWCC would inline them with -ipa file)
 __declspec(noinline) void Loader::fn_8046CBB0() {
     m4044 = 0;
 }
 
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) void Loader::fn_8046CBBC() {}
 
 // inferred: the file exists on disc
@@ -282,15 +254,6 @@ int Loader::vf0C() {
     return fn_800D3FA4();
 }
 
-// inferred: the archive data is loaded (as in atn/LoadManager_unk.cpp)
-static inline int IsLoaded_unk(PfsArchive_unk* archive) {
-    int loaded = 0;
-    if (archive->mData.fn_80473EFC() == 3 && archive->mData.fn_80470580() != 0) {
-        loaded = 1;
-    }
-    return loaded;
-}
-
 // inferred: `core` waits for an archive index
 inline int IsPending_unk(const Loader* loader, LoadCore* core) {
     for (std::list<PendingLoad_unk>::const_iterator p = loader->mPending.begin(); p != loader->mPending.end(); ++p) {
@@ -300,18 +263,12 @@ inline int IsPending_unk(const Loader* loader, LoadCore* core) {
     }
     return 0;
 }
-// inferred: comparison of two iterators taken by value (0x8046E3F0)
-template <class A, class B>
-static inline bool IterNe_unk(A a, B b) {
-    return a.mNode != b.mNode;
-}
-
-// inferred: hash of a path as an enum: the original keeps the hash of the visited element in a variable of its own
+// codegen: hash of a path as an enum: the original keeps the hash of the visited element in a variable of its own
 // (r4, 0x8046DFB0) and gives the end of the search the first register (r0, 0x8046DF94); an unsigned int is folded away
 enum PathHash_unk { kPathHashNone_unk = 0, kPathHashMax_unk = 0x7fffffff };
 static inline bool IsHash_unk(std::list<LoadCore*>::const_iterator it, unsigned int hash) {
     PathHash_unk other = (PathHash_unk)(*it)->m48;
-    return hash == (unsigned int)other;
+    return hash == other;
 }
 // inferred: search of a path hash (0x8046DF90)
 static inline std::list<LoadCore*>::const_iterator FindHash_unk(const std::list<LoadCore*>& list, unsigned int hash) {
@@ -321,7 +278,7 @@ static inline std::list<LoadCore*>::const_iterator FindHash_unk(const std::list<
     }
     return it;
 }
-// inferred: std::list::erase reading the next node again for the link: the next node goes in r26 (0x8046DE44, 0x8046DEAC),
+// codegen: std::list::erase reading the next node again for the link: the next node goes in r26 (0x8046DE44, 0x8046DEAC),
 // after the locals of the second loop; with the erase of std/list.h it goes in r30
 static inline std::list<LoadCore*>::iterator EraseCore_unk(std::list<LoadCore*>& list, std::list<LoadCore*>::iterator pos) {
     std::__list_node_base_unk* node = pos.mNode;
@@ -398,11 +355,11 @@ void Loader::vf14() {
                 m3EE0->mBlend = 0x13;
                 if (lbl_8087EEE0 != 0) {
                     if (lbl_8087EEE0->mWide != 0) {
-                        SetPaneValue_unk(&m3EE0->mData.m10, "ofsX", 0.0f);
-                        SetPaneValue_unk(&m3EE0->mData.m10, "ofsY", 0.0f);
+                        SetPaneFloat_unk(&m3EE0->mData.m10, "ofsX", 0.0f);
+                        SetPaneFloat_unk(&m3EE0->mData.m10, "ofsY", 0.0f);
                     } else {
-                        SetPaneValue_unk(&m3EE0->mData.m10, "ofsX", 5.0f);
-                        SetPaneValue_unk(&m3EE0->mData.m10, "ofsY", -10.0f);
+                        SetPaneFloat_unk(&m3EE0->mData.m10, "ofsX", 5.0f);
+                        SetPaneFloat_unk(&m3EE0->mData.m10, "ofsY", -10.0f);
                     }
                 }
             }
@@ -415,7 +372,7 @@ void Loader::vf14() {
                 m3EEC = 0;
                 m3EF0 = 0;
             }
-            SetPaneValue_unk(&m3EE0->mData.m10, "batteryMsg", 0.0f);
+            SetPaneFloat_unk(&m3EE0->mData.m10, "batteryMsg", 0.0f);
         }
     }
     while (m3EDC != 0) {
@@ -464,7 +421,7 @@ struct LoadCoreLess_unk {
     bool operator()(atn::LoadCore* a, atn::LoadCore* b) const { return a->m48 < b->m48; }
 };
 
-#include "std/SortUtil_unk.h"
+#include "game/MslSort_unk.h"
 
 // inferred: median of three of the quicksort below (MSL __sort; see game/CharaTask.cpp)
 template <class T, class Compare>
@@ -475,38 +432,24 @@ void Median3_unk(T* a, T* b, T* c, Compare& comp) {
         return;
     }
     if (!ca && !bc) {
-        Swap_unk(*a, *b);
+        MslSwap_unk(*a, *b);
     } else {
         if (comp(*b, *a)) {
-            Swap_unk(*a, *b);
+            MslSwap_unk(*a, *b);
         }
         if (ca) {
-            Swap_unk(*b, *c);
+            MslSwap_unk(*b, *c);
         } else {
-            Swap_unk(*a, *c);
+            MslSwap_unk(*a, *c);
         }
     }
-}
-
-template <class T, class Compare>
-static inline T* MinElement_unk(T* first, T* last, Compare& comp) {
-    T* it;
-    T* result = first;
-    if (first != last) {
-        for (it = first + 1; it != last; it++) {
-            if (comp(*it, *result)) {
-                result = it;
-            }
-        }
-    }
-    return result;
 }
 
 // inferred: quicksort of the cache (MSL __sort, as MslSort_unk of game/MslSort_unk.h: the back element
 // through j = last; --j): 0x8046E55C (comparison by value) and 0x8046E890 (by reference, recursive part)
 template <class T, class Compare>
 void Sort_unk(T* first, T* last, Compare comp) {
-    typedef typename Ref_unk<Compare>::type CompareRef;
+    typedef typename MslRef_unk<Compare>::type CompareRef;
     static int sOffset = -4; // inferred: lbl_8087E050 and lbl_8087E054 (one per instantiation)
     while (true) {
         int n = last - first;
@@ -514,14 +457,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
             return;
         }
         if (n <= 20) {
-            if (first != last) {
-                for (; first != last - 1; first++) {
-                    T* min = MinElement_unk(first, last, comp);
-                    if (min != first) {
-                        Swap_unk(*min, *first);
-                    }
-                }
-            }
+            MslSelectionSort_unk(first, last, comp);
             return;
         }
         T* a = first + (n / 4 + sOffset % 5);
@@ -545,7 +481,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
         while (i != --j && !comp(*j, *pivot)) {
         }
         if (i < j) {
-            Swap_unk(*i, *j);
+            MslSwap_unk(*i, *j);
             i++;
             while (true) {
                 while (comp(*i, *pivot)) {
@@ -556,12 +492,12 @@ void Sort_unk(T* first, T* last, Compare comp) {
                 if (i >= j) {
                     break;
                 }
-                Swap_unk(*i, *j);
+                MslSwap_unk(*i, *j);
                 i++;
             }
         }
         if (i == first) {
-            Swap_unk(*i, *pivot);
+            MslSwap_unk(*i, *pivot);
             i++;
             j = last;
             if (!comp(*first, *--j)) {
@@ -569,7 +505,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
                     i++;
                 }
                 if (i < j) {
-                    Swap_unk(*i, *j);
+                    MslSwap_unk(*i, *j);
                 }
             }
             if (i < j) {
@@ -582,7 +518,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
                     if (i >= j) {
                         break;
                     }
-                    Swap_unk(*i, *j);
+                    MslSwap_unk(*i, *j);
                     i++;
                 }
             }
@@ -620,7 +556,7 @@ void Loader::fn_8046E410() {
     while (i < last) {
         LoadCore* core = m48.mItems[i];
         if (core->mRefCount == 0) {
-            Swap_unk(*back, m48.begin()[i]);
+            MslSwap_unk(*back, m48.begin()[i]);
             delete core;
             back--;
             last--;
@@ -654,28 +590,28 @@ struct LayoutRef_unk {
 };
 // inferred: places the dots after the loading message (name invented)
 static inline void SetDotPos_unk(Loader* loader) {
-    void* text = loader->m3EE0->mData.m10.fn_801FEC74("string0011");
+    D2A_TextParam_unk* text = loader->m3EE0->mData.m10.fn_801FEC74("string0011");
     if (text != 0) {
-        D2APoint_unk pos = GetPanePos_unk(loader->m3EE0, "message_0011");
+        D2APoint_unk pos = GetPaneRect_unk(loader->m3EE0, "message_0011");
         float w = fn_8006EF48(lbl_8087EEC8, pos.w, fn_800A4450(text, 0, 0).data(), 1, 4, 0.0f);
         LayoutRef_unk(loader->m3EE0).SetValue("dotpos", 0, 35.0f + w);
     }
 }
 
 void Loader::fn_8046ECDC(int show) {
-    SetPaneValue_unk(&this->m3EE0->mData.m10, "batteryMsg", 0.0f);
+    SetPaneFloat_unk(&this->m3EE0->mData.m10, "batteryMsg", 0.0f);
     SetDotPos_unk(this);
     if (show) {
         if (this->m3EEC == 0) {
             this->m3EF0 = 0;
             if (lbl_8087EF70 != 0 && fn_800A5B38(lbl_8087EF70) <= 1) {
-                SetPaneValue_unk(&this->m3EE0->mData.m10, "batteryMsg", 1.0f);
+                SetPaneFloat_unk(&this->m3EE0->mData.m10, "batteryMsg", 1.0f);
                 this->m3EF0 = 1;
             }
             this->m3EEC = 1;
             this->m3EE8 = 60;
         } else {
-            SetPaneValue_unk(&this->m3EE0->mData.m10, "batteryMsg", this->m3EF0 != 0 ? 1.0f : 0.0f);
+            SetPaneFloat_unk(&this->m3EE0->mData.m10, "batteryMsg", this->m3EF0 != 0 ? 1.0f : 0.0f);
         }
     }
     if (this->m3EF4 != 0) {
@@ -741,7 +677,7 @@ void Loader::fn_8046F2C4() {
     fn_8046EF08(this, "preload/title08.pk", "preload/title08.pkh", 1);
 }
 
-// inferred: writes the list of loaded resources to a text file. Function without calls, dropped by the linker: the
+// codegen: writes the list of loaded resources to a text file. Function without calls, dropped by the linker: the
 // string pool of the original keeps "wt" and the format after "preload/title08.pk" (0x80755AF7), and no function of
 // the .dol uses them (approved 2026-12-22 for the strings of dropped functions)
 void DumpCores_unk(Loader* loader, const char* path) {

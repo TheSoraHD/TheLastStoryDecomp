@@ -20,52 +20,23 @@
 #include <boost/bind.hpp>
 #include "game/BattleTask.h"
 #include "math/VecAssign_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "sdk/mtx.h"
+#include "atn/FileList.h"
+#include <stdlib.h>
+#include <math.h>
+#include "math/VecNegate_unk.h"
+#include "atn/ColliManagerRef_unk.h"
+#include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" GameTask* lbl_8087F430;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: RGBA colour (names invented)
 typedef EffectColor_unk Color4f_unk;
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-// inferred: collision world (out-of-line copy 0x801404F8 in game/CharaTask.cpp)
-static inline ColliManager_unk* fn_801404F8() {
-    return lbl_8087EE98;
-}
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, atn::Vector3* axb);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length (PSVECSquareMag)
-extern "C" double cos(double x);
-extern "C" int rand();
 
 inline atn::Scene* CharaTask::GetLens_unk() {
     return (mMotion.m1DC == 0) ? atn::RenderManager::instance_->mScene : mMotion.m1DC;
 }
 
-// inferred: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
-inline atn::Vector3 atn::Vector3::operator-() const {
-    return atn::Vector3(-x, -y, -z);
-}
-
-// inferred: facing direction of the rotation `rot` (name invented, as in chr/ControlCdnStone.cpp)
-static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 mtx;
-    mtx.SetRotationY_unk(rot.y);
-    PSMTXMultVec(mtx.m, &v, &v);
-    return v;
-}
-
-// inferred: a x b by value (name invented, as in chr/ControlChaseCaught.cpp)
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
 
 // inferred: sounds of the knockdown and of the broken guard
 static const char* const sSe[4] = {"SE_BTCOM_016", "SE_BTCOM_017", "SE_BTCOM_018"};
@@ -76,7 +47,7 @@ ControlDamage::ControlDamage(Chara_unk* chara, const atn::Vector3& dir, int moti
     chara->m560 = 0x16;
     Motion_unk* model = &mChara->mMotion;
     atn::Vector3 n = dir;
-    PSVECNormalize(&n, &n);
+    n.Normalize_unk();
     bool front = false;
     atn::Vector3 push = dir;
     push.y *= 0.3f;
@@ -90,18 +61,14 @@ ControlDamage::ControlDamage(Chara_unk* chara, const atn::Vector3& dir, int moti
     } else {
         m08 = (-n).ToRotation_unk();
     }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag31_unk(this);
+    LeaveFlag6_unk(this);
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     if (front) {
         motion = 0x37;
     } else if (motion == -1) {
-        if (PSVECSquareMag(&dir) > 25.0f) {
+        if (dir.LengthSq_unk() > 25.0f) {
             motion = 0x36;
         } else {
             int r = rand() % 2;
@@ -110,7 +77,7 @@ ControlDamage::ControlDamage(Chara_unk* chara, const atn::Vector3& dir, int moti
                 motion = 0x33;
             }
         }
-    } else if (PSVECSquareMag(&dir) > 25.0f) {
+    } else if (dir.LengthSq_unk() > 25.0f) {
         if (motion == 0x33) {
             motion = 0x36;
         } else if (motion == 0x34) {
@@ -152,7 +119,7 @@ ControlGuard::ControlGuard(Chara_unk* chara, float f, const atn::Vector3& dir, i
     c->m6B8 = push;
     Motion_unk* model = &c->mMotion;
     mChara->fn_801446F0();
-    if (PSVECSquareMag(&dir) > 0.0001f) {
+    if (dir.LengthSq_unk() > 0.0001f) {
         m08 = (-dir).GetNormalize().ToRotation_unk();
     } else {
         m08 = mChara->mRot;
@@ -181,15 +148,12 @@ ControlAvoid::ControlAvoid(Chara_unk* chara, const atn::Vector3& dir) : ControlB
     chara->m560 = 0x40;
     Motion_unk* model = &mChara->mMotion;
     mChara->fn_801446F0();
-    if (PSVECSquareMag(&dir) > 0.0001f) {
+    if (dir.LengthSq_unk() > 0.0001f) {
         m08 = (-dir).GetNormalize().ToRotation_unk();
     } else {
         m08 = FrontDir_unk(mChara->mRot);
     }
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
-    model->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*model, 0x1EA, 0, 0);
     if (lbl_8087F498 && rand() % 2 == 0) {
         lbl_8087F498->fn_803EA77C(mChara, 0xC, 0, 1.0f, 10.0f);
     }
@@ -221,12 +185,8 @@ ControlKnockdown::ControlKnockdown(Chara_unk* chara, const atn::Vector3& dir, in
     c->m6B8 = push;
     Motion_unk* model = &c->mMotion;
     m08 = (-push).GetNormalize().ToRotation_unk();
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag31_unk(this);
+    LeaveFlag6_unk(this);
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     if (motion >= 0 && !model->fn_80097D40(motion)) {
@@ -297,10 +257,6 @@ inline atn::Scene* ModelLens_unk(const atn::ModelBase* model) {
     return (model->m1DC == 0) ? atn::RenderManager::instance_->mScene : model->m1DC;
 }
 
-// inferred: hit position of a ray test (name invented)
-static inline atn::Vector3 HitPos_unk(const atn::ColliResult_unk& res) {
-    return res.m10;
-}
 
 int ControlKnockdown::vf0C() {
     int result = 0;
@@ -318,19 +274,19 @@ int ControlKnockdown::vf0C() {
         }
         if (m38 && model->fn_80097D40(0x3D)) {
             atn::Vector3 from;
-            // inferred: address of `from` through a reference, taken before the copy (as `model` in
+            // codegen: address of `from` through a reference, taken before the copy (as `model` in
             // ControlDamageLastOne::vf0C): with it the result of fn_801AE41C is in r27 (0x801ADC4C)
             const atn::Vector3* const& start = &from;
             from = mChara->mPos;
-            from.y += mChara->m620;
-            atn::Vector3 to(0.0f, 0.0f, 2.0f + mChara->m620);
+            from.y += mChara->m614.mRadius;
+            atn::Vector3 to(0.0f, 0.0f, 2.0f + mChara->m614.mRadius);
             Mtx mtx;
             PSMTXRotRad(mtx, 'y', 3.1415927f + m08.y);
             PSMTXMultVec(mtx, &to, &to);
             to += from;
             atn::ColliResult_unk res;
-            if ((fn_801404F8())->fn_8004ED34(&res, start, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
-                atn::ColliBase* colli = (atn::ColliBase*)res.m38;
+            if (fn_801404F8()->fn_8004ED34(&res, start, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+                atn::ColliBase* colli = res.m38;
                 if ((colli->mFlags & 8) == 8 && m20) {
                     GimmickCommon* gimmick = (GimmickCommon*)colli->m0C;
                     if (gimmick->m50 == 1 && gimmick->vf5C()) {
@@ -371,7 +327,7 @@ int ControlKnockdown::vf0C() {
             atn::Vector3 to = mChara->mPos;
             from.y += 3.0f;
             to.y -= 3.0f;
-            if ((fn_801404F8())->fn_8004ED34(0, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+            if (fn_801404F8()->fn_8004ED34(0, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
                 model->fn_80097C08(0, 0x3D, 0.0f, 1, 0, 1, 0.1f);
                 m14 = 0;
                 m18 = 3;
@@ -416,8 +372,8 @@ int ControlKnockdown::vf0C() {
                 to.y -= 3.0f;
             }
             atn::ColliResult_unk res;
-            if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0) && res.m34) {
-                int attr = *(int*)res.m34;
+            if (fn_801404F8()->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0) && res.m34) {
+                int attr = res.m34->mId;
                 if ((attr >= 0x14 && attr <= 0x15) || (attr >= 0x1C && attr <= 0x1D)) {
                     atn::Vector3 pos = HitPos_unk(res);
                     if (mChara->GetLens_unk()) {
@@ -458,7 +414,7 @@ boost::function<void()> ControlKnockdown::vf10() const {
     if (m24) {
         return m24;
     }
-    return boost::bind(&CharaTask::fn_8015ECC4, (CharaTask*)mChara);
+    return boost::bind(&CharaTask::fn_8015ECC4, mChara);
 }
 
 void ControlKnockdown::vf1C() {
@@ -517,7 +473,7 @@ boost::function<void()> ControlRevival::vf10() const {
     CharaTask* chara = mChara;
     if (chara->mType != 0 && chara->m564 != 7) {
         return DoubleFunction(boost::bind(&CharaTask::fn_8016EB48, chara, false, false, false),
-                            boost::bind(&CharaTask::fn_8015ECC4, (CharaTask*)mChara));
+                            boost::bind(&CharaTask::fn_8015ECC4, mChara));
     }
     return boost::bind(&CharaTask::fn_8015ECC4, chara);
 }
@@ -527,7 +483,7 @@ void ControlRevival::vf1C() {
 }
 
 void ControlRevival::vf40() {
-    atn::Vector3& v = mChara->mMotion.m21C.mData[mChara->m524].mPos;
+    atn::Vector3& v = mChara->mMotion.m21C[mChara->m524].mPos;
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
@@ -555,7 +511,7 @@ int ControlRevivalSkelton::vf0C() {
 }
 
 boost::function<void()> ControlRevivalSkelton::vf10() const {
-    return boost::bind(&CharaTask::fn_8016EB48, (CharaTask*)mChara, false, false, false);
+    return boost::bind(&CharaTask::fn_8016EB48, mChara, false, false, false);
 }
 
 void ControlRevivalSkelton::vf1C() {
@@ -584,7 +540,7 @@ ControlFallDead::ControlFallDead(Chara_unk* chara, const atn::Vector3& rot) : Co
     }
     model->mTracks[0].m0C = 1.0f;
     m08 = 0;
-    m1C = mChara->mColli.m48;
+    m1C = mChara->mColli.mCapsule.mEnd;
     if (lbl_8087F498) {
         lbl_8087F498->fn_803EA77C(mChara, 0xA, 0xF, 1.0f, 10.0f);
     }
@@ -594,13 +550,13 @@ int ControlFallDead::vf0C() {
     int landed = 0;
     Motion_unk* model = &mChara->mMotion;
     if (m08 != 2) {
-        atn::Vector3 from = mChara->mColli.m48;
+        atn::Vector3 from = mChara->mColli.mCapsule.mEnd;
         atn::Vector3 to = from;
-        to.y -= mChara->mColli.m54;
+        to.y -= mChara->mColli.mCapsule.mRadius;
         to.y += mChara->m574.y;
         atn::ColliResult_unk res;
-        if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0) &&
-            (mChara->m54C & 0x400) == 0x400 && res.m34 && *(unsigned int*)res.m34 == 0x1A) {
+        if (fn_801404F8()->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0) &&
+            mChara->IsFlag54C_unk(0x400) && res.m34 && res.m34->mId == 0x1A) {
             mChara->fn_8015495C(0, 1, 1, 1);
             return 1;
         }
@@ -610,7 +566,7 @@ int ControlFallDead::vf0C() {
         if (frame >= model->fn_80097D7C(0) - 1.0f) {
             model->mTracks[0].m0C = 0.0f;
             atn::Vector3 v = mChara->m574;
-            v.y = mChara->mColli.m48.y - m1C.y;
+            v.y = mChara->mColli.mCapsule.mEnd.y - m1C.y;
             mChara->m574 = v;
             m08 = 1;
         }
@@ -641,12 +597,12 @@ int ControlFallDead::vf0C() {
     }
     if (m08 != 2) {
         atn::Vector3 from = m1C;
-        atn::Vector3 to = mChara->mColli.m48;
+        atn::Vector3 to = mChara->mColli.mCapsule.mEnd;
         if (lbl_8087F048) {
             lbl_8087F048->fn_8010A308(&from, &to, mChara->m5B0);
         }
     }
-    m1C = mChara->mColli.m48;
+    m1C = mChara->mColli.mCapsule.mEnd;
     return 0;
 }
 
@@ -678,10 +634,7 @@ ControlGuarded::ControlGuarded(Chara_unk* chara, int a) : ControlBase(chara), m0
     chara->m560 = id;
     Motion_unk* model = &mChara->mMotion;
     mChara->fn_801446F0();
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->fn_80097C08(0, a ? kGuardMotion1DD_unk : kGuardMotion1DE_unk, 0.0f, 0, 0, 1, 0.1f);
-    model->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*model, a ? kGuardMotion1DD_unk : kGuardMotion1DE_unk, 0, 0);
     if (mChara->mType != 2) {
         fn_800C344C(sSe[0], &mChara->mPos, 0, -1, 1.0f);
     }
@@ -707,7 +660,7 @@ ControlDamageLastOne::ControlDamageLastOne(Chara_unk* chara, const atn::Vector3*
     chara->m560 = 0x8E;
     Motion_unk* model = &mChara->mMotion;
     atn::Vector3 n = *dir;
-    PSVECNormalize(&n, &n);
+    n.Normalize_unk();
     atn::Vector3 push = *dir;
     push.y *= 0.3f;
     CharaTask* c = mChara;
@@ -718,15 +671,9 @@ ControlDamageLastOne::ControlDamageLastOne(Chara_unk* chara, const atn::Vector3*
         lbl_8087F430->fn_803750E4(0xB5);
     }
     mChara->fn_80164DCC(1);
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
-    if (mChara->IsFlag5_unk()) {
-        mChara->mFlag5 = 0;
-    }
+    LeaveFlag31_unk(this);
+    LeaveFlag6_unk(this);
+    LeaveFlag5_unk(this);
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     switch (m20) {
@@ -805,7 +752,7 @@ bool ControlDamageLastOne::fn_801B0260() const {
 }
 
 boost::function<void()> ControlDamageLastOne::vf10() const {
-    return boost::bind(&CharaTask::fn_8015ECC4, (CharaTask*)mChara);
+    return boost::bind(&CharaTask::fn_8015ECC4, mChara);
 }
 
 } // namespace chr

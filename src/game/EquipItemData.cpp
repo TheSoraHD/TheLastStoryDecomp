@@ -3,26 +3,15 @@
 #include "std/string.h"
 #include "std/string_members.h"
 #include <boost/function.hpp>
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "atn/FilePath_unk.h"
+#include "db/HairBackControl_unk.h"
+#include "game/MtxHelpers_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" float fn_800DC288(const char* s);         // inferred: string to float
-extern "C" unsigned int fn_800DC6B4(const char* s);  // inferred: string hash
-extern "C" int fn_800DC12C(const char* s);           // inferred: string to int
-extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path
-extern "C" int fn_802180A8(const char* name);        // inferred: motion id
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" float PSVECMag(const atn::Vector3* v);
-
-extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
-
-static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
 
 EquipItemData::EquipItemData(atn::CsvTab* csv)
     : mModel(0x505, 0x20), mTarget(0), mNode(-1), mScale(1.0f, 1.0f, 1.0f) {
@@ -136,12 +125,12 @@ void EquipItemData::vf08() {
     atn::Vector3 ax;
     atn::Vector3 ay;
     atn::Vector3 az;
-    __Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
-    float sz = PSVECMag(&az);
-    __Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
-    float sy = PSVECMag(&ay);
-    __Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
-    float sx = PSVECMag(&ax);
+    Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
+    float sz = az.Length_unk();
+    Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
+    float sy = ay.Length_unk();
+    Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
+    float sx = ax.Length_unk();
     atn::Vector3 s(sx, sy, sz);
     mModel.m54 = __MAX_unk(s.x, __MAX_unk(s.y, s.z));
     if (mFlags.mCopyMotion) {

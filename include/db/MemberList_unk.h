@@ -3,7 +3,7 @@
 
 extern "C" void* memset(void*, int, unsigned long);
 
-// inferred: one row of /boot/member_list.csv (0x14 bytes): from a level on, which of the 7
+// codegen: one row of /boot/member_list.csv (0x14 bytes): from a level on, which of the 7
 // members are in the party (and in the camp, /boot/member_camp_list.csv); the constructor is
 // emitted out of line (fn_80217D64) for __construct_new_array
 struct MemberList_unk {
@@ -17,5 +17,7 @@ struct MemberList_unk {
 };
 
 extern "C" MemberList_unk* fn_80217D9C(int); // inferred: row of a level (src/db/MemberList_unk.cpp)
+
+extern "C" void fn_802179FC();
 
 #endif

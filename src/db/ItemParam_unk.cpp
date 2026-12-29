@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "atn/NumberFormat_unk.h"
 #include "db/BulletParam_unk.h"
 #include "atn/FileList.h"
 #include "atn/MemoryManager.h"
@@ -9,23 +10,11 @@
 #include "db/ItemParam_unk.h"
 #include "gmk/SeTable.h"
 #include "game/GameTask.h"
-
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" int atoi(const char* s);
-extern "C" unsigned long wcslen(const wchar_t* s);
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
-extern "C" float fn_800DC288(const char* s);                       // inferred: string to float
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-
-extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int flag); // inferred: loads a file
-
-// inferred: field (lbl_8087F430) and its flags
-extern "C" GameTask* lbl_8087F430;
-
-// inferred: text sizes of a row of the UTF-16 text file (db/SkillParam_unk.cpp)
-extern "C" void fn_80219F1C(atn::CsvU* csv, int* a, int* b);
+#include "atn/Util_unk.h"
+#include "sdk/msl.h"
+#include <stdlib.h>
+#include "db/SkillParam_unk.h"
+#include "macros.h"
 
 
 static const char* const sKinds[6] = {"menu", "batt", "bowg", "inst", "scri", "trap"};
@@ -36,7 +25,6 @@ static const char* const sTextFileName = sTextFileNameStr; // inferred: .rodata 
 typedef wchar_t ItemName_unk[0x20];
 
 #define IP_MAX(a, b) ((a) < (b) ? (b) : (a))
-#define IP_MIN(a, b) ((a) < (b) ? (a) : (b))
 
 static ItemParamEntry_unk* sEntries;
 static int sCount;
@@ -45,26 +33,6 @@ static wchar_t* sTexts;
 static ItemName_unk* sNames;
 
 extern "C" void fn_80211244();
-
-// inferred: index of a name in a table, 0 if not found
-static inline int FindName_unk(const char* name, const char* const* table, int count) {
-    for (int i = 0; i < count; i++) {
-        if (strcmp(name, table[i]) == 0) {
-            return i;
-        }
-    }
-    return 0;
-}
-
-// inferred: std::equal
-static inline bool Equal_unk(const char* first, const char* last, const char* first2) {
-    for (; first != last; ++first, ++first2) {
-        if (!(*first == *first2)) {
-            return false;
-        }
-    }
-    return true;
-}
 
 // inferred: whether a fixed string is equal to a name
 template <int N>
@@ -76,8 +44,8 @@ static inline bool IsKey_unk(const atn::FixedString_unk<N>& key, const char* nam
 // inferred: loads /boot/item_param.csv (the first line may hold the "Version" of the format)
 extern "C" void fn_80210ACC() {
     unsigned long size = 0;
-    void* data = fn_8006BA8C("/boot/item_param.csv", &size, 0);
-    atn::Csv csv((const char*)data, size);
+    char* data = (char*)fn_8006BA8C("/boot/item_param.csv", &size, 0);
+    atn::Csv csv(data, size);
     int version = 0;
     if (strcmp(csv.fn_8005B9CC(), "Version") == 0) {
         version = atoi(csv.fn_8005B9CC());
@@ -92,10 +60,11 @@ extern "C" void fn_80210ACC() {
         }
     }
     sCount += 0x100;
-    sEntries = (ItemParamEntry_unk*)atn::MemoryManager::Instance()->AllocFromMem2(sCount * sizeof(ItemParamEntry_unk), 0x20, (MemoryTag)1, "", "",
+    sEntries = (ItemParamEntry_unk*)atn::MemoryManager::Instance()->AllocFromMem2(sCount * sizeof(ItemParamEntry_unk),
+                                                                                  0x20, (MemoryTag)1, "", "",
                                                  0, 0);
     sBuf = new ((MemoryTag)1, "", "", 0) char[a];
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     int i = 0;
     csv.fn_8005BBF8();
     a = 0;
@@ -163,7 +132,7 @@ extern "C" void fn_80210ACC() {
         entry->mCC.mStr[0] = 0;
         entry->mDC.mStr[0] = 0;
     }
-    atn::FileFreeBuffer((char*)data, false);
+    atn::FileFreeBuffer(data, false);
     fn_80211244();
 }
 
@@ -175,8 +144,8 @@ extern "C" void fn_80211244() {
             sTexts = 0;
         }
         unsigned long size = 0;
-        void* data = fn_8006BA8C(sTextFileName, &size, 0);
-        atn::CsvU csv((const wchar_t*)data, size / 2);
+        const wchar_t* data = (const wchar_t*)fn_8006BA8C(sTextFileName, &size, 0);
+        atn::CsvU csv(data, size / 2);
         csv.fn_8005BBF8();
         int a = 0;
         int b = 0;
@@ -186,7 +155,7 @@ extern "C" void fn_80211244() {
             }
         }
         sTexts = new ((MemoryTag)1, "", "", 0) wchar_t[b];
-        csv.SetData((const wchar_t*)data, size / 2);
+        csv.SetData(data, size / 2);
         csv.fn_8005BBF8();
         a = 0;
         int i = 0;
@@ -202,8 +171,6 @@ extern "C" void fn_80211244() {
         atn::FileFreeBuffer((char*)data, false);
     }
 }
-
-extern "C" int fn_8021150C(int id);
 
 // inferred: entry of an item id, 0 if none
 extern "C" ItemParamEntry_unk* fn_80211480(int id) {
@@ -282,14 +249,12 @@ bool ItemParamEntry_unk::fn_8021175C() {
 
 // inferred: name of an upgraded item ("<name>+<level>") in the name buffer of a slot
 extern "C" const wchar_t* fn_80211770(int id, int slot) {
-    ItemParamEntry_unk* entry;
     wchar_t* name;
-    int level;
-    entry = fn_80211480(id % 1000000);
+    ItemParamEntry_unk* entry = fn_80211480(id % 1000000);
     if (entry == 0) {
         return 0;
     }
-    level = id / 1000000;
+    int level = id / 1000000;
     if (slot < 0) {
         slot = 0x100;
     }
@@ -323,7 +288,7 @@ int ItemParamEntry_unk::fn_80211940(int level) {
     int add = level * 1000000;
     for (int i = 0; i < 0x100; i++) {
         ItemParamEntry_unk* entry = fn_802114E0(sCount - 0x100 + i);
-        if (entry->mId == this->mId + add) {
+        if (entry->mId == mId + add) {
             return entry->mId;
         }
     }
@@ -338,7 +303,7 @@ int ItemParamEntry_unk::fn_80211940(int level) {
                 for (unsigned int j = 0; j < 0x80; j++) {
                     int count = fn_80206B68();
                     WeaponParamEntry_unk* weapon = fn_80206B70(count + j - 0x80);
-                    WeaponParamEntry_unk* base = fn_80206C50(this->mId);
+                    WeaponParamEntry_unk* base = fn_80206C50(mId);
                     if (weapon->mId < 0 && base != 0) {
                         weapon->fn_80212840(base, level);
                         return entry->mId;
@@ -348,7 +313,7 @@ int ItemParamEntry_unk::fn_80211940(int level) {
                 for (unsigned int j = 0; j < 0x80; j++) {
                     int count = fn_8020EE58();
                     EquipParamEntry_unk* equip = fn_8020EE60(count + j - 0x80);
-                    EquipParamEntry_unk* base = fn_8020EFEC(this->mId);
+                    EquipParamEntry_unk* base = fn_8020EFEC(mId);
                     if (equip->mId < 0 && base != 0) {
                         equip->fn_80212C34(base, level);
                         return entry->mId;
@@ -366,27 +331,27 @@ int ItemParamEntry_unk::fn_80211940(int level) {
 bool ItemParamEntry_unk::fn_802124B4(int level) {
     for (int i = 0; i < 0x100; i++) {
         ItemParamEntry_unk* entry = fn_802114E0(sCount - 0x100 + i);
-        if (entry->mId == this->mId + level * 1000000) {
+        if (entry->mId == mId + level * 1000000) {
             return true;
         }
     }
     for (int i = 0; i < 0x100; i++) {
         ItemParamEntry_unk* entry = fn_802114E0(sCount - 0x100 + i);
         if (entry->mId < 0) {
-            if (fn_80206B9C(this->mId)) {
+            if (fn_80206B9C(mId)) {
                 for (unsigned int j = 0; j < 0x80; j++) {
                     int count = fn_80206B68();
                     WeaponParamEntry_unk* weapon = fn_80206B70(count + j - 0x80);
-                    WeaponParamEntry_unk* base = fn_80206C50(this->mId);
+                    WeaponParamEntry_unk* base = fn_80206C50(mId);
                     if (weapon->mId < 0 && base != 0) {
                         return true;
                     }
                 }
-            } else if (fn_8020EF04(this->mId)) {
+            } else if (fn_8020EF04(mId)) {
                 for (unsigned int j = 0; j < 0x80; j++) {
                     int count = fn_8020EE58();
                     EquipParamEntry_unk* equip = fn_8020EE60(count + j - 0x80);
-                    EquipParamEntry_unk* base = fn_8020EFEC(this->mId);
+                    EquipParamEntry_unk* base = fn_8020EFEC(mId);
                     if (equip->mId < 0 && base != 0) {
                         return true;
                     }
@@ -401,14 +366,14 @@ bool ItemParamEntry_unk::fn_802124B4(int level) {
 // inferred: removes an upgraded item (and its weapon or equipment)
 void ItemParamEntry_unk::fn_80212714() {
     if (this != 0) {
-        if (fn_80206B9C(this->mId)) {
-            WeaponParamEntry_unk* weapon = fn_80206C50(this->mId);
+        if (fn_80206B9C(mId)) {
+            WeaponParamEntry_unk* weapon = fn_80206C50(mId);
             weapon->mId = -1;
-        } else if (fn_8020EF04(this->mId)) {
-            EquipParamEntry_unk* equip = fn_8020EFEC(this->mId);
+        } else if (fn_8020EF04(mId)) {
+            EquipParamEntry_unk* equip = fn_8020EFEC(mId);
             equip->mId = -1;
         }
-        this->mId = -1;
+        mId = -1;
     }
 }
 
@@ -424,19 +389,19 @@ extern "C" void fn_80212790() {
 }
 
 // inferred: builds the upgraded weapon of a level from its base weapon
-// inferred: `base` is const (the original loads base->mId before saving r31)
+// codegen: `base` is const (the original loads base->mId before saving r31)
 void WeaponParamEntry_unk::fn_80212840(const WeaponParamEntry_unk* base, int level) {
     WeaponParamEntry_unk* orig = fn_80206B14(base->mKind, base->mId % 1000);
     level += base->mId / 1000;
     *this = *orig;
-    this->mId = orig->mId + level * 1000;
-    int bonus = IP_MIN(level, 15) * 200 + IP_MIN(IP_MAX(level - 15, 0), 15) * 100 +
-                IP_MIN(IP_MAX(level - 30, 0), 20) * 50 + IP_MAX(level - 50, 0) * 20;
+    mId = orig->mId + level * 1000;
+    int bonus = MIN(level, 15) * 200 + MIN(IP_MAX(level - 15, 0), 15) * 100 +
+                MIN(IP_MAX(level - 30, 0), 20) * 50 + IP_MAX(level - 50, 0) * 20;
     float sum = orig->m00 + orig->m04;
     if (sum > 0.001f) {
         float ratio = orig->m00 / sum;
-        this->m00 += bonus * ratio;
-        this->m04 += bonus * (1.0f - ratio);
+        m00 += bonus * ratio;
+        m04 += bonus * (1.0f - ratio);
     }
 }
 
@@ -447,14 +412,14 @@ void EquipParamEntry_unk::fn_80212C34(const EquipParamEntry_unk* base, int level
     level += base->mId / 1000;
     *this = *orig;
     int bonus = level * 30;
-    this->mId = orig->mId + level * 1000;
+    mId = orig->mId + level * 1000;
     if (orig->fn_8020EF4C()) {
         bonus += level * 30;
     }
     float sum = orig->m08 + orig->m0C;
     if (sum > 0.001f) {
         float ratio = orig->m08 / sum;
-        this->m08 += bonus * ratio;
-        this->m0C += bonus * (1.0f - ratio);
+        m08 += bonus * ratio;
+        m0C += bonus * (1.0f - ratio);
     }
 }

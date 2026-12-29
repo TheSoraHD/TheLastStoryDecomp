@@ -11,19 +11,8 @@
 #include "MP/Manager2.h"
 #include "MP/D2AMpMenuMessageList.h"
 #include "MP/D2AMpMenuLobby.h"
-
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-
-extern "C" int DWC_GetNumConnectionHost();
-extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
-extern "C" int fn_806A8E70();
-
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
-class GameTask;
-extern "C" GameTask* lbl_8087F430;
-
-// inferred: debug text drawing
+#include "sdk/dwc.h"
+#include "game/GameTask.h"
 
 static inline bool IsRepeated_unk(int button) {
     return (lbl_8087EF70 != 0 ? fn_800A55AC(lbl_8087EF70, 0, button) : 0) != 0;
@@ -45,8 +34,7 @@ static inline int IsTriggered_unk(int button) {
 
 namespace MP {
 
-
-// inferred: const (the store of the __sinit is scheduled after the reload of the return address)
+// codegen: const (the store of the __sinit is scheduled after the reload of the return address)
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");
 D2AMpMenuMessageList* D2AMpMenuMessageList::sInstance;
 int D2AMpMenuMessageList::sPage;
@@ -75,10 +63,6 @@ D2AMpMenuMessageList::~D2AMpMenuMessageList() {
     }
 }
 
-// inferred: layout of a task
-static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* t) {
-    return &t->mData.m10;
-}
 // inferred: the texts of the button marks (body of fn_804C38C0, inlined in the open state)
 static inline void ShowTexts_unk(D2AMpMenuMessageList* list, int show) {
     if (SetConfig::sInstance->mControl.mInTacviewType == 0) {
@@ -93,7 +77,7 @@ static inline void ShowTexts_unk(D2AMpMenuMessageList* list, int show) {
     SetPaneText_unk(LayoutOf_unk(list->m48), "string0033(1)", show != 0 ? lbl_8087F86C->Get_unk(0x138) : L"");
     SetPaneText_unk(LayoutOf_unk(list->m48), "string0034(1)", show != 0 ? lbl_8087F86C->Get_unk(0x138) : L"");
 }
-// inferred: changes the state (one inline level above fn_804C35F0 in the original)
+// codegen: changes the state (one inline level above fn_804C35F0 in the original)
 static inline void ChangeState_unk(D2AMpMenuMessageList* list, int state) {
     list->fn_804C35F0(state);
 }
@@ -122,10 +106,6 @@ int D2AMpMenuMessageList::vf0C() {
     return 0;
 }
 
-// inferred: texts of the open state
-static inline void Open_unk(D2AMpMenuMessageList* list) {
-    ShowTexts_unk(list, 1);
-}
 void D2AMpMenuMessageList::fn_804C35F0(int state) {
     if (m94 != state && state >= 0) {
         int prev = m94;
@@ -138,7 +118,7 @@ void D2AMpMenuMessageList::fn_804C35F0(int state) {
         case 1:
             vf1C();
             Play_unk(m48, 0, 1.0f);
-            Open_unk(this);
+            ShowTexts_unk(this, 1);
             mB0 = 0.0f;
             break;
         case 3:
@@ -223,22 +203,22 @@ int D2AMpMenuMessageList::fn_804C4150(int count) {
         if (--mAC < 0) {
             mAC += 10;
         }
-        (&lbl_8087F0A8->mInput)->fn_80124BFC(0, 1);
+        lbl_8087F0A8->mInput.fn_80124BFC(0, 1);
     } else if (IsMenuDir_unk(1, 0x19)) {
         if (++mAC >= 10) {
             mAC -= 10;
         }
-        (&lbl_8087F0A8->mInput)->fn_80124BFC(1, 1);
+        lbl_8087F0A8->mInput.fn_80124BFC(1, 1);
     } else if (IsMenuDir_unk(2, 0x17)) {
         if (--sPage < 0) {
             sPage += 4;
         }
-        (&lbl_8087F0A8->mInput)->fn_80124BFC(2, 1);
+        lbl_8087F0A8->mInput.fn_80124BFC(2, 1);
     } else if (IsMenuDir_unk(3, 0x18)) {
         if (++sPage >= 4) {
             sPage -= 4;
         }
-        (&lbl_8087F0A8->mInput)->fn_80124BFC(3, 1);
+        lbl_8087F0A8->mInput.fn_80124BFC(3, 1);
     }
     if (cursor != mAC || page != sPage) {
         fn_80117228(3);
@@ -246,11 +226,11 @@ int D2AMpMenuMessageList::fn_804C4150(int count) {
     }
     if (IsTriggered_unk(4) != 0) {
         fn_80117228(1);
-        (&lbl_8087F0A8->mInput)->fn_80124BFC(4, 1);
+        lbl_8087F0A8->mInput.fn_80124BFC(4, 1);
         result = 1;
     } else if (IsTriggered_unk(5) != 0) {
         fn_80117228(2);
-        (&lbl_8087F0A8->mInput)->fn_80124BFC(5, 1);
+        lbl_8087F0A8->mInput.fn_80124BFC(5, 1);
         result = 2;
     }
     return result;
@@ -283,7 +263,7 @@ void D2AMpMenuMessageList::fn_804C4530() {
             ChangeState_unk(this, 3);
         }
     }
-    if ((&lbl_8087F0A8->mInput)->fn_801231D0(0x34) != 0) {
+    if (lbl_8087F0A8->mInput.fn_801231D0(0x34) != 0) {
         fn_80117228(2);
         ChangeState_unk(this, 3);
     }
@@ -337,7 +317,8 @@ void D2AMpMenuMessageList::fn_804C50C0() {
             const wchar_t* text = msg->mText.c_str();
             if (text != 0) {
                 float off = i == mAC ? scroll : 0.0f;
-                lbl_8087EEB0->fn_80061AE4(pos.x - off, pos.y, -100.0f, 17.0f, 17.0f, msg->mText.c_str(), -1, 1, 1, 0, 1, 0xFF000000, 0.0f, 0.0f, 0.0f, pos.x - width * scale, width, scale);
+                lbl_8087EEB0->fn_80061AE4(pos.x - off, pos.y, -100.0f, 17.0f, 17.0f, msg->mText.c_str(), -1, 1, 1, 0,
+                                          1, 0xFF000000, 0.0f, 0.0f, 0.0f, pos.x - width * scale, width, scale);
                 if (i == mAC) {
                     float w = fn_8006EF48(lbl_8087EEC8, 17.0f, msg->mText.c_str(), 1, 1, 0.0f);
                     if (scroll > w) {

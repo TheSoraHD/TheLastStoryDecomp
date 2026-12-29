@@ -1,24 +1,14 @@
+#include "db/ReverbPresetParam_unk.h"
 #include "atn/Csv.h"
 #include "atn/LoadManager.h"
 #include "atn/AudioDevice.h"
 #include "atn/Memory.h"
-
-extern "C" unsigned long strlen(const char* s);
-extern "C" int atoi(const char* s);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
-
-struct ReverbPreset_unk;
+#include "atn/Util_unk.h"
 
 // inferred: sound engine (lbl_8087EE90): clears its reverb presets / adds one
 
 #include "db/ReverbPreset_unk.h"
+#include <stdlib.h>
 
 // inferred: chara ids of the players (fn_80219544) and a second id list searched by fn_80219558
 // (db/PlayerParam_unk uses fn_80219558 as "player index of a chara id")
@@ -83,8 +73,8 @@ extern "C" void fn_802196D0() {
     atn::Csv csv;
     if (sEntries == 0 && lbl_8087EE90 != 0) {
         unsigned long size;
-        void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
-        csv.SetData((const char*)data, size);
+        char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+        csv.SetData(data, size);
         while (csv.fn_8005BBF8() != 0) {
             const char* field = csv.fn_8005B9CC();
             if (*field == ';' || *field == '#') {
@@ -97,7 +87,7 @@ extern "C" void fn_802196D0() {
         }
         sEntries = new ((MemoryTag)12, "", "", 0) ReverbPreset_unk[sCount];
         lbl_8087EE90->fn_8004A03C();
-        csv.SetData((const char*)data, size);
+        csv.SetData(data, size);
         int i = 0;
         while (csv.fn_8005BBF8() != 0) {
             const char* field = csv.fn_8005B9CC();

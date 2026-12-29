@@ -4,12 +4,9 @@
 #include "game/GameVoice.h"
 #include "macros.h"
 #include "atn/ColliBase.h"
-
-extern "C" int rand();
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-// inferred: field (lbl_8087F430, as in game/CharaTask.cpp)
-extern "C" GameTask* lbl_8087F430;
+#include <stdlib.h>
+#include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 namespace chr {
 
@@ -34,15 +31,9 @@ ControlStagger::ControlStagger(Chara_unk* chara, int time, int kind)
     mTime = time;
     mChara->mFlag5 = 0;
     mChara->fn_8016DA4C();
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->HasC48_unk()) {
-        mChara->fn_80154344();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag31_unk(this);
+    LeaveC48_unk(this);
+    LeaveFlag6_unk(this);
     atn::ColliResult_unk result;
     int motion = 0x11;
     int loop = 1;
@@ -101,10 +92,7 @@ ControlStagger::ControlStagger(Chara_unk* chara, int time, int kind)
         }
     }
     Motion_unk* mot = &mChara->mMotion;
-    mot->m34C = 1;
-    mot->mTracks[0].m20 = 1.0f;
-    mot->fn_80097C08(0, motion, 0.0f, loop, 0, 1, 0.1f);
-    mot->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*mot, motion, loop, 0);
     if (lbl_8087F498 != 0) {
         if (kind == 2) {
             lbl_8087F498->fn_803EA77C(mChara, 0x11, 0, 1.0f, 10.0f);
@@ -153,22 +141,13 @@ static inline void Front4_unk(atn::Vector3* out, Chara_unk* c) {
 ControlSlip::ControlSlip(Chara_unk* chara, int stop) : ControlBase(chara), mStop(stop) {
     chara->m560 = 0x63;
     Motion_unk* motion = &mChara->mMotion;
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag31_unk(this);
+    LeaveFlag6_unk(this);
     mChara->fn_8016DA4C();
     mChara->mFlag5 = 0;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x8E, 0.0f, 0, 1, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x8E, 0, 1);
     Front4_unk(&mDir, mChara);
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x11, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0x11);
     if (lbl_8087F498 != 0 && rand() % 2 == 0) {
         lbl_8087F498->fn_803EA77C(mChara, 0x12, 0x2D, 1.0f, 10.0f);
     }
@@ -189,7 +168,7 @@ ControlSlip::ControlSlip(Chara_unk* chara, int stop) : ControlBase(chara), mStop
     }
 }
 
-// inferred: motion and frame first, read through `motion` (mChara in r5 as in the original)
+// codegen: motion and frame first, read through `motion` (mChara in r5 as in the original)
 int ControlSlip::vf0C() {
     Motion_unk* motion = &mChara->mMotion;
     float frame = motion->mTracks[0].m08;

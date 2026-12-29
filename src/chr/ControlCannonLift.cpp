@@ -12,58 +12,19 @@
 #include <boost/bind.hpp>
 #include "game/Input_unk.h"
 #include "game/MapTask.h"
+#include "game/StartMotion_unk.h"
 
-#include "gmk/Cannonball.h"
-
-// inferred: arena mode object (lbl_8087F610, class unknown); slots of the cannons
 #include "MP/PPRequestData_unk.h"
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
-extern "C" MP::Manager2* lbl_8087F610;
 
 #include "atn/net/Manager.h"
-extern "C" atn::net::Manager* lbl_8087F628;
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
-extern "C" GameTask* lbl_8087F430;
 
 #include "game/Em208Queen.h"
 
-
 // inferred: offset of the point of the queen hit by the shots
 static atn::Vector3 sQueenOffset_unk(3.882f, 98.679f, 10.846f);
-
-// inferred: inlined here (the local static is shared with the out-of-line copy in CharaTask.cpp)
-inline CharaListeners_unk* fn_8014F8F4() {
-    static CharaListeners_unk sListeners;
-    return &sListeners;
-}
-// inferred: inlined copy of CharaListeners_unk::fn_8014F860 (name invented)
-static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
-    if (listeners->mEnabled != 0) {
-        for (int i = 0; i < (int)listeners->mList.size(); i++) {
-            CharaListener_unk& listener = listeners->mList[i];
-            if (listener.mId == -1 || id == listener.mId) {
-                listener.mFunc(id, (CharaTask*)chara, arg);
-            }
-        }
-    }
-}
-
-// inferred: names invented
-inline int GetEnabled_unk() {
-    return fn_8014F8F4()->mEnabled;
-}
-inline void SetEnabled_unk(int enabled) {
-    fn_8014F8F4()->mEnabled = enabled;
-}
-
-// inferred: weak copy 0x8013C38C (address of the position), inlined here
-inline atn::Vector3* CharaTask::fn_8013C38C() {
-    return &mPos;
-}
+// inferred: after sQueenOffset_unk, which goes before the local static of the listeners in .bss
+#include "game/CharaListeners_unk.h"
+#include "game/CharaPos_unk.h"
 
 // inferred: position of the point hit by the shots (name invented)
 inline atn::Vector3 GetQueenPoint_unk(Em208Queen* queen) {
@@ -78,7 +39,7 @@ inline atn::Vector3 GetQueenPoint_unk(Em208Queen* queen) {
 // inferred: distance between two points (name invented)
 inline float Dist_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 d = a - b;
-    return PSVECMag(&d);
+    return d.Length_unk();
 }
 
 // inferred: vector rotated by a matrix (by value; name invented)
@@ -98,17 +59,13 @@ inline atn::Vector3 GetFrontDir_unk(const chr::ControlBase* control) {
     return dir;
 }
 
-
 namespace chr {
 
 ControlCannonLift::ControlCannonLift(Chara_unk* chara, GimmickCommon* cannon)
     : ControlBase(chara), mCannon(static_cast<gmk::Cannonball*>(cannon)), m0C(true), m0D(false), m0E(false) {
     chara->m560 = 0x20;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x6C, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 2.0f;
+    StartMotionB_unk(*m, 0x6C, 0, 0, 2.0f);
     mChara->fn_801446F0();
 }
 
@@ -180,7 +137,7 @@ int ControlCannonLift::vf0C() {
             msg.m10 = mChara;
             mCannon->vf40(&msg);
         }
-    } else if (chara->mType == 0 && (&lbl_8087F0A8->mInput)->fn_801240B4(0x20)) {
+    } else if (chara->mType == 0 && lbl_8087F0A8->mInput.fn_801240B4(0x20)) {
         m0C = true;
     } else {
         m0C = false;
@@ -200,7 +157,7 @@ int ControlCannonLift::vf0C() {
 
 boost::function<void()> ControlCannonLift::vf10() const {
     if (m0C) {
-        return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara,
+        return boost::bind(&CharaTask::fn_80178208, mChara,
                            new ((MemoryTag)1, "", "", 0) ControlCannonTarget(mChara));
     }
     return ControlBase::vf10();
@@ -229,10 +186,7 @@ ControlCannonThrow::ControlCannonThrow(Chara_unk* chara, const atn::Vector3& dir
     : ControlBase(chara), m08(dir), m14(speed) {
     chara->m560 = 0x22;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x70, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*m, 0x70, 0, 0);
     mChara->fn_801446F0();
 }
 
@@ -248,13 +202,13 @@ int ControlCannonThrow::vf0C() {
             Mtx mtx;
             PSMTXRotRad(mtx, 'y', queen->mRot.y);
             atn::Vector3 point = queen->mPos + MultVec_unk(mtx, sQueenOffset_unk);
-            if (PSVECMag(&(point - m08)) < m14) {
+            if ((point - m08).Length_unk() < m14) {
                 GimmickMsg_unk msg;
                 msg.mType = 6;
                 msg.mVec = point;
                 msg.m10 = mChara;
                 msg.m04 = 0x32;
-                ((GimmickCommon*)mChara->m1208)->vf40(&msg);
+                mChara->m1208->vf40(&msg);
                 mChara->m1208 = 0;
                 return 0;
             }
@@ -289,12 +243,9 @@ ControlCannonTarget::ControlCannonTarget(Chara_unk* chara) : ControlMoveCursor(c
     Chara_unk* c = mChara;
     c->m560 = 0x21;
     Motion_unk* motion = mChara->GetModel_unk();
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x6F, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x6F, 0, 0);
     m08 = *mChara->fn_8013C38C() + GetFrontDir_unk(this) * 30.0f;
-    gmk::Cannonball* cannon = (gmk::Cannonball*)mChara->m1208;
+    gmk::Cannonball* cannon = mChara->m1208;
     m28 = cannon->fn_803FB830();
     SetAim_unk();
 }
@@ -327,10 +278,10 @@ int ControlCannonTarget::vf0C() {
                 queen2->m1544 = 1;
             }
         }
-        if ((&lbl_8087F0A8->mInput)->fn_801231D0(0x21)) {
+        if (lbl_8087F0A8->mInput.fn_801231D0(0x21)) {
             m2C = 1;
             ret = 1;
-        } else if ((&lbl_8087F0A8->mInput)->fn_801231D0(0x1F)) {
+        } else if (lbl_8087F0A8->mInput.fn_801231D0(0x1F)) {
             mChara->fn_801750FC();
             ret = 1;
         }
@@ -341,7 +292,7 @@ int ControlCannonTarget::vf0C() {
 
 boost::function<void()> ControlCannonTarget::vf10() const {
     if (m2C != 0) {
-        return boost::bind(&CharaTask::fn_8017518C, (CharaTask*)mChara);
+        return boost::bind(&CharaTask::fn_8017518C, mChara);
     }
     return ControlBase::vf10();
 }

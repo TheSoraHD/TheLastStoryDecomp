@@ -9,7 +9,7 @@
 
 namespace std {
 
-// inferred: the extra inline level over rfind swaps the registers of the position and of the data
+// codegen: the extra inline level over rfind swaps the registers of the position and of the data
 // pointer (Event/Sequence fn_8053F818, atn/FileList fn_8006AC08, fn_8006AD24, fn_8006B2D8); atn/LH_Motion
 // (0x80476220) calls rfind directly
 template <class T, class Tr, class A>

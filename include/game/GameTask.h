@@ -302,4 +302,6 @@ public:
     int m5774;
 };
 
+extern "C" GameTask* lbl_8087F430; // inferred: the instance (game/GameTask.cpp)
+
 #endif

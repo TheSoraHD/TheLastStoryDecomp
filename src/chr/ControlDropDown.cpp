@@ -8,41 +8,17 @@
 #include "game/GameTask.h"
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
+#include "sdk/mtx.h"
+#include <stdlib.h>
+#include "math/SafeNormalize_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "MP/Manager2.h"
+#include "game/StartMotion_unk.h"
+#include "game/PlayerManager.h"
+#include "chr/ControlHelpers_unk.h"
 
-extern "C" int rand();
-extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, atn::Vector3* axb);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: length
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;    // inferred: player manager
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
-extern "C" MP::Manager2* lbl_8087F610;
-class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" GameTask* lbl_8087F430;
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
-// inferred: random float in [0, max] (name invented)
-static inline float RandTo_unk(float max) {
-    return max * ((float)(rand() % 1001) / 1000.0f);
-}
-// inferred: normalizes unless the vector is (almost) zero; name invented
-static inline void SafeNormalize_unk(atn::Vector3* v) {
-    if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
-        return;
-    }
-    PSVECNormalize(v, v);
-}
 
-// inferred: vector rotated by a matrix (by value; name invented)
-static inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {
-    atn::Vector3 r(v);
-    PSMTXMultVec(m, &r, &r);
-    return r;
-}
 
 // inferred: the same with the vector first (the arguments are evaluated from right to left)
 static inline atn::Vector3 RotYm_unk(const atn::Vector3& v, Mtx m) {
@@ -61,7 +37,7 @@ static inline atn::Vector3 Front_unk(const float& ry) {
 
 namespace chr {
 
-// inferred: speed of the character through an inline (mChara in r6 as in the original; name invented)
+// codegen: speed of the character through an inline (mChara in r6 as in the original; name invented)
 static inline float SpeedOf_unk(Chara_unk* chara) {
     return chara->m570;
 }
@@ -72,16 +48,13 @@ ControlDropDown::ControlDropDown(Chara_unk* chara, const atn::Vector3& vel)
       mSlowFrames(0) {
     chara->m560 = 0x5A;
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->mTracks[0].m0C = 1.0f;
-    motion->fn_80097C08(0, 0x68, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(*motion, 0x68, 0, 0);
     m08 = SpeedOf_unk(mChara);
     mVel.y = 0.0f;
     mStart = chara->mPos - vel * 5.0f - mChara->m574 * 3.0f;
     atn::Vector3 v = mChara->m574;
     v.y += -0.015f;
-    atn::VecAssign_unk(mChara->m574, v);
+    mChara->m574 = v;
 }
 
 inline void ControlDropDown::Land_unk(Motion_unk* motion) {
@@ -101,10 +74,6 @@ inline void ControlDropDown::End_unk() {
 // inferred: session manager by reference (the original reads the global again); names invented
 static inline MP::Manager2* const& Mp_unk() {
     return lbl_8087F610;
-}
-// inferred: setters of the position and of the movement of a character (names invented)
-static inline void SetPos_unk(CharaTask* c, const atn::Vector3& v) {
-    c->mPos = v;
 }
 static inline void SetMove_unk(CharaTask* c, const atn::Vector3& v) {
     c->m574 = v;
@@ -132,7 +101,7 @@ int ControlDropDown::vf0C() {
             mChara->m574 = v;
         }
         CharaTask* chara = mChara;
-        if (chara->mType != 2 && lbl_8087F430 != 0 && (lbl_8087F430->mFlags & 2) == 2) {
+        if (chara->mType != 2 && lbl_8087F430 != 0 && lbl_8087F430->IsFlag_unk(2)) {
             atn::Vector3 d = chara->mPos - mStart;
             int lost = d.y < -500.0f;
             if (IsOver_unk(lbl_8087F610, mSlowFrames)) {
@@ -145,8 +114,7 @@ int ControlDropDown::vf0C() {
             }
             if (mChara->mType == 0 && !lost) {
                 atn::Vector3 top;
-                atn::Vector3 bottom;
-                bottom = top = mChara->mPos;
+                atn::Vector3 bottom = top = mChara->mPos;
                 bottom.y -= 500.0f;
                 if (Colli_unk()->fn_8004ED34(0, &top, &bottom, mChara->fn_80179D44() | 0x80000000, 0, 0) == 0) {
                     lost = 1;
@@ -171,7 +139,7 @@ int ControlDropDown::vf0C() {
                     CharaTask* leader = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
                     if (leader != 0) {
                         Mtx r;
-                        PSMTXRotRad(r, 'y', RandTo_unk(6.2831855f));
+                        PSMTXRotRad(r, 'y', 6.2831855f * ((float)(rand() % 1001) / 1000.0f));
                         SetPos_unk(mChara, leader->mPos + RotYm_unk(Front_unk(leader->mRot.y), r) * 5.0f);
                     }
                 } else {
@@ -184,29 +152,33 @@ int ControlDropDown::vf0C() {
                         atn::ColliResult_unk result;
                         for (int i = 0; i < 4; i++) {
                             float t = 30.0f * (i + 1);
-                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t), &(mStart + fwd * t - up * t * 2.0f), 0x80000000, 0, 0) &&
+                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t),
+                                                          &(mStart + fwd * t - up * t * 2.0f), 0x80000000, 0, 0) &&
                                 PSVECDotProduct(&result.m28, &up) >= 0.8660254f) {
                                 SetPos_unk(mChara, result.m10);
                                 break;
                             }
-                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t), &(mStart - fwd * t - up * t * 2.0f), 0x80000000, 0, 0) &&
+                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t),
+                                                          &(mStart - fwd * t - up * t * 2.0f), 0x80000000, 0, 0) &&
                                 PSVECDotProduct(&result.m28, &up) >= 0.8660254f) {
                                 SetPos_unk(mChara, result.m10);
                                 break;
                             }
-                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t), &(mStart + side * t - up * t * 2.0f), 0x80000000, 0, 0) &&
+                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t),
+                                                          &(mStart + side * t - up * t * 2.0f), 0x80000000, 0, 0) &&
                                 PSVECDotProduct(&result.m28, &up) >= 0.8660254f) {
                                 SetPos_unk(mChara, result.m10);
                                 break;
                             }
-                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t), &(mStart - side * t - up * t * 2.0f), 0x80000000, 0, 0) &&
+                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t),
+                                                          &(mStart - side * t - up * t * 2.0f), 0x80000000, 0, 0) &&
                                 PSVECDotProduct(&result.m28, &up) >= 0.8660254f) {
                                 SetPos_unk(mChara, result.m10);
                                 break;
                             }
                         }
                     }
-                    GameScene* routes = lbl_8087F430 != 0 ? (GameScene*)lbl_8087F430->m10D8 : 0;
+                    GameScene* routes = lbl_8087F430 != 0 ? lbl_8087F430->m10D8 : 0;
                     if (routes != 0) {
                         int point = routes->fn_803C1560(&mChara->mPos, 0, 0, 0, 0, -1.0f);
                         if (point > 0) {

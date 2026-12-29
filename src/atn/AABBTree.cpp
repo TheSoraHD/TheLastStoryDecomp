@@ -1,12 +1,11 @@
 #include "atn/AABBTree.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/Camera_unk.h"
 #include "atn/AABB_unk.h"
 #include "atn/Memory.h"
 #include "atn/RenderManager.h"
 #include "atn/RenderSetting_unk.h"
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 
 namespace atn {
 
@@ -23,7 +22,7 @@ static inline void* TestArg_unk(void* const& frustum) {
     return frustum;
 }
 
-// inferred: the pointer reaches the first test through a copy that the register allocator merges (r24): the original sets up
+// codegen: the pointer reaches the first test through a copy that the register allocator merges (r24): the original sets up
 // `mr r3, r24` (0x80045AB0) one instruction later than `addi r4, r27, 0x1c` (0x80045AAC), and the other way round in the test
 // of the children (0x80045AF8)
 void AABBTree::vf18(RenderManager* view) {
@@ -47,7 +46,7 @@ AABBTree::Node::~Node() {
 }
 
 void AABBTree::Node::fn_80045C88(void* frustum, int* visible) {
-    ((void)0); // inferred: keeps the recursive inlining to one level, as in the original
+    RELEASE_ASSERT_UNK; // codegen: keeps the recursive inlining to one level, as in the original
     int vis = ((const Frustum_unk*)frustum)->fn_800502A8(&mBounds.mMin);
     visible[mIndex] = vis;
     if (vis != 0) {
@@ -60,21 +59,13 @@ void AABBTree::Node::fn_80045C88(void* frustum, int* visible) {
     }
 }
 
-// inferred: center of the box through an interpolation (the one of `mid` in fn_80045D7C has one more inlined level than
-// the others); names invented
-static inline Vector3 LerpPoint_unk(const Vector3& a, const Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-static inline Vector3 CenterOf_unk(const AABB_unk& box) {
-    return LerpPoint_unk(box.mMin, box.mMax, 0.5f);
-}
 
 AABBTree::Node* AABBTree::Node::fn_80045D7C(const AABB_unk* box, int depth) {
     mBounds = mBounds.Merge_unk(*box);
     if (depth == 10) {
         return this;
     }
-    Vector3 mid = CenterOf_unk(mArea);
+    Vector3 mid = (mArea.mMax - mArea.mMin) * 0.5f + mArea.mMin;
     Vector3 offset = box->mMax - mid;
     AABB_unk areas[4];
     int count = 0;

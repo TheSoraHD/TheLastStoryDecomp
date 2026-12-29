@@ -1,4 +1,6 @@
 #include "game/Em314Ivy.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/EffectSystem_unk.h"
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
@@ -14,22 +16,18 @@
 #include "math/Vec.h"
 #include "atn/DrawHelper.h"
 #include "game/GameSceneFind_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/SoundRef.h"
+#include "game/PlayerManager.h"
+#include "sdk/msl.h"
+#include <stdlib.h>
+#include "game/EnemySteps_unk.h"
+#include "math/VecAssign_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 // inferred: color as four floats (name invented)
 typedef EffectColor_unk IvyColor_unk;
-extern "C" GameTask* lbl_8087F430;
 // inferred: path of a route point (8 bytes; as in gmk/MeetingSpot.cpp)
 #include "game/U16Table_unk.h"
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: sound effects of the ivy
 static const char* const sSounds_unk[] = {"SE_EM314_004"};
@@ -39,16 +37,12 @@ extern "C" atn::SoundRef fn_80310314(int id, const void* pos) {
     return fn_800C344C(sSounds_unk[id], pos, 0, -1, 1.0f);
 }
 
-// inferred: node position (name invented, as in game/Em205Ogre.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 Em314Ivy::Em314Ivy(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0.0f, info->m14, 0.0f),
 
       m14E0(1e16f), m14E4(0), m14EC(0),
-      m14F0(0), m14F4(0), m14F8(0), m14FC(0.0f), m1500(0.0f), m1504(0.0f), m1508(0.0f), m150C(0), m15A0(1), m15A4(0), m15A8(0), m15AC(0), m15B0(-1), m15B4(0), m15B8(0) {
+      m14F0(0), m14F4(0), m14F8(0), m14FC(0.0f), m1500(0.0f), m1504(0.0f), m1508(0.0f), m150C(0), m15A0(1), m15A4(0),
+      m15A8(0), m15AC(0), m15B8(0) {
     char name[0x100];
     char path[0x100];
     if (fn_805A3D68(name, info->m2C)) {
@@ -59,7 +53,7 @@ Em314Ivy::Em314Ivy(atn::Task* parent, EnemyInfo_unk* info)
     m14B4.vf0C(path);
 }
 
-// inferred: appends a hit sphere to a list (the sphere is evaluated before the list: register order of the
+// codegen: appends a hit sphere to a list (the sphere is evaluated before the list: register order of the
 // inlined push_back of the original)
 static inline void PushSphere_unk(const CharaTask::Item14_unk& sphere, atn::SimpleVector<CharaTask::Item14_unk>& list) {
     list.push_back(sphere);
@@ -67,7 +61,7 @@ static inline void PushSphere_unk(const CharaTask::Item14_unk& sphere, atn::Simp
 
 Em314Ivy::~Em314Ivy() {}
 
-// inferred: appends the spheres of one list to another (name invented; register order of vf0C); defined after
+// codegen: appends the spheres of one list to another (name invented; register order of vf0C); defined after
 // vf10: the weak copy of the Item14_unk constructor (and its 5.0f in .sdata2) comes out behind vf10
 static inline void PushSpheres_unk(atn::SimpleVector<CharaTask::Item14_unk>& from, atn::SimpleVector<CharaTask::Item14_unk>& to);
 
@@ -84,24 +78,21 @@ int Em314Ivy::vf0C() {
         return 0;
     }
     fn_80310C64((const char*)m14B4.fn_80470580(), m14B4.fn_8047059C());
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     fn_80310C64((const char*)m14B4.fn_80470580(), m14B4.fn_8047059C());
     vfFC();
     GameScene* scene = lbl_8087F430 != 0 ? lbl_8087F430->m10D8 : 0;
     if (scene != 0) {
         int point = scene->fn_803C1560(&mPos, 0, 0, mC58.m0C.mA0, 1, -1.0f);
         if (point > 0) {
-            GameScene* table = (GameScene*)scene; // inferred: route tables of the scene
+            GameScene* table = scene; // inferred: route tables of the scene
             int count = table->m74;
-            mPoints.push_back(&table->m98.mData[point - 1]);
+            mPoints.push_back(&table->m98[point - 1]);
             for (int i = 1; i <= count; i++) {
                 if (mPoints.size() >= 0x20) {
                     break;
                 }
-                if (i == table->mA0.mData[point - 1].fn_803CD958(i - 1)) {
+                if (i == table->mA0[point - 1].fn_803CD958(i - 1)) {
                     mPoints.push_back(&table->m98[i - 1]);
                 }
             }
@@ -120,7 +111,7 @@ int Em314Ivy::vf0C() {
                             break;
                         }
                     }
-                    if (!found && i == table->mA0.mData[from->mIndex - 1].fn_803CD958(i - 1)) {
+                    if (!found && i == table->mA0[from->mIndex - 1].fn_803CD958(i - 1)) {
                         more.push_back(p);
                     }
                 }
@@ -140,7 +131,7 @@ int Em314Ivy::vf0C() {
     mStatus.m18 |= 0x2000000;
     m14A8 &= ~0x04000000;
     vfFC();
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         m1510.clear();
         PushSpheres_unk(m624, m1510);
         m624.clear();
@@ -173,28 +164,26 @@ void Em314Ivy::fn_80310C64(const char* text, int length) {
         } else if (strcmp(key, "Strong") == 0) {
             m15AC = atoi(csv.fn_8005B9CC());
         } else if (strcmp(key, "CatchNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m15B0, &csv);
+            fn_805A4980(&m15B0, &csv);
         }
     } while (csv.fn_8005BBF8());
 }
 
-// inferred: collision capsule on the reference node (local helper: in a static inline the stack slots of its
+// codegen: collision capsule on the reference node (local helper: in a static inline the stack slots of its
 // vectors are those of the original; the node position copied with __VecCopy for the r3/r4 of the copy)
 static inline void UpdateColli_unk(Em314Ivy* p) {
     atn::Vector3 base = p->mPos;
     MtxPtr ref = p->mMotion.GetNodeMtx_unk("reference");
     if (ref != 0) {
-        __VecCopy(&base.x, &GetNodePos_unk(ref).x);
+        atn::VecAssign_unk(base, GetNodePos_unk(ref));
     }
-    p->m620 = p->m5B0;
-    p->m614 = base + p->m5A4;
-    p->m614.y += p->m620;
-    atn::Vector3 top = p->m614;
+    p->m614.mRadius = p->m5B0;
+    p->m614.mCenter = base + p->m5A4;
+    p->m614.mCenter.y += p->m614.mRadius;
+    atn::Vector3 top = p->m614.mCenter;
     atn::Vector3 head = top;
-    head.y += p->m5B4 - 2.0f * p->m620;
-    p->mColli.m3C = top;
-    p->mColli.m48 = head;
-    p->mColli.m54 = p->m620;
+    head.y += p->m5B4 - 2.0f * p->m614.mRadius;
+    SetCapsule_unk(p->mColli, top, head, p->m614.mRadius);
 }
 
 void Em314Ivy::vf10() {
@@ -208,15 +197,15 @@ void Em314Ivy::vf10() {
 }
 
 static inline void PushSpheres_unk(atn::SimpleVector<CharaTask::Item14_unk>& from, atn::SimpleVector<CharaTask::Item14_unk>& to) {
-    for (unsigned int i = 0; i < from.mSize; i++) {
-        to.push_back(from.mData[i]);
+    for (unsigned int i = 0; i < from.size(); i++) {
+        to.push_back(from[i]);
     }
 }
 
 void Em314Ivy::vf14() {
     fn_80149A30();
     if (m15B8 != 0) {
-        for (unsigned int i = 0; i < mPoints.mSize; i++) {
+        for (unsigned int i = 0; i < mPoints.size(); i++) {
             gs::MovePoint* p = mPoints.mData[i];
             lbl_8087EEB0->fn_80062C8C(16, p->mPos.x, p->mPos.y, p->mPos.z, 0.0f, p->m14, 5.0f,
                                       i == 0 ? 0xFFFFAA00 : 0xFFFFFF00);
@@ -236,7 +225,7 @@ int Em314Ivy::vf10C(HitMsg_unk* msg) {
 }
 
 void Em314Ivy::vf40(HitMsg_unk* msg) {
-    if (m15AC == 0 || (m14E4 != 0 && m14E4->mType != 0) || msg->mFlag31 || (mStatus.m0C & 0x20) == 0x20) {
+    if (m15AC == 0 || (m14E4 != 0 && m14E4->mType != 0) || msg->mFlag31 || mStatus.IsState_unk(0x20)) {
         if (m58C == 11 || m58C == 13) {
             m15A4 = 1;
         } else {
@@ -250,7 +239,7 @@ void Em314Ivy::vf40(HitMsg_unk* msg) {
             m15A4 = 1;
         }
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         mStatus.fn_8012D8B8();
         m54C |= 0x2000;
     }
@@ -298,13 +287,13 @@ void Em314Ivy::vf100(int state) {
                 fn_803132D0();
             }
         }
-        if (vfF8() == 0 && (m54C & 0x2000) == 0x2000) {
+        if (vfF8() == 0 && IsFlag54C_unk(0x2000)) {
             mC58.mC0 = 0;
         }
-        if (m624.mSize != 0) {
+        if (m624.size() != 0) {
             m1510.clear();
-            for (unsigned int i = 0; i < m624.mSize; i++) {
-                PushSphere_unk(m624.mData[i], m1510);
+            for (unsigned int i = 0; i < m624.size(); i++) {
+                PushSphere_unk(m624[i], m1510);
             }
             m624.clear();
         }
@@ -324,7 +313,7 @@ void Em314Ivy::vf100(int state) {
         if (n != 0 && m15A0 != 0) {
             GameScene* scene = lbl_8087F430 != 0 ? lbl_8087F430->m10D8 : 0;
             if (scene != 0) {
-                mPos = scene->fn_803C11A4(mPoints.mData[rand() % n]->mIndex);
+                mPos = scene->fn_803C11A4(mPoints[rand() % n]->mIndex);
             }
         }
         mFlag30 = 1;
@@ -359,8 +348,8 @@ void Em314Ivy::vf104() {
         (m137C & 0x400) == 0x400) {
         m15A8 = 1;
     }
-    if ((m1374 & 2) == 2 && (m54C & 0x2000) != 0x2000) {
-        *(volatile unsigned int*)&m54C |= 0x2000;
+    if ((m1374 & 2) == 2 && !IsFlag54C_unk(0x2000)) {
+        m54C |= 0x2000;
         if (m58C == 11 || m58C == 13) {
             m15A4 = 1;
         } else {
@@ -381,10 +370,10 @@ void Em314Ivy::vf104() {
     case 7:
         if (mFlag31) {
             vf100(9);
-            if (m1510.mSize != 0) {
+            if (m1510.size() != 0) {
                 m624.clear();
-                for (unsigned int i = 0; i < m1510.mSize; i++) {
-                    PushSphere_unk(m1510.mData[i], m624);
+                for (unsigned int i = 0; i < m1510.size(); i++) {
+                    PushSphere_unk(m1510[i], m624);
                 }
                 m1510.clear();
             }
@@ -448,10 +437,6 @@ void Em314Ivy::vf104() {
     }
 }
 
-// inferred: the effect manager (getter)
-static inline BattleTask* IvyEffect_unk() {
-    return lbl_8087F048;
-}
 
 // inferred: action of the current state (motion speed, the catch and its damage, the turn towards the target)
 void Em314Ivy::vf108() {
@@ -499,7 +484,7 @@ void Em314Ivy::vf108() {
             mFlag31 = 1;
             m150C = 0;
         }
-        if (mC58.mC0 != 0 && (m54C & 0x2000) == 0x2000 && m15A8 != 0 && lbl_8087F430 != 0 &&
+        if (mC58.mC0 != 0 && IsFlag54C_unk(0x2000) && m15A8 != 0 && lbl_8087F430 != 0 &&
             lbl_8087F430->fn_80375184() != 0) {
             m54C &= ~0x2000;
             m15A4 = 0;
@@ -514,7 +499,7 @@ void Em314Ivy::vf108() {
         float frame = mMotion.mTracks[0].m08;
         if (m14E4 == 0 && 22.0f <= frame && frame <= 30.0f) {
             if (mC58.mC4 != 0) {
-                m14E0 = PSVECSquareMag(&(mC58.mC4->mPos - mPos));
+                m14E0 = (mC58.mC4->mPos - mPos).LengthSq_unk();
             }
             if (m14E0 < m1508 * m1508) {
                 fn_8031319C(mC58.mC4);
@@ -531,8 +516,8 @@ void Em314Ivy::vf108() {
         }
         if (m14E4 == 0 && mC58.mC4 != 0) {
             atn::Vector3 d = mC58.mC4->mPos - mPos;
-            if (!((float)__fabs(PSVECSquareMag(&d)) < 1.1920929e-7f)) {
-                PSVECNormalize(&d, &d);
+            if (!(atn::Abs_unk(d.LengthSq_unk()) < 1.1920929e-7f)) {
+                d.Normalize_unk();
             }
             rot = d.ToRotation_unk();
         } else {
@@ -555,8 +540,8 @@ void Em314Ivy::vf108() {
                 }
                 if (m14E4 != 0 && m14E4->mType == 0 && m15AC != 0 && Inventory::instance_ != 0) {
                     (Inventory::instance_)->fn_8044D6AC(10);
-                    IvyEffect_unk()->fn_80107168(0x232D, 0, 0, 0, &m14E4->fn_801781B0(),
-                                                            &chr::lbl_807C7030, &IvyColor_unk(1.0f, 1.0f, 1.0f, 1.0f),
+                    Battle_unk()->fn_80107168(0x232D, 0, 0, 0, &m14E4->fn_801781B0(),
+                                                            &lbl_807C7030, &IvyColor_unk(1.0f, 1.0f, 1.0f, 1.0f),
                                                             1.0f);
                     lbl_8087F048->fn_801092C8(4, 0, 10, 0);
                 }
@@ -566,7 +551,7 @@ void Em314Ivy::vf108() {
         if (m14E4 != 0 && m14E4->mControl.get() != 0) {
             count = ((chr::ControlCaught*)m14E4->mControl.get())->mCount;
         }
-        if (m14E4 == 0 || !m14E4->CanAct_unk() || (m14E4->m54C & 0x2000) == 0x2000 || m14E4->m55C != 6 ||
+        if (m14E4 == 0 || !m14E4->CanAct_unk() || m14E4->IsFlag54C_unk(0x2000) || m14E4->m55C != 6 ||
             m14E4->m560 != 0x11 || vfF8() == 0 || m15A4 != 0 || count <= 0) {
             mFlag31 = 1;
             int state;
@@ -603,7 +588,7 @@ void Em314Ivy::vf108() {
         fn_8013CB68(rot, 0, dist, m568 * speed);
     }
     if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 8 && m14E4 != 0) {
-        if ((unsigned int)m14E4->mF1C == (unsigned int)m14E8) {
+        if (m14E4->mF1C == m14E8) {
             m14E4->mF1C = 0;
         }
         m14E4 = 0;
@@ -618,7 +603,7 @@ void Em314Ivy::fn_80312EF8() {
         mC58.mC4 = 0;
         m14E0 = 1e16f;
         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-            if (!p->CanAct_unk() || (p->m54C & 0x2000) == 0x2000) {
+            if (!p->CanAct_unk() || p->IsFlag54C_unk(0x2000)) {
                 continue;
             }
             if (p->m55C == 6) {
@@ -634,7 +619,7 @@ void Em314Ivy::fn_80312EF8() {
                 }
             }
             atn::Vector3 d = p->mPos - mPos;
-            float dist = PSVECSquareMag(&d);
+            float dist = d.LengthSq_unk();
             if (dist < m14E0) {
                 mC58.mC4 = p;
                 m14E0 = dist;
@@ -649,7 +634,7 @@ void Em314Ivy::fn_80312EF8() {
 }
 
 int Em314Ivy::vfF8() {
-    return mC58.mC0 != 0 && CanAct_unk() && (m54C & 0x2000) != 0x2000;
+    return mC58.mC0 != 0 && CanAct_unk() && !IsFlag54C_unk(0x2000);
 }
 
 void Em314Ivy::fn_8031319C(CharaTask* target) {
@@ -668,7 +653,7 @@ void Em314Ivy::fn_8031319C(CharaTask* target) {
             }
         }
         if (lbl_8087F430 != 0 && m14E4->mType != 2) {
-            fn_805A4A1C((SpecialFlag_unk*)&m15B0, m14E4->mType == 0 ? -1 : m14E4->m58);
+            fn_805A4A1C(&m15B0, m14E4->mType == 0 ? -1 : m14E4->m58);
         }
         fn_80310314(0, &m14E4->mPos);
         if (lbl_8087F498 != 0) {
@@ -687,7 +672,7 @@ void Em314Ivy::fn_803132D0() {
             (Inventory::instance_)->fn_8044D6AC(money);
             for (int i = 0; i < 5; i++) {
                 effect = lbl_8087F048;
-                effect->fn_80107168(0x232D, 0, 0, 0, &m14E4->fn_801781B0(), &chr::lbl_807C7030,
+                effect->fn_80107168(0x232D, 0, 0, 0, &m14E4->fn_801781B0(), &lbl_807C7030,
                             &IvyColor_unk(1.0f, 1.0f, 1.0f, 1.0f), 1.0f);
             }
             lbl_8087F048->fn_801092C8(4, 0, money, 0);

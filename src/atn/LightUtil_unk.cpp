@@ -40,7 +40,7 @@ extern "C" void fn_8007A100() {
     lbl_8087EEF8 = new ((MemoryTag)6, "", "", 0) LightList_unk;
 }
 
-// inferred: erase of one element of the vector (an inline erase with the count of the elements moved
+// codegen: erase of one element of the vector (an inline erase with the count of the elements moved
 // in a local: the size accessor in the check gives the reload of mSize of the original)
 static inline void EraseAt_unk(LightList_unk* v, int index) {
     Light_unk* dst = v->begin() + index;
@@ -62,8 +62,8 @@ void LightList_unk::fn_8007A154(int index) {
 }
 
 // The unsigned index makes MWCC increment i before the offset, as in the original
-void LightSet_unk::fn_8007A36C(LightList_unk* list, const atn::Vector3& pos, float radius, int arg) {
-    Clear_unk();
+LightSet_unk LightSet_unk::fn_8007A36C(LightList_unk* list, const atn::Vector3& pos, float radius, int arg) {
+    LightSet_unk set;
     int n = 4;
     if (list->mSize <= 4) {
         n = list->mSize;
@@ -71,14 +71,15 @@ void LightSet_unk::fn_8007A36C(LightList_unk* list, const atn::Vector3& pos, flo
     for (int i = 0; i < n; i++) {
         Light_unk* light = &list->mData[(unsigned int)i];
         if (light->mType != 0) {
-            fn_80079EFC(light, 0.0f);
+            set.fn_80079EFC(light, 0.0f);
         }
     }
+    return set;
 }
 
 // unsigned index as in fn_8007A36C
-void LightSet_unk::fn_8007A41C(LightList_unk* list) {
-    Clear_unk();
+LightSet_unk LightSet_unk::fn_8007A41C(LightList_unk* list) {
+    LightSet_unk set;
     int n = 4;
     if (list->mSize <= 4) {
         n = list->mSize;
@@ -86,9 +87,10 @@ void LightSet_unk::fn_8007A41C(LightList_unk* list) {
     for (int i = 0; i < n; i++) {
         Light_unk* light = &list->mData[(unsigned int)i];
         if (light->mType != 0) {
-            fn_80079EFC(light, 0.0f);
+            set.fn_80079EFC(light, 0.0f);
         }
     }
+    return set;
 }
 
 void LightList_unk::fn_8007A4CC() {

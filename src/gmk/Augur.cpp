@@ -8,31 +8,18 @@
 #include "game/NpcTask.h"
 #include "game/PlayerTask.h"
 #include "atn/RenderManager.h"
+#include <stdlib.h>
+#include "game/StartMotion_unk.h"
 
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
-extern "C" int rand();
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-
-extern "C" GameTask* lbl_8087F430;
 #include "game/U16Table_unk.h"
+#include "game/PlayerManager.h"
 
-// inferred: names invented
-static inline float LenSq_unk(atn::Vector3 v) {
-    return PSVECSquareMag(&v);
-}
-static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }
-static inline void SetRot_unk(CharaTask* chara, const atn::Vector3& rot) { chara->mRot = rot; }
 inline void SetSpeed_unk(CharaTask* chara) {
     chara->m580 = 0.0f;
     chara->m584 = 0.0f;
 }
 static inline void PlayMotion_unk(atn::Model* model, int motion, int arg3, int arg4) {
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->mTracks[0].m0C = 1.0f;
-    model->fn_80097C08(0, motion, 0.0f, arg3, arg4, 1, 0.1f);
+    StartMotion_unk(*model, motion, arg3, arg4);
 }
 
 namespace gmk {
@@ -141,7 +128,7 @@ void Augur::vf10() {
     if (m54 == 1) {
         return;
     }
-    if (LenSq_unk(atn::RenderManager::instance_->mCamera.mPos - m6C) > 250000.0f && mState == 2) {
+    if ((atn::RenderManager::instance_->mCamera.mPos - m6C).LengthSq_unk() > 250000.0f && mState == 2) {
         return;
     }
     switch (mState) {
@@ -228,7 +215,7 @@ CharaTask* Augur::fn_8041F434(CharaTask* last) {
         if (npc->m55C != 2) {
             continue;
         }
-        // inferred: the mask test written out (CharaTask::IsActive_unk goes through IsFlag_unk and reloads mFlags)
+        // codegen: the mask test written out (CharaTask::IsActive_unk goes through IsFlag_unk and reloads mFlags)
         bool active = (npc->mFlags & 4) != 4 && (npc->mFlags & 1) != 1;
         if (!active) {
             continue;
@@ -255,11 +242,11 @@ CharaTask* Augur::fn_8041F434(CharaTask* last) {
         if (point <= 0) {
             continue;
         }
-        int linked = lbl_8087F430->m10D8->mA0.mData[point - 1].fn_803CD958(mRoute - 1);
+        int linked = lbl_8087F430->m10D8->mA0[point - 1].fn_803CD958(mRoute - 1);
         if (linked <= 0) {
             continue;
         }
-        float dist = LenSq_unk(npc->mPos - m6C);
+        float dist = (npc->mPos - m6C).LengthSq_unk();
         if (dist < 6400.0f && dist > bestDist) {
             bestDist = dist;
             best = npc;
@@ -282,10 +269,7 @@ void Augur::fn_8041F6A4(int state) {
     case 2: {
         CharaTask* augur = mAugur;
         if (augur != 0) {
-            augur->mMotion.m34C = 1;
-            augur->mMotion.mTracks[0].m20 = 1.0f;
-            augur->mMotion.mTracks[0].m0C = 1.0f;
-            augur->mMotion.fn_80097C08(0, 0x9C, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(augur->mMotion, 0x9C, 1, 0);
         }
         break;
     }

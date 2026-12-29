@@ -17,9 +17,12 @@
 #include "game/MapPartsArea.h"
 #include "game/MapPartsRain.h"
 #include "game/GameTask.h"
+#include "atn/FileList.h"
+#include "atn/FilePath_unk.h"
+#include "sdk/msl.h"
+#include <stdlib.h>
+#include "game/MiniMapTask.h"
 
-extern "C" MiniMapTask* fn_804A7EA4(atn::Task* parent, const char* path); // inferred: creates the minimap (game/MiniMapTask.cpp)
-extern "C" GameTask* lbl_8087F430;
 
 TownTask* lbl_8087FA20;
 
@@ -48,7 +51,7 @@ struct TownNodeHolder_unk {
     TownNode_unk* mNode;
 };
 
-// inferred: creator of the task; not referenced (the task is created by another file), so the linker strips it,
+// codegen: creator of the task; not referenced (the task is created by another file), so the linker strips it,
 // but its "" literal stays at the start of the string pool. Name invented.
 TownTask* TownTask::Create_unk(atn::Task* parent, int type, int id, int subId) {
     return new ((MemoryTag)1, "", "", 0) TownTask(parent, type, id, subId);
@@ -95,12 +98,7 @@ int TownTask::vf0C() {
     return 0;
 }
 
-extern "C" PlayerManager* lbl_8087F8A0;
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-inline const ColorMatrixParam_unk& TownGetE_unk(const atn::Scene& p) {
-    return p.mColorMatrixSet != 0 ? p.mColorMatrix : lbl_8087EFA8->m324;
-}
 
 // inferred: helpers of vf10 (names invented)
 static inline unsigned int AtMostOne_unk(unsigned int n) {
@@ -151,7 +149,7 @@ static inline void CopyArea_unk(MapArea* dst, MapArea* src) {
     dst->mScene.mShadowSet = 1;
     dst->mScene.mShadow = src->mScene.mShadow;
     dst->mScene.SetGodRay_unk(src->mScene.mGodRay);
-    dst->mScene.SetColorMatrix_unk(TownGetE_unk(src->mScene));
+    dst->mScene.SetColorMatrix_unk(src->mScene.mColorMatrixSet != 0 ? src->mScene.mColorMatrix : lbl_8087EFA8->m324);
     dst->mScene.SetRain_unk(src->mScene.mRain);
     dst->mScene.SetHaze_unk(src->mScene.mHaze);
 }
@@ -229,7 +227,7 @@ inline TownBlockList_unk::TownBlockList_unk() {
 }
 inline TownPair_unk::TownPair_unk(const int& key, const TownBlockList_unk& list) : mKey(key), mList(list) {}
 
-inline TownPair_unk TownMakePair_unk(const int& key, const TownBlockList_unk& list) {
+inline TownPair_unk TownMakePair_unk(int key, const TownBlockList_unk& list) {
     return TownPair_unk(key, list);
 }
 
@@ -248,8 +246,6 @@ inline TownPair_unk& TownTreeAt_unk(TownTree_unk* tree, const int& key, TownNode
     return *pair;
 }
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int atoi(const char* s);
 extern "C" double strtod(const char* s); // inferred: called without the end pointer argument
 extern "C" int sscanf(const char* s, const char* format, ...);
 
@@ -352,7 +348,6 @@ atn::Vector3 TownTask::fn_805B81F0(int x, int z) const {
     return v + this->m140;
 }
 
-extern "C" float PSVECSquareMag(const atn::Vector3* v);      // inferred: squared length
 
 // inferred: tree::find of the block trees (names invented)
 inline TownNode_unk* TownTreeFind_unk(TownTree_unk* tree, int key) {
@@ -394,52 +389,55 @@ TownBlockList_unk TownTask::fn_805B827C(int x, int z, int special) {
     if (special != 0 && lbl_8087F430 != 0 && lbl_8087F430->IsFlag_unk(2) && lbl_8087F430->m550C.m30 == 0) {
         atn::Vector3 v = this->m168 - atn::Vector3(104.0f, 0.0f, 235.0f);
         v.y = 0.0f;
-        if (PSVECSquareMag(&v) < 900.0f && lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0x713)) {
+        if (v.LengthSq_unk() < 900.0f && lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0x713)) {
             TOWN_SET(list, TOWN_ID(3, 2), TOWN_ID(2, 2), TOWN_ID(4, 2), TOWN_ID(2, 3), TOWN_ID(3, 3), -1, -1, -1, -1);
             return list;
         }
         v = this->m168 - atn::Vector3(186.0f, 0.0f, -893.0f);
         v.y = 0.0f;
-        if (PSVECSquareMag(&v) < 2500.0f) {
+        if (v.LengthSq_unk() < 2500.0f) {
             TOWN_SET(list, TOWN_ID(3, 0), TOWN_ID(2, 1), TOWN_ID(3, 1), TOWN_ID(4, 1), TOWN_ID(3, 2), -1, -1, -1, -1);
             return list;
         }
         v = this->m168 - atn::Vector3(-751.0f, 0.0f, -213.0f);
         v.y = 0.0f;
-        if (PSVECSquareMag(&v) < 3600.0f) {
+        if (v.LengthSq_unk() < 3600.0f) {
             TOWN_SET(list, TOWN_ID(1, 2), TOWN_ID(0, 1), TOWN_ID(1, 1), TOWN_ID(0, 2), TOWN_ID(1, 2), TOWN_ID(2, 2), -1, -1, -1);
             return list;
         }
         v = this->m168 - atn::Vector3(964.0f, 0.0f, 189.0f);
         v.y = 0.0f;
-        if (PSVECSquareMag(&v) < 900.0f) {
+        if (v.LengthSq_unk() < 900.0f) {
             TOWN_SET(list, TOWN_ID(4, 2), TOWN_ID(4, 1), TOWN_ID(4, 3), TOWN_ID(5, 1), TOWN_ID(5, 2), TOWN_ID(5, 3), -1, -1, -1);
             return list;
         }
         v = this->m168 - atn::Vector3(698.0f, 0.0f, -409.0f);
         v.y = 0.0f;
-        if (PSVECSquareMag(&v) < 900.0f) {
+        if (v.LengthSq_unk() < 900.0f) {
             TOWN_SET(list, TOWN_ID(4, 1), TOWN_ID(3, 1), TOWN_ID(3, 2), TOWN_ID(4, 2), TOWN_ID(5, 1), TOWN_ID(5, 2), -1, -1, -1);
             return list;
         }
     }
     if (this->m168.y < 45.0f) {
         if (x == 4 && z == 2) {
-            TOWN_SET(list, TOWN_ID(4, 2), TOWN_ID(3, 1), TOWN_ID(3, 2), TOWN_ID(3, 3), TOWN_ID(4, 1), TOWN_ID(4, 3), TOWN_ID(5, 1), TOWN_ID(5, 2), TOWN_ID(2, 2));
+            TOWN_SET(list, TOWN_ID(4, 2), TOWN_ID(3, 1), TOWN_ID(3, 2), TOWN_ID(3, 3), TOWN_ID(4, 1), TOWN_ID(4, 3), TOWN_ID(5, 1),
+                TOWN_ID(5, 2), TOWN_ID(2, 2));
             return list;
         }
     } else {
         if (x == 4 && z == 2) {
             atn::Vector3 c = fn_805B81F0(x, z);
             if (this->m168.x < c.x && this->m168.z > c.z) {
-                TOWN_SET(list, TOWN_ID(4, 2), TOWN_ID(2, 2), TOWN_ID(3, 2), TOWN_ID(3, 3), TOWN_ID(4, 1), TOWN_ID(4, 3), TOWN_ID(2, 3), TOWN_ID(5, 2), TOWN_ID(5, 3));
+                TOWN_SET(list, TOWN_ID(4, 2), TOWN_ID(2, 2), TOWN_ID(3, 2), TOWN_ID(3, 3), TOWN_ID(4, 1), TOWN_ID(4, 3), TOWN_ID(2, 3),
+                    TOWN_ID(5, 2), TOWN_ID(5, 3));
                 return list;
             }
         }
         if (x == 2 && z == 2) {
             atn::Vector3 c = fn_805B81F0(x, z);
             if (this->m168.x > c.x && this->m168.z < c.z) {
-                TOWN_SET(list, TOWN_ID(2, 2), TOWN_ID(3, 0), TOWN_ID(1, 1), TOWN_ID(1, 2), TOWN_ID(2, 1), TOWN_ID(2, 3), TOWN_ID(3, 1), TOWN_ID(3, 2), TOWN_ID(3, 3));
+                TOWN_SET(list, TOWN_ID(2, 2), TOWN_ID(3, 0), TOWN_ID(1, 1), TOWN_ID(1, 2), TOWN_ID(2, 1), TOWN_ID(2, 3), TOWN_ID(3, 1),
+                    TOWN_ID(3, 2), TOWN_ID(3, 3));
                 return list;
             }
         }
@@ -449,8 +447,9 @@ TownBlockList_unk TownTask::fn_805B827C(int x, int z, int special) {
             d.y -= this->m168.y;
             d.z -= this->m168.z;
             d.y = 0.0f;
-            if (PSVECSquareMag(&d) < 22500.0f) {
-                TOWN_SET(list, TOWN_ID(3, 1), TOWN_ID(5, 2), TOWN_ID(2, 1), TOWN_ID(2, 2), TOWN_ID(3, 0), TOWN_ID(3, 2), TOWN_ID(4, 1), TOWN_ID(4, 2), TOWN_ID(5, 1));
+            if (d.LengthSq_unk() < 22500.0f) {
+                TOWN_SET(list, TOWN_ID(3, 1), TOWN_ID(5, 2), TOWN_ID(2, 1), TOWN_ID(2, 2), TOWN_ID(3, 0), TOWN_ID(3, 2), TOWN_ID(4, 1),
+                    TOWN_ID(4, 2), TOWN_ID(5, 1));
                 return list;
             }
         }
@@ -460,8 +459,9 @@ TownBlockList_unk TownTask::fn_805B827C(int x, int z, int special) {
             d.y -= this->m168.y;
             d.z -= this->m168.z;
             d.y = 0.0f;
-            if (PSVECSquareMag(&d) < 4900.0f) {
-                TOWN_SET(list, TOWN_ID(4, 3), TOWN_ID(2, 2), TOWN_ID(3, 2), TOWN_ID(3, 3), TOWN_ID(4, 1), TOWN_ID(4, 2), TOWN_ID(2, 3), TOWN_ID(5, 2), TOWN_ID(5, 3));
+            if (d.LengthSq_unk() < 4900.0f) {
+                TOWN_SET(list, TOWN_ID(4, 3), TOWN_ID(2, 2), TOWN_ID(3, 2), TOWN_ID(3, 3), TOWN_ID(4, 1), TOWN_ID(4, 2), TOWN_ID(2, 3),
+                    TOWN_ID(5, 2), TOWN_ID(5, 3));
                 return list;
             }
         }
@@ -496,12 +496,8 @@ inline bool TownInside_unk(const atn::Vector3& pos, float minX, float maxX, floa
     return false;
 }
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
-extern "C" void fn_800D2338(void* task); // inferred: deletes the task
 
-// inferred: loads the blocks around the player (all of them with the debug setting); `reload` is set by
+// codegen: loads the blocks around the player (all of them with the debug setting); `reload` is set by
 // vf0C on the first frame (the NPC loaders do not wait for the map part then)
 void TownTask::fn_805B8DB4(int reload) {
     if (lbl_8087F0A8->mTownAllLoad != 0) {
@@ -610,7 +606,7 @@ void TownTask::fn_805B8DB4(int reload) {
                     }
                     if (lbl_8087F430 != 0) {
                         block->m10 =
-                            TownTpcLoader::fn_805B9B08(this, bx, bz, reload != 0 ? 0 : (atn::Task*)block->mParts);
+                            TownTpcLoader::fn_805B9B08(this, bx, bz, reload != 0 ? 0 : block->mParts);
                     }
                 }
                 break;
@@ -624,7 +620,7 @@ void TownTask::fn_805B8DB4(int reload) {
         v.y -= m168.y;
         v.z -= m168.z;
         v.y = 0.0f;
-        if (PSVECSquareMag(&v) < 4900.0f) {
+        if (v.LengthSq_unk() < 4900.0f) {
             node = (TownNode_unk*)&m240.mRoot;
         }
     }
@@ -704,7 +700,7 @@ inline void TownFreeNode_unk(TownNode_unk* node) {
     ::operator delete(node);
 }
 
-// inferred: empty assert of the debug build (counts against the inlining budget, as AUDIOMAP_ASSERT of
+// codegen: empty assert of the debug build (counts against the inlining budget, as AUDIOMAP_ASSERT of
 // atn/AudioDevice.cpp)
 #define TOWNTREE_ASSERT(x) ((void)(x))
 

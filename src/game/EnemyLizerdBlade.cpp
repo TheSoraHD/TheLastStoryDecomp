@@ -6,27 +6,9 @@
 #include "std/string_members.h"
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
-
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int atoi(const char* s);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-// inferred: bullets (as in gmk/LandMine.cpp)
-class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-// inferred: frame time (name invented)
-static inline float GetFrameTime_unk() {
-    return lbl_8087EFA8->m3A4;
-}
-
-// inferred: name invented (as in CharaTask.cpp)
-static inline float LengthSq_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
-}
+#include "game/VecHelpers_unk.h"
+#include <stdlib.h>
+#include "game/CocoonHelpers_unk.h"
 
 EnemyLizerdBlade::EnemyLizerdBlade(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(120), m14C4(205), m14C8(0), m14CC(120),
@@ -138,9 +120,7 @@ void EnemyLizerdBlade::fn_80333C40() {
 // inferred: forward direction of a character (name invented)
 static inline atn::Vector3 GetFront_unk(CharaTask* c) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', c->mRot.y);
-    PSMTXMultVec(m, &v, &v);
+    RotateVec_unk(v, 'y', c->mRot.y);
     return v;
 }
 
@@ -169,7 +149,7 @@ void EnemyLizerdBlade::fn_80333D68() {
             mC58.m2B0 = 0;
         }
     } else if (m14B8 == 1) {
-        m14D4 += GetFrameTime_unk();
+        m14D4 += FrameTime_unk();
         atn::Vector3 move(mPos);
         fn_8013CB68(mRot, 1, 1.0f, 1.8f);
         atn::Vector3 pos = mPos + GetFront_unk(this) * 14.0f;
@@ -177,7 +157,7 @@ void EnemyLizerdBlade::fn_80333D68() {
         mgr->fn_800FAB80(this, fn_80219E6C(m14D0), m590, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
         move -= mPos;
         move.y = 0.0f;
-        if (m570 > 1.0f && LengthSq_unk(move) < 0.2f) {
+        if (m570 > 1.0f && move.LengthSq_unk() < 0.2f) {
             mC58.m2B0++;
         } else {
             mC58.m2B0 = 0;
@@ -204,7 +184,7 @@ void EnemyLizerdBlade::fn_803342EC() {
     atn::Vector3 to(mC58.mC4->mPos);
     from.y += 10.0f;
     to.y += 10.0f;
-    if (LengthSq_unk(from - to) > 900.0f) {
+    if ((from - to).LengthSq_unk() > 900.0f) {
         m14BC -= 30;
         return;
     }
@@ -223,11 +203,6 @@ void EnemyLizerdBlade::fn_803342EC() {
     }
 }
 
-// inferred: linear interpolation (name invented)
-static inline atn::Vector3 LerpBA_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
 void EnemyLizerdBlade::fn_80334460() {
     if (m55C != 2) {
         m58C = 0;
@@ -242,7 +217,7 @@ void EnemyLizerdBlade::fn_80334460() {
             dir.z = dz;
             dir.x = dx;
             dir.y = 0.0f;
-            if (LengthSq_unk(dir) > 0.0001f) {
+            if (dir.LengthSq_unk() > 0.0001f) {
                 dir.Normalize_unk();
             }
             float yaw = dir.ToRotation_unk().y;
@@ -264,7 +239,7 @@ void EnemyLizerdBlade::fn_80334460() {
         } else {
             float t = (mMotion.mTracks[0].m08 - 25.0f) / 25.0f;
             t = 1.0f < t ? 1.0f : t;
-            mPos = LerpBA_unk(m14DC, m14E8, t);
+            mPos = LerpTo_unk(m14DC, m14E8, t);
             if (mMotion.GetMotionFrame(0) >= 51.0f) {
                 m14B8++;
                 BattleTask* mgr = lbl_8087F048;

@@ -1,4 +1,6 @@
 #include "game/MiniMapTask.h"
+#include "macros.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/D2A_Data.h"
 #include "game/CharaTask.h"
 
@@ -20,6 +22,9 @@
 #include "game/PlayerTask.h"
 #include "game/GimmickCommon.h"
 #include "game/GameConfig_unk.h"
+#include "atn/Util_unk.h"
+#include "game/PlayerManager.h"
+#include "math/Constants_unk.h"
 
 
 extern "C" MiniMapTask* fn_804A7EA4(atn::Task* parent, const char* path) {
@@ -96,7 +101,6 @@ inline void atn::Camera::SetTarget(float x, float y, float z) {
     mTarget.y = y;
     mTarget.z = z;
 }
-#define MINIMAP_MAX_UNK(a, b) ((a) > (b) ? (a) : (b))
 // inferred: column of a matrix (as in gmk/PigeonManager.cpp)
 inline atn::Vector3 MiniMapCol_unk(const atn::Matrix3x4& m, int i) {
     return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
@@ -105,17 +109,16 @@ inline atn::Vector3 MiniMapCol_unk(const atn::Matrix3x4& m, int i) {
 inline float MiniMapMaxScale_unk(const atn::Matrix3x4& mtx) {
     atn::Vector3 s;
     atn::Vector3 az = MiniMapCol_unk(mtx, 2);
-    float sz = PSVECMag(&az);
+    float sz = az.Length_unk();
     atn::Vector3 ay = MiniMapCol_unk(mtx, 1);
-    float sy = PSVECMag(&ay);
+    float sy = ay.Length_unk();
     atn::Vector3 ax = MiniMapCol_unk(mtx, 0);
-    float sx = PSVECMag(&ax);
+    float sx = ax.Length_unk();
     s.x = sx;
     s.y = sy;
     s.z = sz;
-    return MINIMAP_MAX_UNK(s.x, MINIMAP_MAX_UNK(s.y, s.z));
+    return MAX(s.x, MAX(s.y, s.z));
 }
-extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 
 // inferred: moves the markers of the marked characters to them (shown while the character can act) and updates
 // the matrices of the minimap model at the identity
@@ -149,15 +152,11 @@ extern "C" void fn_804A893C(unsigned int* object, unsigned int flags) {
     object[1] |= flags;
 }
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 inline atn::GraphicsDevice_unk* GetGraphics_unk() {
     return lbl_8087EEE0;
 }
-extern "C" GameTask* lbl_8087F430;
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
-// inferred: alpha of a material of the model (rgb kept): translucent below 0.99 (draw mode 3 and the model flag
+// codegen: alpha of a material of the model (rgb kept): translucent below 0.99 (draw mode 3 and the model flag
 // 0x10), else mode 1. A normal function that vf14 inlines three times and the linker removes: its 0.99f
 // (0x80887278) goes before the constants of vf14 in the pool (name invented)
 void MiniMapSetLayerAlpha_unk(atn::Model* model, const char* name, float alpha) {
@@ -175,7 +174,6 @@ void MiniMapSetLayerAlpha_unk(atn::Model* model, const char* name, float alpha) 
     }
 }
 
-#define MINIMAP_MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
 
 // inferred: ToU32 of the colour, packed byte by byte; name invented
 static inline unsigned int Rgba_unk(const atn::Color& c) {
@@ -209,7 +207,7 @@ void MiniMapTask::vf14() {
     if (pos.y <= m1604 && pos.x > m15F4 && pos.x < m15F4 + m15FC && pos.z > m15F8 && pos.z < m15F8 + m1600) {
         lower = 1;
     }
-    m1608 = lower ? MINIMAP_MAX_UNK(0.2f, m1608 - 0.05f) : MINIMAP_MIN_UNK(1.0f, 0.05f + m1608);
+    m1608 = lower ? MAX(0.2f, m1608 - 0.05f) : MIN(1.0f, 0.05f + m1608);
     m208.mFlags &= ~0x10;
     MiniMapSetLayerAlpha_unk(&m208, "m_house_alpha", m1608);
     MiniMapSetLayerAlpha_unk(&m208, "m_line_alpha", m1608);
@@ -278,8 +276,8 @@ void MiniMapTask::vf14() {
             if (m->m24 == 0) {
                 continue;
             }
-            v.x = MINIMAP_MAX_UNK(0.5f * -m5E4 + 3.0f, MINIMAP_MIN_UNK(0.5f * m5E4 - 3.0f, v.x));
-            v.z = MINIMAP_MAX_UNK(0.5f * -m5E8 + 3.0f, MINIMAP_MIN_UNK(0.5f * m5E8 - 3.0f, v.z));
+            v.x = MAX(0.5f * -m5E4 + 3.0f, MIN(0.5f * m5E4 - 3.0f, v.x));
+            v.z = MAX(0.5f * -m5E8 + 3.0f, MIN(0.5f * m5E8 - 3.0f, v.z));
             atn::Vector3 n = d.GetNormalize() * scale;
             PSMTXMultVec(mtx.m, &n, &n);
             atn::Vector3 dir(n.x, 0.0f, -n.z);
@@ -316,7 +314,6 @@ void MiniMapTask::vf14() {
     atn::RenderManager::instance_->AddRender(this, 16, 0.0f);
 }
 
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, float value) {
     float v = value;
     atn::D2A_Layout_unk* layout = &mData.m10;
@@ -394,8 +391,6 @@ void MiniMapTask::fn_804A9EB4() {
     atn::RenderManager::instance_->AddRender(this, 16, 0.0f);
 }
 
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 
 // inferred: reads the csv of the minimap: markers ("LOCATION"), radar, point, arrow, off areas, lower layer
 void MiniMapTask::fn_804AA490() {
@@ -510,14 +505,11 @@ void MiniMapTask::fn_804AAFCC(CharaTask* chara) {
     }
 }
 
-// inferred: second draw pass of the minimap model with the minimap camera
-// inferred: camera of a render view through an accessor (scheduling of the copy; name invented)
-static inline const atn::Camera& CameraOf_unk(atn::RenderManager* view) {
-    return view->mCamera;
-}
 
+// inferred: second draw pass of the minimap model with the minimap camera
 void MiniMapTask::vf18(atn::RenderManager* view) {
-    atn::Camera saved(CameraOf_unk(view));
+    const atn::Camera& camera = view->mCamera;
+    atn::Camera saved(camera);
     view->SetCamera_unk(m640);
     m208.vf18(view);
     view->SetCamera_unk(saved);
@@ -531,36 +523,33 @@ void MiniMapTask::vf18(atn::RenderManager* view) {
 // ---- vf10: draw of the minimap into a 256x256 texture and of that texture with the mask (over the
 // inlining budget in the original: the accessors are weak copies) ----
 // inferred: flag 4 of the model (the model has transparent parts)
-// inferred: empty release assert
-#define MM_ASSERT_UNK(x) ((void)0)
-#define MM_ASSERT10_UNK(x) MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x)
-#define MM_ASSERT100_UNK(x) MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x)
-// inferred: the release build keeps the cost of the empty asserts of this accessor, which puts vf10 over the
+// codegen: empty release assert
+// codegen: the release build keeps the cost of the empty asserts of this accessor, which puts vf10 over the
 // inlining budget (the original calls every inline of vf10 out of line); about 280 are needed
 extern "C" inline unsigned int fn_804ABF08(atn::Model* model) {
-    MM_ASSERT100_UNK(model != 0);
-    MM_ASSERT100_UNK(model != 0);
-    MM_ASSERT100_UNK(model != 0);
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
     return (model->mFlags >> 4) & 1;
 }
 #include "atn/PostFxManager.h"
-__declspec(noinline) inline void atn::PostFxManager::fn_804ABF14() {
+inline void atn::PostFxManager::fn_804ABF14() {
     this->mAlloc.mUsed = 0;
 }
-extern "C" __declspec(noinline) inline atn::PostFxManager* fn_804ABF20() {
+extern "C" inline atn::PostFxManager* fn_804ABF20() {
     return lbl_8087EF8C;
 }
-__declspec(noinline) inline void atn::GraphicsDevice_unk::fn_804ABF28(int value) {
+inline void atn::GraphicsDevice_unk::fn_804ABF28(int value) {
     this->fn_80076760(3, value);
 }
 // inferred: GXSetTexCoordGen (the SDK inline)
-extern "C" __declspec(noinline) inline void fn_804ABF34(int dst, int func, int src, unsigned int mtx) {
+extern "C" inline void fn_804ABF34(int dst, int func, int src, unsigned int mtx) {
     GXSetTexCoordGen2(dst, func, src, mtx, 0, 0x7D);
 }
-extern "C" __declspec(noinline) inline GXTexObj* fn_804ABF40(atn::Texture_unk* texture) {
+extern "C" inline GXTexObj* fn_804ABF40(atn::Texture_unk* texture) {
     return (GXTexObj*)texture;
 }
-__declspec(noinline) inline atn::Texture_unk* atn::RenderManager::fn_804ABF44() {
+inline atn::Texture_unk* atn::RenderManager::fn_804ABF44() {
     return &this->m74C;
 }
 

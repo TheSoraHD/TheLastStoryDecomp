@@ -4,6 +4,7 @@
 // Shared declarations of the multiplayer menus (MP/D2AMpMenu*.cpp, MP/D2ACommonDialog.cpp).
 // Everything here is inferred from the uses in those files; names are invented.
 
+#include "atn/D2A_Message.h"
 #include "atn/Task.h"
 #include "atn/D2A_Data.h"
 #include "MP/Text.h"
@@ -13,6 +14,7 @@
 #include "atn/Memory.h"
 #include "atn/SoundRef.h"
 #include "std/string.h"
+#include "sdk/msl.h"
 
 
 namespace MP {
@@ -30,18 +32,17 @@ extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 
 extern "C" MP::MpD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound
-// inferred: pad input
-extern "C" void* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
+#include "atn/Pad_unk.h"
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound); // inferred: moves a cursor
 // inferred: text of a pane (returned by value) and its width with the font lbl_8087EEC8
-extern "C" std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, int index, int table);
 #include "atn/Font_unk.h"
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
+
+// inferred: layout of a menu task (name invented)
+inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
+    return &task->mData.m10;
+}
 
 namespace MP {
 
@@ -57,7 +58,7 @@ inline void SetPaneValue2_unk(atn::D2A_Layout_unk* layout, const char* name, int
 inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-// inferred: sets the text of a pane of a task (the layout is taken inside; this form gives the
+// codegen: sets the text of a pane of a task (the layout is taken inside; this form gives the
 // register order of some calls of the original, see D2AMpMenuResult::fn_804C6888)
 inline void SetTaskText_unk(MpD2A_unk* task, const char* name, const wchar_t* text) {
     atn::D2A_Layout_unk* layout = &task->mData.m10;
@@ -67,10 +68,10 @@ inline void SetTaskText_unk(MpD2A_unk* task, const char* name, const wchar_t* te
 inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-// inferred: moves the cursor and reads the decide/cancel keys (0: none, 1: decide, 2: cancel); as a function
+// codegen: moves the cursor and reads the decide/cancel keys (0: none, 1: decide, 2: cancel); as a function
 // the two sound temporaries get the stack slots of the original
 inline int Decide_unk(int* cursor, int count) {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int decide = 0;
     fn_804A436C(cursor, count, count, 1, 3);
     if (fn_800A555C(pad, 0, 4) != 0) {
@@ -102,5 +103,10 @@ inline void Stop_unk(MpD2A_unk* task) {
 }
 
 } // namespace MP
+
+static inline void SetPaneValue3_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
+}
+static inline atn::D2A_TextParam_unk* FindPane_unk(atn::D2A_Layout_unk* layout, const char* name) { return layout->fn_801FEC74(name); }
 
 #endif

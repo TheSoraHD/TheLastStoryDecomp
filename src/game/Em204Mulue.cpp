@@ -1,5 +1,7 @@
 #include "db/CharaIdTable_unk.h"
+#include "game/MtxHelpers_unk.h"
 #include "atn/SoundRef.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "game/Em204Mulue.h"
 #include "atn/Material_unk.h"
@@ -17,51 +19,29 @@
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
 #include "math/VecAssign_unk.h"
-#include "game/DamageResult_unk.h"
 #include "game/GameSceneFind_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/TextTable_unk.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "atn/Pad_unk.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "game/DamageCalc_unk.h"
+#include <stdlib.h>
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 // inferred: debug menu helpers (as in game/CharaTask.cpp)
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0 (two flags at 0xC4/0xC8 are
-// set around the spin effect, as in game/Em209SmallGolem.cpp)
-extern "C" atn::EffectManager* lbl_8087F3C0;
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
+#include "game/StartMotion_unk.h"
+#include "game/ShowMessage_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
+#include "game/SpecialEnemyBase.h"
 // inferred: pad input (lbl_8087EF70, as in game/CampSaveLoad.cpp)
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" GameUI* lbl_8087F490;
-extern "C" GameTask* lbl_8087F430;
-extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
-struct HitParam_unk;
-extern "C" HitParam_unk lbl_807C6B90;
 // inferred: hint of the HUD (GameUI::m764) built as a temporary (as in game/Em209SmallGolem.cpp)
 // inferred: the stores of the temporary of vf10 follow the original only with m08-m14 set first
 struct MulueUIHint_unk : public GameUIElem1C_unk {
@@ -87,50 +67,8 @@ struct MulueShot_unk : public BulletShot_unk {
     }
 };
 
-// inferred: angle helpers (names invented; out of line copies right after fn_802A74A4, also used by
-// game/Em403WarLion.cpp): wrap to [-180, 180] and radians to degrees
-extern "C" inline float fn_802A7910(float deg) {
-    float d = fmod(deg, 360.0);
-    if (d > 180.0f) {
-        d -= 360.0f;
-    }
-    if (d < -180.0f) {
-        d += 360.0f;
-    }
-    return d;
-}
-extern "C" inline float fn_802A7964(float rad) {
-    return 57.295776f * rad;
-}
+#include "game/AngleDeg_unk.h"
 
-// inferred: node position (name invented, as in game/Em209BigGolem.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
-// inferred: plays an effect on the model (as in game/Em302Kraken.cpp; names invented)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: the motion of track 0 reached its end (frame read before the length; name invented)
-inline bool Em204Mulue::IsMotionEnd_unk() {
-    float frame = mMotion.mTracks[0].m08;
-    return frame >= mMotion.fn_80097D7C(0);
-}
 // inferred: starts state `state` (names invented)
 inline void Em204Mulue::SetState_unk(int state) {
     m14C0 = 0;
@@ -141,10 +79,7 @@ inline void Em204Mulue::SetState_unk(int state) {
 }
 // inferred: plays a motion on track 0 (as in game/Em208Queen.cpp)
 inline void Em204Mulue::PlayMotion_unk(int motion, int loop, float speed) {
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, motion, 0.0f, loop, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, motion, loop, 0, speed);
 }
 inline void Em204Mulue::SetPartsFlag_unk() {
     m168C.mFlags |= 1;
@@ -197,10 +132,7 @@ inline void Em204Mulue::StartThrust_unk() {
     }
 }
 inline void Em204Mulue::ShowMessage_unk(int id) {
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(id), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    ShowCharaMessage_unk(this, id);
 }
 // inferred: turn toward `target` (frames and direction)
 inline void Em204Mulue::SetTurn_unk(atn::Vector3 target) {
@@ -233,15 +165,7 @@ Em204Mulue::Em204Mulue(atn::Task* parent, EnemyInfo_unk* info)
     std::string dir("database/chara/special/");
     std::string name("db_em204_00_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m1844.vf0C(path.c_str());
 }
@@ -344,34 +268,21 @@ int Em204Mulue::vf0C() {
         group->fn_80087994("DebugDisp", &m1850, 0, 0);
         group->fn_80087994("Commentary", &m1854, 0, 0);
         group->fn_800874C8("ToStaggTime", &m1858, 5, 100, 1, 0, 0);
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;
 }
 
-// inferred: cone of the look-out of the default case of vf10 (an inline: its locals take the stack slots of
+// codegen: cone of the look-out of the default case of vf10 (an inline: its locals take the stack slots of
 // the original only through it; the named copy of the position orders the temporary; as in
 // game/Em204MulueMp.cpp; name invented)
 static inline void Look_unk(Em204Mulue* self) {
     atn::Vector3 t = self->fn_801781B0();
     atn::Vector3 pos = t;
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', self->mRot.y);
-    PSMTXMultVec(m, &dir, &dir);
+    RotateVec_unk(dir, 'y', self->mRot.y);
     fn_805A5078(&pos, &dir, 100, 1.2f * self->m5B0, 3.1415927f);
-}
-// inferred: scales the rotation of the catchpoint matrix (an inline: stack slots of vf10; name invented)
-static inline void Scale_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
-    atn::Matrix3x4 r;
-    Mtx sm;
-    PSMTXScale(sm, s.x, s.y, s.z);
-    PSMTXConcat(m.m, sm, r.m);
-    m = r;
 }
 // inferred: bite of case 9 of vf10 (an inline: the original loads m590 before the battle manager; name
 // invented)
@@ -564,15 +475,11 @@ void Em204Mulue::vf10() {
     if (m58C >= 11 && m58C <= 13) {
         atn::Matrix3x4 m(mMotion.GetNodeMtx_unk("catchpoint"));
         atn::Vector3 t = m.GetTrans_unk();
-        m.m[0][3] = 0.0f;
-        m.m[1][3] = 0.0f;
-        m.m[2][3] = 0.0f;
+        ClearTrans_unk(m.m);
         atn::Vector3 s(1.0f / m540.x, 1.0f / m540.y, 1.0f / m540.z);
         Scale_unk(m, s);
         m1614 = m;
-        m1614.m[0][3] = t.x;
-        m1614.m[1][3] = t.y;
-        m1614.m[2][3] = t.z;
+        m1614.fn_801479E4(t);
     }
     if (m58C == 23) {
         PlayerTask* player = lbl_8087F8A0->mHead;
@@ -669,7 +576,7 @@ void Em204Mulue::vf40(HitMsg_unk* msg) {
             m14C8 = 0;
         }
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_802ABF6C();
     }
 }
@@ -718,9 +625,7 @@ void Em204Mulue::fn_802A74A4() {
     float angle = fn_802A7910(fn_802A7964(rot.y - mRot.y));
     PlayerTask* player = lbl_8087F8A0->mHead;
     if (m15E4 >= 60 && (player->fn_801789D8(0x9C, 0) || player->fn_801789D8(0xA0, 0))) {
-        if (lbl_8087F430->fn_80370A78(0xDC) == 0) {
-            lbl_8087F430->fn_80370AE4(0xDC, 1);
-        }
+        SetFlagOnce_unk(0xDC);
         m14F4 = 6;
         m15E4 = 0;
     } else if (m15E4 < m14BC) {
@@ -748,45 +653,39 @@ void Em204Mulue::fn_802A74A4() {
     fn_802AC0E0();
 }
 
-// inferred: sets the segment and radius of a capsule (an inline: the node copies take the registers of
-// the original only through it, with VecAssign_unk; as in the patch of Em204MulueMp; name invented)
-static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
-    c.m3C = a;
-    c.m48 = b;
-    c.m54 = r;
-}
+// inferred: collision sphere and capsules of the body, the limbs and the tail
 void Em204Mulue::fn_802A7970() {
     atn::Vector3 a;
     atn::Vector3 b;
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
-    a = m614;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
+    a = m614.mCenter;
     b = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     b.y -= 1.0f;
-    SetCapsule_unk(mColli, a, b, m620);
+    SetCapsule_unk(mColli, a, b, m614.mRadius);
     {
         float r = 7.0f;
         atn::VecAssign_unk(a, GetNodePos_unk(mMotion.GetNodeMtx_unk("leftforearm")));
-        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.GetNodeMtx_unk("leftmiddle1")));
+        b = GetNodePos_unk(mMotion.GetNodeMtx_unk("leftmiddle1"));
         SetCapsule_unk(m168C, a, b, r);
     }
     {
         float r = 7.0f;
         atn::VecAssign_unk(a, GetNodePos_unk(mMotion.GetNodeMtx_unk("rightforearm")));
-        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.GetNodeMtx_unk("rightmiddle1")));
+        b = GetNodePos_unk(mMotion.GetNodeMtx_unk("rightmiddle1"));
         SetCapsule_unk(m16E4, a, b, r);
     }
     {
         float r = 5.0f;
         atn::VecAssign_unk(a, GetNodePos_unk(mMotion.GetNodeMtx_unk("leftleg")));
-        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.GetNodeMtx_unk("leftfoot")));
+        b = GetNodePos_unk(mMotion.GetNodeMtx_unk("leftfoot"));
         SetCapsule_unk(m173C, a, b, r);
     }
     {
         float r = 5.0f;
         atn::VecAssign_unk(a, GetNodePos_unk(mMotion.GetNodeMtx_unk("rightleg")));
-        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.GetNodeMtx_unk("rightfoot")));
+        b = GetNodePos_unk(mMotion.GetNodeMtx_unk("rightfoot"));
         SetCapsule_unk(m1794, a, b, r);
     }
     {
@@ -798,7 +697,7 @@ void Em204Mulue::fn_802A7970() {
 }
 
 void Em204Mulue::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
         m624[0].m04.mRadius = 1.5f * m5B0;
         m624[0].m04.mCenter = pos + m5A4;
@@ -907,7 +806,7 @@ void Em204Mulue::fn_802A8BBC() {
                 atn::Vector3 rot = d.GetNormalize().ToRotation_unk();
                 float ry = rot.y;
                 float angle = fn_802A7910(fn_802A7964(ry - mRot.y));
-                float dist = PSVECSquareMag(&d);
+                float dist = d.LengthSq_unk();
                 if (-50.0f < angle && angle < 50.0f && dist < 2500.0f) {
                     if (c == m14B0) {
                         found = m14B0;
@@ -987,9 +886,7 @@ void Em204Mulue::fn_802A94C8() {
         pos += atn::Vector3(0.0f, 15.0f, 0.0f);
         lbl_8087F048->fn_80108C10(&damage, pos, this, m1644, 0, 0);
         atn::Vector3 dir(0.0f, 0.0f, 10.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', mRot.y);
-        PSMTXMultVec(m, &dir, &dir);
+        RotateVec_unk(dir, 'y', mRot.y);
         atn::Vector3 from(mPos);
         from.y += 3.0f;
         atn::Vector3 to(m1644->mPos);
@@ -1043,32 +940,6 @@ void Em204Mulue::fn_802A97C8() {
     }
 }
 
-// inferred: identity rotated by z, y and x (as QueenRotZYX_unk of game/Em208Queen.cpp; name invented)
-inline void MulueRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (rot.z != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.y != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.x != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-}
-
 // inferred: the shadowing `dir` from `pos - hips` with y cleared, `h` copied with __VecCopy (source
 // address first) and the shot constructor storing m00 last
 void Em204Mulue::fn_802A9ADC(int aimed, int skipKind3) {
@@ -1076,10 +947,10 @@ void Em204Mulue::fn_802A9ADC(int aimed, int skipKind3) {
         return;
     }
     atn::Matrix3x4 m;
-    MulueRotZYX_unk(m, mRot);
+    SetRotZYX_unk(m, mRot);
     atn::Model* model = &mMotion;
     atn::Vector3 hips = GetNodePos_unk(model->GetNodeMtx_unk("hips"));
-    PlayerTask* player = ((PlayerManager*)lbl_8087F8A0)->fn_8054A33C(1);
+    PlayerTask* player = lbl_8087F8A0->fn_8054A33C(1);
     atn::Vector3 dir;
     if (player != 0) {
         // inferred: the original normalizes a shadowing local, `dir` stays unset
@@ -1127,7 +998,7 @@ void Em204Mulue::fn_802A9ADC(int aimed, int skipKind3) {
             PSMTXMultVec(m.m, &v, &v);
             if (player != 0) {
                 atn::Vector3 h;
-                __VecCopy(&h.x, &v.x);
+                atn::VecAssign_unk(h, v);
                 h.y = 0.0f;
                 h.Normalize_unk();
                 if (PSVECDotProduct(&dir, &h) > 0.9659258f) {
@@ -1147,11 +1018,11 @@ void Em204Mulue::fn_802A9ADC(int aimed, int skipKind3) {
 void Em204Mulue::fn_802AA1B8() {
     atn::Vector3 d = m15D4 - mPos;
     d.Length_unk();
-    if (PSVECSquareMag(&d) < 25.0f) {
+    if (d.LengthSq_unk() < 25.0f) {
         int done = 0;
         if (m14B8 == 0) {
             if (m14C0 > 60) {
-                int n = m153C.mSize;
+                int n = m153C.size();
                 m14C0 = 0;
                 m14B8 = 1;
                 if (n >= 1) {
@@ -1206,7 +1077,7 @@ void Em204Mulue::fn_802AA1B8() {
 void Em204Mulue::fn_802AA534() {
     atn::Vector3 d = m15C4 - mPos;
     d.Length_unk();
-    if (PSVECSquareMag(&d) < 100.0f) {
+    if (d.LengthSq_unk() < 100.0f) {
         if ((float)m14C0 > 35.0f) {
             lbl_8087F3C0->fn_80239DAC(this, 0x66, 0);
             if (m1648 != 1 || (float)m14C0 > 70.0f) {
@@ -1215,9 +1086,7 @@ void Em204Mulue::fn_802AA534() {
                 PlayMotion_unk(0x141, 0, 1.0f);
                 PlayerTask* player = lbl_8087F8A0->mHead;
                 if (player->fn_801789D8(0x9C, 0) || player->fn_801789D8(0xA0, 0)) {
-                    if (lbl_8087F430->fn_80370A78(0xDC) == 0) {
-                        lbl_8087F430->fn_80370AE4(0xDC, 1);
-                    }
+                    SetFlagOnce_unk(0xDC);
                 }
                 return;
             }
@@ -1261,9 +1130,7 @@ void Em204Mulue::vfEC() {
         if (motion == 46) {
             if (mMotion.mTracks[0].m08 < 70.0f) {
                 atn::Vector3 v(0.0f, 0.0f, -35.0f / mMotion.fn_80097D7C(0));
-                Mtx m;
-                PSMTXRotRad(m, 'y', mRot.y);
-                PSMTXMultVec(m, &v, &v);
+                RotateVec_unk(v, 'y', mRot.y);
                 mPos += v;
             }
             GameTask* field = lbl_8087F430;
@@ -1278,8 +1145,7 @@ void Em204Mulue::vfEC() {
                     atn::VecAssign_unk(field->mCamera.mTarget.mPos, pos);
                 }
             } else if (m15F0 != 0) {
-                field->mCamera.m834 = 0;
-                field->mCamera.mTarget.m00 = 0;
+                ReleaseCamera_unk(field);
                 m15F0 = 0;
             }
         }
@@ -1420,10 +1286,7 @@ void Em204Mulue::fn_802AB97C() {
         color.a = 1.0f;
         lbl_8087F3C0->fn_8023A8B4(&m1654, &mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 10.0f);
     }
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x35, 0.0f, 0, 0, 1, 0.03f);
+    StartMotion_unk(mMotion, 0x35, 0, 0, 1.0f, 0.03f);
     m14B8 = 0;
     lbl_8087F430->fn_80370AE4(0x50, 2);
     fn_80232B7C(0, 0);
@@ -1534,5 +1397,5 @@ void Em204Mulue::fn_802AC0E0() {
     }
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

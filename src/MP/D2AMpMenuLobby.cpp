@@ -1,6 +1,7 @@
 // MP/D2AMpMenuLobby.cpp (0x804BBBA0-0x804C2FF8): lobby of a multiplayer game. complete.
 #include "db/CharaIdTable_unk.h"
 #include "atn/D2A_Task.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/D2A_Data.h"
 #include "MP/D2AMpMenuLobby.h"
 #include "MP/D2AMpMenuSetRule.h"
@@ -16,34 +17,14 @@
 #include "MP/MpLevel_unk.h"
 #include "game/CharaTask.h"
 #include "MP/Manager2.h"
+#include "atn/Util_unk.h"
+#include <stdlib.h>
+#include "sdk/dwc.h"
+#include "sdk/msl.h"
+#include "MP/SessionRef_unk.h"
 
-// inferred: hash of the "CustomData" pane (as in MP/D2AMpMenu.cpp; read by functions not written yet); its
-// initializer is the __sinit of the file (0x804C2FC8)
-extern "C" unsigned int fn_800DC6B4(const char* s);
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");
 
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" int DWC_GetNumConnectionHost();
-extern "C" int fn_806A8E70();
-extern "C" int sprintf(char* s, const char* format, ...);
-// inferred: cursor
-// inferred: list of the connected aids
-struct MpLobbyAids_unk {
-    unsigned char* mAids;
-};
-// inferred: sets the face (host)
-// inferred: requests the face
-extern "C" unsigned int fn_804FAB40(MP::Manager2* s, int face, PPPlayer_unk* player, int* id, int arg);
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound); // inferred: moves a cursor
-extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
-extern "C" int fn_8050BA68(MpLobbyAids_unk* aids); // inferred: number of aids
-extern "C" int rand();
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" int DWCi_IsMatchingSuspended();
-extern "C" CharaIdEntry_unk* fn_8020924C(int id); // inferred: character table entry
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-// inferred: debug command              // inferred: nonzero once the game starts
 
 // inferred: float values of panes given as integers (converted after the hash of the name)
 static inline void SetPaneInt_unk(atn::D2A_Layout_unk* layout, const char* name, int value) {
@@ -53,11 +34,7 @@ static inline void SetPaneValue2Int_unk(atn::D2A_Layout_unk* layout, const char*
     layout->fn_801FEDBC(fn_800DC6B4(name), index, value);
 }
 
-// inferred: layout of a task
-static inline atn::D2A_Layout_unk* LayoutOf_unk(MP::MpD2A_unk* t) {
-    return &t->mData.m10;
-}
-// inferred: slot of a connected player; with the list in a reference the registers match (vf10), the search of
+// codegen: slot of a connected player; with the list in a reference the registers match (vf10), the search of
 // MP::Manager2::FindMember_unk swaps the manager and the slot
 static inline PPPlayer_unk* FindSlot_unk(MP::Manager2* mgr, unsigned int aid) {
     std::vector<PPPlayer_unk>& list = mgr->mPlayers;
@@ -112,7 +89,8 @@ static inline void SetModeText_unk(MP::D2AMpMenuLobby* lobby, int mode) {
         MP::SetPaneText_unk(LayoutOf_unk(lobby->m64), "string0001(1)", L"");
     } else {
         MP::SetPaneText_unk(LayoutOf_unk(lobby->m64), "string0002(1)", L"$B+");
-        MP::SetPaneText_unk(LayoutOf_unk(lobby->m64), "string0001(1)", lbl_8087F86C->Get_unk(mode == 1 ? kModeName_D0_unk : kModeName_D1_unk));
+        MP::SetPaneText_unk(LayoutOf_unk(lobby->m64), "string0001(1)",
+                            lbl_8087F86C->Get_unk(mode == 1 ? kModeName_D0_unk : kModeName_D1_unk));
     }
 }
 
@@ -212,10 +190,10 @@ static inline int GetAidIndex_unk(unsigned int aid) {
     if (lbl_8087F628->mFlags.mB12) {
         return 0;
     }
-    MpLobbyAids_unk aids;
+    unsigned char* aids;
     int count = fn_8050BA68(&aids);
     for (int i = 0; i < count; i++) {
-        if (aid == aids.mAids[i]) {
+        if (aid == aids[i]) {
             return i;
         }
     }
@@ -227,30 +205,30 @@ static inline unsigned int GetAid_unk(int i) {
     if (lbl_8087F628->mFlags.mB12) {
         return 0;
     }
-    MpLobbyAids_unk aids;
+    unsigned char* aids;
     if (fn_8050BA68(&aids) > i) {
-        return aids.mAids[i];
+        return aids[i];
     }
     return 0xFF;
 }
 
+// inferred: every connected host is an active player (name invented)
+static inline bool IsReady_unk() {
+    for (int i = 0; i < GetHostCount_unk(); i++) {
+        PPPlayer_unk* member = lbl_8087F610->FindMember_unk(GetAid_unk(i));
+        if (member == 0) {
+            return false;
+        }
+        if (member->mFlags.mActive != 1) {
+            return false;
+        }
+    }
+    return true;
+}
+
 int D2AMpMenuLobby::vf0C() {
     if (fn_800D3FA4() != 0) {
-        int ready;
-        for (int i = 0; i < GetHostCount_unk(); i++) {
-            PPPlayer_unk* member = lbl_8087F610->FindMember_unk(GetAid_unk(i));
-            if (member == 0) {
-                ready = 0;
-                goto done;
-            }
-            if (member->mFlags.mActive != 1) {
-                ready = 0;
-                goto done;
-            }
-        }
-        ready = 1;
-    done:
-        if (ready != 0) {
+        if (IsReady_unk()) {
             SetAll_unk(0);
             mDA0 = 1;
             SetPaneFloat_unk(&m70->mData.m10, "zoomFrame", 0.0f);
@@ -261,10 +239,6 @@ int D2AMpMenuLobby::vf0C() {
     return 0;
 }
 
-// inferred: lbl_8087F610 through a reference (the original reloads the global after the time check)
-static inline MP::Manager2*& SessionRef_unk() {
-    return *(MP::Manager2**)&lbl_8087F610;
-}
 
 // inferred: changes the state: leaves the current one (mD8C keeps it) and sets up the parts of the new one
 void D2AMpMenuLobby::fn_804BC628(int state) {
@@ -615,7 +589,7 @@ void D2AMpMenuLobby::vf10() {
 }
 
 int D2AMpMenuLobby::fn_804BE330(int count) {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int decide = 0;
     if (mD88 == 7) {
         fn_804A436C(&mDB4, count, count, 1, 3);
@@ -706,7 +680,7 @@ static inline void WaitLoading_unk(MP::D2AMpMenuLobby* lobby) {
 // the parts, reads the cursor (decide: state 6, cancel: state 2), waits for the players still loading, and
 // changes the character (left/right) or the voted map (up/down)
 void D2AMpMenuLobby::fn_804BE610() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     PPPlayer_unk* player = lbl_8087F610->fn_804EB870();
     if (lbl_8087F610->fn_804EB1AC() == 0) {
         short time = lbl_8087F610->m508;
@@ -833,11 +807,10 @@ static inline bool StartGame_unk() {
 }
 
 
-
 // inferred: update of state 6 (waiting for the other players): the host starts the game once everybody is
 // ready (or the time runs out); the guests are warned when the time runs out
 void D2AMpMenuLobby::fn_804BEDB8() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (lbl_8087F610->fn_804EB1AC() == 0) {
         fn_804C0094();
     }
@@ -863,7 +836,7 @@ void D2AMpMenuLobby::fn_804BEDB8() {
     if (lbl_8087F610->m508 == 0) {
         decide = 1;
     }
-    if ((SessionRef_unk())->fn_804FC010() != 0 && decide == 1) {
+    if (SessionRef_unk()->fn_804FC010() != 0 && decide == 1) {
         decide = 0;
     }
     if (lbl_8087F610->fn_804EB1AC() == 0) {
@@ -993,16 +966,16 @@ void D2AMpMenuLobby::fn_804BF9AC() {
 inline void D2AMpMenuLobby::Player_unk::SetPos_unk(const MpRect_unk& base) {
     MpRect_unk rect = base;
     if (m18 != 0) {
-        (mTasks[2])->fn_801F4728("pos0111(1)", &rect);
+        mTasks[2]->fn_801F4728("pos0111(1)", &rect);
     } else {
-        (mTasks[0])->fn_801F4728("pos0001(1)(1)", &rect);
+        mTasks[0]->fn_801F4728("pos0001(1)(1)", &rect);
         rect = GetPaneRect_unk(mTasks[0], "rank_null");
-        (mTasks[1])->fn_801F4728("pos0026(1)", &rect);
+        mTasks[1]->fn_801F4728("pos0026(1)", &rect);
         rect = GetPaneRect_unk(mTasks[0], "fukidasi_null");
-        (mTasks[3])->fn_801F4728("basePos", &rect);
-        (mTasks[4])->fn_801F4728("basePos", &rect);
+        mTasks[3]->fn_801F4728("basePos", &rect);
+        mTasks[4]->fn_801F4728("basePos", &rect);
         rect = base;
-        (mTasks[5])->fn_801F4728("pos0001(1)(1)", &rect);
+        mTasks[5]->fn_801F4728("pos0001(1)(1)", &rect);
     }
 }
 
@@ -1102,7 +1075,7 @@ void D2AMpMenuLobby::fn_804C0430() {
 }
 
 void D2AMpMenuLobby::fn_804C0548() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     PPPlayer_unk* player = lbl_8087F610->fn_804EB870();
     int face = player->mFlags.m22;
     if (mE64 == -1) {
@@ -1549,7 +1522,7 @@ static inline void ShowTime_unk(D2AMpMenuLobby* lobby, int time) {
         }
     }
 }
-// inferred: one more inline level (it gives the register of the task)
+// codegen: one more inline level (it gives the register of the task)
 static inline void UpdateTime_unk(D2AMpMenuLobby* lobby, int time) {
     ShowTime_unk(lobby, time);
 }

@@ -9,15 +9,9 @@
 #include "atn/AABB_unk.h"
 #include "atn/AABBTransform_unk.h"
 #include "atn/ModelInstance.h"
+#include "sdk/mtx.h"
+#include "atn/ModelScene_unk.h"
 
-extern "C" double fabs(double x);
-
-namespace atn {
-class ModelInstance;
-}
-
-
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 // inferred: plane {normal, distance} (name invented)
 struct InstPlane_unk {
     float Distance_unk(const atn::Vector3& p) const { return mDist + PSVECDotProduct(&mNormal, &p); }
@@ -25,18 +19,11 @@ struct InstPlane_unk {
     float mDist;
 };
 
-
 // inferred: sphere without the copy constructor of atn::Sphere
 struct InstSphere2_unk {
     atn::Vector3 mCenter;
     float mRadius;
 };
-
-// inferred: axis-aligned box (min, max)
-
-extern "C" void PSMTXMultVecArray(const Mtx m, const atn::Vector3* src, atn::Vector3* dst, unsigned int count); // PSMTXMultVecArray
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-
 
 // inferred: matrices saved while an instance draws the shared model
 static atn::Matrix3x4* lbl_8087EF40;
@@ -65,41 +52,13 @@ inline void Release_unk(MapModelCache_unk* data) {
     data->m228--;
 }
 
-// inferred: the release is an inline call (a call in the body makes MWCC reset the vtable pointer)
+// codegen: the release is an inline call (a call in the body makes MWCC reset the vtable pointer)
 ModelInstance::~ModelInstance() {
     Release_unk(mData);
 }
 
-// inferred: flag tests of the model flags and the scene of a model (the current one by default) as inline
-// expressions, as in atn/Model fn_8008CD60 (names invented)
-static inline int TestFlags_unk(unsigned int flags, unsigned int flag) {
-    return (flags & flag) == flag;
-}
-
-static inline int IsMirrored_unk(unsigned int flags) {
-    return TestFlags_unk(flags, 0x400) || TestFlags_unk(flags, 0x800);
-}
-
-static inline Scene* CurrentScene_unk() {
-    return RenderManager::instance_->mScene;
-}
-
-static inline Scene* SceneOr_unk(Scene* scene) {
-    return scene == 0 ? CurrentScene_unk() : scene;
-}
-
-static inline int SceneReflects_unk(ModelBase* model) {
-    return SceneOr_unk(model->m1DC)->mReflectChara != 0 || (model->mFlags & 0x1000) == 0x1000;
-}
-
 static inline int SceneReflects_unk(ModelBase* model, unsigned int flags) {
     return SceneOr_unk(model->m1DC)->mReflectChara != 0 || (flags & 0x1000) == 0x1000;
-}
-
-// inferred: the instance is also drawn in the reflection pass (flags 0x400 or 0x800, and the scene reflects the
-// characters or flag 0x1000); name invented
-static inline int HasShadow_unk(ModelBase* model) {
-    return IsMirrored_unk(model->mFlags) && SceneReflects_unk(model);
 }
 
 static inline int CastsShadow_unk(unsigned int flags) {
@@ -111,7 +70,7 @@ static inline int CastsShadow_unk(unsigned int flags) {
 }
 
 // inferred: the same test with flags already read by the caller
-static inline int HasShadow_unk(ModelBase* model, const unsigned int& flags) {
+static inline int IsReflected_unk(ModelBase* model, const unsigned int& flags) {
     int shadow = 0;
     if (CastsShadow_unk(flags)) {
         if (SceneReflects_unk(model, flags)) {
@@ -121,15 +80,9 @@ static inline int HasShadow_unk(ModelBase* model, const unsigned int& flags) {
     return shadow;
 }
 
-// inferred: data of an instance (names invented; read through an inline, found with the Val_unk probe; the second
-// one keeps it in a local: registers of the second shadow test)
+// codegen: data of an instance (name invented; read through an inline: registers of the shadow tests)
 static inline MapModelCache_unk* DataOf_unk(const ModelInstance* inst) {
     return inst->mData;
-}
-
-static inline MapModelCache_unk* DataPtr_unk(const ModelInstance* inst) {
-    MapModelCache_unk* data = inst->mData;
-    return data;
 }
 
 void ModelInstance::fn_8009E6EC(int arg) {
@@ -145,7 +98,7 @@ void ModelInstance::fn_8009E6EC(int arg) {
     }
     mShadowVisible = 0;
     InstSphere2_unk shadow;
-    if (HasShadow_unk(&mData->mModel) && (mData->mModel.mFlags & 0x400) == 0x400) {
+    if (IsReflected_unk(&mData->mModel) && (mData->mModel.mFlags & 0x400) == 0x400) {
         atn::Scene* lens = mData->mModel.m1DC;
         if (lens == 0) {
             lens = atn::RenderManager::instance_->mScene;
@@ -166,9 +119,9 @@ void ModelInstance::fn_8009E6EC(int arg) {
     if ((mData->mModel.mFlags & 4) == 4 && mVisible) {
         atn::RenderManager::instance_->AddRender(this, 3, mData->mModel.m98);
     }
-    MapModelCache_unk* data = DataPtr_unk(this);
+    MapModelCache_unk* data = DataOf_unk(this);
     unsigned int shadowFlags = data->mModel.mFlags;
-    if (HasShadow_unk(&data->mModel, shadowFlags)) {
+    if (IsReflected_unk(&data->mModel, shadowFlags)) {
         if ((shadowFlags & 0x400) == 0x400) {
             if (mShadowVisible) {
                 atn::Scene* lens = data->mModel.m1DC;
@@ -211,7 +164,7 @@ void ModelInstance::fn_8009EB20() {
     RenderManager* camera = atn::RenderManager::instance_;
     Vector3* eye = &camera->mCamera.mPos;
     Vector3 d(mSphere.mCenter.x - eye->x, mSphere.mCenter.y - eye->y, mSphere.mCenter.z - eye->z);
-    float dist = PSVECMag(&d) - mSphere.mRadius;
+    float dist = d.Length_unk() - mSphere.mRadius;
     float zero = (0.0f > dist) ? 0.0f : dist;
     for (mLod = mData->mModel.m20C_23_16 - 1; mLod != 0; mLod--) {
         float lod = mData->mModel.mLods[mLod].m0C;
@@ -266,7 +219,7 @@ inline void ModelInstance::DrawModel_unk(ModelBase* model, RenderManager* camera
     model->mFlags &= keep;
 }
 
-// inferred: the draw part is an inline (its camera parameter gives the saved registers)
+// codegen: the draw part is an inline (its camera parameter gives the saved registers)
 void ModelInstance::vf10(RenderManager* view) {
     RenderManager* camera = view;
     ModelBase* model = &mData->mModel;
@@ -293,7 +246,7 @@ void ModelInstance::vf10(RenderManager* view) {
 
 // inferred: length of a column of a matrix; name invented
 static inline float ColLen_unk(const Matrix3x4& m, int i) {
-    return PSVECMag(&Vector3(m.m[0][i], m.m[1][i], m.m[2][i]));
+    return Vector3(m.m[0][i], m.m[1][i], m.m[2][i]).Length_unk();
 }
 
 // inferred: larger of two lengths, compared as float (frsp of both before the fcmpo); name invented
@@ -301,7 +254,7 @@ static inline float MaxLen_unk(double a, double b) {
     return (float)a > (float)b ? (float)a : (float)b;
 }
 
-// inferred: scale of the loaded model (mData is read again after it); name invented
+// codegen: scale of the loaded model (mData is read again after it); name invented
 static inline float ModelScale_unk(const ModelInstance* p) {
     return p->mData->mModel.mAC;
 }
@@ -337,7 +290,7 @@ void ModelInstance::fn_8009EE30(const Matrix3x4& mtx) {
     mBox = mBox.fn_80070B60(mData->mModel.mAC);
 }
 
-// inferred: node matrices of the model (read through an inline, Val_unk probe; name invented)
+// inferred: node matrices of the model (name invented)
 static inline Matrix3x4* NodesOf_unk(const ModelBase* model) {
     return model->mMtx.mNodes.mData;
 }
@@ -354,8 +307,7 @@ void ModelInstance::fn_8009F448(ModelInstance* instance, ModelBase* model) {
     }
 }
 
-// inferred: the nodes read through GetNodes_unk (Val_unk probe) and the skinning built by the ModelBase method
-// (ModelBase is a view of the model)
+// inferred: skinning of the shared model with the matrix of the instance
 void ModelInstance::fn_8009F4AC(ModelBase* model) {
     Matrix3x4 base(mMtx);
     if ((mFlags & 0x400) == 0x400 && atn::RenderManager::instance_->m2F8 == 4) {
@@ -376,7 +328,7 @@ void ModelInstance::fn_8009F4AC(ModelBase* model) {
         }
         nodes[i] = *src;
     }
-    model->fn_80091684(atn::RenderManager::instance_->mCamera.mView.m, (const int*)model->mLods[model->mMtx.m48].m10.mData);
+    model->fn_80091684(atn::RenderManager::instance_->mCamera.mView.m, model->mLods[model->mMtx.m48].m10.mData);
     if (model == &mData->mModel && m7C != 0) {
         model->GetModel_unk()->fn_800954DC(m7C, m74, m70);
     }

@@ -2,18 +2,16 @@
 #include "game/CharaTask.h"
 #include "atn/Memory.h"
 #include <boost/bind.hpp>
+#include "game/StartMotion_unk.h"
 
 namespace chr {
 
 ControlDraggingStart::ControlDraggingStart(Chara_unk* chara, int target) : ControlBase(chara) {
     chara->m560 = 0x57;
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x218, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x218, 0, 0);
     mChara->fn_801446F0();
-    mChara->mF54 = target;
+    mChara->mF54 = (CharaTask*)target;
 }
 
 int ControlDraggingStart::vf0C() {
@@ -25,10 +23,7 @@ int ControlDraggingStart::vf0C() {
 ControlDraggedStart::ControlDraggedStart(Chara_unk* chara, int target) : ControlBase(chara) {
     chara->m560 = 0x58;
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x21A, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x21A, 0, 0);
     mChara->fn_801446F0();
     mChara->mF50 = target;
 }
@@ -42,7 +37,7 @@ int ControlDraggedStart::vf0C() {
 boost::function<void()> ControlDraggedStart::vf10() const {
     ControlDragged* next = new ((MemoryTag)1, "", "", 0) ControlDragged(mChara);
     // inferred: Chara_unk is CharaTask (the bound type name in the DOL is boost::_bi::value<CharaTask *>)
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+    return boost::bind(&CharaTask::fn_80178208, mChara, next);
 }
 
 } // namespace chr

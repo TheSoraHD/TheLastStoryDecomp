@@ -14,10 +14,11 @@
 #include "game/SongManager.h"
 #include "game/PlayerTask.h"
 #include "game/CharaManager.h"
+#include "sdk/mtx.h"
+#include <math.h>
+#include "game/GameSoundControl.h"
+#include "game/PlayerManager.h"
 
-extern "C" double sqrt(double x);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 // inferred: methods of the interpolated value (only this file uses them)
 template <class T>
@@ -84,21 +85,16 @@ inline void SongInterp_unk<T>::Update_unk() {
 
 
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
-
 // inferred: sound engine and field (as in game/GameBgm.cpp)
 class GameTask;
-extern "C" GameTask* lbl_8087F430;
 class MapTask;
-extern "C" Event::Manager* lbl_8087F540;
-extern "C" int fn_803CE160(int a, int b, int c);
 
 // inferred: limit of the sounds of kind 8
 static inline int __Limit_unk() {
     return lbl_8087F498 != 0 ? lbl_8087F498->mNumChannels : 1;
 }
 
-// inferred: the reference holds a sound (read as a word: the original reloads the pointer for the
+// codegen: the reference holds a sound (read as a word: the original reloads the pointer for the
 // calls after the test)
 static inline bool __IsValid_unk(const atn::SoundRef& ref) {
     return *(const int*)&ref != 0;
@@ -179,7 +175,7 @@ void SongManager::vf10() {
         float sq = dir.x * dir.x + dir.z * dir.z;
         float dist = sqrt(sq);
         if (dist > 0.0f) {
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
         }
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
         Mtx m;
@@ -304,7 +300,7 @@ extern "C" int fn_805A38F0(const char* name, int type, int arg) {
     if (lbl_8087EE90 == 0 || lbl_8087EFE8 == 0) {
         return 1;
     }
-    if (!(lbl_8087F430 != 0 && ((GameTask*)lbl_8087F430)->GetCurrentMap() != 0) && !(lbl_8087F540 != 0 && lbl_8087F540->m70 != 0)) {
+    if (!(lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0) && !(lbl_8087F540 != 0 && lbl_8087F540->m70 != 0)) {
         return 1;
     }
     unsigned int id = lbl_8087EE90->fn_80049B74(name);

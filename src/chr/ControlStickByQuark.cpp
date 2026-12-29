@@ -2,6 +2,7 @@
 // 0x8077DE00-0x8077ED00, RTTI names in .data). The classes are declared in .dol order in
 // chr/ControlStickByQuark.h (their implicit destructors are emitted at the end of the file).
 #include "db/CharaIdTable_unk.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -24,16 +25,22 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
-#include "game/DamageResult_unk.h"
+#include "game/DamageCalc_unk.h"
 #include "game/GameConfig_unk.h"
-
-
-
-
-// inferred: weak copy 0x80116BAC
-inline Input_unk* GameConfig_unk::fn_80116BAC() {
-    return &mInput;
-}
+#include "game/VecHelpers_unk.h"
+#include "sdk/mtx.h"
+#include "atn/Pad_unk.h"
+#include <stdlib.h>
+#include "game/CharaPos_unk.h"
+#include "math/RotationMtx_unk.h"
+#include "atn/ColliManagerRef_unk.h"
+#include "game/InputOf_unk.h"
+#include "game/StartMotion_unk.h"
+#include "sdk/msl.h"
+#include "chr/ControlHelpers_unk.h"
+#include "game/Bullet.h"
+#include "game/PlayEffect_unk.h"
+#include "game/BattleEfp_unk.h"
 
 // inferred: starts a shake of the field camera (GameCamera::mShake, name invented); the frame keeps its parity
 static inline void Shake_unk(GameTask* task, int time, float a, float b) {
@@ -45,26 +52,7 @@ static inline void Shake_unk(GameTask* task, int time, float a, float b) {
 }
 // inferred: the field task (lbl_8087F430); the thrust uses GameCamera::m834 (character followed),
 // m958 (zoom), m95C and m960 (eye offset kept during the thrust)
-extern "C" GameTask* lbl_8087F430;
-extern "C" int rand();
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-// inferred: the damage computation (game/DamageCalc_unk.h, with the record above)
-struct DamageParam_unk;
-extern "C" DamageParam_unk lbl_807C6B90;
-extern "C" int fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* target,
-                           unsigned int flags, const DamageParam_unk* param, const atn::Vector3* pos,
-                           const atn::Vector3* rot);
-extern "C" int swprintf(wchar_t* buf, unsigned long size, const wchar_t* format, ...);
-// inferred: start yaw of the climb (a zero float in .sdata in the original, only read here); MWCC only keeps
+// codegen: start yaw of the climb (a zero float in .sdata in the original, only read here); MWCC only keeps
 // it in .sdata with explicit_zero_data (approved exception, only around the zero definition; without it the
 // variable goes to .sbss)
 #pragma push
@@ -72,9 +60,8 @@ extern "C" int swprintf(wchar_t* buf, unsigned long size, const wchar_t* format,
 float lbl_8087DA00 = 0.0f;
 #pragma pop
 
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button pressed
 
-// inferred: HUD hint request (as ZanUIHint_unk of game/Em201ZanGurgFinal.cpp)
+// inferred: HUD hint request (name invented)
 struct ThrustHint_unk : public GameUIElem1C_unk {
     ThrustHint_unk(int a, int b, int c) {
         m08 = c;
@@ -87,100 +74,12 @@ struct ThrustHint_unk : public GameUIElem1C_unk {
     }
 };
 
-// inferred: game state (lbl_8087F490 of chr/ControlAttackBase.cpp): m3A4 is the time scale
-// inferred: slow motion settings (names invented)
-struct SlowParam_unk {
-    SlowParam_unk() {}
-    int m00;
-    int m04;
-    float m08;
-    float m0C;
-    int m10;
-    int m14;
-    float m18;
-    float m1C;
-};
-struct Slow_unk {
-    Slow_unk(int on, const SlowParam_unk& param) : mParam(param) { mOn = on; }
-    int mOn;
-    SlowParam_unk mParam;
-};
-struct GameState_unk {
-    unsigned char m000[0x240];
-    // inferred: turns the slow motion on: flag and first parameter of `s` (the only caller passes the current
-    // value back, so MWCC drops that store; 0x80193DB0; name
-    // invented)
-    void Start_unk(const Slow_unk& s) { mSlow.mOn = s.mOn; mSlow.mParam.m00 = s.mParam.m00; }
-    void Set_unk(const Slow_unk& s) {
-        mSlow.mOn = s.mOn;
-        mSlow.mParam = s.mParam;
-    }
-    Slow_unk mSlow; // 0x240
-    unsigned char m264[0x3A4 - 0x264];
-    float m3A4;     // inferred: time scale
-};
-extern "C" GameState_unk* lbl_8087EFA8;
 
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
 
-// inferred: plays an effect on a model (name invented)
-static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: special sword attack held by chr::ControlStickSwordSp (class unknown)
-struct SwordEffect_unk {
-    unsigned char m00[0x04];
-    int mId; // 0x04: inferred: battle effect row
-};
-struct SwordParam_unk {
-    SwordParam_unk() {}
-    float m00;
-    int m04;
-    int m08;
-    SwordEffect_unk* mEffect; // 0x0C
-    int m10;
-    float m14;
-    float m18;
-};
-class SwordAttack_unk {
-public:
-    virtual ~SwordAttack_unk(); // inferred: it is a Bullet (vf0C(int, int), shot at 0x5C: game/Bullet.h)
-    virtual void vf0C(int a, int b);
-    unsigned char m04[0x5C - 0x04];
-    SwordParam_unk mParam; // 0x5C
-};
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
-// inferred: weak copy 0x8013C38C (address of the position), inlined here
-inline atn::Vector3* CharaTask::fn_8013C38C() {
-    return &mPos;
-}
 
 namespace chr {
 
-// inferred: a + (b - a) * t (name invented, as in chr/ControlLadder.cpp)
-static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 
 // inferred: m = m * translation(v) (name invented, as in gmk/Chain.cpp)
 static inline void TranslateMtx_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
@@ -196,7 +95,7 @@ static inline void TranslateXYZ_unk(atn::Matrix3x4& m, float x, float y, float z
 }
 
 // inferred: frame of track 0 (name invented)
-// inferred: the controlled character read again at each use (name invented)
+// codegen: the controlled character read again at each use (name invented)
 static inline CharaTask* Owner_unk(const ControlBase* self) {
     return self->mChara;
 }
@@ -238,21 +137,10 @@ static inline atn::Vector3 Front_unk(CharaTask* chara) {
     return v;
 }
 
-// inferred: -v by value (name invented)
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
-
-// inferred: a x b by value (name invented, as in chr/ControlChaseCaught.cpp)
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
 
 // inferred: matrix the character follows (CharaTask::mF1C holds its address; name invented)
 static inline atn::Matrix3x4* FollowMtx_unk(CharaTask* chara) {
-    return (atn::Matrix3x4*)chara->mF1C;
+    return chara->mF1C;
 }
 
 ControlStickByQuark::ControlStickByQuark(Chara_unk* chara, int quark)
@@ -316,12 +204,9 @@ int ControlStickByQuark::vf0C() {
 void ControlStickByQuark::fn_80192FB4() {
     mStuck = true;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x217, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*m, 0x217, 0, 0);
     m->mTracks[0].m08 = 28.0f;
-    mChara->mF1C = (int)mQuark->mMotion.GetNodeMtx_unk("rightwepoint");
+    mChara->mF1C = (atn::Matrix3x4*)mQuark->mMotion.GetNodeMtx_unk("rightwepoint");
 }
 
 
@@ -336,9 +221,9 @@ boost::function<void()> ControlStickByQuark::vf10() const {
         } else {
             atn::VecAssign_unk(dir, Cross_unk(dir, atn::Vector3(0.0f, 1.0f, 0.0f)));
         }
-        return boost::bind(&CharaTask::fn_80155790, (CharaTask*)mChara, dir);
+        return boost::bind(&CharaTask::fn_80155790, mChara, dir);
     }
-    return boost::bind(&CharaTask::fn_8015ECC4, (CharaTask*)mChara);
+    return boost::bind(&CharaTask::fn_8015ECC4, mChara);
 }
 
 void ControlStickByQuark::vf1C() {
@@ -367,27 +252,28 @@ ControlThrust::ControlThrust(Chara_unk* chara, Chara_unk* other, atn::Vector3 of
     float k = 1.0f / 24.0f;
     mStep = atn::Vector3(pos - mChara->mPos) * k;
     Motion_unk* mo = &mChara->mMotion;
-    mo->m34C = 1;
-    mo->mTracks[0].m20 = 1.0f;
-    mo->fn_80097C08(0, 0x20B, 0.0f, 0, 0, 1, 0.1f);
-    mo->mTracks[0].m0C = 1.0f;
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
-    }
+    StartMotionB_unk(*mo, 0x20B, 0, 0);
+    MaybeSpeak_unk(this, 0x20);
 }
 
-// inferred: slow motion and camera while the second thrust is possible (frames 42-75); names invented
-static inline void StartSlow_unk(GameState_unk* gs, int on) { gs->Start_unk(Slow_unk(on, gs->mSlow.mParam)); }
-static inline void SetTimeScale_unk(GameState_unk* gs, float s) { gs->m3A4 = s; }
+// inferred: motion blur, slow motion and camera while the second thrust is possible (frames 42-75); names invented
+static inline void SetMotionBlur_unk(atn::RenderConfig* gs, int on) {
+    MotionBlurParam_unk blur = gs->m240;
+    blur.mEnabled = on;
+    gs->m240 = blur;
+}
+static inline void SetTimeScale_unk(atn::RenderConfig* gs, float s) { gs->m3A4 = s; }
 static inline CharaTask* CharaOf_unk(const ControlBase* c) { return c->mChara; }
 static inline void ThrustSlow_unk(GameTask* cam, ControlBase* self, const Motion_unk* m) {
     if (m->mTracks[0].m08 > 42.0f && m->mTracks[0].m08 <= 75.0f) {
-        StartSlow_unk(lbl_8087EFA8, 1);
+        SetMotionBlur_unk(lbl_8087EFA8, 1);
         SetTimeScale_unk(lbl_8087EFA8, 0.4f);
         cam->mCamera.m834 = CharaOf_unk(self);
         cam->mCamera.m95C = 0.3f * ((m->mTracks[0].m08 - 42.0f) / 35.0f) + 1.0f;
     } else {
-        lbl_8087EFA8->Set_unk(Slow_unk(0, lbl_8087EFA8->mSlow.mParam));
+        MotionBlurParam_unk blur = lbl_8087EFA8->m240;
+        blur.mEnabled = 0;
+        lbl_8087EFA8->m240 = blur;
         SetTimeScale_unk(lbl_8087EFA8, 1.0f);
         cam->mCamera.m834 = 0;
         cam->mCamera.m95C = 1.0f;
@@ -447,7 +333,7 @@ int ControlThrust::vf0C() {
                 }
             }
         }
-        if (mOther && (mOther->mStatus.m0C & 0x20) == 0x20) {
+        if (mOther && mOther->mStatus.IsState_unk(0x20)) {
             ThrustSlow_unk(lbl_8087F430, this, m);
         }
     }
@@ -458,14 +344,14 @@ int ControlThrust::vf0C() {
     return frame >= m->fn_80097D7C(0);
 }
 
-// inferred: point of the thrust above the crab (name invented; the offset stays out of the stack)
+// codegen: point of the thrust above the crab (name invented; the offset stays out of the stack)
 static inline atn::Vector3 CrabTarget_unk(const Chara_unk* crab) {
     atn::Vector3 t(0.0f, -20.451f, 0.0f);
     t += crab->mPos;
     return t;
 }
 
-// inferred: helpers of the constructor (names invented): the difference is copied before it is scaled and the rate of
+// codegen: helpers of the constructor (names invented): the difference is copied before it is scaled and the rate of
 // the first product is a value of an inline (registers of the original)
 static inline atn::Vector3 CrabCopy_unk(const atn::Vector3& v) {
     return v;
@@ -490,16 +376,11 @@ ControlThrustForCrab::ControlThrustForCrab(Chara_unk* chara, Chara_unk* crab) : 
     rot.y = (target - mChara->mPos).ToRotationZ_unk().y;
     mChara->SetRot_unk(rot);
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x20E, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.5f;
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
-    }
+    StartMotionB_unk(*m, 0x20E, 0, 0, 1.5f);
+    MaybeSpeak_unk(this, 0x20);
 }
 
-// inferred: bullet of the thrust at the crab; through an inline the bullet manager gets r31 as in the
+// codegen: bullet of the thrust at the crab; through an inline the bullet manager gets r31 as in the
 // original
 static inline void CrabShoot_unk(ControlBase* self) {
     CharaTask* c = self->mChara;
@@ -533,7 +414,7 @@ ControlThrustForKraken::ControlThrustForKraken(Chara_unk* chara, int kraken, con
     chara->m58C = 0;
     mChara->SetControlId_unk(0x4D);
     if (k->m60->m24 == 0x1E) {
-        PlayEfp_unk(lbl_8087F3C0, &k->m15F4, (atn::Model*)&mChara->m648->mModel);
+        PlayEffect_unk(lbl_8087F3C0, &k->m15F4, (atn::Model*)&mChara->m648->mModel);
     }
     mTarget = target;
     mTarget.y = 70.0f + k->mPos.y;
@@ -546,14 +427,9 @@ ControlThrustForKraken::ControlThrustForKraken(Chara_unk* chara, int kraken, con
     mDir = dir;
     mDir2 = dir;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x20D, 1.0f, 0, 1, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    BlendMotionB_unk(*m, 0x20D, 1.0f, 0, 1);
     m->mTracks[0].m08 = 23.0f;
-    if (lbl_8087F498 != 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
-    }
+    Speak_unk(this, 0x20);
 }
 
 // inferred: bullet of the thrust at the kraken from the weapon node; the rotation is the last argument
@@ -607,10 +483,7 @@ ControlThrustForQuarkStand::ControlThrustForQuarkStand(Chara_unk* chara, Chara_u
     chara->SetControlId_unk(0x89);
     Motion_unk* m = &mChara->mMotion;
     int motion = mKind == 2 ? kThrustMotion216_unk : kThrustMotion215_unk;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, motion, 1.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    BlendMotionB_unk(*m, motion, 1.0f, 0, 0);
     mStart = mChara->mPos;
     mTarget = quark->mPos;
     if (mKind == 2) {
@@ -626,7 +499,7 @@ ControlThrustForQuarkStand::ControlThrustForQuarkStand(Chara_unk* chara, Chara_u
     mFront = Front_unk(mChara);
 }
 
-// inferred: bullet of a thrust with the hit data `hit` from the node `node` (the position goes to the caller's
+// codegen: bullet of a thrust with the hit data `hit` from the node `node` (the position goes to the caller's
 // `pos`, the manager and the rotation are read inside: stack slot and saved registers of the original)
 static inline void StandShoot_unk(ControlBase* self, atn::Vector3& pos, const atn::Matrix3x4* node,
                                   HitInfo_unk* hit) {
@@ -647,9 +520,9 @@ int ControlThrustForQuarkStand::vf0C() {
             atn::Vector3 pos = mTarget;
             mChara->mPos = pos;
         }
-        lbl_8087EFA8->mSlow.mOn = 1;
+        lbl_8087EFA8->m240.mEnabled = 1;
     } else if (mKind == 2) {
-        lbl_8087EFA8->mSlow.mOn = !(frame >= 180.0f);
+        lbl_8087EFA8->m240.mEnabled = !(frame >= 180.0f);
         if (m->mTracks[0].m08 >= 120.0f && m->mTracks[0].m08 < 165.0f) {
             float scale = lbl_8087EFA8->m3A4 - 0.05f;
             lbl_8087EFA8->m3A4 = 0.3f > scale ? 0.3f : scale;
@@ -661,7 +534,7 @@ int ControlThrustForQuarkStand::vf0C() {
         }
     } else if (frame <= 26.0001f) {
     } else if (frame <= 60.0001f) {
-        lbl_8087EFA8->mSlow.mOn = 0;
+        lbl_8087EFA8->m240.mEnabled = 0;
         lbl_8087EFA8->m3A4 = 1.0f;
         if (m28 == 0 && m->mTracks[0].m08 > 55.0f) {
             m28 = 1;
@@ -688,7 +561,7 @@ int ControlThrustForQuarkStand::vf0C() {
 
 void ControlThrustForQuarkStand::vf1C() {
     lbl_8087EFA8->m3A4 = 1.0f;
-    lbl_8087EFA8->mSlow.mOn = 0;
+    lbl_8087EFA8->m240.mEnabled = 0;
 }
 
 // inferred: thrust at the neck of a ghoul (control id 0x51)
@@ -698,10 +571,7 @@ ControlThrustForGhoul::ControlThrustForGhoul(Chara_unk* chara, Chara_unk* other,
     mStart = mChara->mPos;
     mTarget = mOther->mPos;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x20A, 1.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    BlendMotionB_unk(*m, 0x20A, 1.0f, 0, 0);
     atn::Vector3 dir(mTarget.x - mStart.x, 0.0f, mTarget.z - mStart.z);
     mChara->mRot = dir.ToRotationZ_unk();
     m10 = mStart;
@@ -714,9 +584,6 @@ static inline void RotY_unk(atn::Vector3& v, float rad) {
     PSMTXMultVec(m.m, &v, &v);
 }
 
-// inferred: global frame speed and speed of the first track, read through accessors
-static inline float FrameSpeed_unk() { return lbl_8087EFA8->m3A4; }
-static inline float MotionSpeed_unk(const Motion_unk* m) { return m->mTracks[0].m0C; }
 
 // inferred: the thrust (frames 0-15), the hit (15-65) and the step back (65-80); the back
 // point is moved aside when a wall is behind the character
@@ -727,8 +594,8 @@ int ControlThrustForGhoul::vf0C() {
     if (frame <= 15.0001f) {
         float scale = lbl_8087EFA8->m3A4 - 0.05f;
         lbl_8087EFA8->m3A4 = 0.5f > scale ? 0.5f : scale;
-        GameState_unk* cfg = lbl_8087EFA8;
-        cfg->mSlow.mOn = 1;
+        atn::RenderConfig* cfg = lbl_8087EFA8;
+        cfg->m240.mEnabled = 1;
         float t = m->mTracks[0].m08 / 15.0f;
         atn::Vector3 target = mOther->mPos;
         atn::Vector3 pos = LerpTo_unk(mStart, target, t);
@@ -736,7 +603,7 @@ int ControlThrustForGhoul::vf0C() {
         m10 = pos;
         m10.y += 20.0f * t;
     } else if (frame <= 65.0001f) {
-        lbl_8087EFA8->mSlow.mOn = 0;
+        lbl_8087EFA8->m240.mEnabled = 0;
         lbl_8087EFA8->m3A4 = 1.0f;
         if (!m38 && m->mTracks[0].m08 > 30.0f) {
             m38 = true;
@@ -810,7 +677,7 @@ void ControlThrustForGhoul::vf40() {
 
 void ControlThrustForGhoul::vf1C() {
     lbl_8087EFA8->m3A4 = 1.0f;
-    lbl_8087EFA8->mSlow.mOn = 0;
+    lbl_8087EFA8->m240.mEnabled = 0;
 }
 
 // inferred: thrust at a cocoon (control id 0x4F), facing it
@@ -819,10 +686,7 @@ ControlThrustForCocoon::ControlThrustForCocoon(Chara_unk* chara, Chara_unk* coco
     chara->m58C = 0;
     mChara->SetControlId_unk(0x4F);
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x212, 0.0f, 0, 1, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*m, 0x212, 0, 1);
     mYaw = atn::WrapAngle_unk(3.1415927f + cocoon->mRot.y);
     mTarget = cocoon->mPos;
     mStart = mChara->mPos;
@@ -866,7 +730,7 @@ int ControlThrustForCocoon::vf0C() {
     if (Frame_unk(m) >= m->fn_80097D7C(0)) {
         return 1;
     }
-    if ((mCocoon->mStatus.m0C & 0x20) != 0x20 && m->mTracks[0].m08 >= 240.0f) {
+    if (!mCocoon->mStatus.IsState_unk(0x20) && m->mTracks[0].m08 >= 240.0f) {
         return 1;
     }
     return 0;
@@ -877,10 +741,7 @@ ControlAbsorbed::ControlAbsorbed(Chara_unk* chara) : ControlBase(chara) {
     mChara->SetControlId_unk(0x41);
     mChara->fn_8016DA4C();
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x20C, 0.0f, 1, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*m, 0x20C, 1, 0);
 }
 
 int ControlAbsorbed::vf0C() {
@@ -904,27 +765,11 @@ int ControlStickSwordSp::vf0C() {
     case 0: {
         float frame = m->mTracks[0].m08;
         if (frame >= m->fn_80097D7C(0)) {
-            m->m34C = 1;
-            m->mTracks[0].m20 = 1.0f;
-            m->fn_80097C08(0, 0x211, 0.0f, 0, 0, 1, 0.1f);
-            m->mTracks[0].m0C = 1.0f;
-            SwordParam_unk param = mAttack->mParam;
-            atn::EfpFile* efp = fn_800EFBC4(param.mEffect->mId);
+            StartMotionB_unk(*m, 0x211, 0, 0);
+            BulletShot_unk shot = mAttack->GetShot_unk();
+            atn::EfpFile* efp = fn_800EFBC4(shot.m0C->mId);
             if (efp) {
-                Color4f_unk color;
-                atn::Vector3 rot;
-                atn::Vector3 pos;
-                rot.x = 0.0f;
-                rot.y = 0.0f;
-                rot.z = 0.0f;
-                pos.x = 0.0f;
-                pos.y = 0.0f;
-                pos.z = 0.0f;
-                color.r = 1.0f;
-                color.g = 1.0f;
-                color.b = 1.0f;
-                color.a = 1.0f;
-                lbl_8087F3C0->fn_8023A8B4(efp, (atn::Model*)m, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                PlayEffect_unk(efp, m);
             }
             mAttack->vf0C(0, 1);
             mState = 1;
@@ -957,7 +802,7 @@ bool ControlStickSwordSp::fn_80196C68() const {
 
 // inferred: guards while held by the mat (the player shakes the remote to break free)
 int ControlMatHoldGuard::vf0C() {
-    if ((mChara->mStatus.m0C & 0x20) == 0x20) {
+    if (mChara->mStatus.IsState_unk(0x20)) {
         mChara->vf44();
         return 1;
     }
@@ -997,7 +842,7 @@ int ControlMatHoldGuard::vf0C() {
 // inferred: thrown backwards when broken free
 boost::function<void()> ControlMatHoldGuard::vf10() const {
     if (mCount <= 0) {
-        return boost::bind(&CharaTask::fn_8015DEC0, (CharaTask*)mChara, Neg_unk(Front_unk(mChara)));
+        return boost::bind(&CharaTask::fn_8015DEC0, mChara, Neg_unk(Front_unk(mChara)));
     }
     return ControlBase::vf10();
 }
@@ -1011,12 +856,8 @@ ControlMatHoldPre::ControlMatHoldPre(Chara_unk* chara, Chara_unk* holder) : Cont
     chara->m58C = 0;
     mChara->SetControlId_unk(0x6E);
     mChara->fn_8016DA4C();
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag6_unk(this);
+    LeaveFlag31_unk(this);
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
@@ -1027,7 +868,7 @@ ControlMatHoldPre::ControlMatHoldPre(Chara_unk* chara, Chara_unk* holder) : Cont
 // inferred: turns towards the holder
 int ControlMatHoldPre::vf0C() {
     mChara->mMotion.mTracks[0].m0C = m08->mMotion.mTracks[0].m0C;
-    if ((mChara->mStatus.m0C & 0x20) == 0x20) {
+    if (mChara->mStatus.IsState_unk(0x20)) {
         mChara->vf44();
         return 1;
     }
@@ -1041,26 +882,19 @@ int ControlMatHoldPre::vf0C() {
 }
 
 // inferred: held by the mat (control id 0x6E); the player shakes the remote 20 times to break free
-ControlMatHold::ControlMatHold(Chara_unk* chara, int mtx) : ControlBase(chara), mMtx(mtx), mCount(20) {
+ControlMatHold::ControlMatHold(Chara_unk* chara, int mtx) : ControlBase(chara), mMtx((atn::Matrix3x4*)mtx), mCount(20) {
     chara->m58C = 0;
     mChara->SetControlId_unk(0x6E);
     mChara->fn_8016DA4C();
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag6_unk(this);
+    LeaveFlag31_unk(this);
     Motion_unk* m = &mChara->mMotion;
     mChara->mF1C = mMtx;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->mTracks[0].m0C = 1.0f;
-    m->fn_80097C08(0, 0x21D, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(*m, 0x21D, 1, 0);
 }
 
 int ControlMatHold::vf0C() {
-    if ((mChara->mStatus.m0C & 0x20) == 0x20) {
+    if (mChara->mStatus.IsState_unk(0x20)) {
         mChara->mF1C = 0;
         mChara->vf44();
         return 1;
@@ -1081,7 +915,7 @@ int ControlMatHold::vf0C() {
 // inferred: thrown backwards when broken free
 boost::function<void()> ControlMatHold::vf10() const {
     if (mCount <= 0) {
-        return boost::bind(&CharaTask::fn_8015DEC0, (CharaTask*)mChara, Neg_unk(Front_unk(mChara)));
+        return boost::bind(&CharaTask::fn_8015DEC0, mChara, Neg_unk(Front_unk(mChara)));
     }
     return ControlBase::vf10();
 }
@@ -1112,10 +946,7 @@ ControlMatHoldRelease::ControlMatHoldRelease(Chara_unk* chara) : ControlBase(cha
     }
     mChara->mF1C = 0;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x1DE, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*m, 0x1DE, 0, 0);
 }
 
 // inferred: pushed backwards for the first 25 frames
@@ -1144,13 +975,10 @@ ControlMatHoldDamage::ControlMatHoldDamage(Chara_unk* chara) : ControlBase(chara
     }
     mChara->mF1C = 0;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x21E, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*m, 0x21E, 0, 0);
 }
 
-// inferred: mtx = mtx * rotation z * y * x, the axes without angle skipped (as in atn/atn_colli; name invented)
+// inferred: mtx *= rotation z * y * x, the axes without angle skipped (as in atn/atn_colli; name invented)
 static inline atn::Matrix3x4& RotateAxes_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
     if (0.0f != rot.z) {
         atn::Matrix3x4::RotateAxis_unk(mtx, 'z', rot.z);
@@ -1164,8 +992,6 @@ static inline atn::Matrix3x4& RotateAxes_unk(atn::Matrix3x4& mtx, const atn::Vec
     return mtx;
 }
 
-// inferred: hit point of a collision test and collision offset of a character (names invented)
-static inline atn::Vector3 HitPos_unk(const atn::ColliResult_unk& res) { return res.m10; }
 static inline const atn::Vector3& ColliOffset_unk(const CharaTask* chara) { return chara->m5A4; }
 
 // inferred: falls back for 64 frames, then takes a 10000 damage
@@ -1179,7 +1005,7 @@ int ControlMatHoldDamage::vf0C() {
         RotateAxes_unk(rot, c->mRot);
         PSMTXMultVec(rot.m, &move, &move);
         atn::ColliResult_unk result;
-        CharaTask::Sphere_unk sphere = mChara->fn_80176548(mChara->mPos);
+        atn::Sphere sphere = mChara->fn_80176548(mChara->mPos);
         lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, mChara->GetColli_unk(), 0, sphere.mRadius);
         atn::Vector3 pos = HitPos_unk(result);
         pos -= ColliOffset_unk(mChara);
@@ -1203,15 +1029,9 @@ ControlThrown::ControlThrown(Chara_unk* chara, const atn::Vector3& target, int f
     : ControlBase(chara), mTarget(target), mFrames(frames), mCount(15), mDone(0) {
     chara->SetControlId_unk(0x71);
     mChara->fn_8016DA4C();
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->IsFlag5_unk() != 0) {
-        mChara->mFlag5 = 0;
-    }
+    LeaveFlag6_unk(this);
+    LeaveFlag31_unk(this);
+    LeaveFlag5_unk(this);
     float inv;
     float n = (float)frames;
     inv = 1.0f / n;
@@ -1235,9 +1055,7 @@ ControlThrown::ControlThrown(Chara_unk* chara, const atn::Vector3& target, int f
         m->fn_80097C08(0, 0x220, 0.0f, 1, 0, 1, 0.1f);
         mState = 1;
     }
-    if (lbl_8087F498 != 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x10, 0, 1.0f, 10.0f);
-    }
+    Speak_unk(this, 0x10);
 }
 
 // inferred: as CharaTask::fn_80139E9C, inlined (name invented)
@@ -1280,19 +1098,13 @@ int ControlThrown::vf0C() {
             }
         }
         if (mDone && m->mTracks[0].m08 >= 30.0f) {
-            m->m34C = 1;
-            m->mTracks[0].m20 = 1.0f;
-            m->mTracks[0].m0C = 1.0f;
-            m->fn_80097C08(0, 0x222, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(*m, 0x222, 0, 0);
             mState = 2;
         }
         break;
     case 2:
         if (Frame_unk(m) >= m->fn_80097D7C(0)) {
-            m->m34C = 1;
-            m->mTracks[0].m20 = 1.0f;
-            m->mTracks[0].m0C = 1.0f;
-            m->fn_80097C08(0, 0x68, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(*m, 0x68, 1, 0);
             mState = 3;
         }
         break;
@@ -1311,19 +1123,16 @@ atn::Vector3 ControlThrown::vf14() const {
 
 // inferred: carried away on the matrix `mtx` for `frames` frames (control id 0x72)
 ControlThrownAway::ControlThrownAway(Chara_unk* chara, int mtx, int frames)
-    : ControlBase(chara), mMtx(mtx), mFrames(frames) {
+    : ControlBase(chara), mMtx((atn::Matrix3x4*)mtx), mFrames(frames) {
     chara->SetControlId_unk(0x72);
     mChara->mF1C = mMtx;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x224, 0.0f, 1, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*m, 0x224, 1, 0);
 }
 
 // inferred: the store goes through an inline (an inline call keeps the vtable store of the destructor)
 // inferred: name invented
-static inline void SetFollowMtx_unk(CharaTask* chara, int mtx) {
+static inline void SetFollowMtx_unk(CharaTask* chara, atn::Matrix3x4* mtx) {
     chara->mF1C = mtx;
 }
 
@@ -1359,7 +1168,7 @@ atn::Vector3 ControlThrownAway::vf14() const {
 
 // inferred: thrown and caught again on the matrix `mtx` (control id 0x73)
 ControlThrownAvoid::ControlThrownAvoid(Chara_unk* chara, int mtx, const atn::Vector3& dir)
-    : ControlBase(chara), mMtx(mtx), mDir(dir) {
+    : ControlBase(chara), mMtx((atn::Matrix3x4*)mtx), mDir(dir) {
     chara->SetControlId_unk(0x73);
     mChara->mF1C = mMtx;
     if (mChara->mF1C) {
@@ -1374,10 +1183,7 @@ ControlThrownAvoid::ControlThrownAvoid(Chara_unk* chara, int mtx, const atn::Vec
         mChara->mPos = FollowMtx_unk(mChara)->GetTrans_unk();
     }
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x223, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*m, 0x223, 0, 0);
 }
 
 // inferred: follows the matrix for 8 frames, then flies along mDir
@@ -1419,7 +1225,7 @@ atn::Vector3 ControlThrownAvoid::vf14() const {
 // inferred: falls along mDir afterwards
 boost::function<void()> ControlThrownAvoid::vf10() const {
     ControlDropDown* next = new ((MemoryTag)0, "", "", 0) ControlDropDown(mChara, mDir);
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+    return boost::bind(&CharaTask::fn_80178208, mChara, next);
 }
 
 // inferred: held by the skeleton king on its weapon node (control id 0x71)
@@ -1429,14 +1235,9 @@ ControlCaughtSkelton::ControlCaughtSkelton(Chara_unk* chara, CharaTask* holder) 
     if (mChara->mFlag31) {
         chara->fn_801539E0();
     }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag6_unk(this);
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->mTracks[0].m0C = 1.0f;
-    m->fn_80097C08(0, 0x28, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(*m, 0x28, 1, 0);
     mNode = (atn::Matrix3x4*)mHolder->mMotion.GetNodeMtx_unk("rightwepoint");
     mChara->mPos = mNode->GetTrans_unk();
 }
@@ -1457,14 +1258,9 @@ ControlThrownSkelton::ControlThrownSkelton(Chara_unk* chara, const atn::Vector3&
     if (mChara->mFlag31) {
         chara->fn_801539E0();
     }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag6_unk(this);
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->mTracks[0].m0C = 1.0f;
-    m->fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.2f);
+    StartMotion_unk(*m, 2, 1, 0, 1.0f, 0.2f);
     CharaTask* c = mChara;
     mDir = mTarget - c->mPos;
     mDir.Normalize_unk();
@@ -1498,17 +1294,14 @@ int ControlThrownSkelton::vf0C() {
 // inferred: breaks against the wall
 boost::function<void()> ControlThrownSkelton::vf10() const {
     ControlThrownBreakSkelton* next = new ((MemoryTag)0, "", "", 0) ControlThrownBreakSkelton(mChara);
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+    return boost::bind(&CharaTask::fn_80178208, mChara, next);
 }
 
 // inferred: the skeleton breaks apart (control id 0x71)
 ControlThrownBreakSkelton::ControlThrownBreakSkelton(Chara_unk* chara) : ControlBase(chara) {
     chara->SetControlId_unk(0x71);
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->mTracks[0].m0C = 1.0f;
-    m->fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(*m, 0x2E, 0, 0);
 }
 
 int ControlThrownBreakSkelton::vf0C() {
@@ -1522,7 +1315,7 @@ int ControlThrownBreakSkelton::vf0C() {
 
 // inferred: revives as a skeleton
 boost::function<void()> ControlThrownBreakSkelton::vf10() const {
-    return boost::bind(&CharaTask::fn_8015EFAC, (CharaTask*)mChara, 1);
+    return boost::bind(&CharaTask::fn_8015EFAC, mChara, 1);
 }
 
 
@@ -1539,9 +1332,7 @@ ControlThreadCatch::ControlThreadCatch(Chara_unk* chara, int other, int b)
     if (mChara->mFlag31) {
         chara->fn_801539E0();
     }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag6_unk(this);
     CharaTask* c = mChara;
     mDir = c->mPos - ((CharaTask*)other)->mPos;
     mDir.y = 0.0f;
@@ -1550,10 +1341,7 @@ ControlThreadCatch::ControlThreadCatch(Chara_unk* chara, int other, int b)
     mChara->SetM6B8_unk(mDir);
     mChara->mRot = mDir.ToRotation_unk();
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x225, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*m, 0x225, 0, 0);
 }
 
 ControlThreadCatch::~ControlThreadCatch() {
@@ -1567,10 +1355,7 @@ int ControlThreadCatch::vf0C() {
         Motion_unk* m = &mChara->mMotion;
         float frame = mChara->mMotion.mTracks[0].m08;
         if (frame >= m->fn_80097D7C(0)) {
-            m->m34C = 1;
-            m->mTracks[0].m20 = 1.0f;
-            m->fn_80097C08(0, 0x32, 0.0f, 1, 0, 1, 0.1f);
-            m->mTracks[0].m0C = 1.0f;
+            StartMotionB_unk(*m, 0x32, 1, 0);
             m08 = 1;
             mChara->SetControlId_unk(0x75);
             if (m24) {
@@ -1600,7 +1385,7 @@ void ControlThreadCatch::vf1C() {
 // inferred: released afterwards
 boost::function<void()> ControlThreadCatch::vf10() const {
     ControlThreadRelease* next = new ((MemoryTag)0, "", "", 0) ControlThreadRelease(mChara);
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+    return boost::bind(&CharaTask::fn_80178208, mChara, next);
 }
 
 // inferred: killed by the thread (control id 0x76); the collision is turned off until the end
@@ -1608,10 +1393,7 @@ ControlThreadDead::ControlThreadDead(Chara_unk* chara, int a) : ControlBase(char
     chara->SetControlId_unk(0x76);
     mChara->mColli.mFlags &= ~1;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x226, 1.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    BlendMotionB_unk(*m, 0x226, 1.0f, 0, 0);
     if (lbl_8087F498 != 0) {
         lbl_8087F498->fn_803EA77C(chara, 0xA, 0x1E, 1.0f, 10.0f);
     }
@@ -1632,7 +1414,7 @@ void ControlThreadDead::vf1C() {
 
 ControlThreadRelease::ControlThreadRelease(Chara_unk* chara) : ControlBase(chara) {
     Motion_unk* m = &chara->mMotion;
-    if ((chara->mStatus.m0C & 0x20) == 0x20) {
+    if (chara->mStatus.IsState_unk(0x20)) {
         m->m34C = 1;
         m->mTracks[0].m20 = 1.0f;
         m->fn_80097C08(0, 0x32, 0.0f, 1, 0, 1, 0.1f);
@@ -1667,20 +1449,11 @@ ControlBoundShade::ControlBoundShade(Chara_unk* chara, int time, int b, int coun
     } else {
         mChara->m564 = (CharaTask::CONTROL_MODE)2;
     }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
-    if (mChara->IsFlag5_unk()) {
-        mChara->mFlag5 = 0;
-    }
+    LeaveFlag31_unk(this);
+    LeaveFlag6_unk(this);
+    LeaveFlag5_unk(this);
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x84, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*m, 0x84, 0, 0);
 }
 
 int ControlBoundShade::vf0C() {
@@ -1689,10 +1462,7 @@ int ControlBoundShade::vf0C() {
         float frame = m->mTracks[0].m08;
         if (frame >= m->fn_80097D7C(0)) {
             mState++;
-            m->m34C = 1;
-            m->mTracks[0].m20 = 1.0f;
-            m->fn_80097C08(0, 0x1E4, 0.0f, 1, 0, 1, 0.1f);
-            m->mTracks[0].m0C = 1.0f;
+            StartMotionB_unk(*m, 0x1E4, 1, 0);
         }
     } else {
         if (++mTimer > mTime) {
@@ -1714,10 +1484,10 @@ int ControlBoundShade::vf0C() {
 // inferred: gets up and fires the bullet m18 at itself when not broken free in time
 boost::function<void()> ControlBoundShade::vf10() const {
     if (mCount > 0) {
-        return DoubleFunction(boost::bind(&CharaTask::fn_8016EB48, (CharaTask*)mChara, false, false, false),
-                            boost::bind(&CharaTask::fn_80164454, (CharaTask*)mChara, m18, (CharaTask*)mChara, (CharaTask*)mChara, 0));
+        return DoubleFunction(boost::bind(&CharaTask::fn_8016EB48, mChara, false, false, false),
+                            boost::bind(&CharaTask::fn_80164454, mChara, m18, mChara, mChara, 0));
     }
-    return boost::bind(&CharaTask::fn_8016E970, (CharaTask*)mChara, mChara->m564);
+    return boost::bind(&CharaTask::fn_8016E970, mChara, mChara->m564);
 }
 
 int ControlThrownSimple::vf0C() {
@@ -1746,10 +1516,7 @@ ControlAbsorbedHP::ControlAbsorbedHP(Chara_unk* chara, CharaTask* other, HitInfo
     atn::Vector3 rot(0.0f, 3.1415927f + o->mRot.y, 0.0f);
     mChara->mRot = rot;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->mTracks[0].m0C = 1.0f;
-    m->fn_80097C08(0, 0x227, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(*m, 0x227, 0, 0);
 }
 
 int ControlAbsorbedHP::vf0C() {
@@ -1760,10 +1527,7 @@ int ControlAbsorbedHP::vf0C() {
     }
     if (m->mTracks[0].m00 == 0x227) {
         if (Frame_unk(m) >= m->fn_80097D7C(0)) {
-            m->m34C = 1;
-            m->mTracks[0].m20 = 1.0f;
-            m->mTracks[0].m0C = 1.0f;
-            m->fn_80097C08(0, 0x228, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(*m, 0x228, 1, 0);
         }
         atn::Vector3 pos = mChara->mPos;
         pos = LerpTo_unk(pos, mTarget, 0.3f);
@@ -1795,13 +1559,10 @@ int ControlAbsorbedHP::vf0C() {
 
 inline ControlAbsorbedHPReleased::ControlAbsorbedHPReleased(Chara_unk* chara) : ControlBase(chara) {
     chara->SetControlId_unk(0x83);
-    // inferred: through the accessor (as the ctors of chr/ControlJumpAt.h); &mChara->mMotion puts the boost
+    // codegen: through the accessor (as the ctors of chr/ControlJumpAt.h); &mChara->mMotion puts the boost
     // node of vf10 in another register
     Motion_unk* m = mChara->GetModel_unk();
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x229, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*m, 0x229, 0, 0);
 }
 
 boost::function<void()> ControlAbsorbedHP::vf10() const {
@@ -1809,10 +1570,10 @@ boost::function<void()> ControlAbsorbedHP::vf10() const {
         atn::Vector3 dir(0.0f, 0.0f, -1.0f);
         RotY_unk(dir, mChara->mRot.y);
         ControlKnockdown* next = new ((MemoryTag)0, "", "", 0) ControlKnockdown(mChara, dir, -1, 0);
-        return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+        return boost::bind(&CharaTask::fn_80178208, mChara, next);
     }
     ControlAbsorbedHPReleased* next = new ((MemoryTag)0, "", "", 0) ControlAbsorbedHPReleased(mChara);
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+    return boost::bind(&CharaTask::fn_80178208, mChara, next);
 }
 
 int ControlAbsorbedHPReleased::vf0C() {
@@ -1830,24 +1591,15 @@ ControlCliffhangZanGurg::ControlCliffhangZanGurg(Chara_unk* chara, const atn::Ve
     mFace = face;
     chara->SetControlId_unk(0x85);
     mChara->fn_8016DA4C();
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->IsFlag5_unk() != 0) {
-        mChara->mFlag5 = 0;
-    }
+    LeaveFlag6_unk(this);
+    LeaveFlag31_unk(this);
+    LeaveFlag5_unk(this);
     atn::Vector3 dir;
     dir = mTo - mFrom;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     mDir = dir;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x3A, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*m, 0x3A, 0, 0);
 }
 
 int ControlCliffhangZanGurg::vf0C() {
@@ -1862,10 +1614,7 @@ int ControlCliffhangZanGurg::vf0C() {
         mChara->mRot = rot;
         if (Frame_unk(m) >= 20.0f) {
             mState = 1;
-            m->m34C = 1;
-            m->mTracks[0].m20 = 1.0f;
-            m->fn_80097C08(0, 0x22A, 0.0f, 0, 0, 1, 0.1f);
-            m->mTracks[0].m0C = 1.0f;
+            StartMotionB_unk(*m, 0x22A, 0, 0);
         }
     } else if (mState == 1) {
         lbl_8087F490->m738 = 1;
@@ -1875,10 +1624,7 @@ int ControlCliffhangZanGurg::vf0C() {
         mChara->mPos = mTo;
         if (Frame_unk(m) >= m->fn_80097D7C(0)) {
             mState = 2;
-            m->m34C = 1;
-            m->mTracks[0].m20 = 1.0f;
-            m->fn_80097C08(0, 0x22B, 0.0f, 0, 0, 1, 0.1f);
-            m->mTracks[0].m0C = 1.0f;
+            StartMotionB_unk(*m, 0x22B, 0, 0);
         }
     } else if (mState == 2) {
         lbl_8087F490->m738 = 1;
@@ -1902,10 +1648,7 @@ ControlEndCliffhangZanGurg::ControlEndCliffhangZanGurg(Chara_unk* chara, const a
     mChara->fn_8016DA4C();
     mOffset = mChara->mPos - mTarget;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x22C, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*m, 0x22C, 0, 0);
 }
 
 // inferred: m * v (name invented); through an inline the turned offset is a temporary below pos and rot, as
@@ -1950,22 +1693,13 @@ ControlStickZanGurgStand::ControlStickZanGurgStand(Chara_unk* chara, const atn::
     : ControlBase(chara), mPos(pos), mDir(dir) {
     chara->SetControlId_unk(0x87);
     mChara->fn_8016DA4C();
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->IsFlag5_unk() != 0) {
-        mChara->mFlag5 = 0;
-    }
+    LeaveFlag6_unk(this);
+    LeaveFlag31_unk(this);
+    LeaveFlag5_unk(this);
     mChara->mRot = mDir.ToRotation_unk();
     mChara->mPos = mPos;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x22D, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*m, 0x22D, 0, 0);
 }
 
 int ControlStickZanGurgStand::vf0C() {
@@ -1998,7 +1732,7 @@ atn::Vector3 ControlStickZanGurgStand::vf14() const {
 
 boost::function<void()> ControlStickZanGurgStand::vf10() const {
     ControlGetUp* next = new ((MemoryTag)0, "", "", 0) ControlGetUp(mChara);
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+    return boost::bind(&CharaTask::fn_80178208, mChara, next);
 }
 
 ControlStickZanGurgCliff::ControlStickZanGurgCliff(Chara_unk* chara, const atn::Vector3 pos,
@@ -2006,20 +1740,14 @@ ControlStickZanGurgCliff::ControlStickZanGurgCliff(Chara_unk* chara, const atn::
     : ControlBase(chara), mPos(pos), mDir(dir) {
     chara->SetControlId_unk(0x88);
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x22E, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*m, 0x22E, 0, 0);
 }
 
 int ControlStickZanGurgCliff::vf0C() {
     Motion_unk* m = &mChara->mMotion;
     float frame = Frame_unk(m);
     if (atn::Abs_unk(frame - 45.0f) < 1.1920929e-7f) {
-        m->m34C = 1;
-        m->mTracks[0].m20 = 1.0f;
-        m->fn_80097C08(0, 0x22D, 1.0f, 0, 0, 1, 0.1f);
-        m->mTracks[0].m0C = 1.0f;
+        BlendMotionB_unk(*m, 0x22D, 1.0f, 0, 0);
         m->mTracks[0].m08 = 45.0f;
     }
     if (frame < 45.0f) {
@@ -2049,7 +1777,7 @@ atn::Vector3 ControlStickZanGurgCliff::vf14() const {
 
 boost::function<void()> ControlStickZanGurgCliff::vf10() const {
     ControlGetUp* next = new ((MemoryTag)0, "", "", 0) ControlGetUp(mChara);
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+    return boost::bind(&CharaTask::fn_80178208, mChara, next);
 }
 
 ControlReflectLaser::~ControlReflectLaser() {
@@ -2058,11 +1786,8 @@ ControlReflectLaser::~ControlReflectLaser() {
     }
 }
 
-// inferred: helpers called by ControlReflectLaser::vf0C (over the inlining budget, so all of them are
+// codegen: helpers called by ControlReflectLaser::vf0C (over the inlining budget, so all of them are
 // weak copies; the ones first emitted here are at 0x801A03E0-0x801A0408). Names invented.
-extern "C" atn::Vector3 lbl_807C7030;   // inferred: zero vector
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: mtx = mtx * rot_z * rot_y * rot_x (weak copy 0x800F80B8 of game/BattleTask.cpp)
 extern "C" inline void fn_800F80B8(MtxPtr mtx, const atn::Vector3* rot) {
     ((atn::Matrix3x4*)mtx)->RotateZYX_unk(*rot);
@@ -2085,70 +1810,14 @@ extern "C" inline float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b
 extern "C" inline EnemyTask* fn_801A03EC(EnemyTask* chara) {
     return chara->mNext;
 }
-// inferred: asserts of the debug build, empty in release: they only count for the inline budget (with them
+// codegen: asserts of the debug build, empty in release: they only count for the inline budget (with them
 // ControlReflectLaser::vf0C goes over it and calls every inline out of line, as the original)
-#define LASER_ASSERT_UNK(x) ((void)0)
 // inferred: the object hit by a ray (atn::ColliResult_unk::m38): bit 1 of its flags = a character
 extern "C" inline int fn_801A03F4(atn::ColliBase* obj) {
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     return (obj->mFlags >> 1) & 1;
-}
-// inferred: the character owning the shape
-// inferred: rotation matrix from euler angles (weak copy 0x800109E0 of Event/Puppeteer_CharaTask.cpp)
-extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
-    atn::Matrix3x4 m;
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.y) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.x) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
 }
 #include "game/TransMtx_unk.h"
 extern "C" inline GameConfig_unk* fn_800F52F8() {
@@ -2159,9 +1828,6 @@ extern "C" inline GameConfig_unk* fn_800F52F8() {
 inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
 }
-inline ColliManager_unk* fn_801404F8() {
-    return lbl_8087EE98;
-}
 namespace chr {
 
 // over the inline budget as the original (empty asserts in fn_801A03F4): every inline call is a bl and the
@@ -2170,10 +1836,9 @@ int ControlReflectLaser::vf0C() {
     if (mDone) {
         return 1;
     }
-    // inferred: local that nobody reads: its constant (0x8088210C) goes before those of the rest of the function
+    // codegen: local that nobody reads: its constant (0x8088210C) goes before those of the rest of the function
     // (4.0f, 0.02f and -0.05f, 0x80882110-0x80882118), but the code loads it after them (0x8019FFC4)
     float height = 13.0f;
-    (void)height;
     int ret = 0;
     atn::Model* model = mChara->GetModel_unk();
     float end = model->fn_80097D7C(0) - 4.0f;
@@ -2193,7 +1858,7 @@ int ControlReflectLaser::vf0C() {
             dir.fn_80011410(fn_800109E0(front));
             float best = 1e16f;
             EnemyTask* target = 0;
-            for (EnemyTask* e = (fn_801A03E0())->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
+            for (EnemyTask* e = fn_801A03E0()->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
                 if (e->CanAct_unk()) {
                     atn::Vector3 d = *e->fn_8013C38C() - pos;
                     float len = d.Length_unk();
@@ -2223,7 +1888,7 @@ int ControlReflectLaser::vf0C() {
         atn::ColliResult_unk result;
         atn::Vector3 from(pos);
         atn::Vector3 to = pos + mDir * 1000.0f;
-        if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 6, mChara->GetColli_unk(), 0)) {
+        if (fn_801404F8()->fn_8004ED34(&result, &from, &to, 6, mChara->GetColli_unk(), 0)) {
             atn::ColliBase* obj = result.m38;
             if (obj != 0 && fn_801A03F4(obj)) {
                 CharaTask* hit = result.m38->fn_801A0400();

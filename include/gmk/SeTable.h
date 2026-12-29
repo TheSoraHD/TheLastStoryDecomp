@@ -2,6 +2,7 @@
 #define GMK_SETABLE_H
 
 #include "math/Vec.h"
+#include "atn/ReleaseAssert_unk.h"
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
@@ -15,7 +16,7 @@ struct FixedString_unk {
     FixedString_unk() { mStr[0] = 0; }
     // inferred: construction from a literal goes through the assignment (MapPartsLocatorSet ctor)
     FixedString_unk(const char* str) { *this = str; }
-    // inferred: the copy goes through the const char* assignment and an accessor (name invented);
+    // codegen: the copy goes through the const char* assignment and an accessor (name invented);
     // otherwise the source pointer is not kept in a saved register (0x803EE7FC)
     FixedString_unk& operator=(const FixedString_unk& other) { return *this = other.c_str(); }
     FixedString_unk& operator=(const char* str) {
@@ -48,10 +49,6 @@ struct FixedString_unk {
 
 } // namespace atn
 
-#define SETABLE_ASSERT_UNK(x) ((void)0)
-#define SETABLE_ASSERT10_UNK(x) SETABLE_ASSERT_UNK(x); SETABLE_ASSERT_UNK(x); SETABLE_ASSERT_UNK(x); SETABLE_ASSERT_UNK(x); SETABLE_ASSERT_UNK(x); SETABLE_ASSERT_UNK(x); SETABLE_ASSERT_UNK(x); SETABLE_ASSERT_UNK(x); SETABLE_ASSERT_UNK(x); SETABLE_ASSERT_UNK(x)
-#define SETABLE_ASSERT100_UNK(x) SETABLE_ASSERT10_UNK(x); SETABLE_ASSERT10_UNK(x); SETABLE_ASSERT10_UNK(x); SETABLE_ASSERT10_UNK(x); SETABLE_ASSERT10_UNK(x); SETABLE_ASSERT10_UNK(x); SETABLE_ASSERT10_UNK(x); SETABLE_ASSERT10_UNK(x); SETABLE_ASSERT10_UNK(x); SETABLE_ASSERT10_UNK(x)
-
 namespace gmk {
 
 // The name is in the DOL (boost::_mfi::mf1<void, GimmickManager, const gmk::SeTable &>, 0x80751EA0).
@@ -59,12 +56,12 @@ namespace gmk {
 // LoadSeTableTask (0x803EEEDC) and stored by GimmickManager (0x803EE7FC).
 struct SeTable {
     // 0x803EEB38: weak copy, emitted after its first user
-    // inferred: LoadSeTableTask::vf0C (0x803EEEDC) calls this constructor out of line (0x803EEB38)
+    // codegen: LoadSeTableTask::vf0C (0x803EEEDC) calls this constructor out of line (0x803EEB38)
     // and its parse helper is over the inline budget (docs/inlining.md, R3/R5): the original body
     // was larger than these member inits (probably asserts); 200 empty asserts reproduce it.
     SeTable() : mId(0), m04(0), m08(0), m0C(0), mPos(0.0f, 0.0f, 0.0f), mVolume(1.0f), mHash(0), mFlags(0), m48(0) {
-        SETABLE_ASSERT100_UNK(mId == 0);
-        SETABLE_ASSERT100_UNK(mId == 0);
+        RELEASE_ASSERT100_UNK;
+        RELEASE_ASSERT100_UNK;
     }
     ~SeTable(); // 0x803EDF7C: empty, defined at the top of game/GimmickManager.cpp
 

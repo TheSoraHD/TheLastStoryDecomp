@@ -38,4 +38,6 @@ struct DebugMessages_unk {
 
 extern "C" DebugMessages_unk* lbl_8087EEB8;
 
+extern "C" void fn_800696C8(); // inferred: creates the instance
+
 #endif

@@ -8,7 +8,7 @@ extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 
 #include "atn/WFixedString_unk.h"
 
-// inferred: one row of /boot/tutorial_table_xx.u16 (0xEC bytes); constructor and empty destructor
+// codegen: one row of /boot/tutorial_table_xx.u16 (0xEC bytes); constructor and empty destructor
 // are emitted out of line for __construct_new_array (fn_8021F040, fn_8021F054)
 struct TutorialEntry_unk {
     TutorialEntry_unk() {}
@@ -24,5 +24,9 @@ struct TutorialEntry_unk {
 
 extern "C" TutorialEntry_unk* fn_8021F09C(int id); // inferred: row of the tutorial table
 extern "C" TutorialEntry_unk* fn_8021F0D4(int); // inferred: row by index (fn_8021F094: number of rows)
+
+extern "C" void fn_8021ED08();
+
+extern "C" int fn_8021F094();
 
 #endif

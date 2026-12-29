@@ -25,7 +25,7 @@ struct GammaParams_unk {
     float mIndY;     // 0x30: Gamma Scale
 };
 
-// inferred: weights of the blur (a member with its own constructor: the constructor of RenderConfig schedules the
+// codegen: weights of the blur (a member with its own constructor: the constructor of RenderConfig schedules the
 // stores of the block as if it had one address less before them); name invented
 struct BloomKernel_unk {
     BloomKernel_unk() {
@@ -82,7 +82,7 @@ struct DamageEffectParam_unk {
     float mZoom;         // 0x20: Zoom
 };
 
-// inferred: depth of field parameters (names of the "Dof" menu; MapTask::fn_8049ED90 assigns a
+// codegen: depth of field parameters (names of the "Dof" menu; MapTask::fn_8049ED90 assigns a
 // default one, which is built on the stack and copied)
 struct DofParam_unk {
     DofParam_unk()
@@ -143,13 +143,13 @@ public:
     // SetColorMatrix (RSO)
     void SetColorMatrix(const ColorMatrixParam_unk& p) { m324 = p; }
     void SetClearColor(const RsColor_unk& color) { m03C = color; } // weak copy 0x804D0304 (atn/PacketPack.cpp)
-    inline DamageEffectParam_unk* GetDamage_unk();
-    inline void SetDamage_unk(DamageEffectParam_unk p);
+    inline DamageEffectParam_unk* GetDamage_unk();         // atn/RenderReset_unk.h
+    inline void SetDamage_unk(DamageEffectParam_unk p); // atn/RenderReset_unk.h (game/GameUI.cpp calls it)
     inline void SetMotionBlur_unk(int enabled);
-    inline void SetFrameSpeed_unk(float speed);
-    inline ColorMatrixParam_unk* GetColorMatrix_unk();
-    // inferred: frame speed m3A4 (defined inline by the units that read it through an accessor)
-    inline float GetFrameSpeed_unk() const;
+    void SetFrameSpeed_unk(float speed) { m3A4 = speed; }
+    ColorMatrixParam_unk* GetColorMatrix_unk() { return &m324; }
+    // inferred: frame speed
+    float GetFrameSpeed_unk() const { return m3A4; }
     // inferred: accessors of the post effect blocks, used like SetColorMatrix by ResetPostFx_unk (names invented)
     inline void SetBloom_unk(const BloomParam_unk& p); // atn/RenderReset_unk.h
     inline BloomParam_unk* GetBloom_unk(); // atn/RenderReset_unk.h
@@ -282,5 +282,9 @@ public:
 
 // inferred: the old name of atn::RenderConfig::GodRay (used by the units written before it was found)
 typedef atn::RenderConfig::GodRay GodRayParam_unk;
+
+extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings (created by fn_800B95C4)
+
+extern "C" void fn_800B95C4(); // inferred: creates the render settings
 
 #endif

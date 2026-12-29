@@ -4,21 +4,10 @@
 #include "atn/Memory.h"
 #include "game/CharaTask.h"
 #include "atn/RenderManager.h"
-
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" int rand();
-
-// inferred: listeners (see gmk/Item.cpp; this object defines the local static, so the unit cannot
-// be linked as it is)
-inline CharaListeners_unk* fn_8014F8F4() {
-    static CharaListeners_unk sListeners;
-    return &sListeners;
-}
+#include "atn/Util_unk.h"
+#include "game/CharaListeners_unk.h"
+#include <stdlib.h>
+#include "gmk/GimmickMath_unk.h"
 
 namespace gmk {
 
@@ -37,7 +26,7 @@ int Banana::vf1C() {
 
 void Banana::vf20() {
     char path[256];
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -53,7 +42,7 @@ void Banana::vf20() {
 }
 
 void Banana::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         csv.fn_8005B9CC();
     } while (csv.fn_8005BBF8() != 0);
@@ -78,8 +67,10 @@ void Banana::vf10() {
     if (m54 == 1 || mDesc->m7C == 0) {
         return;
     }
-    atn::Vector3 d(atn::RenderManager::instance_->mCamera.mPos.x - m6C.x, atn::RenderManager::instance_->mCamera.mPos.y - m6C.y, atn::RenderManager::instance_->mCamera.mPos.z - m6C.z);
-    if (PSVECSquareMag(&d) > 250000.0f && m54 == 2) {
+    atn::Vector3 d(atn::RenderManager::instance_->mCamera.mPos.x - m6C.x,
+                   atn::RenderManager::instance_->mCamera.mPos.y - m6C.y,
+                   atn::RenderManager::instance_->mCamera.mPos.z - m6C.z);
+    if (d.LengthSq_unk() > 250000.0f && m54 == 2) {
         return;
     }
     switch (m54) {
@@ -118,21 +109,13 @@ int Banana::vf40(GimmickMsg_unk* msg) {
     m54 = msg->mType;
     if (m54 == 3) {
         mVel.x = 2.0f * (rand() % 1001 / 1000.0f) - 1.0f;
-        mVel.z = 2.0f * (rand() % 1001 / 1000.0f) - 1.0f;
+        mVel.z = 2.0f * Rand_unk() - 1.0f;
         mVel.y = 1.0f;
-        mRotVel.x = 0.62831855f * (rand() % 1001 / 1000.0f);
-        mRotVel.y = 0.62831855f * (rand() % 1001 / 1000.0f);
-        mRotVel.z = 0.62831855f * (rand() % 1001 / 1000.0f);
+        mRotVel.x = 0.62831855f * Rand_unk();
+        mRotVel.y = 0.62831855f * Rand_unk();
+        mRotVel.z = 0.62831855f * Rand_unk();
     }
-    CharaListeners_unk* listeners = fn_8014F8F4();
-    if (listeners->mEnabled != 0) {
-        for (int i = 0; i < (int)listeners->mList.size(); i++) {
-            CharaListener_unk& listener = listeners->mList[i];
-            if (listener.mId == -1 || listener.mId == 11) {
-                listener.mFunc(11, (CharaTask*)this, msg);
-            }
-        }
-    }
+    NotifyListeners_unk(fn_8014F8F4(), 11, this, msg);
     return m54;
 }
 

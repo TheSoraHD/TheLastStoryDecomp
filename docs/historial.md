@@ -1,6 +1,16 @@
 # Historial de lotes
 
-Una fila por rama mergeada en `main`. El detalle (resultado por unidad, decisiones, hallazgos) está en el documento de cada lote; el relato completo anterior a 2026-10-22, en `docs/archivo/CLAUDE_completo_2026-10-22.md` (sección "Estado actual").
+Una fila por rama mergeada en `main`. Las columnas cambiaron con los lotes; las filas nuevas van al final.
+
+**Las notas de cada lote** (resultado por unidad, decisiones, formas probadas) son de antes de llegar al 100 %. Las que ya no estén en `docs/` se leen del último commit que las tuvo todas, `1712148e` (etiqueta `notas-lotes-20261229`):
+
+```bash
+git show 1712148e:docs/<fichero>                      # una nota
+git grep -n 0x804A0F80 1712148e -- docs/              # buscar una dirección en todas
+git ls-tree --name-only 1712148e docs/                # la lista
+```
+
+Lo que sigue siendo útil de ellas está en `docs/formas-mwcc.md`, `docs/trucos-mwcc.md`, `docs/mwcc-blockers.md`, `docs/inlining.md` y `docs/classes.md`. El relato anterior a 2026-10-22, en `1712148e:docs/archivo/CLAUDE_completo_2026-10-22.md`.
 
 | Fecha | Rama | Merge | Funciones al 100% | Código / fuzzy | Enlazados | Detalle |
 |---|---|---|---|---|---|---|
@@ -202,3 +212,4 @@ Una fila por rama mergeada en `main`. El detalle (resultado por unidad, decision
 | `decisiones-20261226b` (decisiones de causas11, solo documentacion) | 2026-12-26 | 18085 / 18114 | sin cambios en el fuente: formas raras y cortes aprobados; ControlAppear, sin enlazar | `docs/decisiones-20261226b.md` |
 | `causas12-20261228` (hasta 4 agentes, 12 tramos) | 2026-12-29 | **18109 / 18109** | +24 (33 KB: DrawHelper, LayerShadow x2, MapTask, LensFlare, Scene x2, Chain x2, NewCampPartsMapSelect x3, NETAES x2...); el total baja de 18114 a 18109 (relleno de cinco unidades); codigo 99,54 -> **100 %**, enlazado 97,24 -> **100 %**, datos 99,12 -> 99,9997 %, unidades 1074 -> 1092, lost 0, sin bajadas | `docs/causas12-20261228.md` |
 | `decisiones-20261229` (secuencial) | 2026-12-29 | 18109 / 18109 | decisiones de causas12 aprobadas: datos 99,9997 -> **100 %**, 1092 / 1092 unidades, `main.dol` entero desde el fuente; comentarios `NONMATCHING` fuera | `docs/decisiones-20261229.md` |
+| `calidad1-20261229` (hasta 4 agentes, 16 tramos) | 2026-12-29 | 18109 / 18109 | legibilidad, sin cambiar un byte: asertos vacios 13924 -> 4297, `extern "C"` 6975 -> 2175 lineas, simbolos con varias firmas 205 -> 68, tipos repetidos 21 -> 13, `volatile` 46 -> 19 menciones, lineas de mas de 140 caracteres 792 -> 68; comentarios `codegen` separados de `inferred`; el CI comprueba `main.dol` | `docs/formas-mwcc.md` (principio), `docs/formas-aprobadas.md` |

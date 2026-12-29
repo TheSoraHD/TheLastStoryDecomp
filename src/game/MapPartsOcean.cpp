@@ -1,12 +1,10 @@
 #include "game/MapPartsOcean.h"
 #include "atn/Memory.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include <math.h>
+#include "sdk/msl.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" double sin(double x);
-extern "C" float fn_800DC288(const char* str);  // inferred: string to float
-extern "C" int fn_800DC12C(const char* str);    // inferred: string to int
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 
 MapPartsOcean* MapPartsOcean::fn_8049C8DC(atn::Task* parent, int type, atn::CsvTab* csv) {
     if (parent != 0) {
@@ -31,7 +29,7 @@ MapPartsOcean::MapPartsOcean(atn::Task* parent, int type, atn::CsvTab* csv) : Ma
             if (i <= 1) {
                 mWave[i].mAmplitude = fn_800DC288(csv->fn_8005B9CC());
                 mWave[i].mPeriod = fn_800DC288(csv->fn_8005B9CC());
-                mWave[i].mPhase = 0.017453292f * fn_800DC288(csv->fn_8005B9CC());
+                mWave[i].mPhase = atn::DegToRad_unk(fn_800DC288(csv->fn_8005B9CC()));
             }
         }
         field = csv->fn_8005B9CC();

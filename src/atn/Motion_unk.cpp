@@ -19,19 +19,16 @@
 #include "std/vector.h"
 #include "std/tree.h"
 #include "nw4r/math/triangular.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "atn/EulerToQuat_unk.h"
 
 extern "C" {
-unsigned long strlen(const char* s);
-int strcmp(const char* a, const char* b);
 int sprintf(char* buf, const char* fmt, ...);
 }
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" float fn_800DC288(const char* s);         // inferred: atof
 
 // inferred: file name and folder of a path
-extern "C" std::basic_string<char> fn_8006B174(const std::basic_string<char>& path);
 std::basic_string<char> fn_8006B0C8(const std::basic_string<char>& path);
-
 
 
 #include "atn/MapModelCache_unk.h"
@@ -43,28 +40,28 @@ static std::vector<MapModelCache_unk*>& GetMapModels_unk() {
     return sModels;
 }
 
-// inferred: push_back of the map models, the pieces of std/vector.h with the size of the new storage in a local of the
+// codegen: push_back of the map models, the pieces of std/vector.h with the size of the new storage in a local of the
 // caller. The original allots the new storage (r25, 0x8009FD10) behind the constants of the loops; with the size in a temporary
 // of the inline it has one neighbour more and takes r31. Names invented.
-static inline void AppendModel_unk(std::__vec_split_unk<MapModelCache_unk*>& buf, MapModelCache_unk* const& model,
+static inline void AppendModel_unk(std::__vec_split_unk<MapModelCache_unk*>& buf, MapModelCache_unk* model,
                                    unsigned int& index) {
     index = buf.mSize;
     buf.begin()[index] = model;
     buf.mSize = index + 1;
 }
-static inline void GrowModels_unk(std::vector<MapModelCache_unk*>& list, MapModelCache_unk* const& model,
+static inline void GrowModels_unk(std::vector<MapModelCache_unk*>& list, MapModelCache_unk* model,
                                   unsigned int& index) {
     std::__vec_split_unk<MapModelCache_unk*> buf(&list.mCap);
     std::__vec_grow_sel_unk<MapModelCache_unk*>::__alloc_split_unk(list, buf, 1);
     AppendModel_unk(buf, model, index);
-    buf.__push_front_unk(list.mData, list.mData + list.mSize);
+    buf.__push_front_unk(list.mData, list.end());
     list.mSize = 0;
     std::__vec_swap_unk(list.mCap, buf.mCap);
     std::__vec_swap_unk(list.mData, buf.mData);
     list.mSize = buf.mSize;
     buf.mSize = 0;
 }
-static inline void PushSlow_unk(std::vector<MapModelCache_unk*>& list, unsigned int n, MapModelCache_unk* const& model,
+static inline void PushSlow_unk(std::vector<MapModelCache_unk*>& list, unsigned int n, MapModelCache_unk* model,
                                 unsigned int& index) {
     unsigned int cap = list.mCap;
     if (n < cap) {
@@ -74,7 +71,7 @@ static inline void PushSlow_unk(std::vector<MapModelCache_unk*>& list, unsigned 
     list.__expand_by_cap_unk(1, cap);
     GrowModels_unk(list, model, index);
 }
-static inline void PushModel_unk(std::vector<MapModelCache_unk*>& list, MapModelCache_unk* const& model,
+static inline void PushModel_unk(std::vector<MapModelCache_unk*>& list, MapModelCache_unk* model,
                                  unsigned int& index) {
     unsigned int n = list.size();
     PushSlow_unk(list, n, model, index);
@@ -104,8 +101,7 @@ extern "C" MapModelCache_unk* fn_8009F788(const char* path) {
     return model;
 }
 
-// inferred: the model through a const& alias of the slot (the original reloads it after the delete test;
-// regperm, mixto4-20261213)
+// codegen: the model through a const& alias of the slot (the original reloads it after the delete test)
 extern "C" void fn_8009FE24() {
     for (MapModelCache_unk** it = GetMapModels_unk().begin(); it != GetMapModels_unk().end(); it++) {
         MapModelCache_unk* const& m = *it;
@@ -140,7 +136,7 @@ int MapModelCache_unk::fn_8009FFCC() {
 
 // inferred: the csv field is read into a local before each sprintf (the original reads it before c_str())
 void MapModelCache_unk::fn_800A005C() {
-    atn::CsvTab csv((const char*)this->mFile.fn_80470580(), this->mFile.fn_8047059C());
+    atn::CsvTab csv(this->mFile.fn_80470580(), this->mFile.fn_8047059C());
     std::basic_string<char> folder = fn_8006B0C8(std::basic_string<char>(this->mFile.fn_80473F18()));
     float scale = 0.6f;
     do {
@@ -203,10 +199,9 @@ int LH_Motion::fn_800A0448() {
 } // namespace atn
 
 
-
 int atn::LH_Motion::fn_800A04A0(MotionPose_unk* pose, const char* name, short* keys, float frame) {
     unsigned int hash = fn_800DC6B4(name);
-    MotionData_unk* data = (MotionData_unk*)this->m08;
+    MotionData_unk* data = this->m08;
     for (int i = 0; i < data->m14; i++) {
         MotionNode_unk* node = data->m18[i];
         if (node->m14 == hash) {
@@ -218,7 +213,7 @@ int atn::LH_Motion::fn_800A04A0(MotionPose_unk* pose, const char* name, short* k
 }
 
 int atn::LH_Motion::fn_800A0548(MotionPose_unk* pose, unsigned int hash, short* keys, float frame) {
-    MotionData_unk* data = (MotionData_unk*)this->m08;
+    MotionData_unk* data = this->m08;
     for (int i = 0; i < data->m14; i++) {
         MotionNode_unk* node = data->m18[i];
         if (node->m14 == hash) {
@@ -229,22 +224,11 @@ int atn::LH_Motion::fn_800A0548(MotionPose_unk* pose, unsigned int hash, short* 
     return 0;
 }
 
-// inferred: the original calls it out of line from fn_800A09D0; the empty release asserts keep it
-// over the autoinline threshold
-int atn::LH_Motion::fn_800A05AC(unsigned int hash, int start) const {
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
+// codegen: noinline: the original calls it from fn_800A09D0 with bl
+__declspec(noinline) int atn::LH_Motion::fn_800A05AC(unsigned int hash, int start) const {
     if (this->m08 != 0) {
-        for (int i = start; i < ((MotionData_unk*)this->m08)->m14; i++) {
-            MotionNode_unk* node = ((MotionData_unk*)this->m08)->m18[i];
+        for (int i = start; i < this->m08->m14; i++) {
+            MotionNode_unk* node = this->m08->m18[i];
             if (node->m14 == hash) {
                 return i;
             }
@@ -254,27 +238,7 @@ int atn::LH_Motion::fn_800A05AC(unsigned int hash, int start) const {
 }
 
 void atn::LH_Motion::fn_800A05FC(MotionPose_unk* pose, int index, short* keys, float frame) {
-    fn_800A0610(pose, ((MotionData_unk*)this->m08)->m18[index], keys, frame);
-}
-
-// inferred: quaternion from euler angles (inline copy of atn::Quaternion_unk::fn_801498F0)
-static inline atn::Quaternion_unk EulerToQuat_unk(const atn::Vector3& rot) {
-    atn::Quaternion_unk q;
-    float rx = rot.x;
-    float ry = rot.y;
-    float rz = rot.z;
-    float cx, cy, cz;
-    float sx, sy, sz;
-    nw4r::math::SinCosRad(&sx, &cx, rx / 2.0f);
-    nw4r::math::SinCosRad(&sy, &cy, ry / 2.0f);
-    nw4r::math::SinCosRad(&sz, &cz, rz / 2.0f);
-    float cycz = cy * cz;
-    float sysz = sy * sz;
-    q.w = cx * cycz + sx * sysz;
-    q.x = sx * cycz - cx * sysz;
-    q.y = cz * (cx * sy) + sz * (sx * cy);
-    q.z = sz * (cx * cy) - cz * (sx * sy);
-    return q;
+    fn_800A0610(pose, this->m08->m18[index], keys, frame);
 }
 
 void atn::LH_Motion::fn_800A0610(MotionPose_unk* pose, const MotionNode_unk* node, const short* keys, float frame) {
@@ -301,7 +265,7 @@ void atn::LH_Motion::fn_800A0610(MotionPose_unk* pose, const MotionNode_unk* nod
 }
 
 float atn::LH_Motion::fn_800A08D4() {
-    return ((MotionData_unk*)this->m08)->m10;
+    return this->m08->m10;
 }
 
 MotionPose_unk::MotionPose_unk() {
@@ -320,19 +284,18 @@ MotionPose_unk::MotionPose_unk() {
 
 // inferred: nonzero while one of the effects or efp files is loading
 int atn::MotionCommandData::fn_800A091C() {
-    for (unsigned int i = 0; i < mEffects.mSize; i++) {
+    for (unsigned int i = 0; i < mEffects.size(); i++) {
         if (mEffects[i].IsLoading()) {
             return 1;
         }
     }
-    for (unsigned int i = 0; i < mEfps.mSize; i++) {
+    for (unsigned int i = 0; i < mEfps.size(); i++) {
         if (mEfps[i].IsLoading()) {
             return 1;
         }
     }
     return 0;
 }
-
 
 
 // inferred: index of each node of a model in a motion (-1: not animated)
@@ -356,5 +319,5 @@ extern "C" void fn_800A09D0(short* out, atn::Model* model, atn::LH_Motion* motio
     }
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

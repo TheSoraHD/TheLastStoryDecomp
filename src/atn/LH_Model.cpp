@@ -8,13 +8,9 @@
 #include "atn/LoaderFind_unk.h"
 #include "atn/Loader_unk.h"
 #include "math/Vec.h"
+#include "sdk/mtx.h"
 
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" char* strcat(char* dst, const char* src);
 #include "atn/GraphicsDevice.h"
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 
 // ModelNode_unk, ModelJoint_unk, ModelData_unk, ModelPose_unk: atn/ModelPose_unk.h
 
@@ -31,7 +27,7 @@ public:
     static void ChunkCallback_unk(void* user, const ChunkHeader* chunk, void* data) {
         LoadModel* self = (LoadModel*)user;
         if (chunk->mTag == 'modl') {
-            self->m5C = data;
+            self->m5C = (ModelData_unk*)data;
         }
         if (chunk->mTag == 'omdl') {
             self->m60 = data;
@@ -41,11 +37,11 @@ public:
     }
     // inferred: vertex arrays of a mesh of version 1 (fn_8047614C; 0x144 bytes)
     struct MeshArrays_unk {
-        DrawArray_unk mList[27];
+        VtxArray_unk mList[27];
     };
     void fn_80474F0C(ModelData_unk* model);
 
-    void* m5C;                         // 'modl' chunk
+    ModelData_unk* m5C;                // 'modl' chunk
     void* m60;                         // 'omdl' chunk
     void* m64;                         // 'occt' chunk
     SimpleArray<Matrix3x4> mMatrices;   // 0x68: inverse joint matrices
@@ -56,8 +52,8 @@ public:
 };
 
 LoadModel::~LoadModel() {
-    for (unsigned int i = 0; i < mTextures.mSize; i++) {
-        lbl_8087EEE0->fn_80076F88(mTextures.mData[i]);
+    for (unsigned int i = 0; i < mTextures.size(); i++) {
+        lbl_8087EEE0->fn_80076F88(mTextures[i]);
     }
 }
 
@@ -68,34 +64,34 @@ void LoadModel::vf0C() {
         Loader_unk loader;
         loader.fn_804714A4();
         loader.fn_804714B0(data, m50, LoaderCallback_unk(&ChunkCallback_unk), this);
-        ModelData_unk* model = (ModelData_unk*)m5C;
+        ModelData_unk* model = m5C;
         if (model != 0) {
             mMatrices.Resize_unk(model->m44, 6);
             ModelPose_unk pose(model, mMatrices.mData, 0, atn::ModelNodeCallback_unk(), 0, 0);
             Matrix3x4 mtx;
             mtx.SetIdentity();
             pose.fn_8009A584(mtx);
-            for (unsigned int i = 0; i < mMatrices.mSize; i++) {
-                PSMTXInverse(mMatrices.mData[i].m, mMatrices.mData[i].m);
+            for (unsigned int i = 0; i < mMatrices.size(); i++) {
+                PSMTXInverse(mMatrices[i].m, mMatrices[i].m);
             }
             int count = 0;
-            for (int i = 0; i < ((ModelData_unk*)m5C)->m44; i++) {
-                if (((ModelData_unk*)m5C)->m48[i]->m70 > 0) {
+            for (int i = 0; i < m5C->m44; i++) {
+                if (m5C->m48[i]->m70 > 0) {
                     count++;
                 }
             }
             if (count > 0) {
                 mJoints.Resize_unk(count, 6);
                 int n = 0;
-                for (int i = 0; i < ((ModelData_unk*)m5C)->m44; i++) {
-                    if (((ModelData_unk*)m5C)->m48[i]->m70 > 0) {
+                for (int i = 0; i < m5C->m44; i++) {
+                    if (m5C->m48[i]->m70 > 0) {
                         mJoints[n++] = i;
                     }
                 }
             }
             fn_80474F0C(model);
-            for (int i = 0; i < ((ModelData_unk*)m5C)->m3C; i++) {
-                ModelNode_unk* node = ((ModelData_unk*)m5C)->m40[i];
+            for (int i = 0; i < m5C->m3C; i++) {
+                ModelNode_unk* node = m5C->m40[i];
                 if (node->m24 != -1 || node->m28 != -1) {
                     m78 = 1;
                     break;
@@ -110,7 +106,7 @@ void LoadModel::vf0C() {
 static const int sTypeGX_unk[11] = {1, 3, 0, 2, 4, 1, 5, 0, 3, 4, 2};
 static const int sTypeSize_unk[11] = {1, 2, 1, 2, 4, 3, 4, 2, 2, 3, 4};
 
-// inferred: GXAttrType of a stream: 8 bit indices for component type 2, else 16 bit (inline: `type` stays
+// codegen: GXAttrType of a stream: 8 bit indices for component type 2, else 16 bit (inline: `type` stays
 // in r8 at 0x804759D4)
 static inline int GetIndexType_unk(const LoadVtxAttr_unk* a) {
     int type = 3;
@@ -123,7 +119,7 @@ static inline int GetIndexType_unk(const LoadVtxAttr_unk* a) {
 // inferred: builds the vertex format of each mesh (shared through the cache of the graphics device)
 // and points its vertex arrays to the streams of the file: the slots of the list at m54 from
 // version 2, a list of its own (m84) before
-// inferred: the formats and arrays of the streams are compound literals: their stack slots (0xD8-0x18B)
+// codegen: the formats and arrays of the streams are compound literals: their stack slots (0xD8-0x18B)
 // are below the four locals {0xFF, ..} (0x198-0x1C0), in order of appearance; with named locals they
 // come in between
 void LoadModel::fn_80474F0C(ModelData_unk* model) {
@@ -166,9 +162,9 @@ void LoadModel::fn_80474F0C(ModelData_unk* model) {
             if (i == 0) {
                 m84.Resize_unk(model->m3C, 6);
             }
-            DrawArray_unk* arrays = m84[i].mList;
+            VtxArray_unk* arrays = m84[i].mList;
             for (int k = 0; k < 27; k++) {
-                DrawArray_unk a = {0xFF, 0, 0};
+                VtxArray_unk a = {0xFF, 0, 0};
                 arrays[k] = a;
             }
             int n = 0;
@@ -177,7 +173,7 @@ void LoadModel::fn_80474F0C(ModelData_unk* model) {
                 LoadVtxAttr_unk* attr = stream->mDesc->mAttrs;
                 int size = sTypeSize_unk[attr->mType] * 3;
                 fmt.mList[n] = (GXVtxAttrFmtList){9, 1, sTypeGX_unk[attr->mType], attr->mFrac};
-                arrays[n] = (DrawArray_unk){9, stream->mData, size};
+                arrays[n] = (VtxArray_unk){9, stream->mData, size};
                 n++;
             }
             if (mesh->m20 != -1) {
@@ -185,7 +181,7 @@ void LoadModel::fn_80474F0C(ModelData_unk* model) {
                 LoadVtxAttr_unk* attr = stream->mDesc->mAttrs;
                 int size = sTypeSize_unk[attr->mType] * 3;
                 fmt.mList[n] = (GXVtxAttrFmtList){10, 0, sTypeGX_unk[attr->mType], attr->mFrac};
-                arrays[n] = (DrawArray_unk){10, stream->mData, size};
+                arrays[n] = (VtxArray_unk){10, stream->mData, size};
                 n++;
             }
             for (int k = 0; k < 2; k++) {
@@ -195,7 +191,7 @@ void LoadModel::fn_80474F0C(ModelData_unk* model) {
                     LoadVtxAttr_unk* attr = stream->mDesc->mAttrs;
                     int type = attr->mType;
                     fmt.mList[n] = (GXVtxAttrFmtList){k + 11, 1, sTypeGX_unk[type], attr->mFrac};
-                    DrawArray_unk& a = (DrawArray_unk){k + 11, 0, 0};
+                    VtxArray_unk& a = (VtxArray_unk){k + 11, 0, 0};
                     a.m04 = stream->mData;
                     a.m08 = sTypeSize_unk[type];
                     arrays[n] = a;
@@ -208,14 +204,14 @@ void LoadModel::fn_80474F0C(ModelData_unk* model) {
                     LoadVtxAttr_unk* attr = stream->mDesc->mAttrs;
                     int type = attr->mType;
                     fmt.mList[n] = (GXVtxAttrFmtList){k + 13, 1, sTypeGX_unk[type], attr->mFrac};
-                    DrawArray_unk& a = (DrawArray_unk){k + 13, 0, 0};
+                    VtxArray_unk& a = (VtxArray_unk){k + 13, 0, 0};
                     a.m04 = stream->mData;
                     a.m08 = sTypeSize_unk[type] * 2;
                     arrays[n] = a;
                     n++;
                 }
             }
-            DrawArray_unk a = {0xFF, 0, 0};
+            VtxArray_unk a = {0xFF, 0, 0};
             arrays[n] = a;
         }
         LoadVtxDesc_unk* vd = mesh->m18;
@@ -284,7 +280,7 @@ void LoadModel::fn_80474F0C(ModelData_unk* model) {
     }
 }
 
-void* LH_Model::fn_80475DF8() {
+ModelData_unk* LH_Model::fn_80475DF8() {
     if (mCore != 0) {
         return ((LoadModel*)mCore)->m5C;
     }
@@ -332,7 +328,7 @@ void* atn::LH_Model::fn_8047614C(int mesh) {
 
 // inferred: vertex description of mesh `mesh` (index into a table of the texture manager)
 void* atn::LH_Model::fn_80476170(int mesh) {
-    int index = ((atn::LoadModel*)this->mCore)->mTextures.mData[mesh];
+    int index = ((atn::LoadModel*)this->mCore)->mTextures[mesh];
     return lbl_8087EEE0->mVtxFormats[index].mFormat;
 }
 
@@ -363,7 +359,7 @@ short* atn::LH_Model::fn_804761CC() {
 // inferred: number of those joints
 int atn::LH_Model::fn_804761E8() {
     if (this->mCore != 0) {
-        return ((atn::LoadModel*)this->mCore)->mJoints.mSize;
+        return ((atn::LoadModel*)this->mCore)->mJoints.size();
     }
     return 0;
 }

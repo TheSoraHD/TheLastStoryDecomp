@@ -22,13 +22,13 @@ public:
     virtual void vf20();
 
     void fn_804BA350(int state); // inferred: changes the state
-    void UpdateScrollBar_unk();  // inferred: not inline (its literals are in @stringBase0)
+    void UpdateScrollBar_unk();  // codegen: not inline (its literals are in @stringBase0)
     void fn_804BA970();          // inferred: input of the list
     void fn_804BB10C();          // inferred: draw of the list
     void fn_804BB2CC(int refresh); // inferred: rebuilds the list
     void fn_804BBB60();            // inferred: hides the list (state 10)
 
-    // inferred: helpers of fn_804BA350 (the registers of their loops differ when written inline)
+    // codegen: helpers of fn_804BA350 (the registers of their loops differ when written inline)
     void CloseList_unk() {
         Play_unk(m48, 0, -1.0f);
         Play_unk(m4C, 0, -1.0f);

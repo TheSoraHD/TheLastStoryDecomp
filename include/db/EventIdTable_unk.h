@@ -20,7 +20,7 @@ struct EventIdEntry_unk {
     float m5C; // inferred: 1.0f for an empty field
 };
 
-// inferred: the event id table (singleton returned by fn_8020F130). The original string pool also
+// codegen: the event id table (singleton returned by fn_8020F130). The original string pool also
 // holds the basic_string error messages (some std::string use that is not reconstructed here)
 struct EventIdTable_unk {
     static EventIdTable_unk* fn_8020F130();

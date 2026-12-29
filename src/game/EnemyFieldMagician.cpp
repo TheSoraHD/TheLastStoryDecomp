@@ -7,26 +7,18 @@
 #include "std/string_members.h"
 #include "game/GameTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
+#include "atn/SoundRef.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int atoi(const char* s);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" GameTask* lbl_8087F430;
 // inferred: effects (as in game/Em002Skelton.cpp)
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-// inferred: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
-static inline atn::EffectManager* fn_800F7FA0() {
-    return lbl_8087F3C0;
-}
-extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
+#include <stdlib.h>
+#include "game/CocoonHelpers_unk.h"
+#include "gmk/GimmickMath_unk.h"
+#include "game/MtxHelpers_unk.h"
 // inferred: result of a segment test (hit position at +4)
 #include "atn/ColliManager_unk.h"
 // inferred: weak getter of the collision world
@@ -34,71 +26,19 @@ static inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-static inline float GetFrameTime_unk() {
-    return lbl_8087EFA8->m3A4;
-}
-
 #include "atn/Segment_unk.h"
 
 // inferred: sounds of the field (raised, weakened, broken)
 static const char* const sFieldSounds[] = {"SE_SP007_001", "SE_SP007_002", "SE_SP007_003"};
 
-// inferred: name invented (as in CharaTask.cpp)
-static inline float LengthSq_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
-}
-
-// inferred: negated vector (name invented)
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
-
-// inferred: forward direction of a character (name invented)
-inline atn::Vector3 GetFront_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(rot.y);
-    PSMTXMultVec(m.m, &v, &v);
-    return v;
-}
-
-// inferred: translation matrix and matrix product (names invented)
-static inline atn::Matrix3x4 TransMtx_unk(const atn::Vector3& v) {
-    atn::Matrix3x4 m;
-    PSMTXTrans(m.m, v.x, v.y, v.z);
-    return m;
-}
-static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 m;
-    PSMTXConcat(a.m, b.m, m.m);
-    return m;
-}
-
-// inferred: plays an effect on the model (as in game/Em002Skelton.cpp; name invented)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 inline void EnemyFieldMagician::PlayFieldEffect_unk(int index) {
     atn::Vector3 pos(mPos);
-    pos += GetFront_unk(mRot) * 10.0f;
+    pos += FrontDir_unk(mRot) * 10.0f;
     pos.y += 15.0f;
     fn_80232B7C(&m15C0[0], 0);
-    (fn_800F7FA0())->fn_8023A8B4(&m15C0[index], 0, 0, pos, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+    atn::EffectManager* effects = lbl_8087F3C0;
+    effects->fn_8023A8B4(&m15C0[index], 0, 0, pos, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
 }
 
 EnemyFieldMagician::EnemyFieldMagician(atn::Task* parent, EnemyInfo_unk* info)
@@ -246,20 +186,7 @@ void EnemyFieldMagician::vf10() {
                 mMotion.mTracks[0].m0C = 1.0f;
                 mMotion.mTracks[0].m20 = 1.0f;
                 fn_80232B7C(&m15F0, 0);
-                atn::Vector3 pos;
-                atn::Vector3 rot;
-                Color4f_unk color;
-                rot.x = 0.0f;
-                rot.y = 0.0f;
-                rot.z = 0.0f;
-                pos.x = 0.0f;
-                pos.y = 0.0f;
-                pos.z = 0.0f;
-                color.r = 1.0f;
-                color.g = 1.0f;
-                color.b = 1.0f;
-                color.a = 1.0f;
-                lbl_8087F3C0->fn_8023A8B4(&m15F0, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                PlayEffectB_unk(&m15F0, &mMotion);
                 m1618 = 0;
             } else {
                 m58C = 6;
@@ -313,7 +240,7 @@ void EnemyFieldMagician::fn_8032D1F4() {
     m1610 = 0;
     float frame = mMotion.mTracks[0].m08;
     if (frame > 5.0f && frame < 20.0f) {
-        mPos.y += 1.5f * GetFrameTime_unk();
+        mPos.y += 1.5f * FrameTime_unk();
     }
     if (m1608 == 0 && mMotion.mTracks[0].m08 >= 20.0f) {
         m14B0[0].mFlags |= 1;
@@ -401,8 +328,8 @@ void EnemyFieldMagician::vf3C(HitMsg_unk* msg, int) {
         } else if (msg->m44 == 2) {
             atn::Vector3 dir(msg->m28);
             dir.y = 0.0f;
-            PSVECNormalize(&dir, &dir);
-            atn::Vector3 back = Neg_unk(GetFront_unk(mRot));
+            dir.Normalize_unk();
+            atn::Vector3 back = Neg_unk(FrontDir_unk(mRot));
             if (PSVECDotProduct(&dir, &back) >= 0.0f) {
                 bool weak = m160C > 0;
                 bool through = false;
@@ -442,9 +369,9 @@ void EnemyFieldMagician::vf40(HitMsg_unk* hit) {
         if (m58C >= 6) {
             if (m58C == 7 && m55C == 6 && m560 == 0x16) {
                 HitMsg_unk* msg = hit;
-                if (LengthSq_unk(msg->m10) < 16.0f) {
-                    if (LengthSq_unk(msg->m10) < 1e-5f) {
-                        msg->m10 = Neg_unk(GetFront_unk(mRot));
+                if (msg->m10.LengthSq_unk() < 16.0f) {
+                    if (msg->m10.LengthSq_unk() < 1e-5f) {
+                        msg->m10 = Neg_unk(FrontDir_unk(mRot));
                     } else {
                         msg->m10.Normalize_unk();
                     }

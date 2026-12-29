@@ -2,6 +2,7 @@
 #include "game/GameConfig_unk.h"
 #include "game/EnvSeBase.h"
 #include "atn/RenderManager.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/SoundManager.h"
 #include "atn/Memory.h"
 #include "std/string.h"
@@ -11,36 +12,17 @@
 #include "atn/DrawHelper.h"
 #include "game/GameTask.h"
 #include "atn/ColliBase.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "atn/Segment_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector (.bss, 0x10 bytes)
-
-
-extern "C" GameTask* lbl_8087F430;
-extern "C" Event::Manager* lbl_8087F540;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: debug drawing and camera
 
 // inferred: debug menu entries
 typedef void (*EnvSeMenuCallback_unk)(void* arg);
 
-// inferred: shape tests of the collision library
-struct EnvSeSphere_unk {
-    atn::Vector3 mCenter;
-    float mRadius;
-};
-extern "C" int fn_80051CD8(const EnvSeSphere_unk* sphere, const void* box); // inferred: sphere in box
-struct EnvSeSegment_unk {
-    atn::Vector3 mStart;
-    atn::Vector3 mEnd;
-};
-extern "C" int fn_8005454C(atn::ColliResult_unk* hit, const EnvSeSegment_unk* seg, const void* box); // inferred: segment / box
 
 // inferred: creates the debug menu group `name` under `root` once (names invented)
 inline atn::MindowsFolder* LoadMenu_unk(ResHandle& handle, atn::MindowsFolder* root, const char* name) {
@@ -50,7 +32,7 @@ inline atn::MindowsFolder* LoadMenu_unk(ResHandle& handle, atn::MindowsFolder* r
     return 0;
 }
 
-// inferred: the name formats end with an extra NUL in the pool ("%s[%d] %s\0"): an empty string
+// codegen: the name formats end with an extra NUL in the pool ("%s[%d] %s\0"): an empty string
 // follows them that the empty literals of the file do not share
 static const char* const sTypeNames[] = {"Point", "Line", "Sphere", "Box", "Global", "Area"};
 
@@ -124,11 +106,6 @@ void EnvSeBase::fn_8036102C(int value) {
     mTimer = 30;
 }
 
-// inferred: squared distance of two points (name invented; its d is a local of the inline)
-static inline float SqDist_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 d = a - b;
-    return PSVECSquareMag(&d);
-}
 // inferred: the sound manager by reference: the distance reads the global again (name invented)
 static inline atn::SoundManager* const& Sm_unk() { return lbl_8087EFE8; }
 int EnvSeBase::vf20() {
@@ -136,7 +113,7 @@ int EnvSeBase::vf20() {
         if (mData->m40 == 1 && lbl_8087F540 != 0 && lbl_8087F540->m70 != 0) {
             return 0;
         }
-        if (SqDist_unk(lbl_8087EFE8->mListener.mPos, mData->mPos) <= mData->mDistance * mData->mDistance) {
+        if (DistSq_unk(lbl_8087EFE8->mListener.mPos, mData->mPos) <= mData->mDistance * mData->mDistance) {
             return 1;
         }
     }
@@ -195,7 +172,7 @@ EnvSeLine* EnvSeLine::fn_80361414(atn::Task* parent, int id) {
 }
 
 namespace std {
-// inferred: constructor from a literal with the string in a local: the address of the delimiters of the separator (a
+// codegen: constructor from a literal with the string in a local: the address of the delimiters of the separator (a
 // member of a temporary) stays in a saved register across strlen and reserve (r16, 0x80361560-0x803615A4); with
 // `this` itself it is computed again at each call. The body is the one of std/string.h.
 template <>
@@ -210,7 +187,7 @@ inline basic_string<char, char_traits<char>, allocator<char> >::basic_string(con
 
 // inferred: vector of the ids (derived: its destructor tests `this` three times, as in db/ArrowSet_unk.cpp)
 struct EnvSeIntList_unk : public std::vector<int> {};
-// inferred: the loop uses the postfix it++ (the original calls boost's free operator++(iterator_facade&, int)); with ++it
+// codegen: the loop uses the postfix it++ (the original calls boost's free operator++(iterator_facade&, int)); with ++it
 // the function goes over the inline budget (14.7%).
 void EnvSeLine::vf1C(atn::Csv* csv) {
     std::string str(csv->fn_8005B9CC());
@@ -240,7 +217,7 @@ static inline float Clamp01_unk(float t) {
 // inferred: nearest point of the segment pa-pb to pt (name invented)
 static inline atn::Vector3 SegNearest_unk(const atn::Vector3& pa, const atn::Vector3& pb, const atn::Vector3& pt) {
     atn::Vector3 d = pb - pa;
-    float len = PSVECSquareMag(&d);
+    float len = d.LengthSq_unk();
     if (atn::Abs_unk(len) < 1.1920929e-07f) {
         return pa;
     }
@@ -265,7 +242,7 @@ void EnvSeLine::vf10() {
             atn::Vector3 l[2] = {a->mData->mPos, b->mData->mPos};
             atn::Vector3 p = SegNearest_unk(l[0], l[1], listener);
             atn::Vector3 q = p - listener;
-            float dist = PSVECSquareMag(&q);
+            float dist = q.LengthSq_unk();
             if (best > dist) {
                 best = dist;
                 bestPos = p;
@@ -319,9 +296,9 @@ void EnvSeSphere::vf10() {
     }
     atn::Vector3 listener = lbl_8087EFE8->mListener.mPos;
     atn::Vector3 d = listener - mCenter;
-    if (PSVECSquareMag(&d) > mRadius * mRadius) {
-        if (!(atn::Abs_unk(PSVECSquareMag(&d)) < 1.1920929e-07f)) {
-            PSVECNormalize(&d, &d);
+    if (d.LengthSq_unk() > mRadius * mRadius) {
+        if (!(atn::Abs_unk(d.LengthSq_unk()) < 1.1920929e-07f)) {
+            d.Normalize_unk();
         }
         d *= mRadius;
         mData->mPos = mCenter + d;
@@ -353,15 +330,15 @@ void EnvSeBox::vf1C(atn::Csv* csv) {
     pos.y = fn_800DC288(csv->fn_8005B9CC());
     pos.z = fn_800DC288(csv->fn_8005B9CC());
     float rot = fn_800DC288(csv->fn_8005B9CC());
-    mSize.x = fn_800DC288(csv->fn_8005B9CC());
-    mSize.y = fn_800DC288(csv->fn_8005B9CC());
-    mSize.z = fn_800DC288(csv->fn_8005B9CC());
-    pos.y += mSize.y;
-    mMtx = atn::Matrix3x4::fn_8013A13C(rot);
-    mMtx.m[0][3] = pos.x;
-    mMtx.m[1][3] = pos.y;
-    mMtx.m[2][3] = pos.z;
-    mRadius = mSize.Length_unk();
+    mBox.mSize.x = fn_800DC288(csv->fn_8005B9CC());
+    mBox.mSize.y = fn_800DC288(csv->fn_8005B9CC());
+    mBox.mSize.z = fn_800DC288(csv->fn_8005B9CC());
+    pos.y += mBox.mSize.y;
+    mBox.mMtx = atn::Matrix3x4::fn_8013A13C(rot);
+    mBox.mMtx.m[0][3] = pos.x;
+    mBox.mMtx.m[1][3] = pos.y;
+    mBox.mMtx.m[2][3] = pos.z;
+    mRadius = mBox.mSize.Length_unk();
 }
 
 int EnvSeBox::vf0C() {
@@ -373,31 +350,31 @@ void EnvSeBox::vf10() {
         return;
     }
     atn::Vector3 listener = lbl_8087EFE8->mListener.mPos;
-    atn::Vector3 d = listener - mMtx.GetTrans_unk();
-    float dist = PSVECSquareMag(&d);
+    atn::Vector3 d = listener - mBox.mMtx.GetTrans_unk();
+    float dist = d.LengthSq_unk();
     if (dist < (mData->mDistance + mRadius) * (mData->mDistance + mRadius)) {
-        EnvSeSphere_unk sphere;
+        atn::Sphere sphere;
         sphere.mCenter = listener;
         sphere.mRadius = 0.0f;
-        if (fn_80051CD8(&sphere, &mSize)) {
+        if (fn_80051CD8(&sphere, &mBox)) {
             mData->mPos = listener;
         } else {
-            if (!(atn::Abs_unk(PSVECSquareMag(&d)) < 1.1920929e-07f)) {
-                PSVECNormalize(&d, &d);
+            if (!(atn::Abs_unk(d.LengthSq_unk()) < 1.1920929e-07f)) {
+                d.Normalize_unk();
             }
             d *= mRadius;
-            EnvSeSegment_unk seg;
-            seg.mStart = mMtx.GetTrans_unk() + d;
-            seg.mEnd = mMtx.GetTrans_unk();
+            Segment_unk seg;
+            seg.mStart = mBox.mMtx.GetTrans_unk() + d;
+            seg.mEnd = mBox.mMtx.GetTrans_unk();
             atn::ColliResult_unk hit;
-            if (fn_8005454C(&hit, &seg, &mSize)) {
+            if (fn_8005454C(&hit, &seg, &mBox)) {
                 mData->mPos = hit.m10;
             } else {
-                mData->mPos = mMtx.GetTrans_unk();
+                mData->mPos = mBox.mMtx.GetTrans_unk();
             }
         }
     } else {
-        mData->mPos = mMtx.GetTrans_unk();
+        mData->mPos = mBox.mMtx.GetTrans_unk();
     }
     if (m58 != 0) {
         lbl_8087F418->fn_8036055C(m48);
@@ -407,8 +384,8 @@ void EnvSeBox::vf10() {
 
 void EnvSeBox::vf14() {
     if (lbl_8087F418->m1A4 >= 1) {
-        lbl_8087EEB0->fn_800629F0(lbl_807C7030, mSize, 0.0f, m58 != 0 ? 0xFF80FFFF : 0xFF407F7F, &mMtx);
-        atn::Vector3 pos = mMtx.GetTrans_unk();
+        lbl_8087EEB0->fn_800629F0(lbl_807C7030, mBox.mSize, 0.0f, m58 != 0 ? 0xFF80FFFF : 0xFF407F7F, &mBox.mMtx);
+        atn::Vector3 pos = mBox.mMtx.GetTrans_unk();
         DrawName_unk(pos);
     }
 }
@@ -449,14 +426,14 @@ void EnvSeArea_unk::fn_80362FA4(atn::Csv* csv) {
     pos.y = fn_800DC288(csv->fn_8005B9CC());
     pos.z = fn_800DC288(csv->fn_8005B9CC());
     float rot = fn_800DC288(csv->fn_8005B9CC());
-    mSize.x = fn_800DC288(csv->fn_8005B9CC());
-    mSize.y = fn_800DC288(csv->fn_8005B9CC());
-    mSize.z = fn_800DC288(csv->fn_8005B9CC());
-    pos.y += mSize.y;
-    mMtx = atn::Matrix3x4::fn_8013A13C(rot);
-    mMtx.m[0][3] = pos.x;
-    mMtx.m[1][3] = pos.y;
-    mMtx.m[2][3] = pos.z;
+    mBox.mSize.x = fn_800DC288(csv->fn_8005B9CC());
+    mBox.mSize.y = fn_800DC288(csv->fn_8005B9CC());
+    mBox.mSize.z = fn_800DC288(csv->fn_8005B9CC());
+    pos.y += mBox.mSize.y;
+    mBox.mMtx = atn::Matrix3x4::fn_8013A13C(rot);
+    mBox.mMtx.m[0][3] = pos.x;
+    mBox.mMtx.m[1][3] = pos.y;
+    mBox.mMtx.m[2][3] = pos.z;
     mReverb = atoi(csv->fn_8005B9CC());
     mA0 = fn_800DC288(csv->fn_8005B9CC());
 }

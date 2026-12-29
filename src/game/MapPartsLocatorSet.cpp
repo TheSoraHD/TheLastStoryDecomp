@@ -9,24 +9,17 @@
 #include "std/string_members.h"
 #include <boost/function.hpp>
 #include "atn/RenderManager.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "atn/FilePath_unk.h"
+#include "sdk/msl.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" float fn_800DC288(const char* s);         // inferred: string to float
-extern "C" unsigned int fn_800DC6B4(const char* s);  // inferred: string hash
-extern "C" int fn_8006AA20(const char* path);        // inferred: the file exists
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
-extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
 std::string fn_8006B0C8(const std::string& path);            // inferred: directory of a path
 
 
 #include "atn/AABBTransform_unk.h"
 #include "game/TownTask.h"
 #include "game/GameConfig_unk.h"
-
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 
 
@@ -176,7 +169,8 @@ void MapPartsLocatorSet::vf14() {
             return;
         }
         int visible = 1;
-        if (lbl_8087FA20 != 0 && (lbl_8087FA20->mFlags & 4) != 4 && !(&atn::RenderManager::instance_->mCamera.mFrustum)->fn_800502A8(&mBox.mMin)) {
+        if (lbl_8087FA20 != 0 && (lbl_8087FA20->mFlags & 4) != 4 &&
+            !(&atn::RenderManager::instance_->mCamera.mFrustum)->fn_800502A8(&mBox.mMin)) {
             visible = 0;
         }
         if (visible && lbl_8087F0A8->mDrawMap != 0) {
@@ -187,7 +181,7 @@ void MapPartsLocatorSet::vf14() {
     }
 }
 
-// inferred: the empty box is written here (vectors of the box above the corners in the stack), and the same
+// codegen: the empty box is written here (vectors of the box above the corners in the stack), and the same
 // `local` takes the corners by value and the transformed box (the original reads the instance three times)
 atn::AABB_unk MapPartsLocatorSet::vf24(atn::AABBTree* tree) {
     atn::AABB_unk box;
@@ -272,9 +266,7 @@ void MapPartsLocatorSet::fn_8049B780(atn::Scene* scene) {
 void MapPartsLocatorSet::fn_8049B7CC(MapPartsArea* areas) {
     for (unsigned int i = 0; i < (unsigned int)mInstances.mSize; i++) {
         const atn::Sphere& bound = mInstances.mData[i]->mInst.mSphere;
-        atn::Sphere sphere;
-        sphere.mCenter = bound.mCenter;
-        sphere.mRadius = bound.mRadius;
+        atn::Sphere sphere = bound;
         MapArea* area = areas->fn_804962B0(&sphere);
         if (area != 0) {
             mInstances.mData[i]->mInst.m64 = &area->mScene;

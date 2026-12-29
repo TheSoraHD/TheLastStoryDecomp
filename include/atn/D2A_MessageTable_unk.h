@@ -56,4 +56,11 @@ struct D2A_MessageTable_unk {
     wchar_t* mText;               // 0x14
 };
 
+namespace atn {
+class D2A_Data;
+}
+
+// inferred: loads a d2anime file into `d2a`; the texts of the messages are taken from `table` (atn/D2Anime_unk.cpp)
+extern "C" int fn_801FFA04(const char* file, int size, atn::D2A_Data* d2a, D2A_MessageTable_unk* table, int arg);
+
 #endif

@@ -1,20 +1,12 @@
+#include "db/AiTable_unk.h"
 #include "atn/Csv.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include "std/string.h"
 #include "std/string_members.h"
-
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
+#include "atn/Util_unk.h"
+#include <string.h>
+#include <stdlib.h>
 
 // inferred: one row of /boot/ai_table.csv (0x90 bytes, no constructor)
 struct AiTableEntry_unk {
@@ -47,7 +39,7 @@ static const char* const sFileName = sFileNameStr; // inferred: .rodata array + 
 static AiTableEntry_unk* sEntries;
 static unsigned int sCount;
 
-// inferred: type of an id from its two-letter prefix ("em_0012" -> 2), -1 if unknown.
+// codegen: type of an id from its two-letter prefix ("em_0012" -> 2), -1 if unknown.
 // GetType_unk and GetNumber_unk are not static: they are emitted and stripped by the linker
 // (their literals come first in the string pool)
 int GetType_unk(const char* id) {
@@ -75,8 +67,8 @@ int GetNumber_unk(const char* id) {
 // inferred: loads /boot/ai_table.csv
 extern "C" void fn_80204958() {
     unsigned long size = 0;
-    void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
-    atn::Csv csv((const char*)data, size);
+    char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+    atn::Csv csv(data, size);
     int count = 0;
     while (csv.fn_8005BBF8() != 0) {
         if (strcmp(csv.fn_8005B9CC(), "") != 0) {
@@ -88,7 +80,7 @@ extern "C" void fn_80204958() {
     }
     sEntries = new ((MemoryTag)3, "", "", 0) AiTableEntry_unk[count];
     sCount = count;
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     int i = 0;
     while (csv.fn_8005BBF8() != 0) {
         if (strcmp(csv.fn_8005B9CC(), "") != 0) {
@@ -146,5 +138,5 @@ extern "C" AiTableEntry_unk* fn_80204E04(int type, int id) {
     return 0;
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

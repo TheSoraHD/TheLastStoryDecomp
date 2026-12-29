@@ -9,31 +9,19 @@
 #include "atn/LoadHandle.h"
 #include "macros.h"
 #include "game/BattleTask.h"
-
-extern "C" int rand();
-extern "C" double cos(double x);
-extern "C" float PSVECSquareMag(const atn::Vector3* v);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
-
-// inferred: attack table of a motion (by the path of its resource)
-
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-
-// inferred: multiplayer session (lbl_8087F610, see MP/CharaListeners_unk.cpp)
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
-extern "C" MP::Manager2* lbl_8087F610;
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
+#include "game/VecHelpers_unk.h"
+#include "sdk/mtx.h"
+#include <stdlib.h>
+#include <math.h>
+#include "MP/Manager2.h"
+#include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
+#include "game/BattleEfp_unk.h"
 
 
-extern "C" const char* fn_800EFF04(int id); // inferred: sound name of an effect id
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" HitInfo_unk* fn_80219E6C(int id);  // inferred: skill data
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
+
+
+
 
 // inferred: swing sounds of the attacks
 static const char* const sSwingSe[] = {
@@ -73,22 +61,9 @@ static inline atn::Vector3 GetFront_unk(const atn::Vector3& rot) {
     return v;
 }
 
-// inferred: front direction for a rotation around y, set in place (name invented)
-static inline void SetFrontV_unk(atn::Vector3& v, const atn::Vector3& rot) {
-    v.Set_unk(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(rot.y);
-    PSMTXMultVec(m.m, &v, &v);
-}
-
 // inferred: range test (name invented)
 static inline bool InRange_unk(float v, float lo, float hi) {
     return lo <= v && v <= hi;
-}
-
-// inferred: frame speed (as the other units that read it through the accessor)
-inline float atn::RenderConfig::GetFrameSpeed_unk() const {
-    return m3A4;
 }
 
 namespace chr {
@@ -251,7 +226,7 @@ enum {
     kAttackKind20_unk = 20,
 };
 
-// inferred: attack level of the status (m94 / 100) in a value type of one field (the original keeps the quotient in
+// codegen: attack level of the status (m94 / 100) in a value type of one field (the original keeps the quotient in
 // its own variable; names invented)
 struct AttackRank_unk {
     int mLevel;
@@ -281,7 +256,10 @@ ControlAttack::ControlAttack(Chara_unk* chara, const atn::Vector3& dir) : Contro
         mDir = v;
     } else {
         rot = self->mRot;
-        SetFrontV_unk(front, self->mRot);
+        front.Set_unk(0.0f, 0.0f, 1.0f);
+        atn::Matrix3x4 m;
+        m.SetRotationY_unk(self->mRot.y);
+        PSMTXMultVec(m.m, &front, &front);
         float dot = PSVECDotProduct(&dir, &front);
         float front35 = cos(atn::DegToRad_unk(35.0f));
         float back70 = cos(atn::DegToRad_unk(70.0f));
@@ -345,9 +323,7 @@ ControlAttack::ControlAttack(Chara_unk* chara, const atn::Vector3& dir) : Contro
     }
     lbl_8087F048->fn_80106878(mChara);
     LoadTable_unk();
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0);
 }
 
 // inferred: position of a character, as an address (name invented; the original keeps &mPos, not the
@@ -393,9 +369,7 @@ int ControlAttack::vf0C() {
         mHit = 1;
     }
     mChara->vf34(mDir.ToRotation_unk(), 0, speed, 1.0f);
-    Chara_unk* c = mChara;
-    c->m580 = 0.0f;
-    c->m584 = 0.0f;
+    StopMove_unk(this);
     return 0;
 }
 
@@ -486,9 +460,7 @@ ControlAttackNext::ControlAttackNext(Chara_unk* chara, const atn::Vector3& dir) 
     }
     lbl_8087F048->fn_80106878(mChara);
     LoadTable_unk();
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0);
 }
 
 int ControlAttackNext::vf0C() {
@@ -530,9 +502,7 @@ int ControlAttackNext::vf0C() {
         mHit = 1;
     }
     mChara->vf34(mDir.ToRotation_unk(), 0, speed, 1.0f);
-    Chara_unk* c = mChara;
-    c->m580 = 0.0f;
-    c->m584 = 0.0f;
+    StopMove_unk(this);
     return 0;
 }
 
@@ -552,15 +522,12 @@ ControlAttackSetup::ControlAttackSetup(Chara_unk* chara, int wait) : ControlBase
     if (((unsigned int)mChara->mStatus.m14 & 0x2000) == 0x2000) {
         rate *= lbl_8087F048->fn_8010CA34();
     }
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->mTracks[0].m0C = rate;
-    motion->fn_80097C08(0, 0x173, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(*motion, 0x173, 0, 0, rate);
 }
 
 int ControlAttackSetup::vf0C() {
     float speed = lbl_8087EFA8->m3A4;
-    mWait = mWait - speed;
+    mWait -= speed;
     Chara_unk* chara = mChara;
     Motion_unk* motion = &chara->mMotion;
     float frame = chara->mMotion.mTracks[0].m08;
@@ -581,9 +548,7 @@ ControlDashAttack::ControlDashAttack(Chara_unk* chara, const atn::Vector3& pos)
     mStart = mChara->mPos;
     mDir = (mTarget - mStart).GetNormalize();
     LoadTable_unk();
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0x20);
 }
 
 int ControlDashAttack::vf0C() {
@@ -599,9 +564,7 @@ int ControlDashAttack::vf0C() {
         mHit = 1;
     }
     mChara->vf34(mDir.ToRotation_unk(), 0, speed, rate);
-    Chara_unk* c = mChara;
-    c->m580 = 0.0f;
-    c->m584 = 0.0f;
+    StopMove_unk(this);
     return 0;
 }
 
@@ -616,9 +579,7 @@ ControlJumpAttack::ControlJumpAttack(Chara_unk* chara, const atn::Vector3& pos, 
     mStart = mChara->mPos;
     mDir = (pos - mStart).GetNormalize();
     LoadTable_unk();
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0x20);
 }
 
 int ControlJumpAttack::vf0C() {
@@ -641,9 +602,7 @@ int ControlJumpAttack::vf0C() {
         mHit = 1;
     }
     mChara->vf34(mDir.ToRotation_unk(), 0, speed, rate);
-    Chara_unk* c = mChara;
-    c->m580 = 0.0f;
-    c->m584 = 0.0f;
+    StopMove_unk(this);
     return 0;
 }
 
@@ -663,16 +622,11 @@ ControlJumpAttack2::ControlJumpAttack2(Chara_unk* chara, const atn::Vector3& pos
     : ControlAttackBase(chara, GetFront_unk(chara->mRot)), mTarget(pos), mOffset(offset) {
     chara->m560 = 7;
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->mTracks[0].m0C = 1.0f;
-    motion->fn_80097C08(0, 0x15C, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(*motion, 0x15C, 0, 0);
     mStart = mChara->mPos;
     mDir = (pos - mStart).GetNormalize();
     LoadTable_unk();
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0x20);
 }
 
 int ControlJumpAttack2::vf0C() {
@@ -702,9 +656,7 @@ int ControlJumpAttack2::vf0C() {
         mHit = 1;
     }
     mChara->vf34(mDir.ToRotation_unk(), 0, speed, rate);
-    Chara_unk* c = mChara;
-    c->m580 = 0.0f;
-    c->m584 = 0.0f;
+    StopMove_unk(this);
     return 0;
 }
 
@@ -734,9 +686,7 @@ ControlMultiAttack::ControlMultiAttack(Chara_unk* chara, const atn::Vector3& dir
     motion->mTracks[0].m08 = frame * MIN(maxRate, speed);
     lbl_8087F048->fn_80106878(mChara);
     LoadTable_unk();
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 2, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 2);
 }
 
 int ControlMultiAttack::vf0C() {
@@ -749,9 +699,7 @@ int ControlMultiAttack::vf0C() {
         }
     }
     mChara->vf34(mDir.ToRotation_unk(), 0, 0.0f, 1.0f);
-    Chara_unk* c = mChara;
-    c->m580 = 0.0f;
-    c->m584 = 0.0f;
+    StopMove_unk(this);
     return 0;
 }
 
@@ -773,18 +721,14 @@ ControlSideWallAttack::ControlSideWallAttack(Chara_unk* chara, const atn::Vector
     float maxRate = 1.0f;
     motion->mTracks[0].m08 = frame * MIN(maxRate, speed);
     LoadTable_unk();
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 2, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 2);
 }
 
 int ControlSideWallAttack::vf0C() {
     Chara_unk* chara = mChara;
     float speed = (4.0f <= chara->mMotion.mTracks[0].m08 && chara->mMotion.mTracks[0].m08 < 13.0f) ? 1.0f : 0.0f;
     mChara->vf34(mDir.ToRotation_unk(), 0, speed, 0.6f);
-    Chara_unk* c = mChara;
-    c->m580 = 0.0f;
-    c->m584 = 0.0f;
+    StopMove_unk(this);
     return 0;
 }
 
@@ -797,15 +741,13 @@ ControlGuardCounter::ControlGuardCounter(Chara_unk* chara, const atn::Vector3& d
     motion->fn_80097C08(0, 0x1D2, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = vf60();
     mChara->fn_801446F0();
-    if (PSVECSquareMag(&dir) > 0.0001f) {
+    if (dir.LengthSq_unk() > 0.0001f) {
         mDir = atn::Vector3(-dir.x, -dir.y, -dir.z).GetNormalize();
     } else {
         mDir = GetFront_unk(mChara->mRot);
     }
     LoadTable_unk();
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 2, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 2);
     fn_800C344C(sSwingSe[3], &mChara->mPos, 0, -1, 1.0f);
 }
 
@@ -838,7 +780,7 @@ void ControlGuardCounter::vf1C() {
     lbl_8087EFA8->m3A4 = 1.0f;
 }
 
-// inferred: the yaw comes from the dir argument (kept in a saved register like the original) and the new
+// codegen: the yaw comes from the dir argument (kept in a saved register like the original) and the new
 // rotation is a temporary (stack slots of the original)
 ControlHitBackBullet::ControlHitBackBullet(Chara_unk* chara, const atn::Vector3& dir, HomingBullet* bullet)
     : ControlAttackBase(chara, dir) {
@@ -853,9 +795,7 @@ ControlHitBackBullet::ControlHitBackBullet(Chara_unk* chara, const atn::Vector3&
     mChara->mRot = atn::Vector3(0.0f, dir.ToRotation_unk().y, 0.0f);
     LoadTable_unk();
     mBullets.TryPushBack_unk(bullet);
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 2, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 2);
     fn_800C344C(sSwingSe[4], &mChara->mPos, 0, -1, 1.0f);
 }
 
@@ -866,7 +806,7 @@ static inline const char* GetShotSe_unk(BulletShot_unk shot) {
 }
 
 static inline CharaTask* TargetOf_unk(HomingBullet* b) { return b->m88; }
-// inferred: Bullet::GetShot_unk with its four words read into locals of an enum type, declared from the last to the first
+// codegen: Bullet::GetShot_unk with its four words read into locals of an enum type, declared from the last to the first
 // (names invented). The original numbers them backwards: r0, r4, r5, r6 for m60, m64, m68, m6C (0x8018D964-0x8018D978);
 // with pointers, integers or structs of one field the compiler propagates the copies and the four registers are swapped
 enum ShotWord_unk {
@@ -877,16 +817,15 @@ static inline BulletShot_unk ShotOf_unk(const Bullet* bullet) {
     ShotWord_unk m6C;
     ShotWord_unk m68;
     ShotWord_unk m64;
-    ShotWord_unk m60;
     BulletShot_unk shot;
     shot.m00 = bullet->m5C;
-    m60 = (ShotWord_unk)(int)bullet->m60;
+    ShotWord_unk m60 = (ShotWord_unk)(int)bullet->m60;
     m64 = (ShotWord_unk)(int)bullet->m64;
     m68 = (ShotWord_unk)(int)bullet->m68;
     m6C = (ShotWord_unk)bullet->m6C;
-    shot.m04 = (atn::EffFile*)(int)m60;
-    shot.m08 = (atn::EfpFile*)(int)m64;
-    shot.m0C = (HitInfo_unk*)(int)m68;
+    shot.m04 = (atn::EffFile*)m60;
+    shot.m08 = (atn::EfpFile*)m64;
+    shot.m0C = (HitInfo_unk*)m68;
     shot.m10 = m6C;
     shot.m14 = bullet->m70;
     shot.m18 = bullet->m74;
@@ -897,12 +836,12 @@ int ControlHitBackBullet::vf0C() {
     int result = 0;
     if (vf24() != 0) {
         atn::Vector3 front = GetFront_unk(mChara->mRot);
-        for (unsigned int i = 0; i < mBullets.mSize; i++) {
+        for (unsigned int i = 0; i < mBullets.size(); i++) {
             CharaTask* target = TargetOf_unk(mBullets.mData[i]);
             HomingBullet* bullet = mBullets.mData[i];
-            atn::Vector3 center = (target->mColli.m3C + target->mColli.m48) * 0.5f;
+            atn::Vector3 center = (target->mColli.mCapsule.mStart + target->mColli.mCapsule.mEnd) * 0.5f;
             atn::Vector3 dir = center - bullet->m08;
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             mBullets.mData[i]->fn_80441E8C(&dir, mChara, target);
             BulletShot_unk shot = ShotOf_unk(mBullets.mData[i]);
             if (shot.m0C != 0) {
@@ -925,7 +864,7 @@ int ControlHitBackBullet::vf0C() {
 }
 
 void ControlHitBackBullet::vf1C() {
-    for (unsigned int i = 0; i < mBullets.mSize; i++) {
+    for (unsigned int i = 0; i < mBullets.size(); i++) {
         mBullets.mData[i]->vf0C(1, 0);
     }
 }
@@ -936,30 +875,20 @@ ControlSwapAttack::ControlSwapAttack(Chara_unk* chara, Chara_unk* target)
     Motion_unk* motion = &mChara->mMotion;
     motion->fn_80097C08(0, 0x1D2, 0.0f, 0, 0, 1, 0.1f);
     LoadTable_unk();
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x62, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x62, 0, 0);
     mChara->fn_801446F0();
     Chara_unk* self = mChara;
     Chara_unk* t = mTarget;
     mDir = t->mPos - self->mPos;
     mDir.y = 0.0f;
-    PSVECNormalize(&mDir, &mDir);
+    mDir.Normalize_unk();
     mTime = 0.0f;
     mStartPos = mChara->mPos;
     mStartRot = mChara->mRot;
     mChara->m574 = mDir * 2.0f;
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0);
 }
 
-// inferred: position of a character set through one level of inline (name invented)
-static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }
-
-// inferred: opposite direction (name invented)
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) { return atn::Vector3(-v.x, -v.y, -v.z); }
 
 int ControlSwapAttack::vf0C() {
     float one = 1.0f;
@@ -978,7 +907,7 @@ int ControlSwapAttack::vf0C() {
         atn::Vector3 pos = chara->mPos;
         atn::Vector3 crot = chara->mRot;
         atn::Vector3 vel = chara->m574;
-        atn::Vector3 rot2 = crot;  // inferred: copy that the original never reads (its stores are in the asm)
+        atn::Vector3 rot2 = crot;  // codegen: copy that the original never reads (its stores are in the asm)
         if (mTime <= 19.0f) {
             pos.y += 0.47368422f;
             vel.y = 0.0f;
@@ -1042,12 +971,12 @@ ControlAttackLastOne::ControlAttackLastOne(Chara_unk* chara, const atn::Vector3&
     c->m638 = hit;
 }
 
-// inferred: lbl_8087EFA8 through a reference (the original reloads it for the store; name invented)
+// codegen: lbl_8087EFA8 through a reference (the original reloads it for the store; name invented)
 static inline atn::RenderConfig*& RenderSettingRef_unk() { return *(atn::RenderConfig**)&lbl_8087EFA8; }
 // inferred: position of a character (name invented)
 static inline const atn::Vector3& PosOf_unk(const CharaTask* c) { return c->mPos; }
 
-// inferred: the frame speed and the position of the character read through accessors (Val_unk probe)
+// inferred: the frame speed and the position of the character read through accessors
 int ControlAttackLastOne::vf0C() {
     float speed = 0.0f;
     float rate = 1.0f;
@@ -1108,12 +1037,10 @@ int ControlAttackLastOne::vf0C() {
     atn::Vector3 dir = mDir;
     if (mTarget != 0) {
         dir = mTarget->mPos - PosOf_unk(mChara);
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
     }
     mChara->vf34(dir.ToRotation_unk(), 0, speed, rate);
-    Chara_unk* c = mChara;
-    c->m580 = 0.0f;
-    c->m584 = 0.0f;
+    StopMove_unk(this);
     return result;
 }
 

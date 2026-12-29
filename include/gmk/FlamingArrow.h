@@ -6,7 +6,7 @@
 
 namespace gmk {
 
-// inferred: flying arrow of gmk::FlamingArrow (0x3EC bytes; constructor and destructor out of
+// codegen: flying arrow of gmk::FlamingArrow (0x3EC bytes; constructor and destructor out of
 // line for the array). Name invented.
 struct FlamingArrowShot_unk {
     FlamingArrowShot_unk(); // 0x80417098

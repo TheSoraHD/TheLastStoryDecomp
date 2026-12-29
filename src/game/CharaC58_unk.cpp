@@ -6,15 +6,11 @@
 #include "game/CharaManager.h"
 #include "game/GimmickCommon.h"
 #include "game/GameSceneFind_unk.h"
+#include <stdlib.h>
+#include "game/PlayerManager.h"
 
-extern "C" int rand();
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: collision world and its ray test (as in gmk/Cannonball.cpp)
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" GameTask* lbl_8087F430;
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: route tables of the field, null without a field (inlined everywhere; name invented)
 static inline GameScene* GetGameScene() {
@@ -176,8 +172,8 @@ void CharaC58_unk::fn_8011C4AC(CharaTask* chara) {
     } else {
         fn_8011C074(chara, 5);
         if (mC4 != 0) {
-            atn::Vector3 from = chara->mColli.m48;
-            atn::Vector3 to = mC4->mColli.m48;
+            atn::Vector3 from = chara->mColli.mCapsule.mEnd;
+            atn::Vector3 to = mC4->mColli.mCapsule.mEnd;
             if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000000, 0, 0) != 0) {
                 mStep = 0;
                 m0C.fn_80128930(mC4, &chara->mPos, 0);
@@ -286,22 +282,19 @@ void CharaC58_unk::fn_8011CA5C(CharaTask* chara, CharaTask* target, float radius
     m0C.fn_801255C8();
 }
 
-// inferred: the type of the character is 1 or 4 (name invented)
-static inline bool IsType14_unk(CharaTask* chara) {
-    return chara->mType == 1 || chara->mType == 4;
-}
 
 // inferred: route id of the character (name invented)
 static inline int RouteId_unk(CharaTask* chara) {
     return chara->m58;
 }
 
-// inferred: the spots are read through the const operator[] of their array (registers of the original)
+// codegen: the spots are read through the const operator[] of their array (registers of the original)
 void CharaC58_unk::fn_8011CAE4(CharaTask* chara, float radius) {
     GameScene* table = GetGameScene();
     if (table != 0) {
         const atn::SimpleArray<gs::NpcSetPoint>* spots = 0;
-        if (IsType14_unk(chara)) {
+        bool isType14 = chara->mType == 1 || chara->mType == 4;
+        if (isType14) {
             spots = &table->m80;
         } else if (chara->mType == 2) {
             spots = &table->m88;
@@ -354,13 +347,9 @@ void CharaC58_unk::fn_8011CD1C(CharaTask* chara, int motion0, int motion1, int m
     mEC = 3;
 }
 
-// inferred: the character is following a route (name invented)
-static inline bool IsRouting_unk(CharaTask* chara) {
-    return chara->m140C >= 0 && chara->mFlagB14;
-}
 
 // inferred: element of an array of spots (name invented)
-static inline gs::NpcSetPoint* SpotAt_unk(gs::NpcSetPoint* const& data, unsigned int i) {
+static inline gs::NpcSetPoint* SpotAt_unk(gs::NpcSetPoint* data, unsigned int i) {
     return &data[i];
 }
 
@@ -374,7 +363,8 @@ void CharaD74_unk::fn_8011CD84(CharaTask* chara, int kind) {
     m02 = 0;
     m04 = 0;
     m20 &= ~1;
-    if (IsRouting_unk(chara)) {
+    bool isRouting = chara->m140C >= 0 && chara->mFlagB14;
+    if (isRouting) {
         chara->fn_80171DB0();
         chara->fn_8017BC4C();
     }
@@ -394,12 +384,12 @@ void CharaD74_unk::fn_8011CD84(CharaTask* chara, int kind) {
         chara->m12C8 = 10;
         break;
     case 4: {
-        CharaTask* player = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
+        CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
         if (player != 0) {
             if (m08 > 0) {
                 chara->fn_8017039C(m08, 0);
             } else {
-                float dist = PSVECMag(&(player->mPos - chara->mPos));
+                float dist = (player->mPos - chara->mPos).Length_unk();
                 float own = chara->m5B0;
                 float other = player->m5B0;
                 float base = 3.0f + (other + own);

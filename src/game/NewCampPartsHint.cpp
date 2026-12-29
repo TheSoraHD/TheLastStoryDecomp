@@ -11,35 +11,17 @@
 #include "std/string_members.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
-extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system sound effect
-extern "C" void fn_800D2338(atn::Task* task);        // inferred: deletes the task
-extern "C" void fn_804A436C(int* cursor, int count, int wrap, int step, int arg); // inferred: moves a cursor
-extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int a, int b); // inferred: moves a list cursor
-extern "C" void fn_804A4930(atn::Task* task, int top, int count, int page); // inferred: scroll bar
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
+#include "game/MenuHelpers_unk.h"
+#include "game/MenuCommonTask.h"
+#include "sdk/msl.h"
 
 
-static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
-    return (atn::D2A_Task*)anime->GetTask();
-}
-
-
-// inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
-extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d);
-extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, float d);
 
 
 // inferred: field (lbl_8087F430)
-extern "C" GameTask* lbl_8087F430;
-extern "C" int fn_8021F094();                      // inferred: number of tutorials
 #include "db/TutorialTable_unk.h"
-
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 
 // inferred: category of the list (kind of tutorial and message id)
 struct NewCampHintCategory_unk {
@@ -65,7 +47,7 @@ static const char* const sBoard = "hint_board";
 static const NewCampHintCategory_unk sCategories[7] = {
     {1, 0x16F}, {2, 0x170}, {3, 0x171}, {4, 0x172}, {5, 0x174}, {6, 0x173}, {-1, 0x16E},
 };
-// inferred: target values of mOpen (0.0f and 1.0f). They are in .sdata, where MWCC does not put a
+// codegen: target values of mOpen (0.0f and 1.0f). They are in .sdata, where MWCC does not put a
 // variable initialized to zero (it goes to .sbss), so they stay in the automatic split.
 // inferred: targets of the opening rate (closed/open; .sdata of this unit, 0x8087E480).
 // explicit_zero_data (rule 2 exception): the zero is in .sdata in the original.
@@ -75,17 +57,6 @@ extern "C" {
 float lbl_8087E480 = 0.0f;
 #pragma pop
 float lbl_8087E484 = 1.0f;
-}
-
-static inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
-    return layout->fn_801F4E8C(fn_800DC6B4(name));
-}
-// inferred: set a text/value of the pane `name` (names invented)
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 NewCampPartsHint* NewCampPartsHint::fn_80514720(atn::Task* parent) {
@@ -191,7 +162,7 @@ void NewCampPartsHint::vf14() {
                 if (show) {
                     int mode = mMode != 0;
                     sprintf(name, "cursor_point");
-                    pos = GetPanePos_unk(cat->mAnime->GetTask(), name);
+                    pos = GetPaneRect_unk(cat->mAnime->GetTask(), name);
                     fn_805118B4(cat->mAnime->GetTask(), 0, cat, pos, mode);
                 }
             } else {
@@ -207,8 +178,8 @@ void NewCampPartsHint::vf14() {
         for (int i = 0; i < 10; i++) {
             if (mItems[i]->GetTask() != 0) {
                 sprintf(name, "item_list%d", i + 1);
-                pos = GetPanePos_unk(mBase->GetTask(), name);
-                mItems[i]->GetTask()->SetValues1_unk("base_point", *(atn::D2A_DrawRect*)&pos);
+                pos = GetPaneRect_unk(mBase->GetTask(), name);
+                mItems[i]->GetTask()->SetValues1_unk("base_point", pos);
                 fn_805112A8(base, mItems[i], atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
             }
         }
@@ -216,31 +187,25 @@ void NewCampPartsHint::vf14() {
             int mode = mMode;
             int index = mCursor - mTop;
             sprintf(name, "item_cursor%d", index + 1);
-            pos = GetPanePos_unk(mBase->GetTask(), name);
+            pos = GetPaneRect_unk(mBase->GetTask(), name);
             fn_805119C8(mItems[index]->GetTask(), 0, base, pos, mode != 1);
         }
         if (mScroll->GetTask() != 0) {
             sprintf(name, "scroll_point");
-            pos = GetPanePos_unk(mBase->GetTask(), name);
-            mScroll->GetTask()->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+            pos = GetPaneRect_unk(mBase->GetTask(), name);
+            mScroll->GetTask()->SetValues1_unk("basePos", pos);
             mScroll->GetTask()->SetValue0_unk("s_hightMax", 245.0f);
             fn_804A4930(mScroll->GetTask(), mTop, mList.size(), 10);
         }
     }
 }
 
-// inferred: clear() of the list with the size read through a const reference, as the MSL accessor (the
-// original keeps `size - size`); names invented
-static inline const unsigned int& SizeOf_unk(const NewCampTutorialList_unk& list) { return list.mSize; }
-static inline void ClearList_unk(NewCampTutorialList_unk& list) {
-    unsigned int n = SizeOf_unk(list);
-    list.mSize = SizeOf_unk(list) - n;
-}
-
 // inferred: rebuilds the list of the tutorials of the current category
 inline void NewCampPartsHint::ReadList_unk() {
     int kind = sCategories[mCategory].mKind;
-    ClearList_unk(mList);
+    const unsigned int& size = mList.mSize;
+    unsigned int n = size;
+    mList.mSize = size - n;
     int count = fn_8021F094();
     for (int i = 0; i < count; i++) {
         TutorialEntry_unk* tutorial = fn_8021F0D4(i);
@@ -321,17 +286,6 @@ void NewCampPartsHint::vf20() {
     m96 = 0;
 }
 
-// inferred: entry of a part (the index by reference; name invented)
-static inline NewCampPartsEntry_unk& EntryOf_unk(NewCampPartsBase* parts, const int& i) {
-    return parts->m50[i];
-}
-// inferred: shows or hides the d2anime of an entry (name invented)
-static inline void SetVisible_unk(NewCampPartsEntry_unk& entry, int visible) {
-    if (entry.mAnime != 0) {
-        entry.mAnime->mVisible = visible;
-    }
-}
-
 void NewCampPartsHint::vf3C(int show) {
     for (int i = 0; i < m4C; i++) {
         if (EntryOf_unk(this, i).m3C) {
@@ -410,7 +364,7 @@ void NewCampPartsHint::vf2C() {
                 fn_80515F28(1);
             }
         } else if (mTutorial->IsFlag_unk(2) && mTutorial->mState == 0) {
-            mTutorial->fn_805BA354((const Camera_unk*)&static_cast<NewCampTask*>(m48)->mCamera);
+            mTutorial->fn_805BA354(&static_cast<NewCampTask*>(m48)->mCamera);
         } else if (mTutorial->mState == 4) {
             fn_800D2338(mTutorial);
             mTutorial = 0;
@@ -454,10 +408,10 @@ void NewCampPartsHint::fn_80516004() {
     if (category != mCategory) {
         ResetList_unk();
     }
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 5)) {
         fn_80117228(8);
-        ((NewCampTask*)m48)->fn_8052DEEC(0);
+        m48->fn_8052DEEC(0);
         m58 = -1.0f;
     } else if (fn_800A555C(pad, 0, 4)) {
         if (mList.size() == 0) {
@@ -470,7 +424,7 @@ void NewCampPartsHint::fn_80516004() {
 }
 
 void NewCampPartsHint::fn_8051640C() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int cursor = mCursor;
     fn_804A4494(&mCursor, &mTop, mList.size(), 10, 1, 3);
     if (cursor != mCursor) {

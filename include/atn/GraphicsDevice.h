@@ -173,4 +173,8 @@ struct GraphicsDevice_unk {
 // declare them so).
 extern "C" void fn_80071220();
 
+extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // the device (created by fn_80071220)
+
+extern "C" int fn_800760E8(int numVerts, int prim); // inferred: primitives drawn by numVerts vertices
+
 #endif

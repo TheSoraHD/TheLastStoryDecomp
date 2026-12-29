@@ -1,6 +1,6 @@
 #include "chr/ControlDetect.h"
-
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
+#include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 namespace chr {
 
@@ -26,17 +26,12 @@ int ControlDetect::vf0C() {
 ControlDetectHateAtt::ControlDetectHateAtt(Chara_unk* chara) : ControlBase(chara) {
     chara->m560 = 0x2F;
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x1ED, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x1ED, 0, 0);
     mChara->fn_8016DA4C();
     if (mChara->IsOnLedge_unk()) {
         mChara->mFlag31 = 0;
     }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag6_unk(this);
 }
 
 int ControlDetectHateAtt::vf0C() {
@@ -48,7 +43,7 @@ int ControlDetectHateAtt::vf0C() {
     if (mChara->mC58.mC4 != 0) {
         atn::Vector3 dir = mChara->mC58.mC4->mPos - mChara->mPos;
         dir.y = 0.0f;
-        if (!(atn::Abs_unk(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
+        if (!(atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f)) {
             dir.Normalize_unk();
         }
         if (motion->fn_80097D7C(0) > 0.0f) {

@@ -4,18 +4,18 @@
 #include "atn/GraphicsDevice.h"
 #include "atn/PostFx.h"
 #include "atn/PostFxColorMatrix.h"
+#include "math/Color4f_unk.h"
 #include "math/Vec.h"
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "atn/Lerp_unk.h"
+#include "atn/Helpers_unk.h"
 
 // inferred: rows of the color matrix (atn::Vector4_unk; operators in atn/Vector4_unk.h)
 typedef atn::Vector4_unk ColorVec4_unk;
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
-
-// inferred: clamp limits (0.0f, 1.0f) of the time and of the four components, kept as globals in .sdata.
+// codegen: clamp limits (0.0f, 1.0f) of the time and of the four components, kept as globals in .sdata.
 // The original keeps the zeros in .sdata, which MWCC only does with explicit_zero_data (approved exception,
 // only around the zero definitions; without it they go to .sbss).
 extern "C" {
@@ -54,7 +54,7 @@ namespace atn {
 
 PostFxColorMatrix::PostFxColorMatrix() : mOwner(0), mTime(0.0f) {}
 
-// inferred: "1.0f - s" and "1.0f - k" written in the loops (hoisted by the compiler) and the gray vector built
+// codegen: "1.0f - s" and "1.0f - k" written in the loops (hoisted by the compiler) and the gray vector built
 // from lum[i] directly give the FPR allocation and scheduling of the original
 void PostFxColorMatrix::fn_800AA8DC() {
     atn::Scene* owner = atn::RenderManager::instance_->fn_800C1424();
@@ -101,33 +101,22 @@ void PostFxColorMatrix::fn_800AAE20() {
     mOwner = 0;
 }
 
-// inferred: float color with a plain (member-wise, lfs/stfs) copy, used by vf10 (name invented; not the
-// paired-single ColorVec4_unk)
-struct ColorF_unk {
-    ColorF_unk() {}
-    ColorF_unk(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
-    ColorF_unk(const ColorVec4_unk& v, float w_) : x(v.x), y(v.y), z(v.z), w(w_) {}
-    float x, y, z, w;
-};
-static inline GXColor ToGXColorF_unk(const ColorF_unk& v) {
-    GXColor c = {(unsigned char)(255.0f * v.x), (unsigned char)(255.0f * v.y), (unsigned char)(255.0f * v.z),
-                 (unsigned char)(255.0f * v.w)};
-    return c;
-}
-
-// inferred: v limited to [lo, hi] (the limit is loaded just before its comparison)
-static inline float CmClamp_unk(const float& v, const float& lo, const float& hi) {
-    return v < lo ? lo : (v > hi ? hi : v);
+// inferred: color with the rgb of a row of the matrix and the alpha `a`; name invented
+static inline void SetRow_unk(Color4f_unk& c, const ColorVec4_unk& v, float a) {
+    c.r = v.x;
+    c.g = v.y;
+    c.b = v.z;
+    c.a = a;
 }
 
 // inferred: the 8-bit color back to floats, component by component
-static inline ColorF_unk FromGXColor_unk(const GXColor& b) {
+static inline Color4f_unk FromGXColor_unk(const GXColor& b) {
     const float max = 255.0f;
-    ColorF_unk c;
-    c.x = b.r / max;
-    c.y = b.g / max;
-    c.z = b.b / max;
-    c.w = b.a / max;
+    Color4f_unk c;
+    c.r = b.r / max;
+    c.g = b.g / max;
+    c.b = b.b / max;
+    c.a = b.a / max;
     return c;
 }
 
@@ -136,23 +125,23 @@ static inline float AddBias_unk(float v) {
     return 0.5f + v;
 }
 
-static inline ColorF_unk BiasColor_unk(const ColorVec4_unk& v) {
-    ColorF_unk c;
-    c.x = AddBias_unk(v.x);
-    c.y = AddBias_unk(v.y);
-    c.z = AddBias_unk(v.z);
-    c.w = AddBias_unk(v.w);
+static inline Color4f_unk BiasColor_unk(const ColorVec4_unk& v) {
+    Color4f_unk c;
+    c.r = AddBias_unk(v.x);
+    c.g = AddBias_unk(v.y);
+    c.b = AddBias_unk(v.z);
+    c.a = AddBias_unk(v.w);
     return c;
 }
 
 // inferred: color with the rgb of `c` and the alpha `a`
-static inline ColorF_unk MakeColor_unk(const ColorF_unk& c, float a) {
-    return ColorF_unk(c.x, c.y, c.z, a);
+static inline Color4f_unk MakeColor_unk(const Color4f_unk& c, float a) {
+    return Color4f_unk(c.r, c.g, c.b, a);
 }
 
 // inferred: 8-bit color of a column
-static inline GXColor QuantizeColumn_unk(const ColorF_unk& c) {
-    return ToGXColorF_unk(MakeColor_unk(c, c.w));
+static inline GXColor QuantizeColumn_unk(const Color4f_unk& c) {
+    return ToGXColor_unk(MakeColor_unk(c, c.a));
 }
 
 void PostFxColorMatrix::vf10(RenderManager* view) {
@@ -166,44 +155,42 @@ void PostFxColorMatrix::vf10(RenderManager* view) {
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     // inferred: columns of the matrix (rgb rows transposed, alpha 0)
     float zero = 0.0f;
-    ColorF_unk cols[4] = {
-        ColorF_unk(mCurrent.mRows[0], zero),
-        ColorF_unk(mCurrent.mRows[1], zero),
-        ColorF_unk(mCurrent.mRows[2], zero),
-        ColorF_unk(mCurrent.mRows[3], zero),
-    };
+    Color4f_unk cols[4];
+    for (int i = 0; i < 4; i++) {
+        SetRow_unk(cols[i], mCurrent.mRows[i], zero);
+    }
     int scale = 0;
     for (int i = 0; i < 3; i++) {
-        ColorF_unk c(cols[i].x, cols[i].y, cols[i].z, cols[i].w);
+        Color4f_unk c(cols[i].r, cols[i].g, cols[i].b, cols[i].a);
 #define CM_SCALE(v)                         \
     if ((v) > 2.0f) {                       \
         scale = CM_MAX(scale, 2);           \
     } else if ((v) > 1.0f) {                \
         scale = CM_MAX(scale, 1);           \
     }
-        CM_SCALE(c.x)
-        CM_SCALE(c.y)
-        CM_SCALE(c.z)
-        CM_SCALE(c.w)
+        CM_SCALE(c.r)
+        CM_SCALE(c.g)
+        CM_SCALE(c.b)
+        CM_SCALE(c.a)
 #undef CM_SCALE
     }
     float inv = 1.0f / (1 << scale);
-    ColorF_unk k[4];
+    Color4f_unk k[4];
     for (int i = 0; i < 3; i++) {
-        ColorF_unk c(cols[i].x, cols[i].y, cols[i].z, cols[i].w);
-        c.x = CmClamp_unk(c.x * inv, lbl_8087D830, lbl_8087D834);
-        c.y = CmClamp_unk(c.y * inv, lbl_8087D838, lbl_8087D83C);
-        c.z = CmClamp_unk(c.z * inv, lbl_8087D840, lbl_8087D844);
-        c.w = CmClamp_unk(c.w * inv, lbl_8087D848, lbl_8087D84C);
+        Color4f_unk c(cols[i].r, cols[i].g, cols[i].b, cols[i].a);
+        c.r = ClampF_unk(c.r * inv, lbl_8087D830, lbl_8087D834);
+        c.g = ClampF_unk(c.g * inv, lbl_8087D838, lbl_8087D83C);
+        c.b = ClampF_unk(c.b * inv, lbl_8087D840, lbl_8087D844);
+        c.a = ClampF_unk(c.a * inv, lbl_8087D848, lbl_8087D84C);
         GXColor b = QuantizeColumn_unk(c);
         k[i] = FromGXColor_unk(b);
     }
-    ColorF_unk bias = BiasColor_unk(mCurrent.mRows[3]);
+    Color4f_unk bias = BiasColor_unk(mCurrent.mRows[3]);
     k[3] = bias;
-    GXSetTevKColor(0, ToGXColorF_unk(k[0]));
-    GXSetTevKColor(1, ToGXColorF_unk(k[1]));
-    GXSetTevKColor(2, ToGXColorF_unk(k[2]));
-    GXSetTevKColor(3, ToGXColorF_unk(k[3]));
+    GXSetTevKColor(0, ToGXColor_unk(k[0]));
+    GXSetTevKColor(1, ToGXColor_unk(k[1]));
+    GXSetTevKColor(2, ToGXColor_unk(k[2]));
+    GXSetTevKColor(3, ToGXColor_unk(k[3]));
     GXSetTevSwapModeTable(0, 0, 0, 0, 0);
     GXSetTevSwapModeTable(1, 1, 1, 1, 1);
     GXSetTevSwapModeTable(2, 2, 2, 2, 2);

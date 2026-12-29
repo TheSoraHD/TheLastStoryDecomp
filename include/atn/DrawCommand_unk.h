@@ -33,7 +33,7 @@ struct DrawMaskVertex_unk {
         mColor = color;
         mUV = uv;
     }
-    // inferred: same with a Vector4_unk (weak copy 0x804ABF4C of game/MiniMapTask.cpp, called out of line)
+    // codegen: same with a Vector4_unk (weak copy 0x804ABF4C of game/MiniMapTask.cpp, called out of line)
     void Set_unk(const Vector3& pos, unsigned int color, const Vector4_unk& uv);
     Vector3 mPos;
     unsigned int mColor;

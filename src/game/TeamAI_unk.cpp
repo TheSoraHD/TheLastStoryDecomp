@@ -11,17 +11,13 @@
 #include "math/VecAssign_unk.h"
 #include "std/msl_common.h"
 #include "atn/DebugMessages_unk.h"
+#include "sdk/mtx.h"
+#include "sdk/msl.h"
+#include <stdlib.h>
+#include "game/TargetTest_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" GameTask* lbl_8087F430; // inferred: the field
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
-extern "C" int rand();
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-
-extern "C" BattleTask* lbl_8087F048; // inferred: battle task
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: player manager
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // inferred: std::map<float, int> of MSL (<map> is not available here), laid out by hand as the trees of
 // include/game/GameEventScript.h: Move_unk sorts the members and the points by their position along a
@@ -85,7 +81,7 @@ struct TeamDistTreeData_unk {
         }
     }
     Node* End_unk() { return (Node*)&mRoot; }
-    // inferred: iterator of the map as an object of one member (compared as such in Move_unk: the address of the end
+    // codegen: iterator of the map as an object of one member (compared as such in Move_unk: the address of the end
     // node, addi r23, r1, 0xc0 at 0x805AFC54, is allocated before the constant of rand() % 1001)
     struct Iter_unk {
         Iter_unk(Node* node) : mNode(node) {}
@@ -287,11 +283,8 @@ float TeamAI_unk::fn_805AE454() {
 static inline int TeamIsDown_unk(CharaTask* chara) {
     return chara->IsFlag_unk(4) || chara->IsFlag_unk(1);
 }
-static inline int TeamIsHeld_unk(CharaTask* chara) {
-    return chara->m55C == 6 && chara->m560 == 28;
-}
 static inline int TeamCanAct_unk(CharaTask* chara) {
-    return !TeamIsDown_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20 && !TeamIsHeld_unk(chara);
+    return !TeamIsDown_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20 && !IsHeld_unk(chara);
 }
 
 // inferred: members that can still fight, in percent
@@ -344,9 +337,7 @@ int TeamAI_unk::fn_805AE7B4() {
 // inferred: direction behind a character (name invented)
 static inline atn::Vector3 Back_unk(const CharaTask* chara) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', chara->mRot.y);
-    PSMTXMultVec(m, &dir, &dir);
+    RotateVec_unk(dir, 'y', chara->mRot.y);
     return atn::Vector3(-dir.x, -dir.y, -dir.z);
 }
 // inferred: sets the HP of the members to `ratio` percent; the ones at 0 are knocked back
@@ -461,14 +452,14 @@ int TeamAI_unk::fn_805AEC4C(CharaTask** list, int count) {
     return count;
 }
 
-// inferred: the switch has its own default return besides the one after it (two li r3, -1 in the original)
+// codegen: the switch has its own default return besides the one after it (two li r3, -1 in the original)
 template <class P>
 int TeamAI_unk::SelectPoint_unk(int index, P* const* points, int mode) {
     int count = 0;
     while (count < 32 && points[count] != 0) {
         count++;
     }
-    // inferred: first value that nobody reads: the constant goes before the 32767.0f of the first case (.sdata2
+    // codegen: first value that nobody reads: the constant goes before the 32767.0f of the first case (.sdata2
     // 0x80888374 / 0x80888378)
     float best = 3.4028235e38f;
     switch (mode) {
@@ -566,11 +557,11 @@ void TeamAI_unk::Move_unk(int kind, const TeamPointList_unk<P>* list, unsigned i
         PSVECCrossProduct(&dir, &atn::Vector3(0.0f, 1.0f, 0.0f), &side);
         float half = 0.5f;
         atn::VecAssign_unk(line.mStart, (target + center) * half - side);
-        atn::VecAssign_unk(line.mEnd, (target + center) * half + side);
+        line.mEnd = (target + center) * half + side;
         atn::VecAssign_unk(axis, side * 2.0f);
     } else if (mode == 4) {
         atn::VecAssign_unk(line.mStart, target);
-        atn::VecAssign_unk(line.mEnd, center);
+        line.mEnd = center;
         atn::VecAssign_unk(axis, target - center);
     }
     TeamDistMap_unk charas;
@@ -587,7 +578,7 @@ void TeamAI_unk::Move_unk(int kind, const TeamPointList_unk<P>* list, unsigned i
         if (out) {
             continue;
         }
-        float len = PSVECSquareMag(&axis);
+        float len = axis.LengthSq_unk();
         float t = -PSVECDotProduct(&axis, &(line.mStart - chara->mPos)) / len;
         if (TeamDistMap_unk::Iter_unk(charas.Find_unk(t)) != charas.EndIter_unk()) {
             t += 0.001f * ((rand() % 1001) / 1000.0f);
@@ -595,7 +586,7 @@ void TeamAI_unk::Move_unk(int kind, const TeamPointList_unk<P>* list, unsigned i
         charas.Insert_unk(TeamDistPair_unk(t, (int)chara));
     }
     for (int i = 0; i < count; i++) {
-        float len = PSVECSquareMag(&axis);
+        float len = axis.LengthSq_unk();
         float t = -PSVECDotProduct(&axis, &(line.mStart - list->mPoints[i]->mPos)) / len;
         if (TeamDistMap_unk::Iter_unk(points.Find_unk(t)) != points.EndIter_unk()) {
             t += 0.001f * ((rand() % 1001) / 1000.0f);
@@ -673,7 +664,7 @@ void TeamAI_unk::fn_805AED74(TeamMove_unk* move) {
     }
 }
 
-// inferred: the member as a character; an inline in the original (fn_805B1918 keeps the registers of its
+// codegen: the member as a character; an inline in the original (fn_805B1918 keeps the registers of its
 // loop only with it), name invented
 inline CharaTask* Chara_unk(CharaTask* chara) {
     return chara;
@@ -835,7 +826,7 @@ void TeamAI_unk::fn_805B1C84(TeamGimmick_unk* order) {
     }
 }
 
-// inferred: the member nearest to `target`; `chara` is the caller's variable, left at the last member looked at (it
+// codegen: the member nearest to `target`; `chara` is the caller's variable, left at the last member looked at (it
 // goes behind the induced pointers in the original's registers) (name invented)
 static inline CharaTask* FindNearest_unk(TeamAI_unk* ai, CharaTask* target, CharaTask*& chara) {
     CharaTask* nearest = ai->mMembers[0];

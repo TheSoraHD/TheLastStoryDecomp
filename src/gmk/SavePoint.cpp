@@ -9,51 +9,22 @@
 #include "atn/SoundRef.h"
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
-
-// inferred: the field task (lbl_8087F430)
-extern "C" GameTask* lbl_8087F430;
-extern "C" ChaseManager* lbl_8087F098;
-namespace atn {
-class NandManager;
-}
-extern "C" atn::NandManager* lbl_8087EF68;
-extern "C" GameConfig_unk* lbl_8087F0A8;
+#include "game/PlayerManager.h"
 
 
 // inferred: plays an effect on a model (name invented)
 inline void PlayEfp_unk(GimmickCommon* owner, atn::EfpFile* efp, atn::Model* model) {
     fn_80232B7C(owner, 0);
     lbl_8087F3C0->mSystem.mLayer = 1;
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    PlayEffect_unk(efp, model);
     lbl_8087F3C0->mSystem.mLayer = 0;
 }
-// inferred: name invented
-static inline float LenSq_unk(atn::Vector3 v) {
-    return PSVECSquareMag(&v);
-}
-
 namespace gmk {
 
 GimmickCommon* SavePoint::fn_80435CE4(atn::Task* parent, int id, int arg) {
@@ -78,9 +49,7 @@ GimmickCommon* SavePoint::fn_80435DEC(atn::Task* parent, GimmickDesc_unk* desc) 
 }
 
 SavePoint::~SavePoint() {
-    if (lbl_8087F3C0 != 0) {
-        lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-    }
+    StopEffects_unk(this);
 }
 
 int SavePoint::vf0C() {
@@ -112,7 +81,7 @@ void SavePoint::vf10() {
         if (lbl_8087F430->m54E4 == 8) {
             mEnabled = 0;
         }
-        if (LenSq_unk(lbl_8087F430->mCamera.mCamera.mPos - m6C) >= 90000.0f) {
+        if ((lbl_8087F430->mCamera.mCamera.mPos - m6C).LengthSq_unk() >= 90000.0f) {
             mEnabled = 0;
         }
         if (lbl_8087F098 != 0 && lbl_8087F098->mState != 0) {
@@ -146,13 +115,13 @@ void SavePoint::vf10() {
     }
     PlayerTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
     if (player != 0) {
-        float dist = LenSq_unk(player->mPos - m6C);
+        float dist = (player->mPos - m6C).LengthSq_unk();
         if (m54 == 0) {
             if (dist < 64.0f && lbl_8087F430 != 0 && lbl_8087F430->fn_80375184() != 0) {
                 lbl_8087F430->fn_803750E4(0x145);
             }
         } else if (m54 >= 1) {
-            float dist2 = LenSq_unk(player->mPos - m6C);
+            float dist2 = (player->mPos - m6C).LengthSq_unk();
             if (m54 == 1) {
                 if (dist2 < mRadius * mRadius) {
                     GimmickMsg_unk msg(2);
@@ -181,11 +150,7 @@ void SavePoint::vf10() {
 }
 
 int SavePoint::vf60() {
-    int ret = 0;
-    if (m54 >= 1 && mEnabled != 0) {
-        ret = 1;
-    }
-    return ret;
+    return m54 >= 1 && mEnabled != 0;
 }
 
 void SavePoint::vf14() {
@@ -207,7 +172,7 @@ int SavePoint::vf1C() {
 }
 
 void SavePoint::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     int count = 0;
     do {
         const char* field = csv.fn_8005B9CC();
@@ -246,9 +211,7 @@ int SavePoint::vf40(GimmickMsg_unk* msg) {
     }
     case 1: {
         if (m54 == 0) {
-            if (lbl_8087F3C0 != 0) {
-                lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-            }
+            StopEffects_unk(this);
         } else if (lbl_8087F3C0 != 0) {
             lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         }
@@ -262,9 +225,7 @@ int SavePoint::vf40(GimmickMsg_unk* msg) {
     }
     case 2: {
         if (m54 == 0) {
-            if (lbl_8087F3C0 != 0) {
-                lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-            }
+            StopEffects_unk(this);
         } else if (lbl_8087F3C0 != 0) {
             lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         }
@@ -292,7 +253,7 @@ int SavePoint::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag) 
     if (lbl_8087EF68 != 0 && lbl_8087EF68->fn_800A4228(&out) != 0) {
         return 0;
     }
-    if (LenSq_unk(m6C - *pos) < 64.0f) {
+    if ((m6C - *pos).LengthSq_unk() < 64.0f) {
         if (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0x92) == 0) {
             lbl_8087F430->fn_80370320(0x92, 1, 0);
         }
@@ -311,17 +272,8 @@ void SavePoint::vf4C(CharaTask* chara) {
 void SavePoint::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
-    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
-    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80087994("isShow", &m9C, 0, 0);
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
+    AddBaseMenu_unk(this, group);
 }
 
 } // namespace gmk

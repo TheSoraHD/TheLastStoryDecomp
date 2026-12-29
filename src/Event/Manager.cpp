@@ -5,9 +5,19 @@
 #include "std/string_members.h"
 #include "math/Vec.h"
 #include "std/vector_object_unk.h"
+#include "sdk/mtx.h"
+#include "atn/SoundRef.h"
+#include "atn/Util_unk.h"
+#include "atn/Se_unk.h"
+#include "atn/StringFormat_unk.h"
+#include "db/ReverbPresetParam_unk.h"
+#include "math/Constants_unk.h"
+#include "atn/PadRef_unk.h"
+#include "game/WeakAccessors_unk.h"
+#include "game/SongManager.h"
 
 namespace std {
-// inferred: resize of the points of a curve (weak copy 0x8048A584, called by EffectLists_unk::Set_unk): the pieces of
+// codegen: resize of the points of a curve (weak copy 0x8048A584, called by EffectLists_unk::Set_unk): the pieces of
 // std/vector_object_unk.h with the inline level of each one that gives the stack slots of the original (dead growth at
 // 0x8-0x10, growth of the reallocation at 0x14-0x1C). Before the headers that use the vector. Names invented.
 static inline void __vec_points_check_unk(unsigned int n, unsigned int room) {
@@ -17,9 +27,9 @@ static inline void __vec_points_check_unk(unsigned int n, unsigned int room) {
 }
 static inline unsigned int __vec_points_recommend_unk(unsigned int cap, const unsigned int& n) {
     if (cap < 0x15555555u / 3) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+        cap += __vec_max_unk((cap + 1) * 3 / 5, n);
     } else if (cap < 0x15555555u / 3 * 2) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+        cap += __vec_max_unk((cap + 1) / 2, n);
     } else {
         cap = 0x15555555;
     }
@@ -28,7 +38,7 @@ static inline unsigned int __vec_points_recommend_unk(unsigned int cap, const un
 static inline void __vec_points_grow_unk(unsigned int cap, const unsigned int& n) {
     __vec_points_recommend_unk(cap, n);
 }
-// inferred: expand_by: its growth is dead code
+// codegen: expand_by: its growth is dead code
 static inline void __vec_points_expand_unk(vector<atn::Vector3>& v, unsigned int n) {
     unsigned int cap = v.mCap;
     __vec_points_check_unk(n, 0x15555555 - cap);
@@ -71,7 +81,7 @@ struct Curve_unk;
 }
 
 namespace std {
-// inferred: the special members of the vectors destroyed by ~Manager (0x8047DF70) and ~EventCamera_unk (0x8047DC98).
+// codegen: the special members of the vectors destroyed by ~Manager (0x8047DF70) and ~EventCamera_unk (0x8047DC98).
 // The registers of both show how many temporaries each destroy loop has: `this` and the delete flag go before or
 // behind the sub-objects according to them. Declared before the headers whose inline destructors use them.
 // Storage of the strings: the same as in Event/DebugInfo_unk.cpp (the count and the end pointer from locals).
@@ -126,7 +136,7 @@ inline void __destroy_back_n_unk(T* p, unsigned int count) {
         p->~T();
     }
 }
-// inferred: destroy of the columns of the debug tables (the count of the columns behind the registers of the strings:
+// codegen: destroy of the columns of the debug tables (the count of the columns behind the registers of the strings:
 // 0x8047E118 in ~Manager)
 template <>
 inline void __vec_storage_unk<Event::DebugInfoColumn_unk>::__shrink_unk(unsigned int newSize) {
@@ -159,7 +169,6 @@ inline void __vec_storage_unk<Event::PathCubic_unk>::__shrink_unk(unsigned int n
 } // namespace std
 
 #include "db/MapIdTable_unk.h"
-#include "atn/SoundRef.h"
 #include "atn/D2A_Data.h"
 #include "atn/TextAnimation.h"
 #include "atn/AudioDevice.h"
@@ -215,8 +224,9 @@ inline void __vec_storage_unk<Event::PathCubic_unk>::__shrink_unk(unsigned int n
 #include "atn/SceneColorMatrix_unk.h"
 #include "atn/Lerp_unk.h"
 #include "nw4r/math/triangular.h"
-#include "std/string_members.h"
 #include "Event/EffectListsSet_unk.h"
+#include "Event/SequenceFind_unk.h"
+#include "atn/D2A_LayoutValue_unk.h"
 #include "std/vector_object_cap_unk.h"
 #include "Event/DebugInfoColumnInl_unk.h"
 
@@ -226,7 +236,7 @@ namespace std {
 template <>
 inline int* vector<int>::erase(int* pos) {
     memmove(pos, pos + 1, (end() - pos - 1) * sizeof(int));
-    this->mSize--;
+    mSize--;
     return pos;
 }
 // inferred: push_back of elements with their own copy (std/vector_object_cap_unk.h)
@@ -248,9 +258,9 @@ inline void vector<int>::__insert_realloc_unk(size_type n, const int& x) {
 }
 template <>
 inline void vector<int>::__push_unk(size_type n, const int& x) {
-    if (n < this->mCap) {
-        this->mSize = n + 1;
-        __store_unk(this->mData + (this->mSize - 1), x);
+    if (n < mCap) {
+        mSize = n + 1;
+        __store_unk(mData + (mSize - 1), x);
         return;
     }
     __vec_object_cap_unk<int>::__expand_by_unk(*this, 1);
@@ -269,120 +279,77 @@ template __list_node_unk<int>* list<int>::__allocate();
 // inferred: weak copies 0x80482400 (behind its first user) and 0x8049003C (in front of the reallocation): the generic
 // ones of std/vector.h, specialized here for their place in the object file
 template <>
-inline void __vec_allocator_unk<Event::SceneSetting_unk>::construct(Event::SceneSetting_unk* p, const Event::SceneSetting_unk& x) {
-    new (p) Event::SceneSetting_unk(x);
-}
-template <>
 bool vector<Event::SceneSetting_unk>::__expand_by_unk(size_type n);
 template <>
 void vector<Event::SceneSetting_unk>::__insert_realloc_unk(size_type n, const Event::SceneSetting_unk& x);
 template <>
 inline void vector<Event::SceneSetting_unk>::__push_back_slow_unk(const Event::SceneSetting_unk& x) {
     if (__expand_by_unk(1)) {
-        this->__alloc_unk().construct(this->mData + this->mSize, x);
-        ++this->mSize;
+        this->__alloc_unk().construct(mData + mSize, x);
+        ++mSize;
     } else {
         __insert_realloc_unk(1, x);
     }
 }
-// inferred: the light settings keep the push_back of std/vector.h before the change of the capacity read: their
+// codegen: the light settings keep the push_back of std/vector.h before the change of the capacity read: their
 // slow path stays out of line (Event::fn_80481B9C calls expand_by 0x8049003C, construct 0x80482400 and the
 // reallocation 0x80490098)
 template <>
 inline void vector<Event::SceneSetting_unk>::push_back(const Event::SceneSetting_unk& x) {
-    size_type n = this->mSize;
-    if (n < this->mCap) {
-        this->__alloc_unk().construct(this->mData + n, x);
-        this->mSize++;
+    size_type n = mSize;
+    if (n < mCap) {
+        this->__alloc_unk().construct(mData + n, x);
+        mSize++;
         return;
     }
     __push_back_slow_unk(x);
 }
-// inferred: push_back of the color matrices of fn_80484088 (0x80484210): the pieces of std/vector_object_unk.h with
+// codegen: push_back of the color matrices of fn_80484088 (0x80484210): the pieces of std/vector_object_unk.h with
 // the size read directly in the test (it stays in r0 and the buffer &buf in r31, as in the original)
 template <>
 inline void vector<ColorMatrixParam_unk>::push_back(const ColorMatrixParam_unk& x) {
     typedef __vec_object_unk<ColorMatrixParam_unk> Impl;
-    if (this->mSize < this->mCap) {
-        Impl::__push_fast_unk(*this, this->mSize, x);
+    if (mSize < mCap) {
+        Impl::__push_fast_unk(*this, mSize, x);
     } else if (!Impl::__expand_by_unk(*this, 1)) {
         Impl::__realloc_unk(*this, 1, x);
     }
 }
-// inferred: insertion of a curve in the buffer of a full vector, field by field: the zero of the three pointers is
+// codegen: insertion of a curve in the buffer of a full vector, field by field: the zero of the three pointers is
 // loaded after the size (0x8048B26C lwz r0, 0x8048B270 li r4): one of them goes through a local of an enum type,
 // which the optimizer does not propagate. Name invented.
 enum CurveWord_unk { CURVE_WORD_NONE };
 template <>
 inline void __vec_split_unk<Event::Curve_unk>::__append_copies_unk(unsigned int n, const Event::Curve_unk& x) {
     for (; n != 0; n--) {
-        Event::Curve_unk* p = begin() + this->mSize;
+        Event::Curve_unk* p = begin() + mSize;
         p->mId = x.mId;
         CurveWord_unk second = (CurveWord_unk)(int)x.m08;
         p->m04 = x.m04;
         p->m08 = (atn::Curve*)second;
         p->m0C = x.m0C;
-        this->mSize++;
+        mSize++;
     }
 }
 } // namespace std
 
-extern "C" GameTask* lbl_8087F430; // inferred: the field
-
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (frame speed at 0x3A4)
 
 // inferred: zoom of the damage effect at the start and at the end of the event flash (fn_80481A20)
 float lbl_8087E088 = 0.05f;
 float lbl_8087E08C = -0.6f;
-extern "C" GameConfig_unk* lbl_8087F0A8;     // inferred: game settings
-extern "C" atn::Vector3 lbl_807C7030;        // inferred: zero vector
 extern "C" atn::Vec2_unk lbl_807C7028;    // inferred: zero 2D vector
-extern "C" void fn_8054E574();               // inferred: creates the action processors (Event/ActionActorBehavior.cpp)
-extern "C" void fn_8054F380();               // inferred: deletes the action processors (Event/ActionActorBehavior.cpp)
-extern "C" void fn_800D94F8(atn::Task* parent); // inferred: creates the screen capture fade
-extern "C" void fn_800D2338(atn::Task* task);   // inferred: removes the task
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" std::string fn_800DC980(const char* format, ...); // inferred: formatted string
-extern "C" char* fn_8006BA8C(const char* path, unsigned long* size, int arg); // inferred: loads a file
-extern "C" int fn_8006AA20(const char* path);                        // inferred: the file exists
-extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group (atn/Se_unk.cpp)
-namespace atn {
-class TextAnimation; // inferred: the text animation (atn/TextAnimation.h)
-}
-extern "C" atn::TextAnimation* lbl_8087F008;                     // inferred: text renderer (Event/Dialog.cpp)
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" Event::Manager* fn_8000DB1C();        // inferred: returns lbl_8087F540
+#include "Event/ActionProcessors_unk.h"
 // inferred: .sbss of the unit (0x8087F540-0x8087F550): the manager and the instances of the two
 // sequence roots created by it
 Event::Manager* lbl_8087F540;
 Event::SequenceRoot* Event::SequenceRoot::sInstance;
 Event::PostSequence* Event::PostSequence::sInstance;
-extern "C" void* fn_805381B8(void* action); // inferred: cut of the action (Event/Node.cpp)
-extern "C" void* fn_805381DC(void* action); // inferred: sequence of the action (Event/Node.cpp)
-extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready
 extern "C" atn::Vector3 fn_80383728(Camera_unk* camera); // inferred: position looked at by the camera
 extern "C" atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t);
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
-extern "C" float fn_802A7964(float rad);
-extern "C" atn::RenderConfig* fn_802F0990();         // inferred: returns lbl_8087EFA8
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;          // inferred: pad
 // inferred: weak copies, as in Event/Path.cpp and game/GameUI.cpp
-inline void* GetPad_unk() {
-    return lbl_8087EF70;
-}
 inline atn::SoundManager* GetSoundMgr_unk() {
     return lbl_8087EFE8;
 }
-inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, float value) {
-    mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
-}
-inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, int index, float value) {
-    mData.m10.fn_801FED24(fn_800DC6B4(name), index, value);
-}
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 // inferred: inverse of a matrix (weak copy 0x80487BD0); name invented
 inline atn::Matrix3x4 Inverse_unk(const atn::Matrix3x4& m) {
     atn::Matrix3x4 r(m);
@@ -394,29 +361,15 @@ inline atn::Matrix3x4 Inverse_unk(const atn::Matrix3x4& m) {
 inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-// inferred: items of the debug menu (atn/MindowsCommon.h)
 
 namespace Event {
 
-// inferred: same body as in Event/Sequence.cpp (declared inline in Event/Sequence.h)
-inline Cut* Sequence::FindCutByIndex_unk(int index) {
-    for (int i = 0; i < (int)mB8.size(); i++) {
-        if (index == mB8[i]->mIndex) {
-            return mB8[i].get();
-        }
-    }
-    return 0;
-}
 
 // inferred: target of a jump parameter (0x8000: start of the cut, otherwise a label); sets the cut
 // or the frame of the label in the cut itself (written out three times in fn_8047B768)
 #define JUMP_TARGET_UNK(param)                                                                       \
     {                                                                                                \
-        int value = (param)->m04.i;                                                                  \
+        int value = param->m04.i;                                                                  \
         if (value & 0x8000) {                                                                        \
             int index = value & ~0x8000;                                                             \
             if (seq->FindCutByIndex_unk(index) != cut) {                                             \
@@ -480,7 +433,7 @@ Cut* fn_8047B768(Sequence* seq, Cut* cut) {
 // the cut at the action, a jump to a label of the cut itself skips the frames up to the label
 #define JUMP_LENGTH_UNK(param)                                                                       \
     {                                                                                                \
-        int value = (param)->m04.i;                                                                  \
+        int value = param->m04.i;                                                                  \
         if (value & 0x8000) {                                                                        \
             int index = value & ~0x8000;                                                             \
             if (seq->FindCutByIndex_unk(index) != cut) {                                             \
@@ -554,7 +507,7 @@ int fn_8047BBBC(Sequence* seq, Cut* cut) {
 }
 #undef JUMP_LENGTH_UNK
 
-// inferred: the channel count is read in the loop test (a local count swaps the registers)
+// codegen: the channel count is read in the loop test (a local count swaps the registers)
 // inferred: first action of kind 0x2B (channels of the sections of kind 1) whose first parameter is
 // 0, following the cuts from the current one. Names invented.
 Action* fn_8047BFF4(Sequence* seq) {
@@ -584,8 +537,6 @@ Action* fn_8047BFF4(Sequence* seq) {
 
 } // namespace Event
 
-extern "C" void C_QUATSlerp(const atn::Quaternion_unk* p, const atn::Quaternion_unk* q, atn::Quaternion_unk* r, float t);
-extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
 
 // inferred: euler angles to a quaternion (inlined here; same code as
 // atn::Quaternion_unk::fn_801498F0 of game/CharaTask.cpp)
@@ -628,6 +579,8 @@ atn::Vector3 fn_8047C1D8(const atn::Vector3& a, const atn::Vector3& b, float t) 
     return dir;
 }
 
+#include "Event/ActionHelpers_unk.h"
+
 namespace Event {
 
 // inferred: before fn_8047C88C: its accessors are the weak copies 0x8047C770-0x8047C88C
@@ -664,7 +617,7 @@ void SceneSetting_unk::fn_8047CB74(atn::Scene* scene, float t) {
     *scene->fn_8047C778() = atn::Lerp_unk(m3C, *scene->fn_8047C778(), t);
     scene->fn_8047C780()->mColor = atn::Lerp_unk(mGodRay.mColor, scene->fn_8047C780()->mColor, t);
     scene->fn_8047C780()->mPos = atn::Lerp_unk<atn::Vector3>(mGodRay.mPos, scene->fn_8047C780()->mPos, t);
-    scene->fn_8047C780()->mRadialScale = fn_800F8524(&mGodRay.mRadialScale, &scene->fn_8047C780()->mRadialScale, t);
+    scene->fn_8047C780()->mRadialScale = fn_800F8524(mGodRay.mRadialScale, scene->fn_8047C780()->mRadialScale, t);
     *scene->fn_8047C7D4() = mShadow;
     for (unsigned int i = 0; i < 4; i++) {
         scene->fn_8047C7DC()->mRows[i] = atn::Lerp_unk(mColorMatrix.mRows[i], scene->fn_8047C7DC()->mRows[i], t);
@@ -683,12 +636,11 @@ inline EventCameraCopy_unk::EventCameraCopy_unk() : mCamera(0), mIndex(0) {}
 
 // inferred: constructor of the event manager (0x8047CF7C)
 Manager::Manager(atn::Task* parent)
-    : atn::Task(parent), m70(0), mB4(1.0f), mC4(0), m1A38(0), m1A3C(0), m1A4C(1), m1A50(0x3E), m1A54(0), m1A58(8.0f), m1A6C(0), m1A9C(0), m1DC0(),
-      m1E74(0), m1E78(0), m1E88(0.0f),
-      m1E8C(0.0f), m1E90(0), m1EA4(0), m1EA8(0), m1EAC(0), m1EB0(0), m1EB4(30.0f), m1F1C(0), m1F34(0),
-      m1F58(0), m1F5C(0), m1F60(0), m1F64(2), m1F68(0.0f), m1F6C(0.0f), m1F70(0),
-      m237C(0), m2380(0), m2384(0), m2388(1), m238C(0), m2390(0), m2400(0), m240C(0), m2410(0.5f), m2414(1.0f),
-      m2418(1.0f), m2448(0) {
+    : atn::Task(parent), m70(0), mB4(1.0f), mC4(0), m1A38(0), m1A3C(0), m1A4C(1), m1A50(0x3E), m1A54(0), m1A58(8.0f),
+      m1A6C(0), m1A9C(0), m1DC0(), m1E74(0), m1E78(0), m1E88(0.0f), m1E8C(0.0f), m1E90(0), m1EA4(0), m1EA8(0),
+      m1EAC(0), m1EB0(0), m1EB4(30.0f), m1F1C(0), m1F34(0), m1F58(0), m1F5C(0), m1F60(0), m1F64(2), m1F68(0.0f),
+      m1F6C(0.0f), m1F70(0), m237C(0), m2380(0), m2384(0), m2388(1), m238C(0), m2390(0), m2400(0), m240C(0),
+      m2410(0.5f), m2414(1.0f), m2418(1.0f), m2448(0) {
     fn_8054E574();
     fn_8010D98C();
     for (int i = 0; i < 16; i++) {
@@ -818,7 +770,7 @@ void Manager::AddSequence_unk(Sequence* seq) {
     }
 }
 
-// inferred: appends a sequence to the list (the sequence is evaluated before the list: register order of
+// codegen: appends a sequence to the list (the sequence is evaluated before the list: register order of
 // the original growth path)
 static inline void PushSequence_unk(Sequence* seq, SequenceList_unk& list) {
     list.push_back(seq);
@@ -857,7 +809,7 @@ int Manager::fn_8047E964(int id, int queue) {
     return 1;
 }
 
-// inferred: adds the sequence in the first free entry (inline: registers of the loop); name invented
+// codegen: adds the sequence in the first free entry (inline: registers of the loop); name invented
 static inline void AddPlaying_unk(Sequence** list, Sequence* seq) {
     for (int i = 0; i < 16; i++) {
         if (list[i] == 0) {
@@ -1073,6 +1025,7 @@ inline int KeptId_unk(const Manager* m) {
     return m->m2380;
 }
 
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) int Manager::fn_8047F580() {
     if (KeptId_unk(this) > 0) {
         Sequence* seq = FindSequence_unk(m2380);
@@ -1205,7 +1158,7 @@ extern "C" void fn_8047FABC(atn::SoundCore& sound, int frames) {
 }
 
 // inferred: end of an event: motion blur reset, normal speed, music and sounds stopped
-__declspec(noinline) void Manager::fn_8047FAD0() {
+void Manager::fn_8047FAD0() {
     MotionBlurParam_unk blur;
     blur.mEnabled = 1;
     blur.mDebug = 0;
@@ -1278,8 +1231,6 @@ void Manager::fn_8047FCC0() {
     }
 }
 
-// inferred: party members (ids 199900-199999: the member at that position of the order)
-extern "C" int fn_80219544(int member); // inferred: character id of a party member
 
 // inferred: character of the event: the leader of the party (kind 0) or a new NPC of type `kind`, placed at
 // `pos` facing `yaw`, and listed in m1A70
@@ -1406,7 +1357,7 @@ void Manager::fn_804805F0(Sequence* seq, unsigned int flags) {
         MapTask::GetMapNameFromId(name, area, map, part);
         sprintf(path, "/game_scene/%s.gs", name);
         unsigned long size;
-        char* data = fn_8006BA8C(path, &size, 0);
+        char* data = (char*)fn_8006BA8C(path, &size, 0);
         m1A6C = GameScene::fn_803BEBAC(this, area, map, part);
         m1A6C->FreezeTask();
         m1A6C->fn_803C3894(data, size, 0);
@@ -1414,13 +1365,13 @@ void Manager::fn_804805F0(Sequence* seq, unsigned int flags) {
         if (area == 1 && lbl_8087F0A8->mLoadTownSubScript != 0) {
             sprintf(path, "/game_scene/tw_subquest.gs");
             if (fn_8006AA20(path) != 0) {
-                char* sub = fn_8006BA8C(path, &size, 0);
+                char* sub = (char*)fn_8006BA8C(path, &size, 0);
                 m1A6C->fn_803C3894(sub, size, 1);
                 atn::FileFreeBuffer(sub, false);
             }
             sprintf(path, "/game_scene/tw_hintnpc.gs");
             if (fn_8006AA20(path) != 0) {
-                char* sub = fn_8006BA8C(path, &size, 0);
+                char* sub = (char*)fn_8006BA8C(path, &size, 0);
                 m1A6C->fn_803C3894(sub, size, 2);
                 atn::FileFreeBuffer(sub, false);
             }
@@ -1671,7 +1622,6 @@ void Manager::fn_80481A20() {
         }
     }
 }
-// inferred: inverse of fn_8047C88C; only inlined (fn_80481B9C), so the linker strips it
 
 // inferred: adds the light settings of a map area to the event settings (callback, see 0x804834E4)
 void fn_80481B9C(MapArea* area, void* arg) {
@@ -1725,11 +1675,6 @@ struct ColorMatrixBlend_unk {
     ColorMatrixParam_unk mTarget; // 0x10
     float mRate;                  // 0x60
 };
-
-// inferred: a at rate t, b at 1 - t
-static inline float Mix_unk(float a, float b, float t) {
-    return a * t + b * (1.0f - t);
-}
 
 // inferred: blends the next color matrix with the target and gives it to a map area (callback)
 void fn_80482B54(MapArea* area, void* arg) {
@@ -1799,9 +1744,6 @@ inline MapTask* GetCurrentMap_unk() {
 
 // inferred: saves the render settings, the light settings of the scene and of the map areas, the
 // map and the BGM before an event (once: m1AB0.m00)
-// inferred: enum type of the old size of a cleared list, which the optimizer does not propagate (0x80483408 lwz r7).
-// Name invented.
-enum ListSize_unk { LIST_SIZE_ZERO };
 void Manager::fn_80482ED8() {
     if (m1AB0.m00 != 0) {
         return;
@@ -1809,7 +1751,7 @@ void Manager::fn_80482ED8() {
     atn::RenderConfig* rs = lbl_8087EFA8;
     atn::RenderManager* view;
     if (rs != 0 && (view = atn::RenderManager::instance_) != 0) {
-        // inferred: two more copies of the pointer: the constants of the default parameters are loaded that much earlier
+        // codegen: two more copies of the pointer: the constants of the default parameters are loaded that much earlier
         // (0x80483080 li r7)
         atn::RenderConfig* p;
         atn::RenderConfig*& config = p;
@@ -1823,8 +1765,9 @@ void Manager::fn_80482ED8() {
         target->m374 = none;
         m1AB0.m100 = config->m2AC;
         m1AB0.m120.Get_unk(view->fn_800C16B4());
-        ListSize_unk count = (ListSize_unk)m1AB0.m110.mSize;
-        ListSize_unk size = (ListSize_unk)m1AB0.m110.mSize;
+        // codegen: clear() written out: the size goes behind the default parameters (0x80483408 lwz r7)
+        const unsigned int& size = m1AB0.m110.mSize;
+        unsigned int count = size;
         m1AB0.m110.mSize = size - count;
         MapManager::instance_->fn_80491528(fn_80481B9C, &m1AB0);
         m1AB0.m11C = atn::RenderManager::instance_->fn_800C16B4()->m074;
@@ -1880,8 +1823,9 @@ void Manager::fn_80483714(int a, int b) {
         m1AB0.m00 = 0;
     }
 }
-// inferred: end of the saved state: restores the BGM (arg != 0), the sounds and the collision
+// codegen: end of the saved state: restores the BGM (arg != 0), the sounds and the collision
 // attributes
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) void Manager::fn_80483E94(int arg) {
     if (m1AB0.m00 != 0) {
         if (arg != 0 && m1D64 != -1 && GameBgm::sInstance != 0) {
@@ -2016,7 +1960,7 @@ void Manager::fn_80484E88() {
 
 // inferred: removes the lights of the event
 void Manager::fn_80484FBC() {
-    int n = lbl_8087EEF8->mSize;
+    int n = lbl_8087EEF8->size();
     for (int i = 0; i < n; i++) {
         lbl_8087EEF8->fn_8007A154(0);
     }
@@ -2050,7 +1994,9 @@ void Manager::fn_80485028(int id, const atn::Vector3& pos, float radius, int col
     m1F10.push_back(key);
     atn::Light light;
     unsigned int c = color;
-    light.fn_800791B4(pos, atn::Color((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF), (1.0f / 255.0f) * (c & 0xFF),
+    light.fn_800791B4(pos,
+                      atn::Color((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF),
+                                 (1.0f / 255.0f) * (c & 0xFF),
                                      (1.0f / 255.0f) * (c >> 24)), radius);
     PushLight_unk(lbl_8087EEF8, light);
 }
@@ -2067,7 +2013,9 @@ void Manager::fn_80485964(const atn::Vector3& pos, const atn::Vector3& dir, floa
     m1F10.push_back(-1);
     atn::Light light;
     unsigned int c = color;
-    light.fn_80079210(pos, dir, atn::Color((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF), (1.0f / 255.0f) * (c & 0xFF),
+    light.fn_80079210(pos, dir,
+                      atn::Color((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF),
+                                 (1.0f / 255.0f) * (c & 0xFF),
                                      (1.0f / 255.0f) * (c >> 24)), a, b);
     PushLight_unk(lbl_8087EEF8, light);
 }
@@ -2078,7 +2026,9 @@ void Manager::fn_804862C4(const atn::Vector3& dir, int color) {
     m1F10.push_back(-2);
     atn::Light light;
     unsigned int c = color;
-    light.fn_800790D0(dir, atn::Color((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF), (1.0f / 255.0f) * (c & 0xFF),
+    light.fn_800790D0(dir,
+                      atn::Color((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF),
+                                 (1.0f / 255.0f) * (c & 0xFF),
                                      (1.0f / 255.0f) * (c >> 24)));
     PushLight_unk(lbl_8087EEF8, light);
 }
@@ -2311,7 +2261,7 @@ void Manager::vf10() {
         }
     }
     if (m1F6C > 0.0f) {
-        m1F6C -= (fn_802F0990())->fn_802F0988();
+        m1F6C -= fn_802F0990()->fn_802F0988();
         if (m1F6C <= 0.0f) {
             m1F6C = 0.0f;
         }
@@ -2371,18 +2321,6 @@ void Manager::vf14() {
         }
     }
 }
-// inferred: as in Event/ActionActorPosition.cpp (template member defined out of the class)
-template <class T>
-T* DataList_unk<T>::Find_unk(int id) {
-    for (int i = 0; i < (int)this->size(); i++) {
-        T* p = &this->mData[i];
-        if (id == p->m14) {
-            return p;
-        }
-    }
-    return 0;
-}
-
 // inferred: plays the stream named by the entry param 1 of the sequence (multi audio action)
 void Manager::fn_80488050(Sequence* seq, Action* action) {
     if (seq == 0) {
@@ -2538,9 +2476,8 @@ void Manager::fn_80488534(Sequence* seq, int fade) {
     }
     m1F1C = 0;
 }
-// inferred: the cut of an index of the sequence, the sequence and the index by const& (one more inline level;
-// regperm, mixto4-20261213)
-static inline Cut* CutOf_unk(Sequence* const& seq, const int& index) {
+// codegen: the cut of an index of the sequence, the sequence by const& (one more inline level)
+static inline Cut* CutOf_unk(Sequence* const& seq, int index) {
     return seq->FindCutByIndex_unk(index);
 }
 
@@ -2556,15 +2493,11 @@ inline int FramesTo_unk(Sequence* seq, Cut* end) {
     return frames;
 }
 
-// inferred: the multi audio action of a sequence, read through an inline with the sequence by reference (name
-// invented; gives the registers of the original)
-static inline Action* MultiAudioOf_unk(Sequence* const& seq) { return fn_8047BFF4(seq); }
-
 // inferred: starts the music `name` (null: the one of the multi audio action of the sequence, and its
 // stream if it starts within three frames)
 void Manager::fn_8048871C(Sequence* seq, const char* name, int fade, int start) {
     if (name == 0) {
-        Action* action = MultiAudioOf_unk(seq);
+        Action* action = fn_8047BFF4(seq);
         if (action == 0) {
             return;
         }
@@ -2573,7 +2506,7 @@ void Manager::fn_8048871C(Sequence* seq, const char* name, int fade, int start) 
         if (data == 0) {
             return;
         }
-        Cut* end = (Cut*)fn_805381B8(action);
+        Cut* end = fn_805381B8(action);
         int frames = FramesTo_unk(seq, end);
         m1F58 = action->m10 + frames + m1F64;
         if (m1F58 <= m1F64 + 3 && seq->m194 != 10) {
@@ -2739,11 +2672,10 @@ void Sort_unk(T* first, T* last, Compare comp) {
             sOffset = -4;
         }
         T* i;
-        T* j;
         T* pivot = last - 1;
         Median3_unk(a, b, pivot, comp);
         i = first;
-        j = pivot;
+        T* j = pivot;
         while (comp(*i, *pivot)) {
             i++;
         }
@@ -2804,7 +2736,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
 }
 
 
-// inferred: sound data with the id `id`. The pointers of the loops are plain locals of the function, not results of an
+// codegen: sound data with the id `id`. The pointers of the loops are plain locals of the function, not results of an
 // accessor: the length of the inlined string comparison is allocated before them (r31 at 0x804890EC). Names invented.
 static inline bool IsSameId_unk(int a, int b) { return a == b; }
 static inline void FindVoiceData_unk(StringData*& out, DataList_unk<StringData>& list, int id) {
@@ -2835,23 +2767,20 @@ static inline bool HasStream_unk(atn::AudioDevice* device, const char* name) {
 void Manager::fn_80488E00(Sequence* seq) {
     mVoices.clear();
     m2378 = -1;
-    Section* section;
-    Channel* channel;
-    Action* action;
     StringData* data;
     Cut* cut = seq->FindCutByIndex_unk(seq->m94);
     int frame = 0;
     while (cut != 0) {
         for (int i = 0; i < (int)cut->mSections.size(); i++) {
-            section = cut->IsSectionIndex_unk(i) ? cut->mSections[i].get() : 0;
+            Section* section = cut->IsSectionIndex_unk(i) ? cut->mSections[i].get() : 0;
             if (section->m14 != 0 && section->m0C == 1) {
                 for (int j = 0; j < (int)section->mChannels.size(); j++) {
-                    channel = section->IsChannelIndex_unk(j) ? section->mChannels[j].get() : 0;
+                    Channel* channel = section->IsChannelIndex_unk(j) ? section->mChannels[j].get() : 0;
                     if (channel->m10 != 0 && channel->m0C == 5) {
                         int k = 0;
                         if ((int)channel->mActions.size() > 0)
                         for (; k < (int)channel->mActions.size(); k++) {
-                            action = channel->IsActionIndex_unk(k) ? channel->mActions[k].get() : 0;
+                            Action* action = channel->IsActionIndex_unk(k) ? channel->mActions[k].get() : 0;
                             FindVoiceData_unk(data, seq->m114, action->GetParam_unk(0)->m04.i);
                             if (data != 0 && data->GetName_unk().size() != 0 &&
                                 (lbl_8087EE90 == 0 || HasStream_unk(lbl_8087EE90, data->GetName_unk().c_str()))) {
@@ -2921,7 +2850,7 @@ void Manager::fn_80489A50(Action* action, int keep) {
         return;
     }
     int id = next->GetParam_unk(0)->m04.i;
-    StringData* data = ((Sequence*)fn_805381DC(next))->m114.Find_unk(id);
+    StringData* data = fn_805381DC(next)->m114.Find_unk(id);
     if (data == 0) {
         return;
     }
@@ -3061,7 +2990,7 @@ int Manager::fn_8048B3B8(int type) {
 // inferred: position inside the segment `segment` of a curve path (0 at its start). The same as
 // EffectLists_unk::GetRate_unk with the length read here: 0x8048B720 and the weak copy of GetPos_unk (0x8052DAD8) want
 // one node of difference in the block of the Bezier point. Name invented.
-static inline float GetSegmentRate_unk(const EffectLists_unk* path, const float& d, int segment) {
+static inline float GetSegmentRate_unk(const EffectLists_unk* path, float d, int segment) {
     return d == 0.0f ? 0.0f : d / path->mLengths[segment];
 }
 // inferred: EffectLists_unk::GetPos_unk with GetSegmentRate_unk. Name invented.
@@ -3194,28 +3123,6 @@ void Manager::fn_8048DE54(int index) {
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // inferred: releases every curve and empties both lists
 void Manager::fn_8048E904() {
     for (int i = 0; i < (int)m23A0.size(); i++) {
@@ -3234,8 +3141,6 @@ void Manager::fn_8048E9A4(atn::VideoTHP* movie, int frames) {
     m1F6C = 1.0f + (float)frames;
 }
 
-#define MOVIE_MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
-#define MOVIE_MAX_UNK(a, b) ((a) > (b) ? (a) : (b))
 
 // inferred: the render settings (name invented)
 static inline atn::RenderConfig* RenderSettings_unk() {
@@ -3290,10 +3195,10 @@ void Manager::fn_8048E9E0() {
         case 0x58D:
         case 0x5E6:
         case 0x26AD:
-            lbl_8087EFA8->m034 = MOVIE_MAX_UNK(RenderSettings_unk()->m034, MOVIE_MIN_UNK(lbl_8087EFA8->m034 + 1, 11));
+            lbl_8087EFA8->m034 = MAX(RenderSettings_unk()->m034, MIN(lbl_8087EFA8->m034 + 1, 11));
             break;
         case 0x7D4:
-            lbl_8087EFA8->m034 = MOVIE_MAX_UNK(RenderSettings_unk()->m034, MOVIE_MIN_UNK(lbl_8087EFA8->m034 + 2, 12));
+            lbl_8087EFA8->m034 = MAX(RenderSettings_unk()->m034, MIN(lbl_8087EFA8->m034 + 2, 12));
             break;
         }
     }
@@ -3408,7 +3313,7 @@ struct LightFixIntensity_unk {
 static inline atn::Vector3 ViewDir_unk(const EventCamera_unk* camera) {
     return (camera->mTarget - camera->mPos).GetNormalize();
 }
-// inferred: address of a light setting kept in a local of an enum type, which the optimizer does not propagate: the
+// codegen: address of a light setting kept in a local of an enum type, which the optimizer does not propagate: the
 // address goes behind the hash, the index and the configuration (r8 at 0x8048F240). Name invented.
 enum SettingAddress_unk { SETTING_ADDRESS_NONE };
 void fn_8048F1DC(MapArea* area, void* arg) {
@@ -3568,20 +3473,20 @@ inline Event::Curve_unk* vector<Event::Curve_unk>::__allocate(size_type n) {
 }
 template <>
 inline bool vector<Event::SceneSetting_unk>::__expand_by_unk(size_type n) {
-    __vec_points_check_unk(n, max_size() - this->mCap);
+    __vec_points_check_unk(n, max_size() - mCap);
     __recommend_ref_unk(n);
     return false;
 }
-// inferred: reallocation of the light settings (weak copy 0x80490098): the address of the capacity kept by
+// codegen: reallocation of the light settings (weak copy 0x80490098): the address of the capacity kept by
 // reference and the growth of __vec_grow_sel_unk written in place (registers of the buffer constructor)
 template <>
 inline void vector<Event::SceneSetting_unk>::__insert_realloc_unk(size_type n, const Event::SceneSetting_unk& x) {
-    unsigned int* const& a = &this->mCap;
+    unsigned int* const& a = &mCap;
     __vec_split_unk<Event::SceneSetting_unk> buf(a);
-    unsigned int cap = __grow_cap_unk(this->mSize + n - this->mCap);
+    unsigned int cap = __grow_cap_unk(mSize + n - mCap);
     buf.mData = __vec_alloc_sel_unk<Event::SceneSetting_unk>::alloc(cap);
     buf.mCap = cap;
-    buf.mStart = this->mSize;
+    buf.mStart = mSize;
     buf.__append_copies_unk(n, x);
     __swap_out_unk(buf);
 }

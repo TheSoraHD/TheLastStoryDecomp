@@ -102,7 +102,7 @@ struct TeamRing_unk {
         int last = Prev_unk(mHead);
         return last == mTail;
     }
-    // inferred: the last entry through IsEmpty_unk, which reads mHead again (fn_805B2560); Last_unk reads it once
+    // codegen: the last entry through IsEmpty_unk, which reads mHead again (fn_805B2560); Last_unk reads it once
     T* Back_unk() {
         return IsEmpty_unk() ? 0 : &mData[Prev_unk(mHead)];
     }
@@ -189,6 +189,7 @@ struct TeamAI_unk : public TeamNode_unk {
     int GetId_unk() const { return m218 != 0 ? m218->mId : 0; }
     CharaTask* GetLeader_unk() const { return m218 != 0 ? m218->mLeader : 0; }
     int GetAIType_unk() const { return m218 != 0 ? m218->mAIType : 0; } // inferred: name invented
+    int GetNumMembers_unk() const { return mNumMembers; }               // inferred: name invented
 
     // game/TeamAI_unk.cpp (names invented)
     void fn_805AE26C(int type, gs::SceneGroup_unk* data); // inferred: setup

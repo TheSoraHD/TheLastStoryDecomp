@@ -1,13 +1,12 @@
 #include "atn/ParseTree.h"
+#include "atn/ParseVars_unk.h"
 #include "atn/Memory.h"
 #include "atn/D2A_Data.h"
 #include "std/new.h"
 #include "std/msl_common.h"
+#include <string.h>
+#include "atn/Util_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 // inferred: offset of the next free node in ParseTree::m08
 static int sNodeOffset;
@@ -381,7 +380,6 @@ extern "C" void fn_800A693C(unsigned char* code, atn::BaseNode* node, int* pos) 
     }
 }
 
-extern "C" float fn_800A6BDC(const unsigned char* code);
 
 // inferred: evaluates byte code with the given argument
 extern "C" float fn_800A6BD4(const unsigned char* code, float arg) {
@@ -465,22 +463,13 @@ extern "C" float fn_800A6BDC(const unsigned char* code) {
     return stack[0];
 }
 
-// inferred: byte code with its size, and the table of its variables
-struct ParseCodeRef_unk {
-    int mSize;
-    unsigned char* mCode;
-};
-struct ParseVars_unk {
-    float** mVars;
-};
-
 // inferred: resolves the variable references of byte code (1-based indices into vars)
-extern "C" void fn_800A6E8C(ParseCodeRef_unk* ref, ParseVars_unk* vars) {
-    if (ref->mSize == 0) {
+extern "C" void fn_800A6E8C(atn::D2A_Buffer_unk<unsigned char>* ref, std::vector<float*>* vars) {
+    if (ref->mCount == 0) {
         return;
     }
-    unsigned char* p = ref->mCode;
-    while (p < ref->mCode + ref->mSize) {
+    unsigned char* p = ref->mData;
+    while (p < ref->mData + ref->mCount) {
         while (*p != 0xFF) {
             switch (*p) {
             case 0:
@@ -494,8 +483,7 @@ extern "C" void fn_800A6E8C(ParseCodeRef_unk* ref, ParseVars_unk* vars) {
                     if (idx == 0xFFFFFFFF) {
                         *(float**)q = &sArgument;
                     } else {
-                        // byte offset: the original computes idx - 1 before scaling (subi; slwi; lwzx)
-                        *(float**)q = *(float**)((unsigned char*)vars->mVars + (idx - 1) * sizeof(float*));
+                        *(float**)q = (*vars)[idx - 1];
                     }
                 }
                 p += 5;
@@ -551,7 +539,7 @@ int ParseCode_unk::fn_800A6FF0(ParseTree* tree) {
     return 1;
 }
 
-// inferred: function of this file removed by the linker (nothing calls it; name invented): compiles a tree into the
+// codegen: function of this file removed by the linker (nothing calls it; name invented): compiles a tree into the
 // buffer that fn_800A6E8C takes. Trace in the original: the two "" of D2A_Buffer_unk<unsigned char>::Alloc are at
 // 0x8087D820, between the .sdata of atn/ModelDraw_unk and of atn/PostFxColorMatrix, much before the loader that calls
 // Alloc (atn/D2Anime_unk); only a function that is not inline makes a unit emit them.
@@ -567,7 +555,7 @@ int fn_CompileBuffer_unk(D2A_Buffer_unk<unsigned char>* code, ParseTree* tree) {
     return 1;
 }
 
-// inferred: an std::map insertion of this file was stripped by the linker; only its literal is left at
+// codegen: an std::map insertion of this file was stripped by the linker; only its literal is left at
 // the end of @stringBase0 ("tree::insert length error"). Reconstructed minimally so that the pool keeps
 // its layout.
 void fn_Stripped_unk(unsigned long size) {

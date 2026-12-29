@@ -4,19 +4,10 @@
 #include "atn/WPad_unk.h"
 #include "atn/SoftKeyboardBase.h"
 #include "atn/Keyboard.h"
-
-extern "C" unsigned long wcslen(const wchar_t* s);
-
+#include "atn/Pad_unk.h"
 
 typedef atn::Vector2_unk Pos2_unk;
 
-extern "C" WPad_unk* lbl_8087F018;
-
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A555C(Pad_unk* pad, int port, int button); // inferred: triggered
-extern "C" int fn_800A5584(Pad_unk* pad, int port, int button);
-extern "C" int fn_800A55AC(Pad_unk* pad, int port, int button); // inferred: repeated
 
 // inferred: true if the key `key` of the hardware keyboard is pressed
 int fn_800C6128(wchar_t key) {
@@ -36,7 +27,7 @@ Pos2_unk fn_800C6190() {
     return Pos2_unk(-1.0f, -1.0f);
 }
 
-// inferred: function removed by the linker. The weak copies of boost::function0<void>::operator
+// codegen: function removed by the linker. The weak copies of boost::function0<void>::operator
 // safe_bool and ~function<void()> are placed between fn_800C6190 and the template members, so a
 // function of the file used and destroyed a boost::function<void()> there (reconstructed only for
 // that order; its body is invented).

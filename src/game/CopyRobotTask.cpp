@@ -9,30 +9,24 @@
 #include "atn/DrawHelper.h"
 #include "std/string_members.h"
 #include "atn/RenderManager.h"
+#include "atn/FilePath_unk.h"
+#include "sdk/mtx.h"
+#include "atn/FileList.h"
+#include <math.h>
+#include "atn/EffectApi_unk.h"
+#include "db/ReverbPresetParam_unk.h"
 
-extern "C" CharaIdEntry_unk* fn_8020924C(int id);
-extern "C" void fn_8006AD24(std::string& path, const std::string& ext); // inferred: adds an extension
 
-extern "C" int fn_80219544(int member); // inferred: character id of a party member
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
 
-extern "C" double acos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 
 static atn::Vector3 sFront_unk(0.0f, 0.0f, 1.0f);
 static atn::Vector3 sOffset_unk(0.0f, 0.0f, 26.81f);
 
 // inferred: character data id used for the copy robot (name invented)
 inline void* GetCharaId_unk(const EnemyInfo_unk* info) {
-    int id = (int)info->m20;
+    int id = info->m20;
     if ((unsigned int)(id - 0x31416) <= 9) {
         id = fn_80219544(Inventory::instance_->mOrder[id % 10]);
     } else {
@@ -63,13 +57,13 @@ inline void* GetCharaId_unk(const EnemyInfo_unk* info) {
     return (void*)id;
 }
 
-// inferred: const info (the load of info->m20 is scheduled into the prologue only through a const pointer)
+// codegen: const info (the load of info->m20 is scheduled into the prologue only through a const pointer)
 CopyRobotTask::CopyRobotTask(atn::Task* parent, const EnemyInfo_unk* info)
     : EnemyTask(parent, GetCharaId_unk(info)), m14B0(0), m14B4(0), m14B8(0) {
     m54C |= 0x2000;
     m14BC.LoadRequest("/effect/ef_bu016.efp");
     m14C8.LoadRequest("/effect/ef_bu017.efp");
-    CharaIdEntry_unk* chara = fn_8020924C((int)info->m20);
+    CharaIdEntry_unk* chara = fn_8020924C(info->m20);
     std::string path("/database/chara/motion/");
     path += chara->m18;
     fn_8006AD24(path, "mchr");
@@ -90,14 +84,10 @@ int CopyRobotTask::vf0C() {
     return 0;
 }
 
-static inline float LengthSq_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
-}
-
 // inferred: length of a matrix column (name invented)
 inline float ColLength2_unk(const Mtx m, int c) {
     atn::Vector3 v(m[0][c], m[1][c], m[2][c]);
-    return PSVECMag(&v);
+    return v.Length_unk();
 }
 
 // inferred: m * v (name invented)
@@ -147,7 +137,7 @@ void CopyRobotTask::vf10() {
         memcpy(mMotion.m21C.mData, m14B4->mMotion.m21C.mData,
                mMotion.GetRes_unk()->m44 * sizeof(atn::Model::Node_unk));
         mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
-        fn_80148B38(LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - mPos));
+        fn_80148B38((atn::RenderManager::instance_->mCamera.mPos - mPos).LengthSq_unk());
         vf20();
         mColli.mFlags &= ~1;
         vf54();
@@ -257,5 +247,5 @@ void CopyRobotTask::fn_801CCD00(int state) {
     }
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

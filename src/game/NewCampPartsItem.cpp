@@ -16,27 +16,16 @@
 #include "atn/TextTable_unk.h"
 #include "db/ItemParam_unk.h"
 #include "db/WeaponParam_unk.h"
+#include "atn/NumberFormat_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "game/MenuHelpers_unk.h"
+#include "sdk/msl.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;                                // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" void fn_804A436C(int* cursor, int count, int wrap, int step, int arg); // inferred: moves a cursor
-extern "C" atn::SoundRef fn_80117228(int id);                // inferred: plays a system sound effect
-extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int a, int b); // inferred: moves a list cursor
-extern "C" const wchar_t* fn_80116FC0(int a, int id);       // inferred: message text
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: creates a d2anime task (atn/D2A_Task.h declares it with the D2A_Task type; not included: its
 // D2A_Data.h gives a warning)
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" void fn_804A4930(atn::Task* task, int top, int count, int page); // inferred: scroll bar
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
-extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d);
-extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, float d);
-extern "C" void fn_805115D0(atn::Task* task, int a, int b, float c, float d);
-extern "C" const wchar_t* fn_8011745C(int category); // inferred: name of a sort category
 
 static const NewCampPartsFile_unk sFiles[12] = {
     {"shop_board01_0001", "item_logo.d2a", 0},
@@ -56,24 +45,6 @@ static const char* const sBoard = "item_board";
 // inferred: offset of the list in the camp state 8 (constructed by __sinit 0x8051B900)
 static atn::Vector3 sOffset(0.0f, 340.0f, 0.0f);
 
-
-static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
-    return anime->GetTask();
-}
-static inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
-    return layout->fn_801F4E8C(fn_800DC6B4(name));
-}
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-// inferred: sets the text of a pane of a task (the layout is taken inside)
-static inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
-    atn::D2A_Layout_unk* layout = &task->mData.m10;
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
 
 NewCampPartsItem* NewCampPartsItem::fn_805169F8(atn::Task* parent) {
     if (parent != 0) {
@@ -134,11 +105,11 @@ void NewCampPartsItem::vf10() {
 
 void NewCampPartsItem::vf14() {
     int show = 0;
-    if (fn_8050FD20() && ((NewCampTask*)m48)->m11F8 != 1) {
+    if (fn_8050FD20() && m48->m11F8 != 1) {
         show = 1;
     }
     vf3C(show);
-    NewCampTask* camp = (NewCampTask*)m48;
+    NewCampTask* camp = m48;
     atn::Vector3 target = camp->m464 == 8 ? sOffset : lbl_807C7030;
     mMove = atn::Lerp_unk<atn::Vector3>(mMove, target, 0.2f);
     for (int i = 0; i < m4C; i++) {
@@ -173,7 +144,7 @@ void NewCampPartsItem::vf14() {
                 if (show) {
                     int mode = m7C != 0;
                     sprintf(name, "cursor_point");
-                    pos = GetPanePos_unk(cat->mAnime->GetTask(), name);
+                    pos = GetPaneRect_unk(cat->mAnime->GetTask(), name);
                     fn_805118B4(cat->mAnime->GetTask(), 0, cat, pos, mode);
                 }
             } else {
@@ -188,8 +159,8 @@ void NewCampPartsItem::vf14() {
         for (int i = 0; i < 10; i++) {
             if (mItems[i]->GetTask() != 0) {
                 sprintf(name, "item_list%d", i + 1);
-                pos = GetPanePos_unk(mBase->GetTask(), name);
-                mItems[i]->GetTask()->SetValues1_unk("base_point", *(atn::D2A_DrawRect*)&pos);
+                pos = GetPaneRect_unk(mBase->GetTask(), name);
+                mItems[i]->GetTask()->SetValues1_unk("base_point", pos);
                 fn_805112A8(&m50[1], mItems[i], atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
                             "reference");
             }
@@ -197,13 +168,13 @@ void NewCampPartsItem::vf14() {
         if (m7C == 1) {
             int index = mE4 - mE8;
             sprintf(name, "item_cursor%d", index + 1);
-            pos = GetPanePos_unk(mBase->GetTask(), name);
+            pos = GetPaneRect_unk(mBase->GetTask(), name);
             fn_805119C8(mItems[index]->GetTask(), 0, &m50[1], pos, 0);
         }
         if (mScroll->GetTask() != 0) {
             sprintf(name, "scroll_point");
-            pos = GetPanePos_unk(mBase->GetTask(), name);
-            mScroll->GetTask()->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+            pos = GetPaneRect_unk(mBase->GetTask(), name);
+            mScroll->GetTask()->SetValues1_unk("basePos", pos);
             mScroll->GetTask()->SetValue0_unk("s_hightMax", 245.0f);
             fn_804A4930(mScroll->GetTask(), mE8, mList.size(), 10);
         }
@@ -357,15 +328,8 @@ void NewCampPartsItem::vf30() {
     fn_8051B164();
 }
 
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
-extern "C" int fn_8011728C(int category, ItemParamEntry_unk* item); // inferred: the item is in the category
-extern "C" int fn_8021150C(int id);                                   // inferred: order of the item in its table
-extern "C" int fn_800DD3FC(wchar_t* dst, const wchar_t* fmt, ...);   // inferred: swprintf
-extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" unsigned long wcslen(const wchar_t* s);
 
-// inferred: copies a name without its "+n" suffix (name invented; inlined by -ipa file, the linker drops it:
+// codegen: copies a name without its "+n" suffix (name invented; inlined by -ipa file, the linker drops it:
 // its L"%s\0" goes into @wstringBase0 like in the original, an inline member would give it its own @STRING@)
 static void CopyBaseName_unk(wchar_t* dst, const wchar_t* name) {
     fn_800DD3FC(dst, L"%s\0", name);
@@ -448,16 +412,9 @@ struct NewCampBagLess_unk {
     bool operator()(const NewCampItemEntry_unk& a, const NewCampItemEntry_unk& b) const { return a.m04 < b.m04; }
 };
 typedef MslIter_unk<NewCampItemEntry_unk> NewCampItemIter_unk;
-// inferred: begin() and end() of the list as iterators
-inline NewCampItemIter_unk NewCampBegin_unk(std::vector<NewCampItemEntry_unk>& list) {
-    return NewCampItemIter_unk(list.begin());
-}
-inline NewCampItemIter_unk NewCampEnd_unk(std::vector<NewCampItemEntry_unk>& list) {
-    return NewCampItemIter_unk(list.end());
-}
 
 namespace std {
-// inferred: push_back of the items (NewCampPartsItem::fn_80517B3C, 0x80517B3C): the buffer is reserved through the
+// codegen: push_back of the items (NewCampPartsItem::fn_80517B3C, 0x80517B3C): the buffer is reserved through the
 // member of the vector (as pointers, int and float) and the old items move from the start index (0x80517E20:
 // destination r5, source r6)
 template <>
@@ -486,7 +443,7 @@ static inline void AddEntry_unk(std::vector<NewCampItemEntry_unk>& list, const N
     list.push_back(e);
 }
 
-// inferred: items to identify: their number and the order of the last one, behind the ones of the bag. Together in a
+// codegen: items to identify: their number and the order of the last one, behind the ones of the bag. Together in a
 // struct: the order is given its register behind the address of the buffer and in front of the members of the entry
 // (r27 at 0x80517F04, r28 and r29 for the entry), which a local of its own is not; names invented
 struct NewCampIdentify_unk {
@@ -540,10 +497,10 @@ void NewCampPartsItem::fn_80517B3C() {
     }
     switch (mEC) {
     case 0:
-        MslSort_unk(NewCampBegin_unk(mList), NewCampEnd_unk(mList), NewCampCategoryLess_unk());
+        MslSort_unk(NewCampItemIter_unk(mList.begin()), NewCampItemIter_unk(mList.end()), NewCampCategoryLess_unk());
         break;
     case 1:
-        MslSort_unk(NewCampBegin_unk(mList), NewCampEnd_unk(mList), NewCampBagLess_unk());
+        MslSort_unk(NewCampItemIter_unk(mList.begin()), NewCampItemIter_unk(mList.end()), NewCampBagLess_unk());
         break;
     }
 }
@@ -641,7 +598,7 @@ void NewCampPartsItem::fn_8051B364(const NewCampItemEntry_unk& entry, int* curso
 }
 
 void NewCampPartsItem::fn_8051B43C() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int prev = mE0;
     fn_804A436C(&mE0, 7, 7, 1, 4);
     if (prev != mE0) {
@@ -656,13 +613,13 @@ void NewCampPartsItem::fn_8051B43C() {
             fn_80117228(1);
         }
     } else if (fn_800A555C(pad, 0, 5) != 0) {
-        ((NewCampTask*)m48)->fn_8052DEEC(0);
+        m48->fn_8052DEEC(0);
         fn_80117228(8);
     }
 }
 
 void NewCampPartsItem::fn_8051B544() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int prev = mE4;
     if (mList.size() != 0) {
         fn_804A4494(&mE4, &mE8, mList.size(), 10, 1, 3);

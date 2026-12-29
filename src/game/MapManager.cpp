@@ -6,7 +6,8 @@
 #include "atn/Memory.h"
 #include "game/AreaEffConfig.h"
 #include "atn/RenderManager.h"
-
+#include "MP/Manager2.h"
+#include "game/VecHelpers_unk.h"
 
 
 // inferred: the scene of an area (null-checked, 0x80491504)
@@ -14,13 +15,9 @@ inline atn::Scene* ToScene_unk(MapArea* area) {
     return area != 0 ? &area->mScene : 0;
 }
 
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (null out of the multiplayer mode)
-// inferred: field data (lbl_8087F430) and its current map part
-extern "C" GameTask* lbl_8087F430;
 
 // inferred: weak copy at 0x8049103C (takes the function by value, so it is never inlined)
 inline void atn::RenderManager::SetMapHit_unk(MapHitFunc_unk func, void* arg) {
@@ -29,12 +26,6 @@ inline void atn::RenderManager::SetMapHit_unk(MapHitFunc_unk func, void* arg) {
 }
 
 static atn::Scene* fn_804914BC(atn::Sphere sphere, void* manager);
-
-// inferred: squared length of a - b (name invented)
-inline float DistSq_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 d = a - b;
-    return PSVECSquareMag(&d);
-}
 
 // inferred: removes element i of a fixed array (name invented)
 template <class T, int N>
@@ -55,7 +46,7 @@ MapManager* MapManager::SetTask(atn::Task* parent) {
     return instance_;
 }
 
-// inferred: adds an area list; no caller is left in the .dol, the linker strips it (its "vector length
+// codegen: adds an area list; no caller is left in the .dol, the linker strips it (its "vector length
 // error" stays in @stringBase0 after the "" of SetTask). Name invented
 void MapManager::AddArea_unk(MapPartsArea* area) {
     mAreas.push_back(area);
@@ -132,13 +123,13 @@ void MapManager::fn_80491528(MapModelFunc_unk func, void* arg) {
     }
 }
 
-// inferred: const read of the area index (the original reads mAreaIndex again inside GetArea_unk; name
+// codegen: const read of the area index (the original reads mAreaIndex again inside GetArea_unk; name
 // invented)
 static inline int AreaIndex_unk(const MapTask* m) {
     return m->mAreaIndex;
 }
 
-// inferred: area hit by a sphere (FindArea in the RSO)
+// codegen: area hit by a sphere (FindArea in the RSO)
 // The iterator of the last loop is declared at the top (register order of the original)
 MapArea* MapManager::FindArea(atn::Sphere sphere) {
     MapArea** model;

@@ -5,10 +5,6 @@
 #include "atn/ColliBase.h"
 
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
 namespace chr {
 
@@ -44,7 +40,7 @@ inline void MtxRotAxis_unk(Mtx m, char axis, const float& rad) {
         __MtxCopy(m, t);
     }
 }
-// inferred: rotation z, y, x of a matrix; one inline level more than the three rotations gives the
+// codegen: rotation z, y, x of a matrix; one inline level more than the three rotations gives the
 // stack slots of their matrices in the order of the original (name invented)
 inline void MtxRotZYX_unk(Mtx m, const atn::Vector3& r) {
     MtxRotAxis_unk(m, 'z', r.z);
@@ -84,7 +80,7 @@ int ControlTurnQuadruped::vf0C() {
     move.y += -98.1f / (float)(fps * fps);
     move *= scale;
     atn::ColliResult_unk result;
-    Chara_unk::Sphere_unk sphere = mChara->fn_80176548(mChara->mPos);
+    atn::Sphere sphere = mChara->fn_80176548(mChara->mPos);
     lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000080, mChara->GetColli_unk(), 0, sphere.mRadius);
     Chara_unk* chara = mChara;
     result.m10 -= chara->m5A4;

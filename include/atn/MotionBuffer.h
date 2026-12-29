@@ -6,12 +6,12 @@
 namespace atn {
 
 // inferred: node pose passed to the node callback of atn::Model (name from the RTTI of CharaFaceControl):
-// node hash, translation, rotation and scale (as atn::Model::Node_unk)
+// flags, translation, rotation and scale
 struct MotionBuffer {
-    unsigned int m00;
-    Vector3 m04;
-    Quaternion_unk m10;
-    Vector3 m20;
+    unsigned int m00;   // inferred: flags of the parts set (1 position, 2 rotation, 4 scale)
+    Vector3 mPos;       // 0x04
+    Quaternion_unk m10; // inferred: rotation
+    Vector3 mScale;     // 0x20
 };
 
 } // namespace atn

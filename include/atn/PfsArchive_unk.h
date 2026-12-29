@@ -70,4 +70,13 @@ struct PfsHandle_unk : public LoadHandle {
 extern "C" atn::PfsArchive_unk* fn_8046EF08(atn::Loader* mgr, const char* name, const char* index,
                                             int flags); // inferred: opens an archive
 
+// inferred: the archive data is loaded (name invented)
+static inline int IsLoaded_unk(atn::PfsArchive_unk* archive) {
+    int loaded = 0;
+    if (archive->mData.fn_80473EFC() == 3 && archive->mData.fn_80470580() != 0) {
+        loaded = 1;
+    }
+    return loaded;
+}
+
 #endif

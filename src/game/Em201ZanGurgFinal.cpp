@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/EffectManager.h"
@@ -20,49 +21,33 @@
 #include "game/Input_unk.h"
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
-#include "game/DamageResult_unk.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
+#include "atn/FileList.h"
+#include "atn/SoundRef.h"
+#include "atn/Util_unk.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/DamageCalc_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" double cos(double x);
-extern "C" double sqrt(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 #include "db/WeaponParam_unk.h"
+#include <stdlib.h>
+#include <math.h>
+#include "game/BurstHelpers_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
+#include "game/CocoonHelpers_unk.h"
+#include "game/CharaFlags_unk.h"
+#include "game/WeakAccessors_unk.h"
+#include "math/VecAssign_unk.h"
 // inferred: shield of the arena (fn_800457A4 makes a part, as in game/CharaTask.cpp; fn_80206C50 returns the
 // weapon data of an item id, as in gmk/DropItem.cpp)
-extern "C" WeaponParamEntry_unk* fn_80206C50(int id);
 extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
-extern "C" GameTask* lbl_8087F430;
-extern "C" GameTask* fn_80121F00();
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-// inferred: arena UI (lbl_8087F490); fn_803E6850 shows a counter (as in game/Em003LesserDaemon.cpp)
-extern "C" GameUI* lbl_8087F490;
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" GameConfig_unk* lbl_8087F0A8;
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-#include "game/HitParam_unk.h"
-extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
-extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const HitParam_unk* param, const atn::Vector3* pos, const atn::Vector3* rot);
-// inferred: item manager (Inventory::instance_)
-extern "C" int fn_80219558(int id); // inferred: party member kind of a character id
-
 // inferred: small inline helpers whose weak copies are emitted in this file (other files call them by these
 // automatic names)
 extern "C" inline void fn_802657FC(CharaTask* chara, int state) {
@@ -92,319 +77,17 @@ extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flags) {
 extern "C" inline atn::Model* fn_8026615C(chr::CharaPart_unk* part) {
     return (atn::Model*)&part->mModel;
 }
-// inferred: asserts of the debug build, empty in release: they only count for the inline budget (with them
+// codegen: asserts of the debug build, empty in release: they only count for the inline budget (with them
 // vf10 goes over it and calls every helper out of line, as the original; about 1200 are needed)
-#define ZANGURG_ASSERT_UNK(x) ((void)0)
 extern "C" inline void fn_80266174(GameCamera* input, int value) {
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
     input->mTarget.m00 = 0;
     if (value != 0) {
         input->mTarget.m04 = 0;
     }
 }
-extern "C" PlayerManager* fn_8000D9E8();
-extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
-extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg);
-extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 // inferred: weak copies kept in this file (accessors of CharaTask and of the shield)
 extern "C" inline void* fn_80266FAC(chr::CharaPart_unk* part) {
     return part->m274;
@@ -416,85 +99,11 @@ static const char* const sShieldNodes_unk[] = {"op_03_shield1", "op_03_shield2",
 static const char* const sDamageNodes_unk[] = {"op_05_shield_dam_b1", "op_05_shield_dam_b2", "op_05_shield_dam_b3",
                                                "op_05_shield_dam_b4", "op_05_shield_dam_b5"};
 
-// inferred: names invented
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-static inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed) {
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->mTracks[0].m0C = 1.0f;
-    model->fn_80097C08(0, motion, 0.0f, loop, 0, 1, speed);
-}
 inline void PlayMotionB_unk(atn::Model* model, int motion, float blend) {
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     model->mTracks[0].m0C = 1.0f;
     model->fn_80097C08(0, motion, blend, 0, 0, 1, 0.1f);
-}
-// inferred: direction in front of the character (z axis turned by the rotation; name invented)
-static inline atn::Vector3 Front_unk(float roty) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', roty);
-    PSMTXMultVec(m, &v, &v);
-    return v;
-}
-// inferred: same, reading the rotation after the vector is set (name invented)
-inline atn::Vector3 FrontR_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(rot.y);
-    PSMTXMultVec(m.m, &v, &v);
-    return v;
-}
-// inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em208Queen.cpp)
-static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        gs::WarpPoint* places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
-        }
-    }
-    return 0;
-}
-inline gs::WarpPoint* FindRoutePlace3_unk(GameScene* table, int id) {
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        if (table->m78.mData[i].mId == id) {
-            return &table->m78.mData[i];
-        }
-    }
-    return 0;
-}
-inline gs::WarpPoint* FindRoutePlace4_unk(int id) {
-    GameScene* table = lbl_8087F430->m10D8;
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        gs::WarpPoint* places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
-        }
-    }
-    return 0;
-}
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-inline bool IsMotionEnd_unk(atn::Model* model) {
-    float frame = model->mTracks[0].m08;
-    return frame >= model->fn_80097D7C(0);
 }
 
 Em201ZanGurgFinal::Em201ZanGurgFinal(atn::Task* parent, EnemyInfo_unk* info)
@@ -508,15 +117,7 @@ Em201ZanGurgFinal::Em201ZanGurgFinal(atn::Task* parent, EnemyInfo_unk* info)
     std::string dir("database/chara/special/");
     std::string name("db_zangurg_final.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m14B0.vf0C(path.c_str());
     atn::MindowsFolder* group = m168C.Load("Em201ZanGurgFinal");
@@ -562,10 +163,7 @@ int Em201ZanGurgFinal::vf0C() {
         fn_8016E970(2);
         fn_8026580C();
         mStatus.fn_80265804(1.0f);
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         m165C = 10000;
         m1658 = 10000;
         if (m14C0 == 1) {
@@ -583,7 +181,7 @@ int Em201ZanGurgFinal::vf0C() {
 
 void Em201ZanGurgFinal::fn_8026580C() {
     if (lbl_8087F430 != 0) {
-        gs::WarpPoint* place = FindRoutePlace4_unk(0x262);
+        gs::WarpPoint* place = FindRoutePlace3_unk(0x262);
         if (place != 0) {
             m14F4 = place->mPos;
         }
@@ -626,16 +224,16 @@ void Em201ZanGurgFinal::vf10() {
     if (m14EC > 0) {
         mStatus.m228 = 0.0f;
         if (--m14EC == 0) {
-            (fn_800F7FA0())->fn_80239DAC(&m15AC, 0, 1);
+            fn_800F7FA0()->fn_80239DAC(&m15AC, 0, 1);
             fn_800F7FA8(fn_800F7FA0(), &m15A0, 0);
-            (fn_800F7FA0())->fn_800F84D0(2);
+            fn_800F7FA0()->fn_800F84D0(2);
             fn_8026607C(fn_800F7FA0(), &m15A0, &mMotion, 1);
-            (fn_800F7FA0())->fn_800F84D0(0);
+            fn_800F7FA0()->fn_800F84D0(0);
         }
     }
     if (m14F0 > 0 && --m14F0 == 0) {
         if (m58C == 6) {
-            (fn_800F7FA0())->fn_80239DAC(this, 1000, 0);
+            fn_800F7FA0()->fn_80239DAC(this, 1000, 0);
         } else {
             m14F0 = 1;
         }
@@ -683,7 +281,7 @@ void Em201ZanGurgFinal::vf10() {
         }
     } else {
         if (m1650 == 0 && m14C0 == 1 && --m1654 < 0) {
-            (fn_800F7FA0())->fn_80239DAC(this, 200, 1);
+            fn_800F7FA0()->fn_80239DAC(this, 200, 1);
             fn_800F7FA8(fn_800F7FA0(), this, 200);
             fn_8026607C(fn_800F7FA0(), &m15C4, &mMotion, 1);
             m1650 = 1;
@@ -807,7 +405,7 @@ inline void Em201ZanGurgFinal::ToIdle_unk() {
     lbl_8087F3C0->fn_80239DAC(this, 101, 1);
 }
 
-// inferred: the weapon ids 0x1D5-0x1DA are swords; local helper (with the flag inline the hit data and the flag
+// codegen: the weapon ids 0x1D5-0x1DA are swords; local helper (with the flag inline the hit data and the flag
 // swap r6/r7)
 static inline bool IsSword_unk(CharaTask* c) {
     bool sword = false;
@@ -821,11 +419,7 @@ void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
     m1688++;
     if (m58C == 16) {
         msg->m10 *= 0.0f;
-        msg->m64 = 3;
-        msg->m90 = 0;
-        msg->m84 = 2;
-        msg->m88 = msg->mData->mC4;
-        msg->m68 = 0;
+        NoDamage_unk(msg, 3, 0, 2);
         return;
     }
     if (msg->m44 == 1 || msg->mData->mKind == 1) {
@@ -835,7 +429,7 @@ void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
         msg->m10 *= 0.0f;
     }
     if ((msg->mData->mAC & 0x8000) == 0x8000) {
-        if ((m54C & 0x1000000) != 0x1000000) {
+        if (!IsFlag54C_unk(0x1000000)) {
             ToIdle_unk();
             fn_8016D0A0(0);
             m14BC = 0;
@@ -860,9 +454,7 @@ void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
                 atn::Vector3 rot = msg->m28.ToRotation_unk();
                 fn_80232B7C(0, 0);
                 PlayEffect_unk(&m15F4, &mMotion);
-                if (lbl_8087F430->fn_80370A78(0xEC) == 0) {
-                    lbl_8087F430->fn_80370AE4(0xEC, 1);
-                }
+                SetFlagOnce_unk(0xEC);
                 if (m58C - 17U > 2 && m58C != 7 && m58C != 9) {
                     msg->m10 *= 0.0f;
                 }
@@ -871,7 +463,7 @@ void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
         }
         if (msg->mData->mId == 0xD0 && m1630 == 0) {
             SetState_unk(22, 3);
-            PlayMotion_unk(&mMotion, 0x33, 0, 0.1f);
+            StartMotion_unk(mMotion, 0x33, 0, 0);
             fn_8026D0F8(1);
             m1644 = 1;
             lbl_8087F3C0->fn_80239DAC(this, 100, 0);
@@ -879,17 +471,11 @@ void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
         }
         msg->m48 = 1;
         msg->m0C |= 0x8008;
-        if (lbl_8087F430->fn_80370A78(0xEB) == 0) {
-            lbl_8087F430->fn_80370AE4(0xEB, 1);
-        }
+        SetFlagOnce_unk(0xEB);
         if (m58C - 17U <= 2 || m58C == 7) {
             goto hit_unk;
         }
-        msg->m64 = 1;
-        msg->m90 = 1;
-        msg->m84 = 1;
-        msg->m88 = msg->mData->mC4;
-        msg->m68 = 0;
+        NoDamage_unk(msg, 1, 1, 1);
         msg->m94 = msg->m0C;
         fn_80232B7C(0, 0);
         PlayEffect_unk(&m1588, &mMotion);
@@ -956,8 +542,8 @@ void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
                 fn_802657FC(this, 0);
                 fn_8026AF24();
             }
-            (fn_800F7FA0())->fn_80239DAC(this, 100, 0);
-            (fn_800F7FA0())->fn_80239DAC(this, 101, 1);
+            fn_800F7FA0()->fn_80239DAC(this, 100, 0);
+            fn_800F7FA0()->fn_80239DAC(this, 101, 1);
         } else if (m560 == 20) {
             mRot.y = (-msg->m28).ToRotation_unk().y;
             fn_800F7FA8(fn_800F7FA0(), 0, 0);
@@ -967,8 +553,8 @@ void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
                 fn_8026AF24();
                 mFlag5 = 1;
                 m164C = 10;
-                (fn_800F7FA0())->fn_80239DAC(this, 100, 0);
-                (fn_800F7FA0())->fn_80239DAC(this, 101, 1);
+                fn_800F7FA0()->fn_80239DAC(this, 100, 0);
+                fn_800F7FA0()->fn_80239DAC(this, 101, 1);
             } else if (msg->mAttacker != 0 && ++m1504 >= 2) {
                 if (msg->m44 == 0) {
                     msg->mAttacker->vf7C(1);
@@ -1010,7 +596,7 @@ void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
     }
 }
 
-// inferred: weak copies of small helpers of this file (called out of line by fn_802676BC; other files call
+// codegen: weak copies of small helpers of this file (called out of line by fn_802676BC; other files call
 // them by these names)
 extern "C" inline int fn_80267B20(CharaTask* chara) {
     return chara->m55C;
@@ -1018,8 +604,6 @@ extern "C" inline int fn_80267B20(CharaTask* chara) {
 extern "C" inline int fn_80267B28(CharaTask* chara) {
     return chara->m560;
 }
-// inferred: the status has one of the flags 0x80000 or 0x1000000 (name invented)
-
 // inferred: a party member that can be targeted (names invented)
 static inline bool IsTarget_unk(CharaTask* c) {
     bool free;
@@ -1028,10 +612,10 @@ static inline bool IsTarget_unk(CharaTask* c) {
     r = false;
     active = false;
     free = false;
-    if ((c->mFlags & 4) != 4 && (c->mFlags & 1) != 1) {
+    if (!c->IsFlag_unk(4) && !c->IsFlag_unk(1)) {
         free = true;
     }
-    if (free && (c->mStatus.m0C & 0x20) != 0x20) {
+    if (free && !c->mStatus.IsState_unk(0x20)) {
         active = true;
     }
     if (active) {
@@ -1048,14 +632,14 @@ static inline bool IsTarget_unk(CharaTask* c) {
 
 void Em201ZanGurgFinal::fn_80266FC4() {
     if (m14C0 == 1) {
-        mC58.mC8 = (int)mC58.mC4;
+        mC58.mC8 = mC58.mC4;
         CharaTask* leader = lbl_8087F8A0->mHead;
-        CharaTask* yurick = ((PlayerManager*)lbl_8087F8A0)->fn_8054A33C(3);
+        CharaTask* yurick = lbl_8087F8A0->fn_8054A33C(3);
         if (leader->mFlag28 || (m1630 != 0 && m1660 == 3)) {
             m1454 = 0;
             m14B8 = leader;
         } else if (m58C == 24 && m1648 != 0 && yurick != 0 && IsTarget_unk(yurick) &&
-                   (yurick->m54C & 0x2000) != 0x2000) {
+                   !yurick->IsFlag54C_unk(0x2000)) {
             m1454 = 0;
             m14B8 = yurick;
         } else {
@@ -1077,7 +661,7 @@ void Em201ZanGurgFinal::fn_80267134() {
         if (m14C0 == 1) {
             mRoute.fn_80126214();
             dir = mRoute.m58;
-            speed = PSVECMag(&dir);
+            speed = dir.Length_unk();
             if (speed > 0.0001f) {
                 rot = dir.GetNormalize().ToRotation_unk();
             } else {
@@ -1258,7 +842,7 @@ void Em201ZanGurgFinal::vf98() {
     if (show) {
         fn_80232B7C(m121C.get(), 0);
         lbl_8087F3C0->mSystem.mLayer = 2;
-        PlayEffect_unk((atn::EfpFile*)m121C.get(), &mMotion);
+        PlayEffect_unk(m121C.get(), &mMotion);
         lbl_8087F3C0->mSystem.mLayer = 0;
         fn_80232B7C(&m15A0, 0);
         lbl_8087F3C0->mSystem.mLayer = 2;
@@ -1278,12 +862,6 @@ void Em201ZanGurgFinal::vf9C(int arg) {
     lbl_8087F3C0->fn_80239DAC(this, 200, 0);
 }
 
-// inferred: yaw towards a direction on the ground (as the inlined ToRotation_unk; name invented)
-inline float YawTo_unk(const atn::Vector3& d) {
-    atn::Vector3 rot = d.ToRotation_unk();
-    return rot.y;
-}
-
 void Em201ZanGurgFinal::fn_80267F88() {
     if (m55C - 6U > 1 && m14B8 != 0) {
         fn_8016E970(3);
@@ -1293,11 +871,11 @@ void Em201ZanGurgFinal::fn_80267F88() {
     if (m55C != 6 && m14B8 != 0) {
         atn::Vector3 pos = m14B8->mPos;
         atn::Vector3 d = pos - mPos;
-        if (PSVECMag(&d) < 30.0f) {
+        if (d.Length_unk() < 30.0f) {
             atn::Vector3 rot = d.ToRotation_unk();
             mRot.y = rot.y;
             SetState_unk(7, 9);
-            PlayMotion_unk(&mMotion, m484[25], 1, 0.1f);
+            StartMotion_unk(mMotion, m484[25], 1, 0);
             mFlag5 = 1;
             m164C = 300;
         }
@@ -1312,13 +890,13 @@ void Em201ZanGurgFinal::fn_802682C4() {
     if (playing) {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
-            PlayMotion_unk(&mMotion, m484[25], 1, 0.1f);
+            StartMotion_unk(mMotion, m484[25], 1, 0);
         }
     } else if (m14C0 == 0) {
         if (m55C != 6) {
             atn::Vector3 pos = m14B8->mPos;
             atn::Vector3 d = pos - mPos;
-            if (PSVECMag(&d) > 35.0f) {
+            if (d.Length_unk() > 35.0f) {
                 ToIdle_unk();
             }
         }
@@ -1327,31 +905,7 @@ void Em201ZanGurgFinal::fn_802682C4() {
     }
 }
 
-// inferred: hit of an attack between two frames (names invented)
-inline void Em201ZanGurgFinal_Hit_unk(Em201ZanGurgFinal* z, int frameEffect, int skill, const char* node) {
-    if (z->m14EC > 0 && z->m14BC == frameEffect) {
-        z->fn_8026F9BC(node);
-    }
-    HitInfo_unk* data = fn_80219E6C(skill);
-    z->fn_80144710();
-    lbl_8087F048->fn_800F8C6C(0, 0, z, data, z->m590, 0.0f, 30, -1);
-}
-
-// inferred: release assert of the original (empty; without them MWCC inlines the small state functions into
-// vf10, which the original calls out of line; as in game/Em101LittleZesya.cpp)
-#define ASSERT_UNK(x) ((void)0)
-
 void Em201ZanGurgFinal::fn_802684C0() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
         ToIdle_unk();
@@ -1364,22 +918,6 @@ void Em201ZanGurgFinal::fn_802684C0() {
         lbl_8087F048->fn_800F8C6C(0, 0, this, data, m590, 0.0f, 30, -1);
     }
 }
-
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-// inferred: homing parameters with their defaults (as ZesyaHoming_unk of game/Em101LittleZesya.cpp)
-struct ZanHoming_unk : public HomingParam_unk {
-    ZanHoming_unk() {
-        mTarget = 0;
-        mAccel = 0.0f;
-        m08 = -1.0f;
-        mMaxSpeed = 10.0f;
-        mTurn = 0.09424778f;
-        mTime = 300.0f;
-        mDelay = 5.0f;
-        mNode = 0;
-        mCount = -1;
-    }
-};
 
 // inferred: fires bullet `skill` (name invented)
 inline void Shoot_unk(CharaTask* owner, int skill, const atn::Vector3* pos, const atn::Vector3* dir, HomingParam_unk* param) {
@@ -1403,13 +941,13 @@ void Em201ZanGurgFinal::fn_8026860C() {
         atn::Vector3 pos1 = GetNodePos_unk(mMotion.GetNodeMtx_unk("ef_locater01"));
         atn::Vector3 pos2 = GetNodePos_unk(mMotion.GetNodeMtx_unk("ef_locater02"));
         if (m14C0 == 1) {
-            ZanHoming_unk param;
+            HomingDefaults_unk param;
             param.mTarget = m14B8;
             param.mTurn = 0.94247788f;
             param.mNode = fn_800DC6B4("hips");
             Shoot_unk(this, 0x617, &pos1, &m1510, &param);
             CharaTask* target = 0;
-            for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
+            for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
                 if (IsTarget_unk(p) && p->m5C->m11C - 3U <= 1) {
                     target = p;
                     break;
@@ -1426,32 +964,14 @@ void Em201ZanGurgFinal::fn_8026860C() {
     }
 }
 
-
 // inferred: puts the character on the result of the sweep test (name invented)
-inline void SetPos_unk(CharaTask* c, const atn::ColliResult_unk& result, const CharaTask::Sphere_unk& sphere) {
+inline void SetPos_unk(CharaTask* c, const atn::ColliResult_unk& result, const atn::Sphere& sphere) {
     atn::Vector3 pos = result.m10;
     pos -= c->m5A4;
     pos.y -= sphere.mRadius;
     c->mPos = pos;
 }
 
-// inferred: __MtxRotate with the angle by reference and the zero first (as ElderRotZYX_unk of
-// game/Em101ElderZesya.cpp); names invented
-inline void ZanMtxRotate_unk(Mtx m, char axis, const float& rad) {
-    if (0.0f != rad) {
-        Mtx r;
-        PSMTXRotRad(r, axis, rad);
-        Mtx t;
-        PSMTXConcat(m, r, t);
-        __MtxCopy(m, t);
-    }
-}
-inline void ZanRotZYX4_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    ZanMtxRotate_unk(m.m, 'z', rot.z);
-    ZanMtxRotate_unk(m.m, 'y', rot.y);
-    ZanMtxRotate_unk(m.m, 'x', rot.x);
-}
 void Em201ZanGurgFinal::fn_80268CB4() {
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
@@ -1485,25 +1005,15 @@ void Em201ZanGurgFinal::fn_80268CB4() {
     float g = -98.1f / (float)(fps * fps);
     atn::Vector3 move(0.0f, g, 0.29999998f);
     atn::Matrix3x4 m;
-    ZanRotZYX4_unk(m, mRot);
+    SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &move, &move);
     atn::ColliResult_unk result;
-    CharaTask::Sphere_unk sphere = fn_80176548(mPos);
+    atn::Sphere sphere = fn_80176548(mPos);
     lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, &mColli, 0, sphere.mRadius);
     SetPos_unk(this, result, sphere);
 }
 
 void Em201ZanGurgFinal::fn_80269168() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
         ToIdle_unk();
@@ -1517,53 +1027,12 @@ void Em201ZanGurgFinal::fn_80269168() {
     }
 }
 
-inline bool IsTarget2_unk(CharaTask* c) {
-    bool free;
-    bool active;
-    bool r;
-    unsigned int flags;
-    r = false;
-    active = false;
-    free = false;
-    flags = c->mFlags;
-    if ((flags & 4) != 4 && (flags & 1) != 1) {
-        free = true;
-    }
-    if (free && (c->mStatus.m0C & 0x20) != 0x20) {
-        active = true;
-    }
-    if (active) {
-        bool grappled = false;
-        if (c->m55C == 6 && c->m560 == 28) {
-            grappled = true;
-        }
-        if (!grappled) {
-            r = true;
-        }
-    }
-    return r;
-}
-
-// inferred: the bullets of the burst (as in game/EnemyQuarkSecond.cpp). The matrix is returned by reference and the front vector
+// codegen: the bullets of the burst (as in game/EnemyQuarkSecond.cpp). The matrix is returned by reference and the front vector
 // and the shot are inlines: that gives the addresses kept in registers by the original (names invented)
-static inline atn::Matrix3x4& BurstRotation_unk(atn::Matrix3x4& m, float rad) {
-    PSMTXRotRad(m.m, 'y', rad);
-    return m;
-}
-static inline void SetBurstDir_unk(atn::Vector3& dir, const atn::Matrix3x4& m, const atn::Vector3& rot) {
-    dir = FrontR_unk(rot);
-    PSMTXMultVec(m.m, &dir, &dir);
-}
 static inline void FireBurst_unk(BattleTask* mgr, CharaTask* self, HitInfo_unk* data, const atn::Vector3& dir,
                                  const HomingParam_unk& param) {
     atn::Vector3 pos = self->fn_801781B0();
     mgr->fn_800F8574(self, fn_80219E6C(data->m6C), &pos, &dir, &param, 0x2006, 0, 0.0f, 1.0f);
-}
-static inline unsigned int AtLeast_unk(unsigned int n, unsigned int least) {
-    if (n < least) {
-        n = least;
-    }
-    return n;
 }
 
 void Em201ZanGurgFinal::fn_802692B4() {
@@ -1576,8 +1045,8 @@ void Em201ZanGurgFinal::fn_802692B4() {
         BattleTask* mgr = lbl_8087F048;
         mgr->fn_800FAB80(this, data, mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
         FixedArray_unk<CharaTask*, 32> targets;
-        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
-            if (IsTarget2_unk(p) && (p->m54C & 0x2000) != 0x2000 && !fn_8016F3D0(p, 1) && p->mC58.mC0 != 0) {
+        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
+            if (IsBurstTarget_unk(p) && !p->IsFlag54C_unk(0x2000) && !fn_8016F3D0(p, 1) && p->mC58.mC0 != 0) {
                 targets.PushBack_unk(p);
             }
         }
@@ -1605,11 +1074,6 @@ void Em201ZanGurgFinal::fn_802692B4() {
     }
 }
 
-// inferred: negated vector (name invented)
-inline atn::Vector3 Neg2_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
-
 // inferred: holds `chara` at `pos` facing `dir` (name invented; copies of the vectors)
 inline void Grab_unk(CharaTask* chara, atn::Vector3 pos, atn::Vector3 dir) {
     chara->fn_8015D2A0(pos, dir);
@@ -1623,12 +1087,12 @@ void Em201ZanGurgFinal::fn_802696F8() {
     } else if (atn::Abs_unk(mMotion.mTracks[0].m08 - 24.0f) < 1.1920929e-7f) {
         m150C = 0;
         float best = 1e16f;
-        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
+        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
             if (IsTarget_unk(p) && !p->fn_80155D70()) {
                 atn::Vector3 d = p->mPos - mPos;
-                float dot = PSVECDotProduct(&d, &FrontR_unk(mRot));
+                float dot = PSVECDotProduct(&d, &FrontDir_unk(mRot));
                 if (dot >= (float)cos(0.7853982f)) {
-                    float dist = PSVECSquareMag(&d);
+                    float dist = d.LengthSq_unk();
                     if (dist < 1600.0f) {
                         if (p == m14B8) {
                             m150C = p;
@@ -1643,8 +1107,8 @@ void Em201ZanGurgFinal::fn_802696F8() {
             }
         }
         if (m150C != 0) {
-            atn::Vector3 pos = mPos + FrontR_unk(mRot) * 20.0f;
-            atn::Vector3 back = Neg2_unk(FrontR_unk(mRot));
+            atn::Vector3 pos = mPos + FrontDir_unk(mRot) * 20.0f;
+            atn::Vector3 back = Neg_unk(FrontDir_unk(mRot));
             Grab_unk(m150C, pos, back);
         } else {
             m1508 = 0;
@@ -1662,22 +1126,13 @@ void Em201ZanGurgFinal::fn_802696F8() {
         }
         DamageResult_unk damage;
         fn_8003EA3C(&damage, fn_80219E6C(0x61E), this, m150C, 0, &lbl_807C6B90, 0, 0);
-        if ((m150C->mStatus.m0C & 0x20) == 0x20) {
+        if (m150C->mStatus.IsState_unk(0x20)) {
             m150C->vf44();
         }
         atn::Vector3 pos = m150C->fn_80148B0C(0)->m04.mCenter;
         pos += atn::Vector3(0.0f, 15.0f, 0.0f);
         lbl_8087F048->fn_80108C10(&damage, pos, this, m150C, 0, 0);
     }
-}
-
-// inferred: plays `motion` from frame `frame` (name invented)
-inline void PlayMotionAt_unk(atn::Model* model, int motion, float frame) {
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->fn_80097C08(0, motion, 1.0f, 0, 0, 1, 0.1f);
-    model->mTracks[0].m0C = 1.0f;
-    model->mTracks[0].m08 = frame;
 }
 
 // inferred: holds the leader at `pos` facing `dir` (name invented; copies of the vectors)
@@ -1693,7 +1148,11 @@ inline void Release_unk(CharaTask* chara, atn::Vector3 pos) {
 // inferred: grab of the leader (state 14)
 void Em201ZanGurgFinal::fn_80269CBC() {
     if (atn::Abs_unk(mMotion.mTracks[0].m08 - 70.0f) < 1.1920929e-7f) {
-        PlayMotionAt_unk(&mMotion, 0x145, 70.0f);
+        mMotion.m34C = 1;
+        mMotion.mTracks[0].m20 = 1.0f;
+        mMotion.fn_80097C08(0, 0x145, 1.0f, 0, 0, 1, 0.1f);
+        mMotion.mTracks[0].m0C = 1.0f;
+        mMotion.mTracks[0].m08 = 70.0f;
     }
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
@@ -1701,8 +1160,8 @@ void Em201ZanGurgFinal::fn_80269CBC() {
     } else if (atn::Abs_unk(mMotion.mTracks[0].m08 - 24.0f) < 1.1920929e-7f) {
         PlayerTask* leader = lbl_8087F8A0->mHead;
         if (leader->fn_8017A450() < 5) {
-            atn::Vector3 pos = mPos + FrontR_unk(mRot) * 20.0f;
-            atn::Vector3 back = Neg2_unk(FrontR_unk(mRot));
+            atn::Vector3 pos = mPos + FrontDir_unk(mRot) * 20.0f;
+            atn::Vector3 back = Neg_unk(FrontDir_unk(mRot));
             GrabLeader_unk(leader, pos, back);
         } else {
             Release_unk(leader, mPos);
@@ -1755,7 +1214,7 @@ void Em201ZanGurgFinal::fn_8026A010() {
     int fps = lbl_8087F0A8->m030;
     move.y += -98.1f / (float)(fps * fps);
     atn::ColliResult_unk result;
-    CharaTask::Sphere_unk sphere = fn_80176548(mPos);
+    atn::Sphere sphere = fn_80176548(mPos);
     lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, &mColli, 0, sphere.mRadius);
     SetPos_unk(this, result, sphere);
 }
@@ -1770,27 +1229,13 @@ void Em201ZanGurgFinal::fn_8026A34C() {
         fn_80232B7C(&m15AC, 0);
         PlayEffect_unk(&m15AC, &mMotion);
     } else if (atn::Abs_unk(mMotion.mTracks[0].m08 - 60.0f) < 1.1920929e-7f) {
-        GameTask* field = lbl_8087F430;
-        field->mCamera.mShake.mFrame %= 2;
-        field->mCamera.mShake.mLength = 35;
-        field->mCamera.mShake.mWidth = 0.3f;
-        field->mCamera.mShake.mHeight = 0.3f;
+        ShakeCamera_unk(lbl_8087F430, 35, 0.3f, 0.3f);
         lbl_8087F9E8->fn_8059C32C(0);
     }
 }
 
 // inferred: warp (state 17): appears at m151C, then starts m152C
 void Em201ZanGurgFinal::fn_8026A4FC() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
     if (m14BC > 10) {
         SetState_unk(18, 3);
         mPos = m151C;
@@ -1847,16 +1292,6 @@ void Em201ZanGurgFinal::fn_8026A5BC() {
 }
 
 void Em201ZanGurgFinal::fn_8026A628() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
         ToIdle_unk();
@@ -1871,52 +1306,12 @@ void Em201ZanGurgFinal::fn_8026A628() {
 }
 
 void Em201ZanGurgFinal::fn_8026A774() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
     fn_8016E970(9);
     fn_80267134();
 }
 
 // inferred: defeated (state 21)
 void Em201ZanGurgFinal::fn_8026A7AC() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
         mFlag25 = 1;
@@ -1926,36 +1321,6 @@ void Em201ZanGurgFinal::fn_8026A7AC() {
 }
 
 void Em201ZanGurgFinal::fn_8026A828() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
         ToIdle_unk();
@@ -1963,36 +1328,6 @@ void Em201ZanGurgFinal::fn_8026A828() {
 }
 
 void Em201ZanGurgFinal::fn_8026A8E4() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
         ToIdle_unk();
@@ -2002,16 +1337,6 @@ void Em201ZanGurgFinal::fn_8026A8E4() {
 // inferred: the frame read into a local (in place, f3/f4 of the frame and of the new yaw swap)
 // inferred: jump (state 24): turns to the target and throws the shield in the middle of the jump
 void Em201ZanGurgFinal::fn_8026A9A0() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
     if (m1630 == 0) {
         CharaTask* t = m14B8;
         mRot.y = (t->mPos - mPos).ToRotationZ_unk().y;
@@ -2039,7 +1364,7 @@ void Em201ZanGurgFinal::fn_8026AC8C() {
     }
     if (m14C4 == 1 && mMotion.mTracks[0].m08 > 54.0f) {
         m14C4 = 2;
-        atn::Vector3 pos = mPos + FrontR_unk(mRot) * 20.0f;
+        atn::Vector3 pos = mPos + FrontDir_unk(mRot) * 20.0f;
         fn_80232B7C(0, 0);
         lbl_8087F3C0->fn_8023A8B4(&m160C, 0, 0, pos, lbl_807C7030, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 3.0f);
         HitInfo_unk* data = fn_80219E6C(0x619);
@@ -2061,26 +1386,13 @@ void Em201ZanGurgFinal::fn_8026AF24() {
 }
 
 void Em201ZanGurgFinal::fn_8026AF78() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
     ToIdle_unk();
 }
 
 // inferred: start of the attack states (8-16): state, motion and effect (names invented)
 void Em201ZanGurgFinal::fn_8026B008() {
     SetState_unk(8, 3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.5f;
-    mMotion.fn_80097C08(0, 0x156, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x156, 0, 0, 1.5f);
     fn_80232B7C(this, 101);
     PlayEffect_unk(&m1594, &mMotion);
 }
@@ -2143,8 +1455,8 @@ void Em201ZanGurgFinal::fn_8026C150() {
     PlayMotionB_unk(&mMotion, 0x14A, 0.0f);
     CharaTask* t = m14B8;
     m1530 = t->mPos - mPos;
-    m1540 = PSVECMag(&m1530);
-    PSVECNormalize(&m1530, &m1530);
+    m1540 = m1530.Length_unk();
+    m1530.Normalize_unk();
     m153C = 0.0f;
     fn_80232B7C(this, 101);
     PlayEffect_unk(&m1594, &mMotion);
@@ -2176,30 +1488,18 @@ void Em201ZanGurgFinal::fn_8026C4E8(CharaTask* attacker) {
 
 void Em201ZanGurgFinal::fn_8026C7A4() {
     SetState_unk(20, 9);
-    PlayMotion_unk(&mMotion, 1, 1, 0.1f);
+    StartMotion_unk(mMotion, 1, 1, 0);
 }
 
-void Em201ZanGurgFinal::fn_8026C844(atn::Vector3 dir) {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Em201ZanGurgFinal::fn_8026C844(atn::Vector3 dir) {
+    StopActions_unk(this);
     m58C = 21;
     fn_8016E970(6);
     m560 = 0x8E;
-    PlayMotion_unk(&mMotion, 0x171, 0, 0.05f);
+    StartMotion_unk(mMotion, 0x171, 0, 0, 1.0f, 0.05f);
     atn::Vector3 n = dir;
-    PSVECNormalize(&n, &n);
+    n.Normalize_unk();
     atn::Vector3 v = dir;
     v.y *= 0.3f;
     m6B8 = v;
@@ -2252,11 +1552,11 @@ inline float ZanMaxScale_unk(const atn::Matrix3x4& mtx) {
     atn::Vector3 ay;
     atn::Vector3 az;
     az.Set_unk(mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
-    float sz = PSVECMag(&az);
+    float sz = az.Length_unk();
     ay.Set_unk(mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
-    float sy = PSVECMag(&ay);
+    float sy = ay.Length_unk();
     ax.Set_unk(mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
-    float sx = PSVECMag(&ax);
+    float sx = ax.Length_unk();
     atn::Vector3 s(sx, sy, sz);
     return ZAN_MAX_unk(s.x, ZAN_MAX_unk(s.y, s.z));
 }
@@ -2270,20 +1570,8 @@ inline atn::Matrix3x4& ShieldMtx_unk(chr::CharaPart_unk* part) {
     return *(atn::Matrix3x4*)((atn::Model*)&part->mModel)->mMtx.m;
 }
 
-// inferred: small helpers of fn_8026D0F8 (names invented)
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
 static inline float Above_unk(const atn::Vector3& p, float h) {
     return p.y + h;
-}
-static inline void Asg_unk(atn::Vector3& d, const atn::Vector3& s) {
-    d = s;
-}
-static inline const atn::Vector3& PosOf_unk(const CharaTask* c) {
-    return c->mPos;
 }
 // inferred: the shield leaves the hand: 0 = thrown at the target, 1 = dropped (taken by the leader when
 // it held it, mode 3)
@@ -2303,7 +1591,7 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
         m166C = ShieldMtx_unk(m1624).GetTrans_unk();
         atn::Vector3 d = PosOf_unk(m14B8) - m166C;
         d.y = 0.0f;
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         m1678 = PosOf_unk(m14B8) + d * 3.0f;
         atn::ColliResult_unk result;
         atn::Vector3 from = m1678;
@@ -2335,14 +1623,14 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
         atn::Vector3 from = prev == 3 ? leader->mPos : mPos;
         from.y += 10.0f;
         atn::Vector3 to = from;
-        atn::Vector3 dir = prev == 3 ? FrontR_unk(leader->mRot) : FrontR_unk(mRot);
+        atn::Vector3 dir = prev == 3 ? FrontDir_unk(leader->mRot) : FrontDir_unk(mRot);
         atn::Vector3 n;
         n = Cross_unk(dir, atn::Vector3(0.0f, 1.0f, 0.0f)) - dir;
-        PSVECNormalize(&n, &n);
+        n.Normalize_unk();
         to += n * 40.0f;
         m1678 = to;
         if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
-            Asg_unk(m1678, result.m04 - n * 5.0f);
+            atn::VecAssign_unk(m1678, result.m04 - n * 5.0f);
         }
         m1678.y = Above_unk(mPos, 11.0f);
         break;
@@ -2353,27 +1641,6 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
 // inferred: smaller of two values, as a macro (name invented)
 #define MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
 
-// inferred: small helpers of fn_8026DB8C (names invented)
-static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-static inline float LerpF_unk(const float& a, const float& b, float t) {
-    return (b - a) * t + a;
-}
-// inferred: m = rot_y * rot_x * rot_z (shield in flight)
-static inline atn::Matrix3x4& SetRotYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
-    }
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
-    }
-    return m;
-}
 static inline void MulRotYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 r;
@@ -2389,9 +1656,6 @@ static inline void MulRotX_unk(atn::Matrix3x4& m, float angle) {
 }
 static inline float LengthXZ_unk(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
-}
-static inline float FrameTime_unk() {
-    return lbl_8087EFA8->m3A4;
 }
 static inline int Minus_unk(int a, int b) {
     return a - b;
@@ -2420,9 +1684,9 @@ static inline float MaxOf3_unk(float x, float y, float z) {
     return MaxOf_unk(atn::Vector3(x, y, z));
 }
 static inline float MaxScale2_unk(const atn::Matrix3x4& m) {
-    return MaxOf3_unk(PSVECMag(&atn::Vector3(m.m[0][0], m.m[1][0], m.m[2][0])),
-                      PSVECMag(&atn::Vector3(m.m[0][1], m.m[1][1], m.m[2][1])),
-                      PSVECMag(&atn::Vector3(m.m[0][2], m.m[1][2], m.m[2][2])));
+    return MaxOf3_unk(atn::Vector3(m.m[0][0], m.m[1][0], m.m[2][0]).Length_unk(),
+                      atn::Vector3(m.m[0][1], m.m[1][1], m.m[2][1]).Length_unk(),
+                      atn::Vector3(m.m[0][2], m.m[1][2], m.m[2][2]).Length_unk());
 }
 static inline void SetShieldMtx2_unk(chr::CharaPart_unk* part, const atn::Matrix3x4& m) {
     atn::Model* model = (atn::Model*)&part->mModel;
@@ -2437,7 +1701,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
     switch (m1660) {
     case 0: {
         atn::Vector3 d0 = m1678 - m166C;
-        float speed = MIN_UNK(1.0f, 15.0f / PSVECMag(&d0));
+        float speed = MIN_UNK(1.0f, 15.0f / d0.Length_unk());
         int hit = 0;
         bool arrived = m1668 >= 1.0f;
         if (arrived) {
@@ -2494,7 +1758,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                 HitInfo_unk* data = fn_80219E6C(0x61B);
                 atn::Vector3 dir = d0;
                 dir.y = 0.0f;
-                PSVECNormalize(&dir, &dir);
+                dir.Normalize_unk();
                 int r2 = chara->vf4C(this, data, (int)&at, &dir);
                 if (fn_80219558(chara->m50) == 3 && chara->CanAct_unk() && chara->mC58.mC0 != 0 && rand() % 3 == 0) {
                     r2 = 2;
@@ -2521,14 +1785,14 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                     atn::Vector3 from2 = chara->mPos;
                     from2.y += 10.0f;
                     atn::Vector3 to2 = from2;
-                    atn::Vector3 front = FrontR_unk(chara->mRot);
+                    atn::Vector3 front = FrontDir_unk(chara->mRot);
                     atn::Vector3 n;
                     n = Cross_unk(front, atn::Vector3(0.0f, 1.0f, 0.0f)) - front;
-                    PSVECNormalize(&n, &n);
+                    n.Normalize_unk();
                     to2 += n * 20.0f;
                     m1678 = to2;
                     if (lbl_8087EE98->fn_8004ED34(&wall, &from2, &to2, 0x80000000, 0, 0)) {
-                        Asg_unk(m1678, wall.m04 - n * 5.0f);
+                        atn::VecAssign_unk(m1678, wall.m04 - n * 5.0f);
                     }
                     m1678.y = Above_unk(mPos, 11.0f);
                 } else {
@@ -2585,16 +1849,14 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                 lbl_8087F490->m764 = hint;
             }
             if ((&lbl_8087F0A8->mInput)->fn_801231D0(2)) {
-                if (lbl_8087F430->fn_80370A78(0xF1) == 0) {
-                    lbl_8087F430->fn_80370AE4(0xF1, 1);
-                }
+                SetFlagOnce_unk(0xF1);
                 m1660 = 3;
                 PlayerTask* user = lbl_8087F8A0->mHead;
-                WeaponParamEntry_unk* data = (WeaponParamEntry_unk*)m1624->m274;
+                WeaponParamEntry_unk* data = m1624->m274;
                 (Inventory::instance_)->fn_8044D104(data->mKind, data->mId, 0, user->m50);
-                old = user->mParts.mData[0];
+                old = user->mParts[0];
                 fn_80044E0C(old, 1);
-                user->mParts.mData[0] = m1624;
+                user->mParts[0] = m1624;
                 user->fn_8014EF48();
                 if (user->m648 == old) {
                     user->fn_8014DEE4(0, 0, 0);
@@ -2627,11 +1889,11 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         }
         PlayerTask* leader = lbl_8087F8A0->mHead;
         if (leader->m55C == 6 && (leader->m560 == 0x17 || leader->m560 == 0x63)) {
-            WeaponParamEntry_unk* data = (WeaponParamEntry_unk*)m1624->m274;
+            WeaponParamEntry_unk* data = m1624->m274;
             (Inventory::instance_)->fn_8044D104(data->mKind, data->mId, 0, leader->m50);
-            old = leader->mParts.mData[0];
+            old = leader->mParts[0];
             fn_80044E0C(old, 1);
-            leader->mParts.mData[0] = m1624;
+            leader->mParts[0] = m1624;
             leader->fn_8014EF48();
             if (leader->m648 == old) {
                 leader->fn_8014DEE4(0, 0, 0);
@@ -2650,18 +1912,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         break;
     }
     }
-    ((atn::Model*)&m1624->mModel)->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
-}
-
-// inferred: local copy helper (one more inline level: dst/src registers of the original in the __VecCopy)
-static inline void CopyVec_unk(atn::Vector3& dst, const atn::Vector3& src) {
-    dst = src;
-}
-
-// inferred: position of the target read through an accessor (with the member read in place the target and the
-// temporary swap r3/r4)
-static inline const atn::Vector3& TargetPos_unk(CharaTask* c) {
-    return c->mPos;
+    (&m1624->mModel)->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
 }
 
 // inferred: warp point `point` around the target (0/4/5 behind it at 25/50/20, 1 in front, 2 the center of the
@@ -2672,18 +1923,18 @@ void Em201ZanGurgFinal::fn_8026F38C(int point, atn::Vector3* pos, float* rot) {
     }
     atn::Vector3 d = m14B8->mPos - m14F4;
     d.y = 0.0f;
-    if (PSVECMag(&d) > 0.0001f) {
-        PSVECNormalize(&d, &d);
+    if (d.Length_unk() > 0.0001f) {
+        d.Normalize_unk();
     } else {
-        CopyVec_unk(d, atn::Vector3(0.0f, 0.0f, 1.0f));
+        atn::VecAssign_unk(d, atn::Vector3(0.0f, 0.0f, 1.0f));
     }
     switch (point) {
     case 0:
-        *pos = TargetPos_unk(m14B8) + Neg2_unk(d) * 25.0f;
+        *pos = PosOf_unk(m14B8) + Neg_unk(d) * 25.0f;
         pos->y += 10.0f;
         break;
     case 1:
-        *pos = TargetPos_unk(m14B8) + d * 25.0f;
+        *pos = PosOf_unk(m14B8) + d * 25.0f;
         pos->y += 10.0f;
         break;
     case 2:
@@ -2691,11 +1942,11 @@ void Em201ZanGurgFinal::fn_8026F38C(int point, atn::Vector3* pos, float* rot) {
         pos->y += 10.0f;
         break;
     case 4:
-        *pos = TargetPos_unk(m14B8) + Neg2_unk(d) * 50.0f;
+        *pos = PosOf_unk(m14B8) + Neg_unk(d) * 50.0f;
         pos->y += 10.0f;
         break;
     case 5:
-        *pos = TargetPos_unk(m14B8) + Neg2_unk(d) * 20.0f;
+        *pos = PosOf_unk(m14B8) + Neg_unk(d) * 20.0f;
         pos->y += 10.0f;
         break;
     case 6:
@@ -2708,7 +1959,7 @@ void Em201ZanGurgFinal::fn_8026F38C(int point, atn::Vector3* pos, float* rot) {
     if (lbl_8087EE98->fn_8004ED34(&result, pos, &to, 0x80000000, &mColli, 0)) {
         *pos = result.m10;
     }
-    *rot = (TargetPos_unk(m14B8) - *pos).ToRotationZ_unk().y;
+    *rot = (PosOf_unk(m14B8) - *pos).ToRotationZ_unk().y;
 }
 
 // inferred: shock wave in front (the node is not used)
@@ -2728,11 +1979,11 @@ void Em201ZanGurgFinal::fn_8026F9BC(const char* node) {
     int id = lbl_8087F048->fn_800F8548();
     HitInfo_unk* data = fn_80219E6C(0x616);
     fn_80232B7C(this, 1000);
-    lbl_8087F3C0->fn_8023A8B4(&m157C, 0, 0, pos, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+    PlayEffectAt_unk(&m157C, pos, mRot);
     lbl_8087F048->fn_800FAB80(this, data, id, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
     fn_800C344C("SE_SP016_002", &pos, 0, -1, 1.0f);
     m14F0 = 10;
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

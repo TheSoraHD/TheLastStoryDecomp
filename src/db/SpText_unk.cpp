@@ -1,26 +1,18 @@
+#include "db/SpText_unk.h"
 #include "atn/Array_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/LoadManager.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "db/WeaponParam_unk.h"
+#include "atn/Util_unk.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
-extern "C" unsigned long wcslen(const wchar_t* s);
-extern "C" int fn_800DC1DC(const wchar_t* s);                       // inferred: wide string to int
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-extern "C" int fn_8006BA30();                                       // inferred: language
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
 
 #include "db/CharaIdTable_unk.h"
-extern "C" CharaIdEntry_unk* fn_80209294(int index);
-extern "C" unsigned int fn_802092F8();
 
 #include "atn/ptr_string_base.h"
+#include "atn/FileList.h"
 
 typedef atn::ptr_string_base<wchar_t, 0> SpString_unk;
 
@@ -28,15 +20,6 @@ typedef atn::ptr_string_base<wchar_t, 0> SpString_unk;
 struct SpTextEntry_unk {
     int mId;
     SpString_unk mText;
-};
-
-// inferred: special effect of an item: type (sp_types), value, condition (sp_conds) and its value
-struct SpEffect_unk {
-    int mType;
-    int mValue;
-    int mCond;
-    int mCondValue;
-    int m10; // inferred: percentage
 };
 
 // inferred: one row of /boot/sp_text_xx.u16 (0x14 bytes)
@@ -72,7 +55,7 @@ static SpText_unk* sTexts;
 static int sTextCount;
 static wchar_t* sTextTexts;
 
-// inferred: function without calls removed by the linker (name and body invented). MWCC schedules the first
+// codegen: function without calls removed by the linker (name and body invented). MWCC schedules the first
 // function it emits in a file differently: fn_8021B060 is not the first one of the original file
 extern "C" int fn_SpTextDead_unk(int count) {
     return count + 1;
@@ -87,9 +70,9 @@ extern "C" void fn_8021B060() {
     sConds = new ((MemoryTag)3, "", "", 0) SpString_unk[0x1B];
     if (sTypeTexts == 0) {
         unsigned long size;
-        void* data = lbl_8087F518->fn_8046DC5C(sTypesFileName, &size, 0x20);
+        wchar_t* data = (wchar_t*)lbl_8087F518->fn_8046DC5C(sTypesFileName, &size, 0x20);
         int length = 0;
-        csv.SetData((const wchar_t*)data, (int)size / 2);
+        csv.SetData(data, (int)size / 2);
         while (csv.fn_8005BBF8() != 0) {
             if (*csv.fn_8005B9CC() != 0) {
                 continue;
@@ -100,7 +83,7 @@ extern "C" void fn_8021B060() {
         sTypeTexts = new ((MemoryTag)12, "", "", 0) wchar_t[length];
         int i = 0;
         pos = 0;
-        csv.SetData((const wchar_t*)data, (int)size / 2);
+        csv.SetData(data, (int)size / 2);
         while (csv.fn_8005BBF8() != 0) {
             if (*csv.fn_8005B9CC() != 0) {
                 continue;
@@ -140,8 +123,8 @@ extern "C" void fn_8021B060() {
         int id = fn_800DC1DC(field);                                                                              \
         const wchar_t* text = csv.fn_8005B9CC();                                                                  \
         fn_800DD3FC(sCondTexts + pos, L"%s\0", text);                                                               \
-        values.mData[i].mId = id;                                                                                 \
-        values.mData[i].mText.mPtr = sCondTexts + pos;                                                            \
+        values[i].mId = id;                                                                                 \
+        values[i].mText.mPtr = sCondTexts + pos;                                                            \
         i++;                                                                                                      \
         pos += wcslen(text) + 1;                                                                                  \
     } else {                                                                                                      \
@@ -158,13 +141,13 @@ extern "C" void fn_8021B2F8() {
         int i;
         int pos;
         int part;
-        void* data = lbl_8087F518->fn_8046DC5C(sCondsFileName, &size, 0x20);
+        wchar_t* data = (wchar_t*)lbl_8087F518->fn_8046DC5C(sCondsFileName, &size, 0x20);
         int length;
         int section;
         int count = 0;
         length = 0;
         section = 0;
-        csv.SetData((const wchar_t*)data, (int)size / 2);
+        csv.SetData(data, (int)size / 2);
         while (csv.fn_8005BBF8() != 0) {
             if (section == 0) {
                 if (*csv.fn_8005B9CC() != 0) {
@@ -200,7 +183,7 @@ extern "C" void fn_8021B2F8() {
         i = 0;
         pos = 0;
         part = 0;
-        csv.SetData((const wchar_t*)data, (int)size / 2);
+        csv.SetData(data, (int)size / 2);
         while (csv.fn_8005BBF8() != 0) {
             if (part == 0) {
                 if (*csv.fn_8005B9CC() != 0) {
@@ -239,9 +222,9 @@ extern "C" void fn_8021B2F8() {
 }
 
 // inferred: text of the type of an effect
-extern "C" int fn_8021BE98(wchar_t* buf, SpEffect_unk* effect) {
+extern "C" int fn_8021BE98(wchar_t* buf, const ArmsCond_unk* effect) {
     if (effect != 0) {
-    int type = effect->mType;
+    int type = effect->mId;
     int value = effect->mValue;
     const wchar_t* format = sTypes[type].c_str();
     switch (type) {
@@ -281,7 +264,7 @@ extern "C" int fn_8021BE98(wchar_t* buf, SpEffect_unk* effect) {
         fn_800DD3FC(buf, format, value);
         return true;
     case 63:
-        fn_800DD3FC(buf, format, sCondValues1.mData[value].mText.c_str());
+        fn_800DD3FC(buf, format, sCondValues1[value].mText.c_str());
         return true;
     default:
         fn_800DD3FC(buf, format, value);
@@ -295,8 +278,8 @@ extern "C" int fn_8021BE98(wchar_t* buf, SpEffect_unk* effect) {
 
 // inferred: text of the value of a condition
 static inline const wchar_t* FindValue_unk(atn::SimpleArray<SpTextEntry_unk>& values, int id) {
-    for (unsigned int i = 0; i < (unsigned int)values.mSize; i++) {
-        if (id == values.mData[i].mId) {
+    for (unsigned int i = 0; i < (unsigned int)values.size(); i++) {
+        if (id == values[i].mId) {
             return values[i].mText.c_str();
         }
     }
@@ -368,15 +351,13 @@ extern "C" bool fn_8021BFA0(wchar_t* buf, int cond, int value) {
 }
 
 // inferred: loads /boot/sp_text_xx.u16 (texts of whole effects)
-// inferred: the unsigned subscript of sTexts gives the row offset; the text pointer declared first gives the
-// register numbering (declsweep, espejo-20261210)
 extern "C" void fn_8021C3F4() {
-    const wchar_t* text; // inferred: declared at the top (register numbering of the original)
+    const wchar_t* text; // codegen: declared at the top (register numbering of the original)
     atn::CsvU csv;
     int pos;
     unsigned long size;
-    void* data = lbl_8087F518->fn_8046DC5C(sTextFileName, &size, 0x20);
-    csv.SetData((const wchar_t*)data, (int)size / 2);
+    wchar_t* data = (wchar_t*)lbl_8087F518->fn_8046DC5C(sTextFileName, &size, 0x20);
+    csv.SetData(data, (int)size / 2);
     int length = 0;
     sTextCount = 0;
     while (csv.fn_8005BBF8() != 0) {
@@ -393,7 +374,7 @@ extern "C" void fn_8021C3F4() {
     sTexts = new ((MemoryTag)3, "", "", 0) SpText_unk[sTextCount];
     int i = 0;
     pos = 0;
-    csv.SetData((const wchar_t*)data, (int)size / 2);
+    csv.SetData(data, (int)size / 2);
     while (csv.fn_8005BBF8() != 0) {
         if (*csv.fn_8005B9CC() != 0) {
             continue;
@@ -416,7 +397,7 @@ extern "C" void fn_8021C3F4() {
 
 // inferred: whole text of a type and condition (0 if none)
 static inline SpText_unk* FindText_unk(int type, int cond, int condValue) {
-    for (unsigned int i = 0; i < (unsigned int)sTextCount; i++) {
+    for (unsigned int i = 0; i < sTextCount; i++) {
         if (type == sTexts[i].mType && cond == sTexts[i].mCond &&
             (condValue == 0 || condValue == sTexts[i].mCondValue)) {
             return &sTexts[i];
@@ -426,14 +407,14 @@ static inline SpText_unk* FindText_unk(int type, int cond, int condValue) {
 }
 
 // inferred: text of the condition of an effect
-static inline bool GetCondText_unk(wchar_t* buf, SpEffect_unk* effect) {
+static inline bool GetCondText_unk(wchar_t* buf, const ArmsCond_unk* effect) {
     if (effect != 0) {
-        return fn_8021BFA0(buf, effect->mCond, effect->mCondValue);
+        return fn_8021BFA0(buf, effect->mSub, effect->m0C);
     }
     return false;
 }
 
-// inferred: "<condition> <type>", or the type alone without a condition (not static: its out-of-line
+// codegen: "<condition> <type>", or the type alone without a condition (not static: its out-of-line
 // copy, which the linker strips, puts L"%s %s\0" before the percentage formats in the pool)
 void FormatEffectText_unk(wchar_t* buf, const wchar_t* cond, const wchar_t* type) {
     if (cond[0] != 0) {
@@ -445,12 +426,12 @@ void FormatEffectText_unk(wchar_t* buf, const wchar_t* cond, const wchar_t* type
 
 // inferred: text of an effect (a whole text of sp_text if there is one, else the texts of its
 // condition and type)
-extern "C" int fn_8021C6A4(wchar_t* buf, SpEffect_unk* effect) {
+extern "C" int fn_8021C6A4(wchar_t* buf, const ArmsCond_unk* effect) {
     if (effect != 0) {
-    SpText_unk* text = FindText_unk(effect->mType, effect->mCond, effect->mCondValue);
+    SpText_unk* text = FindText_unk(effect->mId, effect->mSub, effect->m0C);
     if (text != 0 && text->mText[0] != 0) {
         int kind;
-        switch (effect->mType) {
+        switch (effect->mId) {
         case 3:
         case 67:
             kind = 6;
@@ -504,10 +485,10 @@ extern "C" int fn_8021C6A4(wchar_t* buf, SpEffect_unk* effect) {
             fn_800DD3FC(buf, text->mText);
             break;
         case 1:
-            fn_800DD3FC(buf, text->mText, sCondValues1.mData[effect->mValue].mText.c_str());
+            fn_800DD3FC(buf, text->mText, sCondValues1[effect->mValue].mText.c_str());
             break;
         case 2:
-            fn_800DD3FC(buf, text->mText, sTypes[effect->mType].c_str());
+            fn_800DD3FC(buf, text->mText, sTypes[effect->mId].c_str());
             break;
         case 3:
             fn_800DD3FC(buf, text->mText, effect->mValue);

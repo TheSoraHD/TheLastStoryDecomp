@@ -1,11 +1,10 @@
 #include "atn/Csv.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/FileList.h"
 #include "atn/Memory.h"
 #include "atn/TextTable_unk.h"
+#include "atn/Util_unk.h"
 
-extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int flag); // inferred: loads a file
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);         // inferred: wide sprintf
-extern "C" unsigned long wcslen(const wchar_t* s);
 
 // inferred: defined here (just before this unit in the .sbss of the .dol)
 extern "C" {
@@ -19,11 +18,11 @@ void TextTable_unk::fn_8020C028() {
     }
 }
 
-// inferred: never called, so the linker removed it; it explains why the weak destructor of
+// codegen: never called, so the linker removed it; it explains why the weak destructor of
 // ptr_string_base comes before the constructor (0x8020C07C)
 TextTable_unk::~TextTable_unk() {}
 
-// inferred: the locals are declared in the order the original allocates its saved registers
+// codegen: the locals are declared in the order the original allocates its saved registers
 // (pos, then the text of the second pass, then the index, then the total)
 TextTable_unk::TextTable_unk() {
     int pos = 0;

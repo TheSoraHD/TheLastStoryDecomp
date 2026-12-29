@@ -1,19 +1,13 @@
+#include "db/VoiceLengthTable_unk.h"
 #include "atn/Csv.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include "std/string.h"
 #include "std/string_members.h"
+#include "atn/Util_unk.h"
+#include <stdlib.h>
+#include "atn/FileList.h"
 
-extern "C" int atoi(const char* s);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: hash of a name
-// inferred: copy of a path with the language suffix ("_xx") replaced
-extern "C" std::string fn_8006B53C(const std::string& path);
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
 
 // inferred: one row of /boot/voice_length_table_xx.csv (8 bytes, no constructor)
 struct VoiceLengthEntry_unk {
@@ -34,8 +28,8 @@ extern "C" void fn_8021F100() {
         std::string path(sFileName);
         path = fn_8006B53C(path);
         unsigned long size;
-        void* data = lbl_8087F518->fn_8046DC5C(path.c_str(), &size, 0x20);
-        csv.SetData((const char*)data, size);
+        char* data = (char*)lbl_8087F518->fn_8046DC5C(path.c_str(), &size, 0x20);
+        csv.SetData(data, size);
         while (csv.fn_8005BBF8() != 0) {
             char c = *csv.fn_8005B9CC();
             if (c == ';' || c == '#') {
@@ -44,7 +38,7 @@ extern "C" void fn_8021F100() {
             sCount++;
         }
         sEntries = new ((MemoryTag)12, "", "", 0) VoiceLengthEntry_unk[sCount];
-        csv.SetData((const char*)data, size);
+        csv.SetData(data, size);
         int i = 0;
         while (csv.fn_8005BBF8() != 0) {
             char c = *csv.fn_8005B9CC();
@@ -85,5 +79,5 @@ extern "C" int fn_8021F3E8(const char* name) {
     return -1;
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

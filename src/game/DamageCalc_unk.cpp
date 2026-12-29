@@ -12,14 +12,12 @@
 #include <boost/function.hpp>
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
+#include <stdlib.h>
+#include "game/BattleEfp_unk.h"
 
 // Everything below is inferred from the damage computation (0x8003EA3C..0x80041A80); names invented.
 
-extern "C" int rand();
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
-extern "C" void* fn_800EFC64(int id);         // inferred: effect of a skill (game/BattleEfp_unk.cpp)
 
 // inferred: skill effect manager (as in gmk/HealPoint.cpp)
 class SkillEffect;
@@ -29,21 +27,13 @@ extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* us
                                     const atn::Vector3* pos, const atn::Vector3* rot,
                                     boost::function<void(SkillEffect*)> callback, float rate);
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
-extern "C" GameTask* lbl_8087F430;
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
-// inferred: collision world (lbl_8087EE98)
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
 #include "atn/net/Manager.h"
-extern "C" atn::net::Manager* lbl_8087F628;
 
 #include "MP/Manager2.h"
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 
 #include "game/HitEvent_unk.h"
 
@@ -85,14 +75,14 @@ inline void ClearBuffs_unk(CharaTask* attacker, DamageResult_unk* result, unsign
     }
 }
 
-// inferred: damage between two statuses (two levels of inline, the outer one with its arguments by const
+// codegen: damage between two statuses (two levels of inline, the outer one with its arguments by const
 // reference: order of the address computations of the original)
 static inline void ApplyDamage_unk(DamageResult_unk* result, HitInfo_unk* data, CharaStatus* attacker,
                                    CharaStatus* target, unsigned int flags, const DamageParam_unk* param) {
     fn_80040B44(result, data, attacker, target, flags, param);
 }
-static inline void CalcDamage_unk(DamageResult_unk* const& result, HitInfo_unk* const& data, CharaStatus* const& attacker,
-                                  CharaStatus* const& target, const unsigned int& flags, const DamageParam_unk* const& param) {
+static inline void CalcDamage_unk(DamageResult_unk* result, HitInfo_unk* data, CharaStatus* attacker,
+                                  CharaStatus* const& target, unsigned int flags, const DamageParam_unk* param) {
     ApplyDamage_unk(result, data, attacker, target, flags, param);
 }
 int fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* target,
@@ -437,8 +427,8 @@ int fn_8003F538(HitInfo_unk* data, CharaStatus* attacker, CharaStatus* target, u
 
 void fn_80040434(float* elements, CharaStatus* status, unsigned int flags) {
     if (status->fn_80133EE8(0x3F)) {
-        ArmsCond_unk* entry = status->mEntries.mData;
-        for (unsigned int i = 0; i < status->mEntries.mSize; entry++, i++) {
+        ArmsCond_unk* entry = status->mEntries.begin();
+        for (unsigned int i = 0; i < status->mEntries.size(); entry++, i++) {
             if (entry->mId == 0x3F) {
                 switch (entry->mValue) {
                 case 1:
@@ -844,7 +834,7 @@ int fn_800413EC(int kind, CharaTask* chara, CharaTask* target) {
     if (kind == 0 && size <= 1) {
         atn::Vector3 dir = target->mPos - chara->mPos;
         dir.y = 0.0f;
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         atn::Vector3 from = target->mPos;
         from.y += 10.0f;
         atn::Vector3 to = from + dir * (8.0f + RadiusOf_unk(target));

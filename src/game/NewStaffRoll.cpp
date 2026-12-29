@@ -7,25 +7,20 @@
 #include "game/GimmickCommon.h"
 #include "macros.h"
 #include "atn/DrawHelper.h"
+#include "atn/Util_unk.h"
+#include "atn/Font_unk.h"
+#include "db/TutorialTable_unk.h"
+#include "sdk/msl.h"
 
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" unsigned long wcslen(const wchar_t* s);
-extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
-extern "C" float fn_800DC3CC(const wchar_t* s); // inferred: wide string to float
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 
 // inferred: field (lbl_8087F430)
 class GameTask;
 extern "C" GameTask* lbl_8087F430;
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 // inferred: the event manager (lbl_8087F540, Event/Manager.h) and its current sequence
 // inferred: debug drawing (lbl_8087EEB0) and the font used to measure the text (lbl_8087EEC8)
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 
 // inferred: type of a line (name invented)
 static inline int __GetType_unk(const wchar_t* s) {

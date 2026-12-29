@@ -87,7 +87,7 @@ public:
     int m161C;
     int m1620;
     int m1624;
-    int m1628[6];             // inferred: "AngryCount1".. per phase (names from the pool)
+    int m1628[6];             // codegen: "AngryCount1".. per phase (names from the pool)
     int m1640;
     float m1644;
     float m1648;

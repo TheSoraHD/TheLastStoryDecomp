@@ -1004,3 +1004,35 @@ Total: 937 clases.
 | `std::tr1::detail::shared_ptr_deleter<std::__locale_imp, std::detail::default_delete<std::__locale_imp>>` | `std::tr1::detail::shared_ptr_deleter_common` | `0x807BBDE0` | 3 | 3 |
 | `std::tr1::detail::shared_ptr_deleter_common` | — | — | — | — |
 
+## Nombres reales: el `LastWorld_tools.rso` de la versión USA
+
+Es la mejor prueba de un nombre que hay fuera de las cadenas y la RTTI. Lo que sigue viene de las tandas `rso-names` (2026-10-29), ya aplicadas.
+
+### El módulo
+
+- `c:\programs\lw\trunk\lastworld\_bin\LastWorld_tools - Release\LastWorld_tools.plf`, 2,2 MB. `.text` 0xBB7F4 (2333 funciones exportadas), 11821 exportaciones, 948 importaciones (símbolos del `.dol`), relocalizaciones internas y externas completas.
+- Sin DWARF: las secciones de depuración están vacías y solo quedan los nombres `.dwarf_*`. No hay layouts.
+- Mismo código base que el `.dol` EU: de 263 funciones con el mismo nombre en ambos, 240 son idénticas byte a byte con relocalizaciones enmascaradas (el resto, porque el RSO pega funciones locales sin exportar detrás).
+- Las herramientas de depuración (`Viewer*`, `LevelEditor`, `SimpleMenu`, `SoundTest`...) **no** están en el `.dol` EU.
+
+### Herramientas (`tools/decomp/rso/`)
+
+El RSO no se sube: `orig/SLSEXJ/LastWorld_tools.rso` (o `RSO_USA=<ruta>`). Salidas en `build/rso/`.
+
+```bash
+python3 tools/decomp/rso/vtmatch.py     # vtables RSO <-> EU (cadena RTTI o nombre ya conocido) -> nombre de cada hueco
+python3 tools/decomp/rso/rsomatch.py    # funciones idénticas (únicas, >= 16 bytes) + propagación por bl/lis+addi reubicados
+python3 tools/decomp/rso/classify.py    # same / apply / in_source / differs / tools_class
+python3 tools/decomp/rso/apply.py [cat] [--dry]   # renombra en symbols.txt (por defecto: apply)
+```
+
+- `apply`: símbolos anónimos (`fn_`/`lbl_`/`dtor_`...) que no aparecen en `src/`, `include/` ni `libs/`: se renombran sin tocar código.
+- `in_source`/`differs`: tocan fuente; revisar a mano (abajo).
+- `tools_class`: el nombre lleva una clase que solo existe en las herramientas (78 identificadores): código idéntico de **otra** instancia de plantilla; no usar.
+- `apply.py` descarta nombres `nw4hbm`/`homebutton`/`HBM` fuera de 0x805C0000–0x805E5000 (código idéntico de NW4R).
+- No usar (código plegado de funciones distintas): `DWCi_IsError` ≠ `Tools_CharaSelectIsOpened`, `gpiProfilesTableCompare` ≠ `std::operator-`, `nw4r::ut::LinkListImpl` ≠ `nw4hbm::ut::LinkListImpl`, `EqualsResName` ≠ `EqualsPaneName`, `__dt__CharWriter::ColorMapping` ≠ `__dt__CharWriter`, `LoadHandle::operator=` ≠ `Copy`.
+
+### Diccionario
+
+
+Las 948 importaciones y las ~4700 exportaciones de función del RSO (las ~760 importaciones sin dirección EU solo se usan desde código de herramientas) siguen valiendo como diccionario de nombres reales y firmas mangled: 198 clases que no teníamos con nombre (`Inventory`, `GameCamera`, `CharaSightControl`, `GameSaveData`, `atn::Pad`, `atn::Scene`, `atn::XmlElement`...). Lista completa: `docs/lastworld_tools_symbols.txt` del repo USA, o `strings` del RSO.

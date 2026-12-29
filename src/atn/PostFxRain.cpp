@@ -9,31 +9,18 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
-
-extern "C" int rand();
-extern "C" void PSMTXScale(float m[3][4], float x, float y, float z);
-extern "C" void GXSetIndTexOrder(int stage, int coord, int map);
-extern "C" void GXSetIndTexCoordScale(int stage, int scaleS, int scaleT);
-extern "C" void GXSetTevIndWarp(int stage, int indStage, unsigned char signedOffset, unsigned char replaceMode,
-                                int matrix);
-extern "C" void GXSetIndTexMtx(int id, const float offset[2][3], signed char scaleExp);
-extern "C" void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
-extern "C" void GXSetTevAlphaOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
+#include "sdk/mtx.h"
+#include <stdlib.h>
 
 
 #include "atn/GraphicsDevice.h" // inferred: the clear color (ARGB) of the graphics device
-
-
-
+#include "atn/Helpers_unk.h"
 
 
 namespace atn {
 
 
-// inferred: the dead store after __construct_new_array is the folded else branch of Alloc_unk; the clearing
+// codegen: the dead store after __construct_new_array is the folded else branch of Alloc_unk; the clearing
 // loop is written here, not as an inline method of PostFxRainDrops_unk (that swaps its registers)
 PostFxRain::PostFxRain()
     : m04(0), m08(0), m0C(1.0f), m10(0.05f), m14(0), m18(0), m1C(0), m20(0.2f), m24(0.0f), m28(0.01f), m2C(10.0f),
@@ -61,7 +48,7 @@ int PostFxRain::fn_800B0A48() {
 }
 
 // inferred: draws the drops into the indirect texture
-// inferred: the drop pointer declared before the loop, the rectangle through int locals and operator[] give
+// codegen: the drop pointer declared before the loop, the rectangle through int locals and operator[] give
 // the registers of the original
 void PostFxRain::fn_800B0A70() {
     GXInvalidateTexAll();
@@ -103,15 +90,8 @@ static inline void ScaleMtx_unk(Matrix3x4& m, const Vec2_unk& scale) {
     PSMTXScale(m.m, s.x, s.y, s.z);
 }
 
-// inferred: sets the translation column of a matrix
-static inline void SetTrans_unk(Matrix3x4& m, float x, float y, float z) {
-    m.m[0][3] = x;
-    m.m[1][3] = y;
-    m.m[2][3] = z;
-}
-
 // inferred: draws the scrolling heat waves into the indirect texture
-// inferred: the four colors are an array (ascending on the stack), the scale vector a local of an inline, the
+// codegen: the four colors are an array (ascending on the stack), the scale vector a local of an inline, the
 // screen size is read into locals before the call and the translation is set by an inline with parameters
 void PostFxRain::fn_800B0CD4() {
     GXInvalidateTexAll();
@@ -156,29 +136,6 @@ void PostFxRain::fn_800B0CD4() {
     GXSetBlendMode(0, 1, 0, 3);
 }
 
-template <class T>
-static inline const T& Max_unk(const T& a, const T& b) {
-    return a < b ? b : a;
-}
-
-// inferred: color helpers (their results are temporaries of the caller)
-static inline GXColor RainGXColor_unk(unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
-    GXColor c;
-    c.r = r;
-    c.g = g;
-    c.b = b;
-    c.a = a;
-    return c;
-}
-static inline GXColor RainARGB_unk(unsigned int argb) {
-    GXColor c;
-    c.b = argb;
-    c.r = argb >> 16;
-    c.g = argb >> 8;
-    c.a = argb >> 24;
-    return c;
-}
-
 // inferred: size of the frame kept in one object (its members are ranked after the GXSetCopyClear constant)
 struct ScreenSize_unk {
     int w, h;
@@ -195,9 +152,9 @@ void PostFxRain::vf10(RenderManager* view) {
     GXInitTexObj(&m60, image, w, h, 1, 0, 0, 0);
     GXInitTexObjLOD(&m60, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
     GXPixModeSync();
-    GXSetCopyClear(RainGXColor_unk(0x7F, 0x7F, 0x7F, 0x7F), 0xFFFFFF);
+    GXSetCopyClear(MakeGXColor_unk(0x7F, 0x7F, 0x7F, 0x7F), 0xFFFFFF);
     atn::RenderManager::instance_->fn_800C0508(1);
-    GXSetCopyClear(RainARGB_unk(lbl_8087EEE0->mClearColor), 0xFFFFFF);
+    GXSetCopyClear(ToGXColor_unk(lbl_8087EEE0->mClearColor), 0xFFFFFF);
     fn_800B0CD4();
     fn_800B0A70();
     GXSetTexCopySrc(0, 0, (unsigned short)w * 2, (unsigned short)h * 2);

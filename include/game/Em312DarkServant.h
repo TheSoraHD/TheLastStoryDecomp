@@ -53,7 +53,9 @@ public:
     void fn_8030FFF0(); // inferred: plays the effect m158C
     void fn_80310084(); // inferred: stops the effect 1
     // inferred: names invented (bodies of fn_8030E490/fn_8030E4AC)
-    bool IsDown_unk() { return m14E0 >= m157C; }
+    // codegen: compared by reference: vf40 loads both counters and KnockDown_unk loads m157C again (0x8030E3EC)
+    static bool Reached_unk(const int& count, const int& max) { return count >= max; }
+    bool IsDown_unk() { return Reached_unk(m14E0, m157C); }
     inline void KnockDown_unk();
 
     EnemyTask* m14D4;          // inferred: master ("master=" id, kind 6)

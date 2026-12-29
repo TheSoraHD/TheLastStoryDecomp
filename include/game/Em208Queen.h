@@ -60,7 +60,7 @@ public:
     float m14CC;      // inferred: "NowHungryRate"
     CharaTask* m14D0; // inferred: eaten character
     int m14D4;
-    int m14D8;
+    GimmickCommon* m14D8;
     atn::Matrix3x4 m14DC; // inferred: matrix of the node "eat_point"
     int m150C;
     int m1510;        // inferred: id of the route point of state 15

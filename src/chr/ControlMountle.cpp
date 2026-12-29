@@ -12,43 +12,23 @@
 #include <boost/bind.hpp>
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
-
-extern "C" int rand();
-extern "C" double cos(double x);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
-// inferred: gravity per frame (as in gmk/Cannonball.cpp)
-static inline float Gravity_unk(GameConfig_unk* settings) {
-    return -98.1f / (float)(settings->m030 * settings->m030);
-}
-
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-// inferred: collision world (accessor 0x801404F8, as in gmk/Cannonball.cpp)
-static inline ColliManager_unk* fn_801404F8() {
-    return lbl_8087EE98;
-}
-
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
+#include <stdlib.h>
+#include <math.h>
+#include "game/CharaPos_unk.h"
+#include "math/VecNegate_unk.h"
+#include "atn/ColliManagerRef_unk.h"
+#include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
+#include "math/TrigF_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 
-// inferred: inline in the original (weak copies 0x8013C3B4, 0x8013C394, 0x8013C38C, 0x8013C460,
-// 0x80139F24, 0x8013C554, 0x80139F3C, defined out of line in game/CharaTask.cpp): inlined by
-// ControlWallMountle and called out of line by ControlGuardMountle (over the inline budget)
-inline atn::Vector3 atn::Vector3::operator-() const {
-    return atn::Vector3(-x, -y, -z);
-}
+
+
 inline atn::Vector3 atn::Vector3::fn_8013C394(const Vector3& a, const Vector3& b) {
     Vector3 r;
     PSVECCrossProduct(&a, &b, &r);
     return r;
-}
-inline atn::Vector3* CharaTask::fn_8013C38C() {
-    return &mPos;
 }
 inline void CharaTask::fn_8013C460(int value) {
     mFlag5 = value;
@@ -74,10 +54,6 @@ inline float LerpJ_unk(const float& a, const float& b, float t) {
     return (b - a) * t + a;
 }
 
-// inferred: cosine in float (weak copy 0x801C1060); name invented
-inline float Cos_unk(float x) {
-    return cos(x);
-}
 
 // inferred: tuning of ControlJump::fn_801C2198 (jump down, jump up); names invented
 static float sDownHeight0 = 1.0f;
@@ -102,16 +78,9 @@ ControlMountle::ControlMountle(Chara_unk* chara, const atn::Vector3& dir, float 
     m20 = speed;
     mChara->SetRot_unk(dir.ToRotation_unk());
     m14 = mChara->mPos;
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x60, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0xE, 0, 1.0f, 10.0f);
-    }
+    LeaveFlag31_unk(this);
+    StartMotionB_unk(*m, 0x60, 0, 0);
+    MaybeSpeak_unk(this, 0xE);
     m24 = 9.0f;
     m28 = 5.0f;
     m2C = 38.0f;
@@ -127,7 +96,7 @@ int ControlMountle::vf0C() {
     float frame = m->mTracks[0].m08;
     if (frame <= m24) {
         atn::ColliResult_unk res;
-        float reach = mChara->m620;
+        float reach = mChara->m614.mRadius;
         atn::Vector3 from = mChara->mPos;
         atn::Vector3 pos = mChara->mPos;
         float ts = lbl_8087EFA8->m3A4;
@@ -220,7 +189,7 @@ ControlGuardMountle::ControlGuardMountle(Chara_unk* chara, const atn::Vector3& d
     model->SetMotionSpeed(0, 1.0f);
 }
 
-// inferred: gravity and scale in locals and the collision through GetColli_unk (mixto-20261116 qD/qS);
+// inferred: gravity and scale in locals and the collision through GetColli_unk;
 // res.m10 copied with __VecCopy (the original computes the source address first)
 int ControlGuardMountle::vf0C() {
     Motion_unk* m = &mChara->mMotion;
@@ -231,7 +200,7 @@ int ControlGuardMountle::vf0C() {
     if (frame < m->fn_80097D7C(0)) {
         atn::ColliResult_unk res;
         if (m->mTracks[0].m08 < 19.0f) {
-            float reach = mChara->m620;
+            float reach = mChara->m614.mRadius;
             atn::Vector3 from = mChara->mPos;
             atn::Vector3 pos = mChara->mPos;
             float speed = m->mTracks[0].m0C;
@@ -241,7 +210,7 @@ int ControlGuardMountle::vf0C() {
             atn::Vector3 to = mChara->mPos;
             from.y = to.y += 10.0f;
             to += m08 * reach;
-            if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+            if (fn_801404F8()->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
                 Chara_unk* c = mChara;
                 pos = res.m04 - m08 * reach;
                 pos.y = c->mPos.y;
@@ -256,7 +225,7 @@ int ControlGuardMountle::vf0C() {
         m24 += g * scale;
         move.y = m24 - 1.0f;
         atn::Vector3 old = mChara->mPos;
-        CharaTask::Sphere_unk sphere = mChara->fn_80176548(mChara->mPos);
+        atn::Sphere sphere = mChara->fn_80176548(mChara->mPos);
         unsigned int mask = mChara->fn_80179D44();
         int hit = lbl_8087EE98->fn_8004D388(&res, &sphere.mCenter, &move, mask, mChara->GetColli_unk(), 0, sphere.mRadius);
         Chara_unk* c = mChara;
@@ -318,12 +287,12 @@ ControlWallMountle::ControlWallMountle(Chara_unk* chara, const atn::Vector3& nor
     atn::Vector3 to = pos + normal;
     from.y = to.y;
     atn::Vector3 dir = -normal;
-    if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+    if (fn_801404F8()->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
         __VecCopy(&dir.x, &res.m28.x);
     }
     dir.y = 0.0f;
-    if (PSVECSquareMag(&dir) > 0.001f) {
-        PSVECNormalize(&dir, &dir);
+    if (dir.LengthSq_unk() > 0.001f) {
+        dir.Normalize_unk();
     } else {
         atn::Vector3 back = -Front_unk(mChara->mRot);
         __VecCopy(&dir.x, &back.x);
@@ -337,7 +306,7 @@ ControlWallMountle::ControlWallMountle(Chara_unk* chara, const atn::Vector3& nor
     from = m2C;
     to = m2C;
     from.y += 35.0f;
-    if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+    if (fn_801404F8()->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
         m2C = res.m04;
     } else {
         m2C = m20;
@@ -349,10 +318,6 @@ ControlWallMountle::ControlWallMountle(Chara_unk* chara, const atn::Vector3& nor
     mChara->mRot = m08.ToRotation_unk();
 }
 
-// inferred: global frame speed and speed of the first track, both read through accessors (register order of
-// 0x801C1B74)
-static inline float FrameSpeed_unk() { return lbl_8087EFA8->m3A4; }
-static inline float MotionSpeed_unk(const Motion_unk* m) { return m->mTracks[0].m0C; }
 int ControlWallMountle::vf0C() {
     Motion_unk* m = &mChara->mMotion;
     m38 += FrameSpeed_unk() * MotionSpeed_unk(m);
@@ -436,7 +401,7 @@ bool ControlJump::fn_801C2198(atn::Vector3& out, const atn::Vector3& dir) {
     to = from + dir * reach;
     from.y -= 3.0f;
     to.y -= 3.0f;
-    if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+    if (fn_801404F8()->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
         if ((res.m3C & 0x400) == 0x400 || lbl_8087F0A8->mPlayer.mWallMountleTest != 0) {
             atn::VecAssign_unk(to, res.m04 - res.m28 * 5.0f);
             float dist = (to - from).Length_unk();
@@ -447,7 +412,7 @@ bool ControlJump::fn_801C2198(atn::Vector3& out, const atn::Vector3& dir) {
             m20.y = chara->mPos.y;
             m08 = to - from;
             m08.y = 0.0f;
-            PSVECNormalize(&m08, &m08);
+            m08.Normalize_unk();
             m38 = LerpJ_unk(sDownTime0, sDownTime1, MIN(1.0f, MAX(0.0f, (dist - 30.0f) / 40.0f)));
             m->mTracks[0].m0C = 15.0f / m38;
             m38 = m->fn_80097D7C(0);
@@ -458,7 +423,7 @@ bool ControlJump::fn_801C2198(atn::Vector3& out, const atn::Vector3& dir) {
     to = from + dir * reach;
     from.y += 3.0f;
     to.y += 3.0f;
-    if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+    if (fn_801404F8()->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
         if ((res.m3C & 0x400) == 0x400 || lbl_8087F0A8->mPlayer.mWallMountleTest != 0) {
             float dist = (res.m04 - from).Length_unk();
             out.y = LerpJ_unk(sUpHeight0, sUpHeight1, MIN(1.0f, MAX(0.0f, (dist - 20.0f) / 40.0f)));
@@ -468,7 +433,7 @@ bool ControlJump::fn_801C2198(atn::Vector3& out, const atn::Vector3& dir) {
             m20.y = chara->mPos.y + 10.0f;
             m08 = to - from;
             m08.y = 0.0f;
-            PSVECNormalize(&m08, &m08);
+            m08.Normalize_unk();
             m38 = LerpJ_unk(sUpTime0, sUpTime1, MIN(1.0f, MAX(0.0f, (dist - 30.0f) / 50.0f)));
             m->mTracks[0].m0C = 15.0f / m38;
             m38 = m->fn_80097D7C(0);
@@ -519,10 +484,10 @@ atn::Vector3 ControlJump::vf14() const {
 boost::function<void()> ControlJump::vf10() const {
     if (m31) {
         if (mChara->mPos.y >= 90.0f) {
-            return boost::bind(&CharaTask::fn_801591E8, (CharaTask*)mChara, Front_unk(mChara->mRot));
+            return boost::bind(&CharaTask::fn_801591E8, mChara, Front_unk(mChara->mRot));
         }
         ControlWallMountle* next = new ((MemoryTag)0, "", "", 0) ControlWallMountle(mChara, m08, m20, 1);
-        return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+        return boost::bind(&CharaTask::fn_80178208, mChara, next);
     }
     return ControlBase::vf10();
 }

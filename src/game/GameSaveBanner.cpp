@@ -4,23 +4,17 @@
 #include "game/GameSaveBackground.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
+#include "db/TutorialTable_unk.h"
+#include "sdk/msl.h"
 
 // inferred: L" ", field separator of the wide CSV (.sdata of this unit; declared in atn/Csv.h)
 extern "C" wchar_t lbl_8087DD98[2] = L" ";
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-extern "C" int memcmp(const void* a, const void* b, unsigned long n);
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" unsigned long wcslen(const wchar_t* s);
-extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 extern "C" void NANDInitBanner(NANDBanner_unk* banner, unsigned int flags, const wchar_t* title,
                                const wchar_t* comment);
-extern "C" void fn_803B84DC(char* name); // inferred: name of the save file
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;            // inferred: font
 // inferred: converts a wide string with the font (as in game/CharaTask.cpp)
 
 static const char sPathStr[] = "/savebanner/savebanner_xx.u16";
@@ -50,7 +44,7 @@ GameSaveBanner* GameSaveBanner::fn_803B9044(atn::Task* parent, GameSaveBackgroun
     return sInstance;
 }
 
-// inferred: code removed by the linker (unreferenced); only its literal "banner.bin" is left in @stringBase0,
+// codegen: code removed by the linker (unreferenced); only its literal "banner.bin" is left in @stringBase0,
 // after the "" of fn_803B9044. Reconstructed minimally so that the pool keeps its layout (as in Event/Label).
 const char* fn_BannerFileStripped_unk() {
     return "banner.bin";
@@ -150,7 +144,7 @@ struct WTextRef_unk {
 };
 // inferred: the original takes the addresses from the last argument to the first (0x803B9670), as when the texts are
 // passed as small objects (name invented)
-static inline void InitBanner_unk(NANDBanner_unk* const& banner, const WTextRef_unk& title,
+static inline void InitBanner_unk(NANDBanner_unk* banner, const WTextRef_unk& title,
                                   const WTextRef_unk& comment) {
     NANDInitBanner(banner, 0, title.c_str(), comment.c_str());
 }

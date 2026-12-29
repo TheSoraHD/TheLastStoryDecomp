@@ -26,7 +26,7 @@ struct ShopUpGradeEntry_unk {
     int mSlot;         // 0x54: inferred: slot of the member (-1: bag)
 };
 
-// inferred: equipment to reload after an upgrade (0x0C bytes); names invented
+// codegen: equipment to reload after an upgrade (0x0C bytes); names invented
 struct ShopUpGradeReload_unk {
     int mKind;                   // inferred: 0 equipment model, 1 character
     chr::CharaEquip_unk* mEquip; // 0x04

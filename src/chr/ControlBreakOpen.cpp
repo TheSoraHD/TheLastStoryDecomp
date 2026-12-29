@@ -3,6 +3,7 @@
 #include "game/Input_unk.h"
 #include "game/GameUI.h"
 #include "game/GameTask.h"
+#include "game/StartMotion_unk.h"
 
 // inferred: settings of the fixed mode of the field camera (GameCamera::m4FC position, m508 target,
 // m514 fovy, m518 follow the character); built on the stack and copied into the camera
@@ -16,7 +17,7 @@ struct CameraParam_unk {
     int mFlag;
 };
 
-// inferred: copies the settings into the fixed mode of the field camera (task in r3 as in the original); the two vectors are copied
+// codegen: copies the settings into the fixed mode of the field camera (task in r3 as in the original); the two vectors are copied
 // through a atn::Vector3 pointer (second one at src + 0xC)
 static inline void SetFixedParam_unk(GameTask* task, const CameraParam_unk& param) {
     GameCamera& camera = task->mCamera;
@@ -27,24 +28,15 @@ static inline void SetFixedParam_unk(GameTask* task, const CameraParam_unk& para
     camera.m518 = param.mFlag;
 }
 
-extern "C" GameTask* lbl_8087F430;
 #include "game/GameConfig_unk.h"
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 namespace chr {
-
-// NOTE: every function matches 100%, but the unit is not linked yet: the original emits the
-// weak ControlBase::vf5C/vf4C/vf48/vf44 and the destructor in reverse vtable order
-// (0x80188060-0x80188090); our compiler emits them in vtable order.
 
 ControlBreakOpen::ControlBreakOpen(Chara_unk* chara, BreakTarget_unk* target)
     : ControlBase(chara), mState(0), mTarget(target), mWait(20) {
     chara->m560 = 0x81;
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x237, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x237, 0, 0);
     SetFixedParam_unk(lbl_8087F430, CameraParam_unk(-20.0f, 3.0f, -15.0f, 0.0f, 10.0f, 5.0f, 0.7853982f, 1));
     lbl_8087F430->mCamera.fn_80389838(0x12);
 }

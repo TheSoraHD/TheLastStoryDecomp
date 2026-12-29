@@ -9,53 +9,23 @@
 #include "game/GameTask.h"
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
+#include "atn/Util_unk.h"
+#include "atn/SoundRef.h"
+#include "game/PlayerManager.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/DamageCalc_unk.h"
+#include <stdlib.h>
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-// inferred: debug menu entries (as in gmk/SwingObject.cpp)
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-#include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-extern "C" int fn_80041A28(int arg, CharaTask* chara, CharaTask* target);
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 #include "game/GameCameraSetMode_unk.h"
-extern "C" GameTask* lbl_8087F430;
+#include "game/StartMotion_unk.h"
+#include "game/VecHelpers_unk.h"
 
 static const char* const sSounds[] = {"SE_BTCOM_026", "SE_BTCOM_040"};
 static const char* const sEffect0 = "/effect/ef_sp007a.efp";
 static const char* const sEffect1 = "/effect/ef_sp007d.efp";
 static const char* const sEffect2 = "/effect/ef_sp007e.efp";
-
-// inferred: names invented
-static inline void PlayMotion_unk(atn::Model* model, int motion, int arg3, int arg4) {
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->mTracks[0].m0C = 1.0f;
-    model->fn_80097C08(0, motion, 0.0f, arg3, arg4, 1, 0.1f);
-}
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 namespace {
 
@@ -73,13 +43,13 @@ ControlShingan::ControlShingan(CharaTask* chara, int time) : chr::ControlBase(ch
     chara->m560 = 0x2E;
     atn::Model* model = &mChara->mMotion;
     mChara->fn_8015495C(0, 1, 1, 1);
-    PlayMotion_unk(model, 0x173, 0, 0);
+    StartMotion_unk(*model, 0x173, 0, 0);
     m08 = model->fn_80097D7C(0);
     mChara->fn_801446F0();
     fn_800C344C(sSounds[0], &mChara->mPos, 0, -1, 1.0f);
     EnemyTrista* trista = (EnemyTrista*)mChara;
     fn_80232B7C(0, 0);
-    PlayEffect_unk(&trista->m14F8, &trista->mMotion);
+    PlayEffectB_unk(&trista->m14F8, &trista->mMotion);
 }
 
 int ControlShingan::vf0C() {
@@ -184,29 +154,18 @@ inline void EnemyTrista::ResetCamera_unk() {
     }
 }
 
-// inferred: front direction for a rotation around y (name invented)
-inline atn::Vector3 FrontDir_unk(float rotY) {
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rotY);
-    PSMTXMultVec(m, &dir, &dir);
-    return dir;
-}
-
 // inferred: fires the event damage skill in front of the target (name invented)
 inline void EnemyTrista::FireEvent_unk() {
     const atn::Vector3& rot = mC58.mC4->mRot;
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rot.y);
-    PSMTXMultVec(m, &dir, &dir);
+    RotateVec_unk(dir, 'y', rot.y);
     BattleTask* mgr = lbl_8087F048;
     atn::Vector3 pos = mC58.mC4->mPos + dir;
     mgr->fn_800FB4B0(this, m14F4, mgr->fn_800F8548(), &pos, 0, 30, -1, 1);
 }
 
 inline void EnemyTrista::StartEvent_unk() {
-    for (unsigned int i = 0; i < m1540.mSize; i++) {
+    for (unsigned int i = 0; i < m1540.size(); i++) {
         TristaEvent_unk* e = &m1540.mData[i];
         if (lbl_8087F430->fn_80370A78(e->m00) == 0) {
             lbl_8087F430->fn_80370AE4(e->m00, 1);
@@ -223,10 +182,10 @@ void EnemyTrista::vf10() {
     if (mC58.mC0 != 0) {
         m14B8++;
         if (mC58.mC4 == 0) {
-            mC58.mC4 = (CharaTask*)lbl_8087F8A0->mHead;
+            mC58.mC4 = lbl_8087F8A0->mHead;
         }
         if (m14D0 >= 0) {
-            TristaEvent_unk* e = &m1540.mData[m14D0];
+            TristaEvent_unk* e = &m1540[m14D0];
             if (lbl_8087F430->fn_80370A78(e->m00) != 1) {
                 if (lbl_8087F430->fn_80370A78(e->m04) == 0) {
                     m14D4 = m14D0;
@@ -249,7 +208,7 @@ void EnemyTrista::vf10() {
         if (m14E0 != 0) {
             float scale = lbl_8087EFA8->m3A4;
             m14E4 -= scale;
-            if (m14E4 <= 0.0f || (mStatus.m0C & 0x20) == 0x20) {
+            if (m14E4 <= 0.0f || mStatus.IsState_unk(0x20)) {
                 fn_8035DC58(0, 0.0f);
             }
         }
@@ -315,8 +274,6 @@ void EnemyTrista::vf10() {
     }
 }
 
-// inferred: the collision world (name invented)
-static inline ColliManager_unk* World_unk() { return lbl_8087EE98; }
 // inferred: side direction of the character (name invented)
 inline atn::Vector3 Side_unk(CharaTask* chara, atn::Vector3 front, atn::Vector3 v) {
     atn::Matrix3x4 m;
@@ -354,9 +311,7 @@ static inline bool IsJump_unk(EnemyTrista* self) {
 // inferred: front direction of the character (name invented)
 static inline atn::Vector3 Front1_unk(CharaTask* self) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', self->mRot.y);
-    PSMTXMultVec(m, &dir, &dir);
+    RotateVec_unk(dir, 'y', self->mRot.y);
     return dir;
 }
 
@@ -390,7 +345,7 @@ void EnemyTrista::fn_8035C8CC() {
         CharaTask* target = mC58.mC4;
         mFC0 = target;
         mFlag5 = 1;
-        if (target != 0 && (target->mStatus.m0C & 0x20) == 0x20) {
+        if (target != 0 && target->mStatus.IsState_unk(0x20)) {
             m58C = 6;
             m14B8 = 0;
             fn_80161880(0x142, (int)&target->mMotion.mMtx, 0);
@@ -442,6 +397,7 @@ void EnemyTrista::fn_8035C8CC() {
     }
 }
 
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) void EnemyTrista::fn_8035CE58() {
     m58C = 7;
     m14B8 = 0;
@@ -516,15 +472,6 @@ void EnemyTrista::fn_8035CF78() {
     }
 }
 
-// inferred: as GameCamera::fn_8026610C, on the target itself (the original keeps its address for every field)
-static inline void LookAt_unk(GameCameraTarget_unk& t, const atn::Vector3& pos, float fovy, int keep) {
-    t.m01 = t.m00;
-    t.m00 = 1;
-    t.mPos = pos;
-    t.m24 = fovy;
-    t.m04 = keep != 0 ? t.m08 : 0;
-}
-
 void EnemyTrista::fn_8035D294() {
     GameCamera* camera = &lbl_8087F430->mCamera;
     switch (m55C) {
@@ -546,7 +493,7 @@ void EnemyTrista::fn_8035D294() {
                 mode->SetMode_unk(4, param);
                 atn::Vector3 look = mPos;
                 look.y += 25.0f;
-                LookAt_unk(camera->mTarget, look, 0.0f, 0);
+                SetCamTarget_unk(camera->mTarget, look, 0.0f, 0);
                 m14D8 = 1;
             } else {
                 camera->m834 = this;
@@ -621,8 +568,8 @@ int EnemyTrista::vfA8(int kind) {
 // inferred: keeps the hit points above the ratio of the next event (name invented)
 inline void EnemyTrista::ClampHp_unk() {
     int next = m14D4 + 1;
-    if (next < (int)m1540.mSize) {
-        float min = mStatus.mParamB.m84 * (m1540.mData[next].m08 - 0.01f);
+    if (next < (int)m1540.size()) {
+        float min = mStatus.mParamB.m84 * (m1540[next].m08 - 0.01f);
         if (mStatus.m04 < min) {
             mStatus.m04 = min;
         }
@@ -631,7 +578,7 @@ inline void EnemyTrista::ClampHp_unk() {
 
 // inferred: the guard breaks only with the skills of m151C
 inline bool HasHit_unk(const FixedArray_unk<HitInfo_unk*, 8>& hits, HitInfo_unk* hit) {
-    for (unsigned int i = 0; i < hits.mSize; i++) {
+    for (unsigned int i = 0; i < hits.size(); i++) {
         if (hits.mData[i] == hit) {
             return true;
         }
@@ -704,8 +651,8 @@ int EnemyTrista::fn_8035DA94() {
         return 0;
     }
     float ratio = mStatus.m04 / mStatus.mParamB.m84;
-    TristaEvent_unk* e = m1540.mData;
-    for (unsigned int i = 0; i < m1540.mSize; i++) {
+    TristaEvent_unk* e = m1540.begin();
+    for (unsigned int i = 0; i < m1540.size(); i++) {
         if (lbl_8087F430->fn_80370A78(e->m00) == 0 && ratio <= e->m08) {
             return 1;
         }
@@ -722,14 +669,14 @@ void EnemyTrista::fn_8035DC58(int on, float time) {
         if (prev == 0) {
             fn_80232B7C(this, 5);
             lbl_8087F3C0->mSystem.mLayer = 2;
-            PlayEffect_unk(&m1504, &mMotion);
+            PlayEffectB_unk(&m1504, &mMotion);
             lbl_8087F3C0->mSystem.mLayer = 0;
             fn_800C344C("SE_PC006_001", &mPos, 0, -1, 1.0f);
         }
     } else if (prev != 0) {
         lbl_8087F3C0->fn_80239DAC(this, 5, 1);
         fn_80232B7C(0, 0);
-        PlayEffect_unk(&m1510, &mMotion);
+        PlayEffectB_unk(&m1510, &mMotion);
         fn_800C344C("SE_PC006_003", &mPos, 0, -1, 1.0f);
     }
 }

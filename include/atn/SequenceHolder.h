@@ -63,7 +63,8 @@ public:
     class SequenceUnitParam1 : public SequenceUnitBase {
     public:
         template <class F>
-        SequenceUnitParam1(const char* name, F f, typename SequenceParam_unk<P>::type param) : SequenceUnitBase(name), mFunc(f), mParam(param) {}
+        SequenceUnitParam1(const char* name, F f, typename SequenceParam_unk<P>::type param)
+            : SequenceUnitBase(name), mFunc(f), mParam(param) {}
         virtual ~SequenceUnitParam1() {}
         virtual Task* vf0C(Task* parent) { return mFunc(parent, mParam); }
 
@@ -78,7 +79,7 @@ public:
     // inferred: same body as fn_800C3990 for the other unit types
     template <class T>
     int Regist_unk(const T& unit);
-    // inferred: one inline level more around push_back: the stack slots of the vector growth come out as
+    // codegen: one inline level more around push_back: the stack slots of the vector growth come out as
     // in the original (0x80574304)
     // (a template, so that the other files do not instantiate push_back)
     template <class T>

@@ -4,11 +4,10 @@
 #include "atn/SoundRef.h"
 #include "game/ResHandle.h"
 #include "game/GameTask.h"
-
-extern "C" int rand();
-extern "C" double sqrt(double x);
-// inferred: plays the sound `name` (not positioned)
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
+#include <stdlib.h>
+#include <math.h>
+#include "gmk/GimmickMath_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 // inferred: starts a shake of the field camera (GameCamera::mShake, name invented); the frame keeps its parity
 static inline void Shake_unk(GameTask* task, int frame, float x, float y) {
@@ -18,19 +17,14 @@ static inline void Shake_unk(GameTask* task, int frame, float x, float y) {
     shake.mWidth = x;
     shake.mHeight = y;
 }
-extern "C" GameTask* lbl_8087F430;
 
 // inferred: square root of a float (name invented)
 inline float SqrtF_unk(float x) {
     return (float)sqrt(x);
 }
-// inferred: random float in [0, 1] (name invented)
-static inline float Rand01_unk() {
-    return (float)(rand() % 1001) / 1000.0f;
-}
 // inferred: random float between min and max (name invented)
 static inline float RandRange_unk(float min, float max) {
-    return min + (max - min) * Rand01_unk();
+    return min + (max - min) * Rand_unk();
 }
 
 namespace gmk {
@@ -83,7 +77,7 @@ void ShakeCamera::vf10() {
                                    : 1.5f;
                 atn::SoundRef sound = fn_800C31F4("SE_DGCOM_008", 0, -1, volume);
                 atn::SoundManager* cfg = lbl_8087EFE8;
-                sound.fn_800CB688(1.0f + (cfg->mRandomPitch * ((float)(rand() % 1001) / 1000.0f) - 0.5f * cfg->mRandomPitch), 0);
+                sound.fn_800CB688(1.0f + (cfg->mRandomPitch * (rand() % 1001 / 1000.0f) - 0.5f * cfg->mRandomPitch), 0);
             }
         }
     }
@@ -116,12 +110,7 @@ int ShakeCamera::vf60() {
 void ShakeCamera::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
     group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
     group->fn_8008771C("shake_x", &mShakeX, 0.0f, 1000.0f, 0.1f, 0, 0);
     group->fn_8008771C("shake_y", &mShakeY, 0.0f, 1000.0f, 0.1f, 0, 0);

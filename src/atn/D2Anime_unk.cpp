@@ -1,4 +1,5 @@
 #include "atn/D2A_Data.h"
+#include "atn/ParseVars_unk.h"
 #include "atn/D2A_Common.h"
 #include "atn/D2A_MessageTable_unk.h"
 #include "atn/Memory.h"
@@ -10,11 +11,8 @@
 // tracks and the elements (textures, messages, frames, lines, references and windows). Names
 // invented (file between D2A_Window and D3Anime; called by D2A_Task::vf0C).
 
-struct D2A_MessageTable_unk;
 // inferred: text of an id from the table of texts (atn/D2A_MessageTable_unk.cpp)
 // inferred: functions of the layout and the elements (automatic names)
-// inferred: resolves the variables of the expression byte code (atn/ParseTree.cpp)
-extern "C" void fn_800A6E8C(atn::D2A_Buffer_unk<unsigned char>* code, std::vector<float*>* vars);
 
 namespace atn {
 
@@ -98,7 +96,7 @@ struct D2A_Reader_unk {
         buf[len] = 0;
         s = buf;
     }
-    // inferred: N tables of D2A_Anim_unk<N> (or D2A_TexAnim_unk); the array of keys in a reference (its
+    // codegen: N tables of D2A_Anim_unk<N> (or D2A_TexAnim_unk); the array of keys in a reference (its
     // address folds into the accesses and its base is a plain temporary: registers of 0x80200ED0)
     template <class G>
     void ReadTracks(G* group) {
@@ -171,16 +169,13 @@ static inline void ReadTexture_unk(D2A_Reader_unk* reader, const char* name, D2A
     fn_80201794(reader, name, element);
 }
 
-// inferred: growth of vector<float*>::resize (0x802002A4): as __append_unk of std/vector.h, with the capacity
+// codegen: growth of vector<float*>::resize (0x802002A4): as __append_unk of std/vector.h, with the capacity
 // passed by value to the checks and the buffer allocated by an inline level of its own (it stays in memory).
 // Kept here so that std/vector.h does not change for the other units.
 typedef unsigned long Size_unk;
-static inline void LengthError_unk() {
-    __msl_error("vector length error");
-}
 static inline unsigned long GrowCap_unk(unsigned long cap, unsigned long n) {
     if (n > 0x3FFFFFFFUL - cap) {
-        LengthError_unk();
+        __msl_error("vector length error");
     }
     if (cap < 0x3FFFFFFFUL / 3) {
         cap += std::__vec_max_unk(Size_unk((cap + 1) * 3 / 5), n);
@@ -190,7 +185,7 @@ static inline unsigned long GrowCap_unk(unsigned long cap, unsigned long n) {
         cap = 0x3FFFFFFFUL;
     }
     if (cap > 0x3FFFFFFFUL) {
-        LengthError_unk();
+        __msl_error("vector length error");
     }
     return cap;
 }
@@ -203,7 +198,7 @@ static inline void AllocSplit_unk(std::vector<float*>* v, std::__vec_split_unk<f
 }
 static inline void GrowCheck_unk(unsigned long cap, unsigned long need, unsigned long n) {
     if (need > 0x3FFFFFFFUL - cap) {
-        LengthError_unk();
+        __msl_error("vector length error");
     }
     if (cap < 0x3FFFFFFFUL / 3) {
         cap += std::__vec_max_unk(Size_unk((cap + 1) * 3 / 5), n);
@@ -223,7 +218,7 @@ inline void std::vector<float*>::__append_unk(size_type n) {
     }
     __vec_split_unk<float*> buf(&this->mCap);
     AllocSplit_unk(this, buf, n);
-    buf.__append_n_unk(n, (float*)0);
+    buf.__append_n_unk(n, 0);
     __swap_out_resize_unk(buf);
 }
 
@@ -233,14 +228,6 @@ static inline void ReadMessage_unk(D2A_Reader_unk* reader, D2A_MessageData_unk* 
     reader->Read(&e->mFont);
     reader->Read(&e->mAlign);
     reader->ReadTexts(&e->mTexts);
-}
-static inline void ReadReference_unk(D2A_Reader_unk* reader, D2A_ParamsData_unk* e) {
-    ReadElement_unk(reader, "Common", e);
-    reader->Read(&e->m12C);
-    reader->Read(&e->m130);
-    reader->Read(&e->m134);
-    reader->Read(&e->m138);
-    reader->Read(&e->m13C);
 }
 static inline void ReadWindow_unk(D2A_Reader_unk* reader, D2A_GroupData_unk* e) {
     ReadElement_unk(reader, "Common", e);
@@ -275,7 +262,7 @@ static inline void ReadNames_unk(D2A_Reader_unk* reader, D2A_Buffer_unk<D2A_Name
     }
 }
 
-// inferred: count kept in an object (registers of 0x801FFA04). Name invented.
+// codegen: count kept in an object (registers of 0x801FFA04). Name invented.
 struct Count_unk {
     unsigned int mCount;
 };
@@ -412,7 +399,12 @@ extern "C" int fn_801FFA04(const char* file, int size, D2A_Data* d2a, D2A_Messag
             break;
         case 3:
             reference = (D2A_ParamsData_unk*)d2a->fn_801EF36C(type, id);
-            ReadReference_unk(&reader, reference);
+            ReadElement_unk(&reader, "Common", reference);
+            reader.Read(&reference->m12C);
+            reader.Read(&reference->m130);
+            reader.Read(&reference->m134);
+            reader.Read(&reference->m138);
+            reader.Read(&reference->m13C);
             break;
         case 5:
             window = (D2A_GroupData_unk*)d2a->fn_801EF36C(type, id);
@@ -426,22 +418,22 @@ extern "C" int fn_801FFA04(const char* file, int size, D2A_Data* d2a, D2A_Messag
     }
 
     for (unsigned int i = 0; i < d2a->mElements.mSize; i++) {
-        D2A_GroupData_unk* e = (D2A_GroupData_unk*)d2a->mElements.mData[(int)i];
+        D2A_GroupData_unk* e = (D2A_GroupData_unk*)d2a->mElements[(int)i];
         if ((int)e->mType == 5) {
             for (unsigned int j = 0; j < e->mChildren.mCount; j++) {
                 D2A_Common* child = d2a->fn_801EFA38(e->mChildren.mData[j]);
                 e->mChildren.mData[j] = (unsigned int)child;
-                child->fn_801ED910((D2A_Common*)e);
+                child->fn_801ED910(e);
             }
         }
     }
 
     if (table != 0) {
-        // inferred: the element through a reference (registers of 0x80200D5C)
+        // codegen: the element through a reference (registers of 0x80200D5C)
         D2A_MessageData_unk* element;
         D2A_MessageData_unk*& e = element;
         for (unsigned int i = 0; i < d2a->mElements.mSize; i++) {
-            e = (D2A_MessageData_unk*)d2a->mElements.mData[(int)i];
+            e = (D2A_MessageData_unk*)d2a->mElements[(int)i];
             if ((int)e->mType == 1) {
                 D2A_NameTable_unk& texts = e->mTexts.mTables[0];
                 for (int j = 0; j < texts.mCount; j++) {
@@ -528,7 +520,7 @@ extern "C" void fn_80200ED0(D2A_Reader_unk* reader, const char* name, D2A_Common
     }
 }
 
-#include "atn/D2A_Texture.h" // inferred: after the main loader (the texture header changes its registers)
+#include "atn/D2A_Texture.h" // codegen: after the main loader (the texture header changes its registers)
 
 // inferred: reads a texture element
 extern "C" void fn_80201794(D2A_Reader_unk* reader, const char* name, D2A_Common* element) {

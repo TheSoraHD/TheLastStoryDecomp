@@ -1,6 +1,7 @@
 // inferred: popups of the battle HUD (combo, critical, weapon skill, headshot, steal... d2anime
 // files in .rodata). Class from RTTI "PopupTask" (vtable 0x80794A84: dtor, vf0C, vf10, vf14).
 // Names invented.
+#include "macros.h"
 #include "game/PopupTask.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
@@ -21,25 +22,22 @@
 #include "game/PlayerTask.h"
 #include "game/CharaManager.h"
 #include "atn/TextTable_unk.h"
+#include "atn/NumberFormat_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/Font_unk.h"
+#include <stdlib.h>
+#include "atn/D2A_Message.h"
+#include "game/MenuHelpers_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "game/PlayerManager.h"
+#include "sdk/msl.h"
 
-extern "C" int rand();
-extern "C" GameTask* lbl_8087F430;
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: number of a text
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 extern "C" void* __construct_array(void* block, void (*ctor)(), void (*dtor)(), unsigned long size,
                                    unsigned long n);
-extern "C" void __destroy_arr(void* block, void (*dtor)(), unsigned long size, unsigned long n);
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
-extern "C" void fn_800D2338(atn::Task* task);                                   // inferred: deletes the task
-extern "C" unsigned int fn_800DC6B4(const char* s);                             // inferred: string hash
 // inferred: sets the value `index` of the pane `name` (as in game/MenuCommonTask.cpp)
 PopupTask* lbl_8087F8A8; // inferred: the instance (.sbss of this unit, 0x8087F8A8)
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
 
 
 extern "C" PopupTask* fn_8054A6E8(atn::Task* parent) {
@@ -297,27 +295,12 @@ static inline void PopupPlace_unk(PopupEntry_unk* e, PopupAnime_unk* PopupEntry_
     SetPaneValue_unk(&(e->*anime)->mTask->mData.m10, "basePoint", 3, sy);
     SetPaneValue_unk(&(e->*anime)->mTask->mData.m10, "basePoint", 4, z);
 }
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;                    // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
-extern "C" std::basic_string<wchar_t> fn_800A4450(void* pane, int a, int b); // inferred: text of a pane
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
 
-static inline float W_unk(void* f, float z, const wchar_t* s) {
+static inline float W_unk(atn::Font_unk* f, float z, const wchar_t* s) {
     return fn_8006EF48(f, z, s, 1, 1, 0.0f);
-}
-static inline atn::Vector3 TransOf_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 static inline void VAsg_unk(atn::Vector3& d, const atn::Vector3& s) {
     d = s;
@@ -345,7 +328,7 @@ void PopupTask::vf14() {
     for (PopupEntry_unk* e = mEntries.begin(); e != mEntries.end(); e++) {
         atn::Vector3 pos = e->m60;
         if (e->mB0 != 0) {
-            pos += TransOf_unk(e->mB0);
+            pos += GetNodePos_unk(e->mB0);
         }
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
         screen.x += e->m6C.x;
@@ -367,7 +350,7 @@ void PopupTask::vf14() {
         size *= mul;
         int value;
         unsigned int alpha = 0xFF000000;
-        if (((unsigned int)e->m14 & 0x40000) == 0x40000) {
+        if ((e->m14 & 0x40000) == 0x40000) {
             // inferred: kept inside the screen
             atn::Vector3 center(0.5f * (float)lbl_8087EEE0->mWidth, 0.5f * (float)lbl_8087EEE0->mHeight, 0.0f);
             float radius = 0.5f * (0.9f * (float)lbl_8087EEE0->mWidth);
@@ -395,7 +378,7 @@ void PopupTask::vf14() {
         switch (e->m10) {
         case 0:
         case 1:
-            if (((unsigned int)e->m14 & 8) != 8) {
+            if ((e->m14 & 8) != 8) {
                 alpha = (unsigned int)(255.0f * PopupFade_unk(e, 10.0f)) << 24;
             } else {
                 alpha = (unsigned int)(255.0f * PopupFade_unk(e, 10.0f)) << 24;
@@ -657,7 +640,7 @@ void PopupTask::vf14() {
             e->mAC->mTask->fn_801F465C(1);
             y -= 20.0f;
         }
-        if (((unsigned int)e->m14 & 0x400) == 0x400) {
+        if ((e->m14 & 0x400) == 0x400) {
             wcscpy(text, Txt_unk(0x6B));
             float s = 0.6f * size;
             float width = fn_8006EF48(lbl_8087EEC8, s, text, 1, 1, 0.0f);
@@ -668,13 +651,13 @@ void PopupTask::vf14() {
             lbl_8087EEB0->fn_80061824(x, y, z, s, s, text, alpha | 0xFFC040, 1, 4, 0.0f, 0, 0, 0.0f, 0.0f,
                 0xFF000000);
         }
-        if (((unsigned int)e->m14 & 1) != 1 && (((unsigned int)e->m14 & 8) == 8 || ((unsigned int)e->m14 & 0x8000) == 0x8000 ||
-                                  ((unsigned int)e->m14 & 0x40000000) == 0x40000000 || ((unsigned int)e->m14 & 0x100) == 0x100)) {
-            if (((unsigned int)e->m14 & 0x8000) == 0x8000) {
+        if ((e->m14 & 1) != 1 && ((e->m14 & 8) == 8 || (e->m14 & 0x8000) == 0x8000 ||
+                                  (e->m14 & 0x40000000) == 0x40000000 || (e->m14 & 0x100) == 0x100)) {
+            if ((e->m14 & 0x8000) == 0x8000) {
                 wcscpy(text, Txt_unk(0x73));
-            } else if (((unsigned int)e->m14 & 0x40000000) == 0x40000000) {
+            } else if ((e->m14 & 0x40000000) == 0x40000000) {
                 wcscpy(text, Txt_unk(0x83));
-            } else if (((unsigned int)e->m14 & 0x100) == 0x100) {
+            } else if ((e->m14 & 0x100) == 0x100) {
                 wcscpy(text, Txt_unk(0x85));
             } else {
                 wcscpy(text, Txt_unk(0x6F));
@@ -694,7 +677,7 @@ void PopupTask::vf14() {
             lbl_8087EEB0->fn_80061824(x, y, z, s, s, text, alpha | 0xFFC040, 1, 4, 0.0f, 0, 0, 0.0f, 0.0f,
                 0xFF000000);
         }
-        if (((unsigned int)e->m14 & 0x4000) == 0x4000) {
+        if ((e->m14 & 0x4000) == 0x4000) {
             wcscpy(text, Txt_unk(0x75));
             float s = 0.6f * size;
             float width = fn_8006EF48(lbl_8087EEC8, s, text, 1, 1, 0.0f);
@@ -705,7 +688,7 @@ void PopupTask::vf14() {
             lbl_8087EEB0->fn_80061824(x, y, z, s, s, text, alpha | 0xFFC040, 1, 4, 0.0f, 0, 0, 0.0f, 0.0f,
                 0xFF000000);
         }
-        if (((unsigned int)e->m14 & 0x200000) == 0x200000) {
+        if ((e->m14 & 0x200000) == 0x200000) {
             wcscpy(text, Txt_unk(0x77));
             float width = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
             y -= 1.2f * size;
@@ -724,15 +707,6 @@ void PopupTask::vf14() {
     }
 }
 
-// inferred: std::min of two floats
-static inline float MinF_unk(float a, float b) {
-    return a < b ? a : b;
-}
-
-// inferred: weak copy 0x801156C4 (GetSetConfig_unk__Fv)
-static inline SetConfig* GetSetConfig_unk() {
-    return SetConfig::sInstance;
-}
 
 
 // inferred: the anime `n` of m16E8, taken from the popups of the same source and owner (by
@@ -897,7 +871,8 @@ void PopupTask::fn_8054D794(int kind, const wchar_t* text, const atn::Vector3* p
                 for (int n = combo - 1; n > 0; n--) {
                     pitch *= 1.122462f;
                 }
-                sound.fn_800CB688(MinF_unk(pitch, 2.0f), 0);
+                float limited = MIN(pitch, 2.0f);
+                sound.fn_800CB688(limited, 0);
             }
         }
         if ((flags & 0x200) == 0x200) {

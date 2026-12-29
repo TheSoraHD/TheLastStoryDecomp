@@ -8,35 +8,11 @@
 #include "atn/Scene.h"
 #include "atn/Light_unk.h"
 #include "atn/AABB_unk.h"
+#include "sdk/gxvert.h"
+#include "atn/ColorF_unk.h"
+#include "atn/Helpers_unk.h"
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-
-// inferred: GX functions not in atn/GXDecl.h (enums as int)
-extern "C" {
-void GXBegin(int type, int fmt, unsigned short count);
-void GXClearVtxDesc();
-void GXSetVtxDesc(int attr, int type);
-void GXSetVtxAttrFmt(int fmt, int attr, int count, int type, unsigned char frac);
-void GXLoadPosMtxImm(const Mtx m, unsigned int id);
-void GXSetCurrentMtx(unsigned int id);
-}
-
-// inferred: write gather pipe of the GX FIFO
-union LensWGPipe_unk {
-    float f;
-    unsigned int u;
-};
-#define GXWGFifo (*(volatile LensWGPipe_unk*)0xCC008000)
-
-
-// inferred: debug menu entries
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-
-
-
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 // inferred: screen limits and alpha range (.sdata of this unit, values of the original; the zeros stay in .sdata
 // with explicit_zero_data)
@@ -50,15 +26,8 @@ extern "C" float lbl_8087D750 = 0.0f;
 #pragma pop
 extern "C" float lbl_8087D754 = 1.0f;
 
-// inferred: RGBA color of an element
-struct LensColor_unk {
-    LensColor_unk() {}
-    LensColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
-
 // inferred: sets the color of an element (its m0C-m18 fields)
-inline void LensSetColor_unk(atn::LensFlareElem* e, const LensColor_unk& c) {
+inline void LensSetColor_unk(atn::LensFlareElem* e, const ColorF_unk& c) {
     e->m0C = c.r;
     e->m10 = c.g;
     e->m14 = c.b;
@@ -74,30 +43,12 @@ inline atn::MindowsFolder* LensCreateGroup_unk(ResHandle& handle, atn::MindowsFo
     return 0;
 }
 
-// inferred: one vertex of the flare quad fan (position, ARGB color, uv)
-// inferred: vertex writes of the GX library (GXPosition3f32, GXColor1u32, GXTexCoord2f32); names invented
-inline void LensPos_unk(float x, float y, float z) {
-    GXWGFifo.f = x;
-    GXWGFifo.f = y;
-    GXWGFifo.f = z;
-}
-inline void LensCol_unk(unsigned int c) {
-    GXWGFifo.u = c;
-}
-inline void LensUV_unk(float x, float y) {
-    GXWGFifo.f = x;
-    GXWGFifo.f = y;
-}
-inline unsigned int LensToByte_unk(const float& f) {
-    return f >= 1.0f ? 0xFF : (f <= 0.0f ? 0 : (unsigned int)(255.0f * f + 0.5f));
-}
-
 // inferred: ARGB value of a color; name invented
-inline unsigned int LensPack_unk(const LensColor_unk& color) {
-    unsigned int r = LensToByte_unk(color.r);
-    unsigned int g = LensToByte_unk(color.g);
-    unsigned int b = LensToByte_unk(color.b);
-    unsigned int a = LensToByte_unk(color.a);
+inline unsigned int LensPack_unk(const ColorF_unk& color) {
+    unsigned int r = ToU8_unk(color.r);
+    unsigned int g = ToU8_unk(color.g);
+    unsigned int b = ToU8_unk(color.b);
+    unsigned int a = ToU8_unk(color.a);
     return (a << 24) | (r << 16) | (g << 8) | b;
 }
 
@@ -109,11 +60,6 @@ struct LensVertex_unk {
     unsigned int mColor;
     atn::Vector2_unk mUV;
 };
-
-// inferred: clamps v to [min, max]
-inline float LensClamp_unk(const float& v, const float& min, const float& max) {
-    return v < min ? min : (v > max ? max : v);
-}
 
 namespace atn {
 
@@ -130,7 +76,7 @@ LensFlare::LensFlare(int arg, int count, const Vector3& pos, float size) : m04(a
         e->m08 = 0.0f;
         e->m04 = 0.0f;
         e->m00 = 0;
-        LensSetColor_unk(e, LensColor_unk(1.0f, 1.0f, 1.0f, 1.0f));
+        LensSetColor_unk(e, ColorF_unk(1.0f, 1.0f, 1.0f, 1.0f));
         char name[0x100];
         sprintf(name, "Flare %d", i);
         atn::MindowsFolder* elemGroup = group->fn_8008937C(name);
@@ -157,16 +103,12 @@ void LensFlare::fn_80077534() {
     atn::RenderManager::instance_->AddRender(this, 0xC, 0.0f);
 }
 
-// inferred: opposite vector (name invented)
-static inline Vector3 LensNeg_unk(const Vector3& v) {
-    return Vector3(-v.x, -v.y, -v.z);
-}
 void LensFlare::vf10(RenderManager* arg) {
     RenderManager* camera = arg;
     camera->fn_800BDB40(0);
     if (m04 == 1) {
         atn::Light* light = camera->mScene->GetLight(0);
-        Vector3 dir = LensNeg_unk(light->mDir);
+        Vector3 dir = Neg_unk(light->mDir);
         mPos = camera->mCamera.mPos + dir * 800.0f;
     }
     atn::Sphere sphere;
@@ -185,20 +127,20 @@ void LensFlare::vf10(RenderManager* arg) {
             float area = (screen.mMin.x - screen.mMax.x) * (screen.mMin.y - screen.mMax.y);
             float width = lbl_8087EEE0->mWidth;
             float height = lbl_8087EEE0->mHeight;
-            screen.mMin.x = LensClamp_unk(screen.mMin.x, lbl_8087D740, width);
-            screen.mMin.y = LensClamp_unk(screen.mMin.y, lbl_8087D744, height);
-            screen.mMax.x = LensClamp_unk(screen.mMax.x, lbl_8087D748, width);
-            screen.mMax.y = LensClamp_unk(screen.mMax.y, lbl_8087D74C, height);
+            screen.mMin.x = ClampF_unk(screen.mMin.x, lbl_8087D740, width);
+            screen.mMin.y = ClampF_unk(screen.mMin.y, lbl_8087D744, height);
+            screen.mMax.x = ClampF_unk(screen.mMax.x, lbl_8087D748, width);
+            screen.mMax.y = ClampF_unk(screen.mMax.y, lbl_8087D74C, height);
             float left = (screen.mMin.x - screen.mMax.x) * (screen.mMin.y - screen.mMax.y) / area;
             float alpha = (1.0f - visible) - (1.0f - left);
-            fn_80078938(LensClamp_unk(alpha, lbl_8087D750, lbl_8087D754));
+            fn_80078938(ClampF_unk(alpha, lbl_8087D750, lbl_8087D754));
         }
     }
 }
 
 } // namespace atn
 
-// inferred: half size of the sun quad (name invented). An ordinary function, inlined in fn_80078938 and removed by the linker: its constant
+// codegen: half size of the sun quad (name invented). An ordinary function, inlined in fn_80078938 and removed by the linker: its constant
 // is in the pool (0x80880AF0) before those of fn_8007786C
 float LensSunSize_unk() {
     return 50.0f;
@@ -206,7 +148,7 @@ float LensSunSize_unk() {
 
 // inferred: draws one flare element as a fan of 8 triangles around center
 extern "C" void fn_8007786C(const atn::Vector3& center, const atn::Vector3& right, const atn::Vector3& up,
-                            const LensColor_unk& color) {
+                            const ColorF_unk& color) {
     LensVertex_unk v[10] = {
         LensVertex_unk(center, LensPack_unk(color), atn::Vector2_unk(0.0f, 1.0f)),
         LensVertex_unk(center + right, LensPack_unk(color), atn::Vector2_unk(0.0f, 0.0f)),
@@ -221,15 +163,15 @@ extern "C" void fn_8007786C(const atn::Vector3& center, const atn::Vector3& righ
     };
     GXBegin(0xA0, 0, 10);
     for (int i = 0; i < 10; i++) {
-        LensPos_unk(v[i].mPos.x, v[i].mPos.y, v[i].mPos.z);
-        LensCol_unk((v[i].mColor << 8) | (v[i].mColor >> 24));
-        LensUV_unk(v[i].mUV.x, v[i].mUV.y);
+        GXPosition3f32(v[i].mPos.x, v[i].mPos.y, v[i].mPos.z);
+        GXColor1u32((v[i].mColor << 8) | (v[i].mColor >> 24));
+        GXTexCoord2f32(v[i].mUV.x, v[i].mUV.y);
     }
 }
 
 namespace atn {
 
-// inferred: accessors of the render manager's camera and free vector operations (names invented). The sun quad depends on them: with the
+// codegen: accessors of the render manager's camera and free vector operations (names invented). The sun quad depends on them: with the
 // members of Vector3, or one accessor less, its instructions and registers come out in another order
 static inline const Camera& LensCamera_unk(const RenderManager* rm) { return rm->mCamera; }
 static inline const Vector3& LensEye_unk(const Camera& camera) { return camera.mPos; }
@@ -238,12 +180,12 @@ static inline Vector3 LensAdd_unk(const Vector3& a, const Vector3& b) { return V
 static inline Vector3 LensSub_unk(const Vector3& a, const Vector3& b) { return Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
 static inline Vector3 LensMul_unk(const Vector3& a, float s) { return Vector3(a.x * s, a.y * s, a.z * s); }
 
-// inferred: draws the elements along the line from the screen center to the sun (`alpha`: their opacity); the
+// codegen: draws the elements along the line from the screen center to the sun (`alpha`: their opacity); the
 // quad of the sun itself is built but not drawn (dead code of the original)
 void LensFlare::fn_80078938(float alpha) {
     RenderManager* rm = RenderManager::instance_;
     Light* light = rm->mScene->GetLight(0);
-    Vector3 dir = LensNeg_unk(light->mDir);
+    Vector3 dir = Neg_unk(light->mDir);
     float halfY = LensSunSize_unk();
     const float& size = LensSunSize_unk();
     float halfX = size;
@@ -299,7 +241,7 @@ void LensFlare::fn_80078938(float alpha) {
             right.y *= height / width;
             Vector3 up = axisX * e->m04;
             fn_8007786C(Vector3(0.5f * width, 0.5f * height, 0.0f) + toSun * e->m08, right, up,
-                        LensColor_unk(e->m0C, e->m10, e->m14, alpha));
+                        ColorF_unk(e->m0C, e->m10, e->m14, alpha));
         }
     }
 }

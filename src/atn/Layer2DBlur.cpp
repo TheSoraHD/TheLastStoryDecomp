@@ -3,21 +3,14 @@
 #include "atn/Layer2DBlur.h"
 #include "atn/GXDecl.h"
 #include "atn/RenderManager.h"
+#include <math.h>
+#include "atn/Helpers_unk.h"
 
-extern "C" double sin(double x);
-extern "C" double cos(double x);
-// inferred: float wrappers of sin/cos (inlined: the target reloads lbl_8087EFA8 after each call)
-static inline float SinF_unk(float x) { return sin(x); }
-static inline float CosF_unk(float x) { return cos(x); }
-
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: blur size (read after the sin/cos call of each argument, as in the target); names invented
 static inline float BlurWidth_unk(const atn::RenderConfig* r) { return r->m418; }
 static inline float BlurHeight_unk(const atn::RenderConfig* r) { return r->m41C; }
 #include "atn/PostFxManager.h"
-extern "C" void fn_800A981C(GXTexObj* src, void* dst, int width, int height, int format, void* arg5, int arg6,
-                            float offsetX, float offsetY); // inferred: directional blur pass
+#include "atn/PostFx.h"
 
 namespace atn {
 

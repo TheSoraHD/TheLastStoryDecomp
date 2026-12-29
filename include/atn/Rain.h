@@ -7,22 +7,13 @@ class MindowsFolder;
 
 #include "math/Vec.h"
 #include "atn/Camera_unk.h"
+#include "atn/Color.h"
 #include "atn/Memory.h"
 #include "atn/IRender.h"
 
 struct Frustum_unk;
 
 namespace atn {
-
-// inferred: RGBA color with by-value operators (name invented)
-struct RainColor_unk {
-    RainColor_unk() {}
-    RainColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    RainColor_unk operator-(const RainColor_unk& o) const { return RainColor_unk(r - o.r, g - o.g, b - o.b, a - o.a); }
-    RainColor_unk operator+(const RainColor_unk& o) const { return RainColor_unk(r + o.r, g + o.g, b + o.b, a + o.a); }
-    RainColor_unk operator*(float f) const { return RainColor_unk(r * f, g * f, b * f, a * f); }
-    float r, g, b, a;
-};
 
 // inferred: one drop (0x18 bytes)
 struct RainDrop_unk {
@@ -96,7 +87,7 @@ public:
     int m04;
     RainDrops_unk mDrops; // 0x08
     Vector3 mDirection;   // 0x14
-    RainColor_unk mColor; // 0x20
+    Color mColor; // 0x20
     RainBox_unk mArea;    // 0x30
     int mCount;           // 0x48
     float mMinSpeed;      // 0x4C

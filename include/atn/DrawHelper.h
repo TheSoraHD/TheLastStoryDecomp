@@ -38,7 +38,7 @@ public:
         }
     }
 
-    // inferred: a draw command placed in the buffer (inlined in every command of atn/ComDrawTexture);
+    // codegen: a draw command placed in the buffer (inlined in every command of atn/DrawHelper.cpp);
     // names invented. The size is rounded up as in NewArray_unk (ComDrawTextureMask: 0x1C on the stack of
     // MiniMapTask::vf10, 0x20 here)
     template <class U>
@@ -84,7 +84,7 @@ public:
 
     static void fn_8005DD60(); // inferred: creates the singleton
 
-    // Commands of atn/ComDrawTexture (vtables and RTTI there), nested: with the implicit destructors the weak copies at
+    // Commands of atn/DrawHelper.cpp (vtables and RTTI there), nested: with the implicit destructors the weak copies at
     // the end of atn/DrawHelper (0x80068B70 on) come out in the order of the original
     class DrawCommand : public IRender {
     public:
@@ -131,7 +131,7 @@ public:
         Texture_unk* mTex0;          // 0x0C
         Texture_unk* mTex1;          // 0x10
         unsigned char m14;
-        int m18; // inferred: the object is 0x1C bytes (stack frame of MiniMapTask::vf10)
+        int m18; // codegen: the object is 0x1C bytes (stack frame of MiniMapTask::vf10)
     };
     class ComDrawTextureMono : public ComDrawTexture {
     public:
@@ -215,33 +215,51 @@ public:
         int m34;                         // inferred: blend type
     };
 
-    // Used only inside atn/ComDrawTexture.
-    void fn_8005E000(unsigned int color, GXTexObj* tex, int mode, int arg, float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1);
-    void fn_8005EDF0(unsigned int color, void* tex, int arg, int flags, float x, float y, float z, float w, float h, float rot, float u0, float v0, float u1, float v1);
-    void fn_8005EE38(unsigned int color, void* texture0, void* texture1, int mode, float x, float y, float z, float w, float h, float rot, float u0, float v0, float u1, float v1, float s0, float s1, float s2, float s3);
-    void fn_8005EEE0(unsigned int color, void* tex, int arg, int flags, float x, float y, float z, float w, float h, float cx, float cy, float rot, float u0, float v0, float u1, float v1);
+    // Used only inside atn/DrawHelper.cpp.
+    void fn_8005E000(unsigned int color, GXTexObj* tex, int mode, int arg, float x, float y, float z, float w, float h,
+                     float u0, float v0, float u1, float v1);
+    void fn_8005EDF0(unsigned int color, void* tex, int arg, int flags, float x, float y, float z, float w, float h,
+                     float rot, float u0, float v0, float u1, float v1);
+    void fn_8005EE38(unsigned int color, void* texture0, void* texture1, int mode, float x, float y, float z, float w,
+                     float h, float rot, float u0, float v0, float u1, float v1, float s0, float s1, float s2,
+                     float s3);
+    void fn_8005EEE0(unsigned int color, void* tex, int arg, int flags, float x, float y, float z, float w, float h,
+                     float cx, float cy, float rot, float u0, float v0, float u1, float v1);
     void fn_80062F7C(unsigned int segments, unsigned int color, float x, float y, float z, float a, float radius, float b, float rot);
     void fn_80064F00(const DrawTexVertex_unk* src, int n, int prim, int a, int b, float z);
-    void fn_8005E40C(unsigned int color, void* tex, int arg, int flags, float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1);
+    void fn_8005E40C(unsigned int color, void* tex, int arg, int flags, float x, float y, float z, float w, float h,
+                     float u0, float v0, float u1, float v1);
 
-    // Drawing commands (atn/ComDrawTexture). Names and parameter names unknown (fn_<addr>);
-    // inferred: parameter types and order fixed from the asm (r4.. / f1.. usage) and the
+    // Drawing commands (atn/DrawHelper.cpp). Names and parameter names unknown (fn_<addr>);
+    // codegen: parameter types and order fixed from the asm (r4.. / f1.. usage) and the
     // calls in the game; int and float arguments use separate registers, so only the order
     // inside each class matters for the ABI. Vectors by const reference: several callers pass
     // temporaries (game/Em310Gargoyle, game/TeamAIManager).
     void fn_8005DED8(int bufSize, const std::basic_string<char, std::char_traits<char>, std::allocator<char> >& fontName);
     void fn_8005DF90(unsigned int color, GXTexObj* obj, int arg, float x, float y, float z, float w, float h);
     void fn_8005DFC8(unsigned int color, Texture_unk* tex, int arg, float x, float y, float z, float w, float h);
-    void fn_8005E3E4(unsigned int color, void* tex, float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1, int arg, int flags);
-    void fn_8005E7F4(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1);
-    void fn_8005E838(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1, float s0, float s1, float s2, float s3, int mode);
+    void fn_8005E3E4(unsigned int color, void* tex, float x, float y, float z, float w, float h, float u0, float v0,
+                     float u1, float v1, int arg, int flags);
+    void fn_8005E7F4(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h,
+                     float u0, float v0, float u1, float v1);
+    void fn_8005E838(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h,
+                     float u0, float v0, float u1, float v1, float s0, float s1, float s2, float s3, int mode);
     void fn_8005ED6C(unsigned int color, Texture_unk* tex, float z);
-    void fn_8005EEA0(unsigned int color, void* texture, float x, float y, float z, float w, float h, float scaleX, float scaleY, float rotation, float u0, float v0, float u1, float v1, int blend, unsigned int flags);
-    void fn_8005F36C(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h, float scaleX, float scaleY, float rotation, float u0, float v0, float u1, float v1, float s0, float s1, float s2, float s3, int blend);
-    void fn_8005F90C(unsigned int color, void* texture, float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1);
-    void fn_8005FD80(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1, float s0, float s1, float s2, float s3);
-    void fn_800602E8(unsigned int color, void* texture, float x, float y, float z, float w, float h, float scaleX, float scaleY, float rotation, float u0, float v0, float u1, float v1);
-    void fn_800607C0(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h, float scaleX, float scaleY, float rotation, float u0, float v0, float u1, float v1, float s0, float s1, float s2, float s3);
+    void fn_8005EEA0(unsigned int color, void* texture, float x, float y, float z, float w, float h, float scaleX,
+                     float scaleY, float rotation, float u0, float v0, float u1, float v1, int blend,
+                     unsigned int flags);
+    void fn_8005F36C(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h,
+                     float scaleX, float scaleY, float rotation, float u0, float v0, float u1, float v1, float s0,
+                     float s1, float s2, float s3, int blend);
+    void fn_8005F90C(unsigned int color, void* texture, float x, float y, float z, float w, float h, float u0, float v0,
+                     float u1, float v1);
+    void fn_8005FD80(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h,
+                     float u0, float v0, float u1, float v1, float s0, float s1, float s2, float s3);
+    void fn_800602E8(unsigned int color, void* texture, float x, float y, float z, float w, float h, float scaleX,
+                     float scaleY, float rotation, float u0, float v0, float u1, float v1);
+    void fn_800607C0(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h,
+                     float scaleX, float scaleY, float rotation, float u0, float v0, float u1, float v1, float s0,
+                     float s1, float s2, float s3);
     // inferred: drawing of a rectangle (four parameter names, as many as the methods above lost with their real
     // signatures: the @N labels of the units that include this header stay the same)
     typedef void (*QuadFunc_unk)(float x, float y, float w, float h);
@@ -251,8 +269,11 @@ public:
     void fn_800616C0(float x, float y, float z, float w, float h, const char* text, unsigned int color, float f6, int a, int b, int c);
     void fn_80061824(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color,
                      int a, int b, float f6, int c, int d, float f7, float f8, unsigned int color2);
-    void fn_80061AE4(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color, int a, int b, int c, int d, unsigned int color2, float f6, float f7, float f8, float clipX, float clipW, float clipScale);
-    void fn_80061E2C(float x, float y, float z, float w, float h, unsigned int color, void* tex0, void* tex1, int arg, float offsetX, float offsetY, float scaleX, float scaleY);
+    void fn_80061AE4(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color, int a, int b,
+                     int c, int d, unsigned int color2, float f6, float f7, float f8, float clipX, float clipW,
+                     float clipScale);
+    void fn_80061E2C(float x, float y, float z, float w, float h, unsigned int color, void* tex0, void* tex1, int arg,
+                     float offsetX, float offsetY, float scaleX, float scaleY);
     void fn_80062908(ColliObject* colli, int a, int b, int c, int d, float arg);
     void fn_8006297C(ColliTree* colli, int a, int b, int c, int d, float arg);
     void fn_800629F0(const Vector3& center, const Vector3& size, float arg, unsigned int color, const Matrix3x4* mtx);
@@ -281,5 +302,11 @@ public:
 } // namespace atn
 
 extern "C" atn::DrawHelper* lbl_8087EEB0; // inferred: DrawHelper singleton
+
+// codegen: accessor of the singleton (weak copy fn_800F7250 in other units; read through it the
+// pointer is reloaded in the registers of the original)
+static inline atn::DrawHelper* GetDrawHelper_unk() {
+    return lbl_8087EEB0;
+}
 
 #endif

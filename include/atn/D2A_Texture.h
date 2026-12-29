@@ -8,7 +8,7 @@ namespace atn {
 
 class D2A_Data;
 
-// inferred: animated UV values of a texture; a type of its own (the reserve of D2A_Layout_unk::mTextureAnims
+// codegen: animated UV values of a texture; a type of its own (the reserve of D2A_Layout_unk::mTextureAnims
 // has its own string pool, 0x8087DB00, apart from the D2A_Anim_unk<4> one of D2A_Common); name invented
 struct D2A_TexAnim_unk : D2A_Anim_unk<4> {};
 

@@ -2,32 +2,14 @@
 #include "atn/LoadManager.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
+#include "atn/Util_unk.h"
+#include "sdk/msl.h"
+#include <string.h>
+#include <stdlib.h>
+#include "db/MapIdTable_unk.h"
 
-extern "C" int atoi(const char* s);
-extern "C" char* strchr(const char* s, int c);
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
-
-// inferred: splits a map id into its kind and two numbers (db/MapIdTable_unk.cpp)
-extern "C" bool fn_80216AFC(const char* id, int* type, int* map, int* point);
 
 #include "db/MapLink_unk.h"
-
-// inferred: how a map link is shown (2 bytes)
-struct MapLinkDisp_unk {
-    MapLinkDisp_unk() : mKind(0), mBold(0) {}
-    bool operator==(const MapLinkDisp_unk& other) const { return mKind == other.mKind && mBold == other.mBold; }
-
-    signed char mKind;
-    unsigned char mBold : 1; // inferred: "bold"
-};
 
 // inferred: one row of /boot/maplink_jump.csv or /boot/maplink_disp.csv (0x78 bytes): the indices of
 // the cell of each column
@@ -74,11 +56,11 @@ static int sDispRowCount;
 static MapLinkName_unk* sNames;
 static int sNameCount;
 
-// inferred: size and element of a vector; the searches read them one inline level down (the counter is a
+// codegen: size and element of a vector; the searches read them one inline level down (the counter is a
 // named local, below the temporaries of the loop)
 template <class T>
 static inline unsigned int SizeOf_unk(const atn::SimpleVector<T>& vector) {
-    return vector.mSize;
+    return vector.size();
 }
 template <class T>
 static inline const T& At_unk(const atn::SimpleVector<T>& vector, unsigned int i) {
@@ -287,7 +269,7 @@ static inline int FindColumn_unk(int id) {
     int found = -1;
     int i = 0;
     const int* column = sColumns.mData;
-    for (; i < (int)sColumns.mSize; i++) {
+    for (; i < (int)sColumns.size(); i++) {
         if (id == *column) {
             found = i;
             break;
@@ -303,9 +285,9 @@ extern "C" MapLinkJump_unk* fn_80216544(int id, int a, int b) {
     if (column >= 0) {
         MapLinkJumpRow_unk* row = FindRow_unk(a, b, sJumpRows, sJumpRowCount);
         if (row != 0) {
-            return &sJumps.mData[row->mCells[column]];
+            return &sJumps[row->mCells[column]];
         }
-        return &sJumps.mData[sJumpRows->mCells[column]];
+        return &sJumps[sJumpRows->mCells[column]];
     }
     return 0;
 }
@@ -316,9 +298,9 @@ extern "C" MapLinkDisp_unk* fn_80216700(int id, int a, int b) {
     if (column >= 0) {
         MapLinkDispRow_unk* row = FindRow_unk(a, b, sDispRows, sDispRowCount);
         if (row != 0) {
-            return &sDisps.mData[row->mCells[column]];
+            return &sDisps[row->mCells[column]];
         }
-        return &sDisps.mData[sDispRows->mCells[column]];
+        return &sDisps[sDispRows->mCells[column]];
     }
     return 0;
 }
@@ -344,12 +326,12 @@ extern "C" int fn_80216908(int id) {
 
 // inferred: column id of an index, -1 if none
 extern "C" int fn_80216954(int index) {
-    if (0 > index || (int)sColumns.mSize <= index) {
+    if (0 > index || (int)sColumns.size() <= index) {
         return -1;
     }
-    return sColumns.mData[index];
+    return sColumns[index];
 }
 
 extern "C" int fn_80216988() {
-    return sColumns.mSize;
+    return sColumns.size();
 }

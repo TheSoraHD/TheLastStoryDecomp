@@ -10,25 +10,16 @@
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
 #include "math/VecAssign_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayerManager.h"
+#include "gmk/GimmickHelpers_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-// inferred: next character of the player list (0x14AC)
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
-extern "C" GameTask* lbl_8087F430;
-// inferred: finds the place where `chara` stands in the route tables
 
 #include "game/GameUI.h"
-extern "C" GameUI* lbl_8087F490;
+#include "chr/ControlHelpers_unk.h"
 
 
 // inferred: plays an effect at the gimmick (name invented)
@@ -46,10 +37,6 @@ inline void PlayEfp2_unk(GimmickCommon* owner, atn::EfpFile* efp, int arg) {
     lbl_8087F3C0->mSystem.mLayer = 0;
 }
 
-// inferred: names invented
-static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }
-static inline void SetRot_unk(CharaTask* chara, const atn::Vector3& rot) { chara->mRot = rot; }
-
 // inferred: direction behind a rotation around y (name invented)
 inline atn::Vector3 Back_unk(CharaTask* chara) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
@@ -57,11 +44,6 @@ inline atn::Vector3 Back_unk(CharaTask* chara) {
     PSMTXRotRad(mtx, 'y', chara->mRot.y);
     PSMTXMultVec(mtx, &dir, &dir);
     return atn::Vector3(-dir.x, -dir.y, -dir.z);
-}
-
-// inferred: name invented
-static inline float LenSq_unk(atn::Vector3 v) {
-    return PSVECSquareMag(&v);
 }
 
 namespace gmk {
@@ -88,9 +70,7 @@ GimmickCommon* LottaSummon::fn_8043A850(atn::Task* parent, GimmickDesc_unk* desc
 }
 
 LottaSummon::~LottaSummon() {
-    if (lbl_8087F3C0 != 0) {
-        lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-    }
+    StopEffects_unk(this);
 }
 
 int LottaSummon::vf0C() {
@@ -134,7 +114,7 @@ void LottaSummon::vf10() {
                 atn::Vector3 rot;
                 if (routes != 0 && ((GameScene*)routes)->fn_803CCA84(mNpc, &pos, &rot) != 0) {
                     SetPos_unk(mNpc, pos);
-                    SetRot_unk(mNpc, rot);
+                    mNpc->mRot = rot;
                 }
                 mNpc = 0;
             }
@@ -143,7 +123,7 @@ void LottaSummon::vf10() {
             mNear = 0;
             PlayerTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
             if (player != 0) {
-                if (LenSq_unk(player->mPos - m6C) < 256.0f) {
+                if ((player->mPos - m6C).LengthSq_unk() < 256.0f) {
                     if (lbl_8087F430 != 0) {
                         lbl_8087F430->fn_803750E4(0x1BD);
                     }
@@ -167,10 +147,10 @@ void LottaSummon::vf10() {
             for (CharaTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = static_cast<PlayerTask*>(chara)->mNext) {
                 if (chara->CanAct_unk()) {
                     atn::Vector3 d = chara->mPos - m6C;
-                    float len = PSVECSquareMag(&d);
+                    float len = d.LengthSq_unk();
                     if (!(len >= 256.0f)) {
                         if (!((float)__fabs(len) < 1.1920929e-7f) && len > 4.0f) {
-                            PSVECNormalize(&d, &d);
+                            d.Normalize_unk();
                         } else {
                             atn::VecAssign_unk(d, Back_unk(chara));
                         }
@@ -195,7 +175,7 @@ int LottaSummon::vf1C() {
 }
 
 void LottaSummon::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     int count = 1;
     do {
         const char* field = csv.fn_8005B9CC();
@@ -288,25 +268,12 @@ void LottaSummon::vf70(int state) {
 void LottaSummon::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
-    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
-    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80087994("isShow", &m9C, 0, 0);
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
+    AddBaseMenu_unk(this, group);
 }
 
 int LottaSummon::vf60() {
-    int ret = 0;
-    if (m54 == 2 && mEnabled != 0 && mNear != 0) {
-        ret = 1;
-    }
-    return ret;
+    return m54 == 2 && mEnabled != 0 && mNear != 0;
 }
 
 } // namespace gmk

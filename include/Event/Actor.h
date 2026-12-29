@@ -67,7 +67,7 @@ struct ActorAnim_unk {
 
 // inferred: eye movement of an actor (0x34 bytes at 0x18C, cleared by its constructor; names invented)
 struct ActorEyes_unk {
-    // inferred: nobody reads `none` (the compiler drops it): two more uses of -1 in front of the memset are what puts the
+    // codegen: nobody reads `none` (the compiler drops it): two more uses of -1 in front of the memset are what puts the
     // vtable of Event::Actor in r3 and stores it before the arguments of the memset (0x8000D5B0-0x8000D5D0)
     ActorEyes_unk() {
         int none[2] = {-1, -1};
@@ -146,7 +146,7 @@ struct Actor : public CommonData {
                      int arg6, float weight, float angle);
     void SetWait_unk(unsigned int v) { mWait_unk = v; } // inferred: inlined setter
     unsigned int GetWait_unk() const { return mWait_unk; }
-    // inferred: accessors called out of line by Event/ActionActorPosition (weak copies 0x80551D74-0x805521D8;
+    // codegen: accessors called out of line by Event/ActionActorPosition (weak copies 0x80551D74-0x805521D8;
     // names invented). Defined in that file: a new inline body in this header renumbers the @N labels of
     // every file that includes it.
     inline bool IsState6_unk() const;

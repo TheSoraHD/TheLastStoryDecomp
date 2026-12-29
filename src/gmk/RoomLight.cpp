@@ -4,15 +4,10 @@
 #include <boost/function.hpp>
 #include "game/MapManager.h"
 #include "atn/RenderManager.h"
+#include "atn/Util_unk.h"
+#include "math/Constants_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-
-namespace atn {
-struct Camera;
-}
 typedef atn::Camera Camera_unk;
 
 // inferred: sets the light of a map part (callback of fn_80491528)
@@ -93,7 +88,7 @@ int RoomLight::vf1C() {
 }
 
 void RoomLight::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -133,7 +128,7 @@ void RoomLight::vf20() {
             float y = fn_800DC288(csv.fn_8005B9CC());
             float z = fn_800DC288(csv.fn_8005B9CC());
             atn::Vector3 dir(x, y, z);
-            if (PSVECSquareMag(&dir) > 0.0001f) {
+            if (dir.LengthSq_unk() > 0.0001f) {
                 mLight.mDir = atn::Vector3(x, y, z).GetNormalize();
             } else {
                 mLight.mDir = lbl_807C7030;
@@ -161,17 +156,8 @@ int RoomLight::vf40(GimmickMsg_unk* msg) {
 void RoomLight::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
-    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
-    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80087994("isShow", &m9C, 0, 0);
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
+    AddBaseMenu_unk(this, group);
     group->fn_800874C8("locData", &m58, 0, 99, 1, 0, 0);
     mB0.fn_803F11F8(group);
     group->fn_80087BB4("MinSize", &mMinSize, -9999.0f, 9999.0f, 0.25f, 0, 0);

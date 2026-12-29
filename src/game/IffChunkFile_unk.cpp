@@ -1,9 +1,8 @@
 // inferred: reader of chunk files (see include/game/ChunkFile_unk.h). Real file name unknown: the
 // link order puts it between game/HomingBullet and the item manager. Names invented.
 #include "game/ChunkFile_unk.h"
+#include "atn/FileUtil_unk.h"
 
-extern "C" int fn_8006969C(); // inferred: the platform is big endian
-extern "C" bool fn_800696B4(); // inferred: the platform is little endian
 
 // inferred: byte swap written with the rlwimi intrinsic (slwi + three rlwimi in the original)
 static inline unsigned int Swap32_unk(unsigned int x) {
@@ -19,7 +18,7 @@ static inline void SwapInPlace_unk(unsigned int* p) {
     *(unsigned int*)q = Swap32_unk(*(unsigned int*)q);
 }
 
-// inferred: the same swap for signed fields (offsets m14 and m18 of the header, chunk types), written with masks
+// codegen: the same swap for signed fields (offsets m14 and m18 of the header, chunk types), written with masks
 // on its own parameter: the original takes the value in r0 and the address in r5 only for those three
 static inline int SwapInt_unk(int v) {
     v = (v << 24) | (((unsigned int)v >> 8) & 0xFF00) | ((unsigned int)v >> 24) | ((v << 8) & 0xFF0000);
@@ -66,7 +65,7 @@ ChunkFile_unk::ChunkFile_unk(void* data, unsigned int magic)
         m1C = (char*)p + *p;
         unsigned int n = t[0];
         for (unsigned int i = 0; i < n; i++, e++) {
-            unsigned int* q = (unsigned int*)((char*)e + (int)*e);
+            unsigned int* q = (unsigned int*)((char*)e + *e);
             if (*q != 0) {
                 *q = (unsigned int)((char*)q + *q);
             }
@@ -89,8 +88,8 @@ ChunkFile_unk::ChunkFile_unk(void* data, unsigned int magic)
             unsigned int v = *e;
             __stwbrx(v, e, 0);
             unsigned int off = Swap32_unk(v);
-            unsigned int w = *(unsigned int*)((char*)e + (int)off);
-            unsigned int* q = (unsigned int*)((char*)e + (int)off);
+            unsigned int w = *(unsigned int*)((char*)e + off);
+            unsigned int* q = (unsigned int*)((char*)e + off);
             if (w != 0) {
                 *q = (unsigned int)q + Swap32_unk(w);
             }

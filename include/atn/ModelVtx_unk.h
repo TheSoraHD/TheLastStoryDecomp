@@ -5,7 +5,7 @@
 // drawn by atn/ModelDraw_unk. Names invented.
 
 // inferred: vertex array of a mesh: GX attribute, data and stride (12 bytes; GX_VA_NULL ends the list)
-struct DrawArray_unk {
+struct VtxArray_unk {
     int m00; // inferred: attribute (0xFF ends the list)
     void* m04;
     int m08;

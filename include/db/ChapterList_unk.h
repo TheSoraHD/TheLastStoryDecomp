@@ -22,4 +22,8 @@ extern "C" ChapterEntry_unk* fn_802085E0(int type, int map);
 extern "C" ChapterEntry_unk* fn_80208634(int type, int map, int point);
 extern "C" ChapterEntry_unk* fn_80208694(int value); // inferred: chapter of a chapter value
 
+extern "C" void fn_80207F80();
+extern "C" ChapterEntry_unk* fn_80208714(int index);
+extern "C" int fn_80208740();
+
 #endif

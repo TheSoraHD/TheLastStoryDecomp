@@ -7,50 +7,12 @@
 #include "game/PlayerTask.h"
 #include "game/GameTask.h"
 #include "math/VecAssign_unk.h"
+#include "gmk/GimmickMath_unk.h"
+#include <stdlib.h>
+#include <math.h>
+#include "gmk/WindyItem.h"
+#include "game/PlayerManager.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" unsigned long strlen(const char* s);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" double sin(double x);
-extern "C" double cos(double x);
-extern "C" double sqrt(double x);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameConfig_unk* lbl_8087F0A8;
-// inferred: unknown manager; ((GameTask*)mgr)->fn_80370A78(0) == 1 starts the bats (class unknown)
-class GameTask;
-extern "C" GameTask* lbl_8087F430;
-
-#define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
-
-// inferred: rotation matrix z * y * x (same as GimmickCommon.cpp)
-static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-}
 inline void __SetTransV_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
     m.m[0][3] = v.x;
     m.m[1][3] = v.y;
@@ -60,43 +22,8 @@ inline void __Vec2Set_unk(atn::Vector2_unk& v, float x, float y) {
     v.x = x;
     v.y = y;
 }
-static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
-// inferred: random value in [0, 1] (name invented)
-static inline float Rand_unk() {
-    return rand() % 1001 / 1000.0f;
-}
-static inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
-    return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
-}
-// inferred: largest scale axis of a matrix (name invented)
-static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
-    atn::Vector3 s;
-    atn::Vector3 az = GetCol_unk(mtx, 2);
-    float sz = PSVECMag(&az);
-    atn::Vector3 ay = GetCol_unk(mtx, 1);
-    float sy = PSVECMag(&ay);
-    atn::Vector3 ax = GetCol_unk(mtx, 0);
-    float sx = PSVECMag(&ax);
-    __Vec3Set_unk(s, sx, sy, sz);
-    return __MAX_unk(s.x, __MAX_unk(s.y, s.z));
-}
-// inferred: squared distance (name invented)
-inline float DistSq_unk(const atn::Vector3& p, const atn::Vector3& q) {
-    atn::Vector3 d = p - q;
-    return PSVECSquareMag(&d);
-}
 inline void RandScale_unk(float& v) {
     v *= 0.6f + 0.8f * Rand_unk();
-}
-inline float RandMax_unk(float max) {
-    return max * Rand_unk();
-}
-static inline float RandRange_unk(float a, float b) {
-    return a + (b - a) * Rand_unk();
 }
 inline void CopyStr_unk(char* dst, const char* src) {
     memcpy(dst, src, strlen(src) + 1);
@@ -127,7 +54,7 @@ inline bool Bat::IsLoading_unk() {
         return true;
     }
     for (int i = 0; i < mNum; i++) {
-        if (mBats.mData[(unsigned int)i].mModel.fn_8008B140() != 0) {
+        if (mBats[(unsigned int)i].mModel.fn_8008B140() != 0) {
             return true;
         }
     }
@@ -146,20 +73,20 @@ inline void Bat::UpdateModel_unk(int i) {
     atn::Matrix3x4 mtx;
     mtx = lbl_807C7060;
     atn::Matrix3x4 rot;
-    __MakeRotation_unk(rot, m78 + mBats.mData[i].mRot);
+    __MakeRotation_unk(rot, m78 + mBats[i].mRot);
     PSMTXConcat(rot.m, mtx.m, mtx.m);
-    BatUnit_unk& b = mBats.mData[i];
+    BatUnit_unk& b = mBats[i];
     __SetTransV_unk(mtx, m6C + b.mPos);
     __MtxCopy(b.mModel.mMtx.m, mtx.m);
     b.mModel.m54 = MaxScale_unk(mtx);
-    mBats.mData[i].mModel.fn_80097E80(1);
-    mBats.mData[i].mModel.CalcMatrixStack(atn::ModelNodeCallback_unk());
+    mBats[i].mModel.fn_80097E80(1);
+    mBats[i].mModel.CalcMatrixStack(atn::ModelNodeCallback_unk());
 }
 
 // inferred: per frame update of the model of a bat (name invented)
 inline void Bat::Update_unk(int i) {
-    mBats.mData[i].mModel.fn_80092A4C();
-    if (mBats.mData[i].mStateNo != 1) {
+    mBats[i].mModel.fn_80092A4C();
+    if (mBats[i].mStateNo != 1) {
         UpdateModel_unk(i);
     }
 }
@@ -167,7 +94,7 @@ inline void Bat::Update_unk(int i) {
 // The unsigned subscripts of the loops over mBats give the index/offset order
 void Bat::vf10() {
     for (int i = 0; i < mNum; i++) {
-        (this->*mBats.mData[(unsigned int)i].mState)(i);
+        (this->*mBats[(unsigned int)i].mState)(i);
     }
     if (mStarted == 1) {
         if (mTimer > 0 && --mTimer > 0) {
@@ -177,14 +104,14 @@ void Bat::vf10() {
         int i;
         int best = -1;
         for (i = 0; i < mNum; i++) {
-            if (mBats.mData[i].mStateNo == 1) {
+            if (mBats[i].mStateNo == 1) {
                 if (best == -1) {
                     best = i;
                 } else {
                     atn::Vector3 a;
                     atn::Vector3 b;
-                    atn::VecAssign_unk(a, m6C + mBats.mData[best].mPos);
-                    atn::VecAssign_unk(b, m6C + mBats.mData[i].mPos);
+                    atn::VecAssign_unk(a, m6C + mBats[best].mPos);
+                    atn::VecAssign_unk(b, m6C + mBats[i].mPos);
                     if (DistSq_unk(cam, a) > DistSq_unk(cam, b)) {
                         best = i;
                     }
@@ -192,13 +119,13 @@ void Bat::vf10() {
             }
         }
         if (best != -1) {
-            mBats.mData[best].mStart = mBats.mData[best].mPos;
+            mBats[best].mStart = mBats[best].mPos;
             mBats[best].mT = 0.0f;
             mBats[best].mStateNo = 2;
-            mBats[best].mState = &Bat::fn_80403BFC;            PlayMotion_unk(&mBats.mData[best].mModel, 1);
+            mBats[best].mState = &Bat::fn_80403BFC;            PlayMotion_unk(&mBats[best].mModel, 1);
         }
     }
-    if (((GameTask*)lbl_8087F430)->fn_80370A78(0) == 1 && mStarted == 0) {
+    if (lbl_8087F430->fn_80370A78(0) == 1 && mStarted == 0) {
         vf40(0);
     }
     for (int i = 0; i < mNum; i++) {
@@ -208,7 +135,7 @@ void Bat::vf10() {
 
 void Bat::vf14() {
     for (int i = 0; i < mNum; i++) {
-        BatUnit_unk* bat = &mBats.mData[(unsigned int)i];
+        BatUnit_unk* bat = &mBats[(unsigned int)i];
         if (bat->mStateNo != 4 && lbl_8087F0A8->mDrawMap != 0) {
 
             fn_803ED774(&bat->mModel);
@@ -220,18 +147,18 @@ void Bat::fn_80403308() {
     mStarted = 0;
     mTimer = mDelay;
     for (int i = 0; i < mNum; i++) {
-        mBats.mData[i].mState = &Bat::fn_80403BF8;
-        mBats.mData[i].mModel.m34C = 1;
-        mBats.mData[i].mModel.mTracks[0].m20 = 1.0f;
-        mBats.mData[i].mModel.mTracks[0].m0C = 1.2f;
-        PlayMotion_unk(&mBats.mData[i].mModel, 0);
-        mBats.mData[i].mModel.mTracks[0].m08 = mBats.mData[i].mModel.fn_80097D7C(0);
+        mBats[i].mState = &Bat::fn_80403BF8;
+        mBats[i].mModel.m34C = 1;
+        mBats[i].mModel.mTracks[0].m20 = 1.0f;
+        mBats[i].mModel.mTracks[0].m0C = 1.2f;
+        PlayMotion_unk(&mBats[i].mModel, 0);
+        mBats.mData[i].mModel.mTracks[0].m08 = mBats[i].mModel.fn_80097D7C(0);
         // inferred: the random numbers are written here, not through Rand_unk (40.0f goes before 1000.0f in .sdata2)
-        mBats.mData[i].mPos.Set_unk(40.0f * (rand() % 1001 / 1000.0f) - 20.0f, 0.0f,
+        mBats[i].mPos.Set_unk(40.0f * Rand_unk() - 20.0f, 0.0f,
                                     40.0f * (rand() % 1001 / 1000.0f) - 20.0f);
-        mBats.mData[i].mRot.Set_unk(0.0f, 0.0f, 0.0f);
-        mBats.mData[i].mStateNo = 1;
-        mBats.mData[i].mModel.fn_80092A4C();
+        mBats[i].mRot.Set_unk(0.0f, 0.0f, 0.0f);
+        mBats[i].mStateNo = 1;
+        mBats[i].mModel.fn_80092A4C();
         UpdateModel_unk(i);
     }
 }
@@ -242,7 +169,7 @@ void Bat::vf20() {
     char path[0x100];
     char name[0x100];
 
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -261,9 +188,9 @@ void Bat::vf20() {
     } while (csv.fn_8005BBF8() != 0);
     mBats.Resize_unk(mNum, 0);
     for (i = 0; i < mNum; i++) {
-        (&mBats.mData[(unsigned int)i].mModel)->fn_8008AD4C(model, 0);
-        (&mBats.mData[(unsigned int)i].mModel)->fn_80097A88(0, path);
-        (&mBats.mData[(unsigned int)i].mModel)->fn_80097A88(1, name);
+        (&mBats[(unsigned int)i].mModel)->fn_8008AD4C(model, 0);
+        (&mBats[(unsigned int)i].mModel)->fn_80097A88(0, path);
+        (&mBats[(unsigned int)i].mModel)->fn_80097A88(1, name);
     }
 }
 
@@ -296,10 +223,10 @@ inline float Bat::Bezier_unk(int i) {
     return t;
 }
 inline float Bat::Move_unk(int i) {
-    PutStep_unk(mBats.mData[i], 2.5f / PSVECMag(&mBats.mData[i].mEnd));
+    PutStep_unk(mBats.mData[i], 2.5f / mBats.mData[i].mEnd.Length_unk());
     return Bezier_unk(i);
 }
-// inferred: raises the control point through a reference to the bat (registers of the original; name invented)
+// codegen: raises the control point through a reference to the bat (registers of the original; name invented)
 static inline void AddY_unk(BatUnit_unk& b, float k) { b.mCtrl.y += k; }
 // inferred: next curve of the flight, from where the bat is, to the other side and up (the temporaries are at the
 // bottom of the frame in the original; name invented)
@@ -308,27 +235,27 @@ static inline void Next_unk(atn::SimpleArray<BatUnit_unk>& mBats, int i) {
         mBats.mData[i].mCtrl = mBats.mData[i].mEnd - mBats.mData[i].mCtrl;
         RandScale_unk(mBats.mData[i].mCtrl.x);
         RandScale_unk(mBats.mData[i].mCtrl.z);
-        PSVECNormalize(&mBats.mData[i].mCtrl, &mBats.mData[i].mCtrl);
+        mBats.mData[i].mCtrl.Normalize_unk();
         mBats.mData[i].mCtrl *= 80.0f;
         AddY_unk(mBats.mData[i], 50.0f);
         mBats.mData[i].mEnd = mBats.mData[i].mCtrl * 2.0f;
-        mBats.mData[i].mEnd.y += 30.0f;
-        mBats.mData[i].mT = 0.0f;
+        mBats[i].mEnd.y += 30.0f;
+        mBats[i].mT = 0.0f;
 }
 void Bat::fn_80403BFC(int i) {
     if (Move_unk(i) >= 1.0f) {
         Next_unk(mBats, i);
-        mBats.mData[i].mStateNo = 3;
-        mBats.mData[i].mState = &Bat::fn_80404064;
-        mBats.mData[i].mStep = 2.5f / PSVECMag(&mBats.mData[i].mEnd);
-        PlayMotion_unk(&mBats.mData[i].mModel, 1);
+        mBats[i].mStateNo = 3;
+        mBats[i].mState = &Bat::fn_80404064;
+        mBats[i].mStep = 2.5f / mBats[i].mEnd.Length_unk();
+        PlayMotion_unk(&mBats[i].mModel, 1);
     }
 }
 
 void Bat::fn_80404064(int i) {
     if (Move_unk(i) >= 1.0f) {
-        mBats.mData[i].mStateNo = 4;
-        mBats.mData[i].mState = &Bat::fn_80403BF4;
+        mBats[i].mStateNo = 4;
+        mBats[i].mState = &Bat::fn_80403BF4;
     }
 }
 
@@ -352,17 +279,9 @@ inline atn::Vector2_unk Bat::Dir_unk() {
 }
 
 void Bat::fn_80404290(int i) {
-    // inferred: empty statements (as empty asserts) so that the function is not inlined in vf40,
-    // which calls it out of line
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
     mBats[i].mStart = mBats[i].mPos;
     InitFly_unk(i);
-    // inferred: the head of the list as a plain task (registers: the player goes to r26, behind the hoisted constants)
+    // codegen: the head of the list as a plain task (registers: the player goes to r26, behind the hoisted constants)
     atn::Task* head = lbl_8087F8A0->mHead;
     CharaTask* player = (CharaTask*)head;
     atn::Vector3 cam = player->mPos;
@@ -376,7 +295,7 @@ void Bat::fn_80404290(int i) {
     mBats[i].mCtrl.y += h / 2.5f + mBats[i].mHeight;
     mBats[i].mCtrl.z += 3.0f * mBats[i].mAngle;
     __Vec2Set_unk(v, SinF_unk(m78.y), CosF_unk(m78.y));
-    float len = PSVECMag(&mBats[i].mCtrl);
+    float len = mBats[i].mCtrl.Length_unk();
     mBats[i].mCtrl.x = 0.5f * mBats[i].mCtrl.x + 0.5f * (v.x * len);
     mBats[i].mCtrl.z = 0.5f * mBats[i].mCtrl.z + 0.5f * (v.y * len);
     cam = player->mPos;

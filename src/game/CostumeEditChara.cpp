@@ -7,32 +7,19 @@
 #include "chr/CharaEquip_unk.h"
 #include "game/MenuCommonTask.h"
 #include "atn/D2A_TaskInstanceC.h"
+#include "sdk/mtx.h"
+#include "game/MtxHelpers_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" unsigned int fn_800119B8(); // inferred: number of equipment slots
-extern "C" void fn_804A4CE4(atn::Task* task, int face, int a, int b);
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 
-// inferred: linear interpolation written as (b - a) * t + a (name invented)
-static inline atn::Vector3 __Lerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
-// inferred: length of the column `i` of a matrix (name invented)
-static inline float __ColumnLength_unk(const atn::Matrix3x4& m, int i) {
-    atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
-    return PSVECMag(&v);
-}
-
 // inferred: largest scale axis of a matrix (name invented)
 static inline float __MaxScaleT_unk(const atn::Matrix3x4& m) {
-    float sz = __ColumnLength_unk(m, 2);
-    float sy = __ColumnLength_unk(m, 1);
-    float sx = __ColumnLength_unk(m, 0);
+    float sz = ColumnLength_unk(m, 2);
+    float sy = ColumnLength_unk(m, 1);
+    float sx = ColumnLength_unk(m, 0);
     atn::Vector3 s(sx, sy, sz);
     return __MAX_unk(s.x, __MAX_unk(s.y, s.z));
 }
@@ -124,7 +111,7 @@ int CostumeEditChara::vf0C() {
             __MtxCopy(motion->mMtx.m, mMtx.m);
             motion->m54 = __MaxScaleT_unk(mMtx);
             mChara->mMotion.fn_80097E80(1);
-            mChara->fn_80148B38(PSVECSquareMag(&(atn::RenderManager::instance_->mCamera.mPos - mMtx.GetTrans_unk())));
+            mChara->fn_80148B38((atn::RenderManager::instance_->mCamera.mPos - mMtx.GetTrans_unk()).LengthSq_unk());
             mChara->mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
             mChara->fn_80147A18(0);
             CharaTask* chara = mChara;
@@ -149,8 +136,8 @@ int CostumeEditChara::vf0C() {
 }
 
 void CostumeEditChara::vf10() {
-    mOffset = __Lerp_unk(mOffset, mOffsetTarget, 0.3f);
-    mCur = __Lerp_unk(mCur, mTarget, 0.3f);
+    mOffset = LerpTo_unk(mOffset, mOffsetTarget, 0.3f);
+    mCur = LerpTo_unk(mCur, mTarget, 0.3f);
     mPos = mCur + mOffset;
     if (mChara != 0) {
         __MtxSetTrans_unk(mMtx, mPos);
@@ -164,7 +151,7 @@ void CostumeEditChara::vf10() {
         motion->mMtx.m48 = 0;
         mChara->mMotion.fn_80097E80(1);
         mChara->mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
-        mChara->fn_80148B38(PSVECSquareMag(&(atn::RenderManager::instance_->mCamera.mPos - mMtx.GetTrans_unk())));
+        mChara->fn_80148B38((atn::RenderManager::instance_->mCamera.mPos - mMtx.GetTrans_unk()).LengthSq_unk());
         if (mShadow.fn_8008B140() == 0) {
             __MtxCopy(mShadow.mMtx.m, mMtx.m);
             mShadow.m54 = __MaxScaleT_unk(mMtx);
@@ -266,7 +253,7 @@ void CostumeEditChara::fn_801E91A0(atn::Vector3 rot) {
 }
 
 bool CostumeEditChara::fn_801E91B4() {
-    return PSVECSquareMag(&(mCur - mTarget)) < 900.0f;
+    return (mCur - mTarget).LengthSq_unk() < 900.0f;
 }
 
 void CostumeEditChara::fn_801E9218(atn::Vector3 rot, atn::Vector3 scale) {

@@ -9,7 +9,6 @@ class GimmickCommon;
 
 namespace MP {
 
-
 // inferred: one popup slot (0xC bytes); names invented
 struct PopupSlot_unk {
     PopupSlot_unk() : mTarget(0), mDist(1.0e16f), mDot(0.0f) {}

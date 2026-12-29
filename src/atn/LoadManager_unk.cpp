@@ -7,22 +7,12 @@
 #include "atn/LH_Binary.h"
 #include "atn/FixedArray.h"
 #include "atn/PfsArchive_unk.h"
+#include "sdk/os.h"
 
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int DVDConvertPathToEntrynum(const char* path); // inferred: DVDConvertPathToEntrynum
-
-extern "C" int DVDFastOpen(int entry, DVDFileInfo* file);
-extern "C" int DVDClose(DVDFileInfo* file);
-extern "C" int DVDReadAsyncPrio(DVDFileInfo* file, void* addr, int length, int offset,
-                                void (*callback)(int, DVDFileInfo*), int prio);
-extern "C" void DCFlushRangeNoSync(void* addr, unsigned long size);
-extern "C" void DCZeroRange(void* addr, unsigned long size);
-
-// inferred: engine memory manager (see atn/DwcAllocator_unk.cpp)
-
-// inferred: decompression (whole buffer, and by parts with the CXUncompContextLZ of the SDK); the length is
+// codegen: decompression (whole buffer, and by parts with the CXUncompContextLZ of the SDK); the length is
 // slot->mLength, left in r5 by the comparison before the call
 #include "sdk/cx.h"
+#include "atn/Helpers_unk.h"
 
 namespace atn {
 
@@ -85,7 +75,7 @@ extern "C" {
 Reader_unk* lbl_8087F510;
 }
 
-// inferred: normal member function autoinlined in its two callers; its out-of-line copy is not in
+// codegen: normal member function autoinlined in its two callers; its out-of-line copy is not in
 // the DOL (removed by the linker) but it must come first: its "" literals open the file pool
 // ("" before ".pk", 0x80755608).
 Reader_unk* Reader_unk::Get_unk() {
@@ -117,7 +107,7 @@ ReadSlot_unk::ReadSlot_unk() {
     mAligned = (void*)(((unsigned int)mBuf + 0x1F) & ~0x1F);
 }
 
-extern "C" void fn_8046BBE0(int result, DVDFileInfo* file) {
+extern "C" void fn_8046BBE0(long result, DVDFileInfo* file) {
     ((ReadSlot_unk*)file->block.userData)->mState = 2;
 }
 
@@ -163,7 +153,7 @@ inline void Remove_unk(FixedArray_unk<T, N>& a, T* pos) {
     a.mSize--;
 }
 
-// inferred: slot->mLength stays in r5 after the first comparison because it is the third argument
+// codegen: slot->mLength stays in r5 after the first comparison because it is the third argument
 // of CXReadUncompLZ (SDK: CXReadUncompLZ(context, data, len))
 extern "C" void fn_8046BBF0(Reader_unk* reader, ReadSlot_unk* slot) {
     ReadRequest_unk** it = &slot->mRequests[0];
@@ -223,12 +213,6 @@ extern "C" void fn_8046BBF0(Reader_unk* reader, ReadSlot_unk* slot) {
     }
 }
 
-// inferred: comparison of two iterators taken by value (end in r0 at 0x8046BEE8)
-template <class A, class B>
-static inline bool IterNe_unk(A a, B b) {
-    return a.mNode != b.mNode;
-}
-
 // inferred: next request: the first urgent one, else the one nearest the start of the disc
 extern "C" std::list<ReadRequest_unk*>::const_iterator fn_8046BEE4(Reader_unk* reader) {
     ReadRequest_unk* req;
@@ -260,7 +244,7 @@ inline ReadSlot_unk* Reader_unk::GetFree_unk() {
     return 0;
 }
 
-// inferred: position of an iterator in an enum. The original loads the position twice from the stack (0x8046BFBC in r3 for the
+// codegen: position of an iterator in an enum. The original loads the position twice from the stack (0x8046BFBC in r3 for the
 // erase, 0x8046BFC0 in r5 for the request): MWCC joins both loads unless one of them goes through a variable that it
 // does not propagate and the other has the type of the node
 enum NodePos_unk { kNodePosNone_unk = 0, kNodePosMax_unk = 0x7fffffff };
@@ -274,7 +258,7 @@ extern "C" void fn_8046BF88(Reader_unk* reader) {
     while (reader->mList.size() != 0) {
         std::list<ReadRequest_unk*>::const_iterator it = fn_8046BEE4(reader);
         ReadRequest_unk* req = ((std::__list_node_unk<ReadRequest_unk*>*&)it.mNode)->mData;
-        reader->mList.erase(std::list<ReadRequest_unk*>::const_iterator((std::__list_node_base_unk*)(int)PosOf_unk(it)));
+        reader->mList.erase(std::list<ReadRequest_unk*>::const_iterator((std::__list_node_base_unk*)PosOf_unk(it)));
         LoadCore* core = req->mCore;
         if (core->mRefCount == 0 && strstr(core->mPath, ".pk") == 0) {
             core->m05 = 1;
@@ -290,7 +274,7 @@ extern "C" void fn_8046BF88(Reader_unk* reader) {
     }
 }
 
-// inferred: hands the slots already read over to fn_8046BBF0 (own inline: registers of the loop)
+// codegen: hands the slots already read over to fn_8046BBF0 (own inline: registers of the loop)
 static inline void Update_unk(Reader_unk* reader) {
     for (int i = 0; i < 2; i++) {
         if (reader->mSlots[i].mState == 2) {
@@ -336,7 +320,8 @@ void Loader::fn_8046C2D4(PfsArchive_unk* archive, LoadCore* core, const char* pa
 inline void FindMounted_unk(Loader* mgr, const char* path, ReadRequest_unk* req, int& index,
                             unsigned int& offset, unsigned int& size, unsigned int& packed,
                             unsigned long long& pos) {
-    for (std::list<PfsArchive_unk*>::iterator it(mgr->mMounted.begin()); IterNe_unk(it, ((const std::list<PfsArchive_unk*>&)mgr->mMounted).end()); ++it) {
+    for (std::list<PfsArchive_unk*>::iterator it(mgr->mMounted.begin());
+         IterNe_unk(it, ((const std::list<PfsArchive_unk*>&)mgr->mMounted).end()); ++it) {
         index = (*it)->fn_8046FBB0(path);
         if (index != -1) {
             req->mEntry = (*it)->mEntry;
@@ -361,15 +346,6 @@ inline void GetFileInfo_unk(int entry, unsigned long long& pos, unsigned int& si
     DVDClose(&file);
 }
 
-// inferred: the archive data is loaded
-static inline int IsLoaded_unk(PfsArchive_unk* archive) {
-    int loaded = 0;
-    if (archive->mData.fn_80473EFC() == 3 && archive->mData.fn_80470580() != 0) {
-        loaded = 1;
-    }
-    return loaded;
-}
-
 // The second "Memory allocation failure" (std::list<ReadRequest_unk*>) is the weak string of an
 // earlier file in the original (0x80779810, shared by the LH_* lists): the list holds the same
 // type as those (probably std::list<LoadCore*> or a void* list), not reconstructed.
@@ -386,7 +362,8 @@ int Loader::fn_8046C3FC(LoadCore* core) {
         search = 0;
     }
     if (search) {
-        for (std::list<PfsArchive_unk*>::iterator it(mArchives.begin()); IterNe_unk(it, ((const std::list<PfsArchive_unk*>&)mArchives).end()); ++it) {
+        for (std::list<PfsArchive_unk*>::iterator it(mArchives.begin());
+             IterNe_unk(it, ((const std::list<PfsArchive_unk*>&)mArchives).end()); ++it) {
             int i = (*it)->fn_8046FBB0(path);
             if (i != -1) {
                 if (!IsLoaded_unk(*it)) {

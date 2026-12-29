@@ -24,7 +24,7 @@ struct MpMessage_unk {
 };
 // inferred: categories of the message table (0xC bytes each)
 typedef atn::SimpleVector<MpMessage_unk> MpMessageCategory_unk;
-// inferred: message table of the session (lbl_8087F610 + 0x2A50); names invented. fn_804C54FC is
+// codegen: message table of the session (lbl_8087F610 + 0x2A50); names invented. fn_804C54FC is
 // inline: MP/D2AMpMenuSetMessage expands it (and its recursive call) in place and
 // MP/D2AMpMenuMessageList emits the out-of-line copy after its first user
 struct MpMessageTable_unk {
@@ -75,5 +75,8 @@ struct MpMessageTable_unk {
     MpMessageCategory_unk mCategories[21];
     wchar_t* mFC; // inferred: text buffer
 };
+
+// inferred: reads the table from its text file (MP/MpRewardTable_unk.cpp)
+extern "C" void fn_80506D94(MpMessageTable_unk* table, const wchar_t* data, unsigned long size);
 
 #endif

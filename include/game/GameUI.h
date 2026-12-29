@@ -275,7 +275,7 @@ public:
     virtual void vf14();       // 0x803CFC74
 
     static GameUI* fn_803CE910(atn::Task* parent);
-    // inferred: inline accessors; their weak copies are in game/CharaTask (0x80151210, 0x80151204), which
+    // codegen: inline accessors; their weak copies are in game/CharaTask (0x80151210, 0x80151204), which
     // defines them. game/SkillEffectManager calls the weak copy (out of its inline budget), so the
     // bodies are not in this header.
     static GameUI* Get_unk();
@@ -422,8 +422,8 @@ public:
     GameUIInst_unk* mA90[10];
     atn::Task* mAB8[10]; // inferred: D2A_TaskInstanceBase<8, 2> (fn_803D0B20)
     atn::Task* mAE0[10]; // inferred: D2A_TaskInstanceBase<8, 2>
-    atn::Task* mB08[6]; // inferred: d2anime tasks (fn_803D0B20); kept as atn::Task* (game/GameTask casts them)
-    atn::Task* mB20[6];
+    atn::D2A_Task* mB08[6]; // inferred: d2anime tasks (fn_803D0B20)
+    atn::D2A_Task* mB20[6];
     struct {
         atn::D3AnimeInstance* m00;
         atn::D3AnimeInstance* m04;
@@ -434,7 +434,7 @@ public:
         atn::D3AnimeInstance* m18;
         atn::D3AnimeInstance* m1C;
     } mB38[8];
-    atn::FixedArray_unk<GameUIMarker_unk, 8> mC38; // 0xC38: inferred: markers (size and operator[] called out of line)
+    atn::FixedArray_unk<GameUIMarker_unk, 8> mC38; // 0xC38: codegen: markers (size and operator[] called out of line)
     int mD3C;                                  // 0xD3C
     GameUIMarker_unk mD40;                     // 0xD40
     atn::Vector3 mD60; // inferred: screen position of the action menu (fn_803D2A6C)
@@ -514,6 +514,7 @@ public:
     atn::D2A_Task* m2564; // inferred: restarted with the first icon (fn_803E6890)
     struct W2568_unk {
         W2568_unk() : m00(0) {}
+        unsigned int Size_unk() const { return m00; } // inferred: name invented
         unsigned int m00; // inferred: count (compared unsigned)
         GameUIElem0C_unk m[8];
     } m2568;                                   // 0x2568
@@ -571,5 +572,8 @@ public:
     GameUIColor_unk m288C;
     GameUIColor_unk m289C;
 };
+
+extern "C" void fn_803DD160(atn::D2A_Task* task, chr::CharaData_unk* data);
+extern "C" void fn_803DDD54(atn::D2A_TaskInstanceBase<32, 8>* inst, int job); // inferred: job icon
 
 #endif

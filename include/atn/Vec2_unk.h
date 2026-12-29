@@ -5,7 +5,7 @@
 
 namespace atn {
 // inferred: 2D vector of the dialog layout (weak copies 0x800F84BC and 0x800F833C of another file; a
-// different class from Vector2_unk, whose copies at 0x805030FC are in game/SoftKeyboardU.cpp; also the
+// different class from Vector2_unk, whose copies at 0x805030FC are in atn/SoftKeyboardU.cpp; also the
 // 2D vectors of Event::Manager, which call the same weak copies). Name invented.
 struct Vec2_unk {
     Vec2_unk() {}

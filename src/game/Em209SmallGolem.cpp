@@ -1,4 +1,5 @@
 #include "atn/Material_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "game/PlayerManager.h"
 #include "game/Em209SmallGolem.h"
 #include "game/BattleTask.h"
@@ -14,42 +15,26 @@
 #include "atn/Lerp_unk.h"
 #include "game/GameTask.h"
 #include "atn/EffectManager.h"
+#include "atn/Util_unk.h"
+#include "atn/SoundRef.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/MatColor_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 // inferred: character data by name (game/CharaTask.cpp declares it with an int id; same C symbol)
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
-// inferred: debug menu entries (as in game/Em101LittleZesya.cpp and game/NewCampPartsHint.cpp)
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 
-// inferred: field (lbl_8087F430) and its event counters (as in gmk/Coffin.cpp)
-extern "C" GameTask* lbl_8087F430;
-extern "C" PlayerManager* lbl_8087F8A0;
-extern "C" GameUI* lbl_8087F490;
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg, int arg2, float volume); // inferred: plays a sound
 #include "game/GameConfig_unk.h"
-extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: settings (pad at 0x48C)
-struct HomingParam_unk;
+#include "db/CharaIdTable_unk.h"
 // inferred: hint of the HUD (GameUI::m764) built as a temporary (name invented)
 struct GolemUIHint_unk : public GameUIElem1C_unk {
     GolemUIHint_unk(int a, int b) {
         m00 = a;
         m04 = b;
     }
-};
-
-// inferred: material color as four floats (as in game/Em401_01_WhiteLeoPard.cpp)
-struct GolemMatColor_unk {
-    GolemMatColor_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
-    float r, g, b, a;
 };
 
 // inferred: names invented
@@ -62,91 +47,12 @@ static atn::Color4f_unk sColor1_unk(0.14f, 0.56f, 0.7f, 1.0f);
 static atn::Color4f_unk sColor2_unk(0.8f, 0.28f, 0.085f, 1.0f);
 
 // inferred: sets flags of the parameters (weak copy 0x802660FC of game/Em201ZanGurgFinal.cpp); name invented
-// inferred: asserts of the debug build, empty in release: they only count for the inline budget (with them
-// the constructor goes over it and calls every helper out of line, as the original)
-#define GOLEM_ASSERT_UNK(x) ((void)0)
 extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flag) {
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
     param->m9C |= flag;
 }
 
 // The original is over the inlining budget and calls the Vector3, color, ResHandle and parameter setters
-// out of line, and the std::string, tokenizer and iterator members: the empty asserts of fn_802660FC
-// (called directly here) put it over, as in the original (docs/inlining.md).
+// out of line, and the std::string, tokenizer and iterator members (docs/inlining.md).
 Em209SmallGolem::Em209SmallGolem(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14FC(sColor0_unk), m150C(0), m1510(0x407),
       m1514(0x406), m1518(10.0f), m151C(30.0f), m1520(60), m1524(150), m1540(0), m1544(0), m1548(0), m1549(0),
@@ -210,18 +116,10 @@ int Em209SmallGolem::vf0C() {
                 }
             } while (csv.fn_8005BBF8());
         }
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;
-}
-
-// inferred: node position (name invented, as in game/Em209BigGolem.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
 // inferred: starts state `state` (names invented)
@@ -236,14 +134,11 @@ inline void Em209SmallGolem::SetState_unk(int state) {
 // inferred: revival (state 7): the motion 0x14D and the hit counters reset (name invented)
 inline void Em209SmallGolem::StartRevive_unk(CharaTask* by) {
     SetState_unk(7);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14D, 0, 0);
     vf98();
     mColli.mFlags |= 1;
     vf38(1);
-    m154C = (int)by;
+    m154C = by;
 }
 
 // inferred: throws the needle from the node `node` to m14D8 (name invented)
@@ -255,12 +150,9 @@ static inline void GolemThrow_unk(Em209SmallGolem* self, const char* node) {
 }
 
 // inferred: position between a and b by the fraction t; state 9 of vf10 (names invented)
-static inline atn::Vector3 LerpPos_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 static inline void Fly_unk(Em209SmallGolem* self) {
     float t = (float)self->m14C0 / 60.0f;
-    self->mPos = LerpPos_unk(self->m14E4, self->m14F0, t);
+    self->mPos = LerpTo_unk(self->m14E4, self->m14F0, t);
 }
 void Em209SmallGolem::vf10() {
     m14B8 = mC58.mC4;
@@ -293,7 +185,7 @@ void Em209SmallGolem::vf10() {
             if (frame >= mMotion.fn_80097D7C(0)) {
                 SetState_unk(0);
             }
-            if ((float)__fabs(mMotion.mTracks[0].m08 - 28.0f) < 1.1920929e-7f) {
+            if (atn::Abs_unk(mMotion.mTracks[0].m08 - 28.0f) < 1.1920929e-7f) {
                 GolemThrow_unk(this, "rightwepoint");
             }
         } else if (m58C == 2) {
@@ -310,7 +202,7 @@ void Em209SmallGolem::vf10() {
                 if (frame >= mMotion.fn_80097D7C(0)) {
                     SetState_unk(0);
                 }
-                if ((float)__fabs(mMotion.mTracks[0].m08 - 28.0f) < 1.1920929e-7f) {
+                if (atn::Abs_unk(mMotion.mTracks[0].m08 - 28.0f) < 1.1920929e-7f) {
                     GolemThrow_unk(this, "rightwepoint");
                 }
             }
@@ -373,18 +265,18 @@ void Em209SmallGolem::vf10() {
     {
         Material_unk* material = mMotion.fn_80092954("em209_core");
         if (material != 0) {
-            mMotion.fn_80094958("em209_core", &m14FC, &GolemMatColor_unk(material->m20),
-                                &GolemMatColor_unk(material->m1C));
+            mMotion.fn_80094958("em209_core", &m14FC, &MatColor_unk(material->m20),
+                                &MatColor_unk(material->m1C));
         }
     }
     {
         Material_unk* material = mMotion.fn_80092954("em209_core_light");
         if (material != 0) {
-            mMotion.fn_80094958("em209_core_light", &m14FC, &GolemMatColor_unk(material->m20),
-                                &GolemMatColor_unk(material->m1C));
+            mMotion.fn_80094958("em209_core_light", &m14FC, &MatColor_unk(material->m20),
+                                &MatColor_unk(material->m1C));
         }
     }
-    if (CanAct_unk() && (m54C & 0x2000) != 0x2000 && mC58.mC0 != 0) {
+    if (CanAct_unk() && !IsFlag54C_unk(0x2000) && mC58.mC0 != 0) {
         CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
         if (player != 0) {
             atn::Vector3 d = mPos - player->mPos;
@@ -393,16 +285,10 @@ void Em209SmallGolem::vf10() {
                 m14BC = 0;
                 m14C0 = 0;
                 m590 = lbl_8087F048->fn_800F8548();
-                vf48();
-                fn_80178A6C();
-                fn_8015495C(0, 1, 1, 1);
-                fn_8016DA4C();
+                StopActions_unk(this);
                 m58C = 2;
                 fn_8016E970(3);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x2E, 0, 0);
                 m574 = lbl_807C7030;
                 m1434 = 30;
                 vf9C(1);
@@ -421,12 +307,12 @@ void Em209SmallGolem::vf3C(HitMsg_unk* msg, int) {
         msg->m6C = 0;
         msg->m70 = 0;
         msg->m74 = 0;
-        *(int*)&msg->m78[0] = -1;
+        msg->m78 = -1;
         msg->mFlag31 = 0;
         msg->mFlag30 = 0;
         msg->mFlag29 = 0;
         msg->mFlag28 = 0;
-        *(int*)&msg->m78[4] = -1;
+        msg->m7C = -1;
         msg->m64 = 3;
         msg->m90 = 0;
         return;
@@ -442,42 +328,18 @@ void Em209SmallGolem::vf40(HitMsg_unk* hit) {
     if (m55C == 6 && m560 - 22U <= 1) {
         m58C = 0;
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         m14BC = 0;
         m14C0 = 0;
         m590 = lbl_8087F048->fn_800F8548();
-        vf48();
-        fn_80178A6C();
-        fn_8015495C(0, 1, 1, 1);
-        fn_8016DA4C();
+        StopActions_unk(this);
         m58C = 2;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x2E, 0, 0);
         m574 = lbl_807C7030;
         m1434 = 30;
         vf9C(1);
     }
-}
-
-// inferred: effect `efp` on the model at its origin (as in Em202ForestSpider)
-static inline void EffOrigin_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: starts the effect m121C on the model and m1534 on the part in hand (CharaTask::vf98 starts only
@@ -489,13 +351,13 @@ void Em209SmallGolem::vf98() {
     if (m121C) {
         fn_80232B7C(m121C.get(), 0);
         lbl_8087F3C0->mSystem.mLayer = 2;
-        EffOrigin_unk(lbl_8087F3C0, m121C.get(), &mMotion);
+        PlayEffect_unk(lbl_8087F3C0, m121C.get(), &mMotion);
         lbl_8087F3C0->mSystem.mLayer = 0;
     }
     if (m648 != 0) {
         fn_80232B7C(&m1534, 0);
         lbl_8087F3C0->mSystem.mLayer = 2;
-        EffOrigin_unk(lbl_8087F3C0, &m1534, (atn::Model*)&m648->mModel);
+        PlayEffect_unk(lbl_8087F3C0, &m1534, (atn::Model*)&m648->mModel);
         lbl_8087F3C0->mSystem.mLayer = 0;
     }
     mFlag18 = 1;
@@ -524,7 +386,7 @@ void Em209SmallGolem::vf50() {
 }
 
 void Em209SmallGolem::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         m624[0].m04.mRadius = m5B0;
         m624[0].m04.mCenter = mPos + m5A4;
         m624[0].m04.mCenter.y += m624[0].m04.mRadius;
@@ -543,10 +405,7 @@ void Em209SmallGolem::vf80(const atn::Vector3& pos, const atn::Vector3& offset) 
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 9;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14, 1, 0);
     SetAppear_unk(pos, offset);
 }
 
@@ -559,18 +418,16 @@ void Em209SmallGolem::vf84(int motion, float blend) {
 }
 
 void Em209SmallGolem::vf20() {
-    m620 = m5B0 / 2.0f;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = m5B0 / 2.0f;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     float radius = m5B0;
     atn::Vector3 a;
     atn::Vector3 b;
     b = a = mPos + m5A4;
     float h = m5B4 - 2.0f * radius;
     b.y += h > 1.0f ? h : 1.0f;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = radius;
+    SetCapsule_unk(mColli, a, b, radius);
 }
 
 void Em209SmallGolem::fn_802CF054() {
@@ -610,7 +467,6 @@ inline void Em209SmallGolem::FaceTarget_unk() {
 }
 
 
-
 // inferred: chooses the next attack (state 8 close to the target, else the needles)
 void Em209SmallGolem::fn_802CF3AC() {
     if (m14B8 == 0) {
@@ -627,10 +483,7 @@ void Em209SmallGolem::fn_802CF3AC() {
                 m590 = lbl_8087F048->fn_800F8548();
                 m58C = 8;
                 fn_8016E970(3);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x13F, 0, 0);
                 FaceTarget_unk();
             } else if (dist > m151C && m14C0 > m1524) {
                 fn_802CFB24();
@@ -645,7 +498,7 @@ void Em209SmallGolem::fn_802CF3AC() {
 // inferred: turns back from stone (or to the color of a friend) and revives
 void Em209SmallGolem::fn_802CF728() {
     bool own = true;
-    if (m154C != 0 && ((CharaTask*)m154C)->mType != 2) {
+    if (m154C != 0 && m154C->mType != 2) {
         own = false;
     }
     float frame0 = mMotion.mTracks[0].m08;
@@ -732,10 +585,7 @@ void Em209SmallGolem::fn_802CFB24() {
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 6;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x145, 0, 0);
     atn::Vector3 d = m14B8->mPos - mPos;
     d.y = 0.0f;
     if (!d.IsZero_unk()) {
@@ -743,10 +593,6 @@ void Em209SmallGolem::fn_802CFB24() {
     }
     mRot = d.ToRotation_unk();
     MtxPtr hips = m14B8->mMotion.GetNodeMtx_unk("hips");
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
     m14D8 = m14B8->mPos;
     if (hips != 0) {
         m14D8 = GetNodePos_unk(hips);
@@ -765,15 +611,11 @@ int Em209SmallGolem::vf1C(atn::Matrix3x4* mtx, ModelNodeDesc_unk* node) {
         PSMTXRotRad(z, 'z', 3.1415927f);
         PSMTXConcat(z, m.m, m.m);
         atn::Vector3 trans = mtx->GetTrans_unk();
-        mtx->m[0][3] = 0.0f;
-        mtx->m[1][3] = 0.0f;
-        mtx->m[2][3] = 0.0f;
+        ClearTrans_unk(mtx->m);
         atn::Matrix3x4 out;
         PSMTXConcat(mtx->m, m.m, out.m);
         *mtx = out;
-        mtx->m[0][3] = trans.x;
-        mtx->m[1][3] = trans.y;
-        mtx->m[2][3] = trans.z;
+        mtx->fn_801479E4(trans);
         return 1;
     }
     return 0;

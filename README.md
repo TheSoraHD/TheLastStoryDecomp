@@ -10,16 +10,35 @@ compilado con los compiladores originales de Metrowerks, produzca un `main.dol` 
 Este repositorio **no contiene** ningún fichero del juego. Para compilarlo hace falta una copia propia del disco
 (`orig/SLSP01/sys/main.dol`, SHA-1 `d4275869483fbc681f2ce6eddfbd9742e40c6b64`).
 
+**In short:** a complete, byte-identical decompilation of *The Last Story* (Wii, PAL). Every function and every byte of
+data of `main.dol` comes from the C/C++ in this repository. No game files are included: you need your own copy. What is
+left is readability: natural code, real types and proven names. The documentation is in Spanish; issues and pull requests
+in English are welcome.
+
 Estado
 ------
 
-A 15 de noviembre de 2026:
+A 29 de diciembre de 2026, **terminada en bytes**:
 
-- Funciones al 100 %: **15631 / 18109**.
-- Datos enlazados: **1075250 / 1432078 bytes (75,08 %)**; 698 unidades completas.
-- `main.dol` reconstruido idéntico al original (`ninja` termina con `main.dol: OK`).
+| | |
+|---|---|
+| Funciones | 18109 / 18109 |
+| Código | 100 % |
+| Datos | 100 % |
+| Unidades enlazadas desde el fuente | 1092 / 1092 |
+| `main.dol` | idéntico al original (SHA-1) |
 
-El historial de sesiones está en [`docs/historial.md`](docs/historial.md).
+**Qué significa el 100 %:** al compilar este fuente con los compiladores de la época sale el mismo `main.dol` que lleva
+el disco, sin copiar de él ni un tramo.
+
+**Qué no significa:** que el fuente sea el que escribió el estudio. El ejecutable no guarda los nombres de casi nada, ni
+los comentarios, y a veces varias formas de escribir una función dan los mismos bytes. Por eso en el código hay:
+
+- **nombres por poner:** `fn_8013CB68` (función en esa dirección), `vf10` (virtual), `m04` (miembro) y `_unk` (nombre
+  inventado). Se cambian solo cuando algo demuestra el nombre real: una cadena del juego, su RTTI o una librería pública;
+- **comentarios `// inferred:`**, en lo deducido (qué es un campo, para qué sirve una función);
+- **comentarios `// codegen:`**, en las formas que están solo para que el compilador dé el mismo código. Son lo menos
+  natural del fuente, y lo que se está quitando ([lista](docs/formas-aprobadas.md)).
 
 Compilar
 --------
@@ -32,18 +51,42 @@ El proyecto usa la plantilla de [decomp-toolkit](https://github.com/encounter/de
 3. `python3 configure.py` (en Linux/macOS, con `--wrapper` apuntando a [wibo](https://github.com/decompals/wibo) o wine).
 4. `ninja`.
 
-Montaje completo en Linux y en la nube: [`docs/entorno-nube.md`](docs/entorno-nube.md).
-Reglas y flujo de trabajo: [`CLAUDE.md`](CLAUDE.md). Documentación de la plantilla: [`docs/getting_started.md`](docs/getting_started.md).
+Tarda unos minutos y tiene que acabar en `build/SLSP01/main.dol: OK`: es la comprobación del SHA-1. El CI hace lo mismo
+en cada push. Montaje completo en Linux: [`docs/entorno-nube.md`](docs/entorno-nube.md); la plantilla, en
+[`docs/getting_started.md`](docs/getting_started.md).
+
+Contribuir
+----------
+
+No queda ninguna función por cerrar. Lo que ayuda ahora:
+
+- **Quitar formas raras.** `python3 tools/decomp/raras.py --lista src/<fichero>` las enseña con su motivo, y
+  `python3 tools/decomp/sobra.py <unidad>` prueba qué se puede quitar sin que cambie el objeto.
+- **Unificar tipos y firmas:** un tipo en una sola cabecera, y una función declarada una sola vez, en la de quien la
+  define (`python3 tools/decomp/calidad.py --tipos --firmas`).
+- **Nombres reales**, con su prueba.
+- **Comentarios** que ya no son verdad.
+
+La única condición es que `ninja` siga dando `main.dol: OK` en cada commit. Las reglas completas están en
+[`CLAUDE.md`](CLAUDE.md).
+
+Cómo se escribe el código
+-------------------------
+
+- La forma más normal que dé el mismo objeto: la sentencia directa, con el miembro o el método de la clase.
+- Métodos dentro de su clase; `extern "C"`, solo para funciones que no son de ninguna.
+- Las funciones de un `.cpp` van en el orden del `.dol`: el compilador las emite como están escritas.
+- Comentarios en inglés y en ASCII, para decir un porqué. El detalle, en `CLAUDE.md`.
 
 Estructura
 ----------
 
-- `src/` — código del juego (motor `atn::`, `Event::`, `chr::`, `gmk::`, `game/`, `MP/`…).
-- `include/` — cabeceras del juego y del motor.
-- `libs/` — librerías de Nintendo, Metrowerks y terceros (ver Agradecimientos).
-- `config/SLSP01/` — `splits.txt`, `symbols.txt`, `game_units.json`, `libs_ref.json`.
-- `tools/decomp/` — scripts de apoyo (comparación, re-emparejado de etiquetas, comprobaciones).
-- `docs/` — notas de cada sesión, trucos de MWCC y bloqueos conocidos.
+- `src/`: código del juego (motor `atn/`, `Event/`, `AI/`, `chr/`, `db/`, `gmk/`, `game/`, `MP/`).
+- `include/`: cabeceras del juego y del motor.
+- `libs/`: librerías de Nintendo, Metrowerks y terceros (ver Agradecimientos).
+- `config/SLSP01/`: `splits.txt`, `symbols.txt`, `game_units.json`, `libs_ref.json`.
+- `tools/decomp/`: scripts de comparación y de análisis del compilador ([índice](tools/decomp/README.md)).
+- `docs/`: formas y trucos del compilador, clases, librerías e [historial](docs/historial.md).
 
 Agradecimientos
 ---------------

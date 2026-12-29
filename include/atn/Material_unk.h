@@ -15,9 +15,6 @@ class MindowsFolder;
 #include "std/string.h"
 #include <boost/function.hpp>
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-
 struct ShaderTex_unk;
 struct Material_unk;
 namespace atn {

@@ -1,15 +1,8 @@
 #include "atn/LH_ColliTree.h"
 #include "atn/LoadManager.h"
 #include "atn/LoaderFind_unk.h"
+#include "game/HColliData_unk.h"
 
-// inferred: object built from the loaded data (constructor 0x8043FA08, destructor 0x8043FE90)
-struct ColliTreeData_unk {
-    ColliTreeData_unk(void* data);
-    ~ColliTreeData_unk();
-    unsigned char m00[0x20];
-    void* m20; // the collision tree
-    unsigned char m24[0x40 - 0x24];
-};
 
 namespace atn {
 
@@ -20,7 +13,7 @@ public:
     virtual ~LoadColliTree();
     virtual void vf0C();
 
-    void* m5C;
+    ColliTreeHeader_unk* m5C;
 };
 
 LoadColliTree::~LoadColliTree() {}
@@ -28,12 +21,12 @@ LoadColliTree::~LoadColliTree() {}
 void LoadColliTree::vf0C() {
     if (mState == 2) {
         ColliTreeData_unk data(m54);
-        m5C = data.m20;
+        m5C = (ColliTreeHeader_unk*)data.m20;
         fn_80473104(3);
     }
 }
 
-void* LH_ColliTree::fn_80472D64() {
+ColliTreeHeader_unk* LH_ColliTree::fn_80472D64() {
     if (mCore != 0) {
         return ((LoadColliTree*)mCore)->m5C;
     }

@@ -39,7 +39,9 @@ public:
     inline void Release_unk();
     inline D2A_TaskInstance32_unk* OkTask_unk() const;  // inferred: name invented
     inline D2A_TaskInstance32_unk* PopTask_unk() const; // inferred: name invented
-    inline void ClearText_unk(D2A_TaskInstance32_unk* task, const char* pane); // inferred: name invented // inferred: gives the entry m00 back to the buffer (name invented)
+    // inferred: name invented
+    // inferred: gives the entry m00 back to the buffer (name invented)
+    inline void ClearText_unk(D2A_TaskInstance32_unk* task, const char* pane);
 
     RecycleBufferEntry_unk* m00; // inferred: entry of the ItemSlotAnimeBuffer in use
     // inferred: names invented
@@ -70,5 +72,10 @@ public:
 };
 
 } // namespace gmk
+
+extern "C" void fn_80450B28();
+extern "C" void fn_80450B44();
+extern "C" int fn_80450B60(int value);
+extern "C" int fn_80450B84(int table, int item, int arg);
 
 #endif

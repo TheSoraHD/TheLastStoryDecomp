@@ -89,7 +89,7 @@ public:
     int fn_802A36B8();
     int fn_802A3D6C(HitInfo_unk* skill);
     void fn_802A3D80(int single);
-    void Stripped1_unk(); // inferred: removed by the linker (debug menu, strings only)
+    void Stripped1_unk(); // codegen: removed by the linker (debug menu, strings only)
     int fn_802A4194(int arg);
     int fn_802A42CC();
 

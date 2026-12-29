@@ -2,29 +2,13 @@
 // created with new(0xC)); names invented.
 #include "game/MapInstance_unk.h"
 #include "atn/MapModelCache_unk.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "game/MtxHelpers_unk.h"
 
-extern "C" MapModelCache_unk* fn_8009F788(const char* path); // inferred: instance data of a model file
-extern "C" unsigned int fn_800DC6B4(const char* str);    // inferred: hash of a name
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
-extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
 
 static int sCount_unk;
 
-// inferred: degrees to radians (name invented)
-inline float DegToRad_unk(float deg) {
-    return 0.017453292f * deg;
-}
-
-// inferred: *this = *this * rot(axis, rad) (see game/CharaTask.cpp)
-static inline void Rotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {
-    Mtx r;
-    Mtx t;
-    PSMTXRotRad(r, axis, rad);
-    PSMTXConcat(mtx.m, r, t);
-    __MtxCopy(mtx.m, t);
-}
 
 // inferred: *this = *this * rot_z * rot_y * rot_x (name invented)
 inline void RotateEuler_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
@@ -43,7 +27,7 @@ MapInstance_unk::MapInstance_unk(const char* path, const MapLocator_unk* loc) : 
     mId = sCount_unk++;
     mFrame = 0;
     mHidden = 0;
-    atn::Vector3 rot(DegToRad_unk(loc->mRot.x), DegToRad_unk(loc->mRot.y), DegToRad_unk(loc->mRot.z));
+    atn::Vector3 rot(atn::DegToRad_unk(loc->mRot.x), atn::DegToRad_unk(loc->mRot.y), atn::DegToRad_unk(loc->mRot.z));
     atn::Matrix3x4 mtx;
     PSMTXScale(mtx.m, loc->mScale.x, loc->mScale.y, loc->mScale.z);
     atn::Matrix3x4 r;
@@ -66,7 +50,7 @@ MapInstance_unk::MapInstance_unk(const char* path, const MapLocatorShear_unk* lo
     mId = sCount_unk++;
     mFrame = 0;
     mHidden = 0;
-    atn::Vector3 rot(DegToRad_unk(loc->mRot.x), DegToRad_unk(loc->mRot.y), DegToRad_unk(loc->mRot.z));
+    atn::Vector3 rot(atn::DegToRad_unk(loc->mRot.x), atn::DegToRad_unk(loc->mRot.y), atn::DegToRad_unk(loc->mRot.z));
     atn::Matrix3x4 mtx;
     PSMTXScale(mtx.m, loc->mScale.x, loc->mScale.y, loc->mScale.z);
     atn::Matrix3x4 shear;

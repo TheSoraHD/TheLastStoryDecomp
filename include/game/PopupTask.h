@@ -14,7 +14,7 @@ extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 
 namespace atn {
-// inferred: the wide string of the popups (as in game/NewCampPartsOption.h; the copy keeps the source
+// codegen: the wide string of the popups (as in game/NewCampPartsOption.h; the copy keeps the source
 // pointer in a register: a local in the copy assignment)
 template <>
 inline static_string<32, wchar_t, std::char_traits<wchar_t> >::static_string() {
@@ -90,7 +90,7 @@ struct PopupEntry_unk {
     float m08;
     int m0C;
     int m10;
-    int m14;
+    unsigned int m14;
     int m18;
     int m1C;
     atn::static_string<32, wchar_t, std::char_traits<wchar_t> > m20; // inferred: text
@@ -206,5 +206,7 @@ public:
 };
 
 extern "C" PopupTask* lbl_8087F8A8;
+
+extern "C" PopupTask* fn_8054A6E8(atn::Task* parent); // inferred: creates the popup task
 
 #endif

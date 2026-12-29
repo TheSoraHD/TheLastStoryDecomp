@@ -12,18 +12,10 @@
 #include "game/GameTask.h"
 #include "game/GameScene.h"
 #include "game/CharaTask.h"
+#include "atn/Pad_unk.h"
+#include "game/PlayerManager.h"
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-
-// inferred: debug drawing (as in game/GameSaveTask.cpp)
-// inferred: line from `from` to `to`
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-
-extern "C" GameTask* lbl_8087F430; // inferred: the field
 
 // inferred: group of a point list of the scene by id (GameScene::m158/m160/m168; inlined); name invented
 template <class G>
@@ -84,7 +76,7 @@ TeamAIManager::~TeamAIManager() {
     lbl_8087FA00 = 0;
 }
 
-// inferred: not inline; auto-inlined in Create_unk and stripped by the linker (its literals are
+// codegen: not inline; auto-inlined in Create_unk and stripped by the linker (its literals are
 // first in the pool)
 TeamAIManager::TeamAIManager(atn::Task* parent) : atn::Task(parent), m60(0), mDebug(0), mSelected(0) {
     lbl_8087FA04 = 0;
@@ -98,7 +90,7 @@ TeamAIManager* TeamAIManager::Create_unk(atn::Task* parent) {
     return lbl_8087FA00;
 }
 
-// inferred: removed by the linker; only their literals are left in the pool, each followed by an
+// codegen: removed by the linker; only their literals are left in the pool, each followed by an
 // extra zero byte as in gmk/SwingObject.cpp (names invented)
 void TeamDefault_unk(atn::MindowsFolder* menu, int* flag) {
     menu->fn_80087994("team_default\0", flag, 0, 0);
@@ -112,7 +104,7 @@ void TeamAIManager::Rebuild_unk() {
     GameScene* table = lbl_8087F430->m10D8;
     mTeams.Free_unk();
     mRoot.mParent = mRoot.mChild = mRoot.mPrev = mRoot.mNext = 0;
-    int count = table->m148.mSize + table->m150.mSize;
+    int count = table->m148.mSize + table->m150.size();
     if (count != 0) {
         mTeams.Resize_unk(count, 3);
         TeamNode_unk* root = &mRoot;
@@ -129,7 +121,7 @@ void TeamAIManager::Rebuild_unk() {
             root->mChild = node;
         }
         // inferred: `count` is reused for the number of teams of m148
-        for (int i = 0; i < (count = table->m148.mSize); i++) {
+        for (int i = 0; i < (count = table->m148.size()); i++) {
             mTeams[i].fn_805AE26C(3, &table->m148[i]);
         }
         for (int i = 0; i < table->m150.mSize; i++) {
@@ -304,10 +296,10 @@ void TeamAIManager::vf14() {
     if (mDebug != 0) {
         if (fn_800A555C(lbl_8087EF70, 0, 2) != 0) {
             if (--mSelected < 0) {
-                mSelected = mTeams.mSize - 1;
+                mSelected = mTeams.size() - 1;
             }
         } else if (fn_800A555C(lbl_8087EF70, 0, 3) != 0) {
-            int n = mTeams.mSize;
+            int n = mTeams.size();
             if (++mSelected >= n) {
                 mSelected = 0;
             }
@@ -424,7 +416,7 @@ void TeamAIManager::vf14() {
     }
 }
 
-// inferred: team of a type and id, null if missing (auto-inlined in the handlers above)
+// codegen: team of a type and id, null if missing (auto-inlined in the handlers above)
 TeamAI_unk* TeamAIManager::Find_unk(int type, int id) {
     for (int i = 0; i < mTeams.mSize; i++) {
         TeamAI_unk* team = &mTeams[i];

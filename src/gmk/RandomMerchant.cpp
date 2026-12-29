@@ -1,5 +1,7 @@
+#include "db/RandomItemTable_unk.h"
 #include "game/GameMessageList.h"
 #include "atn/SoundRef.h"
+#include "atn/NumberFormat_unk.h"
 #include "gmk/RandomMerchant.h"
 #include "game/GameTask.h"
 #include "game/GameScene.h"
@@ -14,57 +16,18 @@
 #include "game/BattleTask.h"
 #include "db/ItemParam_unk.h"
 #include "atn/DebugMessages_unk.h"
+#include "gmk/GimmickMath_unk.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "sdk/msl.h"
+#include <stdlib.h>
+#include "game/PlayerManager.h"
+#include "game/GimmickCommon.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 // inferred: creates the gimmick of an item (kind 10) as a child of parent
-extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
-extern "C" GameTask* lbl_8087F430;
-extern "C" void* fn_8021DE88(int level);                                  // inferred: next lot (null when none is left)
-extern "C" bool fn_8021DECC(void* lot, int* item, int* num, int* price);  // inferred: item of the lot
 typedef ItemParamEntry_unk MerchantItem_unk; // inferred: item definition (db/ItemParam_unk.h)
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" void itow(int value, wchar_t* buf, int radix);
-extern "C" void fn_800DD8A8(wchar_t* buf, const wchar_t* format, int count, ...); // inferred: formats a message
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-// inferred: item manager and shop (classes unknown)
-class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" GameUI* lbl_8087F490;
 
-// inferred: rotation matrix z * y * x (same as GimmickCommon.cpp)
-static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-}
 
 namespace gmk {
 
@@ -113,7 +76,7 @@ int RandomMerchant::vf0C() {
                 NewMerchant_unk(this, entry);
                 entry->mMotionBase = 0xEF;
                 for (int j = 0; j < 3; j++) {
-                    (&entry->mChara->mMotion)->fn_80097A88(entry->mMotionBase + j, entry->mMotions[j].mStr);
+                    entry->mChara->mMotion.fn_80097A88(entry->mMotionBase + j, entry->mMotions[j].mStr);
                 }
                 if (entry->mItem / 1000 == 10) {
                     entry->mItemGimmick = fn_803EC16C(this, entry->mItem, i);
@@ -212,7 +175,7 @@ void RandomMerchant::vf10() {
             }
         }
         if (mTimer <= 0) {
-            void* lot = fn_8021DE88(lbl_8087F430->m10D0);
+            MerchantTable_unk* lot = fn_8021DE88(lbl_8087F430->m10D0);
             if (lot != 0) {
                 int item;
                 int num;
@@ -344,7 +307,7 @@ int RandomMerchant::vf1C() {
 }
 
 void RandomMerchant::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     int count = 0;
     int posCount = 0;
     do {
@@ -374,9 +337,9 @@ void RandomMerchant::vf20() {
                 float y = fn_800DC288(csv.fn_8005B9CC());
                 float z = fn_800DC288(csv.fn_8005B9CC());
                 mPositions[posCount].mPos.Set_unk(x, y, z);
-                float rx = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
-                float ry = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
-                float rz = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+                float rx = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
+                float ry = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
+                float rz = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
                 mPositions[posCount].mRot.Set_unk(rx, ry, rz);
                 posCount++;
             }
@@ -441,9 +404,9 @@ int RandomMerchant::vf60() {
 int RandomMerchant::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag) {
     if (vf60() != 0 && flag == 0) {
         atn::Vector3 d = m6C - *pos;
-        float len = PSVECSquareMag(&d);
+        float len = d.LengthSq_unk();
         if (len > 0.0f) {
-            PSVECNormalize(&d, &d);
+            d.Normalize_unk();
         }
         if (len < 324.0f) {
             return PSVECDotProduct(dir, &d) >= 0.5f;

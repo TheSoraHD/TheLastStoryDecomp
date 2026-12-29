@@ -2,24 +2,16 @@
 // spheres, boxes and segments (file name invented).
 #include "atn/Camera_unk.h"
 #include "atn/Segment_unk.h"
+#include "sdk/mtx.h"
+#include <math.h>
+#include "atn/Helpers_unk.h"
 
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" double tan(double x);
 
 using namespace atn;
 
 // inferred: same helper as in game/CharaTask.cpp
 static inline float LengthSq_unk(const Vector3& v) {
     return PSVECSquareMag(&v);
-}
-
-// inferred: cross product by value (name invented)
-static inline Vector3 Cross_unk(const Vector3& a, const Vector3& b) {
-    Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
 }
 
 // inferred: float wrapper of the math library (name invented)

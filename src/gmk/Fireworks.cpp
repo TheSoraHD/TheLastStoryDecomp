@@ -7,23 +7,15 @@
 #include <boost/function.hpp>
 #include "game/MapManager.h"
 #include "atn/RenderManager.h"
+#include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
+#include <stdlib.h>
+#include "atn/EffectApi_unk.h"
+#include "gmk/GimmickMath_unk.h"
 
-namespace atn {
-struct Camera;
-}
 typedef atn::Camera Camera_unk;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: speed of the light size change
 static float sRate = 0.1f;
@@ -35,15 +27,6 @@ void fn_8041CD24(MapArea* part, void* light) {
     part->mScene.mLightMask = -1;
 }
 
-// inferred: random value in [0, 1] (name invented)
-static inline float Rand_unk() {
-    return rand() % 1001 / 1000.0f;
-}
-
-// inferred: name invented
-inline void SetLightPos_unk(CharaLightData_unk* light, const atn::Vector2_unk& pos) {
-    light->m04 = pos;
-}
 
 namespace gmk {
 
@@ -86,7 +69,7 @@ void Fireworks::Start() {
     vf40(&msg);
 }
 
-// inferred: the delay is decremented through one more inline level (r6/r7 of the element and its
+// codegen: the delay is decremented through one more inline level (r6/r7 of the element and its
 // first member come out as in the original; the unsigned subscript gives the per-iteration offset)
 template <class T> static inline void FwDec_unk(T& v) { v--; }
 
@@ -99,7 +82,7 @@ void Fireworks::vf10() {
     for (int i = mFlashes.mCount - 1; i >= 0; i--) {
         if (mFlashes.mData[(unsigned int)i].mDelay > 0) {
             FwDec_unk(mFlashes.mData[(unsigned int)i].mDelay);
-        } else if (--mFlashes.mData[(unsigned int)i].mFrames > 0) {
+        } else if (--mFlashes[(unsigned int)i].mFrames > 0) {
             size += mFlashes.mData[(unsigned int)i].mSize;
         } else {
             mFlashes.Erase_unk(&mFlashes.mData[(unsigned int)i]);
@@ -135,7 +118,7 @@ void Fireworks::vf10() {
         atn::EffectManager* mgr = lbl_8087F3C0;
         mgr->fn_8023A8B4(&mEfp[index], 0, 0, pos, m78, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
         fn_800C31F4(mSe[index].mStr, 0, -1, 1.0f);
-        SetLightPos_unk(&mLight, atn::Vector2_unk(pos.x, pos.z));
+        mLight.m04 = atn::Vector2_unk(pos.x, pos.z);
         mFlashes.PushBack_unk(mPresets[index]);
     } else {
         if (mWaitTimer > 0) {
@@ -178,7 +161,7 @@ int Fireworks::vf1C() {
 }
 
 void Fireworks::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char name[0x100];
     do {
         const char* field = csv.fn_8005B9CC();

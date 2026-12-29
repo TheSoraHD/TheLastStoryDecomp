@@ -1,4 +1,7 @@
 #include "game/GameConfig_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "atn/ReleaseAssert_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
@@ -24,9 +27,18 @@
 #include "atn/ColliBase.h"
 #include "macros.h"
 #include "game/BattleTask.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/SoundRef.h"
+#include "game/PlayerManager.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/CharaFlags_unk.h"
+#include "game/MtxHelpers_unk.h"
 
 namespace std {
-// inferred: insertion of one pointer (weak copy 0x8031ACC0): the steps of vector<T>::__insert_one_unk of std/vector.h. The
+// codegen: insertion of one pointer (weak copy 0x8031ACC0): the steps of vector<T>::__insert_one_unk of std/vector.h. The
 // capacity is read through a reference in the test and in the dead growth (r30, 0x8031ACE0), the address of the element
 // is an iterator returned by value (addi r28, r28, 4 at 0x8031AD68) and the ranges are copied by their size in bytes
 // (0x8031AF10). Names invented.
@@ -45,7 +57,7 @@ inline LaserIter_unk __laser_iter_unk(Em316LaserSphere* const& x) {
 inline const unsigned int& __laser_cap_unk(const LaserVector_unk* v) {
     return v->mCap;
 }
-inline void __laser_recommend_unk(unsigned int cap, const unsigned int& n) {
+inline void __laser_recommend_unk(unsigned int cap, unsigned int n) {
     unsigned int max = (unsigned int)-1 / sizeof(void*);
     if (cap < max / 3) {
         cap += __vec_max_unk<unsigned int>((cap + 1) * 3 / 5, n);
@@ -55,7 +67,7 @@ inline void __laser_recommend_unk(unsigned int cap, const unsigned int& n) {
         cap = max;
     }
 }
-// inferred: a template so that its message goes to the file pool (as in std/vector.h)
+// codegen: a template so that its message goes to the file pool (as in std/vector.h)
 template <class V>
 bool __laser_expand_by_unk(V* v, unsigned int n) {
     const unsigned int& cap = __laser_cap_unk(v);
@@ -75,40 +87,20 @@ template <>
 Em316LaserSphere** LaserVector_unk::__insert_one_unk(Em316LaserSphere** pos, Em316LaserSphere* const& x, const bool&);
 } // namespace std
 
-
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-// inferred: debug menu entries (as in game/CharaTask.cpp)
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 // inferred: state (6, 0x8C) = the player reflecting the laser (chr::ControlReflectLaser); accessors of the
 // character and its control (weak copies 0x80318F90, 0x80319998)
 extern "C" inline chr::ControlBase* fn_80318F90(CharaTask* chara) {
     return chara->mControl.get();
 }
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: sound effects of the sphere (laser, laser end, ?, death); name invented
 static const char* const sSounds_unk[] = {"SE_EM601_006", "SE_EM601_002", "SE_EM601_006", "SE_EM601_004"};
 
 // inferred: alpha range of the trail models (.sdata 0x8087DC48/0x8087DC4C); names invented
 static float sOne_unk = 1.0f;
-// inferred: the original keeps the zero in .sdata, which MWCC only does with explicit_zero_data (approved
+// codegen: the original keeps the zero in .sdata, which MWCC only does with explicit_zero_data (approved
 // exception, only around the zero definition; without it the variable goes to .sbss).
 #pragma push
 #pragma explicit_zero_data on
@@ -126,46 +118,7 @@ inline atn::Vector3 GetTrans_unk(const Mtx m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-// inferred: linear interpolation with the offset added last (atn::Lerp_unk adds `a` first); name invented
-inline atn::Vector3 LaserLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
-// inferred: the three components are zero (written with branches, not as a bool inline); name invented
-inline int IsZero3_unk(const atn::Vector3& v) {
-    int zero = 0;
-    if (v.x == 0.0f && v.y == 0.0f && v.z == 0.0f) {
-        zero = 1;
-    }
-    return zero;
-}
-
 #include "math/Color4f_unk.h"
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-
-// inferred: plays `efp` on `model` with default placement (as CoffinEffect_unk of game/Em315Coffin.cpp)
-inline void LaserEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-inline void Em316LaserSphere::SetAppear_unk(const atn::Vector3& pos, const atn::Vector3& offset) {
-    m14D8 = pos + offset;
-    m14E4 = pos + offset;
-    mPos = m14E4;
-}
 
 inline void Em316LaserSphere::SetState_unk(int state) {
     m14BC = 0;
@@ -176,60 +129,13 @@ inline void Em316LaserSphere::SetState_unk(int state) {
 }
 
 // inferred: the tests of fn_80316F74 (bits 3 and 9 of the status flags); name invented
-// inferred: asserts of the debug build, empty in release: they only count for the inline budget (with them
+// codegen: asserts of the debug build, empty in release: they only count for the inline budget (with them
 // vf10 goes over it and calls fn_80316E38, fn_80316F74, fn_80316F9C... out of line, as the original)
 #define SPHERE_ASSERT_UNK(x) ((void)0)
 extern "C" inline int fn_80316F74(CharaStatus* status) {
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     return (status->m0C & 8) == 8 || (status->m0C & 0x200) == 0x200;
 }
 
@@ -259,7 +165,7 @@ Em316LaserSphere::Em316LaserSphere(atn::Task* parent, EnemyInfo_unk* info)
     m159C.LoadRequest("ef_sk043g_01.eff");
     m15A8.LoadRequest("ef_sk043g_02.eff");
     for (int i = 0; i < 3; i++) {
-        ((atn::Model*)&m1648[i])->fn_8008AD4C("em316_00_bs00.model", 0);
+        (&m1648[i])->fn_8008AD4C("em316_00_bs00.model", 0);
     }
     mFlag21 = 1;
 }
@@ -325,13 +231,6 @@ int Em316LaserSphere::vf0C() {
     return 0;
 }
 
-// inferred: matrix of a model (weak copy 0x80266154, first emitted by game/Em201ZanGurgFinal; as in
-// gmk/Cannonball.cpp)
-// inferred: largest of three values (as in game/Gun.cpp)
-inline float LaserMax3_unk(const atn::Vector3& v) {
-    float yz = v.y > v.z ? v.y : v.z;
-    return v.x > yz ? v.x : (v.y > v.z ? v.y : v.z);
-}
 inline float LaserColumn_unk(const atn::Matrix3x4& m, int i) {
     atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
     return PSVECMag(&v);
@@ -344,7 +243,7 @@ extern "C" inline void fn_80316E38(atn::Model* model, const atn::Matrix3x4* mtx)
     float sy = LaserColumn_unk(*mtx, 1);
     float sx = LaserColumn_unk(*mtx, 0);
     atn::Vector3 s(sx, sy, sz);
-    model->m54 = LaserMax3_unk(s);
+    model->m54 = Max3_unk(s);
 }
 // inferred: color of a material (weak copy 0x8000DD98 in Event/Puppeteer_CharaTask)
 // inferred: color as four floats (as in game/Em315Coffin.cpp; constructor from GXColor: weak copy 0x8000DD14
@@ -362,17 +261,9 @@ struct ColorF_unk {
     }
     float r, g, b, a;
 };
-// inferred: sets the color of a material (weak copy 0x80316F9C)
-inline float LaserMaxF_unk(float a, float b) {
-    return a > b ? a : b;
-}
-inline float LaserMinF_unk(float a, float b) {
-    return a < b ? a : b;
-}
 
-// inferred: over the inlining budget as the original (the empty asserts of fn_80316F74): it calls fn_80266154,
+// codegen: over the inlining budget as the original (the empty asserts of fn_80316F74): it calls fn_80266154,
 // fn_80316E38, fn_80316F74, fn_80316F9C, ToGX, fn_8000DD98 and the constructors of the color and of boost::function
-// logica revisada 2026-12-23
 void Em316LaserSphere::vf10() {
     for (int i = 2; i >= 0; i--) {
         atn::Matrix3x4* m;
@@ -382,7 +273,7 @@ void Em316LaserSphere::vf10() {
             m = ((atn::Model*)&m1648[i - 1])->fn_80266154();
         }
         fn_80316E38(((atn::Model*)&m1648[i]), m);
-        ((atn::Model*)&m1648[i])->CalcMatrixStack(0, atn::ModelNodeCallback_unk(0));
+        (&m1648[i])->CalcMatrixStack(0, atn::ModelNodeCallback_unk(0));
     }
     fn_80317EA0();
     m14C0++;
@@ -459,7 +350,7 @@ void Em316LaserSphere::vf14() {
     fn_80149A30();
     for (int i = 0; i < 3; i++) {
         atn::Vector3 d = GetTrans_unk(mMotion.mMtx.m) - GetTrans_unk(m1648[i].GetModel_unk()->mMtx.m);
-        if (PSVECSquareMag(&d) > 25.0f) {
+        if (d.LengthSq_unk() > 25.0f) {
             m1648[i].GetModel_unk()->fn_8008CD60();
         }
     }
@@ -471,7 +362,7 @@ void Em316LaserSphere::vf3C(HitMsg_unk* msg, int) {
     vf40(msg);
 }
 
-// inferred: the sphere falls to the height of the target (name invented; stack order of vf40)
+// codegen: the sphere falls to the height of the target (name invented; stack order of vf40)
 static inline void Fall_unk(Em316LaserSphere* s) {
     atn::Vector3 pos = s->fn_80318648(s->m14B8);
     s->m1510 = s->m1504 = s->mPos;
@@ -482,7 +373,7 @@ static inline void Fall_unk(Em316LaserSphere* s) {
 }
 
 void Em316LaserSphere::vf40(HitMsg_unk* hit) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_8031A484();
         return;
     }
@@ -495,7 +386,7 @@ void Em316LaserSphere::vf40(HitMsg_unk* hit) {
     fn_80319C10();
 }
 
-// inferred: first half of vf80 (names invented): the position, then the rotation from the direction, with the
+// codegen: first half of vf80 (names invented): the position, then the rotation from the direction, with the
 // stack slots of the original
 static inline void Turn_unk(Em316LaserSphere* self, atn::Vector3 rot) {
     rot.fn_80139F60();
@@ -543,7 +434,7 @@ inline CharaTask* SharedTarget_unk(Em316LaserSphere* sphere) {
     return sphere->m14D4;
 }
 
-// inferred: the character is active, free and not grappled (as IsTarget2_unk of game/Em201ZanGurgFinal.cpp)
+// inferred: the character is active, free and not grappled (as IsBurstTarget_unk of game/BurstHelpers_unk.h)
 inline bool SphereCanAct_unk(CharaTask* c) {
     bool free;
     bool active;
@@ -554,7 +445,7 @@ inline bool SphereCanAct_unk(CharaTask* c) {
     if ((c->mFlags & 4) != 4 && (c->mFlags & 1) != 1) {
         free = true;
     }
-    if (free && (c->mStatus.m0C & 0x20) != 0x20) {
+    if (free && !c->mStatus.IsState_unk(0x20)) {
         active = true;
     }
     if (active) {
@@ -644,7 +535,7 @@ void Em316LaserSphere::fn_803176D0() {
 void Em316LaserSphere::fn_80317EA0() {
     CharaTask* leader = lbl_8087F8A0->mHead;
     if (leader->mFlag28) {
-        mC58.mC8 = (int)mC58.mC4;
+        mC58.mC8 = mC58.mC4;
         m1454 = 0;
         m14B8 = leader;
         mC58.mC4 = leader;
@@ -661,23 +552,10 @@ void Em316LaserSphere::fn_80317EA0() {
 inline float LaserRand_unk(float lo, float hi) {
     return lo + (hi - lo) * ((float)rand() / 32767.0f);
 }
-// inferred: rotation matrix y, x, z (as ZesyaRotZYX_unk of game/Em101LittleZesya.cpp; name invented)
-inline void LaserRotYXZ_unk(atn::Matrix3x4* p, const atn::Vector3& rot) {
-    p->SetIdentity();
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'x', rot.x);
-    }
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'z', rot.z);
-    }
-}
 
 // inferred: same from three angles (name invented)
 inline void LaserRotAngles_unk(atn::Matrix3x4* p, float x, float y, float z) {
-    LaserRotYXZ_unk(p, atn::Vector3(x, y, z));
+    SetRotYXZ_unk(*p, atn::Vector3(x, y, z));
 }
 // inferred: random place around `t` at m1500 (zero without a target); name invented
 inline atn::Vector3 LaserMovePlace_unk(Em316LaserSphere* self, CharaTask* t) {
@@ -697,7 +575,7 @@ inline atn::Vector3 LaserMovePlace_unk(Em316LaserSphere* self, CharaTask* t) {
 
 // inferred: state 1: fires when the attack wait (m1574) is over (state 8), otherwise after a random wait moves to
 // a random place around the target (state 7)
-// inferred: bodies of fn_80317EF8 (names invented; their stack slots are those of inlines)
+// codegen: bodies of fn_80317EF8 (names invented; their stack slots are those of inlines)
 static inline void StartMove_unk(Em316LaserSphere* self) {
     self->SetState_unk(7);
     self->fn_80318648(self->m14B8);
@@ -709,7 +587,7 @@ static inline void StartMove_unk(Em316LaserSphere* self) {
 static inline void Fire_unk(Em316LaserSphere* self) {
     self->SetState_unk(8);
     fn_80232B7C(self, 0x3E8);
-    LaserEffect_unk(&self->m1590, &self->mMotion);
+    PlayEffect_unk(&self->m1590, &self->mMotion);
 }
 void Em316LaserSphere::fn_80317EF8() {
     CharaTask* target = m14B8;
@@ -732,30 +610,23 @@ void Em316LaserSphere::fn_80317EF8() {
     }
 }
 
-// inferred: sets the segment and radius of a capsule (as in Em204BigMulue; name invented)
-static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
-    c.m3C = a;
-    c.m48 = b;
-    c.m54 = r;
-}
-
-// inferred: bottom declared first and copied from top; the capsule set through SetCapsule_unk
+// inferred: bottom declared first and copied from top
 void Em316LaserSphere::fn_80318594() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     atn::Vector3 bottom;
     atn::Vector3 top(mPos);
     bottom = top;
     top.y += 0.1f;
-    SetCapsule_unk(mColli, bottom, top, m620);
+    SetCapsule_unk(mColli, bottom, top, m614.mRadius);
 }
 
 atn::Vector3 Em316LaserSphere::fn_80318648(CharaTask* chara) {
     MtxPtr m = chara->GetModel_unk()->GetNodeMtx_unk("spine1");
     atn::Vector3 pos(0.0f, 0.0f, 0.0f);
     if (m != 0) {
-        pos = ((atn::Matrix3x4*)m)->GetTrans_unk();
+        pos = GetNodePos_unk(m);
     } else {
         pos = chara->mPos;
         pos.y += 10.0f;
@@ -763,9 +634,8 @@ atn::Vector3 Em316LaserSphere::fn_80318648(CharaTask* chara) {
     return pos;
 }
 
-// inferred: turns towards "spine1" of the target. Nobody reads `zero`: the original keeps its three dead stores of 0.0f
+// codegen: turns towards "spine1" of the target. `zero` is not read in the original either: it has its three dead stores of 0.0f
 // (0x8031876C at 0x98, 0x8031877C at 0xC and 0x80318784 at 0x1C of the stack) and its frame of 0x150 bytes
-// logica revisada 2026-12-23
 void Em316LaserSphere::fn_80318720() {
     CharaTask* target = m14B8;
     if (target != 0) {
@@ -787,15 +657,8 @@ CharaTask* Em316LaserSphere::fn_80318A30() {
     return 0;
 }
 
-// inferred: the magic `data` of `chara` targets `target` (bullet manager); returns < 0 when not (as in
-// game/Em403WarLion.cpp)
-extern "C" int fn_80051BC4(const Segment_unk* a, const atn::ColliCapsuleShape_unk* b);
-
 // inferred: `chara` aims at the sphere: the magic it holds (state 6/30) once fired, its magic or skill, or the
 // line of its aimed shot crosses the capsule of the sphere
-static inline unsigned int IsFlag31_unk(const CharaTask* c) {
-    return c->mFlag31;
-}
 static inline unsigned int IsFlag6_unk(const CharaTask* c) {
     return c->mFlag6;
 }
@@ -822,7 +685,7 @@ int Em316LaserSphere::fn_80318AA4(CharaTask* chara) {
                 line.mStart = chara->mPos;
                 line.mStart.y += 20.0f;
                 atn::VecAssign_unk(line.mEnd, line.mStart + magic->vf18() * 200.0f);
-                if (fn_80051BC4(&line, (atn::ColliCapsuleShape_unk*)&mColli.m3C)) {
+                if (fn_80051BC4(&line, &mColli.mCapsule)) {
                     return 1;
                 }
             }
@@ -848,7 +711,7 @@ int Em316LaserSphere::fn_80318AA4(CharaTask* chara) {
             Segment_unk line;
             line.mStart = from;
             atn::VecAssign_unk(line.mEnd, from + dir * 200.0f);
-            if (fn_80051BC4(&line, (atn::ColliCapsuleShape_unk*)&mColli.m3C)) {
+            if (fn_80051BC4(&line, &mColli.mCapsule)) {
                 return 1;
             }
         }
@@ -869,9 +732,6 @@ void Em316LaserSphere::fn_80318F9C() {
     }
 }
 
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-
 void Em316LaserSphere::vfEC() {
     if (m14C0 >= 30) {
         lbl_8087F3C0->fn_80239DAC(this, 1001, 0);
@@ -881,7 +741,7 @@ void Em316LaserSphere::vfEC() {
         fn_801765D8();
     } else {
         atn::ColliResult_unk result;
-        Sphere_unk sphere = fn_80176548(mPos);
+        atn::Sphere sphere = fn_80176548(mPos);
         unsigned int mask = 0x80000000;
         mask |= 0x80;
         int hit = lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &m1540, mask, &mColli, 0, sphere.mRadius);
@@ -910,13 +770,13 @@ void Em316LaserSphere::fn_803191FC() {
         }
         fn_80319C10();
     } else {
-        mPos = LaserLerp_unk(mPos, m14E4, m14F0);
+        mPos = LerpTo_unk(mPos, m14E4, m14F0);
     }
 }
 
 // inferred: position between m1504 and m1510 (name invented)
 static inline void StepTo_unk(Em316LaserSphere* self, float t) {
-    self->mPos = LaserLerp_unk(self->m1504, self->m1510, t);
+    self->mPos = LerpTo_unk(self->m1504, self->m1510, t);
 }
 
 void Em316LaserSphere::fn_80319384() {
@@ -944,19 +804,9 @@ void Em316LaserSphere::fn_80319578() {
 
 // inferred: state and sub-state of a character (weak copies 0x80267B20/0x80267B28 of another file, as in
 // game/GameUI.cpp)
-// inferred: asserts of the debug build, empty in release: with them fn_8031958C goes over the inline budget
+// codegen: asserts of the debug build, empty in release: with them fn_8031958C goes over the inline budget
 // and calls everything out of line as the original (see SPHERE_ASSERT_UNK)
-#define SPHERE_ASSERT10_UNK(x)                                                                                 \
-    SPHERE_ASSERT_UNK(x); SPHERE_ASSERT_UNK(x); SPHERE_ASSERT_UNK(x); SPHERE_ASSERT_UNK(x); SPHERE_ASSERT_UNK(x); \
-    SPHERE_ASSERT_UNK(x); SPHERE_ASSERT_UNK(x); SPHERE_ASSERT_UNK(x); SPHERE_ASSERT_UNK(x); SPHERE_ASSERT_UNK(x)
-#define SPHERE_ASSERT100_UNK(x)                                                                                \
-    SPHERE_ASSERT10_UNK(x); SPHERE_ASSERT10_UNK(x); SPHERE_ASSERT10_UNK(x); SPHERE_ASSERT10_UNK(x);              \
-    SPHERE_ASSERT10_UNK(x); SPHERE_ASSERT10_UNK(x); SPHERE_ASSERT10_UNK(x); SPHERE_ASSERT10_UNK(x);              \
-    SPHERE_ASSERT10_UNK(x); SPHERE_ASSERT10_UNK(x)
 extern "C" inline int fn_80267B20(CharaTask* chara) {
-    SPHERE_ASSERT100_UNK(chara != 0);
-    SPHERE_ASSERT100_UNK(chara != 0);
-    SPHERE_ASSERT100_UNK(chara != 0);
     return chara->m55C;
 }
 extern "C" inline int fn_80267B28(CharaTask* chara) {
@@ -976,8 +826,6 @@ inline BattleTask* fn_8013A194() {
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: translation matrix by value, rotation and scale (weak copies of another file, as in
 // game/BattleTask.cpp; by reference here: with the pointer of game/TransMtx_unk.h the sums would be addresses of
 // temporaries, warning 10142, permuta-20261207)
@@ -1003,7 +851,7 @@ extern "C" inline void fn_800F8290(MtxPtr mtx, float x, float y, float z) {
     __MtxCopy(mtx, t);
 }
 
-// inferred: state 9 (tackle): the laser follows the caught character (or goes straight until it hits a wall)
+// codegen: state 9 (tackle): the laser follows the caught character (or goes straight until it hits a wall)
 // for 90 frames; over the inline budget, every inline is called out of line as in the original
 void Em316LaserSphere::fn_8031958C() {
     if (m14C0 > 90) {
@@ -1012,8 +860,8 @@ void Em316LaserSphere::fn_8031958C() {
             (static_cast<chr::ControlReflectLaser*>(fn_80318F90(m15B4)))->fn_80319998();
             m15B4 = 0;
         }
-        (fn_800F7FA0())->fn_80239DAC(this, 1000, 1);
-        (fn_800F7FA0())->fn_80239DAC(this, 1001, 1);
+        fn_800F7FA0()->fn_80239DAC(this, 1000, 1);
+        fn_800F7FA0()->fn_80239DAC(this, 1001, 1);
         return;
     }
     atn::Vector3 target;
@@ -1037,7 +885,7 @@ void Em316LaserSphere::fn_8031958C() {
         atn::ColliResult_unk result;
         atn::Vector3 from(mPos);
         atn::Vector3 to = from + m155C * 1000.0f;
-        if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000004, 0, 0) != 0) {
+        if (fn_801404F8()->fn_8004ED34(&result, &from, &to, 0x80000004, 0, 0) != 0) {
             target = result.m04;
         } else {
             target = to;
@@ -1052,9 +900,9 @@ void Em316LaserSphere::fn_8031958C() {
     m15E8 = m15B8;
     fn_800F8290(m15B8.m, 1.0f, 1.0f, len);
     m1618 = fn_800F80A8(target);
-    if ((fn_800F7FA0())->fn_80239D58(this, 1001) == 0) {
+    if (fn_800F7FA0()->fn_80239D58(this, 1001) == 0) {
         fn_800F7FA8(fn_800F7FA0(), this, 1001);
-        (fn_800F7FA0())->fn_8023A680(&m1584, -1, 5, &m1618, 0, 0, 0, 0, -1, 1, 1.0f);
+        fn_800F7FA0()->fn_8023A680(&m1584, -1, 5, &m1618, 0, 0, 0, 0, -1, 1, 1.0f);
     }
 }
 
@@ -1097,12 +945,12 @@ void Em316LaserSphere::fn_80319C90() {
     m1568 = mPos;
     atn::Vector3 spine = fn_80318648(m14B8);
     m155C = spine - mPos;
-    PSVECNormalize(&m155C, &m155C);
+    m155C.Normalize_unk();
     m1578 = 0;
     m15B4 = m14B8;
     m155C = spine - (mPos + m155C * m5B0);
-    float len = PSVECMag(&m155C) / 50.0f;
-    PSVECNormalize(&m155C, &m155C);
+    float len = m155C.Length_unk() / 50.0f;
+    m155C.Normalize_unk();
     atn::Vector3 rot = m155C.ToRotation_unk();
     m15B8 = fn_800F80A8(mPos + m155C * m5B0);
     fn_800F80B8(m15B8.m, &rot);
@@ -1112,8 +960,6 @@ void Em316LaserSphere::fn_80319C90() {
     lbl_8087F3C0->fn_8023A680(&m159C, -1, 5, &m15B8, 0, 0, 0, 0, -1, 1, 1.0f);
     lbl_8087F3C0->fn_8023A680(&m15A8, -1, 5, &m15E8, 0, 0, 0, 0, -1, 1, 1.0f);
 }
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 void Em316LaserSphere::fn_8031A484() {
     int zero = 0;
@@ -1143,13 +989,12 @@ void Em316LaserSphere::fn_8031A484() {
     fn_800EB7A0();
 }
 
-// inferred: release-mode assertions of the engine: they only count for the inline budget (docs/inlining.md R5:
+// codegen: release-mode assertions of the engine: they only count for the inline budget (docs/inlining.md R5:
 // DodgeSide_unk is over it, so it calls fn_80318648 and ToRotation_unk while fn_8031A670 inlines fn_80318648)
 #define DODGE_ASSERT_UNK DodgeAssert_unk(); DodgeAssert_unk(); DodgeAssert_unk(); DodgeAssert_unk(); DodgeAssert_unk(); DodgeAssert_unk()
 static inline void DodgeAssert_unk() {
-    ((void)0);
-    ((void)0);
-    ((void)0);
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
 }
 // inferred: side of the dodge: away from the aim of the character that attacks (m1524); name invented
 static inline int DodgeSide_unk(Em316LaserSphere* self) {
@@ -1157,7 +1002,7 @@ static inline int DodgeSide_unk(Em316LaserSphere* self) {
     atn::Vector3 spine = self->fn_80318648(self->m14B8);
     atn::Vector3 back;
     back = self->mPos - spine;
-    PSVECNormalize(&back, &back);
+    back.Normalize_unk();
     DODGE_ASSERT_UNK;
     DODGE_ASSERT_UNK;
     DODGE_ASSERT_UNK;
@@ -1170,11 +1015,11 @@ static inline int DodgeSide_unk(Em316LaserSphere* self) {
     } else {
         atn::Vector3 d;
         d = self->fn_80318648(self->m1524) - self->mPos;
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         float aim = atn::WrapAngle_unk(d.ToRotation_unk().y);
         atn::Vector3 e;
         e = spine - self->mPos;
-        PSVECNormalize(&e, &e);
+        e.Normalize_unk();
         float rot = atn::WrapAngle_unk(e.ToRotation_unk().y);
         side = atn::WrapAngle_unk(aim - rot) > 0.0f ? 1 : -1;
     }
@@ -1183,7 +1028,6 @@ static inline int DodgeSide_unk(Em316LaserSphere* self) {
 
 // inferred: dodges the attack of `chara` (state 10, then 7): turns the line from the target by sAngle_unk to the
 // side away from the aim of `chara` and moves there
-// logica revisada 2026-12-23
 void Em316LaserSphere::fn_8031A670(CharaTask* chara) {
     SetState_unk(10);
     lbl_8087F3C0->fn_80239DAC(this, 0x3E8, 1);
@@ -1193,13 +1037,11 @@ void Em316LaserSphere::fn_8031A670(CharaTask* chara) {
     atn::Vector3 dir;
     atn::Vector3 line;
     line = mPos - fn_80318648(m14B8);
-    PSVECNormalize(&line, &line);
+    line.Normalize_unk();
     m1528 = line;
     m1538 = sAngle_unk * (float)DodgeSide_unk(this);
     dir = m1528;
-    Mtx m;
-    PSMTXRotRad(m, 'y', m1538);
-    PSMTXMultVec(m, &dir, &dir);
+    RotateVec_unk(dir, 'y', m1538);
     m1504 = mPos;
     atn::VecAssign_unk(m1510, fn_80318648(m14B8) + dir * 25.0f);
     m151C = 0.0f;

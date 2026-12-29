@@ -10,41 +10,19 @@
 #include "atn/TextTable_unk.h"
 #include "game/MenuCommonTask.h"
 #include "db/ItemParam_unk.h"
+#include "atn/NumberFormat_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
+#include <string.h>
+#include <stdlib.h>
+#include "game/MenuHelpers_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: swprintf
-extern "C" int fn_800DC12C(const char* s);                          // inferred: string to int
-extern "C" unsigned int fn_800DC6B4(const char* s);                 // inferred: string hash
-extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound effect
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 
-static inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
-    return layout->fn_801F4E8C(fn_800DC6B4(name));
-}
 // inferred: texture rectangle (as MenuUV_unk in game/MenuCommonTask.cpp)
 typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle
-// inferred: sets a texture rectangle (the rectangle is passed by value)
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
 
-extern "C" ItemParamEntry_unk* fn_80211480(int id);
-// inferred: party data (Inventory::instance_)
-extern "C" void fn_804A39EC(ShopD2A_unk* anime, int arg1, int repeat, float frame, float speed);
-extern "C" void fn_804A3A68(ShopLayout_unk* layout, int arg1, int repeat, float frame, float speed);
-
-static inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
-    return D2A_TaskInstance32_unk::Create(parent, path);
-}
 
 
 ShopColor* ShopColor::sInstance;
@@ -125,7 +103,7 @@ void ShopColor::vf10() {
         fn_80587E3C();
         break;
     case 8: {
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         if (fn_800A555C(pad, 0, 4) || fn_800A555C(pad, 0, 5)) {
             fn_80117228(2);
             vf1C(7);
@@ -168,7 +146,7 @@ void ShopColor::vf14() {
         if (mColors.size() != 0) {
             char name[0x40];
             sprintf(name, "list_cursor%d", mCursor - mScrollTop + 1);
-            ShopPoint_unk pos = GetPanePos_unk(mListBase, name);
+            ShopPoint_unk pos = GetPaneRect_unk(mListBase, name);
             (MenuCommonTask::sInstance)->fn_804A55FC(mList[mCursor - mScrollTop], 0, &pos, 0);
         }
         break;
@@ -192,11 +170,8 @@ void ShopColor::vf14() {
 }
 
 namespace std {
-// inferred: the two paths of push_back of the entries (0x80587624), one inline level below the capacity test;
+// codegen: the two paths of push_back of the entries (0x80587624), one inline level below the capacity test;
 // names invented
-static inline void __push_color_fast_unk(vector<ShopColorEntry_unk>& v, const ShopColorEntry_unk& x) {
-    v.__push_fast_unk(v.mSize, x);
-}
 static inline void __push_color_slow_unk(vector<ShopColorEntry_unk>& v, const ShopColorEntry_unk& x) {
     v.__expand_by_cap_unk(1, v.mCap);
     v.__insert_realloc_unk(1, x);
@@ -205,7 +180,7 @@ template <>
 inline void vector<ShopColorEntry_unk>::push_back(const ShopColorEntry_unk& x) {
     vector<ShopColorEntry_unk>& list = *this;
     if (list.mSize < list.mCap) {
-        __push_color_fast_unk(*this, x);
+        __push_fast_unk(mSize, x);
     } else {
         __push_color_slow_unk(*this, x);
     }
@@ -292,7 +267,7 @@ void ShopColor::vf20(int result) {
 void ShopColor::fn_80587D10() {
     fn_805847EC(1);
     mTopCursor = mScroll.mCursor;
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         switch (mTopCursor) {
         case 0:
@@ -314,7 +289,7 @@ void ShopColor::fn_80587E3C() {
     fn_80584808(1);
     mCursor = mScroll.mCursor;
     mScrollTop = mScroll.mTop;
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         ShopColorEntry_unk* entry = &mColors[mCursor];
         int error = fn_80588004(entry);
@@ -361,15 +336,15 @@ void ShopColor::fn_805880F0() {
     Inventory* party = Inventory::instance_;
     mListBase->MeltTask();
     atn::D2A_Layout_unk* layout = &mListBase->mData.m10;
-    SetPaneFloat_unk(layout, "ofsOn", 1.0f);
+    layout->fn_801FECE0(fn_800DC6B4("ofsOn"), 1.0f);
     fn_80584750(mListBase, mScroll.mTop, mColors.size(), 10);
     ShopPoint_unk pos;
     mContent->MeltTask();
     for (int i = 0; i < 10; i++) {
         char name[0x40];
         sprintf(name, "list_point%d", i + 1);
-        pos = GetPanePos_unk(mListBase, name);
-        mList[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+        pos = GetPaneRect_unk(mListBase, name);
+        mList[i]->SetValues1_unk("basePos", pos);
         int index = i + mScroll.mTop;
         if (index < (int)mColors.size()) {
             ItemParamEntry_unk* item = fn_80211480(mColors[index].mId);
@@ -411,8 +386,8 @@ void ShopColor::fn_805883D8(ShopColorEntry_unk* entry) {
     for (int i = 0; i < 3; i++) {
         char name[0x40];
         sprintf(name, "NeedItem%d", i + 1);
-        pos = GetPanePos_unk(mContent, name);
-        mNeed[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+        pos = GetPaneRect_unk(mContent, name);
+        mNeed[i]->SetValues1_unk("basePos", pos);
         if (entry->mMat[i] != 0) {
             mNeed[i]->mFlags &= ~4;
             ItemParamEntry_unk* mat = fn_80211480(entry->mMat[i]);

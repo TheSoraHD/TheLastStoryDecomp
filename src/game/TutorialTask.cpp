@@ -23,25 +23,21 @@
 #include "atn/RenderSetting_unk.h"
 #include "game/HomeButtonMenu.h"
 #include "atn/Lerp_unk.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
+#include "atn/FileList.h"
+#include "atn/FilePath_unk.h"
+#include "atn/Font_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 #include "db/TutorialTable_unk.h"
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int a, int b, float volume); // inferred: plays a sound
+#include "game/MenuHelpers_unk.h"
+#include "game/WeakAccessors_unk.h"
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float spacing); // inferred: text width
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-
 
 #include "game/GameConfig_unk.h"
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: weak copy 0x80116BAC
 inline Input_unk* GameConfig_unk::fn_80116BAC() {
     return &mInput;
@@ -50,8 +46,6 @@ inline Input_unk* GameConfig_unk::fn_80116BAC() {
 extern "C" inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 
 // HomeButtonMenu: game/HomeButtonMenu.h
 
@@ -81,16 +75,6 @@ TutorialTask::TutorialTask(atn::Task* parent, int id, CharaTask* chara)
     }
 }
 
-// inferred: sets the text of a pane of a D2A task (layout taken inside; text by const reference:
-// register order of the original)
-inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* const& text) {
-    atn::D2A_Layout_unk* layout = &task->mData.m10;
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-// inferred: sets the text of a pane of a layout (name invented)
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
 
 int TutorialTask::vf0C() {
     if (mLoading != 0) {
@@ -115,8 +99,8 @@ int TutorialTask::vf0C() {
                     page->mLayout->fn_800D246C(0);
                     page->mLayout->SetText_unk("comment", mData->mAC.mStr);
                     if (page->mVideo != 0) {
-                        SetTaskText_unk(page->mLayout, "string0009(1)(1)", fn_80116FC0(0, page->mMsg0));
-                        SetTaskText_unk(page->mLayout, "string0009(1)", fn_80116FC0(0, page->mMsg1));
+                        SetPaneTextRef_unk(LayoutOf_unk(page->mLayout), "string0009(1)(1)", fn_80116FC0(0, page->mMsg0));
+                        SetPaneTextRef_unk(LayoutOf_unk(page->mLayout), "string0009(1)", fn_80116FC0(0, page->mMsg1));
                     }
                     if (page->mVideoLayout != 0) {
                         page->mVideoLayout->mFlags |= 4;
@@ -156,16 +140,6 @@ void TutorialTask::fn_805BA354(const Camera_unk* camera) {
     fn_805BA934();
 }
 
-
-// inferred: sets a value of a pane of a layout (the layout is evaluated before the hash of the name)
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
-
-// inferred: rectangle of a pane of a layout (the layout is evaluated before the hash of the name)
-static inline atn::D2A_DrawRect GetPaneRect_unk(atn::D2A_Task* layout, const char* name) {
-    return layout->fn_801F4E8C(fn_800DC6B4(name));
-}
 
 
 // inferred: pos.z read into a local before the Vector2 store (load order of the original)
@@ -214,12 +188,10 @@ void TutorialTask::fn_805BA934() {
 inline void GameTask::SetFadeMode_unk(int mode) {
     m563C = mode;
 }
-extern "C" GameTask* lbl_8087F430;
 // inferred: accessor of the field (weak copy 0x80121F00 of another file)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
-extern "C" atn::RenderConfig* fn_802F0990(); // inferred: returns lbl_8087EFA8 (render settings)
 // inferred: fade object of the tutorial (m5B8)
 struct TutorialFade_unk {
     virtual void vf08(int mode);
@@ -244,19 +216,13 @@ inline void SetVideoState4_unk(atn::VideoTHP* video) {
 inline MenuCommonTask* GetMenuCommon_unk() { // inferred: weak copy 0x805BB58C
     return MenuCommonTask::sInstance;
 }
-// inferred: accessors of other files called by vf10 (their weak copies are elsewhere)
-inline SetConfig* GetSetConfig_unk() {
-    return SetConfig::sInstance;
-}
-// inferred: inline here (defined out of line in game/PlayerInput_unk.cpp; the first call above is a bl)
+// codegen: inline here (defined out of line in game/PlayerInput_unk.cpp; the first call above is a bl)
 inline SetConfigControl_unk* SetConfig::fn_80122280() {
     return &mControl;
 }
 inline int SetConfig::fn_801231B8() {
     return mControl.mAttackType == 0;
 }
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
 #include "game/TransMtx_unk.h"
 // inferred: a * b (weak copy 0x8008CD50 of atn/Model.cpp)
 inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
@@ -270,10 +236,6 @@ inline atn::Vector3* CharaTask::GetScale_unk() {
 }
 void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s); // inferred: scales the matrix (game/GameTask.cpp)
 extern "C" void fn_80316E38(atn::Model* model, const atn::Matrix3x4* m); // inferred: sets the model matrix
-extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
-extern "C" void C_QUATSlerp(const atn::Quaternion_unk* p, const atn::Quaternion_unk* q, atn::Quaternion_unk* r,
-                            float t);
-extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
 
 // inferred: quaternion of a yaw (weak copy 0x805BB50C; name invented)
 inline atn::Quaternion_unk YawQuat_unk(float yaw) {
@@ -318,12 +280,12 @@ void TutorialTask::vf10() {
             float lenA;
             float lenB = dir.Length_unk();
             lenA = camDir.Length_unk();
-            atn::Vector3 back(0.0f, 0.0f, fn_800F8524(&lenA, &lenB, rate));
+            atn::Vector3 back(0.0f, 0.0f, fn_800F8524(lenA, lenB, rate));
             back.fn_80011410(atn::Matrix3x4::fn_80147A08(qd));
             target = atn::Lerp_unk<atn::Vector3>(*mCamera.GetTarget_unk(), base + target, rate);
             pos = target - back;
             float fovy = mCamera.GetFovy_unk();
-            float f = fn_800F8524(&fovy, &page->mFovy, rate);
+            float f = fn_800F8524(fovy, page->mFovy, rate);
             mCamera2.SetPosition(pos);
             mCamera2.SetTarget_unk(target);
             mCamera2.fn_8037F688(f);
@@ -373,7 +335,7 @@ void TutorialTask::vf10() {
                     SetVideoState4_unk(page->mVideo);
                 }
                 if (page->mVideoLayout != 0) {
-                    page->mVideoLayout->SetFrame_unk((float)(unsigned int)page->mVideo->vf30());
+                    page->mVideoLayout->SetFrame_unk((float)page->mVideo->vf30());
                 }
             }
             if (end) {
@@ -468,14 +430,6 @@ void TutorialTask::vf14() {
     }
 }
 
-extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path
-extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); // inferred: joins two paths
-extern "C" std::string fn_8006B46C(const std::string& path); // inferred
-extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext); // inferred: changes the extension (atn/FileList)
-extern "C" int fn_8006BA30(); // inferred: language
-extern "C" const char* fn_8006BA38(); // inferred: language code
-extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
 
 // inferred: reads the pages of the csv (layout, camera, motion, movie: the name in lower case is looked up in
 // sMovies for the localized movies)
@@ -515,7 +469,7 @@ void TutorialTask::fn_805BB654() {
             page->mTarget.x = fn_800DC288(csv.fn_8005B9CC());
             page->mTarget.y = fn_800DC288(csv.fn_8005B9CC());
             page->mTarget.z = fn_800DC288(csv.fn_8005B9CC());
-            page->mFovy = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+            page->mFovy = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
             if (strcmp(csv.fn_8005B9CC(), "") != 0) {
                 std::string name(csv.GetField_unk());
                 std::string path = "movie/" + name;
@@ -586,14 +540,13 @@ void TutorialTask::fn_805BBD7C() {
 }
 
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision of the map
 
 // inferred: free position of the camera around the character: the camera of the page looks from the
 // character (and from the nearest route point) in the direction of the page; when the 20 units in front hit
 // the map, the direction turns by a quarter turn (four tries)
-// inferred: yaw kept negated, eye copied from the point before the start and the front vector before the
+// codegen: yaw kept negated, eye copied from the point before the start and the front vector before the
 // angle (registers of the original)
-__declspec(noinline) void TutorialTask::fn_805BC1C0() {
+void TutorialTask::fn_805BC1C0() {
     if (lbl_8087F430 != 0 && mChara != 0) {
         GameScene* scene = lbl_8087F430->m10D8;
         int point = scene->fn_803C1560(&mPos, mChara->fn_80179D44(), 0, 0, 1, -1.0f);
@@ -651,7 +604,7 @@ TutorialPopup::TutorialPopup(atn::Task* parent, int id, CharaTask* chara)
 }
 
 // inferred: width of a message with the size of the popup (name invented)
-inline float TextWidth_unk(void* font, int id) {
+inline float TextWidth_unk(atn::Font_unk* font, int id) {
     return fn_8006EF48(font, 15.0f, fn_80116FC0(0, id), 1, 1, 0.0f);
 }
 
@@ -768,7 +721,7 @@ void TutorialPopup::vf10() {
     }
 }
 
-// inferred: comparison with a literal, the text by reference (its register, r26, is taken before the ones of the two
+// codegen: comparison with a literal, the text by reference (its register, r26, is taken before the ones of the two
 // temporary strings: 0x805BD0B4); name invented
 static inline bool IsText_unk(const std::string& s, const char* const& text) {
     return s.compare(text) == 0;

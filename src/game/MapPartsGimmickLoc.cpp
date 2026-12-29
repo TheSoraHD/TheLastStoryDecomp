@@ -17,9 +17,14 @@
 #include "game/MapInstance_unk.h"
 #include "game/MapTask.h"
 #include "atn/Csv.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include <string.h>
+#include <stdlib.h>
+#include "game/VecHelpers_unk.h"
 
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
-
 
 
 // inferred: constructor of the names (inlined in the constructor of the records, 0x804997E4) and empty
@@ -31,7 +36,6 @@ inline atn::static_string<N, C, Tr>::static_string() {
 template <int N, class C, class Tr>
 inline atn::static_string<N, C, Tr>::~static_string() {}
 
-extern "C" int rand();
 // inferred: random number in [0, n) (0 when n is not positive)
 static inline int Random_unk(int n) {
     return n > 0 ? rand() % n : 0;
@@ -62,8 +66,6 @@ MapPartsGimmickLoc::~MapPartsGimmickLoc() {
     }
 }
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 // inferred: options of the part from the csv: POSITION x y z (a colour), HIDE_BIRDVIEW (hidden from the bird
 // view) and HIDE_BIRDVIEW_Y y (hidden below y)
@@ -89,7 +91,7 @@ void MapPartsGimmickLoc::vf28(atn::CsvTab* csv) {
     } while (key != 0 && strcmp("", key) != 0);
 }
 
-// inferred: reads the locator file and starts the load of its texture (inlined in vf0C: its locals are
+// codegen: reads the locator file and starts the load of its texture (inlined in vf0C: its locals are
 // on the stack in the order of an inline; as MapPartsLocatorSet::fn_8049B1F0)
 static inline void LoadFile_unk(MapPartsGimmickLoc* self) {
     Loader_unk loader;
@@ -158,20 +160,6 @@ int MapPartsGimmickLoc::vf0C() {
     return 0;
 }
 
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-
-// inferred: rotations z, y, x of a matrix in place (as RotateEuler_unk of game/MapInstance_unk.cpp)
-inline void RotateEulerZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
-    }
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
-    }
-}
 
 // inferred: matrix of the rotations z, y, x (as Matrix3x4::RotateZYX_unk). Returned by value into the concatenation: the
 // original hoists its address after the other matrices of the loop
@@ -234,7 +222,8 @@ void MapPartsGimmickLoc::vf10() {
             float min;
             float max = rec->m94;
             min = -max;
-            effects->fn_8023A680(&mRecords[i].mEff, -1, 5, &mRecords[i].mMtx, 0, 0, (const EffectColor_unk*)&rec->mColor, 0, -1, 1, mRecords[i].m44 + RandRange_unk(min, max));
+            effects->fn_8023A680(&mRecords[i].mEff, -1, 5, &mRecords[i].mMtx, 0, 0, (const EffectColor_unk*)&rec->mColor, 0, -1, 1,
+                mRecords[i].m44 + RandRange_unk(min, max));
             if ((mRecords[i].m9C & 1) == 1) {
                 effects->fn_8023A02C(&mRecords[i], 0, 8);
             }
@@ -263,7 +252,8 @@ void MapPartsGimmickLoc::vf10() {
                     float min;
                     float max = rec->m94;
                     min = -max;
-                    effects->fn_8023A680(&mRecords[i].mEff, -1, 5, &mRecords[i].mMtx, 0, 0, (const EffectColor_unk*)&rec->mColor, 0, -1, 1, mRecords[i].m44 + RandRange_unk(min, max));
+                    effects->fn_8023A680(&mRecords[i].mEff, -1, 5, &mRecords[i].mMtx, 0, 0, (const EffectColor_unk*)&rec->mColor, 0, -1,
+                        1, mRecords[i].m44 + RandRange_unk(min, max));
                     effects->mSystem.mLayer = 0;
                     if ((mRecords[i].m9C & 1) == 1) {
                         effects->fn_8023A02C(&mRecords[i], 0, 8);
@@ -302,7 +292,7 @@ struct GimmickLocSwing_unk {
 };
 // inferred: the vector moves the pairs as raw bytes when it grows (memcpy and memset in push_back 0x80499080;
 // std::pair in the original, other POD elements take the loop of std/vector.h)
-// inferred: number of elements of a range as a byte difference (`last - first` folds to the size); a repeated expression,
+// codegen: number of elements of a range as a byte difference (`last - first` folds to the size); a repeated expression,
 // not a local (registers of the count and of the source pointer; name invented)
 static inline unsigned int CountRange_unk(const void* first, const void* last) {
     return ((const char*)last - (const char*)first) / (int)sizeof(GimmickLocSwing_unk);
@@ -338,7 +328,6 @@ inline void SetGimmickM58_unk(GimmickCommon* g, int v) {
 inline void SetGimmickA4_unk(GimmickCommon* g, int v) {
     g->mA4 = v;
 }
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 inline atn::Matrix3x4 ScaleMatrix_unk(const atn::Vector3& s) {
     atn::Matrix3x4 m;
     PSMTXScale(m.m, s.x, s.y, s.z);
@@ -369,13 +358,11 @@ struct CsvSet_unk {
     static void SetM630_unk(C& csv, int v) { csv.m630 = v; }
 };
 
-extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int id, int index); // inferred: creates a gimmick
 extern "C" MapTask* fn_803830A0();                                           // inferred: current map
 extern "C" unsigned int fn_800E0AA8(const std::vector<MapLocator_unk*>* v);  // inferred: size (weak copy)
 extern "C" atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot);              // inferred: rotation matrix
-extern "C" atn::Matrix3x4 fn_800F80A8(const atn::Vector3& pos);              // inferred: translation matrix (by reference here: with the pointer of game/TransMtx_unk.h the sum is the address of a temporary)
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
+// inferred: translation matrix (by reference here: with the pointer of game/TransMtx_unk.h the sum is the address of a temporary)
+extern "C" atn::Matrix3x4 fn_800F80A8(const atn::Vector3& pos);
 
 // inferred: creates what the locator file places: gimmicks ("gm<type>_<id>_<index>"; in the town map 10
 // some of them are swinging parts), swinging parts and effects ("be")
@@ -551,7 +538,7 @@ void MapPartsGimmickLoc::fn_8049994C(const atn::Vector3& pos, const atn::Vector3
         mRecords.mData[i].m2C += pos;
         atn::Matrix3x4 m;
         m.SetIdentity();
-        RotateEulerZYX_unk(m, rot);
+        RotateAxes_unk(m, rot);
         PSMTXMultVec(m.m, &mRecords.mData[i].m2C, &mRecords.mData[i].m2C);
         mRecords.mData[i].m38 += rot;
     }
@@ -601,8 +588,6 @@ void MapPartsGimmickLoc::fn_80499D60(MapPartsArea* areas) {
     }
 }
 
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
-extern "C" unsigned int fn_800DC6B4(const char* s);             // inferred: string hash
 
 // inferred: shows or hides the part when `hash` is the hash of its file name (or of "<all>"): picks the
 // variants and wakes the gimmicks, or stops the effects and the gimmicks

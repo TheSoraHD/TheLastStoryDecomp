@@ -9,11 +9,10 @@
 #include "game/GameSoundControl.h"
 #include "atn/Memory.h"
 #include "game/MapTask.h"
+#include "MP/Manager2.h"
+#include "game/SongManager.h"
+#include "db/BgmIdTable_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-
-// inferred: empty release assertions keep the constructor out of line (0x8037C934)
-#define ASSERT_UNK(x) ((void)0)
 // see GameBgm::BgmArray_unk
 extern "C" void __ct__Q23atn3BgmFv();
 extern "C" void __dt__Q23atn3BgmFv();
@@ -21,19 +20,11 @@ extern "C" void* __construct_array(void* block, void (*ctor)(), void (*dtor)(), 
                                    unsigned long n);
 extern "C" void __destroy_arr(void* block, void (*dtor)(), unsigned long size, unsigned long n);
 
-extern "C" const char* fn_80207EE8(int id); // inferred: BGM name of an id
-extern "C" int fn_80207F34(int id);
 #include "game/GameConfig_unk.h"
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" GameTask* lbl_8087F430;
 // inferred: sound engine (lbl_8087EE90) and sound configuration (lbl_8087EFE8)
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610; // inferred: arena mode (as in game/CharaTask.cpp)
-extern "C" int fn_803CE160(int a, int b, int c);
-extern "C" int fn_803CE278(int a, int b, int c);
-extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the stream is ready
 // inferred: atn::SoundRef helpers (names keep the address)
 
 static const int sBgmIds[7] = {0, 101, 201, 3, 4, 301, 6};
@@ -95,11 +86,8 @@ inline GameBgm::BgmArray_unk::BgmArray_unk() {
     __construct_array(m, __ct__Q23atn3BgmFv, __dt__Q23atn3BgmFv, 0x14, 2);
 }
 
-GameBgm::GameBgm(atn::Task* parent) : atn::Task(parent), mState(0), mIndex(1), m80(0), m84(0), m88(0), mE0(0.0f) {
-    ASSERT_UNK(0);
-    ASSERT_UNK(0);
-    ASSERT_UNK(0);
-    ASSERT_UNK(0);
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) GameBgm::GameBgm(atn::Task* parent) : atn::Task(parent), mState(0), mIndex(1), m80(0), m84(0), m88(0), mE0(0.0f) {
     mPrev = mBgm.Get(0);
     mCur = mBgm.Get(1);
 }
@@ -131,20 +119,16 @@ static inline GameSoundControl* __SoundControl_unk() {
     return GameSoundControl::sInstance;
 }
 
-static inline void __FadeOut_unk(atn::Bgm* bgm, int fade) {
-    if (__SoundControl_unk() != 0 && bgm->mSound.mPtr != 0 && (bgm->m10 & 1) == 1) {
-        int pos = ((atn::SoundCore*)bgm->mSound.mPtr)->fn_800CAA88() + fade * 1000 / 30;
-        if (pos > ((atn::SoundCore*)bgm->mSound.mPtr)->fn_800CA910()) {
-            pos -= ((atn::SoundCore*)bgm->mSound.mPtr)->fn_800CA910();
-        }
-        __SoundControl_unk()->fn_803CE0B4(bgm->mSound.fn_800CB6F8(), pos);
-    }
-    bgm->fn_8004B1EC(fade);
-}
-
 static inline void __FadeOutIf_unk(atn::Bgm* bgm, int fade) {
     if (bgm != 0) {
-        __FadeOut_unk(bgm, fade);
+        if (__SoundControl_unk() != 0 && bgm->mSound.mPtr != 0 && (bgm->m10 & 1) == 1) {
+            int pos = bgm->mSound.Core_unk()->fn_800CAA88() + fade * 1000 / 30;
+            if (pos > bgm->mSound.Core_unk()->fn_800CA910()) {
+                pos -= bgm->mSound.Core_unk()->fn_800CA910();
+            }
+            __SoundControl_unk()->fn_803CE0B4(bgm->mSound.fn_800CB6F8(), pos);
+        }
+        bgm->fn_8004B1EC(fade);
     }
 }
 
@@ -164,7 +148,7 @@ static inline void __EnvSeLower_unk(EnvSeManager* env, int fade) {
 #define IS_FIELD_BGM_unk(id) \
     (fn_803CE160(0, 0, 0) == 0 && (fn_803CE278(0, 0, 0) != 0 || (id) == 0x67) && lbl_8087F610 == 0)
 
-// inferred: the stream control is read through __SoundControl_unk (test and call) and the cross-fade
+// codegen: the stream control is read through __SoundControl_unk (test and call) and the cross-fade
 // length is a ternary (with a local `control` or an if the fade/control registers swap)
 void GameBgm::vf10() {
     if (m84 != 0 && (unsigned int)(mState - 6) <= 1) {
@@ -364,7 +348,7 @@ static inline bool __IsName_unk(const char* name) {
     return ok;
 }
 
-// inferred: sound id of a bgm by number (an inline: its engine load takes the register of the
+// codegen: sound id of a bgm by number (an inline: its engine load takes the register of the
 // name test, 0x8037D59C)
 static inline unsigned int __BgmSoundId_unk(int id) {
     atn::AudioDevice* engine = lbl_8087EE90;

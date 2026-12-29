@@ -14,6 +14,11 @@
 #include "game/GameTask.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "game/MenuCommonTask.h"
+#include "atn/Util_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "atn/PadRef_unk.h"
+#include "game/MenuHelpers_unk.h"
+#include "sdk/msl.h"
 
 namespace atn {
 // inferred: inline empty destructor (as in game/PopupTask.h): the swap temporary of fn_80522DD8 is not destroyed
@@ -32,42 +37,17 @@ static_string<32, wchar_t, std::char_traits<wchar_t> >::operator=(const static_s
 }
 } // namespace atn
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int wcsncmp(const wchar_t* a, const wchar_t* b, unsigned long n);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
-extern "C" const wchar_t* fn_80116EB8(const NewCampOptionText_unk* ref); // inferred: message text of a reference
-extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system sound effect
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
-extern "C" int fn_800A58D0(void* pad, int port);             // inferred: classic controller connected
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;                        // inferred: font
-extern "C" void PSMTXConcat(const float a[3][4], const float b[3][4], float ab[3][4]);
 
 // inferred: d2anime instance task of the D3AnimeInstance objects
 typedef D2A_TaskInstance32_unk NewCampOptionInst_unk;
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
-    return (atn::D2A_Task*)anime->GetTask();
-}
 inline NewCampOptionInst_unk* GetInst_unk(atn::D3AnimeInstance* anime) {
     return anime->GetTask();
 }
 
-// inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
-extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d);
-extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, float d);
-extern "C" void fn_805115D0(atn::Task* anime, int a, int b, float c, float d);
-
-extern "C" GameTask* lbl_8087F430;
-
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 static const NewCampPartsFile_unk sFiles[7] = {
     {"option_board01_0001", "option_logo.d2a", 0},
@@ -81,15 +61,15 @@ static const NewCampPartsFile_unk sFiles[7] = {
 static const char* const sBoard = "option_board";
 // inferred: the model moves with the pages (MoveOffset)
 static const int sMoveFlags[7] = {0, 0, 1, 1, 1, 1, 1};
-static const NewCampOptionText_unk sOnOff0[2] = {{0, 0x271D}, {0, 0x271C}};
-static const NewCampOptionText_unk sChoices1[2] = {{0, 0x2720}, {0, 0x2722}};
-static const NewCampOptionText_unk sChoices2[2] = {{0, 0x2723}, {0, 0x2724}};
-static const NewCampOptionText_unk sChoices3[3] = {{0, 0x2725}, {0, 0x2726}, {0, 0x2727}};
-static const NewCampOptionText_unk sChoices4[4] = {{0, 0x2743}, {0, 0x2744}, {0, 0x2745}, {0, 0x2746}};
-static const NewCampOptionText_unk sChoices5[3] = {{0, 0x2743}, {0, 0x2745}, {0, 0x2748}};
-static const NewCampOptionText_unk sChoices6[2] = {{0, 0x2749}, {0, 0x274A}};
-static const NewCampOptionText_unk sChoices7[2] = {{0, 0x274D}, {0, 0x274E}};
-static const NewCampOptionText_unk sNone[1] = {{0, 0x8954D9}};
+static const MenuTextRef_unk sOnOff0[2] = {{0, 0x271D}, {0, 0x271C}};
+static const MenuTextRef_unk sChoices1[2] = {{0, 0x2720}, {0, 0x2722}};
+static const MenuTextRef_unk sChoices2[2] = {{0, 0x2723}, {0, 0x2724}};
+static const MenuTextRef_unk sChoices3[3] = {{0, 0x2725}, {0, 0x2726}, {0, 0x2727}};
+static const MenuTextRef_unk sChoices4[4] = {{0, 0x2743}, {0, 0x2744}, {0, 0x2745}, {0, 0x2746}};
+static const MenuTextRef_unk sChoices5[3] = {{0, 0x2743}, {0, 0x2745}, {0, 0x2748}};
+static const MenuTextRef_unk sChoices6[2] = {{0, 0x2749}, {0, 0x274A}};
+static const MenuTextRef_unk sChoices7[2] = {{0, 0x274D}, {0, 0x274E}};
+static const MenuTextRef_unk sNone[1] = {{0, 0x8954D9}};
 static const NewCampOptionDef_unk sPage0[1] = {
     {{0, 0x2710}, {0, -1}, 1, sChoices1},
 };
@@ -128,25 +108,11 @@ static const NewCampOptionDef_unk sPage3[3] = {
     {{0, 0x274C}, {0, 0xF4249}, 2, sChoices6},
 };
 static const NewCampOptionDef_unk* const sPages[6] = {sPage0, sPage1, sPage2, sPage3, sPage4, sPage5};
-static const NewCampOptionText_unk sSwapHelp[2] = {{0, 0xF4240}, {0, 0xF4257}};
+static const MenuTextRef_unk sSwapHelp[2] = {{0, 0xF4240}, {0, 0xF4257}};
 
-static inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
-    return layout->fn_801F4E8C(fn_800DC6B4(name));
-}
-// inferred: set a text/value of the pane `name` (names invented); the text through two levels, the outer one
-// taking its arguments by reference (the arguments are kept in registers as in the original)
-inline void SetPaneTextV_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-inline void SetPaneText_unk(atn::D2A_Layout_unk* const& layout, const char* const& name, const wchar_t* const& text) {
-    SetPaneTextV_unk(layout, name, text);
-}
-// inferred: integer value of a pane (name invented)
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FEDBC(fn_800DC6B4(name), index, value);
-}
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
+// codegen: SetPaneTextRef_unk with one inline level more (registers of SetInfo_unk and vf14)
+inline void SetPaneTextLevel_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* const& text) {
+    SetPaneText_unk(layout, name, text);
 }
 
 inline void NewCampOptionPage_unk::Load_unk() {
@@ -266,7 +232,7 @@ void NewCampPartsOption::vf1C(NewCampScene_unk* scene) {
     m8C = 0;
 }
 
-// inferred: copies the definition of an option and shows its name; auto-inlined in vf20 and removed by
+// codegen: copies the definition of an option and shows its name; auto-inlined in vf20 and removed by
 // the linker (its string is in the pool before "changeCZ")
 void NewCampOptionItem_unk::SetDef_unk(const NewCampOptionDef_unk* def) {
     mChoices = def->mChoices;
@@ -274,9 +240,9 @@ void NewCampOptionItem_unk::SetDef_unk(const NewCampOptionDef_unk* def) {
     mAnime->GetTask()->SetText_unk("name", fn_80116EB8(&def->mName));
 }
 
-// inferred: the text converted through a pointer in a struct of one field, in a loop of one turn: the original takes
+// codegen: the text converted through a pointer in a struct of one field, in a loop of one turn: the original takes
 // &name out of the loop of the rows (addi r25, r1, 8 at 0x80522A0C) and passes it with `mr r4, r25` (0x80522A64), behind the
-// stack addresses of the copies (r31-r27); without them it is `addi r4, r1, 8`. About 400 forms tried
+// stack addresses of the copies (r31-r27); without them it is `addi r4, r1, 8`
 struct NameRef_unk {
     std::string* p;
 };
@@ -305,7 +271,7 @@ void NewCampPartsOption::fn_80522938() {
 }
 
 
-// inferred: swaps the texts of mInfo[6]/[7] and [12]/[13] (texts 0-1 and 2-3) and of [8]/[9] (texts 0-1). The
+// codegen: swaps the texts of mInfo[6]/[7] and [12]/[13] (texts 0-1 and 2-3) and of [8]/[9] (texts 0-1). The
 // destinations are written through mData and the sources through operator[]: with the same expression MWCC keeps
 // the address of the previous copy in a register; the original recomputes it for each copy
 void NewCampPartsOption::fn_80522DD8() {
@@ -344,12 +310,12 @@ void NewCampPartsOption::fn_80522DD8() {
     }
 }
 
-// inferred: shows the texts of the controller panes; auto-inlined in vf14 and removed by the linker
+// codegen: shows the texts of the controller panes; auto-inlined in vf14 and removed by the linker
 // (its string is in the pool before "reference")
 void NewCampPartsOption::SetInfo_unk(int i, int attack) {
     for (int k = 0; k < mInfo.size(); k++) {
         // inferred: two texts (the two kinds of attack) for each of the two controllers
-        SetPaneText_unk(&GetD2A_unk(mController[i])->mData.m10, mInfo[k].mName.mStr,
+        SetPaneTextLevel_unk(&GetD2A_unk(mController[i])->mData.m10, mInfo[k].mName.mStr,
                         ((atn::static_string<32, wchar_t>(*)[2])mInfo[k].mText)[i][attack].mStr);
     }
     SetPaneFloat_unk(&GetD2A_unk(mController[i])->mData.m10, "commandOn", 1.0f);
@@ -422,9 +388,6 @@ inline int GetBoard_unk(int page) {
 
 // inferred: world matrix of the "reference" node of the model of `entry` (the matrix fn_805118B4 builds);
 // vf14 computes it before placing the cursor and does not use it (name invented)
-static inline MtxPtr RefNodeMtx_unk(const char* name, atn::Model* model) {
-    return model->GetNodeMtx_unk(name);
-}
 static inline void RefMtx_unk(NewCampPartsBase* parts, int i) {
     NewCampPartsModel_unk* entry = parts->m50[i].mModel;
     atn::Model* model;
@@ -433,11 +396,9 @@ static inline void RefMtx_unk(NewCampPartsBase* parts, int i) {
     } else {
         model = (atn::Model*)&entry->mData->mModel;
     }
-    atn::Matrix3x4 mtx(RefNodeMtx_unk("reference", model));
+    atn::Matrix3x4 mtx(model->GetNodeMtx_unk("reference"));
     PSMTXConcat(parts->m50[i].GetInstance_unk()->mMtx.m, mtx.m, mtx.m);
 }
-// inferred: layout of a d2anime (name invented)
-static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) { return &task->mData.m10; }
 // inferred: accessors of vf14 (names invented): an entry, an option of a page, the tasks of an option and of a page,
 // the d2anime of the current page and the instance of an entry whose model is already read
 static inline NewCampPartsEntry_unk* EntryAt_unk(NewCampPartsBase* parts, int i) {
@@ -453,7 +414,7 @@ static inline NewCampOptionInst_unk* InstOf_unk(atn::D3AnimeInstance* anime) {
     return inst;
 }
 static inline atn::D2A_Task* TaskOf_unk(atn::D3Anime* anime) {
-    atn::D2A_Task* task = (atn::D2A_Task*)anime->GetTask();
+    atn::D2A_Task* task = anime->GetTask();
     return task;
 }
 static inline atn::D3Anime* CurrentAnime_unk(NewCampPartsOption* parts) {
@@ -548,7 +509,7 @@ void NewCampPartsOption::vf14() {
             }
         }
     }
-    atn::D2A_Task* layout = (atn::D2A_Task*)mPages[1].mAnime->GetTask();
+    atn::D2A_Task* layout = mPages[1].mAnime->GetTask();
     int dive = GetBoard_unk(7 - mE8);
     NewCampOptionItem_unk* guard = ItemAt_unk(mPages[1], 0);
     for (int i = 0; i < 2; i++) {
@@ -556,7 +517,7 @@ void NewCampPartsOption::vf14() {
                     "reference");
         if (GetD2A_unk(mDive[i]) != 0) {
             if (layout != 0) {
-                NewCampPartsPoint_unk pos = GetPanePos_unk(layout, "controller_point");
+                NewCampPartsPoint_unk pos = GetPaneRect_unk(layout, "controller_point");
                 (GetD2A_unk(mDive[i]))->fn_801F4728("base_pos", &pos);
             }
             if (classic == i) {
@@ -566,7 +527,7 @@ void NewCampPartsOption::vf14() {
                 float v = mDiveAlpha[i] - 0.1f;
                 mDiveAlpha[i] = v > 0.0f ? v : 0.0f;
             }
-            SetPaneValue_unk(&GetD2A_unk(mDive[i])->mData.m10, "base_color", 0, 255.0f * mDiveAlpha[i]);
+            SetPaneValue2_unk(&GetD2A_unk(mDive[i])->mData.m10, "base_color", 0, 255.0f * mDiveAlpha[i]);
             SetPaneFloat_unk(&GetD2A_unk(mDive[i])->mData.m10, "onGuard", guard->mValue == 0 ? 0.0f : 1.0f);
         }
     }
@@ -588,14 +549,14 @@ void NewCampPartsOption::vf14() {
         }
     }
     if (fn_800A58D0(lbl_8087EF70, 0) != 0) {
-        SetPaneText_unk(LayoutOf_unk(page1), "dive_desc", fn_80116FC0(0, 0xF42A6));
-        SetPaneText_unk(LayoutOf_unk(page1), "dive_desc2", fn_80116FC0(0, 0xF42AA));
+        SetPaneTextLevel_unk(LayoutOf_unk(page1), "dive_desc", fn_80116FC0(0, 0xF42A6));
+        SetPaneTextLevel_unk(LayoutOf_unk(page1), "dive_desc2", fn_80116FC0(0, 0xF42AA));
     } else if (config->mControl.mInTacviewType == 1) {
-        SetPaneText_unk(LayoutOf_unk(page1), "dive_desc", fn_80116FC0(0, 0xF42A4));
-        SetPaneText_unk(LayoutOf_unk(page1), "dive_desc2", fn_80116FC0(0, 0xF42A8));
+        SetPaneTextLevel_unk(LayoutOf_unk(page1), "dive_desc", fn_80116FC0(0, 0xF42A4));
+        SetPaneTextLevel_unk(LayoutOf_unk(page1), "dive_desc2", fn_80116FC0(0, 0xF42A8));
     } else {
-        SetPaneText_unk(LayoutOf_unk(page1), "dive_desc", fn_80116FC0(0, 0xF42A5));
-        SetPaneText_unk(LayoutOf_unk(page1), "dive_desc2", fn_80116FC0(0, 0xF42A9));
+        SetPaneTextLevel_unk(LayoutOf_unk(page1), "dive_desc", fn_80116FC0(0, 0xF42A5));
+        SetPaneTextLevel_unk(LayoutOf_unk(page1), "dive_desc2", fn_80116FC0(0, 0xF42A9));
     }
     int fixed = SetConfig::sInstance->mControl.mAttackType == 1;
     int pad = fn_800A58D0(lbl_8087EF70, 0);
@@ -613,12 +574,12 @@ void NewCampPartsOption::vf14() {
         RefMtx_unk(this, 3);
         char name[0x40];
         sprintf(name, "cursor_point");
-        pos = GetPanePos_unk(TaskOf_unk(CurrentAnime_unk(this)), name);
+        pos = GetPaneRect_unk(TaskOf_unk(CurrentAnime_unk(this)), name);
         fn_805118B4(0, 0, &m50[3], pos, mD8 != 0);
         if (mD8 == 7) {
             if (m178 != 0) {
                 sprintf(name, "null_0053(1)");
-                NewCampPartsPoint_unk p = GetPanePos_unk(m178, name);
+                NewCampPartsPoint_unk p = GetPaneRect_unk(m178, name);
                 pos.x = 151.0f + p.x;
                 pos.y = p.y - 6.0f;
                 pos.w = 2.1f;
@@ -632,17 +593,17 @@ void NewCampPartsOption::vf14() {
                 sprintf(name, "arrow_select%02d", mE4 + 1);
                 atn::D2A_Task* task;
                 if (fn_800A58D0(lbl_8087EF70, 0) != 0) {
-                    task = (atn::D2A_Task*)mController[1]->GetTask();
+                    task = mController[1]->GetTask();
                 } else {
-                    task = (atn::D2A_Task*)mController[0]->GetTask();
+                    task = mController[0]->GetTask();
                 }
-                NewCampPartsPoint_unk p = GetPanePos_unk(task, name);
+                NewCampPartsPoint_unk p = GetPaneRect_unk(task, name);
                 (GetD2A_unk(m138))->fn_801F4728("basePoint", &p);
             }
         } else if (mD8 != 0 && mD8 != 8) {
             NewCampOptionItem_unk* item = &mPages[mE8].mItems[mE4];
             sprintf(name, "list_point%02d", mE4);
-            NewCampPartsPoint_unk p = GetPanePos_unk(GetD2A_unk(mPages[mE8].mAnime), name);
+            NewCampPartsPoint_unk p = GetPaneRect_unk(GetD2A_unk(mPages[mE8].mAnime), name);
             switch (item->mKind) {
             case 1:
             case 2:
@@ -710,7 +671,7 @@ void NewCampPartsOption::vf14() {
         pos.w = 0.0f;
         pos.h = 0.0f;
         pos.z = 0.0f;
-        pos = GetPanePos_unk(m174, "null_0053(1)");
+        pos = GetPaneRect_unk(m174, "null_0053(1)");
         m178->fn_801F4728("base_pos", &pos);
         m178->mFrame = 0.0f;
         SetPaneFloat_unk(LayoutOf_unk(m178), "point", m170 + 5);
@@ -822,17 +783,6 @@ void NewCampPartsOption::vf20() {
     }
 }
 
-// inferred: entry of a part (the index by reference; name invented)
-static inline NewCampPartsEntry_unk& EntryOf_unk(NewCampPartsBase* parts, const int& i) {
-    return parts->m50[i];
-}
-// inferred: shows or hides the d2anime of an entry (name invented)
-static inline void SetVisible_unk(NewCampPartsEntry_unk& entry, int visible) {
-    if (entry.mAnime != 0) {
-        entry.mAnime->mVisible = visible;
-    }
-}
-
 // inferred: shows or hides the d2anime of the items of a page
 static inline void ShowItems_unk(NewCampOptionPage_unk& page, int visible) {
     if (page.mAnime != 0) {
@@ -896,7 +846,7 @@ void NewCampPartsOption::vf28() {
     m58 = -1.0f;
     m95 = 0;
     for (int i = 0; i < m4C; i++) {
-        if (strcmp(sFiles[i].mAnime, "\0") == 0) { // inferred: "\0" (two NUL bytes at 0x35B of the pool)
+        if (strcmp(sFiles[i].mAnime, "\0") == 0) { // codegen: "\0" (two NUL bytes at 0x35B of the pool)
             m50[i].mAnime = 0;
         }
     }
@@ -965,7 +915,7 @@ void NewCampPartsOption::vf2C() {
         fn_80525A08(3, 0);
         break;
     case 7: {
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         int old = m170;
         m80 = old + 5;
         m84 = 11;
@@ -1049,7 +999,7 @@ void NewCampPartsOption::fn_805251CC() {
     config->mSound.mVoiceVolume = 0.1f * mPages[5].mItems[2].mValue;
 }
 
-// inferred: difference through an inline with the operands as parameters (gives the constant registers of
+// codegen: difference through an inline with the operands as parameters (gives the constant registers of
 // fn_80525498; name invented)
 static inline float Diff_unk(float a, float b) {
     float r = a - b;
@@ -1139,7 +1089,7 @@ void NewCampPartsOption::fn_805256C4(int mode, int last) {
 }
 
 void NewCampPartsOption::fn_80525800() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int old = mE8;
     m80 = old;
     m84 = 6;
@@ -1155,7 +1105,7 @@ void NewCampPartsOption::fn_80525800() {
         }
     }
     if (fn_800A555C(pad, 0, 5) != 0) {
-        ((NewCampTask*)m48)->fn_8052DEEC(0);
+        m48->fn_8052DEEC(0);
         fn_80117228(8);
         m58 = -1.0f;
     } else if (fn_800A555C(pad, 0, 4) != 0) {
@@ -1201,11 +1151,8 @@ inline void ShowHelp_unk(const NewCampOptionDef_unk* def) {
     }
 }
 
-static inline void* Pad_unk() {
-    return lbl_8087EF70;
-}
 void NewCampPartsOption::fn_80525A08(int count, int ofs) {
-    void* pad = Pad_unk();
+    Pad_unk* pad = GetPad_unk();
     m84 = count;
     m80 = mE4 - ofs;
     fn_80510D64(1, 3);
@@ -1277,7 +1224,7 @@ void NewCampPartsOption::fn_80525A08(int count, int ofs) {
         fn_805256C4(0, 0);
         fn_80117228(2);
     }
-    // inferred: the index and the offset of the option are locals of an enum (the original gives r0 to the table and r3 to
+    // codegen: the index and the offset of the option are locals of an enum (the original gives r0 to the table and r3 to
     // `mE4` and to `mE4 * 0x18`, which it reads and multiplies apart: 0x80525E40-0x80525E54); with integers or with
     // `&defs[mE4]` the table goes to r3
     enum OptionInt_unk { OPTION_INT_MAX_UNK = 0x7fffffff };
@@ -1293,7 +1240,7 @@ void NewCampPartsOption::fn_80525F08() {
     MenuCommonTask* menu;
     int classic = fn_800A58D0(lbl_8087EF70, 0);
     int cursor = mE4;
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     float step = mSwapStep[cursor];
     if (step < 0.0f) {
         m154 = 1;
@@ -1365,8 +1312,8 @@ void NewCampOptionItem_unk::fn_80526358(int cursor, atn::D3Anime* page) {
     }
     char name[0x20];
     sprintf(name, "list_point%02d", mIndex);
-    NewCampPartsPoint_unk pos = GetPanePos_unk(GetD2A_unk(page), name);
-    inst->SetValues1_unk("base_pos", *(atn::D2A_DrawRect*)&pos);
+    NewCampPartsPoint_unk pos = GetPaneRect_unk(GetD2A_unk(page), name);
+    inst->SetValues1_unk("base_pos", *&pos);
     if (IsBar_unk()) {
         inst->mSpeed = 0.0f;
         if (cursor != 0) {

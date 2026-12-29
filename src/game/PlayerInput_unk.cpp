@@ -8,25 +8,12 @@
 #include "string.h"
 #include "game/GameTask.h"
 #include "game/TacView.h"
+#include "atn/PadRef_unk.h"
+#include "game/PlayerManager.h"
 
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" int fn_800A5584(void* pad, int port, int button);
-extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
-extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
-extern "C" int fn_800A5870(void* pad, int port, int axis, float threshold); // inferred: remote swung
-extern "C" int fn_800A58D0(void* pad, int port); // inferred: classic controller connected
-extern "C" float PSVECMag(const atn::Vector3* v);
 
-extern "C" GameTask* lbl_8087F430;
-extern "C" TacView* lbl_8087F9F8; // inferred: tactics view
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
-// inferred: weak copies of another file (the original calls them out of line)
+// codegen: weak copies of another file (the original calls them out of line)
 inline atn::Camera* atn::RenderManager::fn_800F7258() {
     return &mCamera;
 }
@@ -35,17 +22,10 @@ inline atn::Camera* atn::RenderManager::fn_800F7258() {
 extern "C" inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
-// inferred: weak copies 0x801156BC and 0x801156C4 of Event/Path.cpp
-inline void* GetPad_unk() {
-    return lbl_8087EF70;
-}
-inline SetConfig* GetSetConfig_unk() {
-    return SetConfig::sInstance;
-}
 // inferred: the leader is controlled by the game (field and tactics view idle)
 inline int IsLocked_unk() {
     if (lbl_8087F430 && !lbl_8087F430->m54E4 && lbl_8087F9F8 && !lbl_8087F9F8->mA70) {
-        CharaTask* leader = lbl_8087F8A0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
+        CharaTask* leader = lbl_8087F8A0 ? lbl_8087F8A0->mHead : 0;
         if (leader) {
             return leader->fn_8017C974() == 1;
         }
@@ -152,7 +132,7 @@ void Input_unk::fn_80122330(int reset) {
     } else {
         yaw += fn_8008B964()->fn_800F7258()->GetRot_unk()->y;
         if (m10 > 0 && fn_80122560(atn::WrapAngle_unk(yaw - m0C)) > 0.7853982f) {
-            yaw = m0C; // inferred: keeps the previous direction (dead store; gives the ble + b of the original)
+            yaw = m0C; // codegen: keeps the previous direction (dead store; gives the ble + b of the original)
         } else {
             m0C = yaw;
             m10--;
@@ -209,7 +189,7 @@ void Input_unk::fn_8012256C() {
     }
 }
 
-// inferred: results of case 44 (names invented); enum constants keep the ?: as a branch (with int
+// codegen: results of case 44 (names invented); enum constants keep the ?: as a branch (with int
 // constants MWCC makes it branchless)
 enum {
     kInput00_unk = 0,
@@ -591,7 +571,7 @@ float Input_unk::fn_801248DC(atn::Vector3* dir) const {
     v.x = -fn_800A56A8(GetPad_unk(), 0, 0, 0);
     v.y = 0.0f;
     v.z = -fn_800A56A8(GetPad_unk(), 0, 1, 0);
-    float strength = PSVECMag(&v);
+    float strength = v.Length_unk();
     if (dir) {
         v.RotZ_unk();
         v.y = m0C - v.y;

@@ -10,23 +10,16 @@
 #include "macros.h"
 #include "atn/DrawHelper.h"
 #include "game/GameSceneFind_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/Font_unk.h"
+#include <stdlib.h>
+#include "sdk/msl.h"
 
-extern "C" int rand();
-extern "C" ArenaAnim_unk* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
+#include "atn/D2A_TaskApi_unk.h"
 // inferred: debug drawing (lbl_8087EEB0) and the font used to measure the text (lbl_8087EEC8)
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
-
-extern "C" GameTask* lbl_8087F430;
-
-
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 ArenaTask* ArenaTask::sInstance;
 
@@ -100,7 +93,7 @@ void ArenaTask::vf10() {
                 if (n != 0) {
                     int index = rand() % n;
                     atn::Vector3 rot;
-                    // inferred: the character in a local for the rotation and the position; the original
+                    // codegen: the character in a local for the rotation and the position; the original
                     // reloads e.mChara for the rotation store (all three through the local: 98.0%)
                     CharaTask* chara = e.mChara;
                     rot.Assign_unk(chara->mRot);
@@ -138,7 +131,7 @@ void ArenaTask::vf14() {
         }
     }
     if (0 <= mResult && mResult < 5) {
-        ArenaAnim_unk* anim = 0;
+        atn::D2A_Task* anim = 0;
         int index = 0;
         switch (mResult) {
         case 1:
@@ -160,9 +153,9 @@ void ArenaTask::vf14() {
         }
         if (anim != 0) {
             anim->mFlags &= ~4;
-            anim->m58.fn_801FECE0(fn_800DC6B4("resultIndex"), index);
+            anim->mData.m10.fn_801FECE0(fn_800DC6B4("resultIndex"), index);
             if (mFirstResult != 0) {
-                anim->m100 = 0.0f;
+                anim->mFrame = 0.0f;
                 mFirstResult = 0;
             }
         }
@@ -174,7 +167,7 @@ static inline void AddEntry_unk(ArenaTask* self, BattleChara_unk* slot) {
     self->mEntries.PushBack_unk(ArenaTask::Entry_unk(slot->mChara));
 }
 
-// inferred: collects the spawn points of the arena (ids from 50000; name invented). The counter is the one
+// codegen: collects the spawn points of the arena (ids from 50000; name invented). The counter is the one
 // of the caller's first loop (same register in both loops in the original)
 static inline void AddSpawns_unk(ArenaTask* self, GameScene* table, int& i) {
     for (i = 0; i < table->m78.size(); i++) {
@@ -283,14 +276,14 @@ void ArenaTask::fn_80043D58(int side) {
     unsigned int n = voices.mSize;
     Voice_unk& v = voices.mData[rand() % n];
 
-    GameMessage* msg = ((GameScene*)table)->fn_803CC6B4(v.mFirst);
+    GameMessage* msg = table->fn_803CC6B4(v.mFirst);
     if (msg != 0) {
         win->fn_803B6970(msg, 0, 6.0f);
     }
     win->mCount = 0;
     if (v.mLast > 0) {
         for (int id = v.mFirst + 1; id <= v.mLast; id++) {
-            msg = ((GameScene*)table)->fn_803CC6B4(id);
+            msg = table->fn_803CC6B4(id);
             if (msg != 0) {
                 win->fn_803B78B4(msg);
             }
@@ -298,7 +291,7 @@ void ArenaTask::fn_80043D58(int side) {
     }
 }
 
-// inferred: function of this file removed by the linker (nothing calls it; name invented). Trace in the original: 8 zero
+// codegen: function of this file removed by the linker (nothing calls it; name invented). Trace in the original: 8 zero
 // bytes after @wstringBase0 (0x80777390, 0x10 bytes) that no unit reads: a L"" at the end of the pool, aligned to 8.
 const wchar_t* fn_EmptyText_unk() {
     return L"";

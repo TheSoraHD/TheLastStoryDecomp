@@ -10,25 +10,14 @@
 #include "string.h"
 #include "game/GameTask.h"
 #include "atn/D2A_TaskInstanceC.h"
+#include "atn/Util_unk.h"
+#include "game/MenuHelpers_unk.h"
+#include "game/ShopBase.h"
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" ResultD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
-// inferred: sets the value `index` of the pane `name` (name invented, as in game/MenuCommonTask.cpp)
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
 
 // inferred: adds an item
-extern "C" void fn_80444CF8(char* text, int a, int b, int c); // inferred: item name
-extern "C" GameTask* lbl_8087F430;
 #include "game/LogMessageTask.h"
-
-// inferred: wrapper of D2A_TaskInstanceBase<32, 8>::Create (the paths given to it are hoisted out of the loops); name invented
-static inline ResultLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
-    return D2A_TaskInstance32_unk::Create(parent, path);
-}
 
 // inferred: plays `anime`; at its end it shows `next` instead (name invented)
 inline void Play_unk(ResultLayout_unk* anime, ResultLayout_unk* next, float speed) {
@@ -219,7 +208,7 @@ void BattleResult::vf14() {
     }
 }
 
-// inferred: the members are read through an inline (ExpMembers_unk), the status through
+// codegen: the members are read through an inline (ExpMembers_unk), the status through
 // CharaTask::GetStatus_unk and `won` is declared before `chara` (registers of the loops)
 static inline atn::FixedArray_unk<Inventory::ExpEntry_unk, 8>* ExpMembers_unk() {
     return &Inventory::instance_->mExpEntries;
@@ -292,9 +281,9 @@ void BattleResult::fn_800F0D14(int mode) {
             exp.mTo = left;
         }
         mExp.push_back(exp);
-        mExpOp[i]->SetText_unk("name", (const wchar_t*)chara->m60->mShortName);
-        mExpLoop[i]->SetText_unk("name", (const wchar_t*)chara->m60->mShortName);
-        mExpLoop[i]->SetText_unk("name_sdw", (const wchar_t*)chara->m60->mShortName);
+        mExpOp[i]->SetText_unk("name", chara->m60->mShortName);
+        mExpLoop[i]->SetText_unk("name", chara->m60->mShortName);
+        mExpLoop[i]->SetText_unk("name_sdw", chara->m60->mShortName);
     }
     float count = members->size();
     mHasItems = 0;
@@ -318,11 +307,11 @@ void BattleResult::fn_800F0D14(int mode) {
             if ((Inventory::instance_)->fn_80444020(mItems[j], 1, -1, 0, 0, &a, &b, &c)) {
                 char name[16];
                 sprintf(name, "item%02d", j);
-                char text[0x80];
+                wchar_t text[0x40];
                 memset(text, 0, sizeof(text));
                 fn_80444CF8(text, a, b, c);
-                mItemOp->SetText_unk(name, (const wchar_t*)text);
-                mItemLoop->SetText_unk(name, (const wchar_t*)text);
+                mItemOp->SetText_unk(name, text);
+                mItemLoop->SetText_unk(name, text);
                 if (shown >= 1) {
                     mItemA = a;
                     mItemB = b;
@@ -337,11 +326,11 @@ void BattleResult::fn_800F0D14(int mode) {
     }
     if (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0x11B) > 0 && mItemCount == 1) {
         Inventory::instance_->AddItem(0x143, 5, 1, 0, 0, 1, 1);
-        char text[0x80];
+        wchar_t text[0x40];
         memset(text, 0, sizeof(text));
         fn_80444CF8(text, 0x143, 5, 1);
-        mItemOp->SetText_unk("item01", (const wchar_t*)text);
-        mItemLoop->SetText_unk("item01", (const wchar_t*)text);
+        mItemOp->SetText_unk("item01", text);
+        mItemLoop->SetText_unk("item01", text);
         shown++;
     }
     mItemOp->SetValue0_unk("multiItem", shown >= 2 ? 1.0f : 0.0f);

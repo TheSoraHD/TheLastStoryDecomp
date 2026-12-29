@@ -1,4 +1,5 @@
 #include "game/Em303KrakenFoot.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "math/VecAssign_unk.h"
@@ -14,38 +15,21 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "game/PlayerManager.h"
+#include "atn/EffectApi_unk.h"
+#include "sdk/msl.h"
+#include <stdlib.h>
+#include <math.h>
+#include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
-extern "C" GameTask* lbl_8087F430;
-// inferred: weak getter of the field (lwz r3, lbl_8087F430; blr; as in gmk/Cannonball.cpp)
+// codegen: weak getter of the field (lwz r3, lbl_8087F430; blr; as in gmk/Cannonball.cpp)
 static inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" double cos(double x);
-extern "C" double acos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0 (as in game/Em303KrakenFootMp.cpp)
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-// inferred: node position (name invented, as in game/Em303KrakenFootMp.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 
 Em303KrakenFoot::Em303KrakenFoot(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C8(20.0f), m14CC(0), m14D0(0), m14D8(0),
@@ -65,7 +49,7 @@ Em303KrakenFoot::Em303KrakenFoot(atn::Task* parent, EnemyInfo_unk* info)
 Em303KrakenFoot::~Em303KrakenFoot() {}
 
 int Em303KrakenFoot::fn_802E2328() {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         return 1;
     }
     bool r = false;
@@ -77,9 +61,6 @@ int Em303KrakenFoot::fn_802E2328() {
 }
 
 // inferred: names invented
-inline bool InRange_unk(float v, float lo, float hi) {
-    return lo < v && v < hi;
-}
 inline float GetFrame_unk(Em303KrakenFoot* foot) {
     return foot->mMotion.mTracks[0].m08;
 }
@@ -103,7 +84,7 @@ float Em303KrakenFoot::fn_802E2360() {
 }
 
 void Em303KrakenFoot::fn_802E2468(int value) {
-    m1504 = value;
+    m1504 = (Em302Kraken*)value;
 }
 
 int Em303KrakenFoot::vf0C() {
@@ -120,10 +101,7 @@ int Em303KrakenFoot::vf0C() {
         return 0;
     }
     (m1508.Load("Em303KrakenFoot"))->fn_80087994("DebugDisp", &m150C, 0, 0);
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     mStatus.m18 |= 0x1C0;
     mStatus.m18 |= 0x10000;
     mStatus.m18 |= 0xC21D;
@@ -167,7 +145,6 @@ void Em303KrakenFoot::fn_802E2640(const char* text, int length) {
 }
 
 
-
 // inferred: capsule around the node "reference" (name invented)
 inline void Em303KrakenFoot::UpdateColli_unk(const char* node) {
     atn::Vector3 base = mPos;
@@ -175,15 +152,13 @@ inline void Em303KrakenFoot::UpdateColli_unk(const char* node) {
     if (ref != 0) {
         atn::VecAssign_unk(base, GetNodePos_unk(ref));
     }
-    m620 = m5B0;
-    m614 = base + m5A4;
-    m614.y += m620;
-    atn::Vector3 a = m614;
+    m614.mRadius = m5B0;
+    m614.mCenter = base + m5A4;
+    m614.mCenter.y += m614.mRadius;
+    atn::Vector3 a = m614.mCenter;
     atn::Vector3 top = a;
-    top.y += m5B4 - 2.0f * m620;
-    mColli.m3C = a;
-    mColli.m48 = top;
-    mColli.m54 = m620;
+    top.y += m5B4 - 2.0f * m614.mRadius;
+    SetCapsule_unk(mColli, a, top, m614.mRadius);
 }
 
 void Em303KrakenFoot::vf10() {
@@ -269,13 +244,13 @@ void Em303KrakenFoot::vf10() {
         default:
             if (m55C != 6) {
                 if (m55C == 7) {
-                    if (m14C0 == 1 && (CharaTask*)m14CC != mRoute.mTarget) {
+                    if (m14C0 == 1 && m14CC != mRoute.mTarget) {
                         fn_8016E970(3);
                     }
                 } else {
                     switch (m14C0) {
                     case 1:
-                        fn_80170A20((CharaTask*)m14CC, -1.0f, 0);
+                        fn_80170A20(m14CC, -1.0f, 0);
                         break;
                     case 3:
                         if (m14E8 != 0) {
@@ -320,10 +295,7 @@ inline void Em303KrakenFoot::SetState_unk(int state) {
     fn_8016E970(3);
 }
 inline void Em303KrakenFoot::PlayMotion_unk(int motion, int loop) {
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, motion, 0.0f, loop, 1, 1, 0.1f);
+    StartMotion_unk(mMotion, motion, loop, 1);
 }
 
 // inferred: releases the caught character and puts it back on the ground (name invented)
@@ -347,14 +319,14 @@ inline void Em303KrakenFoot::Release_unk() {
     }
 }
 
-// inferred: the real CharaTask::CanAct_unk gives the registers of the original (the local helpers written
+// codegen: the real CharaTask::CanAct_unk gives the registers of the original (the local helpers written
 // with bool results did not)
 void Em303KrakenFoot::vf40(HitMsg_unk* msg) {
     int heavy = 0;
     if (msg->mData->mKind == 0) {
         heavy = 1;
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         if (heavy) {
             fn_802E55B0(1);
         } else {
@@ -366,10 +338,7 @@ void Em303KrakenFoot::vf40(HitMsg_unk* msg) {
         m590 = lbl_8087F048->fn_800F8548();
         m58C = 16;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x33, 0.0f, 0, 1, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x33, 0, 1);
         if (m14D0 != 0) {
             if (m14D0->CanAct_unk()) {
                 m14D0->fn_8015AC48(-1);
@@ -407,36 +376,36 @@ void Em303KrakenFoot::vf54() {
 // inferred: chooses the target (m14CC): the leader while he is free, else the nearest player (only when
 // m14C0 is 0)
 void Em303KrakenFoot::fn_802E3604() {
-    mC58.mC8 = (int)mC58.mC4;
+    mC58.mC8 = mC58.mC4;
     if (m58C - 8U <= 3) {
         m1454 = 0;
     } else {
         PlayerTask* leader = lbl_8087F8A0->mHead;
         if (leader->mFlag28 && !(leader->m55C == 6 && leader->m560 == 17)) {
             m1454 = 0;
-            m14CC = (int)leader;
+            m14CC = leader;
         } else if (m14C0 == 0) {
             m1454 = 0;
             float best = 1e16f;
             PlayerTask* p;
             PlayerTask* found = 0;
             for (p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-                if (p->CanAct_unk() && (p->m54C & 0x2000) != 0x2000) {
+                if (p->CanAct_unk() && !p->IsFlag54C_unk(0x2000)) {
                     atn::Vector3 d = p->mPos - mPos;
-                    float dist = PSVECSquareMag(&d);
+                    float dist = d.LengthSq_unk();
                     if (dist < best) {
                         found = p;
                         best = dist;
                     }
                 }
             }
-            m14CC = (int)found;
+            m14CC = found;
         } else {
             m1454 = 1;
-            m14CC = (int)mC58.mC4;
+            m14CC = mC58.mC4;
         }
     }
-    mC58.mC4 = (CharaTask*)m14CC;
+    mC58.mC4 = m14CC;
 }
 
 // inferred: movement along the route; in state 11 it stops near the kraken (m1504)
@@ -452,7 +421,7 @@ void Em303KrakenFoot::fn_802E37DC() {
             rot = v.GetNormalize().ToRotation_unk();
         }
         if (m58C == 11) {
-            CharaTask* kraken = (CharaTask*)m1504;
+            CharaTask* kraken = m1504;
             atn::Vector3 d = kraken->mPos - mPos;
             d.y = 0.0f;
             if (d.Length_unk() < 70.0f) {
@@ -474,7 +443,7 @@ void Em303KrakenFoot::fn_802E3B24() {
     case 0: {
         int idle = 1;
         if (m1504 != 0) {
-            KrakenCommand_unk* action = ((Em302Kraken*)m1504)->fn_802DC8B0();
+            KrakenCommand_unk* action = m1504->fn_802DC8B0();
             if (action != 0) {
                 if (action->mId == 15) {
                     fn_802E554C(action->mValue);
@@ -487,7 +456,7 @@ void Em303KrakenFoot::fn_802E3B24() {
             }
         }
         if (idle && m14BC > 30) {
-            atn::Vector3 d = *((CharaTask*)m14CC)->fn_8013C38C() - mPos;
+            atn::Vector3 d = *(m14CC)->fn_8013C38C() - mPos;
             d.y = 0.0f;
             if (d.Length_unk() < 30.0f) {
                 fn_802E4D6C();
@@ -496,7 +465,7 @@ void Em303KrakenFoot::fn_802E3B24() {
         break;
     }
     case 1: {
-        CharaTask* target = (CharaTask*)m14CC;
+        CharaTask* target = m14CC;
         if (target != 0) {
             float dist = (*target->fn_8013C38C() - mPos).Length_unk();
             switch (m14C4) {
@@ -520,7 +489,7 @@ void Em303KrakenFoot::fn_802E3B24() {
                 break;
             case 8:
                 if (dist < m14E4) {
-                    fn_802E3E38(m14CC);
+                    fn_802E3E38((int)m14CC);
                     m14C0 = 2;
                 }
                 break;
@@ -561,10 +530,7 @@ void Em303KrakenFoot::fn_802E3D60() {
         mPos = base->mPos;
         mRot.y = base->m14;
     }
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2D, 1.0f, 0, 1, 1, 0.1f);
+    BlendMotion_unk(mMotion, 0x2D, 1.0f, 0, 1);
 }
 
 void Em303KrakenFoot::fn_802E3E38(int arg) {
@@ -574,11 +540,8 @@ void Em303KrakenFoot::fn_802E3E38(int arg) {
         m590 = lbl_8087F048->fn_800F8548();
         m58C = 8;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 1, 1, 0.1f);
-        m14CC = arg;
+        StartMotion_unk(mMotion, 0x13F, 0, 1);
+        m14CC = (CharaTask*)arg;
         m14D0 = 0;
     }
 }
@@ -603,7 +566,7 @@ inline void Em303KrakenFoot::Drop_unk() {
 // inferred: squared distance to a character (name invented)
 inline float Em303KrakenFoot::DistSq_unk(CharaTask* c) {
     atn::Vector3 v = c->mPos - mPos;
-    return PSVECSquareMag(&v);
+    return v.LengthSq_unk();
 }
 // inferred: flag reference {global, index} (as SpecialFlag_unk of game/SpecialEnemyBase.cpp)
 struct FootFlag_unk {
@@ -619,30 +582,17 @@ inline void SetFlag_unk(FootFlag_unk* flag, int value) {
     }
 }
 
-// inferred: front direction of the foot (name invented)
-inline atn::Vector3 GetFront_unk(const float& rot) {
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rot);
-    PSMTXMultVec(m, &dir, &dir);
-    return dir;
-}
-// inferred: opposite vector (name invented)
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
-
 // inferred: not const, unlike CharaTask::IsPlayer (name invented)
 inline bool IsPlayer_unk(CharaTask* c) {
     return c->mType == 0;
 }
 
 // inferred: state 8: turns to the target and catches it at the end of the motion
-// inferred: the flag write reads the field through its weak getter fn_80121F00 and the player test is a
+// codegen: the flag write reads the field through its weak getter fn_80121F00 and the player test is a
 // non-const inline (CharaTask::IsPlayer is const and reloads mType); the release is written out (as in
 // fn_802E470C) and the back direction is the negation of a turned front vector (stack slots of the original)
 void Em303KrakenFoot::fn_802E3EE8() {
-    CharaTask* target = (CharaTask*)m14CC;
+    CharaTask* target = m14CC;
     atn::Vector3 d;
     float z = target->mPos.z - mPos.z;
     d.x = target->mPos.x - mPos.x;
@@ -650,7 +600,7 @@ void Em303KrakenFoot::fn_802E3EE8() {
     d.y = 0.0f;
     float y = d.ToRotationZ_unk().y;
     if (m14D0 == 0 && mMotion.mTracks[0].m08 >= 22.0f) {
-        CharaTask* c = (CharaTask*)m14CC;
+        CharaTask* c = m14CC;
         int ok = 1;
         mRot.y = y;
         float dist = 1e16f;
@@ -668,7 +618,7 @@ void Em303KrakenFoot::fn_802E3EE8() {
             ok = 0;
         }
         if (ok) {
-            m14D0 = (CharaTask*)m14CC;
+            m14D0 = m14CC;
             if (m14D0 != 0) {
                 if (m14D4 != 0) {
                     m14D0->fn_801595BC((int)m14D4, 30, 0x1D8, -1);
@@ -704,7 +654,7 @@ void Em303KrakenFoot::fn_802E3EE8() {
                 Drop_unk();
             }
         } else {
-            m14D0->fn_8015E7A0(Neg_unk(GetFront_unk(mRot.y)), -1, 0);
+            m14D0->fn_8015E7A0(Neg_unk(FrontDir_unk(mRot.y)), -1, 0);
             SetState_unk(10);
             PlayMotion_unk(0x14A);
             Drop_unk();
@@ -724,7 +674,7 @@ inline atn::Vector3 MulVec_unk(const atn::Vector3& v, const Mtx m) {
 }
 
 // inferred: state 11: drags the caught character to the kraken
-// inferred: the back vector rotates a normalized temporary (MulVec_unk/RotYMtx_unk give the stack slots and
+// codegen: the back vector rotates a normalized temporary (MulVec_unk/RotYMtx_unk give the stack slots and
 // the order of the original); the release is written out (Release_unk gives the other stack order)
 void Em303KrakenFoot::fn_802E470C() {
     if (m14BC > m14E0) {
@@ -732,12 +682,12 @@ void Em303KrakenFoot::fn_802E470C() {
     }
     if (!(m14D0 != 0 && m14D0->CanAct_unk() && m14D0->m55C == 6 && m14D0->m560 == 17)) {
         if (m14D0->mType == 0 && !m14D0->mStatus.IsState_unk(0x20)) {
-            Em302Kraken* kraken = (Em302Kraken*)m1504;
+            Em302Kraken* kraken = m1504;
             atn::Vector3 d = kraken->mPos - mPos;
             d.y = 0.0f;
             if (kraken->m14B8 == 1) {
                 kraken->fn_802DC5B4((int)this);
-                m14D0->fn_8016C4D8(m1504, atn::Vector3(mPos));
+                m14D0->fn_8016C4D8((int)m1504, atn::Vector3(mPos));
                 SetState_unk(10);
                 PlayMotion_unk(0x14A);
                 Drop_unk();
@@ -753,11 +703,11 @@ void Em303KrakenFoot::fn_802E470C() {
             Drop_unk();
         }
     } else {
-        CharaTask* kraken = (CharaTask*)m1504;
+        CharaTask* kraken = m1504;
         atn::Vector3 d = kraken->mPos - mPos;
         d.y = 0.0f;
-        float dist = PSVECMag(&d) - 70.0f;
-        PSVECNormalize(&d, &d);
+        float dist = d.Length_unk() - 70.0f;
+        d.Normalize_unk();
         if (dist > 0.0001f) {
             if (dist > 2.0f) {
                 dist = 2.0f;
@@ -766,11 +716,9 @@ void Em303KrakenFoot::fn_802E470C() {
         }
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
         Mtx r;
-        Mtx m;
-        PSMTXRotRad(m, 'y', mRot.y);
-        PSMTXMultVec(m, &front, &front);
+        RotateVec_unk(front, 'y', mRot.y);
         front.y = 0.0f;
-        PSVECNormalize(&front, &front);
+        front.Normalize_unk();
         atn::Vector3 back = MulVec_unk(d.GetNormalize(), RotYMtx_unk(r, 3.1415927f));
         float limit = cos(0.17453294f);
         if (PSVECDotProduct(&front, &back) < limit) {
@@ -787,7 +735,7 @@ void Em303KrakenFoot::fn_802E470C() {
 void Em303KrakenFoot::fn_802E4D6C() {
     SetState_unk(12);
     PlayMotion_unk(0x142);
-    CharaTask* target = (CharaTask*)m14CC;
+    CharaTask* target = m14CC;
     atn::Vector3 d;
     float z = target->mPos.z - mPos.z;
     d.x = target->mPos.x - mPos.x;
@@ -802,7 +750,7 @@ void Em303KrakenFoot::fn_802E4D6C() {
 void Em303KrakenFoot::fn_802E500C() {
     SetState_unk(13);
     PlayMotion_unk(0x14D);
-    CharaTask* target = (CharaTask*)m14CC;
+    CharaTask* target = m14CC;
     atn::Vector3 d;
     float z = target->mPos.z - mPos.z;
     d.x = target->mPos.x - mPos.x;
@@ -817,7 +765,7 @@ void Em303KrakenFoot::fn_802E500C() {
 void Em303KrakenFoot::fn_802E52AC() {
     SetState_unk(14);
     PlayMotion_unk(0x145);
-    CharaTask* target = (CharaTask*)m14CC;
+    CharaTask* target = m14CC;
     atn::Vector3 d;
     float z = target->mPos.z - mPos.z;
     d.x = target->mPos.x - mPos.x;
@@ -842,10 +790,7 @@ void Em303KrakenFoot::fn_802E55B0(int kind) {
     m14B8 = 0;
     m14BC = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     m58C = 2;
     fn_8016E970(3);
     mMotion.m34C = 1;
@@ -904,9 +849,6 @@ void Em303KrakenFoot::vf24() {
     if (m58C == 11) {
         return;
     }
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
-    mMotion.mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(mMotion, 0x14, 1, 0);
 }
 

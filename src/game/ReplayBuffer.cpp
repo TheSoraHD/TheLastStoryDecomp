@@ -23,15 +23,12 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/DebugMessages_unk.h"
 #include "atn/EfpHandle_unk.h"
+#include "sdk/mtx.h"
+#include "game/MtxHelpers_unk.h"
 
 // game/ReplayBuffer.cpp (0x8056A84C-0x80570A14): the replay of the field (records the characters and their
 // effects). Partial: only some of the functions are written.
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
-extern "C" BattleTask* lbl_8087F048;    // inferred: battle manager
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 
 // inferred: rotation around y keeping the translation (inlined twice in fn_8056A84C; name invented)
 static inline void RotateY_unk(atn::Matrix3x4* mtx, float angle) {
@@ -87,13 +84,6 @@ struct ReplayBlend_unk {
 extern "C" void fn_800F29D0(atn::Model* model, atn::ModelNodeCallback_unk callback);
 extern "C" void fn_8031F2A4(atn::Model* model, boost::function<void(atn::MotionBuffer*, int)> callback);
 
-// inferred: sets a vector (the arguments are evaluated z first, as in game/CharaTask.cpp)
-static inline void Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
-
 // inferred: byte of the replay data to 0..1 (name invented)
 static inline float FromByte_unk(unsigned char b) {
     return b / 255.0f;
@@ -119,7 +109,7 @@ static inline void HalfPos_unk(atn::Vector3& v, const short* p) {
 // inferred: poses `model` from the recorded data: matrix `mtx`, the `count` motion tracks of `tracks` (frames and
 // weights from `blend` when it is set), the pose of the "reference" node and the upper body turned by `angle`;
 // the callbacks of the model are kept and put back
-extern "C" __declspec(noinline) void fn_8056A9E4(atn::Model* model, const ReplayTrack_unk* tracks, int count,
+extern "C" void fn_8056A9E4(atn::Model* model, const ReplayTrack_unk* tracks, int count,
                                                  const Mtx mtx, ReplayBlend_unk* blend, ReplayChara_unk* entry,
                                                  float angle) {
     atn::ModelNodeCallback_unk nodeCallback = model->mB8;
@@ -136,11 +126,11 @@ extern "C" __declspec(noinline) void fn_8056A9E4(atn::Model* model, const Replay
     atn::Vector3 ay;
     atn::Vector3 az;
     Vec3Set_unk(az, mtx[0][2], mtx[1][2], mtx[2][2]);
-    float sz = PSVECMag(&az);
+    float sz = az.Length_unk();
     Vec3Set_unk(ay, mtx[0][1], mtx[1][1], mtx[2][1]);
-    float sy = PSVECMag(&ay);
+    float sy = ay.Length_unk();
     Vec3Set_unk(ax, mtx[0][0], mtx[1][0], mtx[2][0]);
-    float sx = PSVECMag(&ax);
+    float sx = ax.Length_unk();
     atn::Vector3 scale(sx, sy, sz);
     model->m54 = REPLAY_MAX(scale.x, REPLAY_MAX(scale.y, scale.z));
     const ReplayTrack_unk* src;
@@ -289,7 +279,7 @@ void ReplayChara_unk::fn_8056BAA4(atn::Model* model) {
         this->mTracks[i].m15 = ToByte_unk(t.m2C);
     }
 }
-extern "C" __declspec(noinline) void fn_8056D60C(ReplayModel_unk* dst, atn::Model* model);
+extern "C" void fn_8056D60C(ReplayModel_unk* dst, atn::Model* model);
 
 // inferred: matrix of the replay data (half floats) to floats (name invented)
 static inline void UnpackMtx_unk(Mtx dst, const short (*src)[4]) {
@@ -299,7 +289,7 @@ static inline void UnpackMtx_unk(Mtx dst, const short (*src)[4]) {
         dst[r][c] = FromHalf_unk(src[r][c]);
     }
 }
-// inferred: one inline level more (registers of the callers)
+// codegen: one inline level more (registers of the callers)
 static inline void UnpackMtx1_unk(Mtx dst, const short (*src)[4]) {
     UnpackMtx_unk(dst, src);
 }
@@ -356,10 +346,6 @@ struct ReplayBullet_unk {
 // inferred: bullet `i` of a frame (name invented; see ReplayFrame_unk::mBullets)
 static inline ReplayBullet_unk* GetBullet_unk(ReplayFrame_unk* frame, int i) {
     return &((ReplayBullet_unk*)frame->mBullets)[i];
-}
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-inline float atn::RenderConfig::GetFrameSpeed_unk() const {
-    return m3A4;
 }
 
 // inferred: records the position and the direction of the homing bullets (name invented)
@@ -455,8 +441,6 @@ void fn_8056CB20(ReplayFrame_unk* frame, CharaTask* chara, const atn::Matrix3x4&
 }
 
 
-
-
 // inferred: group test of the effects (-2: any group); name invented
 static inline bool IsGroup_unk(int group, int want) {
     bool result = true;
@@ -492,7 +476,8 @@ void ReplayBuffer::fn_8056D06C() {
         ReplayEffectEntry_unk* e = *it;
         switch (e->mEvent.mType) {
         case 0:
-            if ((static_cast<atn::EffFile*>(e->mEvent.mRes))->fn_8023779C() != 0 && e->mFrame + (static_cast<atn::EffFile*>(e->mEvent.mRes))->fn_8023779C() < m00004 - 90) {
+            if ((static_cast<atn::EffFile*>(e->mEvent.mRes))->fn_8023779C() != 0 &&
+                e->mFrame + (static_cast<atn::EffFile*>(e->mEvent.mRes))->fn_8023779C() < m00004 - 90) {
                 e->mFrame = -1;
                 mEffects.erase(it);
                 continue;
@@ -575,7 +560,7 @@ void ReplayBuffer::fn_8056D43C(ReplayFrame_unk* frame, const Mtx inv) {
 
 // inferred: packs the motion track 0 of a gimmick model: the loop of ReplayChara_unk::fn_8056BAA4 over one
 // track (the constants 255.0f/0.0f are hoisted out of it into f3-f12, as in the original)
-extern "C" __declspec(noinline) void fn_8056D60C(ReplayModel_unk* dst, atn::Model* model) {
+extern "C" void fn_8056D60C(ReplayModel_unk* dst, atn::Model* model) {
     for (int i = 0; i < 1; i++) {
         atn::Model::Track_unk& t = model->mTracks[i];
         dst->mTrack.mId = t.m00;
@@ -619,16 +604,16 @@ static inline void PlayEvents_unk(ReplayBuffer* b, int frame) {
             switch (ev.mKind) {
             case 0:
                 if (ev.mOwner != 0) {
-                    ev.mBullet->fn_8010EE78((BulletShot_unk*)&ev.mShot, &ev.mPos, &ev.mDir, ev.mOwner, -1, 0, -1.0f);
+                    ev.mBullet->fn_8010EE78(&ev.mShot, &ev.mPos, &ev.mDir, ev.mOwner, -1, 0, -1.0f);
                 } else if (ev.m3C != 0) {
-                    ev.mBullet->fn_8010EFC8((BulletShot_unk*)&ev.mShot, &ev.mPos, &ev.mDir, ev.m3C, -1, 0, -1.0f);
+                    ev.mBullet->fn_8010EFC8(&ev.mShot, &ev.mPos, &ev.mDir, ev.m3C, -1, 0, -1.0f);
                 }
                 break;
             case 1:
                 ev.mBullet->vf0C(1, 0);
                 break;
             case 2:
-                ev.mBullet->fn_8010F26C((BulletShot_unk*)&ev.mShot);
+                ev.mBullet->fn_8010F26C(&ev.mShot);
                 break;
             case 3:
                 ev.mBullet->fn_8010F41C();
@@ -668,7 +653,7 @@ static inline void RestoreModel_unk(atn::Model* model, ReplayModel_unk* entry, M
     fn_8056A9E4(model, &entry->mTrack, 1, world, &out, 0, 0.0f);
 }
 
-// inferred: RestoreChara_unk with the matrix unpacked one inline deeper: the original swaps r5/r7 here (li r5,0 at
+// codegen: RestoreChara_unk with the matrix unpacked one inline deeper: the original swaps r5/r7 here (li r5,0 at
 // 0x8056DBD4) and not in fn_8056BD34 (name invented)
 static inline void RestoreFrameChara_unk(ReplayChara_unk* entry, Mtx leader) {
     atn::Model* model = entry->mChara->GetModel_unk();
@@ -853,7 +838,7 @@ static inline atn::Matrix3x4& RotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& 
     __MtxRotate(m.m, 'x', rot.x);
     return m;
 }
-// inferred: turns `mtx` in its own axes (as atn::Matrix3x4::RotateZYX_unk, with one more inline level; name invented)
+// codegen: turns `mtx` in its own axes (as atn::Matrix3x4::RotateZYX_unk, with one more inline level; name invented)
 static inline void RotateLocal_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 m;
@@ -873,7 +858,8 @@ static inline HomingBullet* HomingOf_unk(int i) {
 
 // inferred: halves of the twelve sums (the original evaluates them from the last one: twelve arguments; name
 // invented)
-static inline void SetHalf_unk(Mtx d, float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13, float m20, float m21, float m22, float m23) {
+static inline void SetHalf_unk(Mtx d, float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13, float m20,
+    float m21, float m22, float m23) {
     d[0][0] = m00 / 2.0f;
     d[0][1] = m01 / 2.0f;
     d[0][2] = m02 / 2.0f;
@@ -889,7 +875,8 @@ static inline void SetHalf_unk(Mtx d, float m00, float m01, float m02, float m03
 }
 // inferred: average of two matrices (name invented)
 static inline void AvgMtx_unk(const Mtx a, const Mtx b, Mtx d) {
-    SetHalf_unk(d, a[0][0] + b[0][0], a[0][1] + b[0][1], a[0][2] + b[0][2], a[0][3] + b[0][3], a[1][0] + b[1][0], a[1][1] + b[1][1], a[1][2] + b[1][2], a[1][3] + b[1][3], a[2][0] + b[2][0], a[2][1] + b[2][1], a[2][2] + b[2][2], a[2][3] + b[2][3]);
+    SetHalf_unk(d, a[0][0] + b[0][0], a[0][1] + b[0][1], a[0][2] + b[0][2], a[0][3] + b[0][3], a[1][0] + b[1][0], a[1][1] + b[1][1],
+        a[1][2] + b[1][2], a[1][3] + b[1][3], a[2][0] + b[2][0], a[2][1] + b[2][1], a[2][2] + b[2][2], a[2][3] + b[2][3]);
 }
 // inferred: puts the homing bullets of the frame `frame` / 2 frames back; an even frame is halfway to the next one
 // (the matrices are averaged)
@@ -1072,16 +1059,16 @@ void ReplayBuffer::fn_80570254(int frame) {
                 switch (ev.mKind) {
                 case 0:
                     if (ev.mOwner != 0) {
-                        ev.mBullet->fn_8010EE78((BulletShot_unk*)&ev.mShot, &ev.mPos, &ev.mDir, ev.mOwner, -1, 0, -1.0f);
+                        ev.mBullet->fn_8010EE78(&ev.mShot, &ev.mPos, &ev.mDir, ev.mOwner, -1, 0, -1.0f);
                     } else if (ev.m3C != 0) {
-                        ev.mBullet->fn_8010EFC8((BulletShot_unk*)&ev.mShot, &ev.mPos, &ev.mDir, ev.m3C, -1, 0, -1.0f);
+                        ev.mBullet->fn_8010EFC8(&ev.mShot, &ev.mPos, &ev.mDir, ev.m3C, -1, 0, -1.0f);
                     }
                     break;
                 case 1:
                     ev.mBullet->vf0C(1, 0);
                     break;
                 case 2:
-                    ev.mBullet->fn_8010F26C((BulletShot_unk*)&ev.mShot);
+                    ev.mBullet->fn_8010F26C(&ev.mShot);
                     break;
                 case 3:
                     ev.mBullet->fn_8010F41C();
@@ -1121,16 +1108,16 @@ void ReplayBuffer::fn_805704AC() {
                 switch (ev.mKind) {
                 case 0:
                     if (ev.mOwner != 0) {
-                        ev.mBullet->fn_8010EE78((BulletShot_unk*)&ev.mShot, &ev.mPos, &ev.mDir, ev.mOwner, -1, 0, -1.0f);
+                        ev.mBullet->fn_8010EE78(&ev.mShot, &ev.mPos, &ev.mDir, ev.mOwner, -1, 0, -1.0f);
                     } else if (ev.m3C != 0) {
-                        ev.mBullet->fn_8010EFC8((BulletShot_unk*)&ev.mShot, &ev.mPos, &ev.mDir, ev.m3C, -1, 0, -1.0f);
+                        ev.mBullet->fn_8010EFC8(&ev.mShot, &ev.mPos, &ev.mDir, ev.m3C, -1, 0, -1.0f);
                     }
                     break;
                 case 1:
                     ev.mBullet->vf0C(1, 0);
                     break;
                 case 2:
-                    ev.mBullet->fn_8010F26C((BulletShot_unk*)&ev.mShot);
+                    ev.mBullet->fn_8010F26C(&ev.mShot);
                     break;
                 case 3:
                     ev.mBullet->fn_8010F41C();
@@ -1252,7 +1239,7 @@ static inline EfpData_unk* ResourceOf_unk(const atn::EfpFile* efp) {
     return efp->mResource;
 }
 
-// inferred: removes the effect events of every emitter of `efp` (const file: the resource is loaded before
+// codegen: removes the effect events of every emitter of `efp` (const file: the resource is loaded before
 // the prologue saves r31)
 void ReplayBuffer::fn_80570A74(const atn::EfpFile* efp) {
     if (EfpData_unk* res = ResourceOf_unk(efp)) {

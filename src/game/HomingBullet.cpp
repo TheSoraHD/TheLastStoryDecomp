@@ -10,47 +10,18 @@
 #include "game/CharaManager.h"
 #include "game/BattleTask.h"
 #include "game/DamageResult_unk.h"
+#include "sdk/mtx.h"
+#include "atn/SoundRef.h"
+#include <math.h>
+#include "game/CharaListeners_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "game/PlayerManager.h"
+#include "math/TrigF_unk.h"
 
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" double cos(double x);
 
-// inferred: translation of a matrix (name invented)
-static inline atn::Vector3 GetTrans_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 
-// inferred: float cosine (name invented)
-static inline float CosF_unk(float x) {
-    return cos(x);
-}
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-extern "C" GameTask* lbl_8087F430;
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-
-// inferred: inlined here (the local static is shared with the out-of-line copy in CharaTask.cpp)
-inline CharaListeners_unk* fn_8014F8F4() {
-    static CharaListeners_unk sListeners;
-    return &sListeners;
-}
-// inferred: inlined copy of CharaListeners_unk::fn_8014F860 (name invented)
-static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
-    if (listeners->mEnabled != 0) {
-        for (int i = 0; i < (int)listeners->mList.size(); i++) {
-            CharaListener_unk& listener = listeners->mList[i];
-            if (listener.mId == -1 || id == listener.mId) {
-                listener.mFunc(id, (CharaTask*)chara, arg);
-            }
-        }
-    }
-}
 
 HomingBullet::HomingBullet() {
     mA0.mTarget = 0;
@@ -69,7 +40,7 @@ static inline ReplayBuffer* __Replay_unk() {
     return lbl_8087F430->m5590;
 }
 
-// inferred: m08 is read into a local before the call (the original keeps it in f1 from the copy of the
+// codegen: m08 is read into a local before the call (the original keeps it in f1 from the copy of the
 // block) and the recorder through an inline (register choices of the replay event)
 void HomingBullet::vf28(BulletShot_unk* shot, const atn::Vector3* pos, const atn::Vector3* dir, CharaTask* owner,
                         const HomingParam_unk* param, int arg) {
@@ -140,22 +111,22 @@ void HomingBullet::vf10() {
             mA0.mDelay -= dt;
         } else {
             CharaTask* target = mA0.mTarget;
-            atn::Vector3 pos = (target->mColli.m3C + target->mColli.m48) * 0.5f;
+            atn::Vector3 pos = (target->mColli.mCapsule.mStart + target->mColli.mCapsule.mEnd) * 0.5f;
             if (mA0.mNode != 0) {
                 atn::Model* model = target->GetModel_unk();
                 MtxPtr m = model->GetNodeMtx_unk(model->fn_800928B0(mA0.mNode, 0));
                 if (m != 0) {
-                    atn::VecAssign_unk(pos, GetTrans_unk(m));
+                    atn::VecAssign_unk(pos, GetNodePos_unk(m));
                 }
             }
             atn::Vector3 to = pos - m08;
-            float dist = PSVECMag(&to);
-            PSVECNormalize(&to, &to);
+            float dist = to.Length_unk();
+            to.Normalize_unk();
             atn::Vector3 dir = m20;
-            float speed = PSVECMag(&dir);
-            PSVECNormalize(&dir, &dir);
+            float speed = dir.Length_unk();
+            dir.Normalize_unk();
             float dot = PSVECDotProduct(&dir, &to);
-            if (dot >= CosF_unk(mC4)) {
+            if (dot >= Cos_unk(mC4)) {
                 m20 = to * m80;
                 mC4 = 0.0f;
             } else {
@@ -244,13 +215,13 @@ inline atn::Matrix3x4 RotZYX_unk(const atn::Vector3& rot) {
 
 // inferred: the bullet hits `chara`: the character can parry it (2: caught and thrown back by
 // chr::ControlHitBackBullet, 4: split into two homing bullets toward the leader, 1/3: reflected)
-// inferred: the flags of the hit are a local declared before the damage record (registers of the inlined
+// codegen: the flags of the hit are a local declared before the damage record (registers of the inlined
 // DamageResult_unk ctor and of the 0x80008 argument)
 int HomingBullet::vf1C(CharaTask* chara, const atn::Vector3* pos) {
     if (HasFlag_unk(0x100) && chara->CanAct_unk() && (chara->mFlag5 || chara->mType != 0)) {
         atn::Vector3 dir = m20;
         dir.y = 0.0f;
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         int res = chara->vf4C(m88, m68, (int)pos, &dir);
         if (res != 0) {
             atn::Vector3 at;
@@ -287,12 +258,12 @@ int HomingBullet::vf1C(CharaTask* chara, const atn::Vector3* pos) {
                 if (target != 0) {
                     atn::Vector3 d = m20;
                     d.y = 0.0f;
-                    PSVECNormalize(&d, &d);
+                    d.Normalize_unk();
                     Mtx r;
                     PSMTXRotRad(r, 'y', 3.1415927f);
                     PSMTXMultVec(r, &d, &d);
                     d.y = 0.3f;
-                    PSVECNormalize(&d, &d);
+                    d.Normalize_unk();
                     mA0.m08 = 1.5f;
                     mA0.mDelay = 0.0f;
                     mA0.mAccel = 0.18f;
@@ -339,12 +310,12 @@ int HomingBullet::vf1C(CharaTask* chara, const atn::Vector3* pos) {
                 }
                 lbl_8087F048->fn_8010CF28(id, chara, m88);
                 atn::Vector3 d = m20;
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
                 d.x *= -1.0f;
                 d.z *= -1.0f;
                 d.y = res == 3 ? 0.01f : 1.0f;
-                PSVECNormalize(&d, &d);
-                d *= PSVECMag(&m20);
+                d.Normalize_unk();
+                d *= m20.Length_unk();
                 m20 = d;
                 m08 = *pos;
                 m04 |= 0x200;

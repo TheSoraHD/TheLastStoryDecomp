@@ -2,33 +2,15 @@
 #include "atn/RenderSetting_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/PostFx.h"
+#include "atn/RenderSystem_unk.h"
 #include "atn/PostFxDof.h"
 #include "atn/MemoryManager.h"
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
+#include "sdk/os.h"
 
-extern "C" unsigned int GXGetTexBufferSize(unsigned short width, unsigned short height, unsigned int format,
-                                           unsigned char mipmap, unsigned char maxLod);
-extern "C" void GXSetIndTexOrder(int stage, int coord, int map);
-extern "C" void GXSetIndTexCoordScale(int stage, int scaleS, int scaleT);
-extern "C" void GXSetTevIndWarp(int stage, int indStage, unsigned char signedOffset, unsigned char replaceMode,
-                                int matrix);
-extern "C" void GXSetIndTexMtx(int id, const float offset[2][3], signed char scaleExp);
-extern "C" void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
-extern "C" void GXSetTevAlphaOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
-extern "C" void DCFlushRange(void* addr, unsigned int size);
-
-// inferred: engine memory manager (class of atn/SmallAllocator_8.cpp; opaque here)
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-
-extern "C" void fn_800C0D4C(void* image, int format, int width, int height); // inferred: converts to texture tiles
-extern "C" void fn_800A981C(GXTexObj* src, void* dst, int width, int height, int format, const float* weights,
-                            int forward, float dx, float dy);
 
 namespace atn {
-
 
 PostFxDof::PostFxDof() : m6C(-1), m70(-1), m74(-1), m78(-1) {
     unsigned int size = GXGetTexBufferSize(0x100, 0x100, 1, 0, 0);
@@ -174,7 +156,7 @@ void PostFxDof::fn_800ACCB8() {
             }
         }
         unsigned int size = GXGetTexBufferSize(0x100, 0x100, 1, 0, 0);
-        fn_800C0D4C(mTable, 1, 0x100, 0x100);
+        fn_800C0D4C((unsigned char*)mTable, 1, 0x100, 0x100);
         DCFlushRange(mTable, size);
         m6C = d0;
         m70 = d1;

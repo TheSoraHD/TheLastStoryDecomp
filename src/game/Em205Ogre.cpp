@@ -13,44 +13,15 @@
 #include "game/GimmickManager.h"
 #include "game/GimmickCommon.h"
 #include "game/CharaStatus.h"
+#include "sdk/msl.h"
 #include <boost/bind.hpp>
 #include "game/MapTask.h"
 #include "game/BattleTask.h"
-
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: length
-extern "C" SkillEffectManager* lbl_8087F9E8;
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" int rand();
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-struct HomingParam_unk;
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-// inferred: plays an effect resource (as in game/ColliAttrManager.cpp; the color is passed as null here)
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" GameTask* lbl_8087F430;
-
-
-// inferred: node position (name invented, as in game/Em209BigGolem.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
-// inferred: names invented
-static inline void SafeNormalize_unk(atn::Vector3* v) {
-    if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
-        return;
-    }
-    PSVECNormalize(v, v);
-}
+#include "atn/Util_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/VecHelpers_unk.h"
+#include <stdlib.h>
+#include "game/EnemySteps_unk.h"
 
 // inferred: hit point rate in percent, at least 1 while alive (name invented)
 inline int Em205Ogre::HpPercent_unk() {
@@ -111,7 +82,7 @@ Em205Ogre::Em205Ogre(atn::Task* parent, EnemyInfo_unk* info)
     char name[0x100];
     char path[0x100];
     if (fn_805A3D68(name, info->m2C)) {
-        // inferred: the pool keeps a second terminator after this string and the next one
+        // codegen: the pool keeps a second terminator after this string and the next one
         sprintf(path, "/database/chara/special/%s\0", name);
     } else {
         sprintf(path, "/database/chara/special/db_em205_00_00.csv\0");
@@ -143,10 +114,7 @@ int Em205Ogre::vf0C() {
     }
     fn_802B7AF8((const char*)m14B4.fn_80470580(), m14B4.fn_8047059C());
     m149C = 2.5f * m540.y;
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     vfFC();
     mStatus.m18 |= 0x8208;
     mStatus.m18 |= 0x3800000;
@@ -193,7 +161,7 @@ void Em205Ogre::vf14() {
 
 int Em205Ogre::vf10C(HitMsg_unk* msg) {
     m1510 = 0;
-    if (*(int*)&msg->m3C[4] == 1) {
+    if (msg->m40 == 1) {
         msg->m0C |= 0x80;
         m1510 = 1;
     } else if (m58C == 9 && m14BC <= 1) {
@@ -203,7 +171,7 @@ int Em205Ogre::vf10C(HitMsg_unk* msg) {
 }
 
 void Em205Ogre::vf40(HitMsg_unk* hit) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf100(2);
         return;
     }
@@ -311,7 +279,7 @@ void Em205Ogre::vf100(int state) {
         fn_8016E970(2);
         break;
     case 2:
-        if ((mStatus.m0C & 0x20) == 0x20 && prev != 2) {
+        if (mStatus.IsState_unk(0x20) && prev != 2) {
             vf44();
         }
         fn_805A4F1C(0x2E, 0, 1, 1.0f, 0.0f);
@@ -351,7 +319,7 @@ void Em205Ogre::vf104() {
         break;
     case 7: {
         atn::Vector3 d = mC58.mC4->mPos - mPos;
-        if (PSVECSquareMag(&d) < m14E4 * m14E4) {
+        if (d.LengthSq_unk() < m14E4 * m14E4) {
             vf100(9);
         } else if (m14FC == 0 && mFlag31) {
             vf100(8);
@@ -366,7 +334,7 @@ void Em205Ogre::vf104() {
             atn::Vector3 d = m14D4->mPos - mPos;
             float r = 3.0f * m5B0;
             r = r > m14E4 ? r : m14E4;
-            if (PSVECSquareMag(&d) < r * r) {
+            if (d.LengthSq_unk() < r * r) {
                 vf100(9);
             } else {
                 if (mMotion.fn_80093C8C("op_02_mask") == 0 && m14C0 % 30 == 0 && rand() % 4 == 0) {
@@ -429,7 +397,7 @@ void Em205Ogre::vf108() {
                 mFlag31 = 1;
             }
             atn::Vector3 dir(mC58.m0C.m58);
-            speed = PSVECSquareMag(&dir);
+            speed = dir.LengthSq_unk();
             if (speed > 0.0001f) {
                 rot = dir.GetNormalize().ToRotation_unk();
             } else {
@@ -525,7 +493,7 @@ void Em205Ogre::vf108() {
                     }
                     atn::Vector3 dir = m14D8;
                     if (m14D4 != 0) {
-                        dir = m14D4->mColli.m48 - pos;
+                        dir = m14D4->mColli.mCapsule.mEnd - pos;
                         SafeNormalize_unk(&dir);
                     }
                     lbl_8087F048->fn_800F8574(this, skill, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
@@ -548,44 +516,36 @@ void Em205Ogre::vf108() {
     fn_8013CB68(rot, 0, speed, m568 * rate);
 }
 
-// inferred: sets the two points and the radius of the collision capsule (name invented; as an inline
-// the r3/r4 of the two copies match)
-static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
-    c.m3C = a;
-    c.m48 = b;
-    c.m54 = r;
-}
-
 void Em205Ogre::fn_802B98B0() {
     atn::Vector3 base = mPos;
     MtxPtr ref = mMotion.GetNodeMtx_unk("reference");
     if (ref != 0) {
         atn::VecAssign_unk(base, GetNodePos_unk(ref));
     }
-    m620 = m5B0;
-    m614 = base + m5A4;
-    m614.y += m620;
-    atn::Vector3 top = m614;
+    m614.mRadius = m5B0;
+    m614.mCenter = base + m5A4;
+    m614.mCenter.y += m614.mRadius;
+    atn::Vector3 top = m614.mCenter;
     if (m58C == 9 && m14BC >= 2) {
         MtxPtr left = mMotion.GetNodeMtx_unk("leftfoot");
         MtxPtr right = mMotion.GetNodeMtx_unk("rightfoot");
         if (left != 0 && right != 0) {
             float half = 0.5f;
             atn::VecAssign_unk(top, (GetNodePos_unk(left) + GetNodePos_unk(right)) * half);
-            top.y = m614.y;
+            top.y = m614.mCenter.y;
         }
     }
     atn::Vector3 head;
     int neck = mMotion.GetNodeNoByName("neck", 0);
     if (neck > -1) {
-        atn::VecAssign_unk(head, GetNodePos_unk(mMotion.mMtx.mNodes.mData[neck].m));
+        atn::VecAssign_unk(head, GetNodePos_unk(mMotion.mMtx.mNodes[neck].m));
         head.y -= 1.0f;
     } else {
         atn::VecAssign_unk(head, top);
-        head.y += m5B4 - 2.0f * m620;
+        head.y += m5B4 - 2.0f * m614.mRadius;
     }
-    SetCapsule_unk(mColli, top, head, m620);
-    m1420 = 1.2f * (head.y - top.y + 2.0f * m620);
+    SetCapsule_unk(mColli, top, head, m614.mRadius);
+    m1420 = 1.2f * (head.y - top.y + 2.0f * m614.mRadius);
 }
 
 void Em205Ogre::vf30(atn::MindowsFolder* menu) {
@@ -609,7 +569,7 @@ void Em205Ogre::fn_802B9C5C() {
             if (bullet != 0 && bullet->IsActive_unk() && bullet->m04->fn_8021A984() &&
                 bullet->fn_80599C90(this)) {
                 atn::Vector3 d = bullet->m10 - mPos;
-                float dist = PSVECMag(&d) - 0.75f * (bullet->m5C * bullet->m28);
+                float dist = d.Length_unk() - 0.75f * (bullet->m5C * bullet->m28);
                 if (dist < best) {
                     m14F8 = bullet;
                     best = dist;
@@ -631,21 +591,21 @@ void Em205Ogre::vf50() {
 }
 
 void Em205Ogre::vf54() {
-    if (m624.mSize < 2) {
+    if (m624.size() < 2) {
         return;
     }
-    m624.mData[0].m04.mRadius = mColli.m54;
-    m624.mData[0].m04.mCenter = mColli.m3C;
-    m624.mData[1].m04.mRadius = 0.5f * mColli.m54;
-    m624.mData[1].m04.mCenter = mColli.m48;
-    m624.mData[1].m04.mCenter.y += 0.5f * mColli.m54;
+    m624[0].m04.mRadius = mColli.mCapsule.mRadius;
+    m624[0].m04.mCenter = mColli.mCapsule.mStart;
+    m624[1].m04.mRadius = 0.5f * mColli.mCapsule.mRadius;
+    m624[1].m04.mCenter = mColli.mCapsule.mEnd;
+    m624[1].m04.mCenter.y += 0.5f * mColli.mCapsule.mRadius;
 }
 
 int Em205Ogre::vfB0(atn::Vector3* out) {
     if (m58C == 2) {
         return 0;
     }
-    *out = m624.mData[1].m04.mCenter;
+    *out = m624[1].m04.mCenter;
     return 1;
 }
 

@@ -12,31 +12,14 @@
 #include "game/Input_unk.h"
 #include "game/MapTask.h"
 #include "atn/ColliBase.h"
-
-extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" HitInfo_unk* fn_80219E6C(int id);           // inferred: bullet/skill data by id
-
-class GameTask;
-extern "C" GameTask* lbl_8087F430;
-
-// inferred: arena mode object (lbl_8087F610)
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
-extern "C" MP::Manager2* lbl_8087F610;
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
+#include <stdlib.h>
+#include "MP/Manager2.h"
+#include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 
-// inferred: moves a destination out of the walls (chr/ControlCharge.cpp)
+
+
 
 // inferred: linear interpolation with the product first (name invented)
 inline atn::Vector3 LerpWall_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
@@ -49,7 +32,6 @@ inline float MotionRatio_unk(chr::Motion_unk* m) {
     return frame / m->fn_80097D7C(0);
 }
 
-// inferred: accessor of the control data (weak copy 0x800F530C, as in game/TacView.cpp)
 namespace chr {
 
 ControlWallUp::ControlWallUp(Chara_unk* chara, const atn::Vector3& pos, const atn::Vector3& dir)
@@ -59,7 +41,7 @@ ControlWallUp::ControlWallUp(Chara_unk* chara, const atn::Vector3& pos, const at
     m34 = dir;
     m34.y = 0.0f;
     Motion_unk* m = &mChara->mMotion;
-    if (PSVECSquareMag(&m34) < 0.00001f) {
+    if (m34.LengthSq_unk() < 0.00001f) {
         Chara_unk* c = mChara;
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
         Mtx mtx;
@@ -67,18 +49,15 @@ ControlWallUp::ControlWallUp(Chara_unk* chara, const atn::Vector3& pos, const at
         PSMTXMultVec(mtx, &front, &front);
         m34 = front;
     } else {
-        PSVECNormalize(&m34, &m34);
+        m34.Normalize_unk();
     }
     m28 = pos - m34 * 5.0f;
     Chara_unk* c2 = mChara;
     m08 = c2->mPos - m34 * 30.0f;
-    if (((GameTask*)lbl_8087F430)->fn_80370174(0x65) && m08.y > 55.0f) {
+    if (lbl_8087F430->fn_80370174(0x65) && m08.y > 55.0f) {
         m08.y = 55.0f;
     }
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x16B, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.3f;
+    StartMotionB_unk(*m, 0x16B, 0, 0, 1.3f);
     mChara->SetHit_unk(fn_80219E6C(0xCD));
     mChara->mF6C = m08;
     mChara->mF78 = mChara->m638->m58;
@@ -107,12 +86,12 @@ int ControlWallUp::vf0C() {
     if (mChara->mType == 0) {
         float range = 90.0f;
         float angle = -2.5132742f;
-        if (((GameTask*)lbl_8087F430)->fn_80370174(0x68)) {
+        if (lbl_8087F430->fn_80370174(0x68)) {
             range *= 3.0f;
             angle = -2.8274333f;
         }
         if (m40 <= 0.0f) {
-            if (((GameTask*)lbl_8087F430)->fn_80370174(0x65) && m14.y > 55.0f) {
+            if (lbl_8087F430->fn_80370174(0x65) && m14.y > 55.0f) {
                 m14.y = 55.0f;
             }
             fn_801C3458(0, 5.0f, range, angle);
@@ -120,11 +99,11 @@ int ControlWallUp::vf0C() {
         mChara->mRot = m34.ToRotation_unk();
         float frame2 = motion->mTracks[0].m08;
         if (frame2 >= motion->fn_80097D7C(0) - 5.0f) {
-            if ((&lbl_8087F0A8->mInput)->fn_801240B4(0)) {
+            if (lbl_8087F0A8->mInput.fn_801240B4(0)) {
                 m4C = true;
                 ret = 1;
             }
-            if ((&lbl_8087F0A8->mInput)->fn_801231D0(1)) {
+            if (lbl_8087F0A8->mInput.fn_801231D0(1)) {
                 ret = 1;
             }
         }
@@ -147,19 +126,21 @@ int ControlWallUp::vf0C() {
             m4C = true;
             ret = 1;
         }
-        if (m4D && (&lbl_8087F0A8->mInput)->fn_801240B4(9)) {
+        if (m4D && lbl_8087F0A8->mInput.fn_801240B4(9)) {
             m4D = false;
         }
     }
     if (ret != 0 && m4C && m50 == 0) {
-        if (lbl_8087F610 == 0 && ((GameTask*)lbl_8087F430)->GetCurrentMap()->mId == 40 && ((GameTask*)lbl_8087F430)->GetCurrentMap()->mSubId == 8) {
+        if (lbl_8087F610 == 0 && lbl_8087F430->GetCurrentMap()->mId == 40 &&
+            lbl_8087F430->GetCurrentMap()->mSubId == 8) {
             m08.y = m48;
             m14.y = m48;
         }
         atn::Vector3 pos = m14;
         pos.y = m14.y;
         ControlChargeAttackBase::fn_801A4E08(mChara, pos, m08);
-        if (lbl_8087F610 == 0 && ((GameTask*)lbl_8087F430)->GetCurrentMap()->mId == 40 && ((GameTask*)lbl_8087F430)->GetCurrentMap()->mSubId == 8) {
+        if (lbl_8087F610 == 0 && lbl_8087F430->GetCurrentMap()->mId == 40 &&
+            lbl_8087F430->GetCurrentMap()->mSubId == 8) {
             atn::ColliResult_unk result;
             atn::Vector3 top = m08;
             atn::Vector3 bottom = m08;
@@ -174,7 +155,7 @@ int ControlWallUp::vf0C() {
         m4C = false;
         ret = 1;
     }
-    if (ret != 0 && !m4C && ((GameTask*)lbl_8087F430)->fn_80370174(0x65)) {
+    if (ret != 0 && !m4C && lbl_8087F430->fn_80370174(0x65)) {
         m08.y = m48;
         m14.y = m48;
     }
@@ -186,15 +167,15 @@ boost::function<void()> ControlWallUp::vf10() const {
         if (m50 != 0) {
             return m50->vfB4(mChara);
         }
-        return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, new ((MemoryTag)0, "", "", 0) ControlWallSlash(mChara, m08, 0));
+        return boost::bind(&CharaTask::fn_80178208, mChara, new ((MemoryTag)0, "", "", 0) ControlWallSlash(mChara, m08, 0));
     }
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, new ((MemoryTag)0, "", "", 0) ControlWallDown(mChara, m14));
+    return boost::bind(&CharaTask::fn_80178208, mChara, new ((MemoryTag)0, "", "", 0) ControlWallDown(mChara, m14));
 }
 
 void ControlWallUp::vf40() {
     float t = m40 / 15.0f;
     float s = 1.0f - t;
-    Motion_unk::Entry_unk* e = &mChara->mMotion.m21C.mData[mChara->m524];
+    Motion_unk::Entry_unk* e = &mChara->mMotion.m21C[mChara->m524];
     e->mPos += atn::Vector3(0.0f, 0.0f, 5.0f * s);
 }
 
@@ -230,16 +211,11 @@ ControlWallSlash::ControlWallSlash(Chara_unk* chara, const atn::Vector3& target,
     if (land != 0) {
         m38 = *land;
     }
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x16C, 1.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    BlendMotionB_unk(*m, 0x16C, 1.0f, 0, 0);
     atn::Vector3 d(m14.x - m20.x, 0.0f, m14.z - m20.z);
     mChara->mRot = d.ToRotationZ_unk();
     m08 = m20;
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0x20);
 }
 
 // inferred: attack and extra bullet at the landing (same code in ControlChargeAttack::vf0C)
@@ -324,7 +300,7 @@ void ControlWallSlash::vf1C() {
 
 boost::function<void()> ControlWallSlash::vf10() const {
     if (m34 != 0) {
-        return boost::bind(&CharaTask::fn_80155A88, (CharaTask*)mChara, m38, false);
+        return boost::bind(&CharaTask::fn_80155A88, mChara, m38, false);
     }
     return ControlBase::vf10();
 }

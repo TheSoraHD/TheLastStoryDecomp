@@ -4,17 +4,14 @@
 #include "game/GameTask.h"
 #include "game/TeamAIManager.h"
 #include "atn/Memory.h"
+#include "db/ReverbPresetParam_unk.h"
 
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: the singleton
 PlayerManager* lbl_8087F8A0; // .sbss of this unit (0x8087F8A0)
-
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager; fn_804EB870 gives the local player
 
 // inferred: weak getter 0x8013C504 of game/CharaTask.cpp, inlined here
 inline GameScene* GameTask::fn_8013C504() {
     return m10D8;
 }
-extern "C" GameTask* lbl_8087F430;
 static inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
@@ -22,9 +19,6 @@ class MapTask;
 
 // inferred: list of objects of 0x37C bytes updated when the leader changes (lbl_8087FA00)
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" int fn_80219544(int member); // inferred: character id of a party member
-extern "C" void fn_800D2338(atn::Task* task);
 
 PlayerManager* PlayerManager::fn_80549D8C(atn::Task* parent) {
     if (parent != 0 && lbl_8087F8A0 == 0) {
@@ -53,7 +47,7 @@ inline void SetId_unk(PlayerTask* p, int id) {
     p->m58 = id;
 }
 
-// inferred: the id is declared at the top between head and player (the original reuses r30 for the id
+// codegen: the id is declared at the top between head and player (the original reuses r30 for the id
 // and the head); a separate local in the else branch fixes the player register there
 void PlayerManager::fn_80549F14(int mode) {
     PlayerTask* head;
@@ -95,14 +89,14 @@ void PlayerManager::vf1C() {
     }
 }
 
-// inferred: the table of the field is read through its weak getters (fn_80121F00, GameTask::fn_8013C504),
+// codegen: the table of the field is read through its weak getters (fn_80121F00, GameTask::fn_8013C504),
 // the ids through accessors and the counter of the team loop is declared before the manager (registers
 // of the original)
 void PlayerManager::fn_8054A09C(PlayerTask* player, int swap) {
     if (mHead != player) {
         mHead->fn_8016DF3C(3);
         player->fn_8016DF3C(0);
-        if ((player->mFlags & 4) == 4) {
+        if (player->IsFlag_unk(4)) {
             player->fn_80176ACC();
         }
         if (lbl_8087F430 != 0) {

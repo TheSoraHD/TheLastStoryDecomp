@@ -2,6 +2,7 @@
 #define ATN_LOADMANAGER_H
 
 #include "atn/LoadCore.h"
+#include "atn/Util_unk.h"
 #include "atn/Memory.h"
 #include "std/list.h"
 #include "std/string.h"
@@ -11,20 +12,11 @@
 extern "C" void fn_8046D1EC(char* out, const char* path); // inferred: builds the full path
 extern "C" void fn_8006A950(char* path);                  // inferred: path normalisation
 extern "C" char* fn_8006B404(char* path);
-extern "C" unsigned int fn_800DC6B4(const char* s);       // inferred: string hash
 
 namespace atn {
 
 class FileList;
 class D2A_Task;
-
-template <class It, class Pred>
-inline It __find_if_unk(It first, It last, const Pred& pred) {
-    while (first != last && !pred(*first)) {
-        ++first;
-    }
-    return first;
-}
 
 // inferred: predicate of the lookup by path hash
 struct __HashIs_unk {
@@ -144,13 +136,13 @@ public:
     void fn_8046F8B8(unsigned int* hashes, unsigned int count); // inferred: references cached resources
     void fn_8046F96C(unsigned int* hashes, unsigned int count); // inferred: releases them
 
-    // inferred: getters (weak copies 0x8046D184..0x8046D1C4, out of line in fn_8046CC90)
+    // codegen: getters (weak copies 0x8046D184..0x8046D1C4, out of line in fn_8046CC90)
     int fn_8046D184() { return m400C; }
     int fn_8046D18C() { return m4008; }
     char* fn_8046D194() { return m3F08; }
     std::string& fn_8046D1C4() { return m4010; }
 
-    // inferred: lookup of a resource by path hash. The early return gives the bne+b of 0x80472E5C;
+    // codegen: lookup of a resource by path hash. The early return gives the bne+b of 0x80472E5C;
     // the result goes out through a reference so that it is written straight into the caller's
     // variable (r30) instead of coming back in r3.
     template <class T>
@@ -220,5 +212,7 @@ T* Loader::Get_unk(const char* path, int cached) {
 extern "C" atn::Loader* lbl_8087F518;
 extern "C" atn::Loader* fn_8046D7D8(atn::Task* parent); // inferred: creates the loader
 // inferred: loads a whole file into a new buffer (align is not used)
+
+extern "C" void fn_8046C1C8();
 
 #endif

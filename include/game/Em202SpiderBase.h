@@ -40,6 +40,7 @@ struct SpiderBaseColor_unk {
     }
     float r, g, b, a;
 };
+extern "C" SpiderBaseColor_unk lbl_807C8398; // inferred: colour of the spiders when they are down
 
 // inferred from __vt__15Em202SpiderBase. The factory allocates 0x15E0 bytes (SpecialEnemyBase.cpp).
 // Members keep their offsets (names unknown).

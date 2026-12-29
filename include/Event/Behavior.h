@@ -41,12 +41,6 @@ class Path;
 
 class Cut;
 
-
-// inferred: the event manager returned by Action::fn_805381C8 is the sequence of the cut
-
-
-
-
 class ActionProcessor {
 public:
     virtual int vf08(Action* arg) = 0;

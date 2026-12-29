@@ -2,11 +2,8 @@
 #include "gmk/RainDrops.h"
 #include "atn/Memory.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
+#include "atn/EffectApi_unk.h"
 
 namespace gmk {
 
@@ -73,7 +70,7 @@ int RainDrops::vf1C() {
 }
 
 void RainDrops::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     int n = 0;
     do {
         const char* field = csv.fn_8005B9CC();

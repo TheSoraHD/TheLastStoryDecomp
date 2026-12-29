@@ -4,65 +4,18 @@
 #include "game/Inventory.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
+#include "atn/Util_unk.h"
+#include "gmk/GimmickMath_unk.h"
+#include <stdlib.h>
+#include "gmk/WindyItem.h"
+#include "sdk/msl.h"
+#include "db/HairBackControl_unk.h"
+#include "game/StartMotion_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int rand();
-extern "C" int swprintf(wchar_t* buf, unsigned long size, const wchar_t* format, ...);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
-extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: item manager and popup text (classes unknown)
 extern "C" void fn_804491F4(int* a, int* b, int arg2, int arg3, int arg4, float rate);
 
-#define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 
-// inferred: rotation matrix z * y * x (same as GimmickCommon.cpp)
-static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-}
-static inline void __SetTrans_unk(atn::Matrix3x4& m, float x, float y, float z) {
-    m.m[0][3] = x;
-    m.m[1][3] = y;
-    m.m[2][3] = z;
-}
-static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
-// inferred: random value in [0, 1] and interpolation (names invented)
-static inline float Rand_unk() {
-    return rand() % 1001 / 1000.0f;
-}
 static inline float RandRange_unk(float a, float b) {
     return a + (b - a) * Rand_unk();
 }
@@ -70,27 +23,9 @@ inline bool IsLoading_unk(atn::Model* model) {
     return model->fn_8008B140() != 0;
 }
 inline void PlayMotion_unk(atn::Model* model, int motion, float blend) {
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->fn_80097C08(0, motion, blend, 1, 1, 1, 0.1f);
-    model->mTracks[0].m0C = 1.0f;
+    BlendMotionB_unk(*model, motion, blend, 1, 1);
 }
 
-static inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
-    return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
-}
-// inferred: largest scale axis of a matrix (name invented)
-static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
-    atn::Vector3 s;
-    atn::Vector3 az = GetCol_unk(mtx, 2);
-    float sz = PSVECMag(&az);
-    atn::Vector3 ay = GetCol_unk(mtx, 1);
-    float sy = PSVECMag(&ay);
-    atn::Vector3 ax = GetCol_unk(mtx, 0);
-    float sx = PSVECMag(&ax);
-    __Vec3Set_unk(s, sx, sy, sz);
-    return __MAX_unk(s.x, __MAX_unk(s.y, s.z));
-}
 
 namespace gmk {
 
@@ -106,9 +41,9 @@ inline int FlyObjManager::FindNearest_unk(const atn::Vector3& pos) {
     float best = 1e16f;
     int index = -1;
     for (int i = 0; i < (int)mCount; i++) {
-        atn::Vector3 d = pos - mObjs.mData[(unsigned int)i].mPos;
-        if (PSVECSquareMag(&d) < best) {
-            best = PSVECSquareMag(&d);
+        atn::Vector3 d = pos - mObjs[(unsigned int)i].mPos;
+        if (d.LengthSq_unk() < best) {
+            best = d.LengthSq_unk();
             index = i;
         }
     }
@@ -152,12 +87,12 @@ void FlyObj::fn_80427870() {
     atn::Matrix3x4 rot;
     __MakeRotation_unk(rot, mRot);
     PSMTXConcat(rot.m, mtx.m, mtx.m);
-    __SetTrans_unk(mtx, mPos.x, mPos.y, mPos.z);
+    __SetTrans3_unk(mtx, mPos.x, mPos.y, mPos.z);
     __MtxCopy(mModel.mMtx.m, mtx.m);
     mModel.m54 = MaxScale_unk(mtx);
     mModel.CalcMatrixStack(atn::ModelNodeCallback_unk());
     mModel.fn_80097E80(1);
-    atn::ColliSphere::Sphere_unk s;
+    atn::Sphere s;
     atn::Vector3 pos(mPos);
     s.mCenter = pos;
     s.mRadius = mRadius;
@@ -184,7 +119,7 @@ FlyObjManager::FlyObjManager(atn::Task* parent, GimmickDesc_unk* desc)
     PSMTXMultVec(mtx, &dir, &dir);
     mVel = dir;
     mVel.y = mDesc->m48;
-    PSVECNormalize(&mVel, &mVel);
+    mVel.Normalize_unk();
     mVel *= mDesc->m44;
 }
 
@@ -194,24 +129,24 @@ int FlyObjManager::vf0C() {
     if (mLoadStep == 0) {
         if (fn_803EC91C() == 0) {
             for (unsigned int i = 0; i < mCount; i++) {
-                mObjs.mData[i].mOwner = this;
-                (&mObjs.mData[i].mModel)->fn_8008AD4C(mModelName, 0);
+                mObjs[i].mOwner = this;
+                mObjs[i].mModel.fn_8008AD4C(mModelName, 0);
                 for (int j = 0; j < 2; j++) {
-                    mObjs.mData[i].LoadMotion_unk(mMotionName[j], mMotionPath[j]);
+                    mObjs[i].LoadMotion_unk(mMotionName[j], mMotionPath[j]);
                 }
             }
             mLoadStep = 1;
         }
     } else if (mLoadStep == 1) {
         for (unsigned int i = 0; i < mCount; i++) {
-            if (IsLoading_unk(&mObjs.mData[i].mModel)) {
+            if (IsLoading_unk(&mObjs[i].mModel)) {
                 return 0;
             }
         }
         mLoadStep = 2;
     } else if (mLoadStep == 2) {
         for (unsigned int i = 0; i < mCount; i++) {
-            mObjs.mData[i].mRadius = mRadius;
+            mObjs[i].mRadius = mRadius;
         }
         mPhase = 1;
         return 1;
@@ -222,7 +157,7 @@ int FlyObjManager::vf0C() {
 void FlyObjManager::vf10() {
     if (mDesc->m7C != 0 && mPhase == 3) {
         for (unsigned int i = 0; i < mCount; i++) {
-            mObjs.mData[i].fn_80427870();
+            mObjs[i].fn_80427870();
         }
     }
 }
@@ -230,7 +165,7 @@ void FlyObjManager::vf10() {
 void FlyObjManager::vf14() {
     if (mDesc->m7C != 0 && mPhase == 3) {
         for (unsigned int i = 0; i < mCount; i++) {
-            FlyObj* obj = &mObjs.mData[i];
+            FlyObj* obj = &mObjs[i];
             if (obj->mState > 1 && (obj->mState != 3 || obj->mTimer >= 0) && lbl_8087F0A8->mDrawMap != 0) {
                 obj->mModel.fn_8008CD60();
             }
@@ -239,7 +174,7 @@ void FlyObjManager::vf14() {
 }
 
 void FlyObjManager::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char* path = mMotionPath[0];
     char* name = mMotionName[0];
     do {
@@ -260,7 +195,7 @@ void FlyObjManager::vf20() {
     } while (csv.fn_8005BBF8() != 0);
 }
 
-// inferred: a function without callers that the linker drops (its real user of 0.1f is unknown): it
+// codegen: a function without callers that the linker drops (its real user of 0.1f is unknown): it
 // creates the 0.1f of the motion blend before the 1000.0f of Rand_unk in .sdata2, as in the original.
 // Name invented.
 float MotionSpeed_unk() {
@@ -275,18 +210,18 @@ int FlyObjManager::vf40(GimmickMsg_unk* msg) {
     case 0:
     case 1:
         for (unsigned int i = 0; i < mCount; i++) {
-            mObjs.mData[i].Start_unk(m6C, mVel);
+            mObjs[i].Start_unk(m6C, mVel);
         }
         break;
     case 2:
         for (unsigned int i = 0; i < mCount; i++) {
             atn::Vector3 pos(RandRange_unk(-1.0f, 1.0f), RandRange_unk(-1.0f, 1.0f),
                              RandRange_unk(-1.0f, 1.0f));
-            PSVECNormalize(&pos, &pos);
+            pos.Normalize_unk();
             pos *= RandRange_unk(0.0f, mRange);
             pos += m6C;
-            mObjs.mData[i].Start_unk(pos, mVel);
-            FlyObj* obj = &mObjs.mData[i];
+            mObjs[i].Start_unk(pos, mVel);
+            FlyObj* obj = &mObjs[i];
             obj->mState = 2;
             PlayMotion_unk(&obj->mModel, 0, 1.0f);
             float len = obj->mModel.fn_80097D7C(0);
@@ -305,7 +240,7 @@ int FlyObjManager::vf44(GimmickHitMsg_unk* msg) {
     }
     int index = FindNearest_unk(msg->mPos);
     if (index >= 0 && index < (int)mCount) {
-        FlyObj* obj = &mObjs.mData[index];
+        FlyObj* obj = &mObjs[index];
         obj->mState = 3;
         PlayMotion_unk(&obj->mModel, 1, 0.0f);
         obj->mTimer = 60;

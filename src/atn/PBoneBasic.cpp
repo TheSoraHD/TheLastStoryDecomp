@@ -8,37 +8,28 @@
 #include "atn/DrawHelper.h"
 #include "std/string_members.h"
 #include "math/VecAssign_unk.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/Helpers_unk.h"
+#include "game/HitUtil_unk.h"
 
 // inferred: physics bones (a bone that swings between two nodes of a model, read from a CSV).
 // Member names are invented.
-
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" atn::Vector3 lbl_807C7030;                // inferred: zero vector
-extern "C" int fn_800DC12C(const char* s);           // inferred: string to int
-extern "C" float fn_800DC288(const char* s);         // inferred: string to float
-
-// inferred: debug menu entries and debug drawing
 
 // inferred: what the bones read of their atn::Model (accessors: the original loads the pose arguments right to
 // left; names invented)
 inline atn::Matrix3x4* NodeMtxOf_unk(atn::Model* model, int index) {
     return index < 0 ? 0 : &model->mMtx.mNodes.mData[index];
 }
-inline ModelData_unk* DataOf_unk(atn::Model* model) {
-    return (ModelData_unk*)model->mLods[0].m08;
-}
 inline atn::Matrix3x4* MtxOf_unk(atn::Model* model) {
     return model->mMtx.mNodes.mData;
 }
 inline const atn::MotionBuffer* MotionOf_unk(atn::Model* model) {
-    return (const atn::MotionBuffer*)model->m21C.mData;
+    return model->m21C.mData;
 }
 
 // inferred: rotation (x, y, z) that turns the z axis to dir
 void fn_800A73A4(atn::Vector3* rot, atn::Vector3* dir);
-
 
 // inferred: atan2 on floats (name invented)
 static inline float Atan2_unk(float y, float x) {
@@ -70,41 +61,11 @@ void fn_800A73A4(atn::Vector3* rot, atn::Vector3* dir) {
     rot->x = 0.0f;
 }
 
-// inferred: cross product by value (name invented)
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
-
 // inferred: sets the translation of m (name invented)
 inline void SetTrans_unk(atn::Matrix3x4* m, const atn::Vector3& v) {
     m->m[0][3] = v.x;
     m->m[1][3] = v.y;
     m->m[2][3] = v.z;
-}
-
-// inferred: *m = *m * rot_axis(rad), without the zero test of __MtxRotate (name invented)
-inline void RotateAlways_unk(atn::Matrix3x4& m, char axis, float rad) {
-    Mtx r;
-    PSMTXRotRad(r, axis, rad);
-    Mtx t;
-    PSMTXConcat(m.m, r, t);
-    __MtxCopy(m.m, t);
-}
-
-// inferred: rotation z, y, x (name invented; as MakeRotZYX_unk of game/HitUtil_unk.h)
-static inline void PBoneRotZYX_unk(atn::Matrix3x4* p, const atn::Vector3& rot) {
-    p->SetIdentity();
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'z', rot.z);
-    }
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'x', rot.x);
-    }
 }
 
 inline void RotateTR_unk(atn::Matrix3x4& m, char axis, float rad) {
@@ -113,13 +74,6 @@ inline void RotateTR_unk(atn::Matrix3x4& m, char axis, float rad) {
     PSMTXRotRad(r, axis, rad);
     PSMTXConcat(m.m, r, t);
     __MtxCopy(m.m, t);
-}
-
-// inferred: a * b by value (name invented)
-static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 t;
-    PSMTXConcat(a.m, b.m, t.m);
-    return t;
 }
 
 static inline void MulRotY_unk(atn::Matrix3x4& m, float rad) {
@@ -133,7 +87,6 @@ PBoneBasic::PBoneBasic()
       m68(0) {}
 
 PBoneBasic::~PBoneBasic() {}
-
 
 void PBoneBasic::vf0C() {
     Vector3 root;
@@ -168,7 +121,7 @@ void PBoneBasic::vf10() {
     PSMTXInverse(inv.m, inv.m);
     Vector3 angles(0.0f, 0.0f, 0.0f);
     Vector3 dir(m14);
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     PSMTXMultVec(inv.m, &dir, &dir);
     fn_800A73A4(&angles, &dir);
     if (angles.y < m48) {
@@ -183,12 +136,12 @@ void PBoneBasic::vf10() {
     if (angles.z > m58) {
         angles.z = m58;
     }
-    // inferred: never read; the original keeps its three dead stores (local approved 2026-11-20)
+    // codegen: not used by the original either: it keeps the three dead stores
     Vector3 axis(1.0f, 0.0f, 0.0f);
     m14 = Vector3(1.0f, 0.0f, 0.0f);
     Matrix3x4 local;
     Matrix3x4 m;
-    PBoneRotZYX_unk(&m, angles);
+    MakeRotZYX_unk(&m, angles);
     PSMTXMultVec(m.m, &m14, &m14);
     PSMTXMultVec(rot.m, &m14, &m14);
     m14 *= m5C;
@@ -200,8 +153,8 @@ void PBoneBasic::vf10() {
     *root = world;
     SetTrans_unk(root, rootPos);
     SetTrans_unk(NodeMtxOf_unk(m64, m3C), rootPos + m14);
-    ModelJoint_unk* joint = ((ModelData_unk*)m64->mLods[0].m08)->m48[m3C];
-    ModelPose_unk pose(DataOf_unk(m64), MtxOf_unk(m64), 0, atn::ModelNodeCallback_unk(), 0, 0);
+    ModelJoint_unk* joint = m64->mLods[0].m08->m48[m3C];
+    ModelPose_unk pose(m64->mLods[0].m08, MtxOf_unk(m64), 0, atn::ModelNodeCallback_unk(), 0, 0);
     pose.fn_8009ADA4(m3C, MotionOf_unk(m64), NodeMtxOf_unk(m64, joint->m1C), 0);
     m08 = rootPos;
     m2C = lbl_807C7030;
@@ -215,15 +168,15 @@ void PBoneBasic::vf34() {
     m20 += m2C * 0.5f;
     float gravity = 0.0333f * (9.8f * (0.1f * m60));
     Vector3 v = m14 + m20;
-    PSVECNormalize(&v, &v);
+    v.Normalize_unk();
     Vector3 c;
     PSVECCrossProduct(&v, &Vector3(0.0f, -1.0f, 0.0f), &c);
-    if (PSVECSquareMag(&c) > 0.0001f) {
+    if (c.LengthSq_unk() > 0.0001f) {
         Vector3 t;
         PSVECCrossProduct(&c, &v, &t);
         Vector3 n;
         n = t;
-        PSVECNormalize(&n, &n);
+        n.Normalize_unk();
         float dot = PSVECDotProduct(&Vector3(0.0f, -1.0f, 0.0f), &n);
         Vector3 force = n * (gravity * dot);
         m20 += force;
@@ -305,15 +258,15 @@ void PBoneOutForce::vf34() {
     m20 += m2C * 0.033f;
     float gravity = 0.0333f * (9.8f * (0.1f * m60));
     Vector3 v = m14 + m20;
-    PSVECNormalize(&v, &v);
+    v.Normalize_unk();
     Vector3 dir;
     dir = tip->GetTrans_unk() - root->GetTrans_unk();
-    PSVECNormalize(&dir, &dir);
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
+    dir.Normalize_unk();
     Vector3 c = Cross_unk(v, dir);
     atn::VecAssign_unk(c, Cross_unk(c, v));
     if (!c.IsZero_unk()) {
-        PSVECNormalize(&c, &c);
+        c.Normalize_unk();
     }
     float dot = PSVECDotProduct(&dir, &c);
     c *= gravity * dot;

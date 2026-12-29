@@ -13,6 +13,7 @@
 #include "std/locale_facet_dtor_unk.h"
 #include "std/locale_late_unk.h"
 #include "atn/TextParser_unk.h"
+#include "atn/Helpers_unk.h"
 
 namespace std {
 
@@ -22,7 +23,7 @@ basic_ostream<C, T>::basic_ostream(basic_streambuf<C, T>* sb) {
     this->init(sb);
 }
 
-// inferred: MSL <sstream> output string stream (only used by the function that the linker removed)
+// codegen: MSL <sstream> output string stream (only used by the function that the linker removed)
 template <class C, class T = char_traits<C>, class A = allocator<C> >
 class basic_ostringstream : public basic_ostream<C, T> {
 public:
@@ -45,7 +46,7 @@ basic_ostream<C, T>& operator<<(basic_ostream<C, T>& os, const basic_string<C, T
 
 } // namespace std
 
-// inferred: XML writer that the linker removed (its strings start the pool of the unit, lbl_80735164; it uses the first copy of
+// codegen: XML writer that the linker removed (its strings start the pool of the unit, lbl_80735164; it uses the first copy of
 // the unit, setstate 0x800E0A64)
 void WriteXmlText_unk(std::basic_ostream<char>& os, const std::string& s, const char** out) {
     out[0] = "&lt;";
@@ -108,7 +109,7 @@ inline ios_base::openmode __or_unk(ios_base::openmode a, ios_base::openmode b) {
 inline ios_base::openmode __and_unk(ios_base::openmode a, ios_base::openmode b) {
     return ios_base::openmode(int(a) & int(b));
 }
-// inferred: basic_streambuf::setg and setp as inlined here (the stores of the pointers that do not change are
+// codegen: basic_streambuf::setg and setp as inlined here (the stores of the pointers that do not change are
 // removed, but their loads take registers: r5 at 0x800E1DB0, r8 and r6 in seekpos)
 template <class C, class T>
 inline void __setg_unk(basic_streambuf<C, T>* s, C* b, C* n, C* e) {
@@ -142,7 +143,7 @@ typename basic_stringbuf<C, T, A>::int_type basic_stringbuf<C, T, A>::underflow(
 
 // inferred: putback one character, accepting a different character only in output mode
 // inferred: the end of file is put back as not_eof(c) (MSL; the original computes it, 0x800E1DE4)
-// inferred: C-style locals, the get pointer read once (registers of the original)
+// codegen: C-style locals, the get pointer read once (registers of the original)
 template <class C, class T, class A>
 typename basic_stringbuf<C, T, A>::int_type basic_stringbuf<C, T, A>::pbackfail(int_type c) {
     C ch;
@@ -184,10 +185,10 @@ typename basic_stringbuf<C, T, A>::int_type basic_stringbuf<C, T, A>::overflow(i
         return c;
     }
 
-    int putOffset = (int)(this->mPptr - this->mPbase);
-    int getOffset = (int)(this->mGptr - this->mEback);
+    int putOffset = this->mPptr - this->mPbase;
+    int getOffset = this->mGptr - this->mEback;
     int newPutOffset = putOffset + 1;
-    int highOffset = (int)(mHigh - this->mPbase);
+    int highOffset = mHigh - this->mPbase;
     if (highOffset < newPutOffset) {
         highOffset = newPutOffset;
     }
@@ -238,16 +239,16 @@ typename basic_stringbuf<C, T, A>::pos_type basic_stringbuf<C, T, A>::seekoff(of
         __setg_unk<C, T>(this, this->mEback, this->mGptr, mHigh);
     }
     off_type base;
-    off_type extent = output ? (int)(mHigh - this->mPbase) : (int)(mHigh - this->mEback);
+    off_type extent = output ? mHigh - this->mPbase : mHigh - this->mEback;
     switch (way) {
     case ios_base::beg:
         base = 0;
         break;
     case ios_base::cur:
-        base = output ? (off_type)(int)(this->mPptr - this->mPbase) : (off_type)(int)(this->mGptr - this->mEback);
+        base = output ? (off_type)(this->mPptr - this->mPbase) : (off_type)(this->mGptr - this->mEback);
         break;
     case ios_base::end:
-        base = output ? extent : (off_type)(int)(this->mEgptr - this->mEback);
+        base = output ? extent : (off_type)(this->mEgptr - this->mEback);
         break;
     default:
         return pos_type(-1);
@@ -260,11 +261,11 @@ typename basic_stringbuf<C, T, A>::pos_type basic_stringbuf<C, T, A>::seekoff(of
         return pos_type(-1);
     }
     if (input) {
-        __setg_unk<C, T>(this, this->mEback, this->mEback + (int)position, this->mEgptr);
+        __setg_unk<C, T>(this, this->mEback, this->mEback + position, this->mEgptr);
     }
     if (output) {
         __setp_unk<C, T>(this, this->mPbase, this->mEpptr);
-        this->mPptr += (int)position;
+        this->mPptr += position;
     }
     return pos_type(position);
 }
@@ -288,7 +289,7 @@ typename basic_stringbuf<C, T, A>::pos_type basic_stringbuf<C, T, A>::seekpos(po
         __setg_unk<C, T>(this, this->mEback, this->mGptr, mHigh);
     }
     off_type position = sp.mOff;
-    off_type extent = which ? (int)(mHigh - this->mPbase) : (int)(mHigh - this->mEback);
+    off_type extent = which ? mHigh - this->mPbase : mHigh - this->mEback;
     if (position < 0 || position > extent) {
         return pos_type(-1);
     }
@@ -296,11 +297,11 @@ typename basic_stringbuf<C, T, A>::pos_type basic_stringbuf<C, T, A>::seekpos(po
         return pos_type(-1);
     }
     if (input) {
-        __setg_unk<C, T>(this, this->mEback, this->mEback + (int)position, this->mEgptr);
+        __setg_unk<C, T>(this, this->mEback, this->mEback + position, this->mEgptr);
     }
     if (which) {
         __setp_unk<C, T>(this, this->mPbase, this->mEpptr);
-        this->mPptr += (int)position;
+        this->mPptr += position;
     }
     return sp;
 }
@@ -328,13 +329,10 @@ streamsize basic_streambuf<C, T>::showmanyc() {
     return 0;
 }
 
-// inferred: min() of MSL (by reference: `n` itself stays on the stack)
-static inline const streamsize& MinSize_unk(const streamsize& a, const streamsize& b) { return b < a ? b : a; }
-
 // inferred: read a sequence, using uflow when the get area is exhausted
 template <class C, class T>
 streamsize basic_streambuf<C, T>::xsgetn(char_type* s, streamsize n) {
-    streamsize count = MinSize_unk(n, (streamsize)(mEgptr - mGptr));
+    streamsize count = Min_unk(n, (streamsize)(mEgptr - mGptr));
     if (count > 0) {
         memcpy(s, mGptr, count);
         mGptr += count;
@@ -506,7 +504,7 @@ void TextParser_unk::fn_800E0D70() {
     this->mType = 0;
 }
 
-// inferred: name of the current block; the buffer is read through a `const&` alias (registers of the
+// codegen: name of the current block; the buffer is read through a `const&` alias (registers of the
 // inlined string assignment; casi100-20261211)
 std::string* TextParser_unk::fn_800E0F84() {
     if (this->mClosed != 0) {
@@ -613,7 +611,7 @@ void TextParser_unk::fn_800E1374() {
 template std::basic_ostream<char>::sentry::sentry(std::basic_ostream<char>&); // 0x800E14A4
 template std::basic_ostream<char>::sentry::~sentry();                         // 0x800E1630
 
-// inferred: another function of the XML writer that the linker removed (it leaves the copy constructor of std::string, 0x800E19AC, here)
+// codegen: another function of the XML writer that the linker removed (it leaves the copy constructor of std::string, 0x800E19AC, here)
 void WriteXmlNode_unk(std::basic_ostream<char>& os, const std::string& s) {
     std::string name = s;
     os << name;

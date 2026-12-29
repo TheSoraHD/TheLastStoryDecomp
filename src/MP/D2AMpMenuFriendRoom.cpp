@@ -1,5 +1,6 @@
 #include "MP/D2AMpMenu_unk.h"
 #include "atn/D2A_Task.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/D2A_Data.h"
 #include "MP/Manager2.h"
 #include "atn/net/Manager.h"
@@ -10,24 +11,10 @@
 #include "MP/D2AMpMenuLobby.h"
 #include "MP/D2AMpMenu.h"
 #include "MP/D2AMpMenuMessageList.h"
-
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-
-
-
-
-extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound);
-extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-
-static inline atn::D2A_TextParam_unk* FindPane_unk(atn::D2A_Layout_unk* layout, const char* name) { return layout->fn_801FEC74(name); }
-static inline void* GetPad_unk() { return lbl_8087EF70; }
-static inline void SetPaneValue3_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
+#include "sdk/msl.h"
+#include "MP/SessionRef_unk.h"
 
 namespace MP {
-
 
 D2AMpMenuFriendRoom* D2AMpMenuFriendRoom::sInstance;
 
@@ -66,7 +53,7 @@ D2AMpMenuFriendRoom::~D2AMpMenuFriendRoom() {
     }
 }
 
-// inferred: SetTaskText_unk (layout read inside the inline) for the first text gives its register order
+// codegen: SetTaskText_unk (layout read inside the inline) for the first text gives its register order
 int D2AMpMenuFriendRoom::vf0C() {
     if (fn_800D3FA4() != 0) {
         mA0 = 0;
@@ -88,15 +75,7 @@ int D2AMpMenuFriendRoom::vf0C() {
     return 0;
 }
 
-// inferred: layout of a menu task through two accessors, as the original takes it in some calls (names invented)
-static inline atn::D2A_Layout_unk* LayoutOfData_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
-static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
-    return LayoutOfData_unk(&task->mData);
-}
-
-// inferred: opens the dialog of state 8 with its text (0x100 with m90 of the network manager, 0x101 without); an
+// codegen: opens the dialog of state 8 with its text (0x100 with m90 of the network manager, 0x101 without); an
 // inline gives the registers of the original; name invented
 static inline void ShowLeaveDialog_unk(D2AMpMenuFriendRoom* room) {
     int msg = 0x101;
@@ -210,7 +189,7 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
     int cursor = mAC;
     int top = m94;
     int decide = Decide_unk(&mAC, 0);
-    void* pad = GetPad_unk();
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A55AC(pad, 0, 0x1A) != 0 || fn_800A55AC(pad, 0, 0) != 0) {
         mAC--;
         if (m94 != 0) {
@@ -227,7 +206,7 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
         if (mAC > 0) {
             int t = m94;
             int n = t - 10;
-            n = n > 0 ? n : 0;
+            n = MAX(n, 0);
             m94 = n;
             if (n != t) {
                 int c = mAC - (10 - (t - n));
@@ -283,7 +262,7 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
             if (lbl_8087F610->mMode != 2) {
                 D2AMpMenu::sInstance->mC4 = 3;
             }
-        } else if ((unsigned int)mAC <= mFC.size()) {
+        } else if (mAC <= mFC.size()) {
             const wchar_t* text = fn_800A4450(FindPane_unk(&m50[mAC - 1]->mData.m10, "string0027(1)"), 0, 0).data();
             int members = lbl_8087F610->fn_804DC7C0(mFC[m94 + mAC - 1]);
             int capacity = lbl_8087F610->fn_804DC80C(mFC[m94 + mAC - 1]);
@@ -306,9 +285,9 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
         fn_804BA350(4);
         lbl_8087F610->fn_804DC450(0);
     }
-    // inferred: same as UpdateScrollBar_unk written out (with a reference to the rect, the stack slots of the original)
+    // codegen: same as UpdateScrollBar_unk written out (with a reference to the rect, the stack slots of the original)
     MpRect_unk rect;
-    const MpRect_unk& pos = GetPaneRect_unk(m4C, "sb_null_0001");
+    MpRect_unk pos = GetPaneRect_unk(m4C, "sb_null_0001");
     rect.x = pos.x;
     rect.y = pos.y;
     rect.w = pos.w;
@@ -369,11 +348,7 @@ void D2AMpMenuFriendRoom::fn_804BB10C() {
     }
 }
 
-// inferred: friend list of the network manager
-static inline MpFriendList_unk* FriendListOf_unk(atn::net::Manager* m) {
-    return &m->mFriendList;
-}
-// inferred: adds a room to the list (one more inline level: order of the two temporaries of the growth)
+// codegen: adds a room to the list (one more inline level: order of the two temporaries of the growth)
 static inline void PushRoom_unk(std::vector<int>& v, int room) {
     v.push_back(room);
 }
@@ -390,8 +365,7 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
             room = list->fn_8050F664(0);
         }
         mB4 = 0;
-        int i;
-        for (i = 0; (unsigned int)i < mFC.size(); i++) {
+        for (int i = 0; i < mFC.size(); i++) {
             if (lbl_8087F610->fn_804DC114(mFC[i]) >= 0) {
                 mB4++;
             }
@@ -417,7 +391,7 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
         unsigned int index = i + m94;
         sprintf(name, "null_00%02d(1)", nulls[i]);
         rect = GetPaneRect_unk(m4C, name);
-        (m50[i])->fn_801F4728("pos0030(1)(1)", &rect);
+        m50[i]->fn_801F4728("pos0030(1)(1)", &rect);
         if (index < mFC.size()) {
             int state = lbl_8087F610->fn_804DC114(mFC[index]);
             float frame = 10.0f;

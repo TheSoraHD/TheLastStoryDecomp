@@ -7,8 +7,9 @@
 #include "atn/SoundRef.h"
 #include "atn/DrawHelper.h"
 #include "std/string_members.h"
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
+#include <math.h>
+#include "game/MtxHelpers_unk.h"
+#include "atn/ptr_string_base.h"
 
 // inferred: text of the buffer; the copy of an entry goes through it (0x80478978). Defined here so that the @N labels
 // of the other files that include the header do not move
@@ -42,7 +43,7 @@ LogMessageTask* LogMessageTask::fn_80478714(atn::Task* parent) {
     return sInstance;
 }
 
-// inferred: not inline; auto-inlined in fn_80478714 and stripped by the linker
+// codegen: not inline; auto-inlined in fn_80478714 and stripped by the linker
 LogMessageTask::LogMessageTask(atn::Task* parent) : atn::Task(parent), mAlpha(0.0f), mTimer(300) {}
 
 LogMessageTask::~LogMessageTask() {
@@ -53,13 +54,6 @@ int LogMessageTask::vf0C() {
     return 1;
 }
 
-// inferred: clamps (names invented)
-static inline float Max_unk(float a, float b) {
-    return a > b ? a : b;
-}
-inline float Min_unk(float a, float b) {
-    return a < b ? a : b;
-}
 
 void LogMessageTask::vf10() {
     LogEntry_unk* entry = mEntries.begin();
@@ -73,36 +67,30 @@ void LogMessageTask::vf10() {
     }
     if (++mTimer > 300) {
         if (mAlpha > 0.0f) {
-            mAlpha = Max_unk(mAlpha - 0.1f, 0.0f);
+            mAlpha = MAX(mAlpha - 0.1f, 0.0f);
             if (mAlpha <= 0.0f) {
                 mEntries.mSize = 0;
             }
         }
     } else if (mAlpha < 1.0f) {
-        mAlpha = Min_unk(0.1f + mAlpha, 1.0f);
+        mAlpha = MIN(0.1f + mAlpha, 1.0f);
     }
 }
 
-extern "C" GameTask* lbl_8087F430;
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" double sin(double x);
 
 inline bool HasFlag_unk(unsigned int flags, unsigned int flag) {
     return (flags & flag) == flag;
 }
 // inferred: float colour component to a byte (names invented)
-inline unsigned int ToByte_unk(float x) {
-    return x >= 1.0f ? 255 : (x <= 0.0f ? 0 : (unsigned int)(255.0f * x + 0.5f));
-}
 inline unsigned int ToRGBA_unk(const LogColor_unk& c) {
-    unsigned int r = ToByte_unk(c.r);
-    unsigned int g = ToByte_unk(c.g);
-    unsigned int b = ToByte_unk(c.b);
-    unsigned int a = ToByte_unk(c.a);
+    unsigned int r = ColorByte_unk(c.r);
+    unsigned int g = ColorByte_unk(c.g);
+    unsigned int b = ColorByte_unk(c.b);
+    unsigned int a = ColorByte_unk(c.a);
     return (a << 24) | (r << 16) | (g << 8) | b;
 }
 
-// inferred: a + (b - a) * t of two colours (by value: its temporaries go below the results on the stack); name invented
+// codegen: a + (b - a) * t of two colours (by value: its temporaries go below the results on the stack); name invented
 static inline LogColor_unk Lerp_unk(const LogColor_unk& a, const LogColor_unk& b, float t) {
     return (b - a) * t + a;
 }
@@ -178,9 +166,7 @@ void LogMessageTask::vf14() {
     }
 }
 
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 extern "C" int wmemcmp(const wchar_t* a, const wchar_t* b, unsigned long n);
-extern "C" void fn_803B3D2C(std::basic_string<wchar_t>* s); // inferred: converts the message tags
 
 void LogMessageTask::fn_8047961C(const wchar_t* text, int kind, int flags, int level) {
     if (lbl_8087F0A8->m06C > 0 && level >= lbl_8087F0A8->mLogMessageLimitLevel && text != 0) {
@@ -216,7 +202,7 @@ struct WTextRef_unk {
     unsigned long size() const { return wcslen(c_str()); }
     const wchar_t* mText;
 };
-// inferred: not inline; auto-inlined in fn_8047961C (defined after it, so the address of the temporary is
+// codegen: not inline; auto-inlined in fn_8047961C (defined after it, so the address of the temporary is
 // kept in a register)
 template <int N>
 bool FixedWString_unk<N>::operator==(const wchar_t* s) const {
@@ -227,7 +213,7 @@ bool FixedWString_unk<N>::operator==(const wchar_t* s) const {
     return wmemcmp(b.c_str(), a, n) == 0;
 }
 
-// inferred: not inline (auto-inlined in vf14, which is defined before them)
+// codegen: not inline (auto-inlined in vf14, which is defined before them)
 LogColor_unk LogColor_unk::operator+(const LogColor_unk& o) const {
     return LogColor_unk(r + o.r, g + o.g, b + o.b, a + o.a);
 }

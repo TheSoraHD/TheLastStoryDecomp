@@ -82,10 +82,9 @@ struct Ring_unk : public atn::FixedArrayBase_unk {
     void clear() { mSize = 0; }
     T& Next_unk() { return mData[(mFirst + mSize) & (N - 1)]; } // inferred: entry after the last one
     // inferred: weak copies 0x80487C08 and 0x80487C1C (called by Manager::vf10)
-    // inferred: two empty asserts each (not empty?): with them Manager::vf10 is over the inlining budget of Wii/1.5
-    T& front() { ((void)0); ((void)0); return mData[mFirst]; }
+    // codegen: two empty asserts each (not empty?): with them Manager::vf10 is over the inlining budget of Wii/1.5
+    T& front() { return mData[mFirst]; }
     void pop_front() {
-        ((void)0); ((void)0);
         mFirst = (mFirst + 1) & (N - 1);
         mSize--;
     }
@@ -154,9 +153,7 @@ struct Curve_unk {
     EffectLists_unk* m0C;
 };
 
-
-
-// inferred: the next four are members with their own constructor: each one moves the scheduling window of the
+// codegen: the next four are members with their own constructor: each one moves the scheduling window of the
 // constants of the manager constructor (0x8047CF7C)
 // inferred: debug menu switches of the manager (Manager::m1A40); name invented
 struct EventDebugShow_unk {

@@ -1,5 +1,6 @@
 #include "sdk/dvd.h"
 #include "atn/FileList.h"
+#include "atn/FilePath_unk.h"
 #include "atn/MemoryManager.h"
 #include "atn/Memory.h"
 #include "std/string.h"
@@ -11,11 +12,10 @@
 // buffers) and atn::FileList (files of a directory). Functions 0x8006A950-0x8006BBCC are free
 // functions called as extern "C" by the game; only some are reconstructed.
 
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
-
 #include "atn/LoadManager.h"
 #include "std/vector_object_unk.h"
+#include <string.h>
+#include "atn/Util_unk.h"
 
 namespace std {
 
@@ -26,14 +26,6 @@ inline void vector<atn::FileList::Entry>::__push_unk(size_type, const atn::FileL
 }
 
 } // namespace std
-
-// inferred: resource manager (lbl_8087F518, atn::Loader): releases a buffer of fn_8046DC5C
-extern "C" atn::Loader* lbl_8087F518;
-extern "C" char* strcpy(char* dst, const char* src);
-
-extern "C" int DVDOpen(const char* path, DVDFileInfo* info); // DVDOpen
-extern "C" int DVDReadPrio(DVDFileInfo* info, void* addr, long length, long offset, long prio);
-extern "C" int DVDClose(DVDFileInfo* info);
 
 // inferred: language suffixes of the localised files, indexed by the language (0 Japanese)
 static const char* const sLangSuffix[7] = {"_jp", "_en", "_de", "_fr", "_es", "_it", "_xx"};
@@ -54,7 +46,6 @@ extern "C" void fn_8006A950(char* path) {
         path++;
     }
 }
-extern "C" char* fn_8006B404(char* path);
 
 namespace atn {
 
@@ -79,7 +70,6 @@ extern "C" void fn_8006A9A4(std::string& path) {
 }
 
 extern "C" std::string fn_8006AB54(const char* path);
-extern "C" int DVDConvertPathToEntrynum(const char* path); // inferred: DVDConvertPathToEntrynum
 // inferred: DVDDir / DVDDirEntry of the RVL SDK
 struct DVDDir_unk {
     unsigned long mEntryNum;
@@ -94,9 +84,6 @@ struct DVDDirEntry_unk {
 extern "C" int DVDFastOpenDir(long entry, DVDDir_unk* dir);
 extern "C" int DVDReadDir(DVDDir_unk* dir, DVDDirEntry_unk* entry);
 extern "C" int vsprintf(char* buf, const char* format, va_list args);
-extern "C" char* strcat(char* dst, const char* src);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 
 // inferred: nonzero when the file exists (in a mounted archive or on the disc)
 extern "C" int fn_8006AA20(const char* name) {
@@ -130,11 +117,9 @@ extern "C" std::string fn_8006AC08(const std::string& path) {
     return std::string("");
 }
 
-// inferred: instantiated here too (its weak copy is the one of atn/FileUtil_unk.cpp, 0x80069BF4): its
+// codegen: instantiated here too (its weak copy is the one of atn/FileUtil_unk.cpp, 0x80069BF4): its
 // "basic_string: out_of_range" follows the strings of fn_8006AC08 in the pool
 template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;
-
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 
 // inferred: sets the extension of `path` to `ext` (replaces the current one or adds ".ext")
 extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext) {
@@ -147,7 +132,7 @@ extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext) {
     return path;
 }
 
-// inferred: the original emits this weak copy right after fn_8006AD24 (0x8006AF38); its strings follow
+// codegen: the original emits this weak copy right after fn_8006AD24 (0x8006AF38); its strings follow
 // those of that function in the pool
 
 // inferred: a + b (std::string operator+(const std::string&, const std::string&))
@@ -272,7 +257,6 @@ inline typename basic_string<T, Tr, A>::size_type basic_string<T, Tr, A>::find(c
 
 } // namespace std
 
-
 // inferred: copy of a path without the language suffixes ("_jp." -> ".") of the file language, of the text
 // language and "_xx"
 extern "C" std::string fn_8006B594(const std::string& path) {
@@ -358,8 +342,6 @@ void atn::FileFreeBuffer(char* data, bool own) {
     }
 }
 
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" char* fn_800DC978(char* s); // inferred: to lower case (atn/Util_unk)
 
 namespace atn {
 
@@ -425,7 +407,7 @@ struct FileListDir_unk {
 // inferred: adds the files of `dir` whose name ends with `ext` ("*" or null: all) and its directories (type 1;
 // files are type 2); flags: 1 recurses into the directories, 0x10000 adds "dir/name" instead of the name. The
 // files of the mounted archives are added by the loader. Returns the number of names added.
-// inferred: `name` declared before the loop (the directory pointer shares its register, r17, as in the original)
+// codegen: `name` declared before the loop (the directory pointer shares its register, r17, as in the original)
 int FileList::fn_8006C3F0(const char* dir, const char* ext, int flags) {
     int full;
     int recurse;

@@ -3,16 +3,9 @@
 #include "atn/Memory.h"
 #include "std/string.h"
 #include "std/string_members.h"
-
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s);        // inferred: string to float
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: hash of a name
-extern "C" std::string fn_8006B174(const std::string& s); // inferred: normalised copy of a name
-extern "C" int fn_802180A8(const char* s);          // inferred: id of a name (another table)
-
-// inferred: loads a whole file / releases it
-extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int arg);
+#include "atn/Util_unk.h"
+#include <stdlib.h>
+#include "db/HairBackControl_unk.h"
 
 #include "db/CharaMotionParam_unk.h"
 
@@ -27,8 +20,8 @@ static unsigned int sAttackCount;
 // inferred: loads /boot/chara_motion_param.csv
 extern "C" void fn_80209300() {
     unsigned long size = 0;
-    void* data = fn_8006BA8C(sFileName, &size, 0);
-    atn::Csv csv((const char*)data, size);
+    char* data = (char*)fn_8006BA8C(sFileName, &size, 0);
+    atn::Csv csv(data, size);
     int section = 0;
     while (csv.fn_8005BBF8() != 0) {
         const char* field = csv.fn_8005B9CC();
@@ -56,7 +49,7 @@ extern "C" void fn_80209300() {
     sMoveParams = new ((MemoryTag)1, "", "", 0) CharaMoveParam_unk[sMoveCount];
     sAttackParams = new ((MemoryTag)1, "", "", 0) CharaAttackParam_unk[sAttackCount];
     section = 0;
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     int attack = 0;
     int move = 0;
     while (csv.fn_8005BBF8() != 0) {
@@ -110,7 +103,7 @@ extern "C" void fn_80209300() {
             move++;
         }
     }
-    atn::FileFreeBuffer((char*)data, false);
+    atn::FileFreeBuffer(data, false);
 }
 
 extern "C" CharaMoveParam_unk* fn_802096A8(const char* name) {

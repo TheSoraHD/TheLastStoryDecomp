@@ -12,6 +12,7 @@ struct EquipParamEntry_unk;
 #include "game/ResHandle.h"
 #include "std/new.h"
 #include "game/NewCampPair_unk.h"
+#include "game/CostumeEditChara.h"
 
 // inferred: the resource handle of ResHandle.h without its zeroing constructor (the constructor of
 // CosEditBase zeroes mAA0 in its body, 0x801CCE50)
@@ -49,13 +50,12 @@ struct CosEditLoad_unk {
     CharaTask* mChara;
 };
 
-// inferred: entry of the protector lists of the costume menu (0x18 bytes, CosEditProtector::mB34); names
+// codegen: entry of the protector lists of the costume menu (0x18 bytes, CosEditProtector::mB34); names
 // invented. The original has a constructor (weak copy 0x801D8C90: mItem 0, mIndex/mOwner -1, mEnabled 0, called by
 // fn_801DD26C; with it the swap of std::sort keeps the copy in registers, 0x801DBB14), but its push_back takes
-// the POD path of std::vector (std/vector.h dispatches on __builtin_is_pod): pending, see
-// docs/paralelo-20261113-qE.md
+// the POD path of std::vector (std/vector.h dispatches on __builtin_is_pod)
 struct CosEditItem_unk {
-    // inferred: weak copy 0x801D8C90 (called out of line by CosEditProtector::fn_801DD26C); m04 and m14 are
+    // codegen: weak copy 0x801D8C90 (called out of line by CosEditProtector::fn_801DD26C); m04 and m14 are
     // left as they are. With it MSL still copies the entries by assignment (trivial copy)
     CosEditItem_unk() : mItem(0), mIndex(-1), mOwner(-1), mEnabled(0) {}
     // inferred: empty entry (name invented)
@@ -178,5 +178,13 @@ public:
     atn::Vector3 mCharaLowerOfs;  // 0xAB4
     atn::Vector3 mCharaZoomOfs;   // 0xAC0
 };
+
+// inferred: face number and character selected in the menu (names invented)
+static inline int SelectedFace_unk(CosEditBase* menu) {
+    return menu->fn_801CF334()->mFace;
+}
+static inline CharaTask* SelectedChara_unk(CosEditBase* menu) {
+    return menu->fn_801CF334()->mChara;
+}
 
 #endif

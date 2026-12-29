@@ -6,6 +6,7 @@ class MindowsFolder;
 }
 
 #include "atn/LH_Binary.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "game/EnemyTask.h"
 #include "math/Vec.h"
 
@@ -20,64 +21,16 @@ struct SpecialState_unk {
     int m0C;
 };
 
-// inferred: flag reference {global flag, index} of the special enemies, read from their data file by
+// codegen: flag reference {global flag, index} of the special enemies, read from their data file by
 // SpecialEnemyBase::fn_805A4980 (constructor -1, 0, as Em301LShade sets them). The empty asserts
 // (debug build only) of IsSet_unk count against the inline budget of Em301LShade::vf0C. The out-of-line
 // check fn_802D0B6C follows vf0C (weak copy of an inline method). Names invented.
-#define SPECIAL_ASSERT_UNK(x) ((void)0)
 struct SpecialFlag_unk {
     SpecialFlag_unk() : mGlobal(-1), mIndex(0) {}
     bool IsSet_unk() {
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
-        SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0); SPECIAL_ASSERT_UNK(this != 0);
+        RELEASE_ASSERT100_UNK;
+        RELEASE_ASSERT100_UNK;
+        RELEASE_ASSERT100_UNK;
         return mGlobal != -1;
     }
     int mGlobal;
@@ -151,5 +104,10 @@ public:
     unsigned int mFlag26_0 : 27;
     int m14D0;
 };
+
+// inferred: random point and direction around a character (defined in game/SpecialEnemyBase.cpp)
+extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
+// inferred: creates the special enemy of `info` (multiplayer; game/SpecialEnemyFactory_unk.cpp)
+extern "C" EnemyTask* fn_805A5374(atn::Task* parent, EnemyInfo_unk* info);
 
 #endif

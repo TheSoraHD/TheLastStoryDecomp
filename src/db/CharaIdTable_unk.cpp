@@ -5,27 +5,13 @@
 #include "atn/Memory.h"
 #include "std/string.h"
 #include "std/string_members.h"
+#include "atn/Util_unk.h"
+#include "sdk/msl.h"
+#include <string.h>
+#include "db/ReverbPresetParam_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" wchar_t* wcsncpy(wchar_t* dst, const wchar_t* src, unsigned long n);
-extern "C" int sprintf(char* dst, const char* fmt, ...);
-extern "C" int fn_800DC12C(const char* s);    // inferred: string to int
-extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 extern "C" int fn_805A52F4(const char* s);    // inferred: value of a name (hash or id)
-extern "C" int fn_80219544(int member);       // inferred: character id of a party member
-extern "C" int fn_8006BA30();                 // inferred: language check (the short name is the long one)
 
-// inferred: the font (lbl_8087EEC8) converts UTF-16 text to the game encoding
-namespace atn {
-class Font_unk;
-}
-extern "C" atn::Font_unk* lbl_8087EEC8;
-
-// inferred: loads a whole file / releases it
-extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int arg);
 
 typedef std::basic_string<wchar_t> WString_unk;
 
@@ -67,87 +53,10 @@ extern "C" int fn_802088A4(char* dst, const wchar_t* src, int size) {
     return strlen(dst);
 }
 
-// inferred: rounds a length up to an even number
-// inferred: asserts of the debug build, empty in release: they only count for the inline budget
-#define CHARAID_ASSERT_UNK(x) ((void)0)
+// inferred: rounds a length up to an even number (name invented)
 static inline int Align2_unk(int len) {
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
-    CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0); CHARAID_ASSERT_UNK(len >= 0);
     if (len % 2 == 1) {
-        len++;
+        return len + 1;
     }
     return len;
 }
@@ -174,20 +83,19 @@ extern "C" int fn_80208B70(const char** out, const char* src, char* buf, int pos
 }
 
 extern "C" void fn_80208BE8(const char* path);
-extern "C" int fn_80209184(const wchar_t* id);
 
 extern "C" void fn_80208BE0() {
     fn_80208BE8(sFileName);
 }
 
 // inferred: loads the character id table (UTF-16 CSV)
-// Over the inline budget as the original (empty asserts of Align2_unk): it calls fn_802088A4,
+// codegen: over the inline budget as the original (with the two returns of Align2_unk): it calls fn_802088A4,
 // fn_802089C4, fn_80208A3C, fn_80209184 and the atn::CsvU constructor (weak copy fn_80209048) out of
 // line. The sizes of the first loop are reused as the write positions of the second one.
 extern "C" void fn_80208BE8(const char* path) {
     unsigned long size = 0;
-    void* data = fn_8006BA8C(path, &size, 0);
-    atn::CsvU csv((const wchar_t*)data, size / 2);
+    const wchar_t* data = (const wchar_t*)fn_8006BA8C(path, &size, 0);
+    atn::CsvU csv(data, size / 2);
     char id[0x20];
     char text[0x100];
     unsigned int count = 0;
@@ -222,7 +130,7 @@ extern "C" void fn_80208BE8(const char* path) {
     }
     sEntries = new ((MemoryTag)3, "", "", 0) CharaIdEntry_unk[count];
     sCount = count;
-    csv.SetData((const wchar_t*)data, size / 2);
+    csv.SetData(data, size / 2);
     sWideTexts = new ((MemoryTag)3, "", "", 0) wchar_t[wideSize];
     sTexts = new ((MemoryTag)3, "", "", 0) char[textSize];
     wideSize = 0;

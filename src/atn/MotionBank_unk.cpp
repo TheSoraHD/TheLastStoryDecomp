@@ -6,9 +6,9 @@
 #include "atn/MotionModelRes_unk.h"
 #include "atn/LH_Motion.h"
 #include "atn/Memory.h"
+#include "atn/Util_unk.h"
 #include "std/tree.h"
 
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" void fn_800A09D0(short* out, atn::Model* model, atn::LH_Motion* motion); // atn/Motion_unk
 
 // inferred: the motion banks shared by the models: the node indices of a (model, motion) pair (map A, by
@@ -19,7 +19,7 @@ typedef unsigned long long MotionKey_unk;
 // inferred: node indices of a bank and their reference count
 struct MotionBank_unk {
     MotionBank_unk() : mData(0), mRef(0) {}
-    MotionBank_unk(short* const& data, const int& ref) : mData(data), mRef(ref) {}
+    MotionBank_unk(short* data, int ref) : mData(data), mRef(ref) {}
     short* mData;
     int mRef;
 };
@@ -232,9 +232,8 @@ struct MotionBankRef_unk {
     MotionKey_unk mKey;
 };
 extern "C" MotionBankRef_unk fn_800A130C(MotionBankCache_unk* cache, atn::Model* model, atn::LH_Motion* motion);
-extern "C" unsigned int fn_800DC500(const void* data, unsigned long len); // inferred: checksum
 
-// inferred: drops the use of the pair (model, motion) of the command and its bank with the last use. Written
+// codegen: drops the use of the pair (model, motion) of the command and its bank with the last use. Written
 // in both functions: through an inline member the two iterators swap registers
 void atn::MotionCmd_unk::fn_800A0A68(atn::Model* model, const atn::LH_Motion* motion) {
     if (this->mKey != 0) {
@@ -289,7 +288,7 @@ extern "C" MotionBankRef_unk fn_800A130C(MotionBankCache_unk* cache, atn::Model*
     MotionUseNode_unk* use = cache->mUses.Find_unk(useKey).mNode;
     if (use == cache->mUses.End_unk()) {
         short keys[0x100];
-        int count = ((MotionModelRes_unk*)model->GetRes_unk())->m44;
+        int count = (model->GetRes_unk())->m44;
         fn_800A09D0(keys, model, motion);
         int size = count * 2;
         unsigned int sum = fn_800DC500(keys, size);
@@ -488,6 +487,5 @@ NodePtr RbBalanceErase_unk(NodePtr z, NodePtr root) {
     }
     return next;
 }
-
 
 

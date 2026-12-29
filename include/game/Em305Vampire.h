@@ -23,7 +23,7 @@ struct VampireDoor_unk {
 };
 
 namespace std {
-// inferred: one inline level less than the generic elements, as for pointers (registers and slots of the capacity)
+// codegen: one inline level less than the generic elements, as for pointers (registers and slots of the capacity)
 template <>
 struct __vec_grow_sel_unk<VampireDoor_unk> {
     static void __alloc_split_unk(vector<VampireDoor_unk>& v, __vec_split_unk<VampireDoor_unk>& buf, unsigned int n) {
@@ -32,7 +32,7 @@ struct __vec_grow_sel_unk<VampireDoor_unk> {
 };
 }
 
-// inferred: adds a door (one inline level more than a direct push_back, name invented)
+// codegen: adds a door (one inline level more than a direct push_back, name invented)
 inline void AddDoor_unk(std::vector<VampireDoor_unk>& list, const VampireDoor_unk& door) { list.push_back(door); }
 
 // inferred from __vt__12Em305Vampire (0x807873E8): vampire (game/Em305Vampire.cpp, not decompiled
@@ -55,7 +55,7 @@ public:
     virtual void vf108();                                  // 0x802EC660
     virtual void vf11C();                                  // 0x802EA994: inferred: picks the next action
 
-    // inferred: states and actions (out of line in game/Em305Vampire.cpp)
+    // codegen: states and actions (out of line in game/Em305Vampire.cpp)
     void fn_802EA490(); // inferred: moves (0x802EA490)
     void fn_802EABE4();
     void fn_802EAC70(); // state 6

@@ -16,30 +16,28 @@
 #include "game/HitInfo_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "macros.h"
+#include "atn/Pad_unk.h"
+#include <stdlib.h>
+#include <math.h>
+#include "MP/Manager2.h"
+#include "game/VecHelpers_unk.h"
+#include "game/MtxHelpers_unk.h"
+#include "game/PlayerManager.h"
 
 // Everything below is inferred from the finishing camera (0x80378474..0x8037C71C); names are invented.
 
-extern "C" int rand();
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" float PSVECSquareMag(const atn::Vector3* v);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 
 // inferred: graphics device (lbl_8087EEE0)
 namespace atn {
 struct GraphicsDevice_unk;
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 // inferred: debug menu entries
 typedef void (*FinishMenuCallback_unk)(void* arg);
 
 // inferred: collision world (lbl_8087EE98)
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 #include "atn/Xsca_unk.h"
 
@@ -49,52 +47,11 @@ float lbl_8087DCE4 = 0.3f;
 float lbl_8087DCE8 = 1.0f;
 float lbl_8087DCEC = 0.3f;
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" GameUI* lbl_8087F490;
-extern "C" GameVoice* lbl_8087F498;
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session (only tested against 0 here)
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, atn::Vector3* r);
-extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
-extern "C" double sin(double x);
-extern "C" double tan(double x);
-extern "C" double atan(double x);
-extern "C" double atan2(double y, double x);
 
-// inferred: rotation matrix z, then y, then x (weak copy; as in game/GameCamera_unk.cpp)
-static inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
-    atn::Matrix3x4 m;
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.y) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.x) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
+#include "math/RotationMtx_unk.h"
 
 
 // inferred: adds the rotated value of a curve to `pos` (name invented)
@@ -141,7 +98,7 @@ void FinishCamera_unk::fn_80378610(int mode, CharaTask* chara, const atn::Vector
     mRot = chara->mRot;
 }
 
-// inferred: the entry is filled member by member (the constructor with arguments swaps r8/r9)
+// codegen: the entry is filled member by member (the constructor with arguments swaps r8/r9)
 void FinishCamera_unk::fn_8037865C(CharaTask* chara, const atn::Vector3& a, const atn::Vector3& b, int arg) {
     FinishCameraEntry_unk entry;
     entry.mChara = chara;
@@ -264,11 +221,6 @@ void FinishCamera_unk::fn_80378CCC() {
     }
 }
 
-// inferred: a + (b - a) * t (name invented)
-static inline atn::Vector3 FinishLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
 // inferred: moves the eye out of the walls: ray from the target to the eye, then four sphere sweeps (radius 3) from
 // the target towards the eye; when something was hit and `keep` is set, the eye only moves a quarter of the way
 // from `start` (the original also fills a zero vector `zero` it does not use)
@@ -280,7 +232,7 @@ void FinishCamera_unk::fn_80378D34(atn::Vector3* eye, const atn::Vector3* target
     if (lbl_8087EE98->fn_8004ED34(&hit, &from, &to, 0x80000008, 0, 0) != 0) {
         *eye = hit.m04 + hit.m28;
     }
-    float step = PSVECMag(&(*target - *eye)) / 4.0f;
+    float step = (*target - *eye).Length_unk() / 4.0f;
     atn::Vector3 cur = *target;
     atn::Vector3 center;
     atn::Vector3 move;
@@ -301,13 +253,13 @@ void FinishCamera_unk::fn_80378D34(atn::Vector3* eye, const atn::Vector3* target
     }
     *eye = cur;
     if (hits > 0 && keep != 0) {
-        if (PSVECSquareMag(&(*eye - *start)) > 0.00001f) {
-            *eye = FinishLerp_unk(*start, *eye, 0.25f);
+        if ((*eye - *start).LengthSq_unk() > 0.00001f) {
+            *eye = LerpTo_unk(*start, *eye, 0.25f);
         }
     }
 }
 
-// inferred: called with bl by fn_803792F0, where MWCC would inline it (accepted __declspec(noinline), rule 2)
+// codegen: called with bl by fn_803792F0, where MWCC would inline it (accepted __declspec(noinline), rule 2)
 __declspec(noinline) float FinishCamera_unk::fn_80379104(XsfCurveSet_unk* curve, const atn::Vector3* pos, float time, float angle) {
     atn::ColliResult_unk hit;
     float offset;
@@ -336,7 +288,7 @@ __declspec(noinline) float FinishCamera_unk::fn_80379104(XsfCurveSet_unk* curve,
 // camera is moved to the target when it is taken over, m394).
 // inferred: vertical field of view from the horizontal one of a curve, in degrees (name invented)
 inline float FovY_unk(float aspect, float fovx) {
-    return 2.0f * (float)atan((float)tan(0.5f * (0.017453292f * fovx)) / aspect);
+    return 2.0f * (float)atan((float)tan(0.5f * (atn::DegToRad_unk(fovx))) / aspect);
 }
 
 // inferred: value of a curve, rotation matrices and vectors turned by them; names invented
@@ -345,11 +297,6 @@ static inline atn::Vector3 CurveValue_unk(XsfCurveSet_unk* curve, float time, in
     curve->fn_805BF410(time, &v.x, x, y, z);
     return v;
 }
-static inline atn::Matrix3x4 RotationY_unk(float a) {
-    atn::Matrix3x4 m;
-    PSMTXRotRad(m.m, 'y', a);
-    return m;
-}
 static inline atn::Matrix3x4 RotationZ_unk(float a) {
     atn::Matrix3x4 m;
     PSMTXRotRad(m.m, 'z', a);
@@ -357,28 +304,16 @@ static inline atn::Matrix3x4 RotationZ_unk(float a) {
 }
 static inline atn::Vector3 Turned_unk(const atn::Vector3& v, const atn::Matrix3x4& m) {
     atn::Vector3 w = v;
-    PSMTXMultVec(((atn::Matrix3x4&)m).m, &w, &w);
+    PSMTXMultVec(m.m, &w, &w);
     return w;
 }
-static inline void Turn_unk(atn::Vector3& v, const atn::Matrix3x4& m) {
-    PSMTXMultVec(((atn::Matrix3x4&)m).m, &v, &v);
-}
 
-static inline const atn::Camera& ViewCamera_unk(const FinishCamera_unk* t) { return t->mCamera; }
 static inline const atn::Camera& FieldCamera_unk(const GameCamera* t) { return t->mCamera; }
 static inline float CurveEnd_unk(const XsfCurveSet_unk* c) {
     return c->mEnd;
 }
-static inline float Min_unk(float a, float b) {
-    return a > b ? b : a;
-}
 static inline const atn::Vector3* CenterPos_unk(const FinishCamera_unk* c) {
     return c->mChara != 0 ? &c->mChara->mPos : &c->mPos;
-}
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
 }
 
 static inline void SetHideHud_unk(GameUI* ui, int on) {
@@ -404,7 +339,7 @@ void FinishCamera_unk::fn_803792F0() {
             m320.x = 0.0f;
             m320.y = 0.0f;
             m320.z = mLength;
-            Turn_unk(m320, RotationY_unk(0.31415927f + (dir.y + 0.62831855f * ((float)(rand() % 1001) / 1000.0f))));
+            TurnVec_unk(m320, RotationY_unk(0.31415927f + (dir.y + 0.62831855f * ((float)(rand() % 1001) / 1000.0f))));
             m320 += m338;
             if (m398 == 0) {
                 dir.x = 0.0f;
@@ -432,8 +367,8 @@ void FinishCamera_unk::fn_803792F0() {
         target.y += mOffsetY;
         float t = 0.5f * (float)sin(0.5f * (3.1415927f * (2.0f * ((float)(m354 - m350) / (float)m354) - 1.0f))) +
                   0.5f;
-        atn::VecAssign_unk(eye, FinishLerp_unk(m320, m32C, t));
-        target = FinishLerp_unk(m338, target, t);
+        atn::VecAssign_unk(eye, LerpTo_unk(m320, m32C, t));
+        target = LerpTo_unk(m338, target, t);
         m368->fn_803903E0(&m368->m8A4, 0.62831855f * (1.0f - m3A0) + m39C, 1);
         m350--;
     } else {
@@ -445,12 +380,12 @@ void FinishCamera_unk::fn_803792F0() {
                 eye = mCamera.mPos;
                 m338 = target;
             } else if (m358 < 50) {
-                atn::VecAssign_unk(target, FinishLerp_unk(m338, mTarget, (float)(m358 - 20) / 30.0f));
+                atn::VecAssign_unk(target, LerpTo_unk(m338, mTarget, (float)(m358 - 20) / 30.0f));
                 eye = mCamera.mPos;
                 atn::Vector3 d = target - eye;
-                float len = PSVECMag(&d);
+                float len = d.Length_unk();
                 if (len > 60.0f) {
-                    PSVECNormalize(&d, &d);
+                    d.Normalize_unk();
                     len = 0.5f * (60.0f + len);
                     eye = target - d * len;
                 }
@@ -471,8 +406,8 @@ void FinishCamera_unk::fn_803792F0() {
                 float sy = fn_800A56A8(lbl_8087EF70, 0, 1, 0);
                 eye = mCamera.mPos;
                 atn::Vector3 d = target - eye;
-                float len = PSVECMag(&d);
-                PSVECNormalize(&d, &d);
+                float len = d.Length_unk();
+                d.Normalize_unk();
                 atn::Vector3 rot = d.ToRotation_unk();
                 if ((float)__fabs(sx) > 0.4f) {
                     float v = (float)__fabs(sx);
@@ -487,7 +422,7 @@ void FinishCamera_unk::fn_803792F0() {
                     rot.x += sy > 0.0f ? v : -v;
                 }
                 d.Set_unk(0.0f, 0.0f, 1.0f);
-                Turn_unk(d, fn_800109E0(rot));
+                TurnVec_unk(d, fn_800109E0(rot));
                 atn::VecAssign_unk(eye, d * -len + target);
             } else if (m394 != 0) {
                 return;
@@ -521,7 +456,7 @@ void FinishCamera_unk::fn_803792F0() {
                     lbl_8087EFA8->m3A4 = 0.5f;
                 }
                 fn_80378D34(&eye, &(mPos + atn::Vector3(0.0f, 5.0f, 0.0f)), &start, m358 > 0);
-                Turn_unk(up, RotationZ_unk(atn::DegToRad_unk(CurveValue_unk(curve, time, 4, 5, 6).z)));
+                TurnVec_unk(up, RotationZ_unk(atn::DegToRad_unk(CurveValue_unk(curve, time, 4, 5, 6).z)));
                 if ((m360 != 0 && (float)m358 > CurveEnd_unk(curve) - 30.0f) || (m360 == 0 && (float)m358 > CurveEnd_unk(curve))) {
                     if (mChara->m638 != 0 && mChara->m638->mId == 0x179A) {
                         lbl_8087EFA8->m3A4 = 1.0f;
@@ -557,15 +492,15 @@ void FinishCamera_unk::fn_803792F0() {
                     fovy *= 1.2f;
                 }
                 fn_80378D34(&eye, &(mTarget + atn::Vector3(0.0f, 5.0f, 0.0f)), &start, m358 > 0);
-                Turn_unk(up, RotationZ_unk(atn::DegToRad_unk(CurveValue_unk(curve, time, 4, 5, 6).z)));
-                Turn_unk(up, RotationY_unk(3.1415927f + mRot.y));
+                TurnVec_unk(up, RotationZ_unk(atn::DegToRad_unk(CurveValue_unk(curve, time, 4, 5, 6).z)));
+                TurnVec_unk(up, RotationY_unk(3.1415927f + mRot.y));
                 if (m368->mShake.mFrame < m368->mShake.mLength) {
                     atn::Vector3 shake = m368->mShake.GetOffset_unk();
                     atn::Vector3 view = target - eye;
-                    if (!((float)__fabs(PSVECSquareMag(&view)) < 1.1920929e-7f)) {
-                        PSVECNormalize(&view, &view);
+                    if (!((float)__fabs(view.LengthSq_unk()) < 1.1920929e-7f)) {
+                        view.Normalize_unk();
                     }
-                    Turn_unk(shake, RotationY_unk(view.ToRotation_unk().y));
+                    TurnVec_unk(shake, RotationY_unk(view.ToRotation_unk().y));
                     target += shake;
                 }
                 if (mChara->m638 != 0 && mChara->m638->mId == 0x179A) {
@@ -608,7 +543,7 @@ void FinishCamera_unk::fn_803792F0() {
                     fovy *= k * (lbl_8087DCEC - lbl_8087DCE8) + lbl_8087DCE8;
                 }
                 fn_80378D34(&eye, &(*(mChara != 0 ? &mChara->mPos : &mPos) + atn::Vector3(0.0f, 5.0f, 0.0f)), &start, m358 > 0);
-                Turn_unk(up, RotationZ_unk(atn::DegToRad_unk(CurveValue_unk(curve, time, 4, 5, 6).z)));
+                TurnVec_unk(up, RotationZ_unk(atn::DegToRad_unk(CurveValue_unk(curve, time, 4, 5, 6).z)));
                 if ((float)m358 > CurveEnd_unk(curve)) {
                     fn_80378CCC();
                 }
@@ -630,7 +565,7 @@ void FinishCamera_unk::fn_803792F0() {
             target += Turned_unk(CurveValue_unk(curve, time, 7, 8, 9), RotationY_unk(rot.y));
             eye = pos;
             eye += Turned_unk(CurveValue_unk(curve, time, 1, 2, 3), RotationY_unk(rot.y));
-            Turn_unk(up, RotationZ_unk(CurveValue_unk(curve, time, 4, 5, 6).z));
+            TurnVec_unk(up, RotationZ_unk(CurveValue_unk(curve, time, 4, 5, 6).z));
             atn::Vector3 side(target.x - eye.x, 0.0f, target.z - eye.z);
             side = Cross_unk(side.GetNormalize(), up);
             fn_80378D34(&eye, &pos, &start, m358 > 0);
@@ -715,12 +650,13 @@ void FinishCamera_unk::fn_803792F0() {
             atn::Vector3 pos(entry.m04);
             atn::Vector3 rot(entry.m10);
             XsfCurveSet_unk* curve = m35C->fn_805BDCBC(0);
-            float time = Min_unk(0.6f * (float)m358, curve->mEnd);
+            float time = 0.6f * (float)m358;
+            time = time > curve->mEnd ? curve->mEnd : time;
             target = pos;
             target += Turned_unk(CurveValue_unk(curve, time, 7, 8, 9), RotationY_unk(rot.y));
             eye = pos;
             eye += Turned_unk(CurveValue_unk(curve, time, 1, 2, 3), RotationY_unk(rot.y));
-            Turn_unk(up, RotationZ_unk(CurveValue_unk(curve, time, 4, 5, 6).z));
+            TurnVec_unk(up, RotationZ_unk(CurveValue_unk(curve, time, 4, 5, 6).z));
             atn::Vector3 side(target.x - eye.x, 0.0f, target.z - eye.z);
             side = Cross_unk(side.GetNormalize(), up);
             if (m358 < 3) {
@@ -733,7 +669,7 @@ void FinishCamera_unk::fn_803792F0() {
                 float k = 1.0f < (float)(m358 - 40) / 15.0f ? 1.0f : (float)(m358 - 40) / 15.0f;
                 float s = 0.5f * (1.0f + (float)sin(3.1415927f * k - 1.5707964f));
                 side = eye - target;
-                PSVECNormalize(&side, &side);
+                side.Normalize_unk();
                 side.y = -side.y;
                 eye += side * 30.0f * s;
                 MotionBlurParam_unk blur = lbl_8087EFA8->m240;
@@ -778,7 +714,8 @@ void FinishCamera_unk::fn_803792F0() {
         m368->fn_8037F744();
         atn::RenderManager::instance_->SetCamera_unk(FieldCamera_unk(m368));
     } else {
-        atn::RenderManager::instance_->SetCamera_unk(ViewCamera_unk(this));
+        const atn::Camera& camera = mCamera;
+        atn::RenderManager::instance_->SetCamera_unk(camera);
     }
 }
 

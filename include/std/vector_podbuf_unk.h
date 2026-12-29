@@ -3,7 +3,7 @@
 
 #include "std/vector.h"
 
-// inferred: reallocation of push_back for POD elements inlined in a loop: same steps as the generic
+// codegen: reallocation of push_back for POD elements inlined in a loop: same steps as the generic
 // __insert_realloc_unk of std/vector.h, but the temporary buffer has no destructor and is freed through a
 // pointer to it at the end. The original keeps the address of the buffer in the last saved register, behind the size
 // and the new storage (CosEditProtector::fn_801D94D0: addi r22, r1, 0x2c; cmpwi r22, 0 before the free);

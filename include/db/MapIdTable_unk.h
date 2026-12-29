@@ -1,7 +1,7 @@
 #ifndef DB_MAPIDTABLE_UNK_H
 #define DB_MAPIDTABLE_UNK_H
 
-// inferred: one map of /boot/map_id_table_xx.u16 (0xCC bytes); the inline constructor is emitted
+// codegen: one map of /boot/map_id_table_xx.u16 (0xCC bytes); the inline constructor is emitted
 // out of line (fn_802174E8) for __construct_new_array
 struct MapId_unk {
     MapId_unk() : mCharas(0) {}
@@ -31,5 +31,9 @@ struct MapId_unk {
 
 // inferred: map by kind and numbers (kind 4 is searched as 3; db/MapIdTable_unk.cpp)
 extern "C" MapId_unk* fn_8021771C(int type, int map, int point);
+
+extern "C" void fn_80216CD0();
+
+extern "C" bool fn_80216AFC(const char* id, int* type, int* map, int* point);
 
 #endif

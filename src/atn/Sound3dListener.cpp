@@ -4,7 +4,6 @@
 #include "atn/SoundCore.h"
 #include "atn/DebugMessages_unk.h"
 
-
 // inferred: initial values of SoundCore::mEC/m10C/m12C (.sdata of this unit, 0x8087D930; 1, 0, 0).
 // explicit_zero_data (rule 2 exception): the two zeros are in .sdata in the original.
 float lbl_8087D930 = 1.0f;
@@ -14,12 +13,9 @@ float lbl_8087D934 = 0.0f;
 float lbl_8087D938 = 0.0f;
 #pragma pop
 
-// inferred: engine functions (atn::AudioDevice); names unknown
-
 inline atn::Sound3dActor::Sound3dActor()
     : mActor(lbl_8087EE90->mPlayer,
              lbl_8087EE90->m364) {}
-
 
 // inferred: nw4r::snd::SoundStartable::StartResult names
 static const char* const sSoundErrors[] = {
@@ -154,7 +150,8 @@ void SoundCore::fn_800C8BA4(const char* label, const Vector3* pos) {
         lbl_8087EE90->fn_80049E3C(id);
         SoundStartInfo_unk info;
         SetStartOffset_unk(info, m08.mActor.mStartOffset_unk);
-        if ((m90 = m08.mActor.detail_StartSound(&mHandle, id - 1, reinterpret_cast<const nw4r::snd::SoundStartable::StartInfo*>(&info))) != 0) {
+        if ((m90 = m08.mActor.detail_StartSound(&mHandle, id - 1,
+                                                reinterpret_cast<const nw4r::snd::SoundStartable::StartInfo*>(&info))) != 0) {
             PrintSoundError_unk(m90, lbl_8087EE90->fn_80049CDC(id));
         }
         StartSetup_unk(id);
@@ -201,7 +198,8 @@ void SoundCore::fn_800C97F8(const char* label, const Vector3* pos) {
         lbl_8087EE90->fn_80049E3C(id);
         SoundStartInfo_unk info;
         SetStartOffset_unk(info, m08.mActor.mStartOffset_unk);
-        if ((m90 = m08.mActor.detail_PrepareSound(&mHandle, id - 1, reinterpret_cast<const nw4r::snd::SoundStartable::StartInfo*>(&info))) != 0) {
+        if ((m90 = m08.mActor.detail_PrepareSound(&mHandle, id - 1,
+                                                  reinterpret_cast<const nw4r::snd::SoundStartable::StartInfo*>(&info))) != 0) {
             PrintSoundError_unk(m90, lbl_8087EE90->fn_80049CDC(id));
         }
         StartSetup_unk(id);
@@ -437,7 +435,7 @@ float SoundCore::fn_800CACEC() {
 
 } // namespace atn
 
-// inferred: function of this file removed by the linker (nothing calls it; name invented). Trace in the original: 8 zero
+// codegen: function of this file removed by the linker (nothing calls it; name invented). Trace in the original: 8 zero
 // bytes after @stringBase0 (0x8073416C, 0x14 bytes) that no unit reads: a "" at the end of the pool, aligned to 8.
 const char* fn_EmptyName_unk() {
     return "";

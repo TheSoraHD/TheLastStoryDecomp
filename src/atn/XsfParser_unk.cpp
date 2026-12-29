@@ -6,27 +6,16 @@
 #include "std/tree.h"
 #include "std/new.h"
 
-extern "C" int fn_8006969C(); // inferred: nonzero when the data must be byte swapped
 
 #include "atn/XsfCurveSet_unk.h"
 #include "atn/XsfFile_unk.h"
 #include "std/string_members.h"
+#include "atn/FileUtil_unk.h"
+#include "atn/Helpers_unk.h"
 
 
-// inferred: byte swap written with the rlwimi intrinsic (slwi + three rlwimi in the original)
-static inline unsigned int __Swap32_unk(unsigned int x) {
-    unsigned int r = x << 24;
-    r = __rlwimi(r, x, 8, 24, 31);
-    r = __rlwimi(r, x, 24, 16, 23);
-    r = __rlwimi(r, x, 8, 8, 15);
-    return r;
-}
 
-static inline void __SwapInPlace16_unk(unsigned short* p) {
-    __sthbrx(*p, p, 0);
-}
-
-// inferred: swapped copy of a float into *dst (MWCC turns the store of the expression into stwbrx); called
+// codegen: swapped copy of a float into *dst (MWCC turns the store of the expression into stwbrx); called
 // through __SwapF_unk (one more inline level gives the schedule of the original)
 static inline void __StoreSwappedF_unk(float* dst, float f) {
     unsigned int v = *(unsigned int*)&f;
@@ -64,7 +53,7 @@ extern "C" void fn_805BE8FC(void* self, unsigned int* chunk, XsfCurveSet_unk* cu
     }
 }
 
-// inferred: keys of a chunk
+// codegen: keys of a chunk
 // The step is declared before p but computed after it (registers of count/step and order of p).
 extern "C" void fn_805BEA34(void* self, unsigned int* chunk, XsfCurveSet_unk* curves, int channel) {
     unsigned int count = chunk[0];
@@ -84,7 +73,7 @@ extern "C" void fn_805BEA34(void* self, unsigned int* chunk, XsfCurveSet_unk* cu
     }
 }
 
-// inferred: byte swap as a C expression (the terms in the order of the rlwimi at 0x805BEB98; MWCC stores a
+// codegen: byte swap as a C expression (the terms in the order of the rlwimi at 0x805BEB98; MWCC stores a
 // swapped word with stwbrx)
 #define XSF_SWAP32_UNK(x) (((x) << 24) | (((x) >> 8) & 0xFF00) | ((x) >> 24) | (((x) << 8) & 0xFF0000))
 
@@ -95,8 +84,8 @@ static inline void SwapHeader_unk(XsfChunk_unk* p) {
     unsigned int size = p->mSize;
     unsigned int swapped = XSF_SWAP32_UNK(size);
     p->mSize = swapped;
-    __SwapInPlace16_unk(type);
-    __SwapInPlace16_unk(flags);
+    __sthbrx(*type, type, 0);
+    __sthbrx(*flags, flags, 0);
 }
 
 static const char sMagic[] = "XSF@";
@@ -114,7 +103,7 @@ XsfFile_unk::XsfFile_unk(void* data) {
 
 XsfFile_unk::~XsfFile_unk() {}
 
-// inferred: like fn_805BF660, the original did not go through the IRO optimizer: the result of the swap of a size keeps a
+// codegen: like fn_805BF660, the original did not go through the IRO optimizer: the result of the swap of a size keeps a
 // register of its own (size in r3, addresses in r5 and r4 at 0x805BEBFC-0x805BEC18) and the two magics are swapped
 // into r3 and r0 before both copies (0x805BEB98-0x805BEBBC). An alignment attribute on a variable gives that.
 void XsfFile_unk::fn_805BEB54() {
@@ -293,25 +282,18 @@ void XsfCurveSet_unk::fn_805BF410(float time, float* out, int x, int y, int z) {
     out[2] = fn_805BF214(time, &mChannels[z]);
 }
 
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) int XsfCurveSet_unk::fn_805BF4B4(int channel, float time, float v0, float v1, float v2, float v3, float v4) {
     return mChannels[channel].Insert_unk(XsfKeyPair_unk(time, XsfKey_unk(v0, v1, v2, v3, v4, true)));
 }
 
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) int XsfCurveSet_unk::fn_805BF590(int channel, float time, float value) {
     return mChannels[channel]
         .Insert_unk(XsfKeyPair_unk(time, XsfKey_unk(value, 0.0f, 0.0f, 0.0f, 0.0f, false)));
 }
 
-template <class T>
-static inline const T& Min_unk(const T& a, const T& b) {
-    return b < a ? b : a;
-}
-template <class T>
-static inline const T& Max_unk(const T& a, const T& b) {
-    return a < b ? b : a;
-}
-
-// inferred: left child read through a reference (fn_805BF660 loads it again after the test; name invented)
+// codegen: left child read through a reference (fn_805BF660 loads it again after the test; name invented)
 static inline XsfKeyNode_unk* const& LeftOf_unk(XsfKeyNode_unk* const& node) {
     return node->mLeft;
 }

@@ -7,15 +7,15 @@
 #include "game/NpcTask.h"
 #include "atn/RenderManager.h"
 #include "game/GameSceneFind_unk.h"
-
-extern "C" GameTask* lbl_8087F430;
+#include "gmk/GimmickMath_unk.h"
+#include "sdk/mtx.h"
 
 // inferred: interaction spots of the scene (GameScene::mC4) and their connections (mCC); inline members
 // of GameScene declared in game/GameScene.h (names invented)
 inline gs::InteractionPoint* GameScene::FindSpot_unk(int id) {
-    for (unsigned int i = 0; i < (unsigned int)mC4.mSize; i++) {
-        if (mC4.mData[i].mId == id) {
-            return &mC4.mData[i];
+    for (unsigned int i = 0; i < (unsigned int)mC4.size(); i++) {
+        if (mC4[i].mId == id) {
+            return &mC4[i];
         }
     }
     return 0;
@@ -29,39 +29,34 @@ inline void GameScene::FindSpots_unk(gs::InteractionPoint** spots, int id) {
     }
 }
 inline gs::InteractionPoint* GameScene::FindLinkA_unk(gs::InteractionPoint* spot) {
-    for (unsigned int i = 0; i < (unsigned int)mCC.mSize; i++) {
+    for (unsigned int i = 0; i < (unsigned int)mCC.size(); i++) {
         const gs::InteractionConnection& link = mCC[i];
         if (spot->mIndex - 1 == link.m00) {
-            return &mC4.mData[link.m04];
+            return &mC4[link.m04];
         }
     }
     return 0;
 }
 inline gs::InteractionPoint* GameScene::FindLinkB_unk(gs::InteractionPoint* spot) {
-    for (unsigned int i = 0; i < (unsigned int)mCC.mSize; i++) {
+    for (unsigned int i = 0; i < (unsigned int)mCC.size(); i++) {
         const gs::InteractionConnection& link = mCC[i];
         if (spot->mIndex - 1 == link.m04) {
-            return &mC4.mData[link.m00];
+            return &mC4[link.m00];
         }
     }
     return 0;
 }
 #include "game/U16Table_unk.h"
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 // inferred: link between two route points (name invented; as in gmk/MeetingSpot.cpp)
 static inline int GetLink_unk(GameScene* table, int a, int b) {
-    return table->mA0.mData[a - 1].fn_803CD958(b - 1);
-}
-// inferred: squared length (name invented; as in gmk/MeetingSpot.cpp)
-static inline float SqLength_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
+    return table->mA0[a - 1].fn_803CD958(b - 1);
 }
 
 // inferred: index of the spot nearer to `chara` (name invented)
 static inline int NearSpot_unk(gs::InteractionPoint* const* spots, CharaTask* chara) {
-    float d0 = SqLength_unk(spots[0]->mPos - chara->mPos);
-    float d1 = SqLength_unk(spots[1]->mPos - chara->mPos);
+    float d0 = (spots[0]->mPos - chara->mPos).LengthSq_unk();
+    float d1 = (spots[1]->mPos - chara->mPos).LengthSq_unk();
     return !(d0 <= d1);
 }
 // inferred: one of the four character ids of the descriptor matches (0 in the first one: any); as
@@ -102,7 +97,7 @@ int InteractionSpot::vf0C() {
     return 0;
 }
 
-// inferred: field table of the game task through a getter (it takes r7, behind the result and the offsets of the
+// codegen: field table of the game task through a getter (it takes r7, behind the result and the offsets of the
 // three searches: 0x80428CA8); name invented
 static inline GameScene* Table_unk() {
     return lbl_8087F430->m10D8;
@@ -117,11 +112,10 @@ void InteractionSpot::Start() {
     fn_8042952C(0);
 }
 
-
 void InteractionSpot::vf10() {
     int cancel = vf60() == 0;
     if (!cancel) {
-        cancel = SqLength_unk(atn::RenderManager::instance_->mCamera.mPos - m6C) > 250000.0f;
+        cancel = (atn::RenderManager::instance_->mCamera.mPos - m6C).LengthSq_unk() > 250000.0f;
     }
     if (cancel) {
         if (mState != 0) {
@@ -217,9 +211,9 @@ CharaTask* InteractionSpot::fn_8042917C(CharaTask* other) {
         if (npc->mC58.m0C.mDestPoint > 0 &&
             GetLink_unk(table, npc->mC58.m0C.mDestPoint, m10C) > 0) {
             atn::Vector3 d = mSpot[NearSpot_unk(mSpot, npc)]->mPos - npc->mPos;
-            float dist = SqLength_unk(d);
+            float dist = d.LengthSq_unk();
             if (dist < 22500.0f && dist > bestDist) {
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
                 atn::Vector3 front(0.0f, 0.0f, FrontZ_unk());
                 Mtx m;
                 PSMTXRotRad(m, 'y', npc->mRot.y);
@@ -240,17 +234,17 @@ void InteractionSpot::fn_8042952C(int state) {
     if (state == 11) {
         for (int i = 0; i < 2; i++) {
             if (mChara[i] != 0) {
-                ((chr::Chara_unk*)mChara[i])->fn_8015495C(0, 1, 1, 1);
-                if (((chr::Chara_unk*)mChara[i])->m55C == 6) {
+                mChara[i]->fn_8015495C(0, 1, 1, 1);
+                if (mChara[i]->m55C == 6) {
                     if (mChara[i]->mType == 0) {
-                        ((chr::Chara_unk*)mChara[i])->m564 = (CharaTask::CONTROL_MODE)1;
+                        mChara[i]->m564 = (CharaTask::CONTROL_MODE)1;
                     } else {
-                        ((chr::Chara_unk*)mChara[i])->m564 = (CharaTask::CONTROL_MODE)2;
+                        mChara[i]->m564 = (CharaTask::CONTROL_MODE)2;
                     }
                 } else {
                     mChara[i]->fn_8016EB48(0, 0, 0);
                 }
-                ((chr::Chara_unk*)mChara[i])->mC58.mHeld_unk = 0;
+                mChara[i]->mC58.mHeld_unk = 0;
             }
             mPrev[i] = mChara[i];
             mChara[i] = 0;

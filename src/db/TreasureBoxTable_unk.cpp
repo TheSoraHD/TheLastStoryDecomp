@@ -3,23 +3,10 @@
 #include "MP/Manager2.h"
 #include "atn/Memory.h"
 #include "db/ItemParam_unk.h"
-
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-
-extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data by id
-extern "C" bool fn_80206B9C(int id);                  // inferred: item test (db/WeaponParam_unk)
-extern "C" int fn_8020EF04(int id);                   // inferred: item test (db/EquipParam_unk)
-
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
+#include "atn/Util_unk.h"
+#include <stdlib.h>
+#include "db/WeaponParam_unk.h"
+#include "db/EquipParam_unk.h"
 
 #include "db/TreasureBoxTable_unk.h"
 
@@ -36,10 +23,10 @@ extern "C" void fn_8021E0B0() {
     atn::Csv csv;
     if (sBoxes == 0) {
         unsigned long size;
-        void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+        char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
         sBoxCount = 0;
         sItemCount = 0;
-        csv.SetData((const char*)data, size);
+        csv.SetData(data, size);
         csv.fn_8005BBF8();
         csv.fn_8005BBF8();
         do {
@@ -68,7 +55,7 @@ extern "C" void fn_8021E0B0() {
         } while (csv.fn_8005BBF8() != 0);
         sBoxes = new ((MemoryTag)3, "", "", 0) TreasureBox_unk[sBoxCount];
         sItems = new ((MemoryTag)3, "", "", 0) TreasureItem_unk[sItemCount];
-        csv.SetData((const char*)data, size);
+        csv.SetData(data, size);
         csv.fn_8005BBF8();
         csv.fn_8005BBF8();
         int i = 0;
@@ -122,7 +109,6 @@ extern "C" TreasureBox_unk* fn_8021E444(int id) {
     return 0;
 }
 
-
 // inferred: index of a random item of a box (-1 if none)
 extern "C" int fn_8021E48C(int id, unsigned int flags) {
     TreasureBox_unk* box = fn_8021E444(id);
@@ -164,19 +150,15 @@ static inline bool IsGil_unk(int id) {
     return false;
 }
 
-static inline ItemParamEntry_unk* GetItemData_unk(int id) {
-    return id > 0 ? fn_80211480(id) : 0;
-}
-
 static inline bool IsKind_unk(int id, int kind) {
-    ItemParamEntry_unk* data = GetItemData_unk(id);
+    ItemParamEntry_unk* data = id > 0 ? fn_80211480(id) : 0;
     if (data != 0 && data->mBC == kind) {
         return true;
     }
     return false;
 }
 
-// inferred: network manager, by reference (read again after the null test); name invented
+// codegen: network manager, by reference (read again after the null test); name invented
 static inline MP::Manager2* const& NetManager_unk() {
     return lbl_8087F610;
 }
@@ -211,14 +193,14 @@ static inline TreasureItem_unk* ItemAt_unk(TreasureBox_unk* box, int i) {
     return &box->mItems[i];
 }
 
-// inferred: picks a random item of a box by its chances (-1 if none)
+// codegen: picks a random item of a box by its chances (-1 if none)
 // The flags are read through a reference: the masks of each loop keep the register order of the original
 int TreasureBox_unk::fn_8021E5A4(unsigned int flags) {
     unsigned int value = flags;
     unsigned int& bits = value;
     float total = 0.0f;
     int result = -1;
-    for (unsigned int i = 0; i < this->mCount; i++) {
+    for (unsigned int i = 0; i < mCount; i++) {
         TreasureItem_unk* item = ItemAt_unk(this, i);
         float rate;
         GetRate_unk(item, bits, rate);
@@ -229,7 +211,7 @@ int TreasureBox_unk::fn_8021E5A4(unsigned int flags) {
             total = 100.0f;
         }
         float r = (float)(int)(100.0f * (total * ((float)(rand() % 1001) / 1000.0f))) / 100.0f;
-        for (unsigned int i = 0; i < this->mCount; i++) {
+        for (unsigned int i = 0; i < mCount; i++) {
             TreasureItem_unk* item = ItemAt_unk(this, i);
             float rate;
             GetRate_unk(item, bits, rate);

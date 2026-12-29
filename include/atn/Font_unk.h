@@ -81,12 +81,6 @@ struct FontVertex_unk {
     FontUV_unk mUV;        // 0x10
 };
 
-// inferred: entry of "cp932_unicode.tbl"
-struct FontCodePair_unk {
-    unsigned short mSjis;
-    unsigned short mUnicode;
-};
-
 // inferred: font manager (0x34AA4 bytes), single instance lbl_8087EEC8 created by fn_8006C7FC.
 // The real class name is unknown.
 class Font_unk {
@@ -113,8 +107,8 @@ public:
     unsigned short m13260[0x100][0x100]; // 0x13260: unicode -> SJIS ([high byte][low byte])
     LH_Binary mTable;                // 0x33260: "cp932_unicode.tbl"
     float m33268[3][4];              // 0x33268
-    int m33298;                      // 0x33298: inferred: request to reload the fonts of font 1
-    int m3329C;                      // 0x3329C: inferred: reload in progress
+    int m33298;                      // 0x33298: codegen: request to reload the fonts of font 1
+    int m3329C;                      // 0x3329C: codegen: reload in progress
     int m332A0;
     unsigned char m332A4[0x1800];
 };
@@ -122,5 +116,12 @@ public:
 } // namespace atn
 
 extern "C" atn::Font_unk* lbl_8087EEC8;
+// inferred: width of a text
+extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, int proportional, int kind, float spacing);
+
+// inferred: width of one character
+extern "C" float fn_8006F17C(atn::Font_unk* font, unsigned int c, int proportional, float size, int kind);
+extern "C" void fn_8006C7FC(); // inferred: creates the font manager
+extern "C" void fn_8006C858(); // inferred: destroys the font manager
 
 #endif

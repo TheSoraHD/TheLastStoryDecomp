@@ -3,8 +3,6 @@
 #include "game/CharaTask.h"
 #include "game/SkillEffectManager.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-
 void AiTarget::fn_8003E918() {
     m04 = 0;
     m08 = 4;

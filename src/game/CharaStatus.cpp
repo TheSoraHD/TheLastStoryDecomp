@@ -3,6 +3,7 @@
 #include "MP/Manager2.h"
 #include "db/ChapterList_unk.h"
 #include "game/CharaStatus.h"
+#include "game/DamageCalc_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "db/ItemParam_unk.h"
 #include "db/EquipParam_unk.h"
@@ -21,6 +22,11 @@
 #include "game/BattleTask.h"
 #include "game/DamageResult_unk.h"
 #include "game/GameConfig_unk.h"
+#include <stdlib.h>
+#include "db/CharaParam_unk.h"
+#include "db/SkillGrowth_unk.h"
+#include "game/SkillEffectManager.h"
+#include "chr/ControlHelpers_unk.h"
 
 struct RandomPick_unk {
     int mThreshold;
@@ -42,10 +48,6 @@ static const FixedLevel_unk sFixedLevels[15] = {
     {0xAAEC5, 38, 38}, {0xAAEC7, 65, 65}, {0xAAEC6, 77, 77}, {0xAAEC4, 99, 99}, {0xAAECB, 90, 90},
 };
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
-extern "C" GameTask* lbl_8087F430;
-extern "C" float fn_800A6BDC(const unsigned char* code); // inferred: evaluates a compiled atn::ParseTree
 
 #include "db/GrowthParseGlobal.h"
 // inferred: value of a growth formula for a value of its variable (name invented)
@@ -53,15 +55,7 @@ inline float GetCurve_unk(db::GrowthParse& curve, float x) {
     curve.m08 = x;
     return fn_800A6BDC(curve.m04.m00);
 }
-extern "C" db::GrowthEntry_unk* fn_8020FCE8(int id);
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" float fn_80040588(void* obj, CharaStatus* status, int arg);
 
-extern "C" int fn_80219558(int kind);
-extern "C" PlayerParam_unk* fn_80219160(int kind, int level); // db/PlayerParam_unk.cpp
-extern "C" int fn_8021AF98(int slot);
-extern "C" HitInfo_unk* fn_8021AFF4(int slot);
 
 // inferred: name invented
 inline int SumRefs_unk(FixedArray_unk<CharaStatusRef_unk, 8>& refs, int id) {
@@ -75,7 +69,7 @@ inline int SumRefs_unk(FixedArray_unk<CharaStatusRef_unk, 8>& refs, int id) {
     return sum;
 }
 
-// inferred: the parts of a character through a reference: the original reloads the count in the loop of
+// codegen: the parts of a character through a reference: the original reloads the count in the loop of
 // UpdatePartFlag_unk and keeps an index and an offset (no ctr loop); name invented
 inline FixedArray_unk<chr::CharaPart_unk*, 8>& GetParts_unk(CharaTask* chara) {
     return chara->mParts;
@@ -107,8 +101,6 @@ CharaStatusBase::CharaStatusBase() {
 
 CharaStatusBase::~CharaStatusBase() {}
 
-extern "C" double pow(double x, double y);
-
 int CharaStatus::fn_8012B028() {
     int level = mParamA.m78 > 69 ? 69 : mParamA.m78;
     return (int)(50.0f * (float)pow((float)level, 2.0)) - m1A8.mExp;
@@ -132,27 +124,9 @@ static inline void AddPercent_unk(int& value, int percent) {
     value += (int)((float)(value * percent) / 100.0f);
 }
 
-// inferred: name invented
-static inline bool IsArenaMode_unk(const MP::Manager2* arena) {
-    bool result = true;
-    if (arena->mMode != 0 && arena->mMode != 1) {
-        result = false;
-    }
-    return result;
-}
-
-// inferred: the session is a multiplayer battle (mode 0 or 1), and the same question without the arena pointer;
-// the registers of the original need the two inline levels; names invented
-static inline int IsArenaBattle_unk() {
-    int result = 0;
-    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610)) {
-        result = 1;
-    }
-    return result;
-}
-
+// codegen: IsArenaSession_unk through one more inline level (registers of the original); name invented
 static inline int NoEquipParam_unk() {
-    return IsArenaBattle_unk();
+    return IsArenaSession_unk();
 }
 
 inline bool CharaStatus::IsWeak_unk() {
@@ -182,22 +156,6 @@ CharaStatus::CharaStatus()
 
 CharaStatus::~CharaStatus() {}
 
-// inferred: level of the character (base, or the part added by m1A8) in a value type of one field (the original
-// computes the arguments of fn_8012C6D4 one by one, the last one first; names invented)
-struct StatusLevel_unk {
-    int mValue;
-};
-static inline StatusLevel_unk AddedLevel_unk(float level) {
-    StatusLevel_unk r;
-    r.mValue = (int)level;
-    return r;
-}
-static inline StatusLevel_unk BaseLevel_unk(const CharaStatus* status) {
-    StatusLevel_unk r;
-    r.mValue = status->mParamA.m78;
-    return r;
-}
-
 void CharaStatus::fn_8012B3E8() {
     if (mChara == 0 || mChara->m5C == 0) {
         return;
@@ -223,7 +181,7 @@ void CharaStatus::fn_8012B3E8() {
         bonus += lbl_8087F430->fn_80375B78(1);
     }
     int no = mChara->m5C->mC8;
-    int level = (bonus + BaseLevel_unk(this).mValue) + AddedLevel_unk(m1A8.m08).mValue;
+    int level = bonus + (mParamA.m78 + (int)m1A8.m08);
     int add = m1C - ((m0C & 0x400) ? 3 : 0);
     fn_8012C6D4(&mParamA, level, add, no);
     mParamA.m84 += (int)m1A8.m0C;
@@ -759,7 +717,7 @@ void CharaStatus::fn_8012E244(HitInfo_unk* hit) {
     if ((float)hit->m98[2] < 0.0f) {
         if ((mChara->m5C->mParam.m9C & 0x40000) == 0x40000) {
             mParamB.m8C -= 0.0001f;
-        } else if (fn_80040588(&hit->m74, this, 0) <= 0.0f) {
+        } else if (fn_80040588(hit->m74, this, 0) <= 0.0f) {
             mParamB.m8C += (float)hit->m98[2] / 100.0f;
         }
     } else {
@@ -778,28 +736,15 @@ int CharaStatus::fn_8012E534() {
     return (m0C >> 12) & 1;
 }
 
-extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int slot);
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-inline float atn::RenderConfig::GetFrameSpeed_unk() const {
-    return m3A4;
-}
-extern "C" atn::Task* lbl_8087F9E8;
 
-// inferred: helpers of fn_8012E540 (names invented): direction the character faces, the opposite one, and the
+// codegen: helpers of fn_8012E540 (names invented): direction opposite to the one the character faces, and the
 // damage display of the regeneration loss (the stack slots of the vectors ask for the inline levels)
-static inline atn::Vector3 Front_unk(CharaTask* chara) {
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx rot;
-    PSMTXRotRad(rot, 'y', chara->mRot.y);
-    PSMTXMultVec(rot, &dir, &dir);
-    return dir;
-}
 static inline void ShowDamage_unk(BattleTask* battle, CharaTask* chara, DamageResult_unk& damage) {
     battle->fn_80108C10(&damage, chara->vfAC(), 0, chara, 0, 0);
 }
 static inline atn::Vector3 Back_unk(CharaTask* chara) {
-    atn::Vector3 dir = Front_unk(chara);
+    atn::Vector3 dir = GetFrontDir_unk(chara);
     return atn::Vector3(-dir.x, -dir.y, -dir.z);
 }
 // inferred: status update run every frame (regeneration, status timers, refs timers)
@@ -1428,7 +1373,7 @@ void CharaStatus::fn_80133130(unsigned int flags, int value, int both) {
     }
 }
 
-// inferred: clears the status flags `flags` and their values; auto-inlined into the functions above (with
+// codegen: clears the status flags `flags` and their values; auto-inlined into the functions above (with
 // -ipa file), as the original does: an inline copy keeps the registers of the bit loop swapped
 void CharaStatus::fn_8013322C(unsigned int flags) {
     m0C &= ~flags;
@@ -1475,7 +1420,7 @@ inline const FixedLevel_unk* FindFixedLevel_unk(int kind) {
 
 inline CharaStatusClearPair_unk::CharaStatusClearPair_unk() { memset(this, 0, sizeof(*this)); }
 
-// inferred: scratch status used to compute the stats of a level (0x13C bytes on the stack of
+// codegen: scratch status used to compute the stats of a level (0x13C bytes on the stack of
 // fn_8013354C); name invented
 struct StatusSim_unk {
     StatusSim_unk()
@@ -1738,9 +1683,6 @@ bool CharaStatus::fn_801342B0() {
 }
 
 
-extern "C" int rand();
-
-extern "C" void* fn_8021AF50(int stat);
 
 void CharaStatus::fn_801342D0(const ItemParamEntry_unk* item, int stat) {
     float value = 0.0f;
@@ -1884,7 +1826,6 @@ bool CharaStatus::fn_801347C8(int index) {
     return false;
 }
 
-extern "C" chr::CharaData_unk* fn_8020A888(int id);
 
 // inferred: item in slot (kind, index), replaced by the candidate items A or B (equipment preview)
 inline int PickItem_unk(int item, int kind, int index, int kindA, int indexA, int itemA, int kindB, int indexB,

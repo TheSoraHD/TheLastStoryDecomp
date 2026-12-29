@@ -15,20 +15,16 @@
 #include "std/string.h"
 #include "game/GameTask.h"
 #include "game/GameSceneFind_unk.h"
-
-extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" int fn_802180A8(const char* name);        // inferred: motion id from its name
-extern "C" atn::Vector3 lbl_807C7030;                // inferred: zero vector
+#include <stdlib.h>
+#include "game/DamageCalc_unk.h"
+#include "game/PlayerManager.h"
+#include "db/HairBackControl_unk.h"
+#include "macros.h"
 
 // inferred: current character and its link with 16 known characters (set by AI/AiUtil_unk)
 extern "C" CharaTask* lbl_8087EE60;
 extern "C" TeamAI_unk* lbl_8087EE64;
-extern "C" int fn_80018C80(void* ai, CharaTask* chara, int arg4, int arg5, float range, float min, float max);
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" GameTask* lbl_8087F430;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" int fn_8003F440(CharaTask* chara, CharaStatusPair_unk* skill);
+extern "C" int fn_80018C80(AIManager* ai, CharaTask* chara, int arg4, int arg5, float range, float min, float max);
 
 // inferred: moves the characters of a list of 16 to the front (names invented)
 static inline void Compact_unk(CharaTask** list) {
@@ -55,17 +51,11 @@ extern "C" int fn_8001A444(int index) {
     return 0;
 }
 
-// inferred: accessor of the list (it is reloaded for every element)
-static inline TeamAI_unk* GetList_unk() {
-    return lbl_8087EE64;
-}
-
-// inferred: the original reloads lbl_8087EE64 inside the copy loop; only a volatile read of the
-// pointer in the body reproduces it (the loop condition alone keeps the plain load)
+// inferred: copies the members of the team to a list of 16
 extern "C" void fn_8001A464(CharaTask** list) {
     int i;
-    for (i = 0; i < GetList_unk()->mNumMembers && i < 16; i++) {
-        list[i] = (*(TeamAI_unk* volatile*)&lbl_8087EE64)->mMembers[i];
+    for (i = 0; i < lbl_8087EE64->GetNumMembers_unk() && i < 16; i++) {
+        list[i] = lbl_8087EE64->mMembers[i];
     }
     for (; i < 16; i++) {
         list[i] = 0;
@@ -92,7 +82,7 @@ extern "C" void fn_8001A510(CharaTask** list) {
     }
 }
 
-// inferred: clears an entry of a list whose character cannot act (name invented; the entry by
+// codegen: clears an entry of a list whose character cannot act (name invented; the entry by
 // reference gives the register order of the original)
 static inline void ClearIfInactive_unk(CharaTask*& chara) {
     if (chara == 0 || !chara->CanAct_unk()) {
@@ -107,7 +97,7 @@ extern "C" void fn_8001A65C(CharaTask** list) {
     Compact_unk(list);
 }
 
-// inferred: removes from the list the characters that are not team leaders (pointer loop: register
+// codegen: removes from the list the characters that are not team leaders (pointer loop: register
 // order of the original)
 extern "C" void fn_8001A788(CharaTask** list) {
     CharaTask** p = list;
@@ -235,11 +225,8 @@ extern "C" NpcTask* fn_8001AEBC(int id) {
 extern "C" int fn_800142D4(CharaTask* chara);
 extern "C" int fn_800143E8(CharaTask* chara);
 
-#define AI_MAX(a, b) ((a) > (b) ? (a) : (b))
 
-// inferred: accessor of the control data (weak copy 0x800F530C, as in game/BattleTask.cpp)
-
-// inferred: runs the order `order` of the AI script on the current character. The float
+// codegen: runs the order `order` of the AI script on the current character. The float
 // arguments are converted in locals before the call (the original reads b/a from r5/r4 there).
 
 extern "C" void fn_8001AEDC(unsigned int order, int* a, int* b, int* c, int* d) {
@@ -250,16 +237,16 @@ extern "C" void fn_8001AEDC(unsigned int order, int* a, int* b, int* c, int* d) 
         CharaStatus* status;
         int time = *a;
         if (self->mType == 3) {
-            time = AI_MAX(time + fn_800142D4(self), 0);
+            time = MAX(time + fn_800142D4(self), 0);
         } else if (self->mType == 2) {
-            time = AI_MAX(time + fn_800143E8(self), 0);
+            time = MAX(time + fn_800143E8(self), 0);
         }
         status = &self->mStatus;
         if (status->fn_80134270() || status->fn_80134290() || status->fn_801342B0()) {
             time += status->fn_80151188() ? 60 : 0;
         }
         if (status->fn_80134134(0x1A) != 0) {
-            time = AI_MAX((int)(1.5f * time), 60);
+            time = MAX((int)(1.5f * time), 60);
         }
         ai->fn_8011C2D4(self, time);
         break;
@@ -282,12 +269,12 @@ extern "C" void fn_8001AEDC(unsigned int order, int* a, int* b, int* c, int* d) 
             time = time * lbl_8087F0A8->mSurround.mBattleWaitRatio;
         }
         if (self->mType == 3) {
-            time = AI_MAX(time + fn_800142D4(self), 0);
+            time = MAX(time + fn_800142D4(self), 0);
         } else if (self->mType == 2) {
-            time = AI_MAX(time + fn_800143E8(self), 30);
+            time = MAX(time + fn_800143E8(self), 30);
         }
         if (self->mStatus.fn_80134134(0x1A) != 0) {
-            time = AI_MAX((int)(1.5f * time), 60);
+            time = MAX((int)(1.5f * time), 60);
         }
         ai->fn_8011C46C(self, time);
         break;
@@ -361,7 +348,7 @@ extern "C" void fn_8001AEDC(unsigned int order, int* a, int* b, int* c, int* d) 
     case 18: {
         float radius = *b;
         float deg = *c;
-        float angle = 0.017453292f * deg;
+        float angle = atn::DegToRad_unk(deg);
         ai->fn_8011CA5C(self, (CharaTask*)*a, radius, angle);
         break;
     }
@@ -393,7 +380,7 @@ extern "C" void fn_8001B508(const char* motion, CharaTask* target) {
 }
 
 extern "C" int fn_8001B5B4(const atn::Vector3* a, int b) {
-    return ((GameScene*)lbl_8087F430->m10D8)->fn_803C1560(a, 0, b, 0, 1, -1.0f);
+    return lbl_8087F430->m10D8->fn_803C1560(a, 0, b, 0, 1, -1.0f);
 }
 
 extern "C" int fn_8001B5DC(CharaTask* chara) {
@@ -581,8 +568,6 @@ extern "C" int fn_8001BEE0(CharaTask* chara) {
     return rate;
 }
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
-
 // inferred: stub that ignores its two characters (callers in AI_archer_attack01 pass them)
 extern "C" int fn_8001BF44(CharaTask*, CharaTask*) {
     return 0;
@@ -595,8 +580,6 @@ extern "C" int fn_8001BF4C(CharaTask* chara) {
 extern "C" int fn_8001BF58(CharaTask* chara) {
     return lbl_8087EE68->fn_80018BAC(chara);
 }
-
-extern "C" SkillEffectManager* lbl_8087F9E8;
 
 extern "C" int fn_8001BF64(CharaTask* chara) {
     int count = 0;

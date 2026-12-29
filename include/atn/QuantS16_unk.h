@@ -1,7 +1,7 @@
 #ifndef ATN_QUANTS16_UNK_H
 #define ATN_QUANTS16_UNK_H
 
-// inferred: s16 loads through the quantization registers, as the SDK fast casts (OSs16tof32 of
+// codegen: s16 loads through the quantization registers, as the SDK fast casts (OSs16tof32 of
 // revolution/os/OSFastCast.h): GQR5 = s16 without scale (set by OSInitFastCast), GQR6 = s16 with a
 // number of fraction bits set by the caller. asm approved 2026-12-11 for atn/LH_Binary and
 // atn/LayerOcclusionCPU (examples 0x8047206C, 0x80472078, 0x800B4948). On the PC port these are

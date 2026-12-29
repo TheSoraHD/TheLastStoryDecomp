@@ -28,6 +28,10 @@
 #include "atn/Lerp_unk.h"
 #include "std/string_members.h"
 #include "atn/RenderReset_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "atn/FilePath_unk.h"
+#include "sdk/msl.h"
 
 // inferred: by-value operators of the 2D vector of the haze, used by Lerp_unk (as the ones of Vector2_unk in math/Vec.h)
 namespace atn {
@@ -42,14 +46,6 @@ inline Vec2_unk operator*(const Vec2_unk& a, float s) {
 }
 } // namespace atn
 
-
-extern "C" GameTask* lbl_8087F430; // inferred: the field
-
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_8009FE24(); // inferred: atn/Motion_unk.cpp
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
-extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
 
 // inferred: debug menu callback of "Enable" (atn::MindowsFunc_unk: the map and the address of the
 // pointer to the value): shows or hides all the parts
@@ -197,7 +193,6 @@ MapTask::MapTask(atn::Task* parent, const char* path)
     mFile.vf0C(path);
 }
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (screen size)
 
 // inferred: path of the map file of an id (inlined in the constructor; name invented)
 static inline int GetMapPath_unk(char* path, int type, int id, int subId) {
@@ -273,12 +268,10 @@ MapTask::~MapTask() {
     fn_8009FE24();
     m60.fn_80473F88();
 }
-// inferred: debug menu items (atn/MindowsCommon.h; the folder is the handle mC8)
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: limits of the rain drop count of the areas (only used here)
 extern "C" {
-// inferred: in .sdata in the original (zero data of .sdata needs explicit_zero_data, approved 2026-11-19)
+// inferred: in .sdata in the original (zero data of .sdata needs explicit_zero_data)
 #pragma push
 #pragma explicit_zero_data on
 int lbl_8087E0D8 = 0;
@@ -467,7 +460,6 @@ void MapTask::vf10() {
     }
 }
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 void MapTask::vf14() {
     if (lbl_8087F0A8->mDrawMapBounds != 0) {
         mBox.fn_8006FE08(0xFF00FFFFu);
@@ -490,7 +482,7 @@ static inline int Deferred_unk(int type, int id, int sub) {
     }
     return 1;
 }
-// inferred: default post effects of a map (as RenderConfig::ResetPostFx_unk, but it turns the bloom on first and assigns
+// codegen: default post effects of a map (as RenderConfig::ResetPostFx_unk, but it turns the bloom on first and assigns
 // it directly: order of the stores and of the constants of the original; name invented)
 static inline void ResetMapPostFx_unk(atn::RenderConfig* render) {
     render->m054.mEnabled = 1;
@@ -526,10 +518,6 @@ void MapTask::fn_8049ED90() {
     }
     CreateParts(csv, 0);
 }
-extern "C" float fn_800DC288(const char* text); // inferred: atof (atn/Util_unk.cpp)
-extern "C" int fn_800DC12C(const char* text);    // inferred: atoi
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task (atn::Task::DeleteTask in the RSO?)
 
 // inferred: adds a part at the end of the list
 inline void MapTask::AddPart_unk(MapPartsBase* part) {
@@ -1034,7 +1022,7 @@ void MapTask::fn_804A1D2C() {
     }
 }
 
-// inferred: dead function (no caller; the linker drops it): "vector length error" of push_back is in the string pool
+// codegen: dead function (no caller; the linker drops it): "vector length error" of push_back is in the string pool
 // of the original between "CMD_DELETE" and the errors of std::string, and no function of this file left in the .dol
 // calls a vector member; name and body invented
 void AddMapArea_unk(MapPartsArea* list, MapArea* area) {

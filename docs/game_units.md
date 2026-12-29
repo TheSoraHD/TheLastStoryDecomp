@@ -1,6 +1,6 @@
 # Unidades del juego (inferidas)
 
-Unidades de traducción del código del juego deducidas automáticamente. Todas están en `NonMatching` (ensamblador) hasta que se descompilen.
+Unidades de traducción del código del juego deducidas automáticamente. Así se hizo el primer reparto (octubre de 2026); los límites actuales están en `config/SLSP01/splits.txt`, y todas las unidades salen ya del fuente.
 
 ## Método
 
@@ -362,3 +362,19 @@ Unidades de traducción del código del juego deducidas automáticamente. Todas 
 | `game/TownTask.cpp` | `0x805B6C5C–0x805B7B24` | `TownTask` |
 | `game/TownTpcLoader.cpp` | `0x805B9B08–0x805B9EC8` | `TownTpcLoader` |
 | `game/TutorialTask.cpp` | `0x805B9FC4–0x805BD4B8` | `TutorialTask`, `TutorialPopup` |
+
+## De `main()` a la pantalla de título
+
+Por dónde empezar a leer el juego:
+
+1. `main` (game/main.cpp): `OSInitFastCast`, heaps (atn/LinearAllocator, game/HeapInfo_unk), configuracion
+   (game/SetConfig, game/GameConfig_unk), sistema de ficheros (atn/Loader, atn/FileList, atn/FileUtil_unk,
+   atn/NandManager, atn/ResRef_unk), video (atn/GraphicsDevice, atn/RenderSystem_unk = `atn::RenderManager`,
+   atn/DrawHelper), sonido (atn/AudioDevice, atn/SoundManager), mando (atn/Pad_unk), menu de depuracion
+   (atn/MindowsCommon), menu HOME (game/HomeButtonMenu), reset/apagado (game/GameSystem_unk =
+   `ResetShutdown`), errores (game/SystemErrorMessage_unk = `ErrorManager`) y layouts (atn/D2A_Manager).
+2. Bucle de `main`: por frame `atn::Task` (arbol de tareas), audio (`AudioDevice::fn_80047DCC`,
+   `SoundManager::fn_800CE6E0`/`fn_800CECF0`), `fn_80071D60`, `ResetShutdown::fn_80570CF8` y los callbacks
+   de frame (`ResetShutdown`, `ErrorManager`), y el dibujo (`RenderManager::fn_800BDBC8`).
+3. Secuencias (atn/SequenceHolder, atn/SequenceUnitParam1_const_int): game/BootTask -> game/StrapTask (avisos
+   de correa) -> game/NewTitleTask (titulo).

@@ -8,15 +8,11 @@
 #include "atn/WordWrap_unk.h"
 
 #include "std/vector_wstring_push_unk.h"
-
-extern "C" unsigned long wcslen(const wchar_t* s);
+#include "atn/Font_unk.h"
 
 // inferred: font of the game texts and the width of one character
 namespace atn {
-class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" float fn_8006F17C(void* font, wchar_t c, int a, int b, float size);
 
 // inferred: kinsoku table (sorted by character)
 struct KinsokuEntry_unk {
@@ -74,11 +70,6 @@ static inline bool IsNoStart_unk(wchar_t c) {
     return e != 0 ? e->mNoStart : 0;
 }
 
-static inline bool IsNoEnd_unk(wchar_t c) {
-    const KinsokuEntry_unk* e = FindKinsoku_unk(c);
-    return e != 0 ? e->mNoEnd : 0;
-}
-
 static inline bool IsSpace_unk(wchar_t c) {
     return c == 9 || c == 13 || c == 0x20 || c == 0x3000;
 }
@@ -123,7 +114,8 @@ bool fn_800DF22C(const wchar_t* p, const wchar_t* begin) {
     return CanBreak_unk(p[-1], c);
 }
 
-// inferred: skips the spaces at the start of a line (and one line feed); null at the end of the text
+// codegen: skips the spaces at the start of a line (and one line feed); null at the end of the text
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) const wchar_t* fn_800DFADC(const wchar_t* p) {
     while (IsSpace_unk(*p)) {
         p++;
@@ -136,10 +128,10 @@ __declspec(noinline) const wchar_t* fn_800DFADC(const wchar_t* p) {
     }
     return p;
 }
-// inferred: appends one character through the range replace; the two inline levels give the stack slots
+// codegen: appends one character through the range replace; the two inline levels give the stack slots
 // of the iterator tag temporaries of the original (0x800DFB40)
 
-// inferred: one character through the range replace (one inline level more than operator+=)
+// codegen: one character through the range replace (one inline level more than operator+=)
 static inline void PushChar0_unk(std::basic_string<wchar_t>& s, wchar_t c) {
     s.replace(s.size(), 0, &c, &c + 1);
 }
@@ -188,11 +180,11 @@ std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float maxWidth, floa
         if (measure != 0) {
             float w = measure(c, &p, size);
             if (w < 0.0f) {
-                w = fn_8006F17C(lbl_8087EEC8, c, a, b, size);
+                w = fn_8006F17C(lbl_8087EEC8, c, a, size, b);
             }
             width += w;
         } else {
-            width += fn_8006F17C(lbl_8087EEC8, c, a, b, size);
+            width += fn_8006F17C(lbl_8087EEC8, c, a, size, b);
         }
         width += spacing;
         if (width > maxWidth) {
@@ -250,6 +242,6 @@ void fn_800E0000(std::vector<std::basic_string<wchar_t> >* lines, const wchar_t*
 
 } // extern "C"
 
-// inferred: instantiated right after its first use, as in atn/FileUtil_unk (order of the literals in the pool)
+// codegen: instantiated right after its first use, as in atn/FileUtil_unk (order of the literals in the pool)
 template std::basic_string<wchar_t> std::basic_string<wchar_t>::substr(std::basic_string<wchar_t>::size_type pos,
                                                                        std::basic_string<wchar_t>::size_type n) const;

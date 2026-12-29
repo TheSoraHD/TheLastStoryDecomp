@@ -8,29 +8,16 @@
 #include "game/PlayerTask.h"
 #include "game/GameTask.h"
 #include "game/BattleTask.h"
+#include "atn/Util_unk.h"
+#include "atn/SoundRef.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayerManager.h"
+#include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
-// inferred: field counters (lbl_8087F430)
-extern "C" GameTask* lbl_8087F430;
-extern "C" int fn_80219558(int id); // inferred: party member kind of a character id (negative for enemies)
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-// inferred: bullets
-class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-struct HitInfo_unk;
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
+#include "db/HairBackControl_unk.h"
 
 // inferred: field counter of the character inside each coffin (by GimmickCommon::m4C)
 struct CoffinSlot_unk {
@@ -41,30 +28,6 @@ static const CoffinSlot_unk sSlots[] = {
     {0, 0}, {1, 0xC8}, {2, 0xC9}, {3, 0xCA}, {4, 0xCB}, {5, 0xCC}, {6, 0xCD}, {-1, -1},
 };
 
-// inferred: copy of a position raised by dy (name invented)
-inline atn::Vector3 OffsetY_unk(const atn::Vector3& v, float dy) {
-    atn::Vector3 r(v);
-    r.y += dy;
-    return r;
-}
-
-// inferred: plays an effect at the model (name invented)
-static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 // inferred: name invented
 inline int FindCounter_unk(int arg) {
@@ -117,7 +80,7 @@ int Coffin::vf1C() {
 void Coffin::vf20() {
     char path[256];
     char motion[256];
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -148,7 +111,7 @@ void Coffin::vf20() {
 }
 
 void Coffin::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         csv.fn_8005B9CC();
     } while (csv.fn_8005BBF8() != 0);
@@ -167,9 +130,7 @@ void Coffin::Start() {
     m78.y = mDesc->mRotY;
     m78.x = 0.0f;
     m78.z = 0.0f;
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     GimmickMsg_unk msg(1);
     vf40(&msg);
 }
@@ -180,22 +141,18 @@ void Coffin::vf10() {
     } else if (m54 == 2) {
         GimmickMsg_unk msg(3);
         vf40(&msg);
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        UpdateMainModel_unk(this);
     }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     mColli.mFlags &= ~1;
     mColliAfter[0].mFlags &= ~1;
     mColliAfter[1].mFlags &= ~1;
     if ((unsigned int)(m54 - 3) <= 3) {
         mColliAfter[mSide].mFlags |= 1;
-        mColliAfter[mSide].SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+        mColliAfter[mSide].SetMtx_unk(mModel.mMtx);
     } else {
         mColli.mFlags |= 1;
-        mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+        mColli.SetMtx_unk(mModel.mMtx);
     }
     switch (m54) {
     case 3: {
@@ -205,18 +162,14 @@ void Coffin::vf10() {
             GimmickMsg_unk msg(4);
             vf40(&msg);
         }
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         break;
     }
     case 4:
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         if (mKind == 0 && mTimer > 0 && --mTimer == 0) {
             fn_80232B7C(0, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfp, &mModel);
+            PlayEffect_unk(lbl_8087F3C0, &mEfp, &mModel);
         }
         {
             float frame = mModel.mTracks[0].m08;
@@ -261,9 +214,7 @@ int Coffin::vf40(GimmickMsg_unk* msg) {
         mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         mModel.mTracks[0].m08 = 0.0f;
         mModel.mTracks[0].m0C = 0.0f;
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         break;
     case 3: {
         CharaTask* chara = lbl_8087F8A0->mHead;
@@ -317,7 +268,7 @@ int Coffin::vf40(GimmickMsg_unk* msg) {
             mModel.fn_80097C08(0, 2, 0.0f, 0, 1, 1, 0.1f);
         }
         mModel.mTracks[0].m0C = 1.0f;
-        PlayEfp_unk(lbl_8087F3C0, &mOpenEfp[mSide], &mModel);
+        PlayEffect_unk(lbl_8087F3C0, &mOpenEfp[mSide], &mModel);
         switch (mKind) {
         case 1:
             GetUp_unk();
@@ -337,9 +288,7 @@ int Coffin::vf40(GimmickMsg_unk* msg) {
         mModel.fn_80097C08(0, 1, 1.0f, 0, 1, 1, 0.1f);
         mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
         mModel.mTracks[0].m0C = 1.0f;
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         break;
     case 6:
         if (m54 == 4) {
@@ -349,9 +298,7 @@ int Coffin::vf40(GimmickMsg_unk* msg) {
         mModel.fn_80097C08(0, 2, 1.0f, 0, 1, 1, 0.1f);
         mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
         mModel.mTracks[0].m0C = 1.0f;
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         break;
     }
     return m54 = msg->mType;

@@ -21,4 +21,12 @@ struct Sphere {
 
 } // namespace atn
 
+// inferred: vertical cylinder (position, radius, height); name invented
+struct Cylinder_unk {
+    atn::Vector3 mPos;
+    float mRadius;
+    float mHeight;
+};
+extern "C" int fn_80070D04(const Cylinder_unk* cyl, const atn::Sphere* sphere); // inferred: they touch (atn/Geometry_unk.cpp)
+
 #endif

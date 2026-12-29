@@ -2,8 +2,8 @@
 #include "atn/Memory.h"
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
+#include "game/PlayerManager.h"
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 FriendManager* FriendManager::sInstance;
 
@@ -19,6 +19,6 @@ FriendManager::~FriendManager() {
 }
 
 // inferred: second player of the list (the first friend after the leader); `this` is unused
-CharaTask* FriendManager::fn_8036554C() {
+PlayerTask* FriendManager::fn_8036554C() {
     return lbl_8087F8A0->mHead->mNext;
 }

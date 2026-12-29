@@ -3,11 +3,20 @@
 
 #include "atn/D2A_Common.h"
 #include "atn/Task.h"
+#include "atn/SoundRef.h"
+#include "math/Color4f_unk.h"
 #include "math/Vec.h"
 #include "game/ResHandle.h"
 #include "string.h"
 
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: system text
+
+// inferred: reference of a system text (the arguments of fn_80116FC0)
+struct MenuTextRef_unk {
+    int mKind;
+    int mId;
+};
+extern "C" const wchar_t* fn_80116EB8(const MenuTextRef_unk* ref); // inferred: text of a reference
 
 namespace atn {
 class D2A_Common;
@@ -128,5 +137,37 @@ public:
     atn::Vector2_unk m1F4; // inferred: "EquipFace Scl"
     float m1FC;         // inferred: "4:3 Desc Ofs"
 };
+
+extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound
+
+// inferred: helpers of the menus (game/MenuCommonTask.cpp): play an anime with the menu callback, move the cursor
+// of a list, place its scroll bar
+extern "C" void fn_804A39EC(MenuD2A_unk* anime, int arg1, int repeat, float frame, float speed);
+extern "C" void fn_804A3A68(MenuLayout_unk* layout, int arg1, int repeat, float frame, float speed);
+extern "C" void fn_804A3AF0(MenuD2A_unk* anime, int arg1, int repeat, float frame, float speed);
+extern "C" void fn_804A3B60(MenuLayout_unk* layout, int arg1, int repeat, float frame, float speed);
+extern "C" void fn_804A3BD4(atn::D2A_Common* element, atn::D2A_DrawColor* color, void* outlineColor);
+extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound);
+extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int arg4, int sound);
+extern "C" void fn_804A4738(MenuD2A_unk* anime, int pos, int count, int page);
+extern "C" void fn_804A473C(MenuD2A_unk* anime, int pos, int count, int page);
+extern "C" void fn_804A4930(MenuLayout_unk* layout, int pos, int count, int page);
+extern "C" void fn_804A4934(MenuLayout_unk* layout, int pos, int count, int page);
+
+// inferred: colours of the menu texts, 0 to 255 (game/MenuCommon_unk.cpp; names keep the address)
+extern "C" Color4f_unk lbl_807C7898;
+extern "C" Color4f_unk lbl_807C78A8;
+extern "C" Color4f_unk lbl_807C78B8;
+extern "C" Color4f_unk lbl_807C78C8;
+
+struct ItemParamEntry_unk;
+struct CharaIdEntry_unk;
+extern "C" int fn_80117214(int index); // inferred: palette slot of a colour index
+extern "C" int fn_8011728C(int category, ItemParamEntry_unk* item); // inferred: the category `category` takes the item
+extern "C" const char* fn_80117200(int stat);
+extern "C" const wchar_t* fn_8011745C(int category); // inferred: name of a sort category
+extern "C" const wchar_t* fn_801170C8(int kind, int id, const wchar_t* arg); // inferred: formatted message text
+extern "C" void fn_804A4AEC(MenuD2A_unk* menuAnime, CharaIdEntry_unk* item, int cols, int rows); // inferred: name pane size
+extern "C" void fn_804A4CE4(MenuLayout_unk* layout, int id, int cols, int rows); // inferred: sets the face of a member
 
 #endif

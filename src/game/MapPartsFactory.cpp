@@ -9,9 +9,6 @@
 #include "game/MapPartsLocatorSet.h"
 #include "game/MapPartsFactory.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-
-
 // inferred: type of a map part from its csv name (-1 if unknown)
 extern "C" int fn_80496A28(const char* name) {
     if (strcmp(name, "MODEL") == 0) {

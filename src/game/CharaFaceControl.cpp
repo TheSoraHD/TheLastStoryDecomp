@@ -9,18 +9,15 @@
 #include "std/vector.h"
 #include <boost/bind.hpp>
 #include "nw4r/math/triangular.h"
+#include "atn/Util_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "db/HairBackControl_unk.h"
+#include "game/MtxHelpers_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" float fn_800DC288(const char* s);        // inferred: string to float
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" int fn_802180A8(const char* name);       // inferred: motion id from its name
 // inferred: reads a node edit from a "NODE_EDIT" line (as in game/EquipItemData.cpp)
-extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);
 // inferred: node pose helpers of the engine (names unknown)
-extern "C" void fn_80099010(void* pose, atn::Model::NodeRes_unk* node);   // inferred: resets a pose
-extern "C" void fn_80098948(void* dst, int arg, void* a, void* b, float t); // inferred: blends two poses
 // inferred: pose of the node `hash` of a motion at `frame`; zero on success
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 #include "atn/MotionBuffer.h"
 
@@ -59,22 +56,11 @@ static inline atn::Quaternion_unk ToQuat_unk(const atn::Vector3& rot) {
 }
 
 // inferred: names invented; small helpers of fn_8011D844 (blend of a key, scale and turn of a pose, active test)
-static inline atn::Vector3 LerpV_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 static inline void RotateBy_unk(atn::Quaternion_unk& q, const atn::Vector3& rad) {
     atn::Quaternion_unk result;
     atn::Quaternion_unk rot = ToQuat_unk(rad);
     PSQUATMultiply(&q, &rot, &result);
     q = result;
-}
-static inline void ScaleBy_unk(atn::Vector3& v, const atn::Vector3& s) {
-    v.x *= s.x;
-    v.y *= s.y;
-    v.z *= s.z;
-}
-static inline float FrameStep_unk() {
-    return lbl_8087EFA8->m3A4;
 }
 static inline bool HasKeys_unk(const CharaFaceControl::MotionSet* s) {
     return s->mKeys.mSize != 0;
@@ -87,9 +73,6 @@ static inline void SetPos_unk(Event::PoseKey_unk& e, const atn::Vector3& v) {
 }
 static inline void SetRot_unk(Event::PoseKey_unk& e, const atn::Vector3& v) {
     e.m14 = v;
-}
-static inline void SetScale_unk(Event::PoseKey_unk& e, const atn::Vector3& v) {
-    e.m20 = v;
 }
 void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
     fn_8011E200(&m04[!m5C], &m44[!m5C], -1.0f);
@@ -110,7 +93,7 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
         if (weight > 0.0001f) {
             fn_8011E200(&m04[m5C], &m44[m5C], weight);
         }
-        m60 -= FrameStep_unk();
+        m60 -= FrameSpeed_unk();
     }
     if (m44[!m5C].mSize != 0 || m44[m5C].mSize != 0) {
         atn::Model::Res_unk* res = m00->GetRes_unk();
@@ -121,7 +104,7 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
             Event::PoseKey_unk edit = m44[!m5C][i];
             edit.m08 *= m04[!m5C].m08;
             edit.m14 *= m04[!m5C].m08;
-            edit.m20 = LerpV_unk(atn::Vector3(1.0f, 1.0f, 1.0f), edit.m20, m04[!m5C].m08);
+            edit.m20 = LerpTo_unk(atn::Vector3(1.0f, 1.0f, 1.0f), edit.m20, m04[!m5C].m08);
             edits.PushBack_unk(edit);
         }
         for (unsigned int i = 0; i < m44[m5C].mSize; i++) {
@@ -129,9 +112,9 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
             bool found = false;
             for (unsigned int j = 0; j < edits.mSize; j++) {
                 if (edits.begin()[j].m00 == m44[m5C][i].m00) {
-                    SetPos_unk(edit, LerpV_unk(edits[j].m08, edit.m08, m04[m5C].m08));
-                    SetRot_unk(edit, LerpV_unk(edits[j].m14, edit.m14, m04[m5C].m08));
-                    SetScale_unk(edit, LerpV_unk(edits[j].m20, edit.m20, m04[m5C].m08));
+                    SetPos_unk(edit, LerpTo_unk(edits[j].m08, edit.m08, m04[m5C].m08));
+                    SetRot_unk(edit, LerpTo_unk(edits[j].m14, edit.m14, m04[m5C].m08));
+                    edit.m20 = LerpTo_unk(edits[j].m20, edit.m20, m04[m5C].m08);
                     edits[j] = edit;
                     found = true;
                     break;
@@ -140,7 +123,7 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
             if (!found) {
                 edit.m08 *= m04[m5C].m08;
                 edit.m14 *= m04[m5C].m08;
-                edit.m20 = LerpV_unk(atn::Vector3(1.0f, 1.0f, 1.0f), edit.m20, m04[m5C].m08);
+                edit.m20 = LerpTo_unk(atn::Vector3(1.0f, 1.0f, 1.0f), edit.m20, m04[m5C].m08);
                 edits.PushBack_unk(edit);
             }
         }
@@ -152,9 +135,9 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
                     pose = &nodes[index];
                     pose->m00 = 0;
                     fn_80099010(pose, node);
-                    pose->m04 += edits[j].m08;
+                    pose->mPos += edits[j].m08;
                     RotateBy_unk(pose->m10, edits[j].m14);
-                    ScaleBy_unk(nodes[index].m20, edits[j].m20);
+                    ScaleVec_unk(nodes[index].mScale, edits[j].m20);
                     break;
                 }
             }
@@ -309,19 +292,13 @@ void CharaFaceControl::SetMotion(int motion, bool eyes, bool head, bool hair,
 static inline int NodeCount_unk(const atn::SimpleArray<int>& nodes) {
     return nodes.mSize;
 }
-static inline void ResizeNodes_unk(atn::SimpleArray<int>& nodes, int n) {
-    nodes.Resize_unk(n, 0);
-}
-static inline void CopyNodes_unk(atn::SimpleArray<int>& dst, const atn::SimpleArray<int>& src) {
-    for (unsigned int i = 0; i < dst.mSize; i++) {
-        dst.mData[i] = src[i];
-    }
-}
 static inline void CopyKey_unk(CharaFaceControl::MotionPart& dst, const CharaFaceControl::MotionPart& src) {
     dst.m00 = src.m00;
     dst.m04 = src.m04;
-    ResizeNodes_unk(dst.m08, NodeCount_unk(src.m08));
-    CopyNodes_unk(dst.m08, src.m08);
+    dst.m08.Resize_unk(NodeCount_unk(src.m08), 0);
+    for (unsigned int i = 0; i < dst.m08.mSize; i++) {
+        dst.m08.mData[i] = src.m08[i];
+    }
 }
 static inline void SetKeys_unk(atn::SimpleArray<CharaFaceControl::MotionPart>& dst,
                                const atn::SimpleArray<CharaFaceControl::MotionPart>& src) {

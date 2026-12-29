@@ -1,6 +1,7 @@
 // atn/PostFxGodRay.cpp: light shaft post effect (radial blur of the bright parts of the frame from the
 // screen position of the light).
 #include "atn/PostFx.h"
+#include "atn/RenderSystem_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/PostFxGodRay.h"
 #include "math/VecAssign_unk.h"
@@ -12,27 +13,10 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "atn/RenderSetting_unk.h"
+#include "atn/Lerp_unk.h"
+#include "sdk/mtx.h"
+#include "atn/Helpers_unk.h"
 
-extern "C" void GXSetIndTexOrder(int stage, int coord, int map);
-extern "C" void GXSetIndTexCoordScale(int stage, int scaleS, int scaleT);
-extern "C" void GXSetIndTexMtx(int id, const float offset[2][3], signed char scaleExp);
-extern "C" void GXSetTevIndWarp(int stage, int indStage, unsigned char signedOffset, unsigned char replaceMode,
-                                int matrix);
-extern "C" unsigned int GXGetTexObjFmt(const GXTexObj* obj);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" void PSMTXTranspose(const Mtx src, Mtx dst);
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-
-
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-
-
-extern "C" void fn_800C0D4C(void* image, int format, int width, int height); // inferred: converts to texture tiles
-extern "C" void fn_800A981C(GXTexObj* src, void* dst, int width, int height, int format, const float* weights,
-                            int forward, float dx, float dy);
 
 using namespace atn;
 
@@ -49,15 +33,10 @@ float gGodRayRectMaxY_unk = 0.0f;
 float gGodRayIndScale_unk = 0.5f;
 int gGodRayIndExp_unk = 1;
 
-// inferred: max that returns a reference (std::max)
-static inline const float& MaxRef_unk(const float& a, const float& b) {
-    return a < b ? b : a;
-}
-
 // inferred: the texture is ready (name invented)
 inline bool IsLoaded_unk(Texture_unk& tex) {
     return tex.mImage != 0 ||
-           (tex.fn_800D59B8() == 0 && ((LoadHandle*)&tex.m20)->fn_80473EFC() == 3);
+           (tex.fn_800D59B8() == 0 && tex.m20.fn_80473EFC() == 3);
 }
 
 // inferred: one radial blur pass of src into dst around (cx, cy)
@@ -99,7 +78,7 @@ extern "C" void fn_800AE568(GXTexObj* src, void* dst, int w, int h, int fmt, flo
             float mx = m[0][0];
             for (int k = 0; k < 2; k++) {
                 for (int j = 0; j < 3; j++) {
-                    mx = MaxRef_unk(mx, m[k][j]);
+                    mx = Max_unk(mx, m[k][j]);
                 }
             }
             if (mx >= 1.0f || mx < -1.0f) {
@@ -170,10 +149,6 @@ extern "C" void fn_800AE568(GXTexObj* src, void* dst, int w, int h, int fmt, flo
     GXSetTevDirect(3);
 }
 
-// inferred: a plain texture object (the sizes as int; name invented)
-static inline void InitTex_unk(GXTexObj* obj, void* image, int w, int h, int fmt) {
-    GXInitTexObj(obj, image, w, h, fmt, 0, 0, 0);
-}
 // inferred: size and format of a texture (names invented)
 static inline int TexW_unk(const Texture_unk* t) {
     return GXGetTexObjWidth(&t->mObj);
@@ -195,27 +170,11 @@ extern "C" void fn_800AECD4(Texture_unk* tex, float value) {
         }
     }
     data[w * h - 1] = 0xFF;
-    fn_800C0D4C(tex->mImage, TexF_unk(tex), TexW_unk(tex), TexH_unk(tex));
-    InitTex_unk(&tex->mObj, tex->mImage, TexW_unk(tex), TexH_unk(tex),
-                TexF_unk(tex));
+    fn_800C0D4C((unsigned char*)tex->mImage, TexF_unk(tex), TexW_unk(tex), TexH_unk(tex));
+    GXInitTexObj(&tex->mObj, tex->mImage, TexW_unk(tex), TexH_unk(tex), TexF_unk(tex), 0, 0, 0);
     GXInitTexObjLOD(&tex->mObj, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
 }
 
-
-// inferred: scaled color (the intensity is loaded before the components, 0x800AFB84); in this file so that
-// the other units that include atn/PostFxGodRay.h keep their numbering
-inline GodRayColor_unk operator*(const GodRayColor_unk& c, float s) {
-    return GodRayColor_unk(c.r * s, c.g * s, c.b * s, c.a * s);
-}
-
-inline GXColor ToGXColor_unk(const GodRayColor_unk& c) {
-    GXColor r;
-    r.r = 255.0f * c.r;
-    r.g = 255.0f * c.g;
-    r.b = 255.0f * c.b;
-    r.a = 255.0f * c.a;
-    return r;
-}
 
 // inferred: name invented
 inline bool IsZero2_unk(const Vector3& v) {
@@ -470,7 +429,8 @@ void PostFxGodRay::vf10(RenderManager* view) {
     lbl_8087EEE0->fn_80075F58(0, 0, fullW, fullH);
     atn::RenderManager::instance_->fn_800BFB70();
     if (lbl_8087EFA8->m264.mDebug != 0) {
-        lbl_8087EEB0->fn_8005DF90(-1, &atn::RenderManager::instance_->m77C, 0, 16.0f, 16.0f, 0.0f, (float)fullW / 3.0f, (float)fullH / 3.0f);
+        lbl_8087EEB0->fn_8005DF90(-1, &atn::RenderManager::instance_->m77C, 0, 16.0f, 16.0f, 0.0f, (float)fullW / 3.0f,
+                                  (float)fullH / 3.0f);
         lbl_8087EEB0->fn_8005DF90(-1, &m08, 0, 16.0f, 32.0f + (float)fullH / 3.0f, 0.0f, (float)fullW / 3.0f, (float)fullH / 3.0f);
     }
 }

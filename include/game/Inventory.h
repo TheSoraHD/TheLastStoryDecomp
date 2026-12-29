@@ -181,4 +181,16 @@ public:
     static Inventory* instance_;
 };
 
+extern "C" int fn_80444CF8(wchar_t* text, int code, int count, int rare); // inferred: item name
+
+// inferred: number of dyes of the kind `kind` in the bag (name invented)
+static inline int GetDyeCount_unk(int kind) {
+    Inventory* inv = Inventory::instance_;
+    return inv->fn_804444E8(inv->fn_80444A50(kind));
+}
+
+extern "C" void fn_80449448(int* a, int* b, int level, int other);
+extern "C" int fn_80444EFC(CharaTask* chara);
+extern "C" void fn_804491F4(int* a, int* b, int level, int exp, int arg4, float rate);
+
 #endif

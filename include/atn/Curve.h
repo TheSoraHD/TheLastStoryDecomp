@@ -8,7 +8,7 @@ extern "C" double cos(double x);
 
 namespace atn {
 
-// inferred: curve y = f(x) that keeps its integral and its derivative; member names invented
+// codegen: curve y = f(x) that keeps its integral and its derivative; member names invented
 // The weak copies checked_delete<Curve>, ~Curve and the scoped_ptr resets of vf08/vf0C expand the
 // mutually recursive inlines ~scoped_ptr -> checked_delete -> ~Curve as deep as MWCC Wii/1.5 does
 // (Wii/1.0-1.3 stop earlier): the unit is built with Wii/1.5 (game_units.json).

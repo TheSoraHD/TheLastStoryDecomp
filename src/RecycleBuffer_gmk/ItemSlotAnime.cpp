@@ -18,13 +18,15 @@
 #include "MP/MpSession_unk.h"
 #include <string.h>
 #include "game/BattleTask.h"
-#include "game/DamageResult_unk.h"
+#include "game/DamageCalc_unk.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "db/TreasureBoxTable_unk.h"
+#include "atn/SoundRef.h"
+#include "game/PlayerManager.h"
+#include "db/ItemRare_unk.h"
+#include <stdlib.h>
+#include "gmk/DropItem.h"
 
-extern "C" bool fn_80213E60(ItemParamEntry_unk* item, int kind, int sub, int num); // inferred: db/ItemRare_unk.cpp
-extern "C" GameTask* lbl_8087F430; // inferred: the field task
-extern "C" int fn_8040B394(int item); // inferred: kind of an item (gmk/DropItem.cpp)
 
 
 // inferred: entry of RecycleBuffer (0x84 bytes; empty destructor 0x8044E158, cleared by 0x8044E198); names
@@ -68,7 +70,7 @@ class RecycleBuffer : public atn::Task {
 public:
     RecycleBuffer(atn::Task* parent) : atn::Task(parent), mNum(0), m4C(0), mEntries(0) {}
 
-    // inferred: reallocates the pool for n entries (inlined in ItemSlotAnime::fn_8044D9BC); name invented
+    // codegen: reallocates the pool for n entries (inlined in ItemSlotAnime::fn_8044D9BC); name invented
     void Resize_unk(unsigned int n) {
         if (mNum != n) {
             mNum = 0;
@@ -135,7 +137,7 @@ public:
 
 namespace gmk {
 
-// inferred: the pool of the item animations (vtable 0x8078F388, instance lbl_8087F4F8)
+// codegen: the pool of the item animations (vtable 0x8078F388, instance lbl_8087F4F8)
 class ItemSlotAnimeBuffer : public RecycleBuffer<ItemSlotAnime> {
 public:
     ItemSlotAnimeBuffer(atn::Task* parent) : RecycleBuffer<ItemSlotAnime>(parent) {}
@@ -182,7 +184,7 @@ struct ItemSlotRecord_unk {
 static inline void CopyItems_unk(ItemSlotList_unk& list, const ItemSlotRecord_unk* rec) {
     list.clear();
     const ItemSlotList_unk& src = rec->mList;
-    for (unsigned int i = 0; i < src.mSize; i++) {
+    for (unsigned int i = 0; i < src.size(); i++) {
         const ItemSlotDraw_unk& draw = src.mData[i];
         if (list.size() < 384) {
             list.push_back(draw);
@@ -281,13 +283,10 @@ public:
 
 } // namespace gmk
 
-extern "C" gmk::ItemSlotAnimeBuffer* lbl_8087F4F8; // inferred: instance of the buffer
 gmk::ItemSlotAnimeBuffer* lbl_8087F4F8; // .sbss of this unit
 
-extern "C" gmk::ItemSlotTextCache* lbl_8087F4FC; // inferred: instance of gmk::ItemSlotTextCache
 gmk::ItemSlotTextCache* lbl_8087F4FC; // .sbss of this unit
 static inline gmk::ItemSlotTextCache*& TextCache_unk() { return lbl_8087F4FC; } // name invented
-
 
 
 namespace gmk {
@@ -499,9 +498,6 @@ int ItemSlotAnime::fn_8044E610() {
 }
 
 
-
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-
 // inferred: shows the rare item at once
 void ItemSlotAnime::fn_8044E644() {
     if (mFlag31) {
@@ -513,7 +509,7 @@ void ItemSlotAnime::fn_8044E644() {
         m00->m00->mFrame = 0.0f;
         m00->m00->mSpeed = 1.0f;
         for (int i = 0; i < 3; i++) {
-            D2A_TaskInstance32_unk* t = m00->m04[(unsigned int)i];
+            D2A_TaskInstance32_unk* t = m00->m04[i];
             t->mFrame = i * 3.0f + 2.0f;
             t->mSpeed = 1.0f;
         }
@@ -618,7 +614,7 @@ void ItemSlotAnime::fn_8044EA34(int shown) {
 
 // inferred: the layout animation of `task` reached its last frame (name invented)
 static inline bool IsAnimeEnd_unk(D2A_TaskInstance32_unk* task) {
-    return task->mFrame >= ((D2A_TaskInstance32_unk*)task)->GetEndFrame();
+    return task->mFrame >= task->GetEndFrame();
 }
 
 // inferred: states 5-6 (item shown), as ItemSlotAnime::IsState56_unk but on a non-const object (the original
@@ -627,7 +623,7 @@ static inline bool IsShown_unk(const ItemSlotAnime* anime) {
     return anime->mState == 5 || anime->mState == 6;
 }
 
-// inferred: const (the original loads mState before saving r31)
+// codegen: const (the original loads mState before saving r31)
 // inferred: the animation of the item can be skipped (loading, or the slots of states 5-6 finished)
 int ItemSlotAnime::fn_8044EEC0() const {
     if (mState == 1) {
@@ -802,21 +798,21 @@ void ItemSlotAnime::fn_8044F96C() {
         atn::FixedArray_unk<D2A_TaskInstance32_unk*, 16>& t1 = m00->mTasks;
         for (D2A_TaskInstance32_unk** it = t1.begin(); it != t1.end(); it++) {
             if (*it != 0) {
-                ((D2A_TaskInstance32_unk*)*it)->SetValue1_unk(sPosPane, 1, y);
+                (*it)->SetValue1_unk(sPosPane, 1, y);
             }
         }
         float sx = mScale;
         atn::FixedArray_unk<D2A_TaskInstance32_unk*, 16>& t2 = m00->mTasks;
         for (D2A_TaskInstance32_unk** it = t2.begin(); it != t2.end(); it++) {
             if (*it != 0) {
-                ((D2A_TaskInstance32_unk*)*it)->SetValue1_unk(sPosPane, 2, sx);
+                (*it)->SetValue1_unk(sPosPane, 2, sx);
             }
         }
         float sy = mScale;
         atn::FixedArray_unk<D2A_TaskInstance32_unk*, 16>& t3 = m00->mTasks;
         for (D2A_TaskInstance32_unk** it = t3.begin(); it != t3.end(); it++) {
             if (*it != 0) {
-                ((D2A_TaskInstance32_unk*)*it)->SetValue1_unk(sPosPane, 3, sy);
+                (*it)->SetValue1_unk(sPosPane, 3, sy);
             }
         }
     }
@@ -842,7 +838,7 @@ void ItemSlotAnime::fn_8044F96C() {
             if (m00->m00->mFrame >= 10.0f) {
                 slot->MeltTask();
                 for (int j = 0; j < 7; j++) {
-                    ((D2A_TaskInstance32_unk*)slot)->SetText_unk(sSlotTextPanes[j], mTexts[i].mStr);
+                    slot->SetText_unk(sSlotTextPanes[j], mTexts[i].mStr);
                 }
             }
         }
@@ -856,7 +852,7 @@ void ItemSlotAnime::fn_8044F96C() {
                 D2A_TaskInstance32_unk* arrow = m00->m14[(unsigned int)i];
                 arrow->MeltTask();
                 if (mState == 4 || i != 1) {
-                    ((D2A_TaskInstance32_unk*)arrow)->SetText_unk(sArrowPane, mTexts[i].mStr);
+                    arrow->SetText_unk(sArrowPane, mTexts[i].mStr);
                 } else {
                     ClearText_unk(arrow, sArrowPane);
                 }
@@ -873,9 +869,9 @@ void ItemSlotAnime::fn_8044F96C() {
                     m00->m14[(unsigned int)i]->SetValue3_unk(sColorPane, alpha, 0);
                 }
                 for (int i = 0; i < 3; i++) {
-                    ((D2A_TaskInstance32_unk*)ok)->SetValue3_unk(sOkColorPanes[i], alpha, 0);
+                    ok->SetValue3_unk(sOkColorPanes[i], alpha, 0);
                     if (mFlag29 || i != 0) {
-                ((D2A_TaskInstance32_unk*)ok)->SetText_unk(sOkTextPanes[i], mTexts[1].mStr);
+                ok->SetText_unk(sOkTextPanes[i], mTexts[1].mStr);
             } else {
                 ClearText_unk(ok, sOkTextPanes[i]);
             }
@@ -896,9 +892,9 @@ void ItemSlotAnime::fn_8044F96C() {
             m00->m14[(unsigned int)i]->SetValue3_unk(sColorPane, alpha, 0);
         }
         for (int i = 0; i < 3; i++) {
-            ((D2A_TaskInstance32_unk*)ok)->SetValue3_unk(sOkColorPanes[i], 200.0f, 0);
+            ok->SetValue3_unk(sOkColorPanes[i], 200.0f, 0);
             if (mFlag29 || i != 0) {
-                ((D2A_TaskInstance32_unk*)ok)->SetText_unk(sOkTextPanes[i], mTexts[1].mStr);
+                ok->SetText_unk(sOkTextPanes[i], mTexts[1].mStr);
             } else {
                 ClearText_unk(ok, sOkTextPanes[i]);
             }
@@ -907,26 +903,15 @@ void ItemSlotAnime::fn_8044F96C() {
         D2A_TaskInstance32_unk* pop = PopTask_unk();
         pop->MeltTask();
         for (int i = 0; i < 3; i++) {
-            ((D2A_TaskInstance32_unk*)pop)->SetText_unk(sPopTextPanes[i], mTexts[0].mStr);
+            pop->SetText_unk(sPopTextPanes[i], mTexts[0].mStr);
         }
     }
 }
 
 } // namespace gmk
 
-extern "C" void fn_80444CF8(wchar_t* text, int item, int count, int rare); // inferred: item name
 
 namespace gmk {
-
-// inferred: writes the name of the current item to the line `line` (name invented)
-static inline void SetItemLine_unk(ItemSlotAnime* anime, int line) {
-    wchar_t text[64];
-    memset(text, 0, sizeof(text));
-    if (anime->m20 != 0) {
-        fn_80444CF8(text, anime->m20->mId, anime->m24, anime->mFlag30);
-    }
-    anime->mTexts[line] = text;
-}
 
 // inferred: updates the texts of the step: states 3-4 push a new line, state 7 replaces the first line,
 // the others the second
@@ -951,26 +936,22 @@ void ItemSlotAnime::fn_80450590() {
                 mTexts[1] = line;
             }
         } else {
-            SetItemLine_unk(this, 0);
+            wchar_t text[64];
+            memset(text, 0, sizeof(text));
+            if (m20 != 0) {
+                fn_80444CF8(text, m20->mId, m24, mFlag30);
+            }
+            mTexts[0] = text;
         }
     }
 }
 
 } // namespace gmk
 
-class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
-extern "C" HitInfo_unk* fn_80219E6C(int id);                                     // inferred: skill data
-extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
-extern "C" unsigned char lbl_807C6B90[]; // inferred: default parameters of fn_8003EA3C
-
 namespace gmk {
 
 // inferred: leader of the party and kind of an item (names invented)
 static inline PlayerTask* Leader_unk() { return lbl_8087F8A0->mHead; }
-static inline int KindOf_unk(const ItemParamEntry_unk* item) { return item->mItemKind; }
 // inferred: gives the item to the party: money, a skill used on the leader, or an item of the inventory;
 // then the messages
 void ItemSlotAnime::fn_80450778() {
@@ -988,7 +969,7 @@ void ItemSlotAnime::fn_80450778() {
         HitInfo_unk* skill = m20->mC4 > 0 ? fn_80219E6C(m20->mC4) : 0;
         if (leader != 0 && skill != 0 && (lbl_8087F610 == 0 || leader->CanAct_unk())) {
             DamageResult_unk result;
-            fn_8003EA3C(&result, skill, leader, leader, 0, lbl_807C6B90, 0, 0);
+            fn_8003EA3C(&result, skill, leader, leader, 0, &lbl_807C6B90, 0, 0);
             BattleTask* effect = lbl_8087F048;
             if (effect != 0) {
                 effect->fn_80108C10(&result, leader->vfAC(), 0, 0, 0, 1);
@@ -1051,14 +1032,18 @@ extern "C" void fn_80450B44() {
 }
 
 extern "C" int fn_80450B60(int value) {
-    unsigned int index = value - 0x2711;
-    if (index > 7) {
-        if (value != 0x271A) {
-            goto rejected;
-        }
+    switch (value) {
+    case 0x2711:
+    case 0x2712:
+    case 0x2713:
+    case 0x2714:
+    case 0x2715:
+    case 0x2716:
+    case 0x2717:
+    case 0x2718:
+    case 0x271A:
+        return 1;
     }
-    return 1;
-rejected:
     return 0;
 }
 
@@ -1099,25 +1084,23 @@ extern "C" int fn_80450B84(int table, int item, int arg) {
     return 0;
 }
 
-extern "C" int fn_80206B68();                 // inferred: number of weapons
 #include "db/EquipParam_unk.h"
-extern "C" int rand();
 
 // inferred: writes in `text` the name of the item drawn for the current step: from the treasure
 // table m28 (weighted by the rates, through the cache), else a random weapon, equipment or item of
 // the same kind as m20; 0 when there is no item
 int gmk::ItemSlotAnime::fn_804515A8(wchar_t* text) {
-    if (this->m20 == 0 || text == 0) {
+    if (m20 == 0 || text == 0) {
         return 0;
     }
-    if (this->m28 > 0) {
-        TreasureBox_unk* box = fn_8021E444(this->m28);
+    if (m28 > 0) {
+        TreasureBox_unk* box = fn_8021E444(m28);
         if (box != 0) {
             int index;
             ItemSlotList_unk list;
             gmk::ItemSlotTextCache* cache = TextCache_unk();
             if (cache != 0) {
-                cache->FindRecord_unk(index, this->m28, this->mFlag24 ? this->m20->mId : 0, !this->mFlag24);
+                cache->FindRecord_unk(index, m28, mFlag24 ? m20->mId : 0, !mFlag24);
                 if (index >= 0) {
                     CopyItems_unk(list, &cache->mRecords[index]);
                 }
@@ -1145,25 +1128,25 @@ int gmk::ItemSlotAnime::fn_804515A8(wchar_t* text) {
                 for (unsigned int k = 0; k < list.size(); k++) {
                     const ItemSlotDraw_unk* p = &list.mData[k];
                     if (r < p->mWeight) {
-                        fn_80444CF8(text, p->mCode, p->mCount, this->mFlag30);
+                        fn_80444CF8(text, p->mCode, p->mCount, mFlag30);
                         break;
                     }
                     r -= p->mWeight;
                 }
             } else {
-                int saved = this->m28;
-                this->m28 = 0;
+                int saved = m28;
+                m28 = 0;
                 fn_804515A8(text);
-                this->m28 = saved;
+                m28 = saved;
             }
         }
-    } else if (fn_80206B9C(this->m20->mId)) {
+    } else if (fn_80206B9C(m20->mId)) {
         WeaponParamEntry_unk* weapon = fn_80206B70(rand() % fn_80206B68());
-        if (!this->mFlag30) {
+        if (!mFlag30) {
             rand();
         }
-        fn_80444CF8(text, weapon->fn_80206BE4(), 1, this->mFlag30);
-    } else if (fn_8020EF04(this->m20->mId)) {
+        fn_80444CF8(text, weapon->fn_80206BE4(), 1, mFlag30);
+    } else if (fn_8020EF04(m20->mId)) {
         EquipParamEntry_unk* entry = fn_8020EE60(rand() % fn_8020EE58());
         if (entry->mKind == 2) {
             entry = fn_8020ED84(0, entry->mId);
@@ -1171,14 +1154,14 @@ int gmk::ItemSlotAnime::fn_804515A8(wchar_t* text) {
             entry = fn_8020ED84(1, entry->mId);
         }
         fn_80444CF8(text, entry->fn_8020EF80(), 1, 1);
-    } else if (this->m20->mId == 10004) {
-        int count = MAX(this->m24 * (rand() % 5 - 2), 1);
-        fn_80444CF8(text, this->m20->mId, rand() % count, 1);
-    } else if (this->m20->mId == 10009) {
-        fn_80444CF8(text, this->m20->mId, this->m24, 1);
+    } else if (m20->mId == 10004) {
+        int count = MAX(m24 * (rand() % 5 - 2), 1);
+        fn_80444CF8(text, m20->mId, rand() % count, 1);
+    } else if (m20->mId == 10009) {
+        fn_80444CF8(text, m20->mId, m24, 1);
     } else {
         ItemParamEntry_unk* data = fn_802114E0(rand() % fn_802114D8());
-        fn_80444CF8(text, data->mId, rand() % (this->m24 * 5), 1);
+        fn_80444CF8(text, data->mId, rand() % (m24 * 5), 1);
     }
     return 1;
 }

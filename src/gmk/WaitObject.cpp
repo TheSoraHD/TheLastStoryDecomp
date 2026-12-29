@@ -14,38 +14,25 @@
 #include "atn/RenderManager.h"
 #include "game/MapTask.h"
 #include "game/BattleTask.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "sdk/msl.h"
+#include <stdlib.h>
+#include <math.h>
+#include "atn/EffectApi_unk.h"
+#include "game/PlayerManager.h"
+#include "macros.h"
+#include "gmk/GimmickHelpers_unk.h"
 
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" int sprintf(char* dst, const char* fmt, ...);
-extern "C" double cos(double x);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" int rand();
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-// inferred: field (lbl_8087F430); class unknown
-extern "C" GameTask* lbl_8087F430;
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
-class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
+#include "db/HairBackControl_unk.h"
 // inferred: clamps (MAX/MIN macros: the value is computed again; names invented)
-#define Max_unk(a, b) ((a) > (b) ? (a) : (b))
-#define Min_unk(a, b) ((a) < (b) ? (a) : (b))
 // inferred: area of a trigger (WaitTrigger_unk::m08; names invented)
 struct WaitArea_unk {
     float mRadius;    // 0x08
     float mValue;     // 0x0C: inferred: minimum of CharaTask::m570 for type 3, frames for type 1
     float mAngle;     // 0x10: inferred: half angle of the view cone in degrees (0: all around)
 };
-// debug menu (see gmk/Cannon.cpp); lbl_8087EF10 is declared in the headers
 
 namespace gmk {
 
@@ -129,10 +116,8 @@ inline void SetColliMtx_unk(boost::scoped_ptr<atn::ColliObject>& colli, const at
 
 void WaitObject::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
-    SetColliMtx_unk(mColli, *(atn::Matrix3x4*)mModel.mMtx.m);
+    UpdateMainModel_unk(this);
+    SetColliMtx_unk(mColli, mModel.mMtx);
     if (mColli) {
         mColli->mFlags |= 1;
     }
@@ -147,7 +132,7 @@ void WaitObject::vf10() {
         return;
     }
     atn::Vector3 d = atn::RenderManager::instance_->mCamera.mPos - m6C;
-    float dist = PSVECSquareMag(&d);
+    float dist = d.LengthSq_unk();
     if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0 && lbl_8087F430->GetCurrentMap()->mType == 1 &&
         dist > 360000.0f) {
         return;
@@ -156,10 +141,10 @@ void WaitObject::vf10() {
         return;
     }
     if ((mStates[m54].mFlags & 8) == 8) {
-        float rate = Min_unk(Max_unk((float)m7F8 / mStates[m54].m24, 0.0f), 1.0f);
+        float rate = MIN(MAX((float)m7F8 / mStates[m54].m24, 0.0f), 1.0f);
         m6C = m7FC + mStates[m54].mMove * rate;
     } else if ((mStates[m54].mFlags & 0x10) == 0x10) {
-        float rate = Min_unk(Max_unk(1.0f - (float)m7F8 / mStates[m54].m24, 0.0f), 1.0f);
+        float rate = MIN(MAX(1.0f - (float)m7F8 / mStates[m54].m24, 0.0f), 1.0f);
         m6C = m7FC + mStates[m54].mMove * rate;
     } else {
         m6C = m7FC;
@@ -169,19 +154,15 @@ void WaitObject::vf10() {
     } else {
         m78 = m808;
     }
-    if (vf38() != 0) {
-        fn_803ED5D0(vf38());
-    }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    PlaceMainModel_unk(this);
+    UpdateMainModel_unk(this);
     if (mColli) {
-        mColli->SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+        mColli->SetMtx_unk(mModel.mMtx);
     }
     m7F8++;
     int trigger = fn_8041AAC0();
     if (trigger >= 0) {
-        GimmickMsg_unk msg(mTriggers.mData[trigger].mNext);
+        GimmickMsg_unk msg(mTriggers[trigger].mNext);
         vf40(&msg);
     }
 }
@@ -216,7 +197,7 @@ int WaitObject::vf1C() {
 // position and sphere) and the TRIGGER values are an array of the trigger (addressed from +8).
 void WaitObject::vf20() {
     char path[0x100];
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -259,7 +240,7 @@ void WaitObject::vf20() {
                     PSMTXRotRad(rot.m, 'y', m78.y);
                     PSMTXMultVec(rot.m, &pos, &pos);
                     pos += m6C;
-                    atn::ColliSphere::Sphere_unk sphere;
+                    atn::Sphere sphere;
                     __VecCopy(&sphere.mCenter.x, &pos.x);
                     sphere.mRadius = fn_800DC288(csv.fn_8005B9CC());
                     if (sphere.mRadius > 0.0f) {
@@ -308,9 +289,9 @@ void WaitObject::vf20() {
             mTriggers.push_back(trigger);
         } else if (strcmp(field, "ROTATION") == 0) {
             atn::Vector3 rot;
-            rot.x = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
-            rot.y = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
-            rot.z = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+            rot.x = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
+            rot.y = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
+            rot.z = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
             m78 += rot;
         } else if (strcmp(field, "SCALE") == 0) {
             atn::Vector3 scale;
@@ -339,7 +320,7 @@ int WaitAreaTest_unk<T>::InArea_unk(WaitObject* object, CharaManager<T>* manager
     float deg = area->mAngle;
     float radius = area->mRadius;
     float value = area->mValue;
-    float angle = 0.017453292f * deg;
+    float angle = atn::DegToRad_unk(deg);
     if (angle <= 0.0f) {
         angle = 3.1415927f;
     }
@@ -348,9 +329,9 @@ int WaitAreaTest_unk<T>::InArea_unk(WaitObject* object, CharaManager<T>* manager
     for (; chara != 0; chara = chara->mNext) {
         if (chara->CanAct_unk()) {
             atn::Vector3 d = object->m6C - chara->mPos;
-            float dist = PSVECSquareMag(&d);
+            float dist = d.LengthSq_unk();
             if (dist > zero) {
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
             }
             if (dist < radius * radius && PSVECDotProduct(&dir, &d) >= (float)cos(angle) &&
                 (trigger->mType != 3 || chara->m570 > value)) {
@@ -394,7 +375,7 @@ int WaitObject::vf40(GimmickMsg_unk* msg) {
         if (vf5C() != 0 && state->mColli != 0) {
             state->mColli->mFlags |= 1;
         }
-        for (unsigned int i = 0; i < mTriggers.mSize; i++) {
+        for (unsigned int i = 0; i < mTriggers.size(); i++) {
             WaitTrigger_unk* t = &mTriggers.mData[i];
             if (t->mState == m54 && t->mType == 1) {
                 WaitArea_unk* area = (WaitArea_unk*)t->m08;
@@ -432,7 +413,7 @@ int WaitObject::vf44(GimmickHitMsg_unk* msg) {
     if (vf5C() == 0) {
         return 0;
     }
-    for (unsigned int i = 0; i < mTriggers.mSize; i++) {
+    for (unsigned int i = 0; i < mTriggers.size(); i++) {
         WaitTrigger_unk* t = &mTriggers.mData[i];
         if (t->mState != m54 || t->mType != 5 || !IsSet_unk(mStates[m54].mColli)) {
             continue;
@@ -459,7 +440,7 @@ int WaitObject::vf44(GimmickHitMsg_unk* msg) {
 // character in the area, 6 no character in the area
 int WaitObject::fn_8041AAC0() {
     int found = -1;
-    for (unsigned int i = 0; i < mTriggers.mSize; i++) {
+    for (unsigned int i = 0; i < mTriggers.size(); i++) {
         WaitTrigger_unk* t = &mTriggers.mData[i];
         if (t->mState != m54) {
             continue;
@@ -503,7 +484,7 @@ void WaitObject::vf70(int state) {
 
 // inferred: a trigger of the state waits for type 4 (the state is read through a reference)
 inline int HasTrigger4_unk(WaitObject* obj, const int& state) {
-    for (unsigned int i = 0; i < obj->mTriggers.mSize; i++) {
+    for (unsigned int i = 0; i < obj->mTriggers.size(); i++) {
         WaitTrigger_unk& t = obj->mTriggers.mData[i];
         if (t.mState == state && t.mType == 4) {
             return 1;
@@ -521,14 +502,14 @@ int WaitObject::vf60() {
 int WaitObject::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag) {
     if (vf60() != 0 && flag == 0) {
         atn::Vector3 d = m6C - *pos;
-        float dist = PSVECSquareMag(&d);
+        float dist = d.LengthSq_unk();
         if (dist > 0.0f) {
-            PSVECNormalize(&d, &d);
+            d.Normalize_unk();
         }
-        for (unsigned int i = 0; i < mTriggers.mSize; i++) {
+        for (unsigned int i = 0; i < mTriggers.size(); i++) {
             WaitTrigger_unk& t = mTriggers.mData[i];
             if (t.mState == m54 && t.mType == 4) {
-                float radius = *(float*)t.m08;
+                float radius = *t.m08;
                 if (dist < radius * radius) {
                     return PSVECDotProduct(&d, dir) > 0.5f;
                 }
@@ -539,7 +520,7 @@ int WaitObject::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag)
 }
 
 void WaitObject::vf4C(CharaTask* chara) {
-    for (unsigned int i = 0; i < mTriggers.mSize; i++) {
+    for (unsigned int i = 0; i < mTriggers.size(); i++) {
         WaitTrigger_unk& t = mTriggers.mData[i];
         if (t.mState == m54 && t.mType == 4) {
             GimmickMsg_unk msg(t.mNext);
@@ -549,7 +530,7 @@ void WaitObject::vf4C(CharaTask* chara) {
 }
 
 const atn::ColliBase* WaitObject::vf50() const {
-    for (unsigned int i = 0; i < mTriggers.mSize; i++) {
+    for (unsigned int i = 0; i < mTriggers.size(); i++) {
         const WaitTrigger_unk& t = mTriggers.mData[i];
         if (t.mState == m54 && t.mType == 5 && IsSet_unk(mStates[m54].mColli)) {
             return ColliOf_unk(mStates[m54]);
@@ -575,25 +556,12 @@ int WaitObject::vf5C() const {
     return vf58() > 0.0f;
 }
 
-// inferred: debug menu group of the gimmick in an inline (the pool address is then built before the
-// group is moved to r3, as in the original); name invented
-static inline atn::MindowsFolder* MenuGroup_unk(WaitObject* self, atn::MindowsFolder* menu, char* name) {
-    if (self->mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        return self->mF0.mRes = menu->fn_8008937C(name);
-    }
-    return 0;
-}
-
 // inferred: debug menu of the object and of the collision targets of the states
 void WaitObject::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
     atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
-    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
-    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80087994("isShow", &m9C, 0, 0);
+    AddBaseMenu_unk(this, group);
     group->fn_800874C8("locData", &m58, 0, 99, 1, 0, 0);
     mB0.fn_803F11F8(group);
     for (int i = 0; i < 7; i++) {

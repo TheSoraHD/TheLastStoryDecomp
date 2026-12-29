@@ -1,6 +1,8 @@
 // inferred file name: from the RTTI of Bullet (vtable 0x80779F10). The boot sequence task before it is
 // game/BootTask.cpp.
 #include "game/GameConfig_unk.h"
+#include "atn/ReleaseAssert_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "db/BulletParam_unk.h"
 #include "math/VecAssign_unk.h"
 #include "atn/Segment_unk.h"
@@ -28,8 +30,11 @@
 #include "game/GameVoice.h"
 #include "atn/FixedArray.h"
 #include "atn/EffectManager.h"
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
+#include "sdk/mtx.h"
+#include <stdlib.h>
+#include "atn/EffectApi_unk.h"
+#include "game/CharaListeners_unk.h"
+#include "game/VecHelpers_unk.h"
 
 Bullet::Bullet()
     : m04(0), m08(0.0f, 0.0f, 0.0f), m14(0.0f, 0.0f, 0.0f), m20(0.0f, 0.0f, 0.0f), m5C(0.1f), m60(0), m64(0),
@@ -39,26 +44,9 @@ Bullet::Bullet()
 
 Bullet::~Bullet() {}
 
-extern "C" GameTask* lbl_8087F430;
 
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: sets the owner of the next effects
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision manager
 
-extern "C" SkillEffectManager* lbl_8087F9E8;
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" int fn_8005361C(atn::ColliResult_unk* result, const atn::ColliCapsuleShape_unk* seg,
-                           const atn::ColliSphereShape_unk* sphere); // inferred: segment against sphere
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, atn::Vector3* axb);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" int rand();
 
 // inferred: sound effects of the bullets
 static const char* const sSeNames_unk[] = {
@@ -66,24 +54,6 @@ static const char* const sSeNames_unk[] = {
 };
 
 extern "C" void fn_800F80B8(atn::Matrix3x4* mtx, const atn::Vector3* rot); // inferred: rotates by the angles
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-
-// inferred: inlined here (the local static is shared with the out-of-line copy in CharaTask.cpp)
-inline CharaListeners_unk* fn_8014F8F4() {
-    static CharaListeners_unk sListeners;
-    return &sListeners;
-}
-// inferred: inlined copy of CharaListeners_unk::fn_8014F860 (name invented)
-static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
-    if (listeners->mEnabled != 0) {
-        for (int i = 0; i < (int)listeners->mList.size(); i++) {
-            CharaListener_unk& listener = listeners->mList[i];
-            if (listener.mId == -1 || id == listener.mId) {
-                listener.mFunc(id, (CharaTask*)chara, arg);
-            }
-        }
-    }
-}
 
 void Bullet::fn_8010EE78(BulletShot_unk* shot, const atn::Vector3* pos, const atn::Vector3* dir, CharaTask* owner,
                          int count, unsigned int flags, float speed) {
@@ -176,7 +146,7 @@ void Bullet::fn_8010F018(const BulletShot_unk* shot, const atn::Vector3* pos, co
     }
 }
 
-// inferred: `shot` is const (the original loads shot->m04 before saving r31)
+// codegen: `shot` is const (the original loads shot->m04 before saving r31)
 void Bullet::fn_8010F26C(const BulletShot_unk* shot) {
     lbl_8087F3C0->mSystem.mLayer = 3;
     if (shot->m04 != 0) {
@@ -208,7 +178,7 @@ void Bullet::fn_8010F41C() {
     lbl_8087F3C0->mSystem.mLayer = 0;
 }
 
-// inferred: over the inline budget as the original (empty asserts in Translate_unk), with the flag tests written
+// codegen: over the inline budget as the original (empty asserts in Translate_unk), with the flag tests written
 // out (the original does not call HasFlag_unk)
 void Bullet::fn_8010F4BC() {
     if (m94 >= 0.0f && (m04 & 0x20) == 0x20 && m9C != 0) {
@@ -245,85 +215,17 @@ inline void atn::Matrix3x4::fn_8010F668() {
     m[2][3] = 0.0f;
 }
 
-// inferred: asserts of the debug build, empty in release: they only count for the inline budget (with them
+// codegen: asserts of the debug build, empty in release: they only count for the inline budget (with them
 // Bullet::fn_8010F4BC goes over it and calls its helpers out of line, as the original)
-#define BULLET_ASSERT_UNK(x) ((void)0)
 inline void atn::Matrix3x4::Translate_unk(const Vector3& v) {
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     Mtx r;
     Mtx t;
     PSMTXTrans(t, v.x, v.y, v.z);
@@ -348,11 +250,6 @@ inline void PlayHitEffect_unk(Bullet* bullet, const atn::Vector3& pos, const atn
                                           bullet->m5C, bullet->m74);
     }
     lbl_8087F430->fn_80373164(bullet->m88, &pos, id);
-}
-
-// inferred: opposite vector (name invented)
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
 }
 
 // inferred: update: removes the bullet when its time is over (with the hit effect of the data),
@@ -440,13 +337,6 @@ void Bullet::vf14(const Mtx m) {
     fn_8010F4BC();
 }
 
-// inferred: cross product (name invented)
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 out;
-    PSVECCrossProduct(&a, &b, &out);
-    return out;
-}
-
 // inferred: hit test against the characters: a bullet that reaches a shield (skill effect with the
 // flag 0x400000) of another side is reflected (or bounced back with vf20), otherwise it tests the
 // collision and hits with fn_80110858
@@ -461,21 +351,21 @@ void Bullet::fn_801100A0() {
             sphere.mCenter = shield->m10;
             sphere.mRadius = 1.1f * (shield->m5C * shield->m28);
             atn::ColliResult_unk res;
-            if ((seg.mStart - seg.mEnd).LengthSq_unk() > 2.0f && fn_8005361C(&res, (const atn::ColliCapsuleShape_unk*)&seg, &sphere) != 0) {
+            if ((seg.mStart - seg.mEnd).LengthSq_unk() > 2.0f && fn_8005361C(&res, &seg, &sphere) != 0) {
                 const atn::Vector3& at = m88->mPos;
                 fn_800C344C(sSeNames_unk[4], &at, 0, -1, 0.75f);
                 atn::Vector3 normal = res.m10 - sphere.mCenter;
-                if (!(atn::Abs_unk(PSVECSquareMag(&normal)) < 1.1920929e-7f)) {
-                    PSVECNormalize(&normal, &normal);
+                if (!(atn::Abs_unk(normal.LengthSq_unk()) < 1.1920929e-7f)) {
+                    normal.Normalize_unk();
                 }
-                PSVECMag(&m20);
+                m20.Length_unk();
                 float dot = PSVECDotProduct(&normal, &m20);
                 atn::Vector3 dir = m20 - normal * 2.0f * dot;
                 dir += m20 * 0.75f;
                 float t = 0.4f * ((float)(rand() % 1001) / 1000.0f) - 0.2f;
                 dir += Cross_unk(m20, atn::Vector3(0.0f, 1.0f, 0.0f)) * t;
-                PSVECNormalize(&dir, &dir);
-                dir *= PSVECMag(&m20);
+                dir.Normalize_unk();
+                dir *= m20.Length_unk();
                 if (HasFlag_unk(0x400)) {
                     vf20(shield->m08, &res.m10, &atn::Vector3(dir));
                     vf0C(1, 0);
@@ -547,16 +437,14 @@ extern "C" int fn_800FDB20(BattleTask* mgr, CharaTask* attacker, CharaTask* char
 extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
                                     const atn::Vector3* pos, const atn::Vector3* rot,
                                     boost::function<void(SkillEffect*)> callback, float rate);
-extern "C" PlayerManager* lbl_8087F8A0;
-extern "C" void PSMTXInverse(const Mtx src, Mtx inv);
 
 // inferred: position and velocity of the bullet in the space of `node`, at most 1.5 from it (name invented)
 inline void Bullet::ToNode_unk(MtxPtr node) {
     atn::Matrix3x4 inv(node);
     PSMTXInverse(inv.m, inv.m);
     PSMTXMultVec(inv.m, &m08, &m08);
-    if (PSVECMag(&m08) > 1.5f) {
-        PSVECNormalize(&m08, &m08);
+    if (m08.Length_unk() > 1.5f) {
+        m08.Normalize_unk();
         m08 *= 1.5f;
     }
     inv.fn_8010F668();
@@ -684,7 +572,7 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
             atn::Vector3 normal(res->m28.x * dot, res->m28.y * dot, res->m28.z * dot);
             atn::Vector3 side = m20 - normal;
             m20 = Neg_unk(normal) * 0.2f + side * 0.2f;
-            m80 = PSVECMag(&m20);
+            m80 = m20.Length_unk();
             m08 = res->m04 + res->m28;
             return;
         }
@@ -692,15 +580,15 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
         m04 |= 0x200000;
         m04 &= ~0x10;
         m04 &= ~2;
-        if (PSVECSquareMag(&m20) > 1.0f) {
+        if (m20.LengthSq_unk() > 1.0f) {
             m20 *= -1.0f;
-            PSVECNormalize(&m20, &m20);
+            m20.Normalize_unk();
         } else {
             m20 = Cross_unk(Front_unk(m9C), atn::Vector3(0.0f, 1.0f, 0.0f)) + Front_unk(m9C);
-            PSVECNormalize(&m20, &m20);
+            m20.Normalize_unk();
         }
         m20 = (m20 + atn::Vector3(0.0f, 2.5f, 0.0f)) * 0.5f;
-        m80 = PSVECMag(&m20);
+        m80 = m20.Length_unk();
         m78 = m68->m44 - 30.0f * m80;
         kind = -1;
         lbl_8087F3C0->mSystem.mLayer = 3;
@@ -729,7 +617,7 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
                 if (d.IsZero_unk()) {
                     atn::VecAssign_unk(d, Front_unk(m9C));
                 } else {
-                    PSVECNormalize(&d, &d);
+                    d.Normalize_unk();
                 }
                 kind = Battle_unk()->fn_800FDB20(m88, m9C, r, m68, m7C, &pos, &d, 10, m5C);
             }
@@ -742,7 +630,7 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
         }
         if (kind >= 0) {
             atn::Vector3 angle = Neg_unk(back).ToRotation_unk();
-            if (kind == 0 && m9C != 0 && (m9C->mStatus.m0C & 0x20) == 0x20) {
+            if (kind == 0 && m9C != 0 && m9C->mStatus.IsState_unk(0x20)) {
                 lbl_8087F048->fn_80101434(&pos, &angle, m68->mC4, 1);
             } else {
                 lbl_8087F048->fn_80101434(&pos, &angle, m68->mC4, kind);
@@ -780,7 +668,7 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
     if ((m04 & 0x20) == 0x20) {
         if (m9C != 0 && m9C->CanAct_unk() && m9C->mFlag22 != 1) {
             atn::Vector3 d = m08 - m14;
-            if (atn::Abs_unk(PSVECSquareMag(&d)) < 1.1920929e-7f) {
+            if (atn::Abs_unk(d.LengthSq_unk()) < 1.1920929e-7f) {
                 d.Set_unk(0.0f, 0.0f, 0.1f);
             }
             m9C->fn_8015076C(m7C, d.GetNormalize() * m5C, pos, 1, 0, 0);
@@ -800,7 +688,7 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
             if (near.size() >= 16) {
                 break;
             }
-            if (p != m88 && !p->fn_8013655C() && (p->mFlags & 4) != 4 && p->m7C != 0) {
+            if (p != m88 && !p->fn_8013655C() && !p->IsFlag_unk(4) && p->m7C != 0) {
                 if ((p->mPos - m88->mPos).LengthSq_unk() < 10000.0f) {
                     near.push_back(p);
                 }

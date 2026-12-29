@@ -16,41 +16,30 @@
 #include "game/CharaManager.h"
 #include <boost/function.hpp>
 #include "game/BattleTask.h"
+#include "MP/Manager2.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayerManager.h"
 SkillEffectManager* lbl_8087F9E8; // .sbss of this unit: the instance
 
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610;                     // inferred: arena mode (see game/CharaTask.cpp)
-extern "C" GameTask* lbl_8087F430;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 typedef EffectColor_unk Color4f_unk;
 struct Motion_unk;
 
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 // inferred: methods of SkillEffect in the auto split before this file
 // inferred: starts it
-extern "C" int fn_8059A298(atn::Vector3* pos, atn::Vector3* rot, int arg); // inferred: reflection test
 namespace atn {
 class EffectManager;
 }
-extern "C" atn::EffectManager* lbl_8087F3C0; // inferred: effect manager of the efp files
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: names the next effect of `owner`
-extern "C" unsigned long strlen(const char* s);
-// inferred: weapon of a character (CharaTask keeps it as chr::CharaPart_unk)
-inline Arms* GetArms_unk(chr::CharaPart_unk* part) {
-    return (Arms*)part;
-}
 // inferred: weapons 406-412 and 883-886 (of each thousand) carry their effects higher (name invented)
 inline bool IsHighArms_unk(CharaTask* chara) {
-    if (chara->m648 == 0 || GetArms_unk(chara->m648)->m274 == 0 || GetArms_unk(chara->m648)->m274->mKind != 0) {
+    if (chara->m648 == 0 || chara->m648->m274 == 0 || chara->m648->m274->mKind != 0) {
         return false;
     }
-    int n = GetArms_unk(chara->m648)->m274->mId % 1000;
+    int n = chara->m648->m274->mId % 1000;
     if ((406 <= n && n <= 412) || (883 <= n && n <= 886)) {
         return true;
     }
@@ -96,16 +85,6 @@ inline Pair_unk<A, B> MakePair_unk(A a, B b) {
     return Pair_unk<A, B>(a, b);
 }
 
-// inferred: kind of the skill, returned as a signed char (lbz and cmpwi without extsb, and the compare
-// scheduled after the copy of the third parameter)
-inline signed char GetKind_unk(HitInfo_unk* hit) {
-    return hit->m02;
-}
-
-// inferred: second bullet of a sub bullet (HitInfo_unk + 0xC8, past the known part of the struct)
-inline int GetC8_unk(HitInfo_unk* hit) {
-    return hit->mC8;
-}
 
 static const char sEfp0[] = "effect/ef_sc001a.efp";
 static const char sEfp1[] = "effect/ef_sc021a.efp";
@@ -133,7 +112,8 @@ static const char* const sEfpName9 = sEfp9;
 static const char* const sEfpName10 = sEfp10;
 static const char* const sEfpName11 = sEfp11;
 static const char* const sEfpName12 = sEfp12;
-extern "C" SkillEffect* fn_8059B66C(SkillEffectManager* self, HitInfo_unk* skill, CharaTask* user, CharaTask* target, const atn::Vector3* pos, const atn::Vector3* rot, boost::function<void(SkillEffect*)> callback, float rate);
+extern "C" SkillEffect* fn_8059B66C(SkillEffectManager* self, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
+    const atn::Vector3* pos, const atn::Vector3* rot, boost::function<void(SkillEffect*)> callback, float rate);
 
 // inferred: empty
 
@@ -301,7 +281,8 @@ void SkillEffectManager::vf14() {
 extern "C" SkillEffect* fn_8059B66C(SkillEffectManager* self, HitInfo_unk* skill, CharaTask* user,
                                    CharaTask* target, const atn::Vector3* pos, const atn::Vector3* rot,
                                    boost::function<void(SkillEffect*)> callback, float rate) {
-    if (GetKind_unk(skill) == 7) {
+    signed char kind = skill->m02;
+    if (kind == 7) {
         self->fn_8059B8A8(skill, user, pos, rot);
     } else {
         SkillEffect* bullet = self->FindFree_unk();
@@ -330,15 +311,15 @@ void SkillEffectManager::fn_8059B8A8(const HitInfo_unk* skill, CharaTask* user, 
         if (bullet != 0 && bullet->IsActive_unk() && (hit->mAC & 0x40) != 0x40) {
             atn::Vector3 d = bullet->m10 - *pos;
             float r = skill->m58 * 0.3f + bullet->m5C * bullet->m28;
-            if (PSVECSquareMag(&d) < r * r) {
+            if (d.LengthSq_unk() < r * r) {
 
                 int hitOwner = 1;
                 if (bullet->m08->fn_8016F3D0(user, 1)) {
                     hitOwner = 0;
                     HitInfo_unk* sub = hit->m70 > 0 ? fn_80219E6C(hit->m70) : 0;
                     if (sub != 0) {
-                        if ((skill->mAC & 0x20) != 0x20 && GetC8_unk(sub) > 0) {
-                            sub = fn_80219E6C(GetC8_unk(sub));
+                        if ((skill->mAC & 0x20) != 0x20 && sub->mC8 > 0) {
+                            sub = fn_80219E6C(sub->mC8);
                         }
                         if (sub->fn_8021A8D0() || sub->fn_8021A918()) {
                             heals.push_back(MakePair_unk(sub, lbl_8087F610 == 0 ? bullet->m08 : user));
@@ -376,7 +357,7 @@ void SkillEffectManager::fn_8059B8A8(const HitInfo_unk* skill, CharaTask* user, 
         }
     }
     for (int i = 0; i < heals.size(); i++) {
-        if (!user->mFlag2 || (heals[i].first)->fn_8021A9CC()) {
+        if (!user->mFlag2 || heals[i].first->fn_8021A9CC()) {
             BattleTask* mgr = lbl_8087F048;
             mgr->fn_800FB4B0(heals[i].second, heals[i].first, mgr->fn_800F8548(), pos, 1, 30, -1, 0);
             if (heals[i].first != 0 && user != 0) {
@@ -411,7 +392,7 @@ void SkillEffectManager::fn_8059B8A8(const HitInfo_unk* skill, CharaTask* user, 
 }
 
 void SkillEffectManager::fn_8059C084(CharaTask* chara) {
-    if ((chara->mFlags & 4) == 4 || chara->mStatus.IsState_unk(0x20)) {
+    if (chara->IsFlag_unk(4) || chara->mStatus.IsState_unk(0x20)) {
         chara->fn_80178A6C();
         return;
     }
@@ -631,13 +612,13 @@ static inline void VecAssign_unk(atn::Vector3& dst, const atn::Vector3& src) {
     dst = src;
 }
 static inline void Play_unk(atn::EffectManager* mgr, atn::EffFile* eff, chr::CharaPart_unk* arms, const atn::Vector3& pos, float scale) {
-    mgr->fn_8023A680(eff, -1, 3, (atn::Model*)&arms->mModel, &pos, 0, 0, 0, -1, 1, scale);
+    mgr->fn_8023A680(eff, -1, 3, &arms->mModel, &pos, 0, 0, 0, -1, 1, scale);
 }
 void SkillEffectManager::fn_8059CCAC(CharaTask* chara, int id, atn::EffFile* eff, const atn::Vector3* offset) {
     if (chara->m648 == 0) {
         return;
     }
-    WeaponParamEntry_unk* data = GetArms_unk(chara->m648)->m274;
+    WeaponParamEntry_unk* data = chara->m648->m274;
     if (strlen(data->mModel.c_str()) == 0) {
         return;
     }
@@ -649,7 +630,7 @@ void SkillEffectManager::fn_8059CCAC(CharaTask* chara, int id, atn::EffFile* eff
     fn_80232B7C(chara, id);
     Play_unk(lbl_8087F3C0, eff, chara->m648, pos, scale);
     if (chara->m64C != 0) {
-        float scale2 = GetArms_unk(chara->m64C)->m274->mType == 1 ? 0.5f : 1.0f;
+        float scale2 = chara->m64C->m274->mType == 1 ? 0.5f : 1.0f;
         VecAssign_unk(pos, *offset * scale2);
         if (IsHighArms_unk(chara)) {
             pos.y += -9.0f * scale2;

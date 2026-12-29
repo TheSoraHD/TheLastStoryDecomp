@@ -7,7 +7,7 @@
 #include "atn/Model_unk.h"
 #include "game/MslSort_unk.h"
 namespace std {
-// inferred: push_back of the two first keys of a curve (0x80537C2C, 0x80537EE0): same algorithm as std/vector.h, but
+// codegen: push_back of the two first keys of a curve (0x80537C2C, 0x80537EE0): same algorithm as std/vector.h, but
 // its copies have the destination in r6 and the source in r5, and the push_back of fn_805393F8 (0x805393F8), which is
 // the generic one, has them the other way round: two instances that no single form of std::vector gives (names
 // invented). In front of the resize of the attributes: the messages of __allocate go to .data in the inverse order of
@@ -24,7 +24,7 @@ static inline void __front_keys_unk(__vec_split_unk<Event::ActionKey_unk>& buf, 
     }
 }
 static inline void __swap_out_keys_unk(vector<Event::ActionKey_unk>& v, __vec_split_unk<Event::ActionKey_unk>& buf) {
-    __front_keys_unk(buf, v.mData, v.mData + v.mSize);
+    __front_keys_unk(buf, v.mData, v.mData + v.size());
     v.mSize = 0;
     __vec_swap_unk(v.mCap, buf.mCap);
     __vec_swap_unk(v.mData, buf.mData);
@@ -44,20 +44,20 @@ static inline void __push_first_key_unk(vector<Event::ActionKey_unk>& v, const E
     __swap_out_keys_unk(v, buf);
 }
 
-// inferred: resize of the attributes of an action (Event::Action::fn_805377F0, 0x805377F0), specialized here because
+// codegen: resize of the attributes of an action (Event::Action::fn_805377F0, 0x805377F0), specialized here because
 // the new elements are {0x28, 0} (0x80537910: li 40; the header leaves ActionParam_unk without a constructor: one there
 // renumbers the 12 units that include it) and the value is only built when n != 0. Same algorithm as
 // std/vector.h; names invented
 template <>
 inline void __vec_imp_unk<Event::ActionParam_unk>::__append_n_unk(unsigned int n) {
-    Event::ActionParam_unk* p = this->mData + this->mSize;
+    Event::ActionParam_unk* p = mData + mSize;
     if (n != 0) {
         Event::ActionParam_unk x;
         x.m00 = 0x28;
         x.m04.i = 0;
         for (; n != 0; n--, p++) {
             new (p) Event::ActionParam_unk(x);
-            this->mSize++;
+            mSize++;
         }
     }
 }
@@ -82,7 +82,7 @@ static inline void __push_front_params_unk(__vec_split_unk<Event::ActionParam_un
 }
 static inline void __swap_out_params_unk(vector<Event::ActionParam_unk>& v,
                                          __vec_split_unk<Event::ActionParam_unk>& buf) {
-    __push_front_params_unk(buf, v.mData, v.mData + v.mSize);
+    __push_front_params_unk(buf, v.mData, v.mData + v.size());
     v.mSize = 0;
     __vec_swap_unk(v.mCap, buf.mCap);
     __vec_swap_unk(v.mData, buf.mData);
@@ -95,9 +95,9 @@ static inline void __check_params_unk(vector<Event::ActionParam_unk>& v, unsigne
 }
 static inline unsigned int __recommend_params_unk(vector<Event::ActionParam_unk>& v, unsigned int cap, unsigned int n) {
     if (cap < v.max_size() / 3) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+        cap += __vec_max_unk((cap + 1) * 3 / 5, n);
     } else if (cap < v.max_size() / 3 * 2) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+        cap += __vec_max_unk((cap + 1) / 2, n);
     } else {
         cap = v.max_size();
     }
@@ -110,9 +110,9 @@ static inline void __grow_params_unk(vector<Event::ActionParam_unk>& v, unsigned
     }
     cap = v.mCap;
     if (cap < v.max_size() / 3) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+        cap += __vec_max_unk((cap + 1) * 3 / 5, n);
     } else if (cap < v.max_size() / 3 * 2) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+        cap += __vec_max_unk((cap + 1) / 2, n);
     } else {
         cap = v.max_size();
     }
@@ -123,21 +123,20 @@ static inline void __grow_params_unk(vector<Event::ActionParam_unk>& v, unsigned
 template <>
 inline void vector<Event::ActionParam_unk>::__append_unk(size_type n) {
     size_type cap;
-    size_type old; // inferred: declared after cap (r31 and r27)
-    if (n > capacity() || this->mSize > capacity() - n) {
-        // inferred: expand_by of MSL (its growth is dead code)
-        old = this->mCap;
+    if (n > capacity() || mSize > capacity() - n) {
+        // codegen: expand_by of MSL (its growth is dead code)
+        size_type old = mCap;
         __check_params_unk(*this, __vec_sum_unk(this, n) - capacity(), old);
         __recommend_params_unk(*this, old, n);
     } else {
         this->__append_n_unk(n);
         return;
     }
-    __vec_split_unk<Event::ActionParam_unk> buf(&this->mCap);
-    __grow_params_unk(*this, this->mSize + n - this->mCap, cap);
+    __vec_split_unk<Event::ActionParam_unk> buf(&mCap);
+    __grow_params_unk(*this, mSize + n - mCap, cap);
     buf.mData = __vec_alloc_sel_unk<Event::ActionParam_unk>::alloc(cap);
     buf.mCap = cap;
-    buf.mStart = this->mSize;
+    buf.mStart = mSize;
     Event::ActionParam_unk* p = buf.mStart + buf.mData + buf.mSize;
     if (n != 0) {
         Event::ActionParam_unk x;
@@ -151,8 +150,6 @@ inline void vector<Event::ActionParam_unk>::__append_unk(size_type n) {
     __swap_out_params_unk(*this, buf);
 }
 } // namespace std
-
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 extern "C" const Event::ParamDef_unk* fn_80008210(int id, int* count, int variant); // inferred: attributes of a command
 
@@ -196,41 +193,21 @@ void Action::fn_805377F0(int id, int variant) {
     std::__push_first_key_unk(mKeys, end);
 }
 
-Section* Action::fn_805381A0() {
-    void* context = reinterpret_cast<void**>(this)[2];
-    return reinterpret_cast<Section**>(context)[2];
-}
+Section* Action::fn_805381A0() { return mChannel->mSection; }
 
 } // namespace Event
 
-extern "C" void* fn_805381AC(void* self) {
-    void* context = reinterpret_cast<void**>(self)[2];
-    return reinterpret_cast<void**>(context)[2];
-}
+extern "C" Event::Section* fn_805381AC(Event::Action* action) { return action->mChannel->mSection; }
 
-extern "C" void* fn_805381B8(void* self) {
-    void* context = reinterpret_cast<void**>(self)[2];
-    context = reinterpret_cast<void**>(context)[2];
-    return reinterpret_cast<void**>(context)[2];
-}
+extern "C" Event::Cut* fn_805381B8(Event::Action* action) { return action->mChannel->mSection->mCut; }
 
 namespace Event {
 
-EventManager_unk* Action::fn_805381C8() {
-    void* context = reinterpret_cast<void**>(this)[2];
-    context = reinterpret_cast<void**>(context)[2];
-    context = reinterpret_cast<void**>(context)[2];
-    return reinterpret_cast<EventManager_unk**>(context)[2];
-}
+EventManager_unk* Action::fn_805381C8() { return mChannel->mSection->mCut->mSequence; }
 
 } // namespace Event
 
-extern "C" void* fn_805381DC(void* self) {
-    void* context = reinterpret_cast<void**>(self)[2];
-    context = reinterpret_cast<void**>(context)[2];
-    context = reinterpret_cast<void**>(context)[2];
-    return reinterpret_cast<void**>(context)[2];
-}
+extern "C" Event::Sequence* fn_805381DC(Event::Action* action) { return action->mChannel->mSection->mCut->mSequence; }
 
 namespace Event {
 
@@ -257,7 +234,7 @@ static inline const ActionParam_unk* GetConstParam_unk(const Action* action, int
 }
 
 atn::Vector3 Action::fn_805382BC(int n) const {
-    EventManager_unk* manager = (EventManager_unk*)mChannel->mSection->mCut->mSequence;
+    EventManager_unk* manager = mChannel->mSection->mCut->mSequence;
     Actor* actor = manager->FindActor_unk(GetConstParam_unk(this, n)->m04.i);
     atn::Vector3 v;
     v.x = GetConstParam_unk(this, n + 1)->m04.f;
@@ -276,7 +253,7 @@ atn::Vector3 Action::fn_805382BC(int n) const {
 // inferred: position of the parameters n+2..n+4 relative to the node n+1 of the actor n (turned by the yaw
 // of the node), or to the actor itself when it has no model or no node
 atn::Vector3 Action::fn_805384CC(int n) {
-    EventManager_unk* manager = (EventManager_unk*)mChannel->mSection->mCut->mSequence;
+    EventManager_unk* manager = mChannel->mSection->mCut->mSequence;
     Actor* actor = manager->FindActor_unk(GetParamAt_unk(n)->m04.i);
     atn::Vector3 v;
     v.x = GetParamAt_unk(n + 2)->m04.f;
@@ -326,10 +303,7 @@ atn::Vector3 Action::fn_80538B18(int n) {
     v.x = GetParamAt_unk(n)->m04.f;
     v.y = GetParamAt_unk(n + 1)->m04.f;
     v.z = GetParamAt_unk(n + 2)->m04.f;
-    void* context = reinterpret_cast<void**>(this)[2];
-    context = reinterpret_cast<void**>(context)[2];
-    context = reinterpret_cast<void**>(context)[2];
-    return reinterpret_cast<EventManager_unk**>(context)[2]->fn_80541C94(v);
+    return mChannel->mSection->mCut->mSequence->fn_80541C94(v);
 }
 
 atn::Vector3 Action::fn_80538C14(int n) {
@@ -368,14 +342,9 @@ void Action::fn_80538FD4(int n) {
     SetTyped_unk(n + 2, 1, v.z);
 }
 
-int Action::fn_805391E4(unsigned int hash) {
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) int Action::fn_805391E4(unsigned int hash) {
     const CommandDef_unk* def = fn_800081C0(m0C);
-    // inferred: empty asserts of the release build (with them it is not inlined into its callers,
-    // as in the original)
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
     const ParamDef_unk* params = def->mParams;
     for (int i = 0; i < def->mParamCount; i++) {
         if (def->mVariantParam >= 0 && i >= def->mVariantParam) {
@@ -404,7 +373,7 @@ ActionParam_unk* Action::fn_80539330(unsigned int hash) {
     return 0;
 }
 
-// inferred: const (m10 is loaded before the stack frame is made)
+// codegen: const (m10 is loaded before the stack frame is made)
 float Action::fn_805393A4(int frame) const {
     return (float)(frame - m10) / (float)(m14 - m10);
 }
@@ -459,7 +428,7 @@ int Action::fn_805393F8(const ActionKey_unk& key) {
     return -1;
 }
 
-// inferred: const accessor of the curve of an action (fn_8053A2E8 reads the keys through it in its loop test:
+// codegen: const accessor of the curve of an action (fn_8053A2E8 reads the keys through it in its loop test:
 // the original reloads the buffer there and keeps the first load for the rest)
 static inline const std::vector<ActionKey_unk>& KeysOf_unk(const Action* action) {
     return action->mKeys;

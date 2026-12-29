@@ -9,28 +9,17 @@
 #include "std/string_substr.h"
 #include "atn/D2A_MessageTable_unk.h"
 #include "atn/D2A_Manager.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
+#include "atn/Font_unk.h"
+#include "atn/net/Manager.h"
 
 // Manager of the d2anime icons and textures shared by the menus: loads the icon layouts (one task
 // per icon kind), the window textures and the table of texts, and replaces the "$xx" tags of the
 // texts by icons. Names invented (atn_d2a_manager.cpp, from the class name of the RTTI).
 
-extern "C" unsigned long wcslen(const wchar_t* s);
-extern "C" int wcsncmp(const wchar_t* a, const wchar_t* b, unsigned long n); // inferred: wcsncmp
-extern "C" unsigned int fn_800DC6B4(const char* s);                    // inferred: string hash
-
-// inferred: setters of the layout at D2A_Data + 0x10 (automatic names)
-
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" unsigned int fn_800A58D0(Pad_unk* pad, int port); // inferred: classic controller in use
-
 namespace atn {
-class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" float fn_8006F17C(atn::Font_unk* mgr, wchar_t c, int arg, int font, float size); // inferred: char width
-
-
 
 // inferred: definition of an icon tag ("$Bca"...): 0x34 bytes
 struct D2A_IconDef_unk {
@@ -52,6 +41,7 @@ typedef atn::Vector4_unk D2A_IconUV_unk;
 #include "atn/D2A_MsgPiece_unk.h"
 
 #include "atn/D2A_IconRect_unk.h"
+#include "game/MenuHelpers_unk.h"
 
 namespace std {
 
@@ -165,7 +155,7 @@ static const D2A_IconDef_unk sIconDefs[0x60] = {
     {L"$MSt", 4, 8, 0, 0, 1.5f, 0.0f, 0.2f, 1.2f, 1.4f},
 };
 
-// inferred: rectangle of the table, with the copy of __Vec4Copy (math/Vec.h) with the source first, as PSVECCopy(src, dst)
+// codegen: rectangle of the table, with the copy of __Vec4Copy (math/Vec.h) with the source first, as PSVECCopy(src, dst)
 // of the SDK: the address of the table goes in the register before that of the first temporary (r3 and r4, 0x801F1EAC)
 struct D2A_TableUV_unk {
     D2A_TableUV_unk(float u0, float v0, float u1, float v1) : x(u0), y(v0), z(u1), w(v1) {}
@@ -282,24 +272,11 @@ atn::Texture_unk* atn::D2A_Manager::fn_801F1098(int id, int index) {
     return &this->mTextures[id][index];
 }
 
-inline void SetIconParamA_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
-inline void SetIconParamC_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FEDBC(fn_800DC6B4(name), index, value);
-}
-inline void SetIconFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-inline void SetIconUV_unk(atn::D2A_Task* task, const char* name, const D2A_IconUV_unk& uv) {
-    task->SetParam2_unk(name, uv);
-}
-
-// inferred: SetIconParamA_unk reached through two inline levels, the outer one with the value first (the original
+// codegen: SetPaneValue_unk reached through two inline levels, the outer one with the value first (the original
 // evaluates the value before the layout); names invented
-inline void SetIconParamRef_unk(atn::D2A_Layout_unk* const& layout, const char* const& name, const int& index,
-                                const float& value) {
-    SetIconParamA_unk(layout, name, index, value);
+inline void SetIconParamRef_unk(atn::D2A_Layout_unk* const& layout, const char* name, int index,
+                                float value) {
+    SetPaneValue_unk(layout, name, index, value);
 }
 inline void SetIconParamRev_unk(float value, int index, const char* name, atn::D2A_Layout_unk* layout) {
     SetIconParamRef_unk(layout, name, index, value);
@@ -313,12 +290,12 @@ void atn::D2A_Manager::fn_801F10E0(int icon, const D2A_IconRect_unk* rect, float
     }
     if (0 <= icon && icon < 0x60 && 0 <= task && task < 10 && this->mIcons[task] != 0) {
         SetIconParamRev_unk(rect->x, 0, "BasePos", &this->mIcons[task]->mData.m10);
-        SetIconParamA_unk(&this->mIcons[task]->mData.m10, "BasePos", 1, rect->y - rect->h * sIconDefs[icon].mOffsetY);
+        SetPaneValue_unk(&this->mIcons[task]->mData.m10, "BasePos", 1, rect->y - rect->h * sIconDefs[icon].mOffsetY);
         SetIconParamRev_unk(rect->w * sIconDefs[icon].mScaleY, 2, "BasePos", &this->mIcons[task]->mData.m10);
         SetIconParamRev_unk(rect->h * sIconDefs[icon].mScaleH, 3, "BasePos", &this->mIcons[task]->mData.m10);
-        SetIconParamA_unk(&this->mIcons[task]->mData.m10, "BasePos", 4, rect->z);
-        SetIconParamC_unk(&this->mIcons[task]->mData.m10, "BaseCol", 0, alpha);
-        SetIconFloat_unk(&this->mIcons[task]->mData.m10, "BaseRot", sIconDefs[icon].mRot);
+        SetPaneValue_unk(&this->mIcons[task]->mData.m10, "BasePos", 4, rect->z);
+        SetPaneValue2_unk(&this->mIcons[task]->mData.m10, "BaseCol", 0, alpha);
+        SetPaneFloat_unk(&this->mIcons[task]->mData.m10, "BaseRot", sIconDefs[icon].mRot);
         if (fn_800A58D0(lbl_8087EF70, 0) == 0) {
             this->mIcons[task]->SetParam2_unk("iconUv", sIconUVs[sIconDefs[icon].mUv].mUv);
             this->mIcons[task]->SetParam2_unk("iconUvMask", sIconUVs[sIconDefs[icon].mUv].mMask);
@@ -358,7 +335,7 @@ extern "C" float fn_801F14FC(const wchar_t* text, float size, int arg, int font,
         }
         float w = fn_801F1418(c, &p, size);
         if (w < 0.0f) {
-            w = fn_8006F17C(lbl_8087EEC8, c, arg, font, size);
+            w = fn_8006F17C(lbl_8087EEC8, c, arg, size, font);
         }
         width += w;
         width += spacing;

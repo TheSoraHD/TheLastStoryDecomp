@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -14,35 +15,22 @@
 #include "math/VecAssign_unk.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/SpiderHelpers_unk.h"
+#include "sdk/msl.h"
+#include <stdlib.h>
+#include <math.h>
+#include "game/StartMotion_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-struct HomingParam_unk;
-extern "C" GameTask* lbl_8087F430;
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" double cos(double x);
-extern "C" double sqrt(double x);
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 
 // inferred: color of the spiders when they are down; defined here (its __sinit is the .ctors entry of this
@@ -51,71 +39,11 @@ extern "C" {
 SpiderBaseColor_unk lbl_807C8398(0.7f, 0.2f, 0.2f, 1.0f);
 }
 
-// inferred: front direction of the character (name invented)
-static inline atn::Vector3 FrontDir_unk(CharaTask* self) {
-    atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    float ry = self->mRot.y;
-    PSMTXRotRad(m, 'y', ry);
-    PSMTXMultVec(m, &fwd, &fwd);
-    return fwd;
-}
-
 // inferred: moves the position by `v`; the copy of the old position is dead in the original too
 // (name invented)
 inline void MovePos_unk(CharaTask* self, const atn::Vector3& v) {
     atn::Vector3 prev = self->mPos;
     self->mPos += v;
-}
-
-// inferred: translation of a node matrix (name invented, as in game/Em205Ogre.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
-// inferred: effect `efp` on the model (names invented, as in game/Em202Spider.cpp)
-static inline void PlayModelEffect_unk(CharaTask* self, int id, atn::EfpFile* efp) {
-    fn_80232B7C(self, id);
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, &self->mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: identity rotated by z, y and x (as QueenRotZYX_unk of game/Em208Queen.cpp; name invented)
-inline void SpiderRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (rot.z != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.y != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.x != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
 }
 
 // inferred: stops the needle attack (as at the start of vf7C and fn_80287788; name invented)
@@ -128,17 +56,6 @@ inline void Em202SpiderBase::ResetAttack_unk() {
     lbl_8087F3C0->fn_80239DAC(this, 200, 0);
 }
 
-// inferred: dot of the front of the character with the direction to pos (name invented)
-static inline float FrontDot_unk(CharaTask* self, const atn::Vector3& pos) {
-    atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    float ry = self->mRot.y;
-    PSMTXRotRad(m, 'y', ry);
-    PSMTXMultVec(m, &fwd, &fwd);
-    atn::Vector3 d(pos - self->mPos);
-    return PSVECDotProduct(&d, &fwd);
-}
-
 Em202SpiderBase::Em202SpiderBase(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14E8(60), m14EC(15), m14F0(70.0f), m14F8(180.0f),
       m152C(30.0f), m1534(3.1415927f), m153C(0), m1540(0.0f), m1544(0.0f), m1554(0), m157C(0), m1580(0),
@@ -146,15 +63,7 @@ Em202SpiderBase::Em202SpiderBase(atn::Task* parent, EnemyInfo_unk* info)
     std::string dir("database/chara/special/");
     std::string name("db_em202_base_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m15BC.vf0C(path.c_str());
     m568 = 0.5f;
@@ -210,12 +119,12 @@ int Em202SpiderBase::vf0C() {
                 } else if (strcmp(key, "EscapeSpeed") == 0) {
                     m155C = fn_800DC288(csv.fn_8005B9CC());
                 } else if (strcmp(key, "GuardTheta") == 0) {
-                    m1534 = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
-                    if ((float)__fabs(m1534 - 180.0f) < 1.1920929e-7f) {
+                    m1534 = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
+                    if (atn::Abs_unk(m1534 - 180.0f) < 1.1920929e-7f) {
                         m1534 = 179.0f;
                     }
                 } else if (strcmp(key, "NeedleTheta") == 0) {
-                    m14F8 = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+                    m14F8 = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
                 } else if (strcmp(key, "TackleID") == 0) {
                     m1530 = fn_80219E6C(atoi(csv.fn_8005B9CC()));
                 } else if (strcmp(key, "NeedleID") == 0) {
@@ -233,10 +142,7 @@ int Em202SpiderBase::vf0C() {
         mStatus.m18 |= 0x3800000;
         atn::MindowsFolder* group = m15D4.Load("em308_ParmCrab");
         group->fn_80087994("DebugDisp", &m15D8, 0, 0);
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;
@@ -245,7 +151,7 @@ int Em202SpiderBase::vf0C() {
 
 void Em202SpiderBase::vf10() {
     atn::Vector3 pos;
-    mC58.mC8 = (int)mC58.mC4; // inferred: previous target (mC8 is an int in the shared header)
+    mC58.mC8 = mC58.mC4; // inferred: previous target (mC8 is an int in the shared header)
     if (m58C == 9) {
         m1454 = 0;
     } else {
@@ -345,21 +251,14 @@ void Em202SpiderBase::vf10() {
     if (m58C == 8) {
         atn::Vector3 off = FrontDir_unk(this) * 10.0f;
         pos += off;
-        m620 = m5B0;
-        m614 = pos;
-        m614.y += m620;
+        m614.mRadius = m5B0;
+        m614.mCenter = pos;
+        m614.mCenter.y += m614.mRadius;
     }
     atn::Vector3 top;
     atn::VecAssign_unk(top, pos);
     top.y = mPos.y + m5B0;
-    mColli.m3C = pos;
-    mColli.m48 = top;
-    mColli.m54 = m5B0;
-}
-
-// inferred: a moved towards b by the fraction t (name invented)
-static inline SpiderBaseColor_unk Lerp_unk(const SpiderBaseColor_unk& a, const SpiderBaseColor_unk& b, float t) {
-    return (b - a) * t + a;
+    SetCapsule_unk(mColli, pos, top, m5B0);
 }
 
 void Em202SpiderBase::vf14() {
@@ -385,7 +284,7 @@ void Em202SpiderBase::vf3C(HitMsg_unk* msg, int) {
         if (m58C == 8) {
             msg->m10 = lbl_807C7030;
         }
-        if (msg->mData->mKind != 1 && !((float)__fabs(m1534) < 1.1920929e-7f)) {
+        if (msg->mData->mKind != 1 && !(atn::Abs_unk(m1534) < 1.1920929e-7f)) {
             int guard = 0;
             float dot = FrontDot_unk(this, msg->m1C);
             if (m58C == 8) {
@@ -408,9 +307,9 @@ void Em202SpiderBase::vf3C(HitMsg_unk* msg, int) {
     if (m58C == 15) {
         msg->m10 *= 0.0f;
     }
-    float len = PSVECSquareMag(&msg->m10);
-    if (!((float)__fabs(len) < 1.1920929e-7f) && len >= 25.0f) {
-        PSVECNormalize(&msg->m10, &msg->m10);
+    float len = msg->m10.LengthSq_unk();
+    if (!(atn::Abs_unk(len) < 1.1920929e-7f) && len >= 25.0f) {
+        msg->m10.Normalize_unk();
         msg->m10 *= 4.9f;
     }
     fn_80151448(msg);
@@ -425,7 +324,7 @@ void Em202SpiderBase::vf40(HitMsg_unk* msg) {
         m151C.fn_800CB5C8(15, 0);
         lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_80287788();
         return;
     }
@@ -433,10 +332,7 @@ void Em202SpiderBase::vf40(HitMsg_unk* msg) {
         ResetAttack_unk();
         m58C = 15;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 0.0f;
-        mMotion.fn_80097C08(0, 2, 0.0f, 1, 1, 1, 0.1f);
+        StartMotion_unk(mMotion, 2, 1, 1, 0.0f);
         fn_80232B7C(this, 200);
         atn::Vector3 pos;
         atn::Vector3 rot;
@@ -458,22 +354,12 @@ void Em202SpiderBase::vf40(HitMsg_unk* msg) {
     }
 }
 
-// inferred: gravity per frame (as Gravity_unk of game/Em308ParmCrab.cpp; name invented)
-inline float SpiderGravity_unk(GameConfig_unk* s) {
-    return -98.1f / (float)(s->m030 * s->m030);
-}
-
-// inferred: v / t (name invented)
-static inline atn::Vector3 Part_unk(const atn::Vector3& v, float t) {
-    float inv = 1.0f / t;
-    return v * inv;
-}
 // inferred: start of the jump towards `pos` + `offset` (name invented)
 static inline void SpiderJump_unk(Em202SpiderBase* self, const atn::Vector3& pos, const atn::Vector3& offset) {
     atn::Vector3 dest = pos + offset;
     self->m159C = (int)self->mMotion.fn_80097D7C(0);
     atn::VecAssign_unk(self->m1548, Part_unk(dest - self->mPos, (float)self->m159C));
-    self->m1548.y -= 0.5f * ((float)self->m159C * SpiderGravity_unk(lbl_8087F0A8));
+    self->m1548.y -= 0.5f * ((float)self->m159C * Gravity_unk(lbl_8087F0A8));
 }
 
 // inferred: jumps to pos + offset (state 13) in the frames of the motion 0x68
@@ -481,10 +367,7 @@ void Em202SpiderBase::vf80(const atn::Vector3& pos, const atn::Vector3& offset) 
     ResetAttack_unk();
     m58C = 13;
     mMotion.fn_80097CCC(0, 0.0f);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x68, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x68, 0, 0);
     SpiderJump_unk(this, pos, offset);
     m1590 = 0;
     mColli.mFlags &= ~1;
@@ -500,10 +383,7 @@ void Em202SpiderBase::vf7C(int arg) {
     m58C = 14;
     fn_8016E970(6);
     m560 = 0x16;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x1DD, 0.0f, 0, 0, 1, 0.05f);
+    StartMotion_unk(mMotion, 0x1DD, 0, 0, 1.0f, 0.05f);
 }
 
 void Em202SpiderBase::fn_802847CC() {
@@ -520,7 +400,7 @@ void Em202SpiderBase::fn_802847CC() {
         CharaTask* t = m1580;
         dir = t->mPos - mPos;
         dir.y = 0.0f;
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         dir.fn_80139F60();
         mRot.y = dir.y;
         if (m58C == 12) {
@@ -574,10 +454,7 @@ void Em202SpiderBase::fn_80284CC8() {
             ResetAttack_unk();
             m58C = 11;
             mMotion.fn_80097CCC(0, 0.0f);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x14, 1, 0);
             m1590 = m1530 != 0 ? m1530->m68 : 60;
             m1584 = m1580;
         }
@@ -587,10 +464,7 @@ void Em202SpiderBase::fn_80284CC8() {
             ResetAttack_unk();
             m58C = 10;
             mMotion.fn_80097CCC(0, 0.0f);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x14, 1, 0);
             m1584 = m1580;
         }
     }
@@ -606,10 +480,7 @@ void Em202SpiderBase::fn_80285064() {
             m158C = 1;
             PlayModelEffect_unk(this, 0, &m1520);
             m151C = fn_800C344C(m14FC, &mPos, 0, -1, 1.0f);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x143, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x143, 1, 0);
         }
         break;
     }
@@ -622,10 +493,7 @@ void Em202SpiderBase::fn_80285064() {
             m560 = 4;
             lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             m151C.fn_800CB5C8(15, 0);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x144, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x144, 0, 0);
         }
         break;
     case 2: {
@@ -650,7 +518,7 @@ void Em202SpiderBase::fn_80285064() {
                     rot.y = -m14F8 / 2.0f;
                 }
                 atn::Matrix3x4 m;
-                SpiderRotZYX_unk(m, rot);
+                SetRotZYX_unk(m, rot);
                 atn::Model* model = &mMotion;
                 atn::Vector3 pos = GetNodePos_unk(model->GetNodeMtx_unk("hips"));
                 atn::Vector3 dir(0.0f, 0.0f, 3.0f);
@@ -685,10 +553,7 @@ void Em202SpiderBase::fn_802857B4() {
                 ResetAttack_unk();
                 m58C = 10;
                 mMotion.fn_80097CCC(0, 0.0f);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x14, 1, 0);
                 m1584 = m1580;
             }
             break;
@@ -697,10 +562,7 @@ void Em202SpiderBase::fn_802857B4() {
                 ResetAttack_unk();
                 m58C = 11;
                 mMotion.fn_80097CCC(0, 0.0f);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x14, 1, 0);
                 m1590 = m1530 != 0 ? m1530->m68 : 60;
                 m1584 = m1580;
             }
@@ -739,10 +601,7 @@ void Em202SpiderBase::fn_80285B7C() {
             ResetAttack_unk();
             m58C = 11;
             mMotion.fn_80097CCC(0, 0.0f);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x14, 1, 0);
             m1590 = m1530 != 0 ? m1530->m68 : 60;
             m1584 = m1580;
         }
@@ -786,10 +645,7 @@ void Em202SpiderBase::fn_80285FA0() {
             ResetAttack_unk();
             m58C = 10;
             mMotion.fn_80097CCC(0, 0.0f);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x14, 1, 0);
             m1584 = m1580;
         }
         return;
@@ -859,20 +715,7 @@ void Em202SpiderBase::vfEC() {
             m1434--;
             if (m1434 == 29) {
                 fn_80232B7C(0, 0);
-                Color4f_unk color;
-                atn::Vector3 rot;
-                atn::Vector3 pos;
-                rot.x = 0.0f;
-                rot.y = 0.0f;
-                rot.z = 0.0f;
-                pos.x = 0.0f;
-                pos.y = 0.0f;
-                pos.z = 0.0f;
-                color.r = 1.0f;
-                color.g = 1.0f;
-                color.b = 1.0f;
-                color.a = 1.0f;
-                lbl_8087F3C0->fn_8023A8B4(&m15A4, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                PlayEffect_unk(&m15A4, &mMotion);
                 vf9C(1);
             }
         } else {
@@ -902,10 +745,7 @@ void Em202SpiderBase::fn_80286CB0(CharaTask* target) {
         mRot.x = 0.0f;
         mRot.z = 0.0f;
         mMotion.fn_80097CCC(0, 0.0f);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x13F, 0, 0);
     }
 }
 
@@ -927,10 +767,7 @@ void Em202SpiderBase::fn_8028702C(CharaTask* target) {
         mRot.z = 0.0f;
         m1598 = 0;
         mMotion.fn_80097CCC(0, 0.0f);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x142, 0, 0);
     }
 }
 
@@ -951,10 +788,7 @@ int Em202SpiderBase::fn_80287400(CharaTask* target, int arg) {
     ResetAttack_unk();
     m58C = 9;
     mMotion.fn_80097CCC(0, 0.0f);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 2.0f;
-    mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14D, 0, 0, 2.0f);
     return 1;
 }
 
@@ -968,24 +802,12 @@ void Em202SpiderBase::fn_80287788() {
     m590 = lbl_8087F048->fn_800F8548();
     m151C.fn_800CB5C8(15, 0);
     lbl_8087F3C0->fn_80239DAC(this, 200, 0);
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     m58C = 2;
     mMotion.fn_80097CCC(0, 0.0f);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x2E, 0, 0);
     m6B8 = lbl_807C7030;
     fn_800EB7A0();
-}
-
-// inferred: runs to the farthest base point (the points behind the spider count double)
-// inferred: length in the xz plane (as CrabLengthXZ_unk of game/Em308ParmCrab.cpp; name invented)
-inline float SpiderLengthXZ_unk(atn::Vector3 d) {
-    return sqrt(d.x * d.x + d.z * d.z);
 }
 
 void Em202SpiderBase::fn_802878EC(CharaTask* target) {
@@ -995,16 +817,13 @@ void Em202SpiderBase::fn_802878EC(CharaTask* target) {
     ResetAttack_unk();
     m58C = 12;
     mMotion.fn_80097CCC(0, 0.0f);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14, 1, 0);
     m1584 = m1580;
     m1560 = 0;
     float best = 0.0f;
     int place = -1;
     for (unsigned int i = 0; i < m1570.size(); i++) {
-        float dist = SpiderLengthXZ_unk(m1570[i]->mPos - mPos);
+        float dist = LengthXZ_unk(m1570[i]->mPos - mPos);
         atn::Vector3 dir = m1570[i]->mPos - mPos;
         float diff = atn::WrapAngle_unk(dir.GetNormalize().ToRotation_unk().y - mRot.y);
         if (diff > 1.5707964f || diff < -1.5707964f) {
@@ -1026,5 +845,5 @@ void Em202SpiderBase::fn_802878EC(CharaTask* target) {
     }
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

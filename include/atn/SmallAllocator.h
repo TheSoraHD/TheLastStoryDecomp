@@ -74,4 +74,7 @@ SmallAllocator<N>::SmallAllocator(const SmallPoolConfig_unk* config) : m04(0), m
 
 } // namespace atn
 
+// inferred: array allocation with an explicit alignment (atn/SmallAllocator_8.cpp)
+extern "C" void* fn_800848B4(unsigned long size, unsigned long align, int heap, const char* name, const char* file, int line);
+
 #endif

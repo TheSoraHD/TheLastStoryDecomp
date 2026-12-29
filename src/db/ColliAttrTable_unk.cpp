@@ -1,18 +1,10 @@
 #include "atn/Csv.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
-
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
+#include "atn/Util_unk.h"
 
 #include "db/ColliAttrTable_unk.h"
+#include <string.h>
 
 // inferred: kind names (the index is the column of ColliAttrEntry_unk::mSe)
 static const char sSeKinds[3][0x20] = {"ATR_HUMAN_SE", "ATR_CREATURE_SE", "ATR_MACHINE_SE"};

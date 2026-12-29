@@ -11,25 +11,14 @@
 #include "game/NpcManager.h"
 #include "game/NpcTask.h"
 #include "game/PlayerTask.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include <stdlib.h>
+#include <math.h>
+#include "game/PlayerManager.h"
+#include "math/TrigF_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" unsigned long strlen(const char* s);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" double sin(double x);
-extern "C" double cos(double x);
-extern "C" double sqrt(double x);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
-extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
-extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;      // inferred: player manager
-extern "C" GameConfig_unk* lbl_8087F0A8;
-// inferred: debug menu
 
 // inferred: debug switches (names invented)
 static int sUpdate = 1;
@@ -37,12 +26,6 @@ static unsigned int sBlow = 1;
 
 // inferred: random value in [0, 1] and float trigonometry (names invented)
 #define Rand01_unk() ((float)(rand() % 1001) / 1000.0f)
-static inline float Sin_unk(float x) {
-    return sin(x);
-}
-static inline float Cos_unk(float x) {
-    return cos(x);
-}
 
 // inferred: rotation matrix z * y * x from euler angles (as in game/MapPartsModel.cpp; names invented)
 static inline atn::Matrix3x4& __MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
@@ -106,9 +89,9 @@ GimmickCommon* Leaf::fn_80400728(atn::Task* parent, int id, int arg) {
 }
 
 Leaf::~Leaf() {
-    for (unsigned int i = 0; i < mLeaves.mSize; i++) {
-        if (mLeaves.mData[i].mInst != 0) {
-            delete mLeaves.mData[i].mInst;
+    for (unsigned int i = 0; i < mLeaves.size(); i++) {
+        if (mLeaves[i].mInst != 0) {
+            delete mLeaves[i].mInst;
         }
     }
 }
@@ -117,7 +100,7 @@ Leaf::~Leaf() {
 int Leaf::vf0C() {
     if (fn_803EC91C() == 0) {
         for (int i = 0; i < mNumLeaf; i++) {
-            if ((mLeaves.mData[(unsigned int)i].mInst->mData)->fn_8009FFCC() != 0) {
+            if ((mLeaves[(unsigned int)i].mInst->mData)->fn_8009FFCC() != 0) {
                 return 0;
             }
         }
@@ -144,7 +127,7 @@ static inline void SetRotZYX_unk(atn::Matrix3x4& rot, const atn::Vector3& r) {
     __MtxRotate(rot.m, 'x', r.x);
 }
 
-// inferred: matrix of one leaf (inline helper: the stack order of the original needs the extra level)
+// codegen: matrix of one leaf (inline helper: the stack order of the original needs the extra level)
 static inline void UpdateLeaf_unk(Leaf* self, int i) {
     LeafEntry_unk& leaf = self->mLeaves[i];
     atn::Matrix3x4 rot;
@@ -181,7 +164,7 @@ void Leaf::vf10() {
 void Leaf::vf14() {
     for (int i = 0; i < mNumLeaf; i++) {
         if (lbl_8087F0A8->mDrawMap != 0) {
-            atn::ModelInstance* inst = mLeaves.mData[(unsigned int)i].mInst;
+            atn::ModelInstance* inst = mLeaves[(unsigned int)i].mInst;
             if (m9C != 0) {
                 inst->m64 = 0;
                 inst->fn_8009E6EC(1);
@@ -197,7 +180,7 @@ void Leaf::fn_80400D08() {
     __MtxRotateZYX_unk(mtx, m78);
     PSMTXMultVec(mtx.m, &mWindDir, &mWindDir);
     for (i = 0; i < mNumLeaf; i++) {
-        float angle = 0.017453292f * (float)(rand() % 361);
+        float angle = atn::DegToRad_unk(rand() % 361);
         atn::Vector3 pos(Cos_unk(angle) * (mSize * Rand01_unk()),
                          (float)(rand() % (int)mSize) - mSize / 2.0f,
                          Sin_unk(angle) * (mSize * Rand01_unk()));
@@ -210,7 +193,7 @@ void Leaf::fn_80400D08() {
     }
     if (mType != 2) {
         for (i = 0; i < mNumLeaf; i++) {
-            float angle = 0.017453292f * (float)(rand() % 361);
+            float angle = atn::DegToRad_unk(rand() % 361);
             mLeaves[i].mPos.x = Cos_unk(angle) * (mSize * Rand01_unk()) + mWindDir.x * (mFlowLength * Rand01_unk());
             mLeaves[i].mPos.y = mWindDir.y * (mFlowLength * Rand01_unk());
             mLeaves[i].mPos.z = Sin_unk(angle) * (mSize * Rand01_unk()) + mWindDir.z * (mFlowLength * Rand01_unk());
@@ -222,7 +205,7 @@ void Leaf::fn_80400D08() {
 void Leaf::vf20() {
     int i;
     char name[256];
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     memset(name, 0, sizeof(name));
     do {
         const char* field = csv.fn_8005B9CC();
@@ -241,12 +224,12 @@ void Leaf::vf20() {
             }
             mFlowLength = fn_800DC288(csv.fn_8005B9CC());
             mSize = fn_800DC288(csv.fn_8005B9CC());
-            mSize = mSize > 0.1f ? mSize : 0.1f;
+            mSize = MAX(mSize, 0.1f);
         }
     } while (csv.fn_8005BBF8() != 0);
     mLeaves.Resize_unk(mNumLeaf, 0);
     for (i = 0; i < mNumLeaf; i++) {
-        mLeaves[(unsigned int)i].mInst = new ((MemoryTag)12, "", "", 0) atn::ModelInstance(fn_8009F788(name));
+        mLeaves[i].mInst = new ((MemoryTag)12, "", "", 0) atn::ModelInstance(fn_8009F788(name));
     }
 }
 
@@ -257,23 +240,23 @@ void Leaf::fn_8040161C() {
     }
     for (int i = 0; i < mNumLeaf; i++) {
         float speed = 10.0f * (mWindCur / 30.0f) * (0.8f * Rand01_unk()) + m120;
-        mLeaves[(unsigned int)i].mPos += mWindDir * speed;
-        atn::Vector3 d = m6C - (m6C + mLeaves[(unsigned int)i].mPos);
-        if (PSVECSquareMag(&d) > mFlowLength * mFlowLength) {
-            float angle = 0.017453292f * (float)(rand() % 361);
-            mLeaves[(unsigned int)i].mPos.x = Cos_unk(angle) * (mSize * Rand01_unk());
-            mLeaves[(unsigned int)i].mPos.y = mSize * Rand01_unk();
-            mLeaves[(unsigned int)i].mPos.z = Sin_unk(angle) * (mSize * Rand01_unk());
+        mLeaves[i].mPos += mWindDir * speed;
+        atn::Vector3 d = m6C - (m6C + mLeaves[i].mPos);
+        if (d.LengthSq_unk() > mFlowLength * mFlowLength) {
+            float angle = atn::DegToRad_unk(rand() % 361);
+            mLeaves[i].mPos.x = Cos_unk(angle) * (mSize * Rand01_unk());
+            mLeaves[i].mPos.y = mSize * Rand01_unk();
+            mLeaves[i].mPos.z = Sin_unk(angle) * (mSize * Rand01_unk());
         }
-        if (mType == 1 || mLeaves[(unsigned int)i].mPos.y > 0.0f) {
-            mLeaves[(unsigned int)i].mPos.y += -0.1f * (float)(rand() % 10);
+        if (mType == 1 || mLeaves[i].mPos.y > 0.0f) {
+            mLeaves[i].mPos.y += -0.1f * (float)(rand() % 10);
         }
         if (mType != 1) {
-            mLeaves[(unsigned int)i].mPos.y += speed * (0.5f * Rand01_unk());
+            mLeaves[i].mPos.y += speed * (0.5f * Rand01_unk());
         }
-        mLeaves[(unsigned int)i].mRot.x += 0.1f * (float)(rand() % 20) + mWindCur;
-        mLeaves[(unsigned int)i].mRot.y += 0.1f * (float)(rand() % 20) + mWindCur;
-        mLeaves[(unsigned int)i].mRot.z += 0.1f * (float)(rand() % 20) + mWindCur;
+        mLeaves[i].mRot.x += 0.1f * (float)(rand() % 20) + mWindCur;
+        mLeaves[i].mRot.y += 0.1f * (float)(rand() % 20) + mWindCur;
+        mLeaves[i].mRot.z += 0.1f * (float)(rand() % 20) + mWindCur;
     }
     if (rand() % 100 == 0) {
         mWindCur += 0.1f;
@@ -329,27 +312,27 @@ void Leaf::fn_80401E50(CharaTask* chara) {
     bool run = walking & (chara->m58C == 1);
     run = run & chara->fn_80158CA4();
     for (int i = 0; i < mNumLeaf; i++) {
-        atn::Vector2_unk d((m6C.x + mLeaves[(unsigned int)i].mPos.x) - chara->mPos.x, (m6C.z + mLeaves[(unsigned int)i].mPos.z) - chara->mPos.z);
+        atn::Vector2_unk d((m6C.x + mLeaves[i].mPos.x) - chara->mPos.x, (m6C.z + mLeaves[i].mPos.z) - chara->mPos.z);
         if (d.x * d.x + d.y * d.y < 9.0f) {
             float dist = sqrt(d.x * d.x + d.y * d.y);
-            mLeaves[(unsigned int)i].mDirX = (m6C.x + mLeaves[(unsigned int)i].mPos.x) - chara->mPos.x;
-            mLeaves[(unsigned int)i].mDirZ = (m6C.z + mLeaves[(unsigned int)i].mPos.z) - chara->mPos.z;
-            LeafEntry_unk& leaf = mLeaves[(unsigned int)i];
+            mLeaves[i].mDirX = (m6C.x + mLeaves[i].mPos.x) - chara->mPos.x;
+            mLeaves[i].mDirZ = (m6C.z + mLeaves[i].mPos.z) - chara->mPos.z;
+            LeafEntry_unk& leaf = mLeaves[i];
             float inv = 1.0f / (float)sqrt(leaf.mDirX * leaf.mDirX + leaf.mDirZ * leaf.mDirZ);
             leaf.mDirX *= inv;
             leaf.mDirZ *= inv;
-            mLeaves[(unsigned int)i].mSpeed = (1.0f - dist / 3.0f) * (1.9f * Rand01_unk());
+            mLeaves[i].mSpeed = (1.0f - dist / 3.0f) * (1.9f * Rand01_unk());
         } else if (run) {
-            d.x = (m6C.x + mLeaves[(unsigned int)i].mPos.x) - (chara->mPos.x + GetFront_unk(chara).x * (5.0f * Rand01_unk() + 10.0f - 2.5f));
-            d.y = (m6C.z + mLeaves[(unsigned int)i].mPos.z) - (chara->mPos.z + GetFront_unk(chara).z * (5.0f * Rand01_unk() + 10.0f - 2.5f));
+            d.x = (m6C.x + mLeaves[i].mPos.x) - (chara->mPos.x + GetFront_unk(chara).x * (5.0f * Rand01_unk() + 10.0f - 2.5f));
+            d.y = (m6C.z + mLeaves[i].mPos.z) - (chara->mPos.z + GetFront_unk(chara).z * (5.0f * Rand01_unk() + 10.0f - 2.5f));
             if (d.x * d.x + d.y * d.y < 225.0f) {
                 float dist = sqrt(d.x * d.x + d.y * d.y);
-                mLeaves[(unsigned int)i].mDirX = (m6C.x + mLeaves[(unsigned int)i].mPos.x) - chara->mPos.x;
-                mLeaves[(unsigned int)i].mDirZ = (m6C.z + mLeaves[(unsigned int)i].mPos.z) - chara->mPos.z;
-                float inv = 1.0f / (float)sqrt(mLeaves[(unsigned int)i].mDirX * mLeaves[(unsigned int)i].mDirX + mLeaves[(unsigned int)i].mDirZ * mLeaves[(unsigned int)i].mDirZ);
-                mLeaves[(unsigned int)i].mDirX = inv * mLeaves[(unsigned int)i].mDirX * (2.5f * Rand01_unk() - 1.0f);
-                mLeaves[(unsigned int)i].mDirZ = inv * mLeaves[(unsigned int)i].mDirZ * (2.5f * Rand01_unk() - 1.0f);
-                mLeaves[(unsigned int)i].mSpeed = (1.0f - dist / 15.0f) * (2.5f * Rand01_unk());
+                mLeaves[i].mDirX = (m6C.x + mLeaves[i].mPos.x) - chara->mPos.x;
+                mLeaves[i].mDirZ = (m6C.z + mLeaves[i].mPos.z) - chara->mPos.z;
+                float inv = 1.0f / (float)sqrt(mLeaves[i].mDirX * mLeaves[i].mDirX + mLeaves[i].mDirZ * mLeaves[i].mDirZ);
+                mLeaves[i].mDirX = inv * mLeaves[i].mDirX * (2.5f * Rand01_unk() - 1.0f);
+                mLeaves[i].mDirZ = inv * mLeaves[i].mDirZ * (2.5f * Rand01_unk() - 1.0f);
+                mLeaves[i].mSpeed = (1.0f - dist / 15.0f) * (2.5f * Rand01_unk());
             }
         }
     }
@@ -358,24 +341,24 @@ void Leaf::fn_80401E50(CharaTask* chara) {
 // The unsigned subscripts give the index/offset registers of the original
 void Leaf::fn_804023E0() {
     for (int i = 0; i < mNumLeaf; i++) {
-        if (mLeaves[(unsigned int)i].mSpeed > 0.1f || mLeaves[(unsigned int)i].mPos.y > 0.01f) {
-            mLeaves[(unsigned int)i].mPos.x += (4.0f * Rand01_unk() - 1.5f) * (mLeaves[(unsigned int)i].mDirX * mLeaves[(unsigned int)i].mSpeed);
-            mLeaves[(unsigned int)i].mPos.z += (4.0f * Rand01_unk() - 1.5f) * (mLeaves[(unsigned int)i].mDirZ * mLeaves[(unsigned int)i].mSpeed);
-            mLeaves[(unsigned int)i].mPos.y += mLeaves[(unsigned int)i].mSpeed;
-            float speed = mLeaves[(unsigned int)i].mSpeed - 0.1f;
-            mLeaves[(unsigned int)i].mSpeed = speed < 0.0f ? 0.01f : speed;
-            mLeaves[(unsigned int)i].mRot.x += mLeaves[(unsigned int)i].mPos.y;
-            mLeaves[(unsigned int)i].mRot.y += mLeaves[(unsigned int)i].mPos.y;
-            mLeaves[(unsigned int)i].mRot.z += mLeaves[(unsigned int)i].mPos.y;
+        if (mLeaves[i].mSpeed > 0.1f || mLeaves[i].mPos.y > 0.01f) {
+            mLeaves[i].mPos.x += (4.0f * Rand01_unk() - 1.5f) * (mLeaves[i].mDirX * mLeaves[i].mSpeed);
+            mLeaves[i].mPos.z += (4.0f * Rand01_unk() - 1.5f) * (mLeaves[i].mDirZ * mLeaves[i].mSpeed);
+            mLeaves[i].mPos.y += mLeaves[i].mSpeed;
+            float speed = mLeaves[i].mSpeed - 0.1f;
+            mLeaves[i].mSpeed = speed < 0.0f ? 0.01f : speed;
+            mLeaves[i].mRot.x += mLeaves[i].mPos.y;
+            mLeaves[i].mRot.y += mLeaves[i].mPos.y;
+            mLeaves[i].mRot.z += mLeaves[i].mPos.y;
         }
         if (mType == 2) {
-            mLeaves[(unsigned int)i].mPos.y += -0.1f * (float)(rand() % 10);
+            mLeaves[i].mPos.y += -0.1f * (float)(rand() % 10);
         }
-        if (mType != 1 && mLeaves[(unsigned int)i].mPos.y <= 0.0f) {
-            mLeaves[(unsigned int)i].mPos.y = 0.0f;
+        if (mType != 1 && mLeaves[i].mPos.y <= 0.0f) {
+            mLeaves[i].mPos.y = 0.0f;
         } else {
-            mLeaves[(unsigned int)i].mPos.x += mLeaves[(unsigned int)i].mDirX * (0.5f * Rand01_unk());
-            mLeaves[(unsigned int)i].mPos.z += mLeaves[(unsigned int)i].mDirZ * (0.5f * Rand01_unk());
+            mLeaves[i].mPos.x += mLeaves[i].mDirX * (0.5f * Rand01_unk());
+            mLeaves[i].mPos.z += mLeaves[i].mDirZ * (0.5f * Rand01_unk());
         }
     }
 }
@@ -387,12 +370,7 @@ void Leaf::fn_80402764() {
 void Leaf::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
     group->fn_800874C8("state", (int*)&mState, 0, 99, 1, 0, 0);
     group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
     group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);

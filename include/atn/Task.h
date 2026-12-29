@@ -104,7 +104,7 @@ public:
     // inferred: sizeof(atn::Task) == 0x48 (FriendManager adds no members and is allocated with 0x48)
     Task* m18; // first child
     Task* m1C; // next sibling
-    void* m20; // parent Task (inferred: compared with the argument of GimmickManager::fn_803EE374)
+    Task* m20; // parent
     Task* m24; // root of the tree
     Task* m28; // inferred: task notified through vf18 when this one is destroyed (set by fn_800D3F28)
     unsigned long m2C; // padding before m30
@@ -117,5 +117,9 @@ public:
 };
 
 } // namespace atn
+
+extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
+
+extern "C" atn::TaskStats_unk lbl_807C75D8;
 
 #endif

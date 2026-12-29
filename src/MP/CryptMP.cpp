@@ -2,58 +2,27 @@
 #include "atn/net/PacketPack.h"
 #include "atn/MemoryManager.h"
 #include "std/ios_init.h" // inferred: the __sinit (0x804AE7C4) constructs the MSL iostream statics
+#include "sdk/dwc.h"
+#include "atn/net/Manager.h"
 
-// inferred: inline in the class (weak copy 0x804AE3C4); defined here so that atn/PPDATAU.cpp, which
+// codegen: inline in the class (weak copy 0x804AE3C4); defined here so that atn/PPDATAU.cpp, which
 // calls it, does not emit a copy
 inline int atn::net::PacketPack::vf0C() {
     return 0;
 }
 
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" unsigned short OSCalcCRC16(const void* data, unsigned long len);
-extern "C" unsigned long fn_806B3C20();
-
-// inferred: engine memory manager (function-local static) and its free
 
 // inferred: global packet manager (lbl_8087F628) and packer (lbl_8087F62C)
-namespace atn {
-namespace net {
-class Manager;
-}
-}
-extern "C" atn::net::Manager* lbl_8087F628;
 extern "C" atn::net::PacketPack* lbl_8087F62C;
 
-// inferred: getter of the packer, called out of line from about 200 places in the DOL (weak copy
+// codegen: getter of the packer, called out of line from about 200 places in the DOL (weak copy
 // emitted after its first user): it is never inlined
 __declspec(noinline) inline atn::net::PacketPack* fn_804AE3BC() {
     return lbl_8087F62C;
 }
 
-#include "std/tr1_random.h"
-
-typedef std::tr1::variate_generator<std::tr1::mt19937, std::tr1::uniform_real<double> > Random_unk;
-
-// inferred: range of the key characters (two doubles in .data; the zero one needs explicit_zero_data)
-#pragma push
-#pragma explicit_zero_data on
-static double sRandMin_unk = 0.0;
-#pragma pop
-static double sRandMax_unk = 1.0;
-
-// inferred: owner of the generator: its constructor takes only the seed (the original builds the engine
-// temporary before the distribution one)
-class RandomGen_unk {
-public:
-    RandomGen_unk(unsigned long seed)
-        : mGen(std::tr1::mt19937(seed), std::tr1::uniform_real<double>(sRandMin_unk, sRandMax_unk)) {}
-    double Get_unk() { return mGen(); }
-
-    Random_unk mGen;
-};
-
-// inferred: engine random generator (global)
-extern "C" RandomGen_unk* fn_800A2664();
+#include "atn/MtRandom_unk.h"
 
 namespace MP {
 
@@ -69,8 +38,7 @@ char* CryptMP::vf0C() {
         m10 = 1;
     }
     int j = 0;
-    unsigned int k;
-    for (k = 0; k < vf10() * 2; k++) {
+    for (unsigned int k = 0; k < vf10() * 2; k++) {
         if ((int)k % 2 == 0) {
             m18[j++] = m14[k];
         }
@@ -123,7 +91,7 @@ int CryptMP::vf18(unsigned char* data, int maxLen) {
     while (true) {
         atn::net::PacketPack* pack = fn_804AE3BC();
         unsigned char end = pack->vf0C();
-        unsigned char c = (fn_804AE3BC())->fn_8050E410(&p, 0);
+        unsigned char c = fn_804AE3BC()->fn_8050E410(&p, 0);
         if (c == end) {
             break;
         }
@@ -137,7 +105,6 @@ int CryptMP::vf18(unsigned char* data, int maxLen) {
     memcpy(&stored, p, 2);
     return crc == stored;
 }
-
 
 
 CryptMP::~CryptMP() {

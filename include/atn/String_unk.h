@@ -33,7 +33,7 @@ struct String_unk {
             mPtr = 0;
         }
     }
-    // inferred: strlen through an inline (registers of operator=); defined in atn/StringLen_unk.h, included by the
+    // codegen: strlen through an inline (registers of operator=); defined in atn/StringLen_unk.h, included by the
     // units that assign a String_unk (here it would renumber the labels of every unit). Name invented
     static unsigned long Length_unk(const char*);
     String_unk& operator=(const char* s) {

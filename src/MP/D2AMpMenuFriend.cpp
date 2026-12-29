@@ -1,4 +1,7 @@
+#include "sdk/msl.h"
 #include "game/GameConfig_unk.h"
+#include "atn/Pad_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "atn/net/Manager.h"
@@ -10,24 +13,10 @@
 #include "game/Input_unk.h"
 #include "MP/SaveLoad.h"
 #include "MP/D2AMpMenuFriend.h"
+#include "MP/SessionRef_unk.h"
 
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
-extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound);
-extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
-extern "C" void itow(int value, wchar_t* buf, int radix);
-extern "C" void fn_800D2338(atn::Task* task);                    // inferred: removes the task
-
-static inline void* GetPad_unk() { return lbl_8087EF70; }
-static inline void SetPaneValue3_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
 
 namespace MP {
-
 
 D2AMpMenuFriend* D2AMpMenuFriend::sInstance;
 
@@ -88,7 +77,7 @@ int D2AMpMenuFriend::vf0C() {
     return 0;
 }
 
-// inferred: name of a friend for the deletion message (name invented; the two reads of the id and the
+// codegen: name of a friend for the deletion message (name invented; the two reads of the id and the
 // list come out in the registers of the original only through this inline)
 static inline const wchar_t* FriendName_unk(MpFriendList_unk* list, MpFriendIds_unk& ids, int index) {
     if (list->fn_8050F868(ids[index]) != 0) {
@@ -269,7 +258,7 @@ void D2AMpMenuFriend::fn_804B79F4() {
     int cursor = m2E0;
     int top = m2C8;
     int decide = Decide_unk(&m2E0, 0);
-    void* pad = GetPad_unk();
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A55AC(pad, 0, 0x1A) != 0 || fn_800A55AC(pad, 0, 0) != 0) {
         m2E0--;
         if (m2C8 != 0) {
@@ -286,7 +275,7 @@ void D2AMpMenuFriend::fn_804B79F4() {
         if (m2E0 > 0) {
             int t = m2C8;
             int n = t - 10;
-            n = n > 0 ? n : 0;
+            n = MAX(n, 0);
             m2C8 = n;
             if (n != t) {
                 int c = m2E0 - 10 - (t - n);
@@ -351,13 +340,13 @@ void D2AMpMenuFriend::fn_804B79F4() {
     } else if (decide == 2) {
         fn_804B6F08(5);
     }
-    if ((&lbl_8087F0A8->mInput)->fn_801231D0(0x34) != 0 && m2E0 != 0 && lbl_8087F628->mState < 8) {
+    if (lbl_8087F0A8->mInput.fn_801231D0(0x34) != 0 && m2E0 != 0 && lbl_8087F628->mState < 8) {
         fn_80117228(1);
         fn_804B6F08(3);
     }
-    // inferred: same as UpdateScrollBar_unk written out (with a reference to the rect, the stack slots of the original)
+    // codegen: same as UpdateScrollBar_unk written out (with a reference to the rect, the stack slots of the original)
     MpRect_unk rect;
-    const MpRect_unk& pos = GetPaneRect_unk(m250, "sb_null_0001");
+    MpRect_unk pos = GetPaneRect_unk(m250, "sb_null_0001");
     rect.x = pos.x;
     rect.y = pos.y;
     rect.w = pos.w;
@@ -425,7 +414,7 @@ void D2AMpMenuFriend::fn_804B83F4() {
         return;
     }
     if (m248 == 0) {
-        void* pad = GetPad_unk();
+        Pad_unk* pad = lbl_8087EF70;
         int cursor = m2E4;
         if (fn_800A55AC(pad, 0, 0x1A) != 0 || fn_800A55AC(pad, 0, 0) != 0) {
             m2E8[m2E4]++;
@@ -590,19 +579,6 @@ void D2AMpMenuFriend::fn_804B8E14() {
     }
 }
 
-// inferred: layout of a menu task through two accessors, as the original takes it in some calls (names invented)
-static inline atn::D2A_Layout_unk* LayoutOfData_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
-static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
-    return LayoutOfData_unk(&task->mData);
-}
-
-// inferred: friend list of the network manager, own friend key, and name of a friend or the text of an empty
-// name (names invented)
-static inline MpFriendList_unk* FriendListOf_unk(atn::net::Manager* m) {
-    return &m->mFriendList;
-}
 static inline unsigned long long FriendKeyOf_unk(const MpFriendList_unk* list) {
     return list->mFriendKey;
 }
@@ -635,7 +611,7 @@ void D2AMpMenuFriend::fn_804B9014() {
         unsigned int index = i + m2C8;
         sprintf(name, "null_00%02d(1)", nulls[i]);
         rect = GetPaneRect_unk(m250, name);
-        (m258[i])->fn_801F4728("pos0030(1)", &rect);
+        m258[i]->fn_801F4728("pos0030(1)", &rect);
         if (index < mIds.size()) {
             unsigned long long fc = list->fn_8050F764(mIds[index]);
             if (list->fn_8050F868(mIds[index]) == 0) {
@@ -693,16 +669,8 @@ void D2AMpMenuFriend::fn_804B9694() {
     }
 }
 
-// inferred: the original calls this function instead of inlining it; the empty statements (release
-// asserts) put it over the auto-inline threshold
-int D2AMpMenuFriend::fn_804B988C(int id) {
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) int D2AMpMenuFriend::fn_804B988C(int id) {
     MpFriendList_unk* list = &lbl_8087F628->mFriendList;
     int state = list->fn_8050F7D8(id);
     if (state == 0) {
@@ -726,7 +694,7 @@ void D2AMpMenuFriend::fn_804B9960() {
     for (int i = 0; i < 12; i++) {
         sprintf(name, "null_00%02d(1)", nulls[i]);
         rect = GetPaneRect_unk(m280, name);
-        (m288[i])->fn_801F4728("pos0003(1)", &rect);
+        m288[i]->fn_801F4728("pos0003(1)", &rect);
         itow(m2E8[i], text, 10);
         SetPaneText_unk(&m288[i]->mData.m10, "num", text);
         if (i == m2E4) {

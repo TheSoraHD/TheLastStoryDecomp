@@ -26,7 +26,7 @@ basic_string<T, Tr, A>& basic_string<T, Tr, A>::__init_sub_unk(const basic_strin
     return do_replace(0, 0, p, p + n, random_access_iterator_tag());
 }
 
-// 0x80069BF4 (char), 0x800E0908 (wchar_t). inferred: substr and not the constructor: r3 is the hidden result
+// 0x80069BF4 (char), 0x800E0908 (wchar_t). codegen: substr and not the constructor: r3 is the hidden result
 // and the function does not load `this` again before returning (a constructor of MWCC always does)
 template <class T, class Tr, class A>
 basic_string<T, Tr, A> basic_string<T, Tr, A>::substr(size_type pos, size_type n) const {

@@ -3,15 +3,9 @@
 #include "math/Vec.h"
 #include "std/new.h"
 #include "atn/RenderManager.h"
+#include "sdk/mtx.h"
+#include "atn/RenderSystem_unk.h"
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" unsigned char lbl_8087EFB0; // inferred: z pre-pass active
-
-extern "C" void C_MTXOrtho(float m[4][4], float t, float b, float l, float r, float n, float f);
-extern "C" void GXSetColorUpdate(unsigned char enable);
-extern "C" void GXSetTexCopySrc(unsigned short left, unsigned short top, unsigned short wd, unsigned short ht);
-extern "C" void GXSetTexCopyDst(unsigned short wd, unsigned short ht, int fmt, unsigned char mipmap);
-extern "C" void GXCopyTex(void* dest, unsigned char clear);
 
 namespace atn {
 
@@ -64,7 +58,7 @@ void Layer2D::vf14(void* arg) {
 void Layer2D::vf1C() {
     atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
     rs->fn_80071E04();
-    // inferred: the projection is built in an inner block and copied out (stack order of the
+    // codegen: the projection is built in an inner block and copied out (stack order of the
     // original: the copy above the ortho matrix)
     Matrix44_unk proj;
     {
@@ -73,7 +67,7 @@ void Layer2D::vf1C() {
         int w = rs->mWidth;
         float fh = h;
         float fw = w;
-        float zfar = -100.0f; // inferred: locals give the .sdata2 order of the original (-100.0f, 0.0f)
+        float zfar = -100.0f; // codegen: locals give the .sdata2 order of the original (-100.0f, 0.0f)
         C_MTXOrtho(ortho.m, 0.0f, fh, 0.0f, fw, 0.0f, zfar);
         __Mtx44Copy(proj.m, ortho.m);
     }

@@ -8,31 +8,10 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "atn/RenderSetting_unk.h"
+#include <math.h>
+#include "atn/Color.h"
+#include "atn/TextureDraw_unk.h"
 
-extern "C" double sin(double x);
-extern "C" double cos(double x);
-extern "C" void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
-extern "C" void GXSetTevAlphaOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
-extern "C" void GXSetTevKAlphaSel(int stage, int sel);
-
-// inferred: local copy of the tint (the original copies the four floats through registers)
-struct DamageColor_unk {
-    DamageColor_unk(const atn::Color& c) {
-        float r_ = c.r;
-        float g_ = c.g;
-        float b_ = c.b;
-        float a_ = c.a;
-        r = r_;
-        g = g_;
-        b = b_;
-        a = a_;
-    }
-    float r, g, b, a;
-};
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-// inferred: 2D texture matrix (atn/TextureDraw_unk.cpp)
-extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s, float tx, float ty);
 
 // inferred: one blur matrix: scaled by (1 + sx, 1 + sy) and rotated by `angle` around the center
 inline void SetBlurMtx_unk(float m[3][4], float sx, float sy, float angle) {
@@ -45,7 +24,7 @@ static inline void SetKColors_unk(GXColor k0, GXColor k1) {
     GXSetTevKColor(0, k0);
     GXSetTevKColor(1, k1);
 }
-// inferred: the K colors of the blur: weights 0-3 in the first one, weight 4 in the red of the second one
+// codegen: the K colors of the blur: weights 0-3 in the first one, weight 4 in the red of the second one
 // (each built in its helper: stack order of the original)
 static inline GXColor MakeK0_unk(const float* weights, float inv) {
     GXColor k0 = {(unsigned char)(255.0f * weights[0] * inv), (unsigned char)(255.0f * weights[1] * inv),
@@ -57,7 +36,7 @@ static inline GXColor MakeK1_unk(const float* weights, float inv) {
     k1.r = (unsigned char)(255.0f * weights[4] * inv);
     return k1;
 }
-// inferred: one more inline level over SetKColors_unk (order of the argument copies of the original)
+// codegen: one more inline level over SetKColors_unk (order of the argument copies of the original)
 static inline void LoadKColors_unk(GXColor k0, GXColor k1) {
     SetKColors_unk(k0, k1);
 }
@@ -93,7 +72,7 @@ extern "C" void fn_800AB774(GXTexObj* src, void* dst, int width, int height, int
     GXSetTexCoordGen2(2, 1, 4, 0x24, 0, 0x7D);
     GXSetTexCoordGen2(3, 1, 4, 0x27, 0, 0x7D);
     GXSetTexCoordGen2(4, 1, 4, 0x2A, 0, 0x7D);
-    float invw = 1.0f / width; // inferred: in a local (float registers of the original)
+    float invw = 1.0f / width; // codegen: in a local (float registers of the original)
     float sx = length * invw;
     float sy = length * (1.0f / height);
     atn::Matrix3x4 m0;
@@ -134,13 +113,6 @@ extern "C" void fn_800AB774(GXTexObj* src, void* dst, int width, int height, int
     GXInvalidateTexAll();
 }
 
-// inferred: 8-bit color of the tint
-static inline GXColor ToGX_unk(const DamageColor_unk& c) {
-    GXColor k = {(unsigned char)(255.0f * c.r), (unsigned char)(255.0f * c.g), (unsigned char)(255.0f * c.b),
-                 (unsigned char)(255.0f * c.a)};
-    return k;
-}
-
 // inferred: texture matrix that scales by 1 + zoom around the center of the screen
 static inline void SetZoomMtx_unk(float (*m)[4], float zoom) {
     float one = 1.0f;
@@ -152,19 +124,15 @@ static inline void SetZoomMtx_unk(float (*m)[4], float zoom) {
     m[1][3] = m[0][3] = -(float)(off * 0.5);
 }
 
-// inferred: scale of a TEV stage (GXTevScale of the SDK). An enum: with an int MWCC turns the last comparison into
-// mfcr/rlwinm.
-enum TevScale_unk { TEV_SCALE_1_unk, TEV_SCALE_2_unk, TEV_SCALE_4_unk };
-
 // inferred: scale of the TEV stage for a color up to 4.0
-static inline TevScale_unk ScaleOf_unk(float mx) {
+static inline GXTevScale ScaleOf_unk(float mx) {
     if (mx > 2.0f) {
-        return TEV_SCALE_4_unk;
+        return GX_CS_SCALE_4;
     }
     if (mx > 1.0f) {
-        return TEV_SCALE_2_unk;
+        return GX_CS_SCALE_2;
     }
-    return TEV_SCALE_1_unk;
+    return GX_CS_SCALE_1;
 }
 
 namespace atn {
@@ -247,7 +215,7 @@ void PostFxDamage::vf10(RenderManager* view) {
     float m[3][4];
     SetZoomMtx_unk(m, lbl_8087EFA8->m374.mZoom);
     GXLoadTexMtxImm(m, 0x1E, 1);
-    DamageColor_unk c = lbl_8087EFA8->m374.mColor;
+    atn::Color c = lbl_8087EFA8->m374.mColor;
     float mx = c.r > (c.b > c.g ? c.b : c.g) ? c.r : (c.b > c.g ? c.b : c.g);
     int shift = ScaleOf_unk(mx);
 
@@ -256,7 +224,7 @@ void PostFxDamage::vf10(RenderManager* view) {
     c.r *= inv;
     c.g *= inv;
     c.b *= inv;
-    GXSetTevKColor(0, ToGX_unk(c));
+    GXSetTevKColor(0, ToGXColor_unk(c));
     GXSetTevKColorSel(0, 0xC);
     GXSetTevColorIn(0, 0xF, 8, 0xE, 0xF);
     GXSetTevColorOp(0, 0, 0, shift, 1, 0);

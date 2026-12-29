@@ -19,7 +19,6 @@
 #include "atn/DrawCallback_unk.h"
 
 namespace atn {
-class LoadHandle;
 class LH_Motion;
 class Scene;
 struct MotionCmd_unk; // inferred: motion command entry of a motion slot (16 bytes)
@@ -30,8 +29,6 @@ struct NodeWork_unk {
     short m00[9];
 };
 class Matrix3x4;
-struct NodeChunk;
-struct ModelNodeCallbackContext;
 struct MotionBuffer; // inferred: node pose passed to the m370 callback (name from the RTTI of CharaFaceControl)
 class PBoneInterface; // physics bones owned by a model (include/atn/PBone.h)
 struct MotionSlot_unk; // inferred: motion slot of a model (defined in atn/Model.cpp)
@@ -77,7 +74,7 @@ struct ModelLod_unk {
     ~ModelLod_unk();
 
     LH_Model mHandle; // 0x00
-    void* m08;        // inferred: loaded data (atn::ModelBase::Res_unk)
+    ModelData_unk* m08; // inferred: loaded data
     float m0C;        // inferred: distance of the level
     SimpleArray<int> m10; // inferred: element type (same constructor copy as MaterialSet_unk::m08)
 };
@@ -108,7 +105,7 @@ struct ModelBase : public IRender {
     void fn_8008B978(int unbound);               // inferred: binds the textures of the materials
     void fn_8008C62C(int lod);                   // inferred: maps the materials of a level to the main ones
     void fn_8008C950();                          // inferred: sets up the nodes after loading
-    void fn_8008D78C(RenderManager*);            // inferred: visibility (writes mFlag6_unk); view in r4 (left by vf18)
+    void fn_8008D78C(RenderManager*);            // codegen: visibility (writes mFlag6_unk); view in r4 (left by vf18)
     void fn_8008E818(RenderManager*);            // inferred: draws the meshes (called by vf10)
     void fn_8009076C(const Mtx m);               // inferred: applies m to the world and node matrices
     void fn_80091684(const Mtx m, const int* remap); // inferred: builds the skinning matrices
@@ -347,10 +344,9 @@ struct Model : public ModelBase {
     void fn_80098DD8(int advance);
     void fn_800991D0(int); // inferred: samples the additive tracks 4 and 5 (called by fn_80097E80)
 
-    // inferred: accessors called out of line from CharaTask (names keep the address)
+    // codegen: accessors called out of line from CharaTask (names keep the address)
     Node_unk* fn_80147A00() { return m21C.mData; }
-    typedef atn::Sphere Sphere_unk;
-    Sphere_unk fn_80094F98() const; // inferred: bounding sphere (passed to MapManager::FindArea)
+    atn::Sphere fn_80094F98() const; // inferred: bounding sphere (passed to MapManager::FindArea)
     AABB_unk fn_80095300();   // inferred: bounding box in world space
     float GetMotionFrame(int track) const { return mTracks[track].m08; } // weak copy 0x80139550
     // inferred: inline setters (weak copies 0x80139F24, 0x80139F3C, 0x80357F38, 0x8013C554; inlined by
@@ -391,5 +387,12 @@ inline Model* ModelBase::GetModel_unk() {
 }
 
 } // namespace atn
+
+// inferred: node edits (atn/Model.cpp): reads one from a line, fills one (flags: which parts are not identity) and
+// appends the "NODE_EDIT" lines of a text file
+extern "C" void fn_80089EE4(atn::Model::NodeEdit_unk* edit, atn::CsvTab* csv);
+extern "C" void fn_80089D70(atn::Model::NodeEdit_unk* edit, const char* name, const atn::Vector3& offset,
+                            const atn::Vector3& rot, const atn::Vector3& scale, int flags);
+extern "C" void fn_8008A00C(atn::SimpleVector<atn::Model::NodeEdit_unk>* edits, const void* text, int size);
 
 #endif

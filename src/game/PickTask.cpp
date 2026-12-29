@@ -1,5 +1,6 @@
 #include "game/GameScene.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "game/BattleCharaTask.h"
 #include "game/PickTask.h"
 #include "game/BattleTask.h"
@@ -10,10 +11,13 @@
 #include "game/ChaseManager.h"
 #include "game/PlayerTask.h"
 #include "game/GameTask.h"
+#include "sdk/mtx.h"
+#include "gmk/GimmickMath_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "game/PlayerManager.h"
 
 // inferred: accessor of the control data (weak copy 0x800F530C, as in game/Em310Gargoyle.cpp)
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: character of the entry `i` of mCharas (inline; name invented)
 inline CharaTask* GetBattleChara_unk(BattleChara_unk* charas, int i) {
     BattleChara_unk* s = charas;
@@ -24,20 +28,7 @@ inline CharaTask* const& At_unk(BattleChara_unk* charas, int i) {
     return s[i].mChara;
 }
 
-extern "C" GameTask* lbl_8087F430;
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;     // inferred: player manager
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
-// inferred: oriented box (half size, then the matrix)
-struct PickBox_unk {
-    atn::Vector3 mSize;
-    atn::Matrix3x4 mMtx;
-};
-extern "C" int fn_80051CD8(const CharaTask::Sphere_unk* sphere, const PickBox_unk* box); // inferred: sphere in box
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 // inferred: sound names (separate 8-aligned objects before the table in .rodata)
 static const char sSound0[] = "SE_UI001_019";
@@ -85,17 +76,9 @@ inline bool HasLabelFlag_unk(const CharaD74_unk* label, unsigned int flag) {
 inline float RadiusOf_unk(const CharaTask* c) {
     return c->m5B0;
 }
-// inferred: small helpers of vf10 (levels of inline from the stack of the original; names invented)
-inline float DistSq_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECSquareMag(&(a - b));
-}
-inline void SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
-    m.m[0][3] = v.x;
-    m.m[1][3] = v.y;
-    m.m[2][3] = v.z;
-}
+// codegen: small helpers of vf10 (levels of inline from the stack of the original; names invented)
 inline void Lift1_unk(atn::Matrix3x4& m, const atn::Vector3& p, float y) {
-    SetTrans_unk(m, p + atn::Vector3(0.0f, y, 0.0f));
+    __SetTrans_unk(m, p + atn::Vector3(0.0f, y, 0.0f));
 }
 inline void Lift_unk(atn::Matrix3x4& m, const atn::Vector3& p, float y) {
     Lift1_unk(m, p, y);
@@ -112,9 +95,6 @@ inline bool Lose_unk(CharaD74_unk* label, CharaTask* c, bool near) {
 }
 inline int SeenIn_unk(const int* row, int k) {
     return row[k] & 1;
-}
-inline bool Is45_unk(int k) {
-    return 4 <= k && k <= 5;
 }
 inline void RotateY_unk(Mtx m, float rad) {
     Mtx t;
@@ -153,7 +133,7 @@ void PickTask::vf10() {
     int numSeers = 0;
     for (int i = 0; i < n; i++) {
         CharaTask* a = At_unk(lbl_8087F048->mCharas, i);
-        if (a != 0 && a->mType == 2 && a->CanAct_unk() && (a->m54C & 0x2000) != 0x2000 && a->fn_800F530C()->mC0 > 0 &&
+        if (a != 0 && a->mType == 2 && a->CanAct_unk() && !a->IsFlag54C_unk(0x2000) && a->fn_800F530C()->mC0 > 0 &&
             a->mC58.m11C.fn_8011D1FC()) {
             float warn = a->mC58.m11C.m18;
             float sight = a->mC58.m11C.m1C;
@@ -165,20 +145,20 @@ void PickTask::vf10() {
                 if (b == 0 || (b->mType != 2 && b->mType != 0)) {
                     continue;
                 }
-                if (!b->CanAct_unk() || (b->m54C & 0x2000) == 0x2000 || b->mC58.mC0 <= 0) {
+                if (!b->CanAct_unk() || b->IsFlag54C_unk(0x2000) || b->mC58.mC0 <= 0) {
                     continue;
                 }
                 if (!b->mC58.m11C.fn_8011D1FC() && b->mType != 0) {
                     continue;
                 }
                 atn::Vector3 d = b->mPos - a->mPos;
-                float distSq = PSVECSquareMag(&d);
+                float distSq = d.LengthSq_unk();
                 if (distSq > 0.0f) {
-                    PSVECNormalize(&d, &d);
+                    d.Normalize_unk();
                 }
                 if (distSq < sight * sight) {
                     if (FacingDot_unk(a, &d) >= 0.5f && (!b->mFlag31 || FacingDot_unk(b, &d) > 0.0f) &&
-                        lbl_8087EE98->fn_8004ECC0(0, &a->mColli.m48, &b->mColli.m48, 0x80000000, 0, 0) == 0) {
+                        lbl_8087EE98->fn_8004ECC0(0, &a->mColli.mCapsule.mEnd, &b->mColli.mCapsule.mEnd, 0x80000000, 0, 0) == 0) {
                         m4C[i][j] |= 1;
                     }
                 }
@@ -196,7 +176,7 @@ void PickTask::vf10() {
             label->m01 = 0;
             continue;
         }
-        if ((c->mStatus.m0C & 0x10) == 0x10 || (c->mStatus.m0C & 0x40) == 0x40) {
+        if (c->mStatus.IsState_unk(0x10) || c->mStatus.IsState_unk(0x40)) {
             label->m01 = 0;
             continue;
         }
@@ -224,8 +204,8 @@ void PickTask::vf10() {
                 for (unsigned int k = 0; k < table->mF4.mSize; k++) {
                     gs::AiArea* area = &table->mF4.mData[k];
                     if (area->m24 == label->m0C || area->m24 == label->m10) {
-                        CharaTask::Sphere_unk* sphere = (CharaTask::Sphere_unk*)&c->m614;
-                        PickBox_unk box;
+                        atn::Sphere* sphere = &c->m614;
+                        atn::ColliBoxShape_unk box;
                         box.mMtx.SetIdentity();
                         RotateY_unk(box.mMtx.m, area->m14);
                         Lift_unk(box.mMtx, area->mPos, area->mSize.y);
@@ -285,14 +265,14 @@ void PickTask::vf10() {
             fn_800C31F4(sSounds[2], 0, -1, 1.0f);
         }
         atn::Vector3 d = player->mPos - c->mPos;
-        float distSq = PSVECSquareMag(&d);
+        float distSq = d.LengthSq_unk();
         if (distSq > 0.0f) {
-            PSVECNormalize(&d, &d);
+            d.Normalize_unk();
         }
         float radius = 5.0f + (RadiusOf_unk(c) + RadiusOf_unk(player));
         bool special = label->fn_8011D21C() == 1;
         bool kind46 = 4 <= label->m00 && label->m00 <= 6;
-        bool kind45 = Is45_unk(label->m00);
+        bool kind45 = 4 <= label->m00 && label->m00 <= 5;
         bool near = distSq < radius * radius;
         bool detect = distSq < label->m14 * label->m14;
         int seen = SeenIn_unk((const int*)m4C[i], playerIndex);
@@ -316,7 +296,7 @@ void PickTask::vf10() {
                     if (c == o) {
                         continue;
                     }
-                    if (!o->CanAct_unk() || (o->m54C & 0x2000) == 0x2000) {
+                    if (!o->CanAct_unk() || o->IsFlag54C_unk(0x2000)) {
                         continue;
                     }
                     if (!o->fn_8016F3D0(c, 1) || o->mC58.mC0 <= 0) {

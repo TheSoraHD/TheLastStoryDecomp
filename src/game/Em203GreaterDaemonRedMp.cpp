@@ -1,4 +1,8 @@
 #include "game/EnemyManager.h"
+#include "game/ListClear_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "game/WeakAccessors_unk.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -24,6 +28,18 @@
 #include "game/SkillEffectManager.h"
 #include "atn/TextTable_unk.h"
 #include "std/vector_object_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/DamageCalc_unk.h"
+#include <stdlib.h>
+#include <math.h>
+#include "game/DaemonHelpers_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 
 namespace std {
 
@@ -40,40 +56,10 @@ inline void vector<DaemonBoltMp_unk>::__push_unk(size_type, const DaemonBoltMp_u
 
 } // namespace std
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
-extern "C" double sqrt(double x);
-extern "C" double sin(double x);
-// inferred: empty release assert (some functions of the original are not auto-inlined)
-#define ASSERT_UNK(x) ((void)0)
-#define ASSERT10_UNK(x) ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x)
-#define ASSERT100_UNK(x) ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x)
-
-extern "C" int rand();
-
-extern "C" GameTask* lbl_8087F430;
 // inferred: field accessor (weak copy 0x80121F00 of another file)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: player manager
-extern "C" atn::Vector3 lbl_807C7030;   // inferred: zero vector
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 // inferred: frame time and the motion blur parameters (lbl_8087EFA8, as in atn/PostFxMotionBlur.cpp)
 struct RedBlur_unk {
@@ -87,18 +73,8 @@ struct RedBlur_unk {
     float m1C;
     float m20;
 };
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" SkillEffectManager* lbl_8087F9E8;
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-// inferred: weak copies of other files, called out of line
-extern "C" bool fn_800E0AB0(const IntVector_unk* v);
+// codegen: weak copies of other files, called out of line
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v);
-extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
-// inferred: bit 2 of the status flags (weak copy 0x8029597C); name invented
-
 // inferred: length in the xz plane (weak copy 0x801C3910, as in chr/ControlMoveCursor.cpp)
 static inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
@@ -123,10 +99,7 @@ inline void Em203GreaterDaemonRedMp::ResetState_unk() {
 
 // inferred: plays a motion on track 0
 inline void Em203GreaterDaemonRedMp::PlayMotion_unk(int motion, int loop, int arg, float speed) {
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, motion, 0.0f, loop, arg, 1, 0.1f);
+    StartMotion_unk(mMotion, motion, loop, arg, speed);
 }
 
 // inferred: back to state 6 (hovering)
@@ -138,18 +111,6 @@ inline void Em203GreaterDaemonRedMp::ToIdle_unk() {
     lbl_8087F3C0->fn_80239DAC(this, -2, 1);
 }
 
-// inferred: translation of a node matrix (name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
-// inferred: linear interpolation (name invented)
-inline atn::Vector3 LerpV_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
-// inferred: enemy manager (not inlined here)
-extern "C" EnemyManager* fn_801A03E0();
 
 Em203GreaterDaemonRedMp::Em203GreaterDaemonRedMp(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14D8(0), m14DC(0), m14E0(0), m14E4(2), m14E8(0), m14EC(0),
@@ -161,15 +122,7 @@ Em203GreaterDaemonRedMp::Em203GreaterDaemonRedMp(atn::Task* parent, EnemyInfo_un
     std::string dir("database/chara/special/");
     std::string name("db_em203_02_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m167C.vf0C(path.c_str());
     m1668.LoadRequest("/effect/ef_uc015.efp");
@@ -370,9 +323,7 @@ void Em203GreaterDaemonRedMp::vf10() {
     }
     if (m1650 != 0) {
         m1654--;
-        if (lbl_8087F430->fn_80370A78(100) == 0) {
-            lbl_8087F430->fn_80370AE4(100, 1);
-        }
+        SetFlagOnce_unk(100);
     }
     if (m58C == 2) {
         GameTask* field = lbl_8087F430;
@@ -388,8 +339,7 @@ void Em203GreaterDaemonRedMp::vf10() {
                 field->mCamera.mTarget.mPos = pos;
             }
         } else if (m1554 != 0) {
-            field->mCamera.m834 = 0;
-            field->mCamera.mTarget.m00 = 0;
+            ReleaseCamera_unk(field);
             m1554 = 0;
         }
     }
@@ -399,7 +349,7 @@ void Em203GreaterDaemonRedMp::vf10() {
         if (m1654 > 0) {
             model = &m164C->mMotion;
             int node = model->GetNodeNoByName("head", 0);
-            // inferred: GetNodeMtx_unk(name) written out: the matrix in a local gives the registers of `model` and `field`
+            // codegen: GetNodeMtx_unk(name) written out: the matrix in a local gives the registers of `model` and `field`
             MtxPtr mtx;
             if (node < 0) {
                 mtx = 0;
@@ -418,8 +368,7 @@ void Em203GreaterDaemonRedMp::vf10() {
         } else {
             m1658 = 1;
             if (m1554 != 0) {
-                field->mCamera.m834 = 0;
-                field->mCamera.mTarget.m00 = 0;
+                ReleaseCamera_unk(field);
                 m1554 = 0;
             }
         }
@@ -489,13 +438,10 @@ int Em203GreaterDaemonRedMp::vf10C(HitMsg_unk* msg) {
 // inferred: dies when the hit kills it, otherwise moves to the next "StunHPRate" threshold
 void Em203GreaterDaemonRedMp::vf40(HitMsg_unk* hit) {
     if (mFlag2 == 0) {
-        if ((mStatus.m0C & 0x20) == 0x20) {
+        if (mStatus.IsState_unk(0x20)) {
             if (m1674 == 0) {
                 m1674 = 1;
-                vf48();
-                fn_80178A6C();
-                fn_8015495C(0, 1, 1, 1);
-                fn_8016DA4C();
+                StopActions_unk(this);
                 m58C = 2;
                 ResetState_unk();
                 fn_8016E970(6);
@@ -506,7 +452,7 @@ void Em203GreaterDaemonRedMp::vf40(HitMsg_unk* hit) {
         } else {
             int i = m1614;
             if (mStatus.m04 < mStatus.mParamB.m84 * m1624[i]) {
-                int last = m1624.mSize - 1;
+                int last = m1624.size() - 1;
                 m1614 = i + 1 < last ? i + 1 : last;
             }
         }
@@ -515,19 +461,16 @@ void Em203GreaterDaemonRedMp::vf40(HitMsg_unk* hit) {
 
 // inferred: as Em203GreaterDaemonRed::vfF8 (center/head through VecAssign_unk, radius in a local)
 void Em203GreaterDaemonRedMp::vf11C() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     atn::Vector3 center;
     atn::VecAssign_unk(center, (GetNodePos_unk(mMotion.GetNodeMtx_unk("leftfoot")) +
                                 GetNodePos_unk(mMotion.GetNodeMtx_unk("rightfoot"))) *
                                    0.5f);
     atn::Vector3 head;
     atn::VecAssign_unk(head, GetNodePos_unk(mMotion.GetNodeMtx_unk("head")));
-    float radius = m620;
-    mColli.m3C = center;
-    mColli.m48 = head;
-    mColli.m54 = radius;
+    SetCapsule_unk(mColli, center, head, m614.mRadius);
 }
 
 void Em203GreaterDaemonRedMp::vf50() {
@@ -557,7 +500,7 @@ void Em203GreaterDaemonRedMp::vf50() {
 }
 
 void Em203GreaterDaemonRedMp::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         unsigned int i = 0;
         m624[i].m04.mRadius = 28.0f;
         m624[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("tail"));
@@ -599,7 +542,7 @@ inline int Em203GreaterDaemonRedMp::IsNearEnd_unk(float margin) {
     return frame >= mMotion.fn_80097D7C(0) - margin;
 }
 
-// inferred: start of the dash (m157C) written through a reference accessor (name invented; with the member
+// codegen: start of the dash (m157C) written through a reference accessor (name invented; with the member
 // written directly the copies of the two points cross r3/r4)
 static inline atn::Vector3& DashFromOf_unk(Em203GreaterDaemonRedMp* daemon) {
     return daemon->m157C;
@@ -781,7 +724,7 @@ int Em203GreaterDaemonRedMp::fn_8029F3F4() {
 // inferred: one frame of the hover to the route point m1570 (name invented)
 static inline void Hover_unk(Em203GreaterDaemonRedMp* self) {
     float t = 0.5f * (1.0f + (float)sin(3.1415927f * self->m155C - 1.5707964f));
-    self->mPos = LerpV_unk(self->m159C, self->m1570->mPos, t);
+    self->mPos = LerpTo_unk(self->m159C, self->m1570->mPos, t);
 }
 
 // inferred: state 6/7 (hovers to the route point m1570)
@@ -808,26 +751,6 @@ void Em203GreaterDaemonRedMp::fn_8029F3FC() {
         }
     }
 }
-
-// inferred: result of fn_8003EA3C (as TashaDamage_unk of game/EnemyTasha.cpp); names invented
-struct RedMpDamage_unk {
-    RedMpDamage_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0), m14(-1) {
-        mFlags31_28 = 0;
-        m18 = -1;
-    }
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    int m18;
-    unsigned int mFlags31_28 : 4;
-    unsigned int mFlags27_0 : 28;
-};
-extern "C" void fn_8003EA3C(RedMpDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
-extern "C" char lbl_807C6B90[0x18]; // inferred: work area of the damage computation
 
 // inferred: the normalized direction is dropped, as in the original
 // inferred: state 9 (flare or damage circle: m14D8 0 chant, 1 casts)
@@ -859,8 +782,8 @@ void Em203GreaterDaemonRedMp::fn_8029F738() {
                 m12CC = 0.0f;
                 lbl_8087F048->fn_800F8574(this, m15F8, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
             } else if (skill == m14FC) {
-                RedMpDamage_unk result;
-                fn_8003EA3C(&result, m14FC, this, this, 0, lbl_807C6B90, 0, 0);
+                DamageResult_unk result;
+                fn_8003EA3C(&result, m14FC, this, this, 0, &lbl_807C6B90, 0, 0);
             }
         }
     }
@@ -894,10 +817,7 @@ void Em203GreaterDaemonRedMp::fn_8029FAC0() {
         float end = mMotion.mTracks[0].m08;
         if (end > mMotion.fn_80097D7C(0)) {
             m14D8 = 2;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.5f;
-            mMotion.fn_80097C08(0, 2, 1.0f, 1, 0, 1, 0.1f);
+            BlendMotion_unk(mMotion, 2, 1.0f, 1, 0, 1.5f);
             m14DC = 0;
         } else if (mMotion.mTracks[0].m08 >= 47.0f && mMotion.mTracks[0].m08 < 48.0f) {
             fn_802A3D80(0);
@@ -906,24 +826,6 @@ void Em203GreaterDaemonRedMp::fn_8029FAC0() {
     } else if (m14D8 == 2) {
         ToIdle_unk();
     }
-}
-
-// inferred: unit vector rotated around y (name invented)
-static inline atn::Vector3 Front_unk(const float& angle) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(angle);
-    PSMTXMultVec(m.m, &front, &front);
-    return front;
-}
-
-// inferred: camera shake (as in game/Em203GreaterDaemonRed.cpp)
-static inline void ShakeCamera_unk(int frames, float a, float b) {
-    GameTask* field = lbl_8087F430;
-    field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
-    field->mCamera.mShake.mLength = frames;
-    field->mCamera.mShake.mWidth = a;
-    field->mCamera.mShake.mHeight = b;
 }
 
 // inferred: starts state 13 (lands on the ground)
@@ -936,14 +838,6 @@ inline void Em203GreaterDaemonRedMp::StartState13_unk() {
     PlayMotion_unk(0x153, 1, 0, 1.0f);
 }
 
-// inferred: empties the list of bolts (size read by reference; name invented)
-static inline const unsigned int& BoltCount_unk(const std::vector<DaemonThunderMp_unk>& v) {
-    return v.mSize;
-}
-static inline void ClearBolts_unk(std::vector<DaemonThunderMp_unk>& v) {
-    unsigned int n = BoltCount_unk(v);
-    v.mSize = BoltCount_unk(v) - n;
-}
 
 // inferred: state 10 (thunder: m14D8 0 cast, 1 wait, 2 bolts around the target; as Red fn_8029795C)
 void Em203GreaterDaemonRedMp::fn_8029FD34() {
@@ -953,7 +847,7 @@ void Em203GreaterDaemonRedMp::fn_8029FD34() {
             m14D8 = 1;
             PlayMotion_unk(2, 1, 0, 1.5f);
             m14DC = 0;
-            ClearBolts_unk(m1600);
+            ClearList_unk(m1600);
         }
     } else if (m14D8 == 1) {
         if (m14DC >= m16C0) {
@@ -961,9 +855,9 @@ void Em203GreaterDaemonRedMp::fn_8029FD34() {
             m14DC = 0;
         }
     } else if (m14D8 == 2) {
-        if (m16B8 * m16BC >= (int)m1600.mSize && m14DC % m16C8 == 0) {
+        if (m16B8 * m16BC >= (int)m1600.size() && m14DC % m16C8 == 0) {
             DaemonThunderMp_unk thunder;
-            if (m1600.mSize == 0) {
+            if (m1600.size() == 0) {
                 thunder.mPos = m14D4->mPos;
                 thunder.mFrame = m160C;
             } else {
@@ -998,14 +892,14 @@ thunder.mFrame = m160C;
             int id = effect->fn_800F8548();
             effect->fn_800FAB80(this, m1500, id, &bolt.mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
             if (i % 2 == 0) {
-                ShakeCamera_unk(5, 1.0f, 3.0f);
+                ShakeCamera_unk(lbl_8087F430, 5, 1.0f, 3.0f);
             }
         }
     }
     int max = m16B8 * m16BC;
     if ((int)m1600.mSize >= max && m160C >= m16C4 + m1600[max - 1].mFrame + 30) {
         m14D8 = 0;
-        ClearBolts_unk(m1600);
+        ClearList_unk(m1600);
         ToIdle_unk();
         m160C = 0;
     }
@@ -1030,7 +924,7 @@ void Em203GreaterDaemonRedMp::fn_802A057C() {
         }
         // inferred: the original tests m14EC twice (two `beq cr1`)
         if (m14EC != 0 && mMotion.mTracks[0].m08 < 41.0f && m14EC != 0 && mMotion.mTracks[0].m08 >= 40.0f) {
-            ShakeCamera_unk(10, 1.0f, 2.0f);
+            ShakeCamera_unk(lbl_8087F430, 10, 1.0f, 2.0f);
         }
         if (m14EC != 0 && mMotion.mTracks[0].m08 < 44.0f) {
             atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
@@ -1044,7 +938,7 @@ void Em203GreaterDaemonRedMp::fn_802A0818() {
     atn::Vector3 target = m14D4->mPos;
     atn::Vector3 dir = target - mPos;
     fn_801C3910(dir);
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     float end = mMotion.mTracks[0].m08;
     if (end >= mMotion.fn_80097D7C(0)) {
         StartState13_unk();
@@ -1056,7 +950,7 @@ void Em203GreaterDaemonRedMp::fn_802A0818() {
     if ((mMotion.mTracks[0].m08 > 36.0f && mMotion.mTracks[0].m08 < 40.0f) ||
                (mMotion.mTracks[0].m08 > 56.0f && mMotion.mTracks[0].m08 < 60.0f)) {
         atn::Vector3 spine = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
-        spine += Front_unk(mRot.y) * 35.0f;
+        spine += FrontDir_unk(mRot.y) * 35.0f;
         lbl_8087F048->fn_800F8C6C(0, 0, this, m14F0, m590, 0.0f, 30, -1);
     } else {
         m590 = lbl_8087F048->fn_800F8548();
@@ -1083,7 +977,7 @@ void Em203GreaterDaemonRedMp::fn_802A0B00() {
     if (frame > 21.0f && frame <= 38.0f) {
         mRot.y += atn::WrapAngle_unk(m1578 - m1574) / 17.0f;
         if (m1594 != 0) {
-            mPos = LerpV_unk(m157C, m1588, (frame - 21.0f) / 17.0f);
+            mPos = LerpTo_unk(m157C, m1588, (frame - 21.0f) / 17.0f);
         } else if (dist < 85.0f) {
             mPos += dir * -85.0f * 0.2f;
         }
@@ -1118,7 +1012,7 @@ void Em203GreaterDaemonRedMp::fn_802A118C() {
         m15C4 = 33;
         m15CC = lbl_8087F048->fn_800F8548();
         atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("chin"));
-        pos += Front_unk(mRot.y) * 20.0f;
+        pos += FrontDir_unk(mRot.y) * 20.0f;
         pos.y = 0.0f;
         m15D0 = pos;
         m15DC = mRot;
@@ -1139,16 +1033,10 @@ void Em203GreaterDaemonRedMp::fn_802A16A4() {
     }
 }
 
-// inferred: frame of the first motion track (name invented, as in game/Em203GreaterDaemon.cpp)
-static inline float FrameOf_unk(const atn::Model& model) {
-    return model.mTracks[0].m08;
-}
-
 // inferred: state 15 (moves from m157C to m1588 in 54 frames, then hovers); the frame test through FrameOf_unk
-// (Val_unk probe)
 void Em203GreaterDaemonRedMp::fn_802A17CC() {
     float t = mMotion.mTracks[0].m08 / 54.0f;
-    mPos = LerpV_unk(m157C, m1588, 1.0f < t ? 1.0f : t);
+    mPos = LerpTo_unk(m157C, m1588, 1.0f < t ? 1.0f : t);
     if (FrameOf_unk(mMotion) > 70.0f && FrameOf_unk(mMotion) < 80.0f) {
         mMotion.mTracks[0].m08 = 190.0f;
     }
@@ -1210,11 +1098,7 @@ void Em203GreaterDaemonRedMp::fn_802A2070() {
                 m14D8 = 2;
                 mPos.y = 0.0f;
                 fn_80232B7C(0, 0);
-                Color4f_unk color;
-                color.r = 1.0f;
-                color.g = 1.0f;
-                color.b = 1.0f;
-                color.a = 1.0f;
+                Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
                 lbl_8087F3C0->fn_8023A8B4(&m1668, 0, 0, mPos, mRot, color, -1, -1, 1, 2.5f);
             } else {
                 m14D8 = 1;
@@ -1232,7 +1116,7 @@ void Em203GreaterDaemonRedMp::fn_802A2070() {
             }
         }
         if (mMotion.mTracks[0].m08 < 36.0f && mMotion.mTracks[0].m08 >= 35.0f) {
-            ShakeCamera_unk(10, 1.0f, 2.0f);
+            ShakeCamera_unk(lbl_8087F430, 10, 1.0f, 2.0f);
         }
         mPos.y += m1560.y / mMotion.fn_80097D7C(0);
         if (mPos.y < 0.0f) {
@@ -1251,15 +1135,15 @@ void Em203GreaterDaemonRedMp::fn_802A2070() {
             fn_801765D8();
             GameTask* field = lbl_8087F430;
             if (m1554 != 0) {
-                field->mCamera.m834 = 0;
-                field->mCamera.mTarget.m00 = 0;
+                ReleaseCamera_unk(field);
                 m1554 = 0;
             }
         }
     }
 }
 
-// inferred: starts the hovering to the route point m1570 (kind 0: state 7, 1: state 8)
+// codegen: starts the hovering to the route point m1570 (kind 0: state 7, 1: state 8)
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) void Em203GreaterDaemonRedMp::fn_802A239C(int kind) {
     if (kind == 0) {
         m58C = 7;
@@ -1411,38 +1295,11 @@ void Em203GreaterDaemonRedMp::fn_802A35B0(int kind) {
 }
 
 // inferred: first player of the manager (0x802A36B0, as in gmk/Cannonball.cpp)
-extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr) {
+extern "C" CharaTask* fn_802A36B0(PlayerManager* mgr) {
     return mgr->mHead;
 }
 
-// inferred: rotation matrix from euler angles, z then y then x (weak copy 0x800109E0 of
-// Event/Puppeteer_CharaTask.cpp; inlined here, as in game/Em203GreaterDaemon.cpp)
-extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
-    atn::Matrix3x4 m;
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.y) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.x) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
+#include "math/RotationMtx_unk.h"
 
 // inferred: breath (m14F4): from frame 33 one bullet per frame along m15DC, each one shaking the camera
 // when its frame comes; nonzero when the breath is over (names invented)
@@ -1470,7 +1327,7 @@ int Em203GreaterDaemonRedMp::fn_802A36B8() {
     }
     for (unsigned int i = 0; i < m15EC.size(); i++) {
         if (m15C4 == m15EC[i].mFrame) {
-            ShakeCamera_unk(1, 0.2f, 0.1f);
+            ShakeCamera_unk(lbl_8087F430, 1, 0.2f, 0.1f);
         }
     }
     m15C4++;
@@ -1489,30 +1346,26 @@ int Em203GreaterDaemonRedMp::fn_802A3D6C(HitInfo_unk* skill) {
     return skill != 0;
 }
 
-// inferred: weak copies called out of line here (the function is over the inline budget)
-extern "C" CharaManager<PlayerTask>* fn_8000D9E8();
-extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr);
-extern "C" EnemyTask* fn_801A03EC(EnemyTask* enemy);            // inferred: next enemy
+// codegen: weak copies called out of line here (the function is over the inline budget)
 BattleTask* fn_8013A194(); // inferred: bullet manager (lbl_8087F048)
 
 // inferred: next EnemyTask link used by the daemon's homing target search.
-extern "C" inline EnemyTask* fn_802A4094(EnemyTask* enemy) {
-    return enemy->mNext;
+extern "C" inline CharaTask* fn_802A4094(CharaTask* enemy) {
+    return static_cast<PlayerTask*>(enemy)->mNext;
 }
-
-// inferred: whether the C25 battle-character flag is set.
 
 // inferred: random value between min and max (used by fn_802A3D80)
 extern "C" inline float fn_802A40A8(float min, float max) {
     return (max - min) * ((float)rand() / 32767.0f) + min;
 }
 
-// inferred: default homing parameters of the shots of fn_802A3D80 (as DaemonHoming_unk of
-// game/Em203GreaterDaemon.cpp)
-// inferred: the empty asserts only count for the inline budget of fn_802A3D80 (the original calls every
+// inferred: default homing parameters of the shots of fn_802A3D80 (as HomingDefaults_unk of
+// game/HomingBullet.h)
+// codegen: the empty asserts only count for the inline budget of fn_802A3D80 (the original calls every
 // inline function out of line there, docs/inlining.md R3)
 extern "C" inline void fn_802A4120(HomingParam_unk* param) {
-    ASSERT100_UNK(param != 0); ASSERT100_UNK(param != 0); ASSERT100_UNK(param != 0);
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
     param->mTarget = 0;
     param->mAccel = 0.0f;
     param->m08 = -1.0f;
@@ -1532,7 +1385,7 @@ inline int GetCount_unk(CharaManager<T>* manager) {
 
 // inferred: fires the laser (m14E8) at the leader (single) or at every player and every other enemy
 // that can act (names invented)
-// inferred: over the inline budget in the original (R3 of docs/inlining.md: every helper, push_back,
+// codegen: over the inline budget in the original (R3 of docs/inlining.md: every helper, push_back,
 // CanAct_unk, GetTrans_unk, DegToRad_unk... is called with bl): the asserts of fn_802A4120 put it there
 void Em203GreaterDaemonRedMp::fn_802A3D80(int single) {
     if (m14E8 == 0) {
@@ -1541,14 +1394,14 @@ void Em203GreaterDaemonRedMp::fn_802A3D80(int single) {
     GetCount_unk((CharaManager<EnemyTask>*)fn_8000D9E8());
     std::vector<EnemyTask*> targets;
     if (single != 0) {
-        targets.push_back((EnemyTask*)((PlayerManager*)fn_8000D9E8())->GetHead_unk());
+        targets.push_back((EnemyTask*)fn_8000D9E8()->GetHead_unk());
     } else {
-        for (EnemyTask* p = (EnemyTask*)fn_802A36B0(fn_8000D9E8()); p != 0; p = fn_802A4094(p)) {
+        for (EnemyTask* p = (EnemyTask*)fn_802A36B0(fn_8000D9E8()); p != 0; p = (EnemyTask*)fn_802A4094(p)) {
             if (p->CanAct_unk()) {
                 targets.push_back(p);
             }
         }
-        for (EnemyTask* e = (fn_801A03E0())->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
+        for (EnemyTask* e = fn_801A03E0()->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
             if (e->CanAct_unk() && !e->fn_8016F3D0(this, 1) && e->fn_802A409C() != 0) {
                 targets.push_back(e);
             }
@@ -1585,12 +1438,6 @@ void Em203GreaterDaemonRedMp::fn_802A3D80(int single) {
 // inferred: the route point nearest to the daemon among the high hover points (m156C)
 
 
-// inferred: route table of the game task through a getter that takes the task (registers of the original; as
-// in game/Em101ElderZesya.cpp; name invented)
-static inline GameScene* TableOf_unk(GameTask* task) {
-    return task->m10D8;
-}
-
 int Em203GreaterDaemonRedMp::fn_802A4194(int arg) {
     if (m15A8.size() == 0) {
         return 0;
@@ -1606,8 +1453,8 @@ int Em203GreaterDaemonRedMp::fn_802A4194(int arg) {
         }
     }
     GameScene* table = TableOf_unk(lbl_8087F430);
-    int index = ((GameScene*)table)->fn_803C1560(&m15A8[nearest]->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
-    m156C = &table->m98.mData[index];
+    int index = table->fn_803C1560(&m15A8[nearest]->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
+    m156C = &table->m98[index];
     return 1;
 }
 
@@ -1634,8 +1481,8 @@ int Em203GreaterDaemonRedMp::fn_802A42CC() {
     }
     fn_802A4194(1);
     table = lbl_8087F430->m10D8;
-    int index = ((GameScene*)table)->fn_803C1560(&m15A8[farthest]->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
-    m1570 = &table->m98.mData[index];
+    int index = table->fn_803C1560(&m15A8[farthest]->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
+    m1570 = &table->m98[index];
     if (m156C == 0 || m1570 == 0) {
         return 0;
     }
@@ -1654,10 +1501,7 @@ void Em203GreaterDaemonRedMp::vf114(const SpecialState_unk* state) {
     const RedMpState_unk* s = (const RedMpState_unk*)state;
     if (s->m00 == 2 && m1674 == 0) {
         m1674 = 1;
-        vf48();
-        fn_80178A6C();
-        fn_8015495C(0, 1, 1, 1);
-        fn_8016DA4C();
+        StopActions_unk(this);
         m58C = 2;
         ResetState_unk();
         fn_8016E970(6);
@@ -1681,7 +1525,7 @@ void Em203GreaterDaemonRedMp::vfFC() {
 void Em203GreaterDaemonRedMp::vf100(int state) {}
 
 // inferred: player manager accessors (weak copies 0x8000D9E8 and 0x802A36B0, as in gmk/Cannonball.cpp)
-extern "C" inline CharaManager<PlayerTask>* fn_8000D9E8() {
+extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
 
@@ -1785,7 +1629,7 @@ int Em203GreaterDaemonRedMp::fn_802A49C8() {
     return mPos.y > 30.0f;
 }
 
-// inferred: dead function (the linker removed it) with the strings of the debug menu, the last ones of the pool (0x80745D25)
+// codegen: dead function (the linker removed it) with the strings of the debug menu, the last ones of the pool (0x80745D25)
 void Em203GreaterDaemonRedMpMenu_unk(atn::MindowsFolder* parent, int* values) {
     atn::MindowsFolder* group = parent->fn_8008937C("em203_GreaterDaemon");
     group->fn_80087994("DebugDisp", &values[0], 0, 0);
@@ -1796,5 +1640,5 @@ void Em203GreaterDaemonRedMpMenu_unk(atn::MindowsFolder* parent, int* values) {
     group->fn_800874C8("GroundBreathTime", &values[5], 0, 999, 1, 0, 0);
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

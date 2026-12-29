@@ -18,16 +18,15 @@
 #include "game/InventoryExp_unk.h"
 #include "game/BattleTask.h"
 #include "game/GameConfig_unk.h"
+#include "atn/NumberFormat_unk.h"
+#include <string.h>
+#include <stdlib.h>
+#include <math.h>
+#include "MP/Manager2.h"
+#include "db/PaletteTable_unk.h"
+#include "db/ItemRare_unk.h"
 
-extern "C" const char* fn_8020BD3C(int index); // inferred: name of the group of a colour (db/PaletteTable_unk)
-extern "C" const char* fn_8020BD78(int index); // inferred: name of an effect palette
-extern "C" const char* fn_8020BDAC(int index); // inferred: name of an inverted palette
 
-extern "C" int fn_8021150C(int code); // inferred: index of an item code in the bag
-
-
-extern "C" GameTask* lbl_8087F430;
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: party
 
 // inferred: the bag of items, the money and the equipment of the party
 Inventory* Inventory::instance_;
@@ -45,15 +44,12 @@ void Inventory::fn_80442F68() {
     }
 }
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
 #include "db/InitSetting_unk.h"
 
 // inferred: equipment of a new game (protectors, weapons) by player; the debug one with m194 (defined with the
 // rates below)
 extern const int lbl_80754650[7][4];
 extern const int lbl_807546C0[7][4];
-extern "C" int* fn_8020C000(int slot); // inferred: colours of the default costume of a player (db/PaletteTable_unk)
 
 // inferred: sets the count of the item at `index` of the bag (separate compares of the bounds); name invented
 static inline void SetCount_unk(Inventory* inventory, int index, int count) {
@@ -86,7 +82,7 @@ inline InventoryFinish_unk::InventoryFinish_unk() : mChara(0) {
     m90 = 0;
 }
 
-// inferred: item of a palette, as Inventory::fn_80444828 but with the text taken before the counter (the copy inlined
+// codegen: item of a palette, as Inventory::fn_80444828 but with the text taken before the counter (the copy inlined
 // in the constructor, 0x80443734-0x8044380C, has the registers of this order; the function has those of the other)
 static inline int FindPaletteItem_unk(int palette) {
     atn::FixedString_unk<8> name = fn_8020BD3C(palette);
@@ -208,7 +204,6 @@ const int lbl_807546C0[7][4] = {
     {0, 0, 0x1FF, -1},    {0, 0, 0x1FF, -1},      {0x64, 0x64, 0x1FF, -1},
 };
 
-extern "C" int rand();
 
 // inferred: items of a weapon that is not got go to the list to identify (with flag 0xA1)
 int Inventory::AddItem(int id, int num, int a2, int a3, int* out, int a5, int a6) {
@@ -332,16 +327,12 @@ int Inventory::AddItem(int id, int num, int a2, int a3, int* out, int a5, int a6
 
 // inferred: drop tables (db, as in gmk/TreasureBox.cpp; names invented)
 #include "db/TreasureBoxTable_unk.h"
-extern "C" HitInfo_unk* fn_80219E6C(int id);                // inferred: bullet data by id
 class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610;                              // inferred: multiplayer session
 // inferred: shows a damage on the battle UI (game/BattleTask)
 // inferred: message of an item got (game/BattleTask; 1 item, 2 weapon, 3 money)
-extern "C" int fn_80444EFC(CharaTask* chara);
 
 // inferred: leader of the party (name invented)
 static inline CharaTask* LeaderOf_unk() { return lbl_8087F8A0->mHead; }
@@ -357,7 +348,7 @@ int Inventory::fn_80444020(int table, int message, int index, CharaTask* chara, 
     Inventory* inv;
     int i = index < 0 ? t->fn_8021E5A4((inv = Inventory::instance_) != 0 ? inv->fn_8044909C() : 0) : index;
     if (i >= 0) {
-    // inferred: a list of one entry (the loop of one turn is why the original keeps the constants 0, -1, 1 and 0xF0000 in r19-r23,
+    // codegen: a list of one entry (the loop of one turn is why the original keeps the constants 0, -1, 1 and 0xF0000 in r19-r23,
     // 0x804440E4-0x804440FC, and `add r18, r3, r0` before the first load)
     TreasureItem_unk* first = &t->mItems[i];
     for (int n = 0; n < 1; n++) {
@@ -606,7 +597,7 @@ int Inventory::fn_80444C48() {
 // inferred: multiplier of the money dropped by the progress of the story (m10D0 / 100000)
 const float lbl_80754730[8] = {1.0f, 1.0f, 1.1f, 1.5f, 2.0f, 3.0f, 3.0f, 0.0f};
 
-// inferred: normal function (neither static nor inline) that the linker removed, inlined in fn_80444EFC: its 1.0f and the table
+// codegen: normal function (neither static nor inline) that the linker removed, inlined in fn_80444EFC: its 1.0f and the table
 // go before the constants of fn_80444C50 in the pools (0x80886AE8, 0x80754730); name invented
 float BaseRate_unk() { return 1.0f; }
 
@@ -618,17 +609,7 @@ atn::Vector4_unk Inventory::fn_80444C50(int icon) {
     return atn::Vector4_unk(x * size, y * size, (x + 1) * size, (y + 1) * size);
 }
 
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 #include "atn/TextTable_unk.h"
-// inferred: word `id` of the text table written with an if (a free inline; name invented)
-static inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
-    const wchar_t* const* w = reinterpret_cast<const wchar_t* const*>(t->mStrings);
-    if (w[id] != 0) {
-        return w[id];
-    }
-    return &lbl_808813D0;
-}
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 
 // inferred: text of `count` items `code` (game/GameUI, gmk/DropItem, game/BattleResult); 0 without a name
 extern "C" int fn_80444CF8(wchar_t* text, int code, int count, int rare) {
@@ -657,8 +638,6 @@ extern "C" int fn_80444CF8(wchar_t* text, int code, int count, int rare) {
     }
     return 1;
 }
-
-extern "C" ChapterEntry_unk* fn_802085E0(int type, int map); // db/ChapterList_unk
 
 // inferred: `base` raised by a random fraction of itself (0-100 %); name invented
 static inline float RandScale_unk(float base) {
@@ -708,7 +687,6 @@ extern "C" int fn_80444EFC(CharaTask* chara) {
     return (int)(rate * (level * 3 * RandScale_unk(8.0f)));
 }
 
-extern "C" bool fn_80213B78(int code, int type, int id, int sub); // db/ItemRare_unk: rare item of a place
 
 // inferred: fills `list` with the candidates of the random code `code` (defined below)
 
@@ -835,8 +813,7 @@ int Inventory::fn_80445130(int* code, int* count, int arg) {
         memset(kinds, 0, sizeof(kinds));
         for (unsigned int i = 0; i < list.size(); i++) {
             ItemParamEntry_unk* item = (ItemParamEntry_unk*)list.mData[i].mItem;
-            // inferred: the count is not read again; the original keeps the call and its cmpwi without a branch
-            // (approved on 2026-12-17, rule 2, only here)
+            // codegen: the count is not read again; the original keeps the call and its cmpwi without a branch
             if (IsRareHere_unk(item->mId)) {
                 found++;
             }
@@ -1097,12 +1074,6 @@ AddCandidate_unk(list, num, id, item);
     return 1;
 }
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" unsigned long strlen(const char* s);
-extern "C" int atoi(const char* s);
-extern "C" ChapterEntry_unk* fn_80208714(int index); // db/ChapterList_unk: chapter by index
-extern "C" int fn_80208740();                       // db/ChapterList_unk: number of chapters
 
 // inferred: the place `map` ("any", "dgNNN" or "dgNNN_PP") matches the current map (or the map of the item
 // being added); `from` ("any", "dgNNN", "to_dgNNN") limits it to the chapters reached before (fn_80445F44)
@@ -1258,7 +1229,7 @@ void Inventory::fn_804490E0(ItemParamEntry_unk* item, int member) {
                 break;
             }
         }
-        CharaTask* chara = (CharaTask*)lbl_8087F8A0->fn_8054A33C(member);
+        CharaTask* chara = lbl_8087F8A0->fn_8054A33C(member);
         CharaStatus* status = chara != 0 ? chara->GetStatus_unk() : &mPlayers[member];
         status->fn_801342D0(item, stat);
         status->fn_8012B988();
@@ -1268,7 +1239,6 @@ void Inventory::fn_804490E0(ItemParamEntry_unk* item, int member) {
     }
 }
 
-extern "C" double pow(double x, double y);
 
 // inferred: rewards of a defeated enemy (outputs added to m6014/m6018 by fn_80449A18): the level is
 // lowered by fn_80375B78 and the rate raised when the enemy is above fn_80375D0C; capped at 99999
@@ -1375,7 +1345,7 @@ void Inventory::fn_80449ABC(CharaTask* killer, int level) {
     party.clear();
     ExpEntry_unk entry;
     for (PlayerTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = chara->mNext) {
-        if (chara->IsActive_unk() && (chara->m54C & 0x2000) != 0x2000 && chara->mC54 != 0 &&
+        if (chara->IsActive_unk() && !chara->IsFlag54C_unk(0x2000) && chara->mC54 != 0 &&
             chara->fn_8016E484() && party.size() < 8) {
             entry.mChara = chara;
             party.push_back(entry);
@@ -1409,7 +1379,7 @@ void Inventory::fn_80449ABC(CharaTask* killer, int level) {
         ExpEntry_unk* p = 0;
         for (int j = 0; j < mExpEntries.size(); j++) {
             if (mExpEntries[j].mChara == list[i].mChara) {
-                p = &mExpEntries[(unsigned int)j];
+                p = &mExpEntries[j];
                 break;
             }
         }
@@ -1540,7 +1510,7 @@ void Inventory::fn_8044D490(int index) {
     if (index < 0 || index >= (int)this->mIdentify.size()) {
         return;
     }
-    this->mIdentify.erase(&this->mIdentify[(unsigned int)index]);
+    mIdentify.erase(&mIdentify[index]);
 }
 
 void Inventory::fn_8044D4F0() {

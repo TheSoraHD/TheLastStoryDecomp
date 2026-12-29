@@ -1,23 +1,11 @@
 // atn/Pad_unk.cpp: interfaz de mando del juego sobre el gestor de Wii Remote (nombre de fichero
 // inventado). Traduce puerto/boton/eje del juego a los del gestor (lbl_8087F018, atn/WPad_unk.cpp).
 #include "atn/Memory.h"
+#include "atn/Pad_unk.h"
 
 // the Wii Remote manager (lbl_8087F018, 0x40F8 bytes, created by fn_800DDA70): its per-port flags mFlags (bit 0
 // classic controller, bit 1 nunchuk?) are written with masks by atn/WPad_unk.cpp and read the same way here
 #include "atn/WPad_unk.h"
-// inferred: accessors of the flags (names invented)
-inline unsigned int FlagBit0_unk(const WPad_unk* wpad, int port) {
-    return wpad->mFlags[port] & 1;
-}
-inline unsigned int FlagBit1_unk(const WPad_unk* wpad, int port) {
-    return (wpad->mFlags[port] >> 1) & 1;
-}
-
-// inferred: game pad (empty object created by fn_800A5508); the methods do not use `this`
-struct Pad_unk {};
-
-extern "C" WPad_unk* lbl_8087F018;
-extern "C" void fn_800DDA70();                                        // inferred: creates the manager
 
 // inferred: port, button and axis translation tables
 static const int sPortMap[4] = {0, 1, 2, 3};
@@ -74,7 +62,7 @@ float fn_800A56A8(Pad_unk* pad, int port, unsigned int axis, int flag) {
     case 0:
     case 1: {
         int p = sPortMap[port];
-        if (FlagBit0_unk(lbl_8087F018, p) == 1) {
+        if ((lbl_8087F018->mFlags[p] & 1) == 1) {
             v += lbl_8087F018->fn_800DEF94(p, sAxisMap2[axis]);
         } else if (flag == 0 || lbl_8087F018->fn_800DEF54(p, 0xD) == 0) {
             v += lbl_8087F018->fn_800DEF94(p, sAxisMap[axis]);
@@ -84,7 +72,7 @@ float fn_800A56A8(Pad_unk* pad, int port, unsigned int axis, int flag) {
     case 2:
     case 3: {
         int p = sPortMap[port];
-        if (FlagBit0_unk(lbl_8087F018, p) == 1) {
+        if ((lbl_8087F018->mFlags[p] & 1) == 1) {
             v += lbl_8087F018->fn_800DEF94(p, sAxisMap2[axis]);
         } else if (flag != 0 && lbl_8087F018->fn_800DEF54(p, 0xD) != 0) {
             v += lbl_8087F018->fn_800DEF94(p, sAxisMap[axis]);
@@ -111,15 +99,15 @@ int fn_800A5870(Pad_unk* pad, int port, int axis, float threshold) {
     return ret;
 }
 
-// inferred: the port is translated in place (the parameter reused: manager in r3, table in r5)
+// codegen: the port is translated in place (the parameter reused: manager in r3, table in r5)
 unsigned int fn_800A58D0(Pad_unk* pad, int port) {
     port = sPortMap[port];
-    return FlagBit0_unk(lbl_8087F018, port);
+    return lbl_8087F018->mFlags[port] & 1;
 }
 
 unsigned int fn_800A58F8(Pad_unk* pad, int port) {
     port = sPortMap[port];
-    return FlagBit1_unk(lbl_8087F018, port);
+    return (lbl_8087F018->mFlags[port] >> 1) & 1;
 }
 
 int fn_800A5920(Pad_unk* pad, int port, int all) {
@@ -154,7 +142,7 @@ int fn_800A5AA4(Pad_unk* pad, int port) {
     return false;
 }
 
-// inferred: a tail call that passes the caller's second argument (GameTask: 5, 10) in r4 unchanged
+// codegen: a tail call that passes the caller's second argument (GameTask: 5, 10) in r4 unchanged
 void fn_800A5B30(Pad_unk* pad, int sensitivity) {
     lbl_8087F018->fn_800DF16C(sensitivity);
 }

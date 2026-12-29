@@ -28,7 +28,7 @@ public:
     int mHasBox;      // 0x42C: inferred: drawn only with the camera inside mBox ("BOX")
     atn::AABB_unk mBox; // 0x430
     int mDraw;        // 0x448: inferred: set by vf2C for the model name or "<all>"
-// inferred: allocated with 0x450 bytes (fn_8049B9B8) while MapPartsOcean puts its first member at
+// codegen: allocated with 0x450 bytes (fn_8049B9B8) while MapPartsOcean puts its first member at
 // 0x44C (the compiler reuses the tail padding): the class is 8-byte aligned, probably through a
 // member not identified yet
 } __attribute__((aligned(8)));

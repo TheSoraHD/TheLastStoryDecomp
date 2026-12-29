@@ -7,16 +7,13 @@
 #include "atn/MemoryManager.h"
 #include "game/HBMRso.h"
 #include "atn/GraphicsDevice.h"
+#include <string.h>
+#include "sdk/mtx.h"
+#include "atn/GXDecl.h"
+#include "sdk/sc.h"
+#include "sdk/vi.h"
+#include "sdk/wpad.h"
 
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" char* strcat(char* dst, const char* src);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-extern "C" unsigned char SCGetLanguage();
-extern "C" unsigned long VIGetTvFormat();
-extern "C" void GXSetColorUpdate(unsigned char enable);
-extern "C" void C_MTXOrtho(float m[4][4], float t, float b, float l, float r, float n, float f);
-
-extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int arg); // inferred: loads a file
 
 // inferred: HBM library (unnamed in symbols.txt)
 extern "C" void HBMCreate(HBMDataInfo* info);
@@ -29,12 +26,9 @@ extern "C" void HBMUpdateSound();
 extern "C" int HBMCalc(HBMControllerData* con);
 extern "C" int HBMGetSelectBtnNum();
 extern "C" void HBMDraw();
-extern "C" int WPADProbe(int chan, unsigned long* type);
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 #include "atn/WPad_unk.h"
-extern "C" WPad_unk* lbl_8087F018; // inferred: input manager
 
 static const char* const sHbmDir_unk = "/hbm/HomeButton2";
 
@@ -252,7 +246,7 @@ int HBMRsoCalc(HBMControllerData& con) {
 void HBMRsoDraw() {
     atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
     atn::Matrix44_unk proj;
-    // inferred: never read: the original writes the high words of the two int->float conversions
+    // codegen: never read: the original writes the high words of the two int->float conversions
     // (lis r0, 0x4330; stw 0x88(r1); stw 0x90(r1)) at the entry, before GXSetColorUpdate
     float aspect = (float)rs->mWidth / (float)rs->mHeight;
     GXSetColorUpdate(1);

@@ -1,6 +1,6 @@
 // atn/ModelSkin_unk.cpp: skin matrices streamed through the locked cache (file name invented).
 //
-// inferred: a file of its own, after atn/Model.cpp: the last function of the original Model.cpp is the weak copy of
+// codegen: a file of its own, after atn/Model.cpp: the last function of the original Model.cpp is the weak copy of
 // boost::function2<...>::dummy::nonnull (0x80099F70, the test of atn::Model::m35C), which MWCC emits behind every other function
 // of the file.
 #include "math/Vec.h"
@@ -148,7 +148,7 @@ L_8009A020:
 }
 
 // inferred: skin matrices of the two-joint weights, streamed through the locked cache
-// inferred: the block pointer is declared before the loop (registers of the queue count and the block)
+// codegen: the block pointer is declared before the loop (registers of the queue count and the block)
 extern "C" void fn_8009A0F8(atn::Matrix3x4* out, const atn::Matrix3x4* mats, const SkinWeight2_unk* w, int n) {
     if (n == 0) {
         return;

@@ -1,6 +1,10 @@
 #include "atn/EffectManager.h"
+#include "atn/ColliTest_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/LastCocoonEgg.h"
+#include "game/WeakAccessors_unk.h"
 #include "atn/RenderReset_unk.h"
 #include "game/PopupTask.h"
 #include "game/CharaManager.h"
@@ -19,23 +23,17 @@
 
 #include "math/Color4f_unk.h"
 #include "atn/ColorU32_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameTask* lbl_8087F430;
-// inferred: shakes the camera of the field keeping the parity of the frame (as gmk/ShakeCamera)
-static inline void Shake_unk(GameTask* field, int frame, float x, float y) {
-    field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
-    field->mCamera.mShake.mLength = frame;
-    field->mCamera.mShake.mWidth = x;
-    field->mCamera.mShake.mHeight = y;
-}
+#include "sdk/mtx.h"
+#include "atn/SoundRef.h"
+#include "game/PlayerManager.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/MatColor_unk.h"
+#include <math.h>
+#include "game/StartMotion_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); // inferred: a + b
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: sets flags of the parameters (weak copy of other files, as in game/Em201ZanGurgFinal.cpp)
 extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flags) {
     param->m9C |= flags;
@@ -90,87 +88,22 @@ LastCocoonEgg::LastCocoonEgg(atn::Task* parent, EnemyInfo_unk* info)
 
 LastCocoonEgg::~LastCocoonEgg() {}
 
-extern "C" GameTask* fn_80121F00();
 // inferred: weak copies of other files (as in game/TacView.cpp and game/EnemyQuarkSecond.cpp)
-extern "C" inline CharaManager<PlayerTask>* fn_8000D9E8() {
+extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
-extern "C" inline CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr) {
+extern "C" inline CharaTask* fn_802A36B0(PlayerManager* mgr) {
     return mgr->mHead;
 }
 extern "C" inline CharaTask* fn_802A4094(CharaTask* chara) {
     return ((PlayerTask*)chara)->mNext;
 }
-extern "C" atn::RenderConfig* fn_802F0990();                // inferred: returns lbl_8087EFA8
-// inferred: as in game/GameTask.cpp
-inline ColorMatrixParam_unk* atn::RenderConfig::GetColorMatrix_unk() {
-    return &m324;
-}
 // The original calls every inline helper of vf0C and vf10 out of line (over the inline budget, their weak
 // copies follow each function); these empty asserts in an accessor that each of them calls carry the missing cost.
-#define EGG_ASSERT_UNK(x) ((void)0)
 // inferred: bloom settings of the render settings (weak copy 0x80453DB4; name of the original unknown)
 extern "C" inline BloomParam_unk* fn_80453DB4(atn::RenderConfig* rs) {
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
     return &rs->m054;
 }
 // inferred: the colours come from the constructor atn::Color(unsigned int) (0x800F8014)
@@ -266,69 +199,8 @@ int LastCocoonEgg::vf0C() {
 
 
 // ---- vf10: update of the egg (over the inlining budget: the accessors are weak copies) ----
-extern "C" double floor(double x);
 // inferred: hit point ratio (weak copy 0x8029F3AC of game/Em203GreaterDaemonRedMp.cpp)
 extern "C" inline float fn_8029F3AC(CharaStatus* status) {
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
     if (status->mParamB.m84 > 0) {
         return status->m04 / status->mParamB.m84;
     }
@@ -430,7 +302,6 @@ void LastCocoonEgg::vf10() {
     fn_8045531C();
 }
 
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 // inferred: colour and colour matrix row arithmetic of the post effect blend of vf14 (names invented)
 inline atn::Color operator*(const atn::Color& a, float s) {
     return atn::Color(a.r * s, a.g * s, a.b * s, a.a * s);
@@ -454,9 +325,6 @@ static inline atn::Vector4_unk EggLerp4_unk(const atn::Vector4_unk& a, const atn
     return EggAdd4_unk(d, a);
 }
 // inferred: accessors of the post effect settings (names invented)
-static inline const atn::Color& BloomColorOf_unk(const BloomParam_unk& bloom) {
-    return bloom.mColor[0];
-}
 static inline const atn::Vector4_unk& RowOf_unk(const ColorMatrixParam_unk& matrix, int i) {
     return matrix.mRows[i];
 }
@@ -471,7 +339,7 @@ static inline void SetColorMatrix_unk(atn::RenderConfig* config, const ColorMatr
 static inline void BlendPostFx_unk(LastCocoonEgg* egg) {
     egg->m2630.mBloom.mEnabled = 1;
     egg->m2630.mBloom.mColor[0] =
-        EggLerpColor_unk(BloomColorOf_unk(egg->m2630.mBloom), BloomColorOf_unk(egg->m2700[egg->m2558].mBloom), egg->m255C);
+        EggLerpColor_unk(egg->m2630.mBloom.mColor[0], (egg->m2700[egg->m2558].mBloom).mColor[0], egg->m255C);
     lbl_8087EFA8->m054 = egg->m2630.mBloom;
     LastCocoonEggPostFx_unk& cur = egg->m2630;
     egg->m2630.mColorMatrix.mEnabled = 1;
@@ -484,7 +352,6 @@ static inline void BlendPostFx_unk(LastCocoonEgg* egg) {
     SetColorMatrix_unk(lbl_8087EFA8, egg->m2630.mColorMatrix);
 }
 
-// logica revisada 2026-12-23
 void LastCocoonEgg::vf14() {
     fn_80149A30();
     if (mC58.mC0 == 1) {
@@ -499,37 +366,8 @@ void LastCocoonEgg::vf3C(HitMsg_unk* hit, int) {
 // inferred: plays an effect on the model with the default color and scale (name invented)
 // inferred: same with the vectors passed by the caller (names invented)
 static inline void PlayEfp2_unk(atn::EfpFile* efp, void* model, const atn::Vector3& pos, const atn::Vector3& rot) {
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
+    Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-static inline void PlayEfp_unk(atn::EfpFile* efp, void* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    rot.Set_unk(0.0f, 0.0f, 0.0f);
-    pos.Set_unk(0.0f, 0.0f, 0.0f);
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-// inferred: the same with the manager as a parameter (name invented)
-static inline void PlayEfpM_unk(atn::EffectManager* effects, atn::EfpFile* efp, void* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    rot.Set_unk(0.0f, 0.0f, 0.0f);
-    pos.Set_unk(0.0f, 0.0f, 0.0f);
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    effects->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 // inferred: same, other layout of the locals (names invented)
 static inline void PlayEfp3_unk(atn::EfpFile* efp, void* model) {
@@ -543,18 +381,6 @@ static inline void PlayEfp3_unk(atn::EfpFile* efp, void* model) {
     color.b = 1.0f;
     color.a = 1.0f;
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-static inline void PlayEfp4_unk(atn::EffectManager* mgr, atn::EfpFile* efp, void* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    rot.Set_unk(0.0f, 0.0f, 0.0f);
-    pos.Set_unk(0.0f, 0.0f, 0.0f);
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 // inferred: the hit is guarded (no damage, reaction 1)
 static inline void Guard_unk(HitMsg_unk* msg) {
@@ -582,14 +408,14 @@ void LastCocoonEgg::vf40(HitMsg_unk* msg) {
         fn_8016E970(3);
         lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
         fn_80232B7C(0, 0);
-        PlayEfp4_unk(lbl_8087F3C0, &m1940, &mMotion);
+        PlayEffect_unk(lbl_8087F3C0, &m1940, &mMotion);
         m2558 = 3;
         m1980 = 1;
         m255C = 0.3f;
         m14D0 = 4.0f;
         m14D4 = 0.05f;
         m2548.Shake_unk(0x58, 2.0f, 2.0f);
-        Shake_unk(lbl_8087F430, 60, 1.5f, 1.5f);
+        ShakeCamera_unk(lbl_8087F430, 60, 1.5f, 1.5f);
         atn::Vector3 pos = fn_80148B0C(0)->m04.mCenter;
         pos += atn::Vector3(0.0f, 15.0f, 0.0f);
         lbl_8087F8A8->fn_8054D794(0, L"Shield Break!!", &pos, 0, 0, 1, 0, 0, 0, 1, -1, -1);
@@ -605,7 +431,7 @@ atn::Vector3 LastCocoonEgg::vf64(int center) {
     if (center == 0) {
         result = mPos;
     } else {
-        result = m624.mData[0].m04.mCenter;
+        result = m624[0].m04.mCenter;
     }
     return result;
 }
@@ -639,14 +465,6 @@ void LastCocoonEgg::fn_80454D4C() {
     }
 }
 
-extern "C" double sin(double x);
-
-// inferred: offset of the shake: random in x/z, alternating sign every frame and fading with the frame
-// count (name invented)
-// inferred: -v (name invented)
-static inline atn::Vector3 EggNeg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
 
 inline atn::Vector3 EggShakeOffset_unk(const LastCocoonEggShake_unk& s) {
     if (s.m00 >= s.mFrames) {
@@ -656,22 +474,10 @@ inline atn::Vector3 EggShakeOffset_unk(const LastCocoonEggShake_unk& s) {
     float x = 2.0f * s.mX * ((rand() % 1001) / 1000.0f) - s.mX;
     atn::Vector3 v(x, 0.0f, z);
     if (s.m00 % 2 == 0) {
-        atn::VecAssign_unk(v, EggNeg_unk(v));
+        atn::VecAssign_unk(v, Neg_unk(v));
     }
     v *= (float)s.m00 / (float)s.mFrames;
     return v;
-}
-
-// inferred: floats over the place 601 with a sine bob, adds the shake m2548 (alternating sign every frame,
-// fading with its frame count) and eases the scale m540 towards m14D0
-// inferred: linear interpolation of two vectors (name invented, as EggLerp_unk)
-inline atn::Vector3 EggLerpV_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
-// inferred: route table of the game task (name invented, as in game/ChaserNpc.cpp)
-static inline GameScene* TableOf_unk(GameTask* task) {
-    return task->m10D8;
 }
 
 void LastCocoonEgg::fn_80454F08() {
@@ -695,7 +501,7 @@ void LastCocoonEgg::fn_80454F08() {
         mPos += EggShakeOffset_unk(m2548);
         if (m2A4C != 0) {
             atn::Vector3 target(m14D0, m14D0, m14D0);
-            m540 = EggLerpV_unk(m540, target, m14D4);
+            m540 = LerpTo_unk(m540, target, m14D4);
         }
     }
     fn_80144710();
@@ -704,21 +510,11 @@ void LastCocoonEgg::fn_80454F08() {
     mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
 }
 
-// inferred: color as four floats (as LeoColor_unk in game/Em401_01_WhiteLeoPard.cpp); name invented
-struct EggColor_unk {
-    EggColor_unk() {}
-    EggColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    EggColor_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
-    EggColor_unk operator-(const EggColor_unk& o) const { return EggColor_unk(r - o.r, g - o.g, b - o.b, a - o.a); }
-    EggColor_unk operator+(const EggColor_unk& o) const { return EggColor_unk(r + o.r, g + o.g, b + o.b, a + o.a); }
-    EggColor_unk operator*(float s) const { return EggColor_unk(r * s, g * s, b * s, a * s); }
-    float r, g, b, a;
-};
-inline EggColor_unk operator*(const atn::Vector4_unk& v, float s) {
-    return EggColor_unk(v.x * s, v.y * s, v.z * s, v.w * s);
+inline MatColor_unk operator*(const atn::Vector4_unk& v, float s) {
+    return MatColor_unk(v.x * s, v.y * s, v.z * s, v.w * s);
 }
 // inferred: name invented
-inline EggColor_unk EggLerp_unk(const EggColor_unk& a, const EggColor_unk& b, float t) {
+inline MatColor_unk EggLerp_unk(const MatColor_unk& a, const MatColor_unk& b, float t) {
     return (b - a) * t + a;
 }
 
@@ -729,11 +525,11 @@ static atn::Vector4_unk sGlowColor_unk(0.8f, 0.8f, 0.8f, 1.0f);
 void LastCocoonEgg::fn_8045531C() {
     Material_unk* material = mMotion.fn_80094B6C("light");
     if (material != 0) {
-        EggColor_unk color(0.0f, 0.0f, 0.0f, 1.0f);
+        MatColor_unk color(0.0f, 0.0f, 0.0f, 1.0f);
         if (m14E0 != 0) {
             if (m58C == 8) {
-                EggColor_unk base(material->mColor);
-                color = EggLerp_unk(base, EggColor_unk(1.0f, 1.0f, 1.0f, 1.0f), 0.1f);
+                MatColor_unk base(material->mColor);
+                color = EggLerp_unk(base, MatColor_unk(1.0f, 1.0f, 1.0f, 1.0f), 0.1f);
             } else {
                 m14D8 += m14DC;
                 if (m14D8 > 120.0f) {
@@ -744,7 +540,7 @@ void LastCocoonEgg::fn_8045531C() {
             }
             color.a = 1.0f;
         }
-        mMotion.fn_80094958("light", &color, &EggColor_unk(material->m20), &EggColor_unk(material->m1C));
+        mMotion.fn_80094958("light", &color, &MatColor_unk(material->m20), &MatColor_unk(material->m1C));
     }
 }
 
@@ -757,10 +553,10 @@ inline bool EggIsTarget_unk(CharaTask* c) {
     r = false;
     active = false;
     free = false;
-    if ((c->mFlags & 4) != 4 && (c->mFlags & 1) != 1) {
+    if (!c->IsFlag_unk(4) && !c->IsFlag_unk(1)) {
         free = true;
     }
-    if (free && (c->mStatus.m0C & 0x20) != 0x20) {
+    if (free && !c->mStatus.IsState_unk(0x20)) {
         active = true;
     }
     if (active) {
@@ -783,13 +579,7 @@ inline LastCocoonEggSeg_unk* LastCocoonEgg_FreeSeg_unk(LastCocoonEgg* egg) {
     }
     return 0;
 }
-// inferred: position of a node (name invented)
-inline atn::Vector3 EggNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 
-// inferred: squared length of a temporary (name invented)
-static inline float EggLenSq_unk(const atn::Vector3& d) { return PSVECSquareMag(&d); }
 // inferred: linear interpolation (name invented)
 static inline float EggMix_unk(float a, float b, float t) { return (b - a) * t + a; }
 // inferred: life drain: every 40 frames that an attacker keeps bullets on it, the egg drains 50 hit points per
@@ -819,8 +609,8 @@ void LastCocoonEgg::fn_80455638() {
                 part.m00->mStatus.fn_8012DF7C(damage.mDamage, 0, 0);
                 lbl_8087F048->fn_80108C10(&damage, part.m00->mPos + atn::Vector3(0.0f, 15.0f, 0.0f), this,
                             part.m00, 0, 0);
-                PlayEfp_unk(&m1988, &part.m00->mMotion);
-                seg->m14 = EggNodePos_unk(part.m00->mMotion.GetNodeMtx_unk("spine"));
+                PlayEffect_unk(&m1988, &part.m00->mMotion);
+                seg->m14 = GetNodePos_unk(part.m00->mMotion.GetNodeMtx_unk("spine"));
                 seg->m20 = mPos;
                 seg->m20.y += 10.0f * m14D0;
                 seg->m04 = seg->m14;
@@ -840,11 +630,11 @@ void LastCocoonEgg::fn_80455638() {
         if (seg->m00 != 0) {
             atn::Vector3 dir = seg->m20 - seg->m14;
             dir.y = 0.0f;
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             atn::Vector3 d = seg->m20 - seg->m04;
             d.y = 0.0f;
-            if (PSVECSquareMag(&d) < 2.25f) {
-                dir *= PSVECMag(&d);
+            if (d.LengthSq_unk() < 2.25f) {
+                dir *= d.Length_unk();
             } else {
                 dir *= 1.5f;
             }
@@ -852,7 +642,7 @@ void LastCocoonEgg::fn_80455638() {
             seg->m04.y = EggMix_unk(seg->m04.y, seg->m20.y, 0.2f);
             seg->m2C.SetIdentity();
             seg->m2C.fn_801479E4(seg->m04);
-            if (EggLenSq_unk(atn::Vector3(seg->m04.x - seg->m20.x, seg->m04.y - seg->m20.y, seg->m04.z - seg->m20.z)) < 1.0f) {
+            if (atn::Vector3(seg->m04.x - seg->m20.x, seg->m04.y - seg->m20.y, seg->m04.z - seg->m20.z).LengthSq_unk() < 1.0f) {
                 lbl_8087F3C0->fn_80239DAC(seg, 0, 0);
                 DamageResult_unk damage;
                 damage.mType = 1;
@@ -869,17 +659,17 @@ void LastCocoonEgg::fn_80455638() {
 
 void LastCocoonEgg::fn_80455D80() {
     fn_80232B7C(this, 1000);
-    PlayEfp_unk(&m1928, &mMotion);
+    PlayEffect_unk(&m1928, &mMotion);
     m1920 = 1;
 }
 
 void LastCocoonEgg::fn_80455E20() {
     float best = 0.0f;
     CharaTask* target = 0;
-    mC58.mC8 = (int)mC58.mC4;
+    mC58.mC8 = mC58.mC4;
     for (unsigned int i = 0; i < m19A0.size(); i++) {
         atn::Vector3 d = m19A0[i].m00->mPos - mPos;
-        float dist = PSVECSquareMag(&d);
+        float dist = d.LengthSq_unk();
         if (dist > best && !m19A0[i].m00->mStatus.IsState_unk(0x20000)) {
             best = dist;
             target = m19A0[i].m00;
@@ -908,16 +698,14 @@ void LastCocoonEgg::fn_80455F2C() {
 }
 
 void LastCocoonEgg::fn_804560A4() {
-    m620 = m5B0 * m14D0;
-    m614 = mPos + m5A4;
-    float radius = m620;
-    atn::Vector3 a = m614;
+    m614.mRadius = m5B0 * m14D0;
+    m614.mCenter = mPos + m5A4;
+    float radius = m614.mRadius;
+    atn::Vector3 a = m614.mCenter;
     atn::Vector3 b = a;
     float h = m14D0 * m5B4 - 2.0f * radius;
     b.y += h > 1.0f ? h : 1.0f;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = radius;
+    SetCapsule_unk(mColli, a, b, radius);
 }
 
 void LastCocoonEgg::fn_8045617C() {
@@ -935,7 +723,7 @@ void LastCocoonEgg::fn_80456194() {
             m1974 = m14B8->mRot;
             m1974.z = 0.0f;
             m1974.x = 0.0f;
-            lbl_8087F3C0->fn_8023A8B4(&m195C, 0, 0, m1968, m1974, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+            PlayEffectAt_unk(&m195C, m1968, m1974);
         }
     } else if (m14C0 > 15) {
         BattleTask* mgr = lbl_8087F048;
@@ -950,14 +738,6 @@ void LastCocoonEgg::fn_80456194() {
     }
 }
 
-extern "C" int rand();
-extern "C" int fn_80053BD0(atn::ColliResult_unk* r, const atn::ColliCapsuleShape_unk* c,
-                           const atn::ColliCapsuleShape_unk* capsule); // inferred: segment against capsule
-// inferred: segment of a shot (a capsule shape without radius; as Segment_unk of chr/ControlPushedDown.cpp)
-struct EggSegment_unk {
-    atn::Vector3 mStart;
-    atn::Vector3 mEnd;
-};
 // inferred: start of the shots, 10 above the egg (name invented)
 static inline atn::Vector3 EggStart_unk(const LastCocoonEgg* egg) {
     return atn::Vector3(egg->mPos.x, 10.0f + egg->mPos.y, egg->mPos.z);
@@ -965,30 +745,11 @@ static inline atn::Vector3 EggStart_unk(const LastCocoonEgg* egg) {
 // inferred: `dst` = normalized `v` (name invented)
 static inline void SetNormal_unk(atn::Vector3& dst, const atn::Vector3& v) {
     dst = v;
-    PSVECNormalize(&dst, &dst);
+    dst.Normalize_unk();
 }
 // inferred: turns `v` around y (name invented)
 static inline void EggTurnY_unk(atn::Vector3& v, float rad) {
-    Mtx r;
-    PSMTXRotRad(r, 'y', rad);
-    PSMTXMultVec(r, &v, &v);
-}
-// inferred: rotation matrix z, y, x with the angle compared on the right (as in game/EnemyQuarkSecond.cpp)
-inline void EggRotate2_unk(Mtx m, char axis, float rad) {
-    if (0.0f != rad) {
-        Mtx r;
-        PSMTXRotRad(r, axis, rad);
-        Mtx t;
-        PSMTXConcat(m, r, t);
-        __MtxCopy(m, t);
-    }
-}
-// inferred: rotation z, y, x of `rot` from the identity (name invented)
-static inline void EggLook_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
-    mtx.SetIdentity();
-    EggRotate2_unk(mtx.m, 'z', rot.z);
-    EggRotate2_unk(mtx.m, 'y', rot.y);
-    EggRotate2_unk(mtx.m, 'x', rot.x);
+    RotateVec_unk(v, 'y', rad);
 }
 
 // inferred: mode 7: charges for 60 frames (effect m252C), then for 45 frames (effect m2538, sound) and shoots: one
@@ -1003,29 +764,28 @@ void LastCocoonEgg::fn_804562E4() {
             m14BC = 1;
             m14CC = 0;
             fn_80232B7C(this, 0x3E9);
-            PlayEfp_unk(&m252C, &mMotion);
+            PlayEffect_unk(&m252C, &mMotion);
         }
     } else if (m14BC == 1) {
         if (m14C0 < 45) {
             m14DC = 1.0f;
         } else {
             lbl_8087F3C0->fn_80239DAC(this, 0x3E9, 0);
-            PlayEfpM_unk(lbl_8087F3C0, &m2538, &mMotion);
+            PlayEffect_unk(lbl_8087F3C0, &m2538, &mMotion);
             fn_800C344C("SE_EM206_023", &mPos, 0, -1, 1.0f);
             m12CC = 1.0f;
             BattleTask* mgr;
-            for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
+            for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
                 if (EggIsTarget_unk(p)) {
-                    atn::Vector3 hips = EggNodePos_unk(p->GetModel_unk()->GetNodeMtx_unk("hips"));
+                    atn::Vector3 hips = GetNodePos_unk(p->GetModel_unk()->GetNodeMtx_unk("hips"));
                     atn::Vector3 dir;
                     SetNormal_unk(dir, hips - EggStart_unk(this));
                     atn::Vector3 from = EggStart_unk(this);
-                    EggSegment_unk seg;
+                    Segment_unk seg;
                     atn::ColliResult_unk result;
                     atn::VecAssign_unk(seg.mStart, from + atn::Vector3(dir) * 30.0f);
                     atn::VecAssign_unk(seg.mEnd, from);
-                    if (fn_80053BD0(&result, (const atn::ColliCapsuleShape_unk*)&seg,
-                                    (const atn::ColliCapsuleShape_unk*)&mColli.m3C) != 0) {
+                    if (fn_80053BD0(&result, &seg, &mColli.mCapsule) != 0) {
                         from = result.m04;
                     }
                     mgr = lbl_8087F048;
@@ -1040,11 +800,11 @@ void LastCocoonEgg::fn_804562E4() {
                 Mtx r2;
                 PSMTXRotRad(r2, 'y', angle);
                 PSMTXMultVec(r2, &front, &front);
-                EggLook_unk(m, front.ToRotation_unk());
+                SetRotZYX_unk(m, front.ToRotation_unk());
                 HitInfo_unk* data = fn_80219E6C(0x5AC);
                 for (int j = 0; j < data->m48; j++) {
                     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-                    float spread = 0.017453292f * mStatus.mParamB.m2C;
+                    float spread = atn::DegToRad_unk(mStatus.mParamB.m2C);
                     Mtx ry;
                     PSMTXRotRad(ry, 'y', spread * ((float)(rand() % 1001) / 1000.0f));
                     PSMTXMultVec(ry, &dir, &dir);
@@ -1053,12 +813,11 @@ void LastCocoonEgg::fn_804562E4() {
                     PSMTXMultVec(rz, &dir, &dir);
                     PSMTXMultVec(m.m, &dir, &dir);
                     atn::Vector3 from = EggStart_unk(this);
-                    EggSegment_unk seg;
+                    Segment_unk seg;
                     atn::ColliResult_unk result;
                     atn::VecAssign_unk(seg.mStart, from + atn::Vector3(dir) * 50.0f);
                     atn::VecAssign_unk(seg.mEnd, from);
-                    if (fn_80053BD0(&result, (const atn::ColliCapsuleShape_unk*)&seg,
-                                    (const atn::ColliCapsuleShape_unk*)&mColli.m3C) != 0) {
+                    if (fn_80053BD0(&result, &seg, &mColli.mCapsule) != 0) {
                         from = result.m04;
                     }
                     mgr = lbl_8087F048;
@@ -1100,7 +859,7 @@ void LastCocoonEgg::fn_80456E1C(CharaTask* target) {
     m58C = 6;
     fn_8016E970(3);
     fn_800C344C("SE_EM206_027", &mPos, 0, -1, 1.0f);
-    PlayEfp_unk(&m1950, &mMotion);
+    PlayEffect_unk(&m1950, &mMotion);
 }
 
 void LastCocoonEgg::fn_80456F04() {
@@ -1128,59 +887,15 @@ void LastCocoonEgg::fn_80456F94() {
     m14D0 = 4.0f;
     m14D4 = 0.05f;
     m2548.Shake_unk(0x58, 2.0f, 2.0f);
-    Shake_unk(lbl_8087F430, 60, 1.5f, 1.5f);
+    ShakeCamera_unk(lbl_8087F430, 60, 1.5f, 1.5f);
 }
 
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-// inferred: *mtx = *mtx * rot(axis, rad) when the angle is not zero (name invented)
-static inline void EggRotate_unk(atn::Matrix3x4& mtx, char axis, const float& rad) {
-    if (0.0f != rad) {
-        atn::Matrix3x4::RotateAxis_unk(mtx, axis, rad);
-    }
-}
 
-// inferred: rotations y, x, z of `r` applied to `rot` (name invented)
-static inline void EggRotateYXZ_unk(atn::Matrix3x4& rot, const atn::Vector3& r) {
-    EggRotate_unk(rot, 'y', r.y);
-    EggRotate_unk(rot, 'x', r.x);
-    EggRotate_unk(rot, 'z', r.z);
-}
-// inferred: *a = *a * b (name invented)
-static inline void EggMulMtx_unk(atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 t;
-    PSMTXConcat(a.m, b.m, t.m);
-    a = t;
-}
-// inferred: `out` = `trans` * rotations y, x, z of m18F8 (name invented)
-static inline void EggSetMtx_unk(LastCocoonEgg* egg, atn::Matrix3x4& out, const atn::Matrix3x4& trans) {
-    out = trans;
-    atn::Matrix3x4 r;
-    r.SetIdentity();
-    EggRotate_unk(r, 'y', egg->m18F8.y);
-    EggRotate_unk(r, 'x', egg->m18F8.x);
-    EggRotate_unk(r, 'z', egg->m18F8.z);
-    EggMulMtx_unk(out, r);
-}
-
-// inferred: rot = rotation(r) y, x, z, and self = self * that rotation (names invented)
-static inline atn::Matrix3x4& EggRotYXZ_unk(atn::Matrix3x4& rot, const atn::Vector3& r) {
-    rot.SetIdentity();
-    if (0.0f != r.y) {
-        atn::Matrix3x4::RotateAxis_unk(rot, 'y', r.y);
-    }
-    if (0.0f != r.x) {
-        atn::Matrix3x4::RotateAxis_unk(rot, 'x', r.x);
-    }
-    if (0.0f != r.z) {
-        atn::Matrix3x4::RotateAxis_unk(rot, 'z', r.z);
-    }
-    return rot;
-}
 
 static inline void EggTurn_unk(atn::Matrix3x4& self, const atn::Vector3& r) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 rot;
-    PSMTXConcat(self.m, EggRotYXZ_unk(rot, r).m, t.m);
+    PSMTXConcat(self.m, SetRotYXZ_unk(rot, r).m, t.m);
     self = t;
 }
 
@@ -1255,15 +970,12 @@ void LastCocoonEgg::fn_804576D4() {
         if (frame >= m14EC.fn_80097D7C(0)) {
             m14E8 = 0;
             m14E4 = 2;
-            m14EC.m34C = 1;
-            m14EC.mTracks[0].m20 = 1.0f;
-            m14EC.mTracks[0].m0C = 0.7f;
-            m14EC.fn_80097C08(0, 0x140, 0.0f, 1, 1, 1, 0.1f);
+            StartMotion_unk(m14EC, 0x140, 1, 1, 0.7f);
             if (m1908 != 0) {
                 m1908->mMotion.fn_80097C08(0, 0x1D8, 0.0f, 1, 0, 1, 0.1f);
             }
         } else {
-            m18EC = EggLerpV_unk(m18EC, m1914, 0.15f);
+            m18EC = LerpTo_unk(m18EC, m1914, 0.15f);
             m18BC.SetIdentity();
             atn::Matrix3x4 trans;
             PSMTXTrans(trans.m, m18EC.x, m18EC.y, m18EC.z);
@@ -1296,10 +1008,7 @@ void LastCocoonEgg::fn_80457C48() {
         if (m14E8 > 90) {
             m14E8 = 0;
             m14E4 = 3;
-            m14EC.m34C = 1;
-            m14EC.mTracks[0].m20 = 1.0f;
-            m14EC.mTracks[0].m0C = 1.0f;
-            m14EC.fn_80097C08(0, 0x141, 0.0f, 0, 1, 1, 0.1f);
+            StartMotion_unk(m14EC, 0x141, 0, 1);
         }
     }
 }
@@ -1324,7 +1033,7 @@ void LastCocoonEgg::fn_80457E98() {
             m14E8 = 0;
             m14E4 = 0;
         }
-        if ((float)__fabs(m14EC.mTracks[0].m08 - 24.0f) < 1.1920929e-7f && m1908 != 0) {
+        if (atn::Abs_unk(m14EC.mTracks[0].m08 - 24.0f) < 1.1920929e-7f && m1908 != 0) {
             float power = m2A48;
             atn::Vector3 dir;
             atn::Vector3 v(0.0f, 0.0f, 1.0f);

@@ -4,24 +4,20 @@
 #include "std/vector.h"
 #include "atn/WordWrap_unk.h"
 #include "macros.h"
+#include "sdk/sc.h"
+#include "atn/Pad_unk.h"
+#include "atn/Font_unk.h"
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned char SCGetLanguage();
-extern "C" void fn_800D2338(atn::Task* task);                              // inferred: deletes a task
 
 
 #include "atn/WPad_unk.h"
-extern "C" WPad_unk* lbl_8087F018;
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A5920(void* obj, int a, int b); // inferred: a button was pressed
 #include "atn/SequenceBoot_unk.h"
 #include "atn/DrawHelper.h"
 #include "game/ResetShutdown.h"
 #include "game/HomeButtonMenu.h"
 #include "atn/GraphicsDevice.h"
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 StrapTask* StrapTask::fn_805A6208(atn::Task* parent) {
     if (parent != 0) {
@@ -111,13 +107,10 @@ void StrapTask::vf10() {
 }
 
 // inferred: message table (lbl_8087F1E4, see game/CharaTask.cpp)
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 #include "atn/TextTable_unk.h"
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 
 // inferred: draws the strap texture (two pages alternating every 150 frames) or the message of states 3-4
 void StrapTask::vf14() {
@@ -157,7 +150,7 @@ void StrapTask::vf14() {
     float sy;
     float ky;
     scrW = render->mWidth;
-    // inferred: height of the screen, never read: the int to float conversions take the slots 0x20 and 0x18 in turn, and the
+    // codegen: height of the screen, never read: the int to float conversions take the slots 0x20 and 0x18 in turn, and the
     // original gives 0x20 to the width twice in a row (0x805A6924, 0x805A6940): one conversion between them was removed
     float scrH = render->mHeight;
     sx = (float)render->mWidth / (int)render->mRMode.viWidth;

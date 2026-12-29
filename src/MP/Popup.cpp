@@ -9,13 +9,16 @@
 #include "math/Vec.h"
 #include "gmk/DropItem.h"
 #include <string.h>
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "game/GameTask.h"
+#include "game/MenuCommonTask.h"
+#include "db/SpText_unk.h"
 
-// inferred: creates a d2anime task playing `path` (returns the task)
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg);
 
 static const char sPathStr[] = "/data/d2a/ui_item_pop2.d2a";
 static const char* const sPath = sPathStr; // inferred: separate .rodata array + .sdata2 pointer
-
 
 namespace MP {
 
@@ -68,15 +71,6 @@ int Popup::vf0C() {
     return 0;
 }
 
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" atn::Task* lbl_8087F430;                          // inferred: field task
-extern "C" float PSVECSquareMag(const atn::Vector3* v);       // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" const wchar_t* fn_80116FC0(int a, int id);       // inferred: system text
-extern "C" int fn_8021C6A4(wchar_t* out, const void* param); // inferred: text of the item type
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-
-
 
 static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
@@ -84,7 +78,6 @@ static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* nam
 static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-
 
 inline void SetPaneAlpha_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
@@ -128,9 +121,9 @@ void Popup::vf10() {
             continue;
         }
         atn::Vector3 dir = g->m6C - chara->mPos;
-        float dist = PSVECSquareMag(&dir);
+        float dist = dir.LengthSq_unk();
         if (!(atn::Abs_unk(dist) < 1.1920929e-7f)) {
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
         }
         float far = 0.0f;
         int slot = -1;
@@ -159,7 +152,7 @@ void Popup::vf10() {
         if (p->mTarget == 0 || p->mTarget->vf60() == 0) {
             continue;
         }
-        atn::D2A_Task* task = m48.mData[(unsigned int)i];
+        atn::D2A_Task* task = m48[(unsigned int)i];
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(static_cast<gmk::DropItem*>(p->mTarget)->mSlot.mPos);
         if (0.0f <= screen.z && screen.z <= 1.0f && p->mDist < 3600.0f && p->mDot >= 0.5f) {
         float add, b, gr, r;
@@ -169,7 +162,7 @@ void Popup::vf10() {
         b = 200.0f;
         SetPaneValue_unk(&task->mData.m10, "pos0001(1)", 0, screen.x);
         SetPaneValue_unk(&task->mData.m10, "pos0001(1)", 1, screen.y);
-        WeaponParamEntry_unk* own = chara->mParts.mSize != 0 ? chara->mParts[0]->m274 : 0;
+        WeaponParamEntry_unk* own = chara->mParts.size() != 0 ? chara->mParts[0]->m274 : 0;
         if (chara->m678 != 0) {
             own = chara->m678->m274;
         }
@@ -249,7 +242,7 @@ void Popup::vf10() {
         }
         wchar_t type[0x100];
         memset(type, 0, sizeof(type));
-        fn_8021C6A4(type, item->mC4);
+        fn_8021C6A4(type, (ArmsCond_unk*)item->mC4);
         SetPaneText_unk(&task->mData.m10, "string0016(1)", type);
         SetPaneAlpha_unk(&task->mData.m10, "type", 0.0f);
         task->mFlags &= ~4;

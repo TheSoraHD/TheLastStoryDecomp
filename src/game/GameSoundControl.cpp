@@ -11,6 +11,8 @@
 #include "game/MapTask.h"
 #include "Event/Manager.h"
 #include "Event/Sequence.h"
+#include "atn/AudioDevice.h"
+#include "game/EnvSeManager.h"
 
 // inferred: the fade of the field (GameTask::m5620/m5624, atn::FadeCommon) is near its end (written as a macro: the original evaluates it in the branch
 // conditions); name invented
@@ -36,19 +38,13 @@ static inline atn::FadeCommon* FieldFade2_unk(GameTask* field) {
     return fade;
 }
 
-extern "C" GameTask* lbl_8087F430;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 namespace atn {
 class AudioDevice;
 }
-extern "C" atn::AudioDevice* lbl_8087EE90;
 class EnvSeManager;
-extern "C" EnvSeManager* lbl_8087F418;
 namespace Event {
 class Manager;
 }
-extern "C" Event::Manager* lbl_8087F540;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: global checks (names invented)
 inline bool HasSoundCfg_unk() {
@@ -179,13 +175,6 @@ void GameSoundControl::vf10() {
     }
 }
 
-// inferred: state of BattleTask at 0x38CCC (only the two tested here are known; names invented). An enum: with int
-// locals the two loads change registers
-enum BattleSoundState_unk {
-    BATTLE_SOUND_START_UNK = 1,
-    BATTLE_SOUND_END_UNK = 3
-};
-
 void GameSoundControl::fn_803CDF84() {
     if (lbl_8087EE90 == 0 || !HasSoundCfg_unk()) {
         return;
@@ -194,14 +183,14 @@ void GameSoundControl::fn_803CDF84() {
         return;
     }
     if (lbl_8087F430->fn_80375184() && lbl_8087F430->fn_803761FC() && lbl_8087F048 != 0) {
-        BattleSoundState_unk cur = (BattleSoundState_unk)lbl_8087F048->m38CCC;
-        BattleSoundState_unk prev = (BattleSoundState_unk)lbl_8087F048->m38CD0;
+        BattleTask::TotalState_unk cur = lbl_8087F048->m38CCC;
+        BattleTask::TotalState_unk prev = lbl_8087F048->m38CD0;
         if (cur != prev) {
             switch (cur) {
-            case BATTLE_SOUND_START_UNK:
+            case BattleTask::TOTAL_BETTER_UNK:
                 GameBgm::sInstance->fn_8037D4C0(0x6C, 1.0f, 0, 1, 0);
                 break;
-            case BATTLE_SOUND_END_UNK:
+            case BattleTask::TOTAL_WORSE_UNK:
                 GameBgm::sInstance->fn_8037D4C0(0x6B, 1.0f, 0, 1, 0);
                 break;
             }
@@ -344,9 +333,6 @@ extern "C" int fn_803CE278(int area, int room, int sub) {
     }
     return ret;
 }
-
-// inferred: save header (game/GameSaveBackground.h)
-extern "C" void* memset(void* dst, int c, unsigned long n);
 
 Unk_803CE3B8::Unk_803CE3B8() {
     m00 = 0;

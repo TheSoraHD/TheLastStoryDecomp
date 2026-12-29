@@ -2,10 +2,10 @@
 #define ATN_DRAWENTRY_UNK_H
 
 // inferred: draw state of a model, shared by atn/Model.cpp (fn_8008E818 builds it) and atn/ModelDraw_unk.cpp
-// (its constructor 0x8009B7F4 and the draw fn_8009B93C). LightSet_unk must be defined before (atn/Light_unk.h or
-// the local copy of atn/ModelDraw_unk.cpp, same layout).
+// (its constructor 0x8009B7F4 and the draw fn_8009B93C).
 #include "atn/GXDecl.h"
 #include "atn/DrawCmd_unk.h"
+#include "atn/Light_unk.h"
 #include "atn/Sphere.h"
 
 namespace atn {
@@ -16,7 +16,7 @@ struct DrawModel_unk;
 struct DrawRemap_unk;
 struct DrawMaterials_unk;
 
-// inferred: draw state of a model (built on the stack by atn::Model, fn_8008E818)
+// codegen: draw state of a model (built on the stack by atn::Model, fn_8008E818)
 struct DrawEntry_unk {
     DrawEntry_unk(atn::LH_Model* model, Mtx* mtx, Mtx* nodes, int m18, DrawColor_unk* color, DrawMaterials_unk* mats,
                   DrawRemap_unk* remap, const atn::Sphere* sphere, int* m40, unsigned int flags, atn::Scene* lens,

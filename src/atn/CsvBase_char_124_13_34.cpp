@@ -1,20 +1,12 @@
 #include "atn/Csv.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
+#include <string.h>
+#include <stdlib.h>
 
 // Table of the battle effects (/boot/battle_eff_se_table.csv, used by game/BattleEfp_unk). The unit
 // keeps its automatic name: the file also emits the weak copies of atn::CsvPipe (SetData, vtable and
 // RTTI of atn::CsvBase<char, '|', '\r', '"'>) used for the level column.
-
-extern "C" unsigned long strlen(const char* s);
-extern "C" int atoi(const char* s);
-extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
 
 #include "db/BattleEffSeTable_unk.h"
 
@@ -30,7 +22,7 @@ int lbl_8087F184;
 }
 
 // inferred: loads the table (called from db/ChapterList_unk)
-// inferred: C-style declarations at the top; their order gives the registers of the original
+// codegen: C-style declarations at the top; their order gives the registers of the original
 extern "C" void fn_802078C4() {
     int offset;
     const char* levels;

@@ -13,4 +13,10 @@ struct SceneTrack_unk {
     void* mKeys;           // 0x08
 };
 
+// inferred: value of a track at frame 0 (name invented)
+static inline float __EvalTrack_unk(SceneTrack_unk& track) {
+    short frame = 0;
+    return track.fn_8047202C(frame, 0.0f);
+}
+
 #endif

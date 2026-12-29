@@ -9,63 +9,28 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "game/GameTask.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include <stdlib.h>
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXInverse(const Mtx src, Mtx inv);
-extern "C" void PSMTXTranspose(const Mtx src, Mtx dst);
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 #include "atn/ModelCamera_unk.h"
-// inferred: inlined (its literals are @STRING@ objects in .sdata, shared with game/CharaTask.cpp)
-inline void CreateCamera_unk(atn::Model* model) {
-    model->m208.reset(new ((MemoryTag)6, "", "", 0) ModelCamera_unk());
-}
+#include "math/SafeNormalize_unk.h"
+#include "db/HairBackControl_unk.h"
+#include "game/CreateCamera_unk.h"
 // inferred: reflections enabled (.sdata of this unit)
 extern "C" {
 int lbl_8087DF50 = 1;
 }
-// inferred: the field task (lbl_8087F430): sub mode of its camera and the render camera GameCamera::m1F4
-extern "C" GameTask* lbl_8087F430;
 inline int GameCamera::GetMode_unk() const {
     return m7FC;
 }
-extern "C" GameUI* lbl_8087F490;
 
-// inferred: normalizes unless the vector is (almost) zero (as in gmk::WaterLevel); name invented
-static inline void SafeNormalize_unk(atn::Vector3* v) {
-    if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
-        return;
-    }
-    PSVECNormalize(v, v);
-}
-static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 namespace gmk {
 
@@ -96,7 +61,7 @@ AutomaticDoor::~AutomaticDoor() {
 static inline int IsTextureReady_unk(atn::Texture_unk& tex) {
     int ready = 0;
     if (tex.mImage != 0 ||
-        (tex.fn_800D59B8() == 0 && ((atn::LoadHandle*)&tex.m20)->fn_80473EFC() == 3)) {
+        (tex.fn_800D59B8() == 0 && tex.m20.fn_80473EFC() == 3)) {
         ready = 1;
     }
     return ready;
@@ -118,11 +83,9 @@ int AutomaticDoor::vf0C() {
 
 void AutomaticDoor::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
-    mColliClose.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
-    mColliOpen.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+    UpdateMainModel_unk(this);
+    mColliClose.SetMtx_unk(mModel.mMtx);
+    mColliOpen.SetMtx_unk(mModel.mMtx);
     if (mHasClose != 0) {
         mColliClose.mFlags |= 1;
     } else {
@@ -165,11 +128,9 @@ void AutomaticDoor::vf10() {
             }
         }
     }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
-    mColliClose.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
-    mColliOpen.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+    UpdateMainModel_unk(this);
+    mColliClose.SetMtx_unk(mModel.mMtx);
+    mColliOpen.SetMtx_unk(mModel.mMtx);
     if (mPlaying != 0 && vf38() != 0) {
         fn_803ED5D0(vf38());
     }
@@ -279,7 +240,7 @@ static inline GameUI* GetUI_unk() {
 static inline void GetViewDir_unk(atn::Vector3& dir) {
     const Camera_unk& camera = atn::RenderManager::instance_->mCamera;
     dir = camera.mTarget - camera.mPos;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
 }
 
 // inferred: projection of the texture with a camera placed in front of the door
@@ -296,8 +257,7 @@ void AutomaticDoor::fn_803F53E0() {
         float top = right;
         atn::Vector3 dir;
         GetViewDir_unk(dir);
-        atn::Vector3 pos;
-        pos = m6C;
+        atn::Vector3 pos = m6C;
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
         Mtx mtx;
         float ry = m78.y;
@@ -349,8 +309,8 @@ void AutomaticDoor::fn_803F53E0() {
 }
 
 void AutomaticDoor::vf14() {
-    if (lbl_8087F0A8->mDrawMap != 0 && vf38() != 0) {
-        fn_803ED774(vf38());
+    if (lbl_8087F0A8->mDrawMap != 0) {
+        DrawMainModel_unk(this);
     }
 }
 
@@ -375,7 +335,7 @@ int AutomaticDoor::vf1C() {
 }
 
 void AutomaticDoor::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     do {
         const char* field = csv.fn_8005B9CC();
@@ -447,7 +407,7 @@ void AutomaticDoor::vf20() {
 }
 
 void AutomaticDoor::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -522,9 +482,7 @@ void AutomaticDoor::fn_803F6448(int from, int to, int loop, float speed, float f
                 mModel.fn_80097C08(0, motion, 1.0f, 0, 0, 1, 0.1f);
                 mModel.mTracks[0].m08 = 0.0f;
                 mModel.mTracks[0].m0C = 0.0f;
-                if (vf38() != 0) {
-                    fn_803ED5D0(vf38());
-                }
+                PlaceMainModel_unk(this);
                 mPlaying = 0;
             }
             mOpen = 0;
@@ -539,9 +497,7 @@ void AutomaticDoor::fn_803F6448(int from, int to, int loop, float speed, float f
                 mModel.fn_80097C08(0, motion, 1.0f, 0, 0, 1, 0.1f);
                 mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
                 mModel.mTracks[0].m0C = 1.0f;
-                if (vf38() != 0) {
-                    fn_803ED5D0(vf38());
-                }
+                PlaceMainModel_unk(this);
                 mPlaying = 0;
             }
             mOpen = 1;
@@ -553,9 +509,7 @@ void AutomaticDoor::fn_803F6448(int from, int to, int loop, float speed, float f
                 mModel.fn_80097C08(0, motion, 1.0f, 0, 0, 1, 0.1f);
                 mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
                 mModel.mTracks[0].m0C = 1.0f;
-                if (vf38() != 0) {
-                    fn_803ED5D0(vf38());
-                }
+                PlaceMainModel_unk(this);
                 mPlaying = 0;
             }
             mOpen = 0;
@@ -591,7 +545,7 @@ void AutomaticDoor::fn_803F6448(int from, int to, int loop, float speed, float f
     }
     lbl_8087F3C0->fn_80239DAC(this, 1, 1);
     fn_80232B7C(this, 1);
-    PlayEfp_unk(lbl_8087F3C0, &param->mEfp[to], &mModel);
+    PlayEffect_unk(lbl_8087F3C0, &param->mEfp[to], &mModel);
     if (to == 0 && from == to) {
         lbl_8087F3C0->mSystem.mLayer = 0;
     }

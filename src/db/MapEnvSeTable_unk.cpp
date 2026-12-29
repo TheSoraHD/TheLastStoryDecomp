@@ -1,21 +1,12 @@
+#include "db/MapEnvSeTable_unk.h"
 #include "atn/Array_unk.h"
 #include "atn/LoadManager.h"
 #include "atn/AudioDevice.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "gmk/SeTable.h"
-
-extern "C" int atoi(const char* s);
-extern "C" int sprintf(char* dst, const char* fmt, ...);
-// inferred: parses a map id ("xx000_000") into its three numbers (db/MapIdTable_unk)
-extern "C" void fn_80216AFC(const char* name, int* a, int* b, int* c);
-
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
+#include <stdlib.h>
+#include "db/MapIdTable_unk.h"
 
 // inferred: one environment sound of a map: key and sound id (8 bytes); inline constructor emitted
 // out of line (fn_80214E04) for __construct_new_array
@@ -54,16 +45,6 @@ struct MapEnvSe_unk {
     atn::SimpleVector<EnvSe_unk> mList;
 };
 
-// inferred: one row of /boot/loading_envse_table.csv (0x14 bytes); inline constructor and empty
-// destructor emitted out of line (fn_80214E14, fn_80214E94)
-struct LoadingEnvSe_unk {
-    LoadingEnvSe_unk() : mSe(0) {}
-    ~LoadingEnvSe_unk();
-
-    unsigned int mSe;
-    atn::FixedString_unk<0x10> mName;
-};
-
 static const char sFileNameStr[] = "/boot/map_envse_table.csv";
 static const char sLoadingFileNameStr[] = "/boot/loading_envse_table.csv";
 // inferred: .rodata arrays + .sdata2 pointers
@@ -83,9 +64,9 @@ extern "C" void fn_802144A8() {
     atn::AudioDevice* engine;
     atn::Csv csv;
     unsigned long size;
-    void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+    char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
     int count = 0;
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     while (csv.fn_8005BBF8() != 0) {
         if (*csv.fn_8005B9CC() == '\0') {
             count++;
@@ -93,7 +74,7 @@ extern "C" void fn_802144A8() {
     }
     sEntries = new ((MemoryTag)1, "", "", 0) MapEnvSe_unk[count];
     sCount = count;
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     count = 0;
     while (csv.fn_8005BBF8() != 0) {
         if (*csv.fn_8005B9CC() != '\0') {
@@ -182,26 +163,17 @@ extern "C" LoadingEnvSe_unk* fn_80214F38(unsigned int se) {
 
 // inferred: environment sound of a map for a key (the first one if the key is not listed)
 extern "C" unsigned int fn_80214F80(int a, int b, int c, int key) {
-    // inferred: locals declared at the top in the order of their registers (r8, r9, r10, r11, r12)
-    EnvSe_unk* se;
-    MapEnvSe_unk* entry;
-    int count;
-    unsigned int size;
-    int i;
-    i = 0;
-    entry = sEntries;
-    count = sCount;
-    for (; i < count; entry++, i++) {
+    for (int i = 0; i < sCount; i++) {
+        MapEnvSe_unk* entry = &sEntries[i];
         if (entry->m00 == a && entry->m04 == b && entry->m08 == c) {
-            size = entry->mList.mSize;
-            for (unsigned int j = 0; j < size; j++) {
-                se = &entry->mList.mData[j];
+            for (unsigned int j = 0; j < entry->mList.size(); j++) {
+                EnvSe_unk* se = &entry->mList[j];
                 if (se->mKey == key) {
                     return se->mSe;
                 }
             }
-            if (size != 0) {
-                return entry->mList.mData[0].mSe;
+            if (entry->mList.size() != 0) {
+                return entry->mList[0].mSe;
             }
         }
     }

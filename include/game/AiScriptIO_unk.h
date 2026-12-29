@@ -5,7 +5,7 @@
 
 class CharaTask;
 
-// inferred: input and output blocks of the AI scripts, shared by game/AiTarget.cpp (AIManager fills the input
+// codegen: input and output blocks of the AI scripts, shared by game/AiTarget.cpp (AIManager fills the input
 // and reads the output) and AI/AI_archer_attack01.cpp (the scripts). Only data: AI_archer_attack01 does not
 // include game/AiTarget.h (its inlines change the register allocation of ~11 scripts).
 // inferred: input block of the AI scripts (lbl_807C68C0, 0x180 bytes, returned by fn_8001C260; defined in

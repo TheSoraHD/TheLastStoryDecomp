@@ -1,15 +1,15 @@
 #include "MP/D2AMpMenu_unk.h"
+#include "atn/PadRef_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "MP/Manager2.h"
 #include "MP/D2AMpMenu.h"
-#include "MP/D2AMpMenu_unk.h"
 #include "atn/TextTable_unk.h"
 #include "MP/D2AMpMenuSetRule.h"
 #include "MP/D2ACommonDialog.h"
 #include "game/MenuCommonTask.h"
 
-struct PPPlayer_unk;
 // inferred: the rules of the local player (names invented)
 inline unsigned int fn_804D9C14_unk(MP::Manager2* s) {
     return s->fn_804D9C14(s->fn_804EB870(), 0);
@@ -18,16 +18,10 @@ inline void fn_804D824C_unk(MP::Manager2* s) {
     s->fn_804D824C(s->fn_804EB870(), 0);
 }
 
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" int fn_804FB620(MP::Manager2* s, int mode); // inferred: highest value of the first rule
 
 
 
 
-static inline atn::D2A_TextParam_unk* FindPane_unk(atn::D2A_Layout_unk* layout, const char* name) { return layout->fn_801FEC74(name); }
-
-// inferred: fn_804CE61C keeps the pad in a register numbered as an inline result
-static inline void* GetPad_unk() { return lbl_8087EF70; }
 
 namespace MP {
 
@@ -87,7 +81,7 @@ void D2AMpMenuSetRule::UpdateListPos_unk() {
         rect.w = pos.w;
         rect.h = pos.h;
         rect.z = -5.0f;
-        (m4C[i])->fn_801F4728("base_pos(1)", &rect);
+        m4C[i]->fn_801F4728("base_pos(1)", &rect);
     }
 }
 
@@ -194,7 +188,7 @@ void D2AMpMenuSetRule::vf10() {
 }
 
 int D2AMpMenuSetRule::fn_804CE2EC(int count) {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int row = m68;
     int result = 0;
     int value = m6C[m68];
@@ -237,7 +231,7 @@ int D2AMpMenuSetRule::fn_804CE2EC(int count) {
 }
 
 void D2AMpMenuSetRule::fn_804CE61C() {
-    void* pad = GetPad_unk();
+    Pad_unk* pad = GetPad_unk();
     if (m5C == 6) {
         if (lbl_8087F610->fn_804EB1AC() == 0 ||
             fn_804D9C14_unk(lbl_8087F610) == 1) {
@@ -322,7 +316,7 @@ void D2AMpMenuSetRule::vf14() {
 
 #include "MP/MpPoint_unk.h"
 
-// inferred: the first text is set with text, name and layout in locals (in that order) and a direct call
+// codegen: the first text is set with text, name and layout in locals (in that order) and a direct call
 // (register and instruction order of the original)
 void D2AMpMenuSetRule::fn_804CECEC() {
     wchar_t unused0[0x20] = {0};
@@ -352,16 +346,8 @@ void D2AMpMenuSetRule::fn_804CECEC() {
     RefreshRows_unk();
 }
 
-// inferred: the original calls this function from vf10 instead of inlining it; seven empty
-// statements (release asserts) put it over the auto-inline threshold (six are not enough)
-void D2AMpMenuSetRule::fn_804CEF84() {
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
+// codegen: noinline: the original calls it from vf10 with bl
+__declspec(noinline) void D2AMpMenuSetRule::fn_804CEF84() {
     m6C[0] = 0;
     m6C[1] = 0;
     ReadTime_unk();

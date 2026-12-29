@@ -158,4 +158,6 @@ public:
     unsigned char m137C[0x1380 - 0x137C];
 };
 
+extern "C" atn::Task* fn_8052A888(atn::Task* parent); // inferred: creates the camp menu
+
 #endif

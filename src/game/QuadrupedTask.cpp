@@ -1,4 +1,6 @@
 #include "game/GameConfig_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/LH_Motion.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
@@ -22,58 +24,21 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
+#include "game/PlayerManager.h"
 
-// inferred: node position (as in game/Em205Ogre.cpp; name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-extern "C" GameTask* lbl_8087F430;
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 // inferred: node pose (as in game/Em403WarLion.cpp)
 #include "atn/MotionBuffer.h"
-extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
-
-// inferred: node callbacks of the model (as in game/Em403WarLion.cpp)
-typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
-                        std::allocator<boost::function_base> >
-    NodeCallback_unk;
-extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
-
-extern "C" void fn_8031F2A4(atn::Model* model, boost::function<void(atn::MotionBuffer*, int)> callback);
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-
-extern "C" int rand();
-extern "C" double sqrt(double x);
-extern "C" double sin(double x);
-extern "C" double cos(double x);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-// inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em208Queen.cpp)
-static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        gs::WarpPoint* places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
-        }
-    }
-    return 0;
-}
-
-// inferred: name invented (as in game/CharaTask.cpp)
-static inline float LengthXZ_unk(const atn::Vector3& v) {
-    return sqrt(v.x * v.x + v.z * v.z);
-}
+#include "game/BeastHelpers_unk.h"
+#include <stdlib.h>
+#include <math.h>
+#include "game/CharaFlags_unk.h"
+#include "game/ModelCallbacks_unk.h"
 
 
 
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 QuadrupedTask::QuadrupedTask(atn::Task* parent, void* data)
     : EnemyTask(parent, data), m14B0(0.0f, 0.0f, 0.0f), m1564(0) {
@@ -142,7 +107,7 @@ void QuadrupedTask::vf10() {
     atn::Vector3 pos(mPos);
     atn::Vector3 rot(mRot);
     fn_8014C540();
-    if ((mStatus.m0C & 0x20) == 0x20 && m58C != 2) {
+    if (mStatus.IsState_unk(0x20) && m58C != 2) {
         vf44();
     }
     fn_80566FB4();
@@ -164,11 +129,11 @@ void QuadrupedTask::vf10() {
         return;
     }
     atn::Vector3 d2 = atn::RenderManager::instance_->mCamera.mPos - mPos;
-    fn_80148B38(PSVECSquareMag(&d2));
+    fn_80148B38(d2.LengthSq_unk());
 }
 
 
-// inferred: debug menu of the enemy; removed by the linker, only its strings are left in the pool
+// codegen: debug menu of the enemy; removed by the linker, only its strings are left in the pool
 // ("Quadruped", "DebugDisp" between "waist" and "spine"), as Em401_01_WhiteLeoPard::fn_DebugMenu_unk.
 void QuadrupedTask::fn_DebugMenu_unk() {
     atn::MindowsFolder* group = m1560.Load("Quadruped");
@@ -185,7 +150,7 @@ void QuadrupedTask::vf14() {
 void QuadrupedTask::vf3C(HitMsg_unk* msg, int) {
     fn_80151448(msg);
     m638 = 0;
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         if (!(m55C == 6 && (m560 == 0x17 || m560 == 0x3B))) {
             fn_8015E7A0(msg->m28 * 5.0f, -1, 0);
         }
@@ -226,9 +191,7 @@ void QuadrupedTask::fn_80566FB4() {
                 if (++mC58.m2B0 > 3) {
                     if (fn_8016F67C()) {
                         atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-                        Mtx m;
-                        PSMTXRotRad(m, 'y', mRot.y);
-                        PSMTXMultVec(m, &dir, &dir);
+                        RotateVec_unk(dir, 'y', mRot.y);
                         vf74(dir);
                     }
                 } else {
@@ -250,9 +213,7 @@ void QuadrupedTask::fn_80566FB4() {
                 atn::Abs_unk(prev.z) < 0.1f) {
                 if (++mC58.m2B0 > 3 && fn_8016F67C()) {
                     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-                    Mtx m;
-                    PSMTXRotRad(m, 'y', mRot.y);
-                    PSMTXMultVec(m, &dir, &dir);
+                    RotateVec_unk(dir, 'y', mRot.y);
                     vf74(dir);
                     mC58.m2B0 = 0;
                 }
@@ -297,27 +258,22 @@ void QuadrupedTask::fn_80566FB4() {
 }
 
 
-// inferred: route table of the game task (name invented)
-static inline GameScene* TableOf_unk(GameTask* task) {
-    return task->m10D8;
-}
-
 // inferred: chooses the move of the AI state (mC58) from the distance to its target
 int QuadrupedTask::fn_80567424(CharaTask* target) {
-    GameScene* table = TableOf_unk(lbl_8087F430);
+    GameScene* table = lbl_8087F430->m10D8;
     CharaC58_unk& ai = target->mC58;
     RouteWalker_unk& walker = ai.m0C;
     if (table == 0) {
         return 0;
     }
-    CharaTask* other = (CharaTask*)ai.mC4;
+    CharaTask* other = ai.mC4;
     short mode = ai.mMode;
     if (other != 0) {
         atn::Vector3 d = target->mPos - other->mPos;
         d.Length_unk();
     }
     if (target->mC58.m00 == 0) {
-        walker.mDestPoint = ((GameScene*)table)->fn_803C1560(&target->mPos, target->fn_80179D44(), 0, 0, 1, -1.0f);
+        walker.mDestPoint = table->fn_803C1560(&target->mPos, target->fn_80179D44(), 0, 0, 1, -1.0f);
     }
     if (target->mC58.mC0 >= 1) {
         if (target->mC58.mDone_unk) {
@@ -352,21 +308,13 @@ int QuadrupedTask::fn_80567424(CharaTask* target) {
     return 1;
 }
 
-// inferred: release-mode assertions of fn_805675FC: the original calls every inline helper and AI state out of line (over
+// codegen: release-mode assertions of fn_805675FC: the original calls every inline helper and AI state out of line (over
 // the inline budget) and these empty asserts carry the missing cost.
-#define QUAD_ASSERT_UNK(x) ((void)0)
-#define QUAD_ASSERT10_UNK                                                                                       \
-    QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0);         \
-    QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0)
 
 // inferred: moves the character with the AI state (mC58) or along the route
 void QuadrupedTask::fn_805675FC() {
-    QUAD_ASSERT10_UNK;
-    QUAD_ASSERT10_UNK;
-    QUAD_ASSERT10_UNK;
-    QUAD_ASSERT10_UNK;
-    QUAD_ASSERT10_UNK;
-    QUAD_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     atn::Vector3 rot(mRot);
     float speed = 0.0f;
     float scale = 1.0f;
@@ -440,14 +388,6 @@ void QuadrupedTask::vf34(const atn::Vector3& rot, int arg, float a, float b) {
     fn_80567968(rot, 0, a, m568 * b);
 }
 
-// inferred: the ground test of the move (attribute 0x1A of the polygon hit); name invented
-inline bool QuadIsLanded_unk(const atn::ColliResult_unk& result) {
-    bool landed = false;
-    if (result.m34 != 0 && *(unsigned int*)result.m34 == 0x1A) {
-        landed = true;
-    }
-    return landed;
-}
 // inferred: flag test of the character parameters (as CharaParam_unk::fn_801404E0, inlined here); name
 // invented
 inline bool QuadHasFlag_unk(const CharaParam_unk& param, unsigned int flag) {
@@ -536,15 +476,13 @@ void QuadrupedTask::fn_80567968(const atn::Vector3& target, int arg, float speed
     }
     if (m58C == 1 && mMotion.mTracks[0].m08 <= 24.0f) {
         atn::Vector3 push(0.0f, 0.0f, 0.8333333f);
-        Mtx r;
-        PSMTXRotRad(r, 'y', mRot.y);
-        PSMTXMultVec(r, &push, &push);
+        RotateVec_unk(push, 'y', mRot.y);
         move += push * mStatus.fn_8012DB04();
     }
     int keepRot = 1;
     atn::Vector3 oldPos(pos);
     atn::ColliResult_unk result;
-    Sphere_unk sphere = fn_80176548(pos);
+    atn::Sphere sphere = fn_80176548(pos);
     unsigned int mask = arg != 0 ? 0x80000000 : 0;
     if (mType == 0) {
         mask |= 0x20;
@@ -561,16 +499,16 @@ void QuadrupedTask::fn_80567968(const atn::Vector3& target, int arg, float speed
     if (hit != 0 && oldPos.y - pos.y < 0.95f * -move.y) {
         move.y = 0.0f;
     }
-    mFlag3 = QuadIsLanded_unk(result);
+    mFlag3 = BeastIsLanded_unk(result);
     float lean = 0.0f;
     atn::Vector3 vel(move + (pos - oldPos));
-    if (PSVECSquareMag(&vel) > 0.001f && speed > 0.001f) {
+    if (vel.LengthSq_unk() > 0.001f && speed > 0.001f) {
         lean = atn::WrapAngle_unk(vel.GetNormalize().ToRotation_unk().y - mRot.y);
     }
     lean *= 2.0f;
     m584 = MAX(MIN(m584 - 0.5f * lean, 1.0471976f), -1.0471976f);
     m584 *= 0.9f;
-    if ((m54C & 2) == 2 && pos.y < 0.0f) {
+    if (IsFlag54C_unk(2) && pos.y < 0.0f) {
         pos.y = 0.0f;
     }
     mPos = pos;
@@ -582,25 +520,7 @@ void QuadrupedTask::fn_80567968(const atn::Vector3& target, int arg, float speed
     m574.z /= dt;
 }
 
-// inferred: length of a motion, 30 frames when it is missing (as in game/Em403WarLion.cpp); name invented
-static inline float GetMotionLength_unk(atn::Model* model, int id) {
-    atn::LH_Motion* motion = model->fn_80097D40(id);
-    float length = motion != 0 ? motion->fn_800A08D4() : 30.0f;
-    if (length == 0.0f) {
-        length = 1.0f;
-    }
-    return length;
-}
-static inline float Clamp01_unk(float x) {
-    if (x < 0.0f) {
-        x = 0.0f;
-    } else if (x > 1.0f) {
-        x = 1.0f;
-    }
-    return x;
-}
-
-// inferred: chooses the movement motions (same code as Em403WarLion::vf24; m500/m508 read before the rate
+// codegen: chooses the movement motions (same code as Em403WarLion::vf24; m500/m508 read before the rate
 // give the comparison registers of the original)
 void QuadrupedTask::vf24() {
     if (mFlag6) {
@@ -637,7 +557,7 @@ void QuadrupedTask::vf24() {
         walkSpeed = 0.0f;
         dashSpeed = 1.0f + 0.1f * (rate / dashMin - 1.0f);
     }
-    if (PSVECSquareMag(&(atn::RenderManager::instance_->mCamera.mPos - mPos)) > 62500.0f) {
+    if ((atn::RenderManager::instance_->mCamera.mPos - mPos).LengthSq_unk() > 62500.0f) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         if (blend < 0.5f) {
@@ -670,24 +590,6 @@ void QuadrupedTask::vf24() {
     mMotion.mTracks[2].m20 = dash;
 }
 
-// inferred: rotation of a node pose (name invented; read through an inline, found with the Val_unk probe)
-static inline atn::Quaternion_unk RotOf_unk(const atn::MotionBuffer& node) {
-    return node.m10;
-}
-
-// inferred: rotation around the x axis (name invented)
-static inline atn::Quaternion_unk QuatRotX_unk(float rad) {
-    atn::Quaternion_unk q;
-    atn::Vector3 axis(1.0f, 0.0f, 0.0f);
-    C_QUATRotAxisRad(&q, &axis, rad);
-    return q;
-}
-
-// inferred: q = rot * q (name invented)
-static inline void PreRotate_unk(atn::Quaternion_unk& q, const atn::Quaternion_unk& rot) {
-    PSQUATMultiply(&rot, &q, &q);
-}
-
 // inferred: turns the neck and the spine with the lean (node pose callback; as in Em403WarLion)
 void QuadrupedTask::fn_805686F0(atn::MotionBuffer* nodes, int count) {
     for (int i = 0; i < count; i++) {
@@ -709,7 +611,7 @@ void QuadrupedTask::fn_805686F0(atn::MotionBuffer* nodes, int count) {
 }
 
 // inferred: turns the neck with the lean and the waist with m14B0.y (node matrix callback; as in Em403WarLion)
-// inferred: rotation z, y, x written in place with the matrix through a pointer declared at the top (with an
+// codegen: rotation z, y, x written in place with the matrix through a pointer declared at the top (with an
 // inline taking the matrix the temporaries of the three axes get the stack slots in the other order)
 void QuadrupedTask::fn_805688CC(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk) {
     atn::Matrix3x4* p;
@@ -720,22 +622,16 @@ void QuadrupedTask::fn_805688CC(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk
     if (strcmp(name, "neck") == 0) {
         if (m648 == 0) {
             atn::Vector3 pos = mtx->GetTrans_unk();
-            mtx->m[0][3] = 0.0f;
-            mtx->m[1][3] = 0.0f;
-            mtx->m[2][3] = 0.0f;
+            ClearTrans_unk(mtx->m);
             Mtx r;
             PSMTXRotRad(r, 'y', m580 - 0.7f * m584);
             PSMTXConcat(r, mtx->m, mtx->m);
-            mtx->m[0][3] = pos.x;
-            mtx->m[1][3] = pos.y;
-            mtx->m[2][3] = pos.z;
+            mtx->fn_801479E4(pos);
         }
     } else if (strcmp(name, "waist") == 0) {
         if (m55C != 8) {
             atn::Vector3 pos = mtx->GetTrans_unk();
-            mtx->m[0][3] = 0.0f;
-            mtx->m[1][3] = 0.0f;
-            mtx->m[2][3] = 0.0f;
+            ClearTrans_unk(mtx->m);
             atn::Vector3 rot(0.0f, m14B0.y, 0.1f * m14B0.y);
             atn::Matrix3x4 r;
             p = &r;
@@ -750,48 +646,37 @@ void QuadrupedTask::fn_805688CC(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk
                 atn::Matrix3x4::RotateAxis_unk(*p, 'x', rot.x);
             }
             PSMTXConcat(r.m, mtx->m, mtx->m);
-            mtx->m[0][3] = pos.x;
-            mtx->m[1][3] = pos.y;
-            mtx->m[2][3] = pos.z;
+            mtx->fn_801479E4(pos);
         }
     }
-}
-
-// inferred: mFlag31 read through an int accessor: the original reloads the flag word 0x12A4 for it
-// (a bool accessor adds two cntlzw); name invented
-static inline int OnLedge_unk(const CharaTask* chara) {
-    return chara->mFlag31;
 }
 
 // inferred: places the collision capsule along the body (own version of CharaTask::vf20; as Em403WarLion)
 void QuadrupedTask::vf20() {
-    m620 = m5B0;
+    m614.mRadius = m5B0;
     if (mFlag13) {
         if (m648 != 0) {
-            if (!OnLedge_unk(this)) {
-                m620 += 2.0f;
+            if (!IsFlag31_unk(this)) {
+                m614.mRadius += 2.0f;
             }
         } else if (m570 > 2.0f * m500 && m508 > 2.005f * m500) {
-            m620 = 2.0f * ((m570 - 2.0f * m500) / (m508 - 2.0f * m500)) + m5B0;
+            m614.mRadius = 2.0f * ((m570 - 2.0f * m500) / (m508 - 2.0f * m500)) + m5B0;
         }
     }
-    m620 *= 1.5f;
-    m614 = mPos + m5A4;
-    m614.y += m620;
-    atn::Vector3 a(mPos.x, mPos.y + m620, mPos.z);
+    m614.mRadius *= 1.5f;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
+    atn::Vector3 a(mPos.x, mPos.y + m614.mRadius, mPos.z);
     atn::Vector3 b;
     int tail = mMotion.GetNodeNoByName("tale", 0);
     if (tail > -1) {
-        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.mMtx.mNodes.mData[tail].m));
+        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.mMtx.mNodes[tail].m));
         b.y -= 1.0f;
     } else {
         atn::VecAssign_unk(b, a);
-        b.y += m5B4 - 2.0f * m620;
+        b.y += m5B4 - 2.0f * m614.mRadius;
     }
-    float radius = m620;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = radius;
+    SetCapsule_unk(mColli, a, b, m614.mRadius);
     atn::VecAssign_unk(m148C, GetNodePos_unk(mMotion.GetNodeMtx_unk("neck")));
     m1498 = 3.0f;
 }

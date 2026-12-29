@@ -4,15 +4,20 @@
 // lookups by owner/group and by handle, and the current owner/group of the effects being created.
 // Only the small functions are written; the update, draw and creation code is not decompiled yet.
 #include "atn/EffectSystem_unk.h"
+#include "atn/EffectDesc_unk.h"
+#include "atn/EffectRes_unk.h"
 #include "atn/EffectFileEntry_unk.h"
 #include "atn/RenderManager.h"
 #include "atn/Camera_unk.h"
 #include "atn/Scene.h"
 #include "atn/RenderSetting_unk.h"
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
+#include "sdk/mtx.h"
+#include <stdlib.h>
+#include <math.h>
 #include "math/VecAssign_unk.h"
 #include "atn/EffectVertex_unk.h"
 #include "atn/EffectTexturePair_unk.h"
+#include "atn/Helpers_unk.h"
 
 using atn::Vector3;
 namespace atn {
@@ -52,16 +57,11 @@ inline void Kill_unk(EffectInst_unk* inst) {
     }
 }
 
-// inferred: word of the bitmap of the pool for a block (name invented)
-static inline unsigned int& UsedWord_unk(EffectSystemPool_unk& pool, unsigned int i) {
-    return *(unsigned int*)&pool.mUsed[i >> 5];
-}
-
 // inferred: releases the fade item of a slot (name invented)
 static inline void ReleaseSlot_unk(EffectSystemPool_unk& pool, EffectSlot_unk* slot) {
     if (slot->m1A8 != 0) {
         unsigned int block = (unsigned int)(slot->m1A8 - pool.mItems.mData) / pool.mBlockSize;
-        UsedWord_unk(pool, block) &= ~(1 << (block & 31));
+        *(unsigned int*)&pool.mUsed[block >> 5] &= ~(1 << (block & 31));
     }
     slot->m1A8 = 0;
     slot->m1B4 = 0;
@@ -70,7 +70,7 @@ static inline void ReleaseSlot_unk(EffectSystemPool_unk& pool, EffectSlot_unk* s
 }
 
 namespace std {
-// inferred: length check and dead growth of the resize of the bitmap inlined in fn_8022B850, with the capacity as a
+// codegen: length check and dead growth of the resize of the bitmap inlined in fn_8022B850, with the capacity as a
 // size_t (unsigned long): it stays in r31 at 0x8022B9E4, as in vector<float>::resize (0x8032BE88,
 // game/Em403WarLion.cpp); in fn_8022BEAC it is in r28 and the general resize is used. Names invented.
 template <class T>
@@ -108,7 +108,7 @@ inline void vector<void*>::resize(size_type n) {
 }
 } // namespace std
 
-// inferred: sets up the pool: count blocks of 0x40 items and their bitmap (name invented)
+// codegen: sets up the pool: count blocks of 0x40 items and their bitmap (name invented)
 static inline void InitPool_unk(EffectSystemPool_unk& pool, unsigned int count) {
     if (pool.mBlockSize == 0x40 && count == pool.mBlockCount) {
         return;
@@ -133,7 +133,6 @@ static inline void SetPool_unk(EffectSystemPool_unk& pool, unsigned int count) {
     ResizeUsed_unk(pool.mUsed, count);
 }
 
-extern "C" void fn_8023793C(void* used, void* free, void* buffer, int stride, int count);
 
 // inferred: releases all the slots (name invented)
 static inline void ReleaseSlots_unk(EffectSystem_unk* system) {
@@ -153,9 +152,9 @@ void EffectSystem_unk::fn_8022B850(int instMax, int slotCount, int particleCount
     mParticleCount = particleCount;
     mParticles = new ((MemoryTag)7, "", "", 0) EffectParticle_unk[particleCount];
     InitPool_unk(m2C, 0x120);
-    fn_8023793C(&mInsts, &m08, mInstPool, sizeof(EffectInst_unk), mInstMax);
+    fn_8023793C((EffectNode_unk**)&mInsts, (EffectNode_unk**)&m08, (char*)mInstPool, sizeof(EffectInst_unk), mInstMax);
     ReleaseSlots_unk(this);
-    fn_8023793C(&m1C, &mFreeSlots, mSlots, sizeof(EffectSlot_unk), mSlotCount);
+    fn_8023793C((EffectNode_unk**)&m1C, (EffectNode_unk**)&mFreeSlots, (char*)mSlots, sizeof(EffectSlot_unk), mSlotCount);
 }
 
 EffectInst_unk::EffectInst_unk()
@@ -201,15 +200,13 @@ void EffectSystem_unk::fn_8022C2A0() {
     }
 }
 
-extern "C" void* fn_80237C88(void* from, void* to, void* node); // inferred: moves a node to another list
-extern "C" void* fn_80237B8C(void* used, void* free, int recycle); // inferred: takes a node of the free list
 
 // inferred: releases a slot of an instance and moves it to the free list (name invented)
 static inline void FreeSlot_unk(EffectSystem_unk* system, EffectInst_unk* inst, EffectSlot_unk* slot) {
     ReleaseSlot_unk(system->m2C, slot);
     slot->m08 = 0;
     slot->m190 = 0;
-    fn_80237C88(&inst->mSlots, &system->mFreeSlots, slot);
+    fn_80237C88((EffectNode_unk**)&inst->mSlots, (EffectNode_unk**)&system->mFreeSlots, (EffectNode_unk*)slot);
 }
 
 // inferred: largest of two values (name invented)
@@ -246,7 +243,7 @@ void EffectSystem_unk::fn_8022C3F0() {
                 slot = nextSlot;
             }
             inst->mFlags &= ~0x8001;
-            fn_80237C88(&mInsts, &m08, inst);
+            fn_80237C88((EffectNode_unk**)&mInsts, (EffectNode_unk**)&m08, (EffectNode_unk*)inst);
             m4C++;
         } else {
             EffectSlot_unk* slot = inst->mSlots;
@@ -335,16 +332,13 @@ void EffectSystem_unk::fn_8022C3F0() {
     }
 }
 
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-
 // inferred: length of a column of a matrix (name invented)
 static inline float EffectColLen_unk(const atn::Matrix3x4& m, int i) {
     float z = m.m[2][i];
     float y = m.m[1][i];
     float x = m.m[0][i];
     Vector3 v(x, y, z);
-    return PSVECMag(&v);
+    return v.Length_unk();
 }
 
 // inferred: m = m * rot(axis, rad) when the angle is not zero (name invented)
@@ -365,17 +359,6 @@ static inline atn::Matrix3x4& EffectRotateAxes_unk(atn::Matrix3x4& m, const Vect
     EffectRotate_unk(m, 'x', rot->x);
     EffectRotate_unk(m, 'z', rot->z);
     return m;
-}
-// inferred: matrix helpers (names invented); the results are temporaries of the caller
-static inline atn::Matrix3x4 EffectMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 r;
-    PSMTXConcat(a.m, b.m, r.m);
-    return r;
-}
-static inline atn::Matrix3x4 EffectTrans_unk(const Vector3& v) {
-    atn::Matrix3x4 r;
-    PSMTXTrans(r.m, v.x, v.y, v.z);
-    return r;
 }
 static inline void EffectSetTransMtx_unk(atn::Matrix3x4& m, const Vector3& v) {
     PSMTXTrans(m.m, v.x, v.y, v.z);
@@ -429,23 +412,23 @@ extern "C" void fn_8022C9C8(void* work, const atn::Matrix3x4* prev, float* out, 
         atn::RenderManager* rm = atn::RenderManager::instance_;
         atn::Matrix3x4 base;
         if (w->m08 & 1) {
-            base = EffectTrans_unk(rm->mCamera.mPos);
+            base = TransMtx_unk(rm->mCamera.mPos);
         } else {
             const Vector3* camRot = rm->mCamera.GetRot_unk();
             const Vector3* const& camPos = rm->mCamera.GetPosition_unk();
             atn::Matrix3x4* const& dst = &base;
             EffectPosRotMtx_unk(dst, camPos, camRot);
         }
-        *(atn::Matrix3x4*)out = EffectMul_unk(base, *prev);
+        *(atn::Matrix3x4*)out = MulMtx_unk(base, *prev);
         break;
     }
     case 3:
         if (w->m08 & 1) {
             atn::Matrix3x4 t;
             EffectSetTransMtx_unk(t, ((atn::Matrix3x4*)((char*)w->mData + 8))->GetTrans_unk());
-            *(atn::Matrix3x4*)out = EffectMul_unk(t, *prev);
+            *(atn::Matrix3x4*)out = MulMtx_unk(t, *prev);
         } else {
-            *(atn::Matrix3x4*)out = EffectMul_unk(*(atn::Matrix3x4*)((char*)w->mData + 8), *prev);
+            *(atn::Matrix3x4*)out = MulMtx_unk(*(atn::Matrix3x4*)((char*)w->mData + 8), *prev);
         }
         break;
     case 4:
@@ -459,16 +442,16 @@ extern "C" void fn_8022C9C8(void* work, const atn::Matrix3x4* prev, float* out, 
                 float l = s.x > (s.y > s.z ? s.y : s.z) ? s.x : (s.y > s.z ? s.y : s.z);
                 EffectScaleMtx_unk(t, l);
             }
-            *(atn::Matrix3x4*)out = EffectMul_unk(t, *prev);
+            *(atn::Matrix3x4*)out = MulMtx_unk(t, *prev);
         } else {
-            *(atn::Matrix3x4*)out = EffectMul_unk(*(atn::Matrix3x4*)w->mData, *prev);
+            *(atn::Matrix3x4*)out = MulMtx_unk(*(atn::Matrix3x4*)w->mData, *prev);
         }
         break;
     case 6: {
         Vector3* v = (Vector3*)w->mData;
         atn::Matrix3x4 t;
         PSMTXTrans(t.m, v->x, v->y, v->z);
-        *(atn::Matrix3x4*)out = EffectMul_unk(t, *prev);
+        *(atn::Matrix3x4*)out = MulMtx_unk(t, *prev);
         break;
     }
     default:
@@ -586,10 +569,6 @@ int EffectInst_unk::fn_8022D328(int layer) {
     return 1;
 }
 
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
-
-// inferred: draws the slots of an instance with the camera matrices
-
 // inferred: draws the instances of a layer
 void EffectSystem_unk::fn_8022D478(int layer) {
     atn::Camera& camera = atn::RenderManager::instance_->mCamera;
@@ -646,9 +625,6 @@ void EffectSystem_unk::fn_8022D478(int layer) {
 void EffectFileEntry_unk::fn_8022D754() {
     this->m10C = this->m108 * this->mUV.w;
 }
-
-extern "C" double cos(double x);
-extern "C" int rand();
 
 // inferred: moves the frame by the curve of the entry and the uv with it (name invented)
 static inline int Advance_unk(EffectUV_unk* uv, EffectFileEntry_unk* entry, int mode, float t, int index, int* last) {
@@ -734,7 +710,7 @@ extern "C" int fn_8022D790(EffectUV_unk* uv, EffectFileEntry_unk* entry, int fra
 
 extern "C" int fn_80230780(const EffectAnimData_unk* data, EffectInst_unk* inst, EffectParam_unk* param, EffectSlot_unk* slot, float t);
 
-// inferred: takes a free block of the pool (null when all are used; name invented)
+// codegen: takes a free block of the pool (null when all are used; name invented)
 static inline bool TestWord_unk(const unsigned int& word, unsigned int mask) {
     return (word & mask) != 0;
 }
@@ -754,7 +730,7 @@ static inline EffectFade_unk* AllocFade_unk(EffectSystemPool_unk& pool) {
     for (unsigned int i = 0; i < pool.mBlockCount; i++) {
         if (!TestWord_unk(UsedWords_unk(pool)[WordIndex_unk(i)], BlockMask_unk(i))) {
             UsedWords_unk(pool)[WordIndex_unk(i)] |= BlockMask_unk(i);
-            return &pool.mItems.mData[i * pool.mBlockSize];
+            return &pool.mItems[i * pool.mBlockSize];
         }
     }
     return 0;
@@ -764,7 +740,7 @@ static inline EffectFade_unk* AllocFade_unk(EffectSystemPool_unk& pool) {
 // and its fade items (param->m4C bit 17); free function (the caller passes the system)
 EffectSlot_unk* fn_8022DA70(EffectSystem_unk* system, void* owner, EffectInst_unk* inst, EffectParam_unk* param,
                             float t) {
-    EffectSlot_unk* slot = (EffectSlot_unk*)fn_80237B8C(&inst->mSlots, &system->mFreeSlots, 0);
+    EffectSlot_unk* slot = (EffectSlot_unk*)fn_80237B8C((EffectNode_unk**)&inst->mSlots, (EffectNode_unk**)&system->mFreeSlots, 0);
     if (slot == 0) {
         return 0;
     }
@@ -809,13 +785,6 @@ EffectSlot_unk* fn_8022DA70(EffectSystem_unk* system, void* owner, EffectInst_un
     return slot;
 }
 
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
-// inferred: vertex buffer and draw queue of the effects (atn/EffectDesc_unk.cpp)
-extern "C" EffectVertex_unk* fn_80234C84(int count);
-extern "C" void fn_80236B84(int count, EffectVertex_unk* verts, void* a, void* b, const float* color,
-                            unsigned int flags, int useCenter, const atn::Matrix3x4* view, float f, atn::Scene* scene);
-extern "C" void fn_80236FFC(const atn::Matrix3x4* mtx, void* model, const float* color, unsigned int flags,
-                            const float* uv, const atn::Matrix3x4* view, int arg);
 
 // inferred: rotation matrix from three angles applied in the order given (an angle of 0 is skipped;
 // the identity, the rotations and the copy are inlined in every use of fn_8022DD1C); name invented
@@ -835,7 +804,7 @@ static inline atn::Matrix3x4 EffectRotate_unk(char a0, const float& r0, char a1,
     return m;
 }
 
-// inferred: helpers of fn_8022DD1C (its matrices and vectors take the stack slots of values returned or kept by
+// codegen: helpers of fn_8022DD1C (its matrices and vectors take the stack slots of values returned or kept by
 // inlines; names invented)
 static inline atn::Matrix3x4 EffectRotateView_unk(float yaw, float roll) {
     float z = -roll;
@@ -857,8 +826,6 @@ static inline void EffectSetPos_unk(atn::Matrix3x4& m, const Vector3& p) {
     m.m[1][3] = y;
     m.m[2][3] = z;
 }
-static inline void EffectAssign_unk(atn::Matrix3x4& d, const atn::Matrix3x4& s) { d = s; }
-static inline void EffectAssignV_unk(Vector3& d, const Vector3& s) { d = s; }
 static inline void EffectScaleMtx2_unk(atn::Matrix3x4& mtx, const Vector3& sc) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 sm;
@@ -872,42 +839,22 @@ static inline atn::Matrix3x4 EffectRotAxis_unk(const Vector3& axis, float angle)
     return r;
 }
 static inline void EffectToRot_unk(Vector3& v) { v.fn_80139F60(); }
-static inline void EffectApplyScale_unk(atn::Matrix3x4& mtx, float s) {
-    Vector3 sc(s, s, s);
-    atn::Matrix3x4 sm;
-    PSMTXScale(sm.m, sc.x, sc.y, sc.z);
-    atn::Matrix3x4 t;
-    PSMTXConcat(mtx.m, sm.m, t.m);
-    EffectAssign_unk(mtx, t);
-}
-static inline float EffectAxLen_unk(const float& x, const float& y, const float& z) {
+static inline float EffectAxLen_unk(const float& x, const float& y, float z) {
     Vector3 v(x, y, z);
-    return PSVECMag(&v);
+    return v.Length_unk();
 }
 
 static inline const EffectFade_unk& FadeAt_unk(const EffectSlot_unk* s, int i) {
     return s->m1A8[(i + s->m1B0) % s->m1B4];
 }
 
-// inferred: cross product by value (0x80232330)
-static inline Vector3 EffCross_unk(const Vector3& a, const Vector3& b) {
-    Vector3 c;
-    PSVECCrossProduct(&a, &b, &c);
-    return c;
-}
-
-// inferred: scaled vector (one inline more than operator*, as in game/Em203GreaterDaemon fn_8028AC70; name invented)
-static inline Vector3 EffScale1_unk(const Vector3& v, float s) {
-    return v * s;
-}
-
 // inferred: point of a Catmull-Rom spline between b and c (same code as the weak copy 0x8028AC70; name invented)
 static inline Vector3 CatmullRom_unk(const Vector3& a, const Vector3& b, const Vector3& c, const Vector3& d, float t) {
     float t2 = t * t;
     float t3 = t2 * t;
-    Vector3 p = EffScale1_unk(a, -t3 + 2.0f * t2 - t) + EffScale1_unk(b, 3.0f * t3 - 5.0f * t2 + 2.0f) +
-                EffScale1_unk(c, -3.0f * t3 + 4.0f * t2 + t) + EffScale1_unk(d, t3 - t2);
-    const float& half = 0.5f;
+    Vector3 p = Scaled_unk(a, -t3 + 2.0f * t2 - t) + Scaled_unk(b, 3.0f * t3 - 5.0f * t2 + 2.0f) +
+                Scaled_unk(c, -3.0f * t3 + 4.0f * t2 + t) + Scaled_unk(d, t3 - t2);
+    float half = 0.5f;
     return p * half;
 }
 
@@ -919,7 +866,7 @@ void EffectInst_unk::fn_8022DD1C(EffectSlot_unk* slot, atn::Matrix3x4* view, con
     EffectParam_unk* param = this->mParam;
     if ((param->m25C & 2) != 0) {
         Vector3 d = invView->GetTrans_unk() - slot->m80;
-        if (PSVECMag(&d) > param->m260 + param->m264) {
+        if (d.Length_unk() > param->m260 + param->m264) {
             return;
         }
     }
@@ -949,8 +896,8 @@ void EffectInst_unk::fn_8022DD1C(EffectSlot_unk* slot, atn::Matrix3x4* view, con
     Vector3 pos;
     if (0.0f != param->m60) {
         Vector3 dir = invView->GetTrans_unk() - slot->m80;
-        PSVECNormalize(&dir, &dir);
-        EffectAssignV_unk(pos, dir * param->m60);
+        dir.Normalize_unk();
+        VecAssign_unk(pos, dir * param->m60);
         pos += slot->m80;
     } else {
         pos = slot->m80;
@@ -986,7 +933,7 @@ void EffectInst_unk::fn_8022DD1C(EffectSlot_unk* slot, atn::Matrix3x4* view, con
             PSMTXRotAxisRad(r.m, &slot->m184, slot->m180);
             PSMTXConcat(r.m, rot.m, rot.m);
         }
-        mtx = EffectMul_unk(slot->mMtx, rot);
+        mtx = MulMtx_unk(slot->mMtx, rot);
         pivotU = 1.0f - pivotU;
         EffectSetPos_unk(mtx, pos);
     } else if (flags & 0x200) {
@@ -999,13 +946,13 @@ void EffectInst_unk::fn_8022DD1C(EffectSlot_unk* slot, atn::Matrix3x4* view, con
             float lenY = EffectAxLen_unk(slot->mMtx.m[0][1], slot->mMtx.m[1][1], slot->mMtx.m[2][1]);
             float lenX = EffectAxLen_unk(slot->mMtx.m[0][0], slot->mMtx.m[1][0], slot->mMtx.m[2][0]);
             Vector3 len(lenX, lenY, lenZ);
-            EffectApplyScale_unk(mtx, EffectMax3_unk(len));
+            EffectScaleMtx_unk(mtx, EffectMax3_unk(len));
         }
     } else if (flags & 0x400) {
         atn::Matrix3x4 rot = EffectRotateView_unk(atn::RenderManager::instance_->mCamera.mRot.y, slot->mAC);
         uv.u += uv.w;
         uv.w = -uv.w;
-        mtx = EffectMul_unk(slot->mMtx, rot);
+        mtx = MulMtx_unk(slot->mMtx, rot);
         EffectSetPos_unk(mtx, pos);
     } else if ((flags & 0x20000) == 0) {
         mtx = *invView;
@@ -1014,13 +961,13 @@ void EffectInst_unk::fn_8022DD1C(EffectSlot_unk* slot, atn::Matrix3x4* view, con
             float lenY = EffectAxLen_unk(slot->mMtx.m[0][1], slot->mMtx.m[1][1], slot->mMtx.m[2][1]);
             float lenX = EffectAxLen_unk(slot->mMtx.m[0][0], slot->mMtx.m[1][0], slot->mMtx.m[2][0]);
             Vector3 len(lenX, lenY, lenZ);
-            EffectApplyScale_unk(mtx, EffectMax3_unk(len));
+            EffectScaleMtx_unk(mtx, EffectMax3_unk(len));
         }
         EffectSetPos_unk(mtx, pos);
         if (0.0f != slot->mAC) {
             atn::Matrix3x4 r;
             PSMTXRotRad(r.m, 'z', slot->mAC);
-            mtx = EffectMul_unk(mtx, r);
+            mtx = MulMtx_unk(mtx, r);
         }
         useCenter = 1;
         pivotU = 1.0f - pivotU;
@@ -1099,16 +1046,16 @@ void EffectInst_unk::fn_8022DD1C(EffectSlot_unk* slot, atn::Matrix3x4* view, con
                 prev = p;
                 if (param->m4C & 1) {
                     axis = side;
-                    side = EffCross_unk(side, Vector3(0.0f, 1.0f, 0.0f));
+                    side = Cross_unk(side, Vector3(0.0f, 1.0f, 0.0f));
                     if (!axis.IsZero_unk()) {
                         PSMTXMultVec(EffectRotAxis_unk(axis, angle).m, &side, &side);
                     }
                 } else {
-                    EffectAssignV_unk(axis, invView->GetTrans_unk() - p);
-                    side = EffCross_unk(axis, side);
+                    VecAssign_unk(axis, invView->GetTrans_unk() - p);
+                    side = Cross_unk(axis, side);
                 }
-                if (PSVECSquareMag(&side) > 0.0f) {
-                    PSVECNormalize(&side, &side);
+                if (side.LengthSq_unk() > 0.0f) {
+                    side.Normalize_unk();
                 }
                 EffectVertex_unk* v = &verts[count];
                 count += 2;
@@ -1124,7 +1071,7 @@ void EffectInst_unk::fn_8022DD1C(EffectSlot_unk* slot, atn::Matrix3x4* view, con
             }
             u += du;
         }
-        fn_80236B84(count, verts, slot->m08, (void*)slot->m0C, &color.r, slot->m10, 1, view, param->m68, scene);
+        fn_80236B84(count, verts, slot->m08, slot->m0C, &color.r, slot->m10, 1, view, param->m68, scene);
         return;
     }
 
@@ -1151,7 +1098,7 @@ void EffectInst_unk::fn_8022DD1C(EffectSlot_unk* slot, atn::Matrix3x4* view, con
     PSMTXMultVec(mtx.m, &verts[1].mPos, &verts[1].mPos);
     PSMTXMultVec(mtx.m, &verts[2].mPos, &verts[2].mPos);
     PSMTXMultVec(mtx.m, &verts[3].mPos, &verts[3].mPos);
-    fn_80236B84(4, verts, slot->m08, (void*)slot->m0C, &color.r, slot->m10, useCenter, view, param->m68, scene);
+    fn_80236B84(4, verts, slot->m08, slot->m0C, &color.r, slot->m10, useCenter, view, param->m68, scene);
 }
 
 // inferred: owner and group of a particle (name invented)
@@ -1183,13 +1130,13 @@ void* EffectSystem_unk::fn_8022FAC4(void* res, int emitter, int b, const void* t
     int start;
     unsigned int end;
     if (emitter < 0) {
-        end = data->m00;
+        end = data->mCount;
         start = 0;
     } else {
         start = emitter;
         end = emitter + 1;
     }
-    if (data->m00 < end) {
+    if (data->mCount < end) {
         return 0;
     }
     if (++sSerial_unk > 100000) {
@@ -1200,7 +1147,7 @@ void* EffectSystem_unk::fn_8022FAC4(void* res, int emitter, int b, const void* t
         if (data->mEmitterOn[i] == 0) {
             continue;
         }
-        EffectInst_unk* inst = (EffectInst_unk*)fn_80237B8C(&mInsts, &m08, 0);
+        EffectInst_unk* inst = (EffectInst_unk*)fn_80237B8C((EffectNode_unk**)&mInsts, (EffectNode_unk**)&m08, 0);
         if (inst == 0) {
             continue;
         }
@@ -1314,12 +1261,6 @@ static inline bool EffectAnimFlag_unk(const EffectAnimData_unk* data, int emitte
     return (data->mAnimFlags[emitter] & flag) == flag;
 }
 
-// inferred: sets the translation of a matrix (name invented)
-static inline void EffSetTrans_unk(atn::Matrix3x4& m, float x, float y, float z) {
-    m.m[0][3] = x;
-    m.m[1][3] = y;
-    m.m[2][3] = z;
-}
 // inferred: product by components (name invented)
 static inline Vector3 EffScale_unk(const Vector3& v, const Vector3& s) { return Vector3(v.x * s.x, v.y * s.y, v.z * s.z); }
 // inferred: moves an instance (animated: by the curves 12-14 from its first frame; else by its velocity,
@@ -1363,7 +1304,7 @@ void EffectSystem_unk::fn_802301EC(EffectInst_unk* inst, EffectParam_unk* param,
         d *= inst->mA8;
         PSMTXMultVec(rot.m, &d, &d);
         d += inst->mMtx.GetTrans_unk();
-        EffSetTrans_unk(inst->mMtx, d.x, d.y, d.z);
+        SetTrans_unk(inst->mMtx, d.x, d.y, d.z);
     } else {
         atn::Matrix3x4 rot = inst->m6C;
         Vector3 v = param->mBC;
@@ -1374,15 +1315,15 @@ void EffectSystem_unk::fn_802301EC(EffectInst_unk* inst, EffectParam_unk* param,
         PSMTXMultVec(rot.m, &v, &v);
         v = v * sTimeStep;
         v += inst->mMtx.GetTrans_unk();
-        EffSetTrans_unk(inst->mMtx, v.x, v.y, v.z);
+        SetTrans_unk(inst->mMtx, v.x, v.y, v.z);
         if (sFrameStep != 0) {
             v = EffScale_unk(inst->mMtx.GetTrans_unk(), param->mC8);
-            EffSetTrans_unk(inst->mMtx, v.x, v.y, v.z);
+            SetTrans_unk(inst->mMtx, v.x, v.y, v.z);
         }
     }
     Vector3 pos = inst->mVec * sTimeStep;
     pos += inst->mMtx.GetTrans_unk();
-    EffSetTrans_unk(inst->mMtx, pos.x, pos.y, pos.z);
+    SetTrans_unk(inst->mMtx, pos.x, pos.y, pos.z);
     inst->mC8 = 0.0f;
     if (frame % period == 0) {
         for (int i = 0; i < count; i++) {
@@ -1576,16 +1517,13 @@ extern "C" int fn_80230780(const EffectAnimData_unk* data, EffectInst_unk* inst,
 
 // inferred: largest of two values (a macro: the operands are evaluated again)
 #define EFFECT_MAX_UNK(a, b) ((a) > (b) ? (a) : (b))
-static inline float EffectMax_unk(float a, float b) {
-    return a > b ? a : b;
-}
-#define EFFECT_MAX3_UNK(a, b, c) EFFECT_MAX_UNK(a, EffectMax_unk(b, c))
+#define EFFECT_MAX3_UNK(a, b, c) EFFECT_MAX_UNK(a, (b) > (c) ? (b) : (c))
 
 // inferred: length of the vector (m[i], m[i + 4], m[i + 8]) of a matrix with rows of four floats (name
 // invented; its vector is a local of the inline)
 static inline float EffectMag_unk(const float* m, int i) {
     Vector3 v(m[i], m[i + 4], m[i + 8]);
-    return PSVECMag(&v);
+    return v.Length_unk();
 }
 
 // inferred: grows the bounding radius of an instance (mC8) with a slot: a model (its scale and the
@@ -1599,7 +1537,7 @@ void EffectInst_unk::fn_80230F3C(const EffectSlot_unk* slot) {
         float size = EFFECT_MAX3_UNK(atn::Abs_unk(slot->mB0), atn::Abs_unk(slot->mB4), atn::Abs_unk(slot->mB8));
         size *= entry->m134;
         float ext = size * model->mA8;
-        ext += size * PSVECMag(&model->mPos);
+        ext += size * model->mPos.Length_unk();
         switch (this->m08) {
         case 3:
             if ((this->m10 & 1) != 1) {
@@ -1621,7 +1559,7 @@ void EffectInst_unk::fn_80230F3C(const EffectSlot_unk* slot) {
             break;
         }
         Vector3 d(slot->m80.x - this->mPos.x, slot->m80.y - this->mPos.y, slot->m80.z - this->mPos.z);
-        r = PSVECMag(&d);
+        r = d.Length_unk();
         r += atn::Abs_unk(ext);
     } else if (param->m4C & 0x20000) {
         r = 0.0f;
@@ -1630,7 +1568,7 @@ void EffectInst_unk::fn_80230F3C(const EffectSlot_unk* slot) {
             float s = fade->m10;
             s *= slot->m1C->m134;
             Vector3 d(fade->m00 - this->mPos.x, fade->m04 - this->mPos.y, fade->m08 - this->mPos.z);
-            float v = PSVECMag(&d);
+            float v = d.Length_unk();
             v += atn::Abs_unk(s);
             if (v > r) {
                 r = v;
@@ -1640,7 +1578,7 @@ void EffectInst_unk::fn_80230F3C(const EffectSlot_unk* slot) {
         float size = EFFECT_MAX3_UNK(atn::Abs_unk(slot->mB0), atn::Abs_unk(slot->mB4), atn::Abs_unk(slot->mB8));
         size *= entry->m134;
         Vector3 d(slot->m80.x - this->mPos.x, slot->m80.y - this->mPos.y, slot->m80.z - this->mPos.z);
-        r = PSVECMag(&d);
+        r = d.Length_unk();
         r += atn::Abs_unk(size);
     }
     float m = EFFECT_MAX_UNK(0.01f, r);
@@ -1691,9 +1629,7 @@ void EffectSlot_unk::fn_80231508() {
     this->m80.z += dir.z;
 }
 
-
-
-// inferred: moves the slots of an instance and emits their particles
+// codegen: moves the slots of an instance and emits their particles
 void EffectInst_unk::fn_80231754(EffectSlot_unk* slot, float* mtx) {
     EffectParam_unk* param = this->mParam;
     for (; slot != 0; slot = slot->mNext) {
@@ -1724,13 +1660,8 @@ void EffectInst_unk::fn_80231754(EffectSlot_unk* slot, float* mtx) {
     }
 }
 
-// inferred: same vector (name invented)
-static inline bool EffectVecEqual_unk(const Vector3& a, const Vector3& b) {
-    return a.x == b.x && a.y == b.y && a.z == b.z;
-}
-
 static inline bool EffectVecDiffer_unk(const Vector3& a, const Vector3& b) {
-    return !EffectVecEqual_unk(a, b);
+    return !IsSame_unk(a, b);
 }
 
 // inferred: position (or direction) through a matrix, by value (its copy at sp+0x50, after the locals of the
@@ -1740,7 +1671,6 @@ static inline Vector3 EffMul_unk(const atn::Matrix3x4& m, const Vector3& a) {
     PSMTXMultVec(m.m, &v, &v);
     return v;
 }
-
 
 // inferred: moves a slot one step: its texture frame, offset, position (velocity of the slot and of the
 // instance), size, direction, speed (curves or speed and damping; bounce on the ground), scale and color,
@@ -1873,7 +1803,7 @@ int EffectInst_unk::fn_8023193C(EffectParam_unk* param, EffectSlot_unk* slot, co
                 slot->m80.y = ground + (radius + pen);
                 Vector3 dir(slot->m98.x, 0.0f, slot->m98.z);
                 if (0.0f != dir.x && 0.0f != dir.y && 0.0f != dir.z) {
-                    PSVECNormalize(&dir, &dir);
+                    dir.Normalize_unk();
                 }
                 if (0.0f == pen) {
                     slot->m98.x -= sTimeStep * (dir.x * param->m250);
@@ -1895,10 +1825,10 @@ int EffectInst_unk::fn_8023193C(EffectParam_unk* param, EffectSlot_unk* slot, co
                 Vector3 move(sTimeStep * slot->m98.x, 0.0f, sTimeStep * slot->m98.z);
                 if (0.0f != move.x || 0.0f != move.z) {
                     float round = 3.1415927f * (2.0f * radius);
-                    float turns = PSVECMag(&move) / round;
+                    float turns = move.Length_unk() / round;
                     slot->m180 += param->m254 * (6.2831855f * turns);
-                    slot->m184 = EffCross_unk(move, Vector3(0.0f, -1.0f, 0.0f));
-                    PSVECNormalize(&slot->m184, &slot->m184);
+                    slot->m184 = Cross_unk(move, Vector3(0.0f, -1.0f, 0.0f));
+                    slot->m184.Normalize_unk();
                 }
             }
         }
@@ -1986,12 +1916,11 @@ int EffectInst_unk::fn_8023193C(EffectParam_unk* param, EffectSlot_unk* slot, co
     if (param->m4C & 0x800) {
         if (EffectVecDiffer_unk(slot->m80, *prev)) {
             slot->m174 = slot->m80 - *prev;
-            PSVECNormalize(&slot->m174, &slot->m174);
+            slot->m174.Normalize_unk();
         }
     }
     return 0;
 }
-
 
 // inferred: frame offset of the effects (game/GameTask.cpp)
 extern "C" void fn_802328DC(int frame) {
@@ -2234,7 +2163,7 @@ void EffectSystem_unk::fn_80233260(const void* owner, int group, float rate) {
     }
 }
 
-// inferred: the keys and the count are read through the whole expression, the count in a local declared
+// codegen: the keys and the count are read through the whole expression, the count in a local declared
 // before k1 (registers of the original)
 extern "C" float fn_8023329C(int curve, int emitter, const EffectAnimData_unk* data, int mul, float t, float base) {
     EffectKey_unk* keys = data->mEmitters[emitter].mCurves[curve].mKeys;
@@ -2519,13 +2448,13 @@ static inline float EffectRand_unk(const float& r) {
     return v;
 }
 
-// inferred: EffectRand_unk through one more inline level (name invented; only the first value of
+// codegen: EffectRand_unk through one more inline level (name invented; only the first value of
 // fn_80233D74 is read this way: its range and negation take f30/f29 as in the original)
 static inline float EffectRandOf_unk(const float& range) {
     return EffectRand_unk(range);
 }
 
-// inferred: random start values of a slot: each one is 1 or 0 (flag bit 0 of the parameters) plus a
+// codegen: random start values of a slot: each one is 1 or 0 (flag bit 0 of the parameters) plus a
 // random value in its range (the base of m12C is a 0.0 kept in a register, as in the original)
 void EffectSlot_unk::fn_80233D74(const EffectParam_unk* param) {
     float base = (param->m84 & 1) ? 1.0f : 0.0f;

@@ -9,16 +9,10 @@
 #include "atn/FileList.h"
 #include "atn/DrawHelper.h"
 #include "std/ios_init.h"
+#include "atn/Pad_unk.h"
+#include "sdk/msl.h"
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" int sprintf(char* dst, const char* fmt, ...);
 
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;                               // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
-extern "C" void fn_800D2338(atn::Task* task);                // inferred: removes the task
-extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int flag); // inferred: loads a file
 // inferred: defined here (between GameEventScript and GameLoadTask in .sdata/.sbss of the .dol)
 extern "C" {
 GameSaveData_unk* lbl_8087F460; // inferred: current save data (game/GameSaveData_unk)
@@ -49,11 +43,6 @@ static inline void ResetSaveData_unk() {
         lbl_8087F460 = 0;
     }
     lbl_8087F460 = new ((MemoryTag)1, "", "", 0) GameSaveData_unk;
-}
-
-// inferred: format of a slot (GameSaveSlot_unk::m04)
-static inline int SlotFormat_unk(const GameSaveSlot_unk& slot) {
-    return slot.m04;
 }
 
 // inferred: the option names the "Multiplayer" sequence
@@ -160,7 +149,7 @@ void GameLoadTask::vf10() {
         if (mDB0 == 0 && m48 >= 0) {
             ResetSaveData_unk();
             lbl_8087DD60 = m48;
-            lbl_8087DD64 = SlotFormat_unk(mSlots[m48]);
+            lbl_8087DD64 = mSlots[m48].m04;
             if (lbl_8087DD64 < 4) {
                 memcpy(lbl_8087F460, m1A00.mHeader + 0x38, kSaveDataSize_unk);
             } else {
@@ -178,7 +167,7 @@ void GameLoadTask::fn_803B2FBC(int slot) {
     if (slot >= 0) {
         ResetSaveData_unk();
         lbl_8087DD60 = slot;
-        lbl_8087DD64 = SlotFormat_unk(mSlots[slot]);
+        lbl_8087DD64 = mSlots[slot].m04;
         if (lbl_8087DD64 < 4) {
             memcpy(lbl_8087F460, m1A00.mHeader + 0x38, kSaveDataSize_unk);
         } else {

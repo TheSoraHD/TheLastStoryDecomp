@@ -13,13 +13,13 @@ namespace atn {
 
 class LH_MotionCommandData : public LoadHandle {
 public:
-    LH_MotionCommandData() { mCallback = (void*)&fn_8011FFF8; }
+    LH_MotionCommandData() { mCallback = fn_8011FFF8; }
     virtual ~LH_MotionCommandData() {}
     virtual void vf0C(const char* path); // 0x80476A74
 
     void* fn_80476CE4(); // inferred: returns the loaded data
 
-    void* mCallback; // 0x08
+    void (*mCallback)(MotionCommandData* data, void* buffer, int size); // 0x08
 };
 
 } // namespace atn

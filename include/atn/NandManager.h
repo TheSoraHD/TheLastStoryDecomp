@@ -49,7 +49,7 @@ public:
     void OpenTmp_unk();
 
     int mOp;             // 0x48: inferred: operation (0 create, 1 create dir, 2/3 save, 4/6 load...)
-    // inferred: accessor of the path (the string built from it keeps the pointer in a register)
+    // codegen: accessor of the path (the string built from it keeps the pointer in a register)
     const char* GetPath_unk() const { return mPath; }
     char mPath[0x100];   // 0x4C
     void* mData;         // 0x14C
@@ -73,5 +73,9 @@ public:
 } // namespace atn
 
 extern "C" atn::NandManager* lbl_8087EF68; // inferred: the instance
+
+extern "C" atn::NandManager* fn_800A2C48(atn::Task* parent); // inferred: creates the instance
+// inferred: writes `data` at `offset` of a file of the home folder at once
+extern "C" int fn_800A5218(const char* path, int offset, const void* data, int size);
 
 #endif

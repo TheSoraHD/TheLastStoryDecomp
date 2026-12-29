@@ -9,7 +9,7 @@ namespace gmk {
 class WaitObject;
 struct WaitTrigger_unk;
 
-// inferred: a character of the manager is in the area of the trigger (0x8041B28C npc, 0x8041B4D8 enemy, 0x8041B724
+// codegen: a character of the manager is in the area of the trigger (0x8041B28C npc, 0x8041B4D8 enemy, 0x8041B724
 // player); a member of a class template defined out of the class: the original emits it at the end of the file, in the
 // reverse order of the declarations (before boost::scoped_ptr here)
 template <class T>

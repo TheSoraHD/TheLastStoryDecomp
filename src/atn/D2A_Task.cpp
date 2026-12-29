@@ -1,4 +1,5 @@
 #include "atn/Font_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/D2A_Texture.h"
 #include "atn/D2A_Data.h"
 #include "atn/D2A_Task.h"
@@ -12,24 +13,8 @@
 #include "atn/DrawHelper.h"
 #include "atn/D2A_Manager.h"
 #include "atn/Color.h"
-
-// inferred: string hash and file helpers (automatic names)
-extern "C" unsigned int fn_800DC6B4(const char* s);
-extern "C" void fn_8006AD24(std::string& path, const std::string& ext); // inferred: sets the extension
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);   // inferred: wide sprintf
-
-// inferred: functions of the d2anime layout at D2A_Data + 0x10 (automatic names)
-extern "C" void fn_801FFA04(void* data, int size, atn::D2A_Data* d2a, void* textures, int arg);
-
-namespace atn {
-class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
-}
-extern "C" atn::Font_unk* lbl_8087EEC8;
-
-inline void GetText_unk(std::basic_string<wchar_t>& out, const char* sjis) {
-    lbl_8087EEC8->fn_8006F548(out, sjis);
-}
-
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
 
 
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop) {
@@ -81,7 +66,7 @@ int D2A_Task::vf0C() {
             if (mFile.fn_80470580() != 0) {
                 mLoaded = 1;
                 int size = mFile.fn_8047059C();
-                fn_801FFA04(mFile.fn_80470580(), size, &mData, &lbl_8087F138->mTexts, 1);
+                fn_801FFA04((const char*)mFile.fn_80470580(), size, &mData, &lbl_8087F138->mTexts, 1);
                 mData.fn_801EFB00();
                 mFile.fn_80473F88();
                 if (mLoop) {
@@ -194,7 +179,7 @@ void atn::D2A_Task::fn_801F465C(int setCurrent) {
     }
 }
 
-// inferred: the rectangle is not const (with a const pointer MWCC loads rect->x above the prologue)
+// codegen: the rectangle is not const (with a const pointer MWCC loads rect->x above the prologue)
 void atn::D2A_Task::fn_801F4728(const char* name, atn::D2A_DrawRect* rect) {
     atn::SetParamA_unk(this, name, 0, rect->x);
     atn::SetParamA_unk(this, name, 1, rect->y);
@@ -241,7 +226,7 @@ void D2A_Task::SetColor255_unk(const char* name, Color rgb) {
 // one-entry loops of the animated texts in D2A_Message; name invented)
 inline void GetTexts_unk(std::basic_string<wchar_t>* out, const char* sjis, int count) {
     for (int i = 0; i < count; i++) {
-        GetText_unk(out[i], sjis);
+        lbl_8087EEC8->fn_8006F548(out[i], sjis);
     }
 }
 
@@ -323,7 +308,7 @@ void D2A_Task::GetDrawParams_unk(unsigned int id, D2A_DrawRect* rect, D2A_DrawCo
     }
 }
 
-// inferred: removed by the linker (its format L"%f\0" is left in the wide string pool)
+// codegen: removed by the linker (its format L"%f\0" is left in the wide string pool)
 void D2A_Task::SetFloat_unk(const char* name, float value) {
     wchar_t text[0x100];
     fn_800DD3FC(text, L"%f\0", value);

@@ -1,5 +1,6 @@
 #include "game/GameUI.h"
 #include "atn/D2A_Data.h"
+#include "atn/NumberFormat_unk.h"
 #include "MP/Manager2.h"
 #include "atn/GraphicsDevice.h"
 #include "MP/D2AMpMenu_unk.h"
@@ -9,9 +10,8 @@
 #include "game/GameVoice.h"
 #include "math/Vec.h"
 #include "atn/Model_unk.h"
-
-
-
+#include "atn/SoundRef.h"
+#include "MP/SessionRef_unk.h"
 
 // inferred: the character of a player slot as this file sees it (PPPlayer_unk::mRef.mChara; with the
 // CharaTask of game/CharaTask.h its inline vf58 would be emitted here, which the original does not have)
@@ -42,21 +42,8 @@ struct MpChara_unk {
     unsigned char m04[0xB0 - 0x04];
     atn::Model mModel; // 0xB0: inferred: model (its node matrices at 0xEC)
 };
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-
-// inferred: information of the player `i` of the network manager (lbl_8087F628; name invented)
-inline atn::net::NetPlayerInfo_unk* GetInfo_unk(atn::net::Manager* mgr, int i) {
-    return &mgr->mPlayers.mData[i];
-}
-
-
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" GameUI* lbl_8087F490;
 
 namespace MP {
-
 
 D2AMpMenuCockpit* D2AMpMenuCockpit::sInstance;
 // inferred: message ids of fn_804B67E4
@@ -108,14 +95,6 @@ int D2AMpMenuCockpit::vf0C() {
         return 1;
     }
     return 0;
-}
-
-// inferred: layout of a menu task through two accessors, as the original takes it in some calls (names invented)
-static inline atn::D2A_Layout_unk* LayoutOfData_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
-static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
-    return LayoutOfData_unk(&task->mData);
 }
 
 void D2AMpMenuCockpit::fn_804B50C0(int state) {
@@ -202,7 +181,7 @@ void D2AMpMenuCockpit::UpdatePointPos_unk() {
         SetPaneValue_unk(&m4C->mData.m10, "pos0036", 0, 261.5f);
         SetPaneValue_unk(&m4C->mData.m10, "pos0037", 0, 378.5f);
         SetPaneValue_unk(&m4C->mData.m10, "pos0038", 0, 210.0f);
-        // inferred: the layout of the last pane is a separate local (register order of the copies
+        // codegen: the layout of the last pane is a separate local (register order of the copies
         // inlined in vf14)
         atn::D2A_Layout_unk* layout = &m4C->mData.m10;
         SetPaneValue_unk(layout, "pos0039", 0, 430.0f);
@@ -236,13 +215,10 @@ void D2AMpMenuCockpit::vf14() {
     }
 }
 
-// inferred: marks over the characters. The position of a mark (3 units above the neck) is written in
+// codegen: marks over the characters. The position of a mark (3 units above the neck) is written in
 // the loops, not in an inline (the vector temporaries keep the order of the original); the mode is
 // read before the team (register order of the two loads).
 // The on-screen test is written in each if (an inline bool function leaves its result in a register).
-// inferred: typed reference to the session (the original reloads lbl_8087F610 at the top of the player loop
-// body; as SessionRef_unk of MP/D2AMpMenuLobby.cpp)
-static inline MP::Manager2*& SessionRef_unk() { return *(MP::Manager2**)&lbl_8087F610; }
 
 void D2AMpMenuCockpit::fn_804B5B10() {
     if (lbl_8087F610->fn_804EB870() == 0) {
@@ -256,7 +232,7 @@ void D2AMpMenuCockpit::fn_804B5B10() {
         PPRanking_unk* ranking = &session->m2B80.m08;
         PPPlayer_unk* prev = 0;
         int rank = 1;
-        for (unsigned int i = 0; i < ranking->mSize; i++) {
+        for (unsigned int i = 0; i < ranking->size(); i++) {
             PPPlayer_unk* player = &ranking->mData[i];
             if (player->mRef.mChara == 0) {
                 continue;
@@ -292,7 +268,7 @@ void D2AMpMenuCockpit::fn_804B5B10() {
     if (lbl_8087F610->mMode == 1) {
         for (int i = 0; i < (int)lbl_8087F610->mPlayers.size(); i++) {
             PPPlayer_unk* player = SessionRef_unk()->GetPlayer_unk(i);
-            atn::net::NetPlayerInfo_unk* info = GetInfo_unk(lbl_8087F628, i);
+            atn::net::NetPlayerInfo_unk* info = &lbl_8087F628->mPlayers[i];
             if (info != 0 && player != 0 && team == player->mFlags.m22) {
                 float (*mtx)[4] = ((MpChara_unk*)player->mRef.mChara)->mModel.GetNodeMtx_unk("neck");
                 atn::Vector3 pos = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() + atn::Vector3(0.0f, 3.0f, 0.0f)
@@ -304,7 +280,7 @@ void D2AMpMenuCockpit::fn_804B5B10() {
                     m70[i]->mFlags &= ~4;
                     SetPaneValue_unk(&m70[i]->mData.m10, "basePoint", 0, screen.x);
                     SetPaneValue_unk(&m70[i]->mData.m10, "basePoint", 1, screen.y);
-                    // inferred: text, then layout, then hash (register order of the original)
+                    // codegen: text, then layout, then hash (register order of the original)
                     {
                         const wchar_t* text =
                             lbl_8087F610->fn_804EB480(player) != 0 ? lbl_8087F86C->Get_unk(0x130) : info->mName;
@@ -391,7 +367,7 @@ void D2AMpMenuCockpit::fn_804B671C(int value, int which) {
     }
 }
 
-// inferred: text, name and layout in locals (in that order) and a direct call (register and
+// codegen: text, name and layout in locals (in that order) and a direct call (register and
 // instruction order of the original; same in D2AMpMenuSetRule::fn_804CECEC)
 void D2AMpMenuCockpit::fn_804B67E4(int message) {
     if (lbl_8087F490 != 0 && lbl_8087F490->m255C >= 0) {

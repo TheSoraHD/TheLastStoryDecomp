@@ -2,6 +2,7 @@
 #define ATN_SOUNDMANAGER_H
 
 #include "atn/SoundCore.h"
+#include "std/msl_common.h"
 #include "game/ResHandle.h"
 #include "atn/FixedArray.h"
 
@@ -14,9 +15,6 @@ template <class T> class allocator;
 namespace boost {
 template <typename Signature, typename Allocator> class function;
 }
-
-extern "C" unsigned long strlen(const char* s);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long size);
 
 namespace atn {
 
@@ -34,7 +32,7 @@ struct SoundString_unk {
         }
         return *this;
     }
-    // inferred: the text in a local first (register order of the erase loop of fn_800CE6E0)
+    // codegen: the text in a local first (register order of the erase loop of fn_800CE6E0)
     SoundString_unk& operator=(const SoundString_unk& other) {
         const char* text = other.mText;
         return *this = text;
@@ -101,7 +99,7 @@ public:
     void fn_800D1430();                                  // inferred: debug menu
     void fn_800D19FC(SoundCore* sound, float volume);     // inferred: adds a line to the debug list
 
-    // inferred: setters of the parameter tables (defined in atn/SoundManager.cpp; only fn_800D0240 and
+    // codegen: setters of the parameter tables (defined in atn/SoundManager.cpp; only fn_800D0240 and
     // fn_800D0684 are also emitted out of line)
     inline void SetPlayerMute_unk(int player, int mute, int frames);
     inline void SetPlayerPitch_unk(int player, float pitch, int frames);
@@ -161,7 +159,7 @@ public:
     int mCompressor;                       // 0x34BC: Compressor
     int mDupLimitFrame;                    // 0x34C0: DupLimitFrame
     float mMinimumVolume;                  // 0x34C4: MinimumVolume
-    int m34C8;                             // 0x34C8: duplicate check enabled (game/AttractHatePoint)
+    int m34C8;                             // 0x34C8: duplicate check enabled (gmk/AttractHatePoint)
     float mRandomPitch;                    // 0x34CC: RandomPitch
     int m34D0;                             // 0x34D0: category of the next sound
     int m34D4;                             // 0x34D4: scope of the next sound

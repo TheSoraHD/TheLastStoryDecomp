@@ -1,3 +1,4 @@
+#include "atn/EffectDesc_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/Memory.h"
 #include "atn/GXDecl.h"
@@ -8,66 +9,20 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "atn/GraphicsDevice.h"
+#include "sdk/mtx.h"
+#include "sdk/gxvert.h"
 
 // Sorted drawing of the effect primitives: polygon strips (items A, 0x70 bytes) and models (items B,
 // 0x5C bytes) are queued by the effect system while it updates, bucket-sorted by view depth and
 // drawn afterwards, with a near fade ("Effect" debug menu: FadeNear, FadeNearWidth). Names invented.
 
-extern "C" {
-void GXBegin(int type, int fmt, unsigned short count);
-void GXSetChanMatColor(int chan, GXColor color);
-void GXSetChanAmbColor(int chan, GXColor color);
-void GXClearVtxDesc();
-void GXSetVtxDesc(int attr, int type);
-void GXSetVtxAttrFmt(int fmt, int attr, int cnt, int type, unsigned char frac);
-void GXLoadPosMtxImm(const float mtx[][4], unsigned int id);
-void GXLoadNrmMtxImm(const float mtx[][4], unsigned int id);
-void GXSetCurrentMtx(unsigned int id);
-void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
-void GXSetTevAlphaOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
-void GXSetTevKAlphaSel(int stage, int sel);
-void GXLoadLightObjImm(const GXLightObj* obj, int light);
-void PSMTXInverse(const float src[][4], float inv[][4]);
-void PSMTXTranspose(const float src[][4], float xpose[][4]);
-}
-
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-
-// inferred: write gather pipe of the GX FIFO (as in atn/LensFlare.cpp)
-union EffectWGPipe_unk {
-    float f;
-    unsigned int u;
-};
-#define GXWGFifo (*(volatile EffectWGPipe_unk*)0xCC008000)
-
-// inferred: the GX vertex writers of the SDK (static inline there)
-static inline void GXPosition3f32(float x, float y, float z) {
-    GXWGFifo.f = x;
-    GXWGFifo.f = y;
-    GXWGFifo.f = z;
-}
-static inline void GXNormal3f32(float x, float y, float z) {
-    GXWGFifo.f = x;
-    GXWGFifo.f = y;
-    GXWGFifo.f = z;
-}
-static inline void GXTexCoord2f32(float s, float t) {
-    GXWGFifo.f = s;
-    GXWGFifo.f = t;
-}
-
-// inferred: debug menu entries (see atn/LensFlare.cpp)
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-
 // inferred: renderer (automatic names)
 // inferred: the graphics device (atn/GraphicsDevice.h)
 typedef atn::GraphicsDevice_unk EffectRender_unk;
-extern "C" EffectRender_unk* lbl_8087EEE0;
 
 // inferred: vertex of a strip (position and uv)
 #include "atn/EffectVertex_unk.h"
+#include "atn/Helpers_unk.h"
 
 // inferred: queued strip (0x70 bytes)
 struct EffectStrip_unk {
@@ -202,8 +157,6 @@ void SortByDepth_unk(T** buckets, T* items, unsigned int count, int bucketCount,
 extern "C" void fn_80236938(int count, EffectVertex_unk* verts, const float* color, const atn::Vector3* center,
                             int lit);
 
-// inferred: functions of the renderer and the camera (automatic names)
-
 // inferred: blend state of the renderer (bit fields set by fn_80234CD8, names invented)
 struct EffectBlend_unk {
     unsigned int m0 : 1;
@@ -236,11 +189,6 @@ inline bool IsFar_unk(atn::RenderManager* camera) {
 
 #define EFFECT_MAX(a, b) ((a) > (b) ? (a) : (b))
 
-// inferred: length of an axis of a matrix
-static inline float Mag_unk(const atn::Vector3& v) {
-    return PSVECMag(&v);
-}
-
 static inline GXColor Black_unk() {
     GXColor c;
     c.r = 0;
@@ -249,13 +197,11 @@ static inline GXColor Black_unk() {
     c.a = 0;
     return c;
 }
-// inferred: helpers of fn_80234CD8 (levels of inline from the stack and the registers of the original; names invented)
-static inline float Axis_unk(const atn::Matrix3x4& m, int i) {
-    atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
-    return PSVECMag(&v);
-}
+// codegen: helpers of fn_80234CD8 (levels of inline from the stack and the registers of the original; names invented)
 static inline atn::Vector3 ScaleOf_unk(const atn::Matrix3x4& m) {
-    return atn::Vector3(Mag_unk(atn::Vector3(m.m[0][0], m.m[1][0], m.m[2][0])), Mag_unk(atn::Vector3(m.m[0][1], m.m[1][1], m.m[2][1])), Mag_unk(atn::Vector3(m.m[0][2], m.m[1][2], m.m[2][2])));
+    return atn::Vector3(atn::Vector3(m.m[0][0], m.m[1][0], m.m[2][0]).Length_unk(),
+                        atn::Vector3(m.m[0][1], m.m[1][1], m.m[2][1]).Length_unk(),
+                        atn::Vector3(m.m[0][2], m.m[1][2], m.m[2][2]).Length_unk());
 }
 static inline float MaxScale_unk(const atn::Matrix3x4& m) {
     atn::Vector3 scale = ScaleOf_unk(m);
@@ -316,7 +262,6 @@ static inline void DrawLit_unk(const EffectStrip_unk* item) {
     DrawLit1_unk(item);
 }
 
-
 // inferred: draws the queued models, then the queued strips (deferred ones go to sBuf)
 extern "C" void fn_80234CD8() {
     int restore;
@@ -331,7 +276,7 @@ extern "C" void fn_80234CD8() {
         SortByDepth_unk((EffectModelItem_unk**)sBuckets, sModels, sModelCount, 0x400, sModelFar, sModelNear);
         lbl_8087EEE0->fn_80071E04();
         restore = 0;
-        // inferred: a flag that nobody reads, written through a reference: the original loads instance_ again at 0x80234D7C
+        // codegen: a flag that nobody reads, written through a reference: the original loads instance_ again at 0x80234D7C
         // (lwz r3, instance_ after li r28, 1) although it is still in r3; ~35 natural forms share the load
         int far;
         int& flag = far;
@@ -384,8 +329,8 @@ extern "C" void fn_80234CD8() {
                     model->mFlags &= ~0x1000;
                 }
                 *(int*)&model->m1DC = item->m58;
-                ((EffectModelVt_unk*)model)->vf18(atn::RenderManager::instance_);
-                ((EffectModelVt_unk*)model)->vf10(atn::RenderManager::instance_);
+                model->vf18(atn::RenderManager::instance_);
+                model->vf10(atn::RenderManager::instance_);
             }
         }
         atn::RenderManager::instance_->m954 = restore;
@@ -523,31 +468,12 @@ extern "C" void fn_80234CD8() {
     GXSetTevSwapMode(1, 0, 0);
 }
 
-// inferred: color from four floats in [0, 1]
-inline GXColor ToGXColor_unk(const float* color) {
-    GXColor c;
-    c.r = (int)(255.0f * color[0]);
-    c.g = (int)(255.0f * color[1]);
-    c.b = (int)(255.0f * color[2]);
-    c.a = (int)(255.0f * color[3]);
-    return c;
-}
-
-extern "C" {
-void GXSetIndTexMtx(int id, const float mtx[2][3], signed char scaleExp);
-void GXSetTevIndWarp(int stage, int indStage, unsigned char signedOffset, unsigned char replaceMode, int matrixSel);
-void GXSetIndTexOrder(int indStage, int texCoord, int texMap);
-void GXSetIndTexCoordScale(int indStage, int scaleS, int scaleT);
-}
-
-// inferred: the flags of a queued strip by an accessor (its register follows the device in the original); name invented
+// codegen: the flags of a queued strip by an accessor (its register follows the device in the original); name invented
 static inline unsigned int FlagsOf_unk(const EffectStrip_unk* item) {
     return item->mFlags;
 }
 
-// inferred: transparent black by value (its stack slot is the one of a temporary); name invented
-
-// inferred: four weights as a temporary (stack slot below the screen positions); name invented
+// codegen: four weights as a temporary (stack slot below the screen positions); name invented
 struct Weight4_unk {
     Weight4_unk(float a, float b, float c, float d) {
         m[0] = a;
@@ -558,7 +484,7 @@ struct Weight4_unk {
     float m[4];
 };
 
-// inferred: empties the sort lists; a plain function, inlined in fn_802368B0 (the linker drops the copy): its 999999.0f
+// codegen: empties the sort lists; a plain function, inlined in fn_802368B0 (the linker drops the copy): its 999999.0f
 // and -999999.0f are in the pool before the constants of fn_80235BF8; name invented
 void ResetSort_unk() {
     sStripCount = 0;
@@ -615,7 +541,7 @@ extern "C" void fn_80235BF8() {
     GXSetVtxAttrFmt(0, 9, 1, 4, 0);
     GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
     GXSetVtxAttrFmt(0, 0xE, 1, 4, 0);
-    lbl_8087EEE0->fn_800763C0(0, (atn::Texture_unk*)(&atn::RenderManager::instance_->m74C));
+    lbl_8087EEE0->fn_800763C0(0, (&atn::RenderManager::instance_->m74C));
     float width = (float)lbl_8087EEE0->mWidth;
     float height = (float)lbl_8087EEE0->mHeight;
     // inferred: indirect matrix of the heat haze (scaled by the first colour component)
@@ -738,12 +664,11 @@ void EffectSystem_unk::fn_802368B0(void* arg) {
     lbl_8087EEE0->fn_80072914(0);
 }
 
-
-// inferred: copies `v` into `d` and normalizes it (the temporary of `v` stays in the caller: stack
+// codegen: copies `v` into `d` and normalizes it (the temporary of `v` stays in the caller: stack
 // slots of the original); name invented
 inline void NormalizeTo_unk(atn::Vector3& d, const atn::Vector3& v) {
     d = v;
-    PSVECNormalize(&d, &d);
+    d.Normalize_unk();
 }
 
 // inferred: draws a strip; with `lit` the normals point halfway between the center and the camera.
@@ -760,11 +685,11 @@ extern "C" void fn_80236938(int count, EffectVertex_unk* verts, const float* col
     GXBegin(0x98, 0, count);
     for (int i = 0; i < count; i++) {
         float x = verts[i].mPos.x;
-        GXWGFifo.f = x;
+        GXWGFifo.f32 = x;
         float y = verts[i].mPos.y;
-        GXWGFifo.f = y;
+        GXWGFifo.f32 = y;
         float z = verts[i].mPos.z;
-        GXWGFifo.f = z;
+        GXWGFifo.f32 = z;
         if (lit != 0) {
             atn::Vector3 pos(x, y, z);
             atn::Vector3 toCenter;
@@ -775,8 +700,8 @@ extern "C" void fn_80236938(int count, EffectVertex_unk* verts, const float* col
             NormalizeTo_unk(normal, toCenter + toEye);
             GXNormal3f32(normal.x, normal.y, normal.z);
         }
-        GXWGFifo.f = verts[i].u;
-        GXWGFifo.f = verts[i].v;
+        GXWGFifo.f32 = verts[i].u;
+        GXWGFifo.f32 = verts[i].v;
     }
 }
 

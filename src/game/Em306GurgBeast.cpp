@@ -18,27 +18,19 @@
 #include "atn/ColliBase.h"
 #include "game/GameUI.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
+#include "game/PlayerManager.h"
+#include "game/VecHelpers_unk.h"
+#include "sdk/msl.h"
+#include <stdlib.h>
+#include <math.h>
+#include "game/EnemySteps_unk.h"
+#include "game/WeakAccessors_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int atoi(const char* s);
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
-extern "C" GameTask* lbl_8087F430;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" double cos(double x);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
-extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 BattleTask* fn_8013A194();                   // inferred: effect/bullet manager (weak copy of another file)
 ColliManager_unk* fn_801404F8();                         // inferred: collision world (weak copy of another file)
-extern "C" GameConfig_unk* fn_800F52F8();
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" GameConfig_unk* lbl_8087F0A8;
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" double sqrt(double x);
 // inferred: weak copies emitted after vf108 (fn_802F0964 is also called by game/Em312DarkServant.cpp,
 // fn_802F0998 by gmk/Cannonball.cpp and gmk/FlamingArrow.cpp)
 extern "C" inline void fn_802F0964(BattleTask* mgr, CharaTask* owner, HitInfo_unk* bullet, int id, float f, int time,
@@ -52,17 +44,6 @@ inline float GameConfig_unk::fn_802F0998() const {
     return -98.1f / (float)(m030 * m030);
 }
 
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button);           // inferred: button triggered
-extern "C" int fn_800A55D4(void* pad, int port, int button);           // inferred: button held
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg);  // inferred: stick axis
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" atn::Vector3 lbl_807C7030;                // inferred: zero vector
-// inferred: name invented (as in game/CharaTask.cpp)
-inline float LengthSq_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
-}
 // inferred: tutorial message request (as DropTutorial_unk of gmk/DropItem.cpp); only set while none is shown
 // inferred: requests a tutorial message unless one is shown (name invented)
 inline void ShowTutorial_unk(int a, int b) {
@@ -117,7 +98,7 @@ Em306GurgBeast::Em306GurgBeast(atn::Task* parent, EnemyInfo_unk* info)
     char path[0x100];
     char name[0x100];
     if (fn_805A3D68(name, info->m2C)) {
-        // inferred: the pool keeps a second terminator after this string and the next one
+        // codegen: the pool keeps a second terminator after this string and the next one
         sprintf(path, "/database/chara/special/%s\0", name);
     } else {
         sprintf(path, "/database/chara/special/db_em306_00_00.csv\0");
@@ -148,16 +129,13 @@ int Em306GurgBeast::vf0C() {
         if (m14E8 != 0) {
             MtxPtr seat = mMotion.GetNodeMtx_unk("seatpoint");
             if (seat != 0) {
-                m14E8->mF1C = (int)seat;
+                m14E8->mF1C = (atn::Matrix3x4*)seat;
             }
             if (m1524 != 0) {
                 m1548 = 1;
             }
         }
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         vfFC();
     }
     return ready;
@@ -187,38 +165,23 @@ void Em306GurgBeast::fn_802EE9A8(const char* text, int length) {
     } while (csv.fn_8005BBF8());
 }
 
-inline void Em306GurgBeast::CopyTrack_unk(atn::Model* dst, int i) {
-    dst->mTracks[i].m20 = mMotion.mTracks[i].m20;
-    dst->mTracks[i].m0C = mMotion.mTracks[i].m0C;
-    dst->mTracks[i].m08 = mMotion.mTracks[i].m08;
-    dst->fn_80097C08(i, mMotion.mTracks[i].m00, 0.0f, mMotion.mTracks[i].m18, 0, 1, 0.1f);
-}
-
-// inferred: position of a node matrix (name invented)
-static inline atn::Vector3 NodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
-// inferred: collision capsule from the feet to the node "tail" (name invented; stack order of vf10)
+// codegen: collision capsule from the feet to the node "tail" (name invented; stack order of vf10)
 static inline void UpdateColli_unk(Em306GurgBeast* self) {
-    self->m620 = self->m5B0;
-    self->m614 = self->mPos + self->m5A4;
-    self->m614.y += self->m620;
-    atn::Vector3 base(self->mPos.x, self->mPos.y + self->m620, self->mPos.z);
+    self->m614.mRadius = self->m5B0;
+    self->m614.mCenter = self->mPos + self->m5A4;
+    self->m614.mCenter.y += self->m614.mRadius;
+    atn::Vector3 base(self->mPos.x, self->mPos.y + self->m614.mRadius, self->mPos.z);
     atn::Vector3 top;
     int index = self->mMotion.GetNodeNoByName("tail", 0);
     if (index > -1) {
-        MtxPtr tail = self->mMotion.mMtx.mNodes.mData[index].m;
-        atn::VecAssign_unk(top, NodePos_unk(tail));
+        MtxPtr tail = self->mMotion.mMtx.mNodes[index].m;
+        atn::VecAssign_unk(top, GetNodePos_unk(tail));
         top.y -= 1.0f;
     } else {
         atn::VecAssign_unk(top, base);
-        top.y += self->m5B4 - 2.0f * self->m620;
+        top.y += self->m5B4 - 2.0f * self->m614.mRadius;
     }
-    float radius = self->m620;
-    self->mColli.m3C = base;
-    self->mColli.m48 = top;
-    self->mColli.m54 = radius;
+    SetCapsule_unk(self->mColli, base, top, self->m614.mRadius);
 }
 
 void Em306GurgBeast::vf10() {
@@ -247,7 +210,7 @@ void Em306GurgBeast::vf10() {
             if (m14E8 != 0 && m1558 == 0) {
                 vf100(17);
                 m1558--;
-            } else if ((m14E8->mStatus.m0C & 0x20) == 0x20) {
+            } else if (m14E8->mStatus.IsState_unk(0x20)) {
                 m14E8->fn_80176ACC();
                 m14E8->mF1C = 0;
                 m14E8->mLook.fn_80129A48(0.3f);
@@ -271,7 +234,6 @@ void Em306GurgBeast::vf10() {
     }
 }
 
-
 void Em306GurgBeast::vf14() {
     fn_80149A30();
     if (m14E8 != 0) {
@@ -284,11 +246,11 @@ int Em306GurgBeast::vf10C(HitMsg_unk* msg) {
     if (m1548 != 0) {
         if (m14E8 != 0) {
             msg->m04 = m14E8;
-            ((Rider_unk*)m14E8)->vf3C(msg, 1);
+            m14E8->vf3C(msg, 1);
             m1558--;
         } else if (m152C != 0) {
             msg->m04 = m152C;
-            ((Rider_unk*)m152C)->vf3C(msg, 1);
+            m152C->vf3C(msg, 1);
             if (m154C != 0) {
                 m1554--;
             }
@@ -299,7 +261,7 @@ int Em306GurgBeast::vf10C(HitMsg_unk* msg) {
 }
 
 void Em306GurgBeast::vf40(HitMsg_unk* hit) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf100(2);
     }
 }
@@ -355,7 +317,7 @@ void Em306GurgBeast::vf100(int state) {
         break;
     case 2:
         if (mF14 == 1) {
-            if ((mStatus.m0C & 0x20) == 0x20 && prev != 2) {
+            if (mStatus.IsState_unk(0x20) && prev != 2) {
                 vf44();
             }
             if (m55C != 2) {
@@ -381,7 +343,7 @@ void Em306GurgBeast::vf100(int state) {
     case 16:
         m152C = lbl_8087F8A0->mHead;
         if (m152C != 0) {
-            m1530 = (int)mMotion.GetNodeMtx_unk("seatpoint");
+            m1530 = (atn::Matrix3x4*)mMotion.GetNodeMtx_unk("seatpoint");
             if (m1530 != 0) {
                 m152C->mF1C = m1530;
             }
@@ -411,15 +373,6 @@ inline void Em306GurgBeast::RideMove_unk() {
     fn_802F09D4(&dir, rate);
 }
 
-// inferred: front vector for the rotation ry around y (name invented)
-inline atn::Vector3 BeastFront_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rot.y);
-    PSMTXMultVec(m, &v, &v);
-    return v;
-}
-
 // inferred: state machine: 6 wait, 7 choose a goal, 8/9 turn, 10/11 charge, 12/13 back to a home point, 14 the
 // leader may get on (button 4), 15/16 ridden by the leader (stick moves it, button 5 throws him off), 17 the
 // rider is dropped; 2 down
@@ -429,7 +382,7 @@ enum {
     kGurgState11_unk = 11,
 };
 
-// inferred: nearest of the points m14F4 (name invented; register order of vf104)
+// codegen: nearest of the points m14F4 (name invented; register order of vf104)
 static inline void FindHome_unk(Em306GurgBeast* self) {
     float best = 1e16f;
     for (unsigned int i = 0; i < self->m14F4.size(); i++) {
@@ -544,12 +497,12 @@ void Em306GurgBeast::vf104() {
                 vf108();
                 break;
             }
-            if ((m152C->mStatus.m0C & 0x20) == 0x20) {
+            if (m152C->mStatus.IsState_unk(0x20)) {
                 fn_802F1320(1);
             }
             if (m1528 == 0) {
                 CharaTask* c = mC58.mC4;
-                if (c == 0 || (c != 0 && (c->mStatus.m0C & 0x20) == 0x20)) {
+                if (c == 0 || (c != 0 && c->mStatus.IsState_unk(0x20))) {
                     if (m155C > 0) {
                         m155C--;
                     }
@@ -594,7 +547,7 @@ void Em306GurgBeast::vf104() {
                 m152C->fn_8016E970(1);
                 m152C->fn_801446F0();
                 m152C->mF1C = 0;
-                atn::Vector3 dir = BeastFront_unk(m152C->mRot);
+                atn::Vector3 dir = FrontDir_unk(m152C->mRot);
                 Mtx r;
                 PSMTXRotRad(r, 'y', 3.1415927f);
                 PSMTXMultVec(r, &dir, &dir);
@@ -615,7 +568,7 @@ void Em306GurgBeast::vf104() {
                 m14E8->fn_80176ACC();
                 m14E8->mF1C = 0;
                 m14E8->mLook.fn_80129A48(0.3f);
-                atn::Vector3 dir = BeastFront_unk(m14E8->mRot);
+                atn::Vector3 dir = FrontDir_unk(m14E8->mRot);
                 Mtx r;
                 PSMTXRotRad(r, 'y', 3.1415927f);
                 PSMTXMultVec(r, &dir, &dir);
@@ -641,7 +594,7 @@ void Em306GurgBeast::vf104() {
     }
 }
 
-// inferred: movement of the states (6/7 wait, 8/9 turn to the goal, 10/11 charge while firing the skill
+// codegen: movement of the states (6/7 wait, 8/9 turn to the goal, 10/11 charge while firing the skill
 // m14EC, 12 jump, 13 skid, 14 end); every inline is called out of line here (inline budget)
 void Em306GurgBeast::vf108() {
     float speed = 0.0f;
@@ -735,16 +688,16 @@ void Em306GurgBeast::vf108() {
         }
         if (frame <= 57.0f) {
             float k = 2.0175438f;
-            float scale = (fn_802F0990())->fn_802F0988();
+            float scale = fn_802F0990()->fn_802F0988();
             atn::Vector3 move = m14D8 * k;
             move *= scale;
             atn::ColliResult_unk result;
-            (fn_801404F8())->fn_8004D388(&result, &m614, &move, 0x80, &mColli, 0, m620);
+            fn_801404F8()->fn_8004D388(&result, &m614.mCenter, &move, 0x80, &mColli, 0, m614.mRadius);
             mPos = result.m10;
             mPos -= m5A4;
-            mPos.y -= m620;
+            mPos.y -= m614.mRadius;
             if ((result.m3C & 1) != 1) {
-                m14D8.y += (fn_800F52F8())->fn_802F0998();
+                m14D8.y += fn_800F52F8()->fn_802F0998();
             } else {
                 m14D8.y = 0.0f;
             }
@@ -782,7 +735,7 @@ void Em306GurgBeast::vf108() {
     fn_8013CB68(rot, 0, speed, m568 * rate);
 }
 
-// inferred: sum through an inline with the operands as parameters (operand order and registers of the turn
+// codegen: sum through an inline with the operands as parameters (operand order and registers of the turn
 // step of fn_802F09D4; name invented)
 static inline float Sum2_unk(float a, float b) {
     float s = a + b;
@@ -841,7 +794,7 @@ void Em306GurgBeast::fn_802F09D4(const atn::Vector3* target, float rate) {
     }
     atn::Vector3 start(pos);
     atn::ColliResult_unk result;
-    Sphere_unk sphere = fn_80176548(pos);
+    atn::Sphere sphere = fn_80176548(pos);
     int hit = lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, fn_80179D44(), &mColli, 0, sphere.mRadius);
     pos = result.m10;
     pos -= m5A4;
@@ -849,7 +802,7 @@ void Em306GurgBeast::fn_802F09D4(const atn::Vector3* target, float rate) {
     if (hit && (result.m3C & 1) == 1) {
         vel.y = 0.0f;
     }
-    m634 = result.m34 != 0 ? *(int*)result.m34 : -1;
+    m634 = result.m34 != 0 ? result.m34->mId : -1;
     if (m152C != 0) {
         m152C->mColli.mFlags |= 1;
     }
@@ -874,11 +827,6 @@ void Em306GurgBeast::fn_802F09D4(const atn::Vector3* target, float rate) {
     }
 }
 
-// inferred: names invented
-static inline float Max_unk(float a, float b) {
-    return a > b ? a : b;
-}
-
 // inferred: walk motion of the beast: turning (0x144) when the movement is more than 45 degrees off the facing,
 // running (0x140, speed from m1560) or walking (0x142)
 void Em306GurgBeast::fn_802F0F60() {
@@ -887,18 +835,16 @@ void Em306GurgBeast::fn_802F0F60() {
     mMotion.mTracks[0].m0C = 1.0f;
     if (m1560 > 0.3f) {
         atn::Vector3 move(m574.x, 0.0f, m574.z);
-        PSVECNormalize(&move, &move);
+        move.Normalize_unk();
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', mRot.y);
-        PSMTXMultVec(m, &front, &front);
+        RotateVec_unk(front, 'y', mRot.y);
         float dot = PSVECDotProduct(&move, &front);
         if (dot < (float)cos(0.7853981852531433)) {
             mMotion.fn_80097C08(0, 0x144, 0.0f, 0, 0, 1, 0.1f);
         } else {
             mMotion.fn_80097C08(0, 0x140, 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C =
-                1.3f < Max_unk(0.5f, 0.5f * m1560) ? 1.3f : Max_unk(0.5f, 0.5f * m1560);
+                1.3f < MAX(0.5f, 0.5f * m1560) ? 1.3f : MAX(0.5f, 0.5f * m1560);
         }
     } else {
         mMotion.fn_80097C08(0, 0x142, 0.0f, 1, 0, 1, 0.1f);
@@ -907,11 +853,6 @@ void Em306GurgBeast::fn_802F0F60() {
         m1544 = 30;
         m1540 = lbl_8087F048->fn_800F8548();
     }
-}
-
-// inferred: translation of a node matrix (name invented)
-inline atn::Vector3 GetSeatPos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
 // inferred: keeps the rider m152C on the seat m1530 with the beast's motion frame (motion 0x1F0, 0x1F1 when
@@ -931,7 +872,7 @@ void Em306GurgBeast::fn_802F1120() {
     m152C->mMotion.fn_80097C08(0, motion, 0.0f, 1, 0, 1, 0.1f);
     m152C->mF1C = m1530;
     CharaTask* rider = m152C;
-    rider->mPos = GetSeatPos_unk((MtxPtr)m1530);
+    rider->mPos = m1530->GetTrans_unk();
     m152C->mRot = mRot;
     m152C->fn_80145334();
 }
@@ -967,12 +908,12 @@ void Em306GurgBeast::fn_802F1320(int restart) {
     if (lbl_8087F048 != 0 && lbl_8087F8A0 != 0 && (head = lbl_8087F8A0->mHead) != 0) {
         lbl_8087F048->fn_80102824(this, head);
     }
-    if ((m152C->mStatus.m0C & 0x20) != 0x20) {
+    if (!m152C->mStatus.IsState_unk(0x20)) {
         m152C->fn_8016E970(1);
     }
     m152C->fn_801446F0();
     m152C->mF1C = 0;
-    atn::Vector3 dir = BeastFront_unk(m152C->mRot);
+    atn::Vector3 dir = FrontDir_unk(m152C->mRot);
     Mtx r;
     PSMTXRotRad(r, 'y', -1.5707964f);
     PSMTXMultVec(r, &dir, &dir);

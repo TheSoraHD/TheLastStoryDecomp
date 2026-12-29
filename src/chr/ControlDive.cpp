@@ -8,30 +8,14 @@
 #include "game/CharaTask.h"
 #include "game/Input_unk.h"
 #include "game/BattleTask.h"
-
-extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" double fmod(double x, double y);
-
-extern "C" GameTask* lbl_8087F430; // inferred: the field
-// inferred: nearest route point (stored in RouteWalker_unk::mDestPoint)
-// inferred: finds the ledge of route link `link` near `chara`
-
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
-// inferred: moves the back step destination out of the walls (chr/ControlCharge.cpp)
+#include <stdlib.h>
+#include "game/CharaPos_unk.h"
+#include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 // inferred: starts motion `id` on track 0 (name invented)
 inline void PlayDiveMotion_unk(chr::Motion_unk* m, int id, float speed) {
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, id, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = speed;
+    StartMotionB_unk(*m, id, 0, 0, speed);
 }
 
 // inferred: point of the route tables nearest to the character (name invented)
@@ -56,11 +40,6 @@ inline void LeaveLedge_unk(CharaTask* chara) {
     }
 }
 
-// inferred: weak copy 0x8013C38C (address of the position), inlined here
-inline atn::Vector3* CharaTask::fn_8013C38C() {
-    return &mPos;
-}
-
 namespace chr {
 
 ControlDive::ControlDive(Chara_unk* chara, const atn::Vector3& dir) : ControlBase(chara) {
@@ -75,9 +54,7 @@ ControlDive::ControlDive(Chara_unk* chara, const atn::Vector3& dir) : ControlBas
     if (mChara->mType == 0 && mChara->m570 < 1.2f) {
         mChara->m570 = 1.2f;
     }
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0);
 }
 
 // inferred: kind of route point the character walks to (name invented; read through an inline)
@@ -88,7 +65,7 @@ static inline int FindRoutePoint_unk(const atn::Vector3& pos, int type, int grou
 }
 
 // inferred: the route point through FindRoutePoint_unk (arguments loaded before fn_80179D44) and its kind
-// through RouteTypeOf_unk (Val_unk probe)
+// through RouteTypeOf_unk
 int ControlDive::vf0C() {
     int ret = 0;
     Motion_unk* motion = mChara->GetModel_unk();
@@ -98,7 +75,7 @@ int ControlDive::vf0C() {
     if (frame >= motion->fn_80097D7C(0) - 5.0f) {
         if (mChara->m564 == 2) {
             mChara->mC58.m0C.mDestPoint = FindRoutePoint_unk(*mChara->fn_8013C38C(), RouteTypeOf_unk(mChara), mChara->mC58.mB4, mChara,
-                                                             (GameScene*)lbl_8087F430->m10D8);
+                                                             lbl_8087F430->m10D8);
         }
         mChara->mStatus.m18 &= ~0x20000;
         ret = 1;
@@ -123,7 +100,7 @@ int ControlSwatTurn::vf0C() {
     int ret = 0;
     atn::Vector3 d = m08 - *mChara->fn_8013C38C();
     atn::Vector3 rot = d.ToRotationZ_unk();
-    float len = PSVECMag(&d);
+    float len = d.Length_unk();
     float speed = 1.0f;
     if (len > 16.0f) {
         speed *= 1.5f;
@@ -150,9 +127,7 @@ ControlCoverSlip::ControlCoverSlip(Chara_unk* chara) : ControlBase(chara) {
         m08 = NegDive_unk(m08);
     }
     m14 = 0;
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag31_unk(this);
     PlayDiveMotion_unk(m, 0x61, 1.0f);
 }
 
@@ -194,9 +169,7 @@ int ControlStool::vf0C() {
 ControlSwapPos::ControlSwapPos(Chara_unk* chara, const atn::Vector3& dir) : ControlBase(chara), m08(dir), m14(0) {
     chara->m560 = 0x3F;
     PlayDiveMotion_unk(&mChara->mMotion, 0x62, 1.0f);
-    if (lbl_8087F498 != 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0xC, 0, 1.0f, 10.0f);
-    }
+    Speak_unk(this, 0xC);
 }
 
 // The position and rotation are stored through the accessors 0x8013C38C and 0x8012A1B8.
@@ -220,7 +193,7 @@ int ControlSwapPos::vf0C() {
             pos.y += 0.47368422f;
             vel.y = 0.0f;
         } else if (m14 == 0) {
-            if (chara->mType != 0 || (&lbl_8087F0A8->mInput)->fn_801240B4(7)) {
+            if (chara->mType != 0 || lbl_8087F0A8->mInput.fn_801240B4(7)) {
                 m14 = 1;
             } else {
                 m14 = 2;
@@ -243,15 +216,13 @@ int ControlSwapPos::vf0C() {
     return 1;
 }
 
-// inferred: the difference is a named local negated in place (stack slots and order of the
+// codegen: the difference is a named local negated in place (stack slots and order of the
 // subtractions of the original)
 ControlBackStep::ControlBackStep(Chara_unk* chara, const atn::Vector3& dir, int a)
     : ControlBase(chara), m08(dir), m20(15.0f) {
     chara->m560 = 2;
     Motion_unk* m = &mChara->mMotion;
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag31_unk(this);
     PlayDiveMotion_unk(m, 0x1EA, 0.5f);
     m14 = mChara->mPos;
     if (a != 0) {
@@ -260,12 +231,10 @@ ControlBackStep::ControlBackStep(Chara_unk* chara, const atn::Vector3& dir, int 
     atn::Vector3 dir2 = m08 - m14;
     dir2 = NegDive_unk(dir2);
     dir2.y = 0.0f;
-    if (PSVECSquareMag(&dir2) > 0.00001f) {
+    if (dir2.LengthSq_unk() > 0.00001f) {
         mChara->mRot = dir2.ToRotation_unk();
     }
-    if (lbl_8087F498 != 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0xC, 0, 1.0f, 10.0f);
-    }
+    Speak_unk(this, 0xC);
 }
 
 int ControlBackStep::vf0C() {
@@ -299,9 +268,7 @@ ControlWarp::ControlWarp(Chara_unk* chara, const atn::Vector3& pos, const atn::V
     : ControlBase(chara), m08(pos), m14(rot), m20(0) {
     chara->m560 = 2;
     Motion_unk* m = &mChara->mMotion;
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag31_unk(this);
     PlayDiveMotion_unk(m, 0x1EA, 1.0f);
     if (lbl_8087F048 != 0) {
         lbl_8087F048->fn_8010653C(mChara, &mChara->mMotion);

@@ -2,20 +2,17 @@
 #include "gmk/FallingTower.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
-
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" unsigned long strlen(const char* s);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" double sin(double x);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include <stdlib.h>
+#include <math.h>
+#include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
+#include "gmk/GimmickMath_unk.h"
+#include "db/HairBackControl_unk.h"
+#include "game/CopyString_unk.h"
 
 // inferred: limits of the wave blend factor (.sdata; the zero needs explicit_zero_data, approved 2026-11-19 for the
 // units that need it to link)
@@ -24,19 +21,6 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 static float sBlendMin = 0.0f;
 #pragma pop
 static float sBlendMax = 1.0f;
-
-// inferred: copies a string unless it is the destination itself (name invented)
-static inline void CopyString_unk(char* dst, const char* src) {
-    if (src != dst) {
-        memcpy(dst, src, strlen(src) + 1);
-    }
-}
-// inferred: translation matrix by value (name invented)
-static inline atn::Matrix3x4 TransMtx_unk(const atn::Vector3& v) {
-    atn::Matrix3x4 m;
-    PSMTXTrans(m.m, v.x, v.y, v.z);
-    return m;
-}
 
 namespace gmk {
 
@@ -84,14 +68,10 @@ void FallingTower::vf10() {
         GimmickMsg_unk msg(3);
         vf40(&msg);
     }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     switch (m54) {
     case 3:
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         if (mFrame3 >= mSplash0) {
             GimmickMsg_unk msg(4);
             vf40(&msg);
@@ -99,9 +79,7 @@ void FallingTower::vf10() {
         mFrame3++;
         break;
     case 4:
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         if (mFrame4 >= mSplash1) {
             GimmickMsg_unk msg(5);
             vf40(&msg);
@@ -113,21 +91,15 @@ void FallingTower::vf10() {
 }
 
 void FallingTower::vf14() {
-    if (vf38() != 0) {
-        fn_803ED774(vf38());
-    }
+    DrawMainModel_unk(this);
 }
 
 int FallingTower::vf1C() {
-    int ret = 0;
-    if (mModel.fn_8008B140() != 0 || mColli.fn_800580BC() != 0 || mEfp.IsLoading() != 0) {
-        ret = 1;
-    }
-    return ret;
+    return mModel.fn_8008B140() != 0 || mColli.fn_800580BC() != 0 || mEfp.IsLoading() != 0;
 }
 
 void FallingTower::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     do {
         const char* field = csv.fn_8005B9CC();
@@ -156,7 +128,7 @@ void FallingTower::vf20() {
             if (index <= 1) {
                 mWaves[state][index].mAmp = fn_800DC288(csv.fn_8005B9CC());
                 mWaves[state][index].mSpeed = fn_800DC288(csv.fn_8005B9CC());
-                mWaves[state][index].mPhase = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+                mWaves[state][index].mPhase = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
             }
         } else if (strcmp(field, "WAVEBLEND") == 0) {
             int index = fn_800DC12C(csv.fn_8005B9CC());
@@ -167,15 +139,13 @@ void FallingTower::vf20() {
 
 void FallingTower::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
-    mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+    UpdateMainModel_unk(this);
+    mColli.SetMtx_unk(mModel.mMtx);
     GimmickMsg_unk msg(1);
     vf40(&msg);
 }
 
-// inferred: frames (at 30 fps) to seconds; not inline: MWCC generates it here (its 30.0f goes into the .sdata2
+// codegen: frames (at 30 fps) to seconds; not inline: MWCC generates it here (its 30.0f goes into the .sdata2
 // pool before the constants of fn_8041044C, as in the original), inlines it into vf40 and the linker strips it.
 // Name invented.
 float FramesToSec_unk(float frames) {
@@ -196,7 +166,7 @@ void FallingTower::fn_8041044C() {
     }
     for (int i = 0; i < 2; i++) {
         if (nodes[i] > -1) {
-            MtxPtr mtx = mModel.mMtx.mNodes.mData[nodes[i]].m;
+            MtxPtr mtx = mModel.mMtx.mNodes[nodes[i]].m;
             *(atn::Matrix3x4*)mtx = TransMtx_unk(atn::Vector3(0.0f, heights[i], 0.0f));
             PSMTXConcat(mModel.mMtx.m, mtx, mtx);
         }
@@ -218,31 +188,14 @@ int FallingTower::vf40(GimmickMsg_unk* msg) {
         mCur = mWaves[0];
         mNext = mWaves[0];
         mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
-        mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        UpdateMainModel_unk(this);
+        mColli.SetMtx_unk(mModel.mMtx);
+        PlaceMainModel_unk(this);
         mColli.mFlags &= ~1;
         break;
     case 3: {
         mModel.fn_80097C08(0, 0, 0.0f, 0, 1, 1, 0.1f);
-        Color4f_unk color;
-        atn::Vector3 rot;
-        atn::Vector3 pos;
-        rot.x = 0.0f;
-        rot.y = 0.0f;
-        rot.z = 0.0f;
-        pos.x = 0.0f;
-        pos.y = 0.0f;
-        pos.z = 0.0f;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
-        lbl_8087F3C0->fn_8023A8B4(&mEfp, &mModel, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        PlayEffect_unk(&mEfp, &mModel);
         mColli.mFlags &= ~1;
         break;
     }
@@ -259,12 +212,8 @@ int FallingTower::vf40(GimmickMsg_unk* msg) {
         mBlendDur = FramesToSec_unk(mBlend[1]);
         mBlendStart = mWaveTime;
         mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        UpdateMainModel_unk(this);
+        PlaceMainModel_unk(this);
         mColli.mFlags |= 1;
         break;
     }

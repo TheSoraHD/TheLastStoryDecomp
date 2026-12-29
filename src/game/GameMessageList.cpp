@@ -1,5 +1,5 @@
 // game/GameMessageList.cpp (0x803B35FC-0x803B42E8): the message table of a scene and the tags of its texts
-// inferred: its own file: its wide string pool (0x8087DD80, L"") is not the one of game/GameChoiceWindow.cpp
+// codegen: its own file: its wide string pool (0x8087DD80, L"") is not the one of game/GameChoiceWindow.cpp
 // (0x8087DD88), and sAliases_unk goes before the strings of the layouts of that file in .rodata
 #include "game/GameMessageList.h"
 #include "atn/Csv.h"
@@ -7,9 +7,10 @@
 #include "game/GameTask.h"
 #include "game/CharaTask.h"
 #include "std/string_replace_unk.h"
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" int fn_800DC1DC(const wchar_t* s);                 // inferred: wide string to int
-extern "C" unsigned int fn_80209120(const char* name);        // inferred: id of a character name
+#include "atn/Util_unk.h"
+#include "db/CharaIdTable_unk.h"
+#include "game/Inventory.h"
+#include "sdk/msl.h"
 
 // inferred: parses the message CSV: a first pass counts the messages and the text length, the second
 // one fills them (the texts lose the "\r" that are not followed by a line feed)
@@ -106,8 +107,6 @@ static const GameMessageAlias_unk sAliases_unk[6] = {
     {0x3B06, 0x3B09, 0xC8}, {0x3B07, 0x3B0A, 0xC9}, {0x3B08, 0x3B0B, 0xCA},
 };
 
-extern "C" GameTask* lbl_8087F430;
-
 GameMessage* GameMessageList::fn_803B3B38(int id) const {
     if (lbl_8087F430 != 0) {
         const GameMessageAlias_unk* alias = sAliases_unk;
@@ -144,10 +143,8 @@ int GameMessageList::fn_803B3CA8() {
 }
 
 // inferred: item tables of fn_8021E444 (names invented; game/TreasureBox reads the same entries)
-extern "C" void itow(int value, wchar_t* buf, int radix);
 #include "db/TreasureBoxTable_unk.h"
 #include "db/ItemParam_unk.h"
-extern "C" int fn_80444CF8(wchar_t* buf, int id, int count, int arg); // inferred: text of an item
 
 // inferred: converts the tags of a message text (LogMessageTask calls it): "$X[n]" becomes the value
 // `n` (X = V), the name of the item `n` (I) or the text of the first item of the table `n` (T); "[Ln]"

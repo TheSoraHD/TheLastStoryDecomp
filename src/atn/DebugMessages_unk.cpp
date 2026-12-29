@@ -4,8 +4,6 @@
 #include "atn/Memory.h"
 #include "std/string_substr.h"
 #include "atn/DrawHelper.h"
-extern "C" unsigned long strlen(const char* s);
-extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 
 #include "atn/DebugMessages_unk.h"
 
@@ -38,7 +36,7 @@ void DebugMessages_unk::fn_800698DC(const char* path) {
     Add_unk(msg.c_str(), 0xFFFF0000);
 }
 
-// inferred: the original emits this weak copy right after fn_800698DC (0x80069BF4); its
+// codegen: the original emits this weak copy right after fn_800698DC (0x80069BF4); its
 // "basic_string: out_of_range" follows the strings of that function in the pool
 template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;
 
@@ -79,8 +77,8 @@ void DebugMessages_unk::fn_80069E50(int draw) {
     }
 }
 
-// inferred: the original emits this weak copy right after fn_80069E50 (0x8006A004)
+// codegen: the original emits this weak copy right after fn_80069E50 (0x8006A004)
 template std::string::size_type std::string::find(const char* s, std::string::size_type pos, std::string::size_type n) const;
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

@@ -17,6 +17,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/LoadManager.h"
 #include "atn/RenderManager.h"
+#include "atn/RenderReset_unk.h"
 #include "atn/Layer3D.h"
 #include "atn/DebugMessages_unk.h"
 #include "game/MapTask.h"
@@ -35,33 +36,22 @@
 #include "atn/GraphicsDevice.h"
 #include "atn/DrawHelper.h"
 #include "atn/Csv.h"
-extern "C" int sprintf(char* buf, const char* format, ...);
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
 #include <string.h>
+#include "atn/Se_unk.h"
+#include "atn/FileList.h"
+#include "game/MenuHelpers_unk.h"
+#include "game/MtxHelpers_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad (atn/Pad_unk.cpp)
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
-extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a SE
-extern "C" int fn_800C310C(const char* name); // inferred: nonzero while the message group loads
-extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" char* strtok(char* s, const char* delim);
 // inferred: items of the debug menu (atn/MindowsCommon.h; the folder is a ResHandle here)
 // fn_80087994 (AddBool) is declared in atn/Layer3D.h
 
-extern "C" WPad_unk* lbl_8087F018;
-extern "C" int fn_803B8AC4(const char* path); // inferred: the save file exists
 
 #include "game/ErrorManager.h"
 
@@ -70,9 +60,6 @@ extern "C" int fn_803B8AC4(const char* path); // inferred: the save file exists
 
 // inferred: commands of the NAND manager (atn/NandManager.cpp; lbl_8087EF68 is declared in
 // game/GameSaveLoadBackgroundCommon.h)
-extern "C" void fn_803B854C(char* name, int* size); // inferred: name and size of the save file
-extern "C" void fn_803B84DC(char* name);            // inferred: name of the save directory
-extern "C" void fn_8006BA74(int lang);              // inferred: sets the text language
 
 // inferred: languages of the second menu (0x80793940)
 struct TitleLang_unk {
@@ -84,11 +71,6 @@ TitleLang_unk lbl_80793940[2] = {{"Japanese", 0}, {"English", 1}};
 // inferred: SE of the menu (SE_UICOM_001 move? 002, 003 cursor, 018)
 static const char* const sSeNames_unk[4] = {"SE_UICOM_001", "SE_UICOM_002", "SE_UICOM_003", "SE_UICOM_018"};
 
-// inferred: sets a value of a pane of a layout (as SetPaneValue_unk of atn/Loader.cpp)
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* data, const char* name, float value) {
-    data->fn_801FECE0(fn_800DC6B4(name), value);
-}
-
 // inferred: entries of the main menu (0: new game, 1: load, 2: multiplayer): all of them, without the
 // multiplayer, or only the new game when there is no save
 static const int sItems3[3] = {0, 1, 2};
@@ -97,7 +79,7 @@ static const int sItems1[1] = {1};
 
 // inferred: value of a pane track at frame 0 (as D2A_Task::GetTrack_unk of game/GameUI.cpp)
 inline float GetTrackValue_unk(atn::D2A_Task* layout, const char* name) {
-    return (((atn::D2A_Track_unk*)layout->mData.m10.fn_801FEB9C(name))->mTables)->fn_801F0544(0);
+    return (layout->mData.m10.fn_801FEB9C(name)->mTables)->fn_801F0544(0);
 }
 
 NewTitleTask* fn_80531ED0(atn::Task* parent, int arg) {
@@ -174,15 +156,10 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int index)
 #include "game/ResetShutdown.h"
 #include "std/vector_assign.h"
 namespace std {
-// inferred: specialized and defined at the end of the file: "vector length error" comes after the strings of all the
+// codegen: specialized and defined at the end of the file: "vector length error" comes after the strings of all the
 // functions in the pool, and not with the weak copies of the assignments behind vf0C
 template <>
 void __vec_check_room_unk(const unsigned int& need, unsigned int room);
-}
-
-// inferred: as in game/GameTask.cpp
-inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
-    m374 = p;
 }
 
 // inferred: accessor of the render settings by reference (the original reads the global again for each effect)
@@ -252,7 +229,7 @@ static inline void SaveView_unk(TitleView_unk& view) {
     }
 }
 
-// inferred: setters of atn::FadeColor, atn::D2A_Task and atn::Camera inlined in vf0C (the values are shared between
+// codegen: setters of atn::FadeColor, atn::D2A_Task and atn::Camera inlined in vf0C (the values are shared between
 // the calls and the object is read again for each one); names invented
 static inline void SetFadeKillAtEnd_unk(atn::FadeColor* fade, int v) {
     fade->mKillAtEnd = v;
@@ -277,9 +254,6 @@ static inline void SetFadeZ_unk(atn::FadeColor* fade, float v) {
 }
 static inline void SetFadeFrame_unk(atn::FadeColor* fade, int v) {
     fade->mFrame = v;
-}
-static inline void SetFadeActive_unk(atn::FadeColor* fade, int v) {
-    fade->mActive = v;
 }
 static inline void SetRepeat_unk(atn::D2A_Task* task, int repeat) {
     task->mRepeat = repeat;
@@ -427,7 +401,7 @@ int NewTitleTask::vf0C() {
             SetFadeColor1_unk(mFade, 0);
             SetFadeZ_unk(mFade, -100.0f);
             SetFadeFrame_unk(mFade, 0);
-            SetFadeActive_unk(mFade, 1);
+            mFade->mActive = 1;
             mCamera.mPos = mKey1.mPos;
             mCamera.mUp.Set_unk(0.0f, 1.0f, 0.0f);
             mCamera.mTarget = mKey1.mTgt;
@@ -656,7 +630,7 @@ inline int Trig_unk(int button) {
     return fn_800A555C(lbl_8087EF70, 0, button);
 }
 
-// inferred: accessors of the camera and of its key and the two blends (the scheduling windows of the camera block of
+// codegen: accessors of the camera and of its key and the two blends (the scheduling windows of the camera block of
 // vf10 only fall where the original has them with these levels); names invented
 static inline atn::Vector3 CameraPos_unk(const atn::Camera& camera) {
     return camera.mPos;
@@ -675,9 +649,6 @@ static inline const atn::Vector3& KeyPos_unk(const TitleCameraKey_unk* key) {
 }
 static inline const atn::Vector3& KeyTarget_unk(const TitleCameraKey_unk* key) {
     return key->mTgt;
-}
-static inline atn::Vector3 LerpV_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
 }
 static inline float LerpF_unk(float a, float b, float t) {
     return (b - a) * t + a;
@@ -699,36 +670,21 @@ static inline void SetButtonUv_unk(NewTitleTask* t) {
 }
 
 // inferred: more accessors of vf10 and the render settings of the title view; names invented
-static inline const atn::Camera& ViewCamera_unk(const NewTitleTask* task) {
-    return task->mCamera;
-}
-static inline void SetClearColor_unk(atn::RenderConfig* config, const TitleView_unk& view) {
-    config->m03C = view.mClearColor;
-}
-static inline void SetDof_unk(atn::RenderConfig* config, const TitleView_unk& view) {
-    config->mDof = view.mDof;
-}
-static inline void SetBloom_unk(atn::RenderConfig* config, const TitleView_unk& view) {
-    config->m054 = view.mBloom;
-}
 static inline void SetShadow_unk(atn::RenderConfig* config, const TitleView_unk& view) {
     config->m104 = view.mShadow;
 }
 static inline void SetColorMatrix_unk(atn::RenderConfig* config, const TitleView_unk& view) {
     config->m324 = view.mColorMatrix;
 }
-static inline void SetGamma_unk(atn::RenderConfig* config, const TitleView_unk& view) {
-    config->m3DC = view.mGamma;
-}
 static inline void ApplyView_unk(const TitleView_unk& view) {
-    SetClearColor_unk(lbl_8087EFA8, view);
-    SetDof_unk(lbl_8087EFA8, view);
-    SetBloom_unk(lbl_8087EFA8, view);
+    lbl_8087EFA8->m03C = view.mClearColor;
+    lbl_8087EFA8->mDof = view.mDof;
+    lbl_8087EFA8->m054 = view.mBloom;
     SetShadow_unk(lbl_8087EFA8, view);
     SetColorMatrix_unk(lbl_8087EFA8, view);
-    SetGamma_unk(lbl_8087EFA8, view);
+    lbl_8087EFA8->m3DC = view.mGamma;
 }
-static inline GameSaveBanner* const& SaveBanner_unk() {
+static inline GameSaveBanner* SaveBanner_unk() {
     return GameSaveBanner::sInstance;
 }
 
@@ -1360,14 +1316,14 @@ void NewTitleTask::vf10() {
         atn::Vector3 pos = CameraPos_unk(mCamera);
         atn::Vector3 tgt = CameraTarget_unk(mCamera);
         float fovy = mCamera.mFovy;
-        pos = LerpV_unk(pos, KeyPos_unk(key), key->mRate);
-        tgt = LerpV_unk(tgt, KeyTarget_unk(key), key->mRate);
+        pos = Approach_unk(pos, KeyPos_unk(key), key->mRate);
+        tgt = Approach_unk(tgt, KeyTarget_unk(key), key->mRate);
         fovy = LerpF_unk(fovy, key->mAngle, key->mRate);
         SetCameraPos_unk(mCamera, pos);
         SetCameraTarget_unk(mCamera, tgt);
         mCamera.mFovy = fovy;
         MotionBlurParam_unk blur = lbl_8087EFA8->m240;
-        if (PSVECSquareMag(&(prev - pos)) < 0.01f && mState != 15 && mState != 25) {
+        if ((prev - pos).LengthSq_unk() < 0.01f && mState != 15 && mState != 25) {
             blur.mEnabled = 0;
         } else {
             blur.mEnabled = 1;
@@ -1375,20 +1331,16 @@ void NewTitleTask::vf10() {
         lbl_8087EFA8->m240 = blur;
     }
     mCamera.fn_8004B378();
-    atn::RenderManager::instance_->SetCamera_unk(ViewCamera_unk(this));
-}
-
-// inferred: 0..1 to 0..255 (rounded)
-static inline unsigned int ToU8_unk(float c) {
-    return c >= 1.0f ? 0xFF : (c <= 0.0f ? 0 : (unsigned int)(255.0f * c + 0.5f));
+    const atn::Camera& camera = mCamera;
+    atn::RenderManager::instance_->SetCamera_unk(camera);
 }
 
 // inferred: colour packed as ARGB (0..255 each)
 static inline unsigned int PackColor_unk(const atn::Color& c) {
-    unsigned int r = ToU8_unk(c.r);
-    unsigned int g = ToU8_unk(c.g);
-    unsigned int b = ToU8_unk(c.b);
-    unsigned int a = ToU8_unk(c.a);
+    unsigned int r = ColorByte_unk(c.r);
+    unsigned int g = ColorByte_unk(c.g);
+    unsigned int b = ColorByte_unk(c.b);
+    unsigned int a = ColorByte_unk(c.a);
     return a << 24 | r << 16 | g << 8 | b;
 }
 
@@ -1399,9 +1351,9 @@ inline bool IsAreaBlendDone_unk(const MapTask* map) {
 
 // inferred: panes "aspectSD" of the three logo layouts: offset of the 4:3 screen (name invented)
 static inline void SetLogoAspect_unk(NewTitleTask* t, int wide) {
-    SetPaneValue_unk(&t->mLogo->mData.m10, "aspectSD", wide != 0 ? 0.0f : t->mCam.mAspectOfs);
-    SetPaneValue_unk(&t->mLogoCl->mData.m10, "aspectSD", wide != 0 ? 0.0f : t->mCam.mAspectOfs);
-    SetPaneValue_unk(&t->mLogoNm->mData.m10, "aspectSD", 0.0f);
+    SetPaneFloat_unk(&t->mLogo->mData.m10, "aspectSD", wide != 0 ? 0.0f : t->mCam.mAspectOfs);
+    SetPaneFloat_unk(&t->mLogoCl->mData.m10, "aspectSD", wide != 0 ? 0.0f : t->mCam.mAspectOfs);
+    SetPaneFloat_unk(&t->mLogoNm->mData.m10, "aspectSD", 0.0f);
 }
 
 // inferred: draw: the damage effect, the area blend of the map, the panes of the layouts and the language menu
@@ -1447,7 +1399,7 @@ void NewTitleTask::vf14() {
         state = mPrevState;
     }
     if (state == 14) {
-        // inferred: nobody reads it; the original has one more int to float conversion before these (its stack slots
+        // codegen: nobody reads it; the original has one more int to float conversion before these (its stack slots
         // 0x2D8/0x2E0 start with the second one)
         float width = lbl_8087EEE0->mWidth;
         const wchar_t* title = L"Voice Select";
@@ -1489,10 +1441,10 @@ void NewTitleTask::vf14() {
     mCursor->SetColor_unk("col0001", PackColor_unk(color));
     for (int i = 0; i < 3; i++) {
         sprintf(name, "select%02d", i);
-        SetPaneValue_unk(&mMenu->mData.m10, name, i == select ? 1.0f : 0.0f);
+        SetPaneFloat_unk(&mMenu->mData.m10, name, i == select ? 1.0f : 0.0f);
     }
-    SetPaneValue_unk(&mMenu->mData.m10, "isNewGame", mNoSave != 0 ? 1.0f : 0.0f);
-    SetPaneValue_unk(&mMenu->mData.m10, "isMultiPlay", multi != 0 ? 1.0f : 0.0f);
+    SetPaneFloat_unk(&mMenu->mData.m10, "isNewGame", mNoSave != 0 ? 1.0f : 0.0f);
+    SetPaneFloat_unk(&mMenu->mData.m10, "isMultiPlay", multi != 0 ? 1.0f : 0.0f);
 }
 
 namespace std {
@@ -1541,7 +1493,7 @@ void NewTitleTask::fn_80536CA8() {
             mStart.mTgt.y = fn_800DC288(csv.fn_8005B9CC());
             mStart.mTgt.z = fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(key, "StartAng") == 0) {
-            mStart.mAngle = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+            mStart.mAngle = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
         } else if (strcmp(key, "StartLerpRate") == 0) {
             mStart.mRate = fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(key, "EndPos") == 0) {
@@ -1553,7 +1505,7 @@ void NewTitleTask::fn_80536CA8() {
             mEnd.mTgt.y = fn_800DC288(csv.fn_8005B9CC());
             mEnd.mTgt.z = fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(key, "EndAng") == 0) {
-            mEnd.mAngle = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+            mEnd.mAngle = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
         } else if (strcmp(key, "EndLerpRate") == 0) {
             mEnd.mRate = fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(key, "LoadPos") == 0) {
@@ -1565,7 +1517,7 @@ void NewTitleTask::fn_80536CA8() {
             mLoad.mTgt.y = fn_800DC288(csv.fn_8005B9CC());
             mLoad.mTgt.z = fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(key, "LoadAng") == 0) {
-            mLoad.mAngle = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+            mLoad.mAngle = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
         } else if (strcmp(key, "OptLerpRate") == 0) {
             mLoad.mRate = fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(key, "Map") == 0) {

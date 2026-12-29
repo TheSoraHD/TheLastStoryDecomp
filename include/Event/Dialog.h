@@ -25,7 +25,6 @@ struct DialogVec2_unk {
     float x, y;
 };
 
-
 namespace Event {
 
 // inferred: position of a balloon slot (fractions of the screen)

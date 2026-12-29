@@ -4,28 +4,14 @@
 #include "atn/Camera_unk.h"
 #include "atn/ColliBase.h"
 #include "game/GameTask.h"
+#include "sdk/mtx.h"
+#include "atn/PadRef_unk.h"
+#include <math.h>
+#include "math/TrigF_unk.h"
 
-extern "C" double sqrt(double x);
-extern "C" double cos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
-
-// inferred: weak copies of small inlines (getters of the pad, the camera and its rotation, cosine,
-// dot product, horizontal length, rotation setter); the original calls them out of line in
-// fn_801C346C (inline budget exceeded)
-inline void* GetPad_unk() {
-    return lbl_8087EF70;
-}
 // inferred: weak copies of another file (the original calls them out of line)
 inline atn::Camera* atn::RenderManager::fn_800F7258() {
     return &mCamera;
-}
-// inferred: weak copy 0x801C1060 (name from symbols.txt)
-inline float Cos_unk(float x) {
-    return cos(x);
 }
 extern "C" inline float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECDotProduct(&a, &b);
@@ -39,11 +25,7 @@ static inline atn::Vector3 GetDir_unk(const atn::Camera& camera) {
     return (camera.mTarget - camera.mPos).GetNormalize();
 }
 
-// inferred: the field task (lbl_8087F430)
-extern "C" GameTask* lbl_8087F430;
 
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 atn::Vector3 fn_8017C9AC(CharaTask* chara); // inferred: position of the character's eyes
 
 namespace chr {
@@ -58,7 +40,7 @@ void ControlMoveCursor::fn_801C3458(const CursorTarget_unk* target, float a, flo
     }
 }
 
-// inferred: the rotation matrices are raw Mtx viewed as atn::Matrix3x4 (as in ControlJumpAt): the
+// codegen: the rotation matrices are raw Mtx viewed as atn::Matrix3x4 (as in ControlJumpAt): the
 // original calls no constructor for them (no weak __ct__Q23atn9Matrix3x4Fv in the game), and this
 // function is over the inline budget (every inline is called)
 void ControlMoveCursor::fn_801C346C(const CursorTarget_unk* target, float maxDist, float maxRadius, float turn) {

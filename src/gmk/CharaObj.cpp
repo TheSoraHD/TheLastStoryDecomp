@@ -1,17 +1,15 @@
 #include "game/GameConfig_unk.h"
 #include "gmk/CharaObj.h"
+#include "gmk/GimmickHelpers_unk.h"
 // inferred: GmkChara is declared after CharaObj (its vtable comes first in .data)
 #include "gmk/GmkChara.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "std/string_members.h"
+#include "atn/FileList.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
-// inferred: plays a face motion on CharaTask::m1188
 namespace gmk {
-// inferred: creates the character of the file `path` (name invented). Also defined in gmk/CharaPathMove.cpp:
+// codegen: creates the character of the file `path` (name invented). Also defined in gmk/CharaPathMove.cpp:
 // inline in both files, its two empty names are weak .sdata objects emitted here (0x8087DFC0); in
 // CharaPathMove it is defined after its use and stays out of line (0x8043E134).
 inline GmkChara* CreateChara_unk(atn::Task* parent, const std::string& path) {
@@ -21,7 +19,6 @@ inline GmkChara* CreateChara_unk(atn::Task* parent, const std::string& path) {
     return 0;
 }
 }
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 namespace gmk {
 
@@ -87,7 +84,7 @@ int CharaObj::vf1C() {
 }
 
 void CharaObj::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     do {
         const char* field = csv.fn_8005B9CC();
@@ -141,12 +138,7 @@ int CharaObj::vf60() {
 void CharaObj::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
     group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
     group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
     group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);

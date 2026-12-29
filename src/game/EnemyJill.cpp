@@ -16,24 +16,25 @@
 #include "game/BattleTask.h"
 #include "game/GameUI.h"
 #include "game/GameChoiceWindow.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/DamageCalc_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" HitInfo_unk* fn_80219E6C(int id);
-// inferred: debug menu entries (as in gmk/SwingObject.cpp)
 #include "atn/RenderSetting_unk.h"
 #include "atn/Lerp_unk.h"
 #include "chr/ControlAttackBase.h"
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
+#include <stdlib.h>
 
-// inferred: const info (the load of info->m20 is scheduled into the prologue only through a const pointer)
+// codegen: const info (the load of info->m20 is scheduled into the prologue only through a const pointer)
 EnemyJill::EnemyJill(atn::Task* parent, const EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14CC(0), m14D0(0), m14D4(0), m14D8(0), m14DC(0),
       m14E8(0), m1570(-1), m1578(0), m157C(40), m1580(9.0f), m1584(0.3f), m1588(0.0f), m1590(0),
-      m1594(0), m1598(0), m159C(0), m15A0(0), m15A4(0), m15A8(6), m15AC(0), m1654(0), m1658(0), m165C(0), m17A0(0), m17BC(0), m17C0(0), m17C4(1) {
+      m1594(0), m1598(0), m159C(0), m15A0(0), m15A4(0), m15A8(6), m15AC(0), m1654(0), m1658(0), m165C(0), m17A0(0),
+      m17BC(0), m17C0(0), m17C4(1) {
     mFlag22 = 1;
     m14B0.vf0C("database/chara/special/db_enemy_jill.csv");
     atn::MindowsFolder* group = m158C.Load("EnemyJill");
@@ -160,39 +161,14 @@ void EnemyJill::fn_8032E3DC() {
     } while (csv.fn_8005BBF8());
 }
 
-extern "C" GameTask* lbl_8087F430;
-
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-#include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-
-// inferred: plays an effect on the model (name invented, as in game/Em002Skelton.cpp)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 
-// inferred: accessors kept out of line (weak copies of other files; C names)
-// inferred: field accessor (weak copy 0x80121F00; inlined unless the caller is over the inline budget)
+
+
+// codegen: accessors kept out of line (weak copies of other files; C names)
+// codegen: field accessor (weak copy 0x80121F00; inlined unless the caller is over the inline budget)
 extern "C" inline GameTask* fn_80121F00() {
-    return (GameTask*)lbl_8087F430;
+    return lbl_8087F430;
 }
 // inferred: input state of the field (0x80122550) with a byte flag at 0x910 and a value at 0x834 (weak
 // copies 0x8026616C/0x80266174 of game/Em201ZanGurgFinal.cpp); names invented
@@ -205,7 +181,6 @@ extern "C" inline void fn_80266174(GameCamera* input, int value) {
 extern "C" inline void fn_8032EC94(int* p) {
     *p = 0;
 }
-extern "C" PlayerManager* lbl_8087F8A0;
 extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
@@ -249,7 +224,9 @@ void EnemyJill::vf10() {
                 } else {
                     mStatus.m04 = (float)mStatus.mParamB.m84 * (0.05f + e->m08);
                     if (m14E8 != 0) {
-                        fn_8013A194()->fn_800FAB80(this, m14E8, fn_8013A194()->fn_800F8548(), &(const atn::Vector3&)(*mC58.mC4->fn_8013C38C() + mC58.mC4->fn_8014052C()), GetRot_unk(), 0, 30, -1, -1, 0.0f, 1.0f);
+                        fn_8013A194()->fn_800FAB80(this, m14E8, fn_8013A194()->fn_800F8548(),
+                            &(*mC58.mC4->fn_8013C38C() + mC58.mC4->fn_8014052C()), GetRot_unk(),
+                            0, 30, -1, -1, 0.0f, 1.0f);
                     }
                 }
                 m1570 = -1;
@@ -405,12 +382,6 @@ int EnemyJill::fn_8032F0EC() {
     return m58C != 6;
 }
 
-// inferred: collision world and its ray test (as in game/EnemyTrista.cpp)
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-
 int EnemyJill::fn_8032F204() {
     if (mC58.mC4 == 0) {
         return 0;
@@ -418,7 +389,7 @@ int EnemyJill::fn_8032F204() {
     ColliManager_unk* world;
     int result = 0;
     atn::Vector3 d = mC58.mC4->mPos - mPos;
-    if (PSVECMag(&d) > 45.0f) {
+    if (d.Length_unk() > 45.0f) {
         atn::Vector3 from(mPos);
         world = lbl_8087EE98;
         atn::Vector3 to(mC58.mC4->mPos);
@@ -443,16 +414,14 @@ int EnemyJill::fn_8032F314() {
     float base = 6.2831855f * (rand() % 1001 / 1000.0f) + -3.1415927f;
     CharaTask* target = mC58.mC4;
     atn::Vector3 to = target->mPos - mPos;
-    if (PSVECSquareMag(&to) < 0.0001f) {
+    if (to.LengthSq_unk() < 0.0001f) {
         to.Set_unk(0.0f, 0.0f, 1.0f);
     } else {
-        PSVECNormalize(&to, &to);
+        to.Normalize_unk();
     }
     for (i = 0; i < 8; i++) {
         atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', 0.7853982f * (float)i + base);
-        PSMTXMultVec(m, &dir, &dir);
+        RotateVec_unk(dir, 'y', 0.7853982f * (float)i + base);
         if (!(PSVECDotProduct(&dir, &to) > 0.8660254f)) {
             atn::Vector3 from(mPos);
             world = lbl_8087EE98;
@@ -472,17 +441,17 @@ int EnemyJill::fn_8032F314() {
 
 int EnemyJill::fn_8032F608() {
     atn::Vector3 d = mC58.mC4->mPos - mPos;
-    PSVECMag(&d);
+    d.Length_unk();
     if (m55C == 6) {
         return 0;
     }
-    if (mC58.mC4 != 0 && (mC58.mC4->mStatus.m0C & 0x20) == 0x20) {
+    if (mC58.mC4 != 0 && mC58.mC4->mStatus.IsState_unk(0x20)) {
         return 1;
     }
     return 0;
 }
 
-// inferred: function stripped by the linker (no caller left); only its constants remain in .sdata2 between
+// codegen: function stripped by the linker (no caller left); only its constants remain in .sdata2 between
 // those of fn_8032F314 and fn_8032F828 (3.1415927f, the ToRotation_unk constants and 57.295776f). Body and name
 // invented: what matters is the order of its literals (as CharaTask::Stripped1_unk)
 float EnemyJill::Stripped1_unk() {
@@ -491,7 +460,6 @@ float EnemyJill::Stripped1_unk() {
     return 57.295776f * (rot.y - y);
 }
 
-extern "C" GameUI* lbl_8087F490;
 
 void EnemyJill::fn_8032F6A8() {
     if (m15B4.mCount == 0) {
@@ -519,12 +487,12 @@ void EnemyJill::fn_8032F6A8() {
     }
 }
 
-// inferred: number of entries of a ring (name invented; read through an inline, found with the Val_unk probe)
+// inferred: number of entries of a ring (name invented; read through an inline)
 static inline unsigned int CountOf_unk(const JillRing_unk& ring) {
     return ring.mCount;
 }
 
-// inferred: the count of the history read through CountOf_unk, Pop_unk in both updates, the rate of the
+// codegen: the count of the history read through CountOf_unk, Pop_unk in both updates, the rate of the
 // history kept in `one` and the best index in `i` (register order of the original; from a regperm run)
 void EnemyJill::fn_8032F828() {
     float weights[5];
@@ -591,7 +559,7 @@ int EnemyJill::fn_8032FBF4() {
         return 0;
     }
     float ratio = mStatus.m04 / (float)mStatus.mParamB.m84;
-    for (int i = m14EC.mSize - 1; i >= 0; i--) {
+    for (int i = m14EC.size() - 1; i >= 0; i--) {
         JillEvent_unk& event = m14EC[(unsigned int)i];
         if (fn_80121F00()->fn_80370A78(event.m00) == 0 && ratio <= event.m08) {
             return 1;
@@ -602,14 +570,14 @@ int EnemyJill::fn_8032FBF4() {
 
 
 void EnemyJill::fn_8032FD30() {
-    JillEvent_unk* e = m14EC.mData;
-    for (unsigned int i = 0; i < m14EC.mSize; i++) {
+    JillEvent_unk* e = m14EC.begin();
+    for (unsigned int i = 0; i < m14EC.size(); i++) {
         if (fn_80121F00()->fn_80370A78(e->m00) == 0) {
             fn_80121F00()->fn_80370AE4(e->m00, 1);
             m1570 = i;
             m15B0.fn_800CB5C8(20, 0);
             m15B4.mCount = 0;
-            if (m1570 + 1 == m14EC.mSize) {
+            if (m1570 + 1 == m14EC.size()) {
                 m1578 = 1;
             }
             break;
@@ -642,7 +610,7 @@ void EnemyJill::fn_8032FDE8() {
         }
         mFC0 = mC58.mC4;
         fn_8016E970(3);
-        if (m17BC > 5 && (mStatus.m0C & 0x1000000) != 0x1000000) {
+        if (m17BC > 5 && !mStatus.IsState_unk(0x1000000)) {
             if (rand() % 3 < 2 && fn_8032F314()) {
                 m15A0 = 0;
                 SetState_unk(11);
@@ -663,7 +631,7 @@ void EnemyJill::fn_8032FDE8() {
 
 void EnemyJill::fn_8032FFF8() {
     if (m55C == 7) {
-        if ((mC58.mC4->mStatus.m0C & 0x20) == 0x20) {
+        if (mC58.mC4->mStatus.IsState_unk(0x20)) {
             ResetState_unk();
             m58C = 6;
         }
@@ -682,26 +650,11 @@ void EnemyJill::fn_8032FFF8() {
     }
 }
 
-extern "C" int fn_80041A28(int arg, CharaTask* chara, CharaTask* target); // inferred: kind of attack
-
-// inferred: turns toward the target by `t` of the angle and starts the normal attack (inlined twice in
-// fn_80330218; names invented)
-// inferred: angle from `from` toward `to` by `t` along the shortest way (name invented)
-static inline float LerpAngle_unk(float to, float from, float t) {
-    float d = to - from;
-    if (d > 3.1415927f) {
-        return t * (d - 6.2831855f) + from;
-    } else if (d < -3.1415927f) {
-        return t * (6.2831855f + d) + from;
-    }
-    return t * d + from;
-}
-
 inline void EnemyJill::TurnTo_unk(float t) {
     if (mC58.mC4 != 0) {
         atn::Vector3 dir = mC58.mC4->mPos - mPos;
-        if (!(atn::Abs_unk(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
-            PSVECNormalize(&dir, &dir);
+        if (!(atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f)) {
+            dir.Normalize_unk();
         }
         atn::Vector3 rot = dir.ToRotation_unk();
         float y = LerpAngle_unk(rot.y, mRot.y, t);
@@ -769,7 +722,7 @@ void EnemyJill::fn_80330218() {
         }
         break;
     case 7:
-        if ((mC58.mC4->mStatus.m0C & 0x20) == 0x20) {
+        if (mC58.mC4->mStatus.IsState_unk(0x20)) {
             ResetState_unk();
             m58C = 6;
         }
@@ -777,7 +730,7 @@ void EnemyJill::fn_80330218() {
             AttackTarget_unk(1.0f);
         } else {
             atn::Vector3 d = mC58.mC4->mPos - mPos;
-            if (PSVECMag(&d) < 25.0f) {
+            if (d.Length_unk() < 25.0f) {
                 AttackTarget_unk(1.0f);
             } else if (m14BC > 120) {
                 ResetState_unk();
@@ -793,14 +746,6 @@ void EnemyJill::fn_80330218() {
 }
 
 #include "game/GameCameraSetMode_unk.h"
-// inferred: as GameCamera::fn_8026610C, on the target itself (the original keeps its address for every field)
-static inline void LookAt_unk(GameCameraTarget_unk& t, const atn::Vector3& pos, float fovy, int keep) {
-    t.m01 = t.m00;
-    t.m00 = 1;
-    t.mPos = pos;
-    t.m24 = fovy;
-    t.m04 = keep != 0 ? t.m08 : 0;
-}
 
 void EnemyJill::fn_80330D74() {
     GameCamera* camera = &lbl_8087F430->mCamera;
@@ -823,7 +768,7 @@ void EnemyJill::fn_80330D74() {
                 mode->SetMode_unk(4, param);
                 atn::Vector3 look = mPos;
                 look.y += 25.0f;
-                LookAt_unk(camera->mTarget, look, 0.0f, 0);
+                SetCamTarget_unk(camera->mTarget, look, 0.0f, 0);
                 m14CC = 1;
             } else {
                 camera->m834 = this;
@@ -873,32 +818,6 @@ void EnemyJill::fn_80331094() {
     }
 }
 
-// inferred: identity rotated by z, y and x (name invented, as in game/ChaserNpc.cpp)
-inline void JillRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (rot.z != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.y != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.x != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-}
-
 // inferred: fires the hit `data` (names invented)
 inline void EnemyJill::FireHit_unk(HitInfo_unk* data) {
     lbl_8087F048->fn_800F8C6C(0, 0, this, data, m590, 0.0f, 10, m594);
@@ -907,7 +826,7 @@ inline void EnemyJill::FireHit_unk(HitInfo_unk* data) {
 void EnemyJill::fn_8033135C() {
     atn::Vector3 move(0.0f, 0.0f, 5.0f / mMotion.fn_80097D7C(0));
     atn::Matrix3x4 m;
-    JillRotZYX_unk(m, mRot);
+    SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &move, &move);
     mPos += move;
     if (m55C == 6) {
@@ -970,7 +889,6 @@ static inline void UpdateColorMatrix_unk(atn::RenderConfig* params, EnemyJill* j
     BlendColorMatrix_unk(params, jill, jill->m1574);
 }
 
-// logica revisada 2026-12-23
 void EnemyJill::fn_80331898() {
     if (m55C == 6) {
         if (mMotion.mTracks[0].m08 >= 10.0f) {
@@ -983,7 +901,6 @@ void EnemyJill::fn_80331898() {
     }
 }
 
-extern "C" double fmod(double x, double y);
 
 // inferred: starts the absorb (state 16) unless the target is already held (names invented)
 inline void EnemyJill::StartAbsorb_unk() {
@@ -1013,7 +930,7 @@ void EnemyJill::fn_80331DAC() {
             if (a < -180.0f) {
                 a += 360.0f;
             }
-            float dist = PSVECMag(&d);
+            float dist = d.Length_unk();
             if (-25.0f < a && a < 25.0f && dist < 40.0f) {
                 mC58.mC4->fn_8015C988(this, m14E4);
             }
@@ -1062,7 +979,7 @@ void EnemyJill::fn_803326C0() {
     SetStep_unk();
     m58C = 8;
     atn::Vector3 d = mC58.mC4->mPos - mPos;
-    if (PSVECMag(&d) < 25.0f) {
+    if (d.Length_unk() < 25.0f) {
         mFlag5 = 0;
         AttackTarget_unk(1.0f);
     } else {

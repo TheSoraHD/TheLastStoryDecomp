@@ -1,16 +1,13 @@
 #include <stdarg.h>
+#include <string.h>
+#include <wchar.h>
+#include "atn/Util_unk.h"
+#include "sdk/msl.h"
 
 // Wide string formatting of the game texts (a reduced swprintf: %s %c %b %o %x %d %f %%, flags '+'
 // and ' ', width/precision digits). Name of the file invented.
 
-extern "C" unsigned long wcslen(const wchar_t* s);
-extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-extern "C" void* memmove(void* dst, const void* src, unsigned long n);
-extern "C" wchar_t* wcscat(wchar_t* dst, const wchar_t* src);  // inferred: wcscat
-extern "C" int fn_800DC1DC(const wchar_t* s);                       // inferred: wide string to int
 extern "C" int fn_8006BA30();                                       // inferred: language of the game
-extern "C" wchar_t* itow(int value, wchar_t* buf, int radix);
 
 // inferred: pads the number `str` to the width written in `width` (the buffer is reused)
 extern "C" wchar_t* fn_800DD1EC(wchar_t* width, wchar_t* str) {
@@ -70,7 +67,7 @@ extern "C" wchar_t* fn_800DD2A8(wchar_t* width, wchar_t* str) {
 
 // inferred: formats `format` into `buf`; returns the number of characters
 extern "C" int fn_800DD3FC(wchar_t* buf, const wchar_t* format, ...) {
-    // inferred: C-style declarations at the top (their order gives the registers of the original)
+    // codegen: C-style declarations at the top (their order gives the registers of the original)
     va_list args;
     wchar_t tmp[0x40];
     wchar_t width[0x40];

@@ -6,6 +6,7 @@
 // what the device uses (their real layouts are in libs/nw4r, out of the game include path).
 
 #include "std/tree.h"
+#include "atn/Util_unk.h"
 #include "sdk/dvd.h"
 #include "atn/Memory.h"
 #include "atn/Array_unk.h"
@@ -20,7 +21,6 @@
 #include "nw4r/snd/DvdSoundArchive.h"
 #include "nw4r/snd/Sound3DEngine.h"
 
-extern "C" unsigned int fn_800DC6B4(const char*); // inferred: hash of a name
 struct ReverbPreset_unk; // inferred: reverb preset of the map (src/atn/AudioDevice.cpp)
 
 #include "atn/AudioMap_unk.h"
@@ -47,23 +47,15 @@ struct AudioFxPreset_unk {
     float m24;
 };
 
-
-extern "C" void OSLockMutex(OSMutex_unk* mutex);
-extern "C" void OSUnlockMutex(OSMutex_unk* mutex);
-
-
 // inferred: nw4r::ut::AutoMutexLock
 struct AutoMutexLock_unk {
-    AutoMutexLock_unk(OSMutex_unk& mutex) : mMutex(mutex) { OSLockMutex(&mMutex); }
+    AutoMutexLock_unk(OSMutex& mutex) : mMutex(mutex) { OSLockMutex(&mMutex); }
     ~AutoMutexLock_unk() { OSUnlockMutex(&mMutex); }
-    OSMutex_unk& mMutex;
+    OSMutex& mMutex;
 };
 
 namespace nw4r {
 namespace snd {
-
-class SoundHandle;
-
 
 class SoundSystem {
 public:
@@ -210,14 +202,12 @@ public:
     }
     bool IsValid() { return *(void**)&mFrameHeap != 0; }
 
-    OSMutex_unk mMutex;          // 0x04
+    OSMutex mMutex;          // 0x04
     detail::FrameHeap mFrameHeap; // 0x1C
 };
 
 } // namespace snd
 } // namespace nw4r
-
-
 
 namespace atn {
 
@@ -261,7 +251,6 @@ struct AudioPath_unk {
     int m00;
     std::string mPath;
 };
-
 
 } // namespace atn
 
@@ -342,7 +331,7 @@ public:
     }
     // inferred: index of the sound in the archive (name invented)
     int GetSoundIndex_unk(const char* name) { return GetSoundId_unk(name) - 1; }
-    // inferred: name invented; as an accessor its test is not reused by the one of GetSoundId_unk
+    // codegen: name invented; as an accessor its test is not reused by the one of GetSoundId_unk
     // (fn_80049268 reads m04 again)
     bool IsInit_unk() const { return m04 != 0; }
     // inferred: names invented (fn_80049B74, fn_80049C3C, fn_80049CDC)
@@ -397,7 +386,7 @@ public:
         }
         return false;
     }
-    // inferred: an extra bank is set (an accessor: the original reads m404 again in IsExtraLoading_unk)
+    // codegen: an extra bank is set (an accessor: the original reads m404 again in IsExtraLoading_unk)
     bool HasExtra_unk() const { return m404 != 0; }
     bool IsExtraLoading_unk() {
         if (m404 != 0 && mExtraBank.mState != 3 && mExtraBank.mState != 4) {
@@ -505,5 +494,7 @@ public:
 } // namespace atn
 
 extern "C" atn::AudioDevice* lbl_8087EE90; // inferred: the sound device
+
+extern "C" void fn_800463A8(); // inferred: creates the device
 
 #endif

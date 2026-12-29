@@ -1,4 +1,5 @@
 #include "gmk/MapLift.h"
+#include "macros.h"
 #include "atn/LH_Motion.h"
 #include "game/GameTask.h"
 #include "atn/LoadHandle.h"
@@ -13,21 +14,10 @@
 #include "game/MapPartsModel.h"
 #include "game/MapPartsLocatorSet.h"
 #include "game/MapInstance_unk.h"
-
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_802180A8(const char* s);   // inferred: motion id from its name
-// inferred: motion length (m08->m10)
-// inferred: pose of the node `node` of the motion at `frame`
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-
-
-extern "C" GameTask* lbl_8087F430;
-// inferred: places the gimmicks of a part (pointers in gmk/ArenaFloor.cpp; references here, the
-// offset is a temporary)
+#include "atn/Util_unk.h"
+#include <stdlib.h>
+#include "math/Constants_unk.h"
+#include "db/HairBackControl_unk.h"
 
 // inferred: column of a matrix (name invented)
 static inline atn::Vector3 Col_unk(const atn::Matrix3x4& m, int i) {
@@ -42,12 +32,11 @@ static inline void SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
 }
 
 // inferred: a macro (the inner maximum is evaluated twice)
-#define MAX_UNK(a, b) ((a) > (b) ? (a) : (b))
 // inferred: largest component (name invented)
 static inline float MaxAxis_unk(const atn::Vector3& v) {
-    return MAX_UNK(v.x, MAX_UNK(v.y, v.z));
+    return MAX(v.x, MAX(v.y, v.z));
 }
-// inferred: scale of one axis and of the three (two levels: order of the stack slots of the columns; names invented)
+// codegen: scale of one axis and of the three (two levels: order of the stack slots of the columns; names invented)
 static inline float AxisScale_unk(const atn::Matrix3x4& m, int i) {
     return Col_unk(m, i).Length_unk();
 }
@@ -105,16 +94,14 @@ static inline void* ModelOf_unk(MapPartsBase* part) {
 }
 
 int MapLift::vf0C() {
-    int count;
-    MapPartsBase* part;
     int n;
     MapTask* group = 0;
     if (lbl_8087F430 != 0) {
         group = lbl_8087F430->GetCurrentMap();
     }
-    if (fn_803EC91C() == 0 && group != 0 && (group->mFlags & 2) == 2) {
-        count = 0;
-        for (part = group->mParts; part != 0; part = part->mNext) {
+    if (fn_803EC91C() == 0 && group != 0 && group->IsFlag_unk(2)) {
+        int count = 0;
+        for (MapPartsBase* part = group->mParts; part != 0; part = part->mNext) {
             switch (part->mType) {
             case 0:
                 if (HasLocator_unk(static_cast<MapPartsModel*>(part)->mModel.fn_8008B130())) {
@@ -123,7 +110,7 @@ int MapLift::vf0C() {
                 break;
             case 4:
                 if (HasLocator_unk(static_cast<MapPartsLocatorSet*>(part)->mName.c_str())) {
-                    count += static_cast<MapPartsLocatorSet*>(part)->mInstances.mSize;
+                    count += static_cast<MapPartsLocatorSet*>(part)->mInstances.size();
                 }
                 break;
             case 5:
@@ -144,7 +131,7 @@ int MapLift::vf0C() {
             switch (part->mType) {
             case 0:
                 if (HasLocator_unk(ModelRR_unk(part).fn_8008B130())) {
-                    Entry_unk& e = mEntries.mData[n++];
+                    Entry_unk& e = mEntries[n++];
                     e.mType = 0;
                     e.mObject = ModelOf_unk(part);
                     e.mPos = ((atn::Matrix3x4*)static_cast<MapPartsModel*>(part)->mModel.mMtx.m)->GetTrans_unk();
@@ -155,7 +142,7 @@ int MapLift::vf0C() {
                     atn::ModelInstance* obj;
                     Entry_unk* e;
                     for (int i = 0; i < static_cast<MapPartsLocatorSet*>(part)->mInstances.mSize; i++) {
-                        obj = &static_cast<MapPartsLocatorSet*>(part)->mInstances.mData[i]->mInst;
+                        obj = &static_cast<MapPartsLocatorSet*>(part)->mInstances[i]->mInst;
                         e = &mEntries.mData[n];
                         e->mType = 1;
                         e->mObject = obj;
@@ -166,7 +153,7 @@ int MapLift::vf0C() {
                 break;
             case 5:
                 if (HasLocator_unk(static_cast<MapPartsGimmickLoc*>(part)->mFile.fn_80473F18())) {
-                    Entry_unk& e = mEntries.mData[n++];
+                    Entry_unk& e = mEntries[n++];
                     e.mType = 3;
                     e.mObject = part;
                     e.mPos = lbl_807C7030;
@@ -273,7 +260,7 @@ int MapLift::vf1C() {
 }
 
 void MapLift::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     int n = 0;
     do {
         const char* field = csv.fn_8005B9CC();
@@ -301,7 +288,7 @@ void MapLift::vf20() {
 }
 
 void MapLift::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -332,11 +319,11 @@ void MapLift::vf70(int state) {
 
 // inferred: the pointers are not const (the original loads the vectors after the stores)
 void MapLift::fn_8042AB58(atn::Vector3* pos, atn::Vector3* prev) {
-    for (unsigned int i = 0; i < mEntries.mSize; i++) {
-        Entry_unk& e = mEntries.mData[i];
+    for (unsigned int i = 0; i < mEntries.size(); i++) {
+        Entry_unk& e = mEntries[i];
         if (e.mType == 0) {
             atn::Model* const& model = (atn::Model*)e.mObject;
-            atn::Matrix3x4& mtx = *(atn::Matrix3x4*)model->mMtx.m;
+            atn::Matrix3x4& mtx = model->mMtx;
             atn::Matrix3x4 m(mtx);
             SetTrans_unk(m, e.mPos + *pos);
             mtx = m;

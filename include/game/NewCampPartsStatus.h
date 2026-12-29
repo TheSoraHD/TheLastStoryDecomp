@@ -24,7 +24,7 @@ struct NewCampStatusSkill_unk {
     const wchar_t* mText; // inferred: help text
 };
 
-// inferred: skills of a page (clear() and size() of the list are called out of line as
+// codegen: skills of a page (clear() and size() of the list are called out of line as
 // GameUICounter_unk::fn_803CF734 and fn_80372574)
 typedef atn::FixedArray_unk<NewCampStatusSkill_unk, 10> NewCampStatusSkillList_unk;
 

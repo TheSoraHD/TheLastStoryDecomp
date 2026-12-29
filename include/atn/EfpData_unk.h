@@ -7,7 +7,8 @@
 // inferred: effect of an effect sequence (.efp file, "Effect" block; 0x54 bytes, names invented)
 struct EfpElem_unk {
     EfpElem_unk()
-        : m00(1), mStart(0), mEnd(2000), mPos(0.0f, 0.0f, 0.0f), mRot(0.0f, 0.0f, 0.0f), mScale(1.0f), mColor1(1.0f), mColor2(1.0f), mColor3(1.0f), mColor0(1.0f), mParent(0),
+        : m00(1), mStart(0), mEnd(2000), mPos(0.0f, 0.0f, 0.0f), mRot(0.0f, 0.0f, 0.0f), mScale(1.0f), mColor1(1.0f),
+          mColor2(1.0f), mColor3(1.0f), mColor0(1.0f), mParent(0),
           mNode(0), m40(0), m44(-1) {}
     ~EfpElem_unk(); // 0x80243758
 
@@ -28,7 +29,7 @@ struct EfpElem_unk {
     atn::EffFile mLoader; // 0x48: the effect resource
 };
 
-// inferred: effect data built from the loaded file (0x14 bytes, functions at 0x8024373C-0x802441CC).
+// codegen: effect data built from the loaded file (0x14 bytes, functions at 0x8024373C-0x802441CC).
 // NOTE: atn/LH_Efp.cpp keeps its own definition with an atn::SimpleArray at 0x00: the destructor of
 // LoadEfp destroys that member inline after fn_802437C0, but here a member with a destructor makes
 // MWCC emit its weak copy after the constructor, which the original file does not have; so this

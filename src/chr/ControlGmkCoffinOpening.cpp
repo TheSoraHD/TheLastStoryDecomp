@@ -2,16 +2,12 @@
 #include "game/GameVoice.h"
 #include "game/CharaTask.h"
 #include <boost/bind.hpp>
-
-extern "C" double atan2(double y, double x);
+#include "game/CharaPos_unk.h"
+#include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 float lbl_8087DA08 = -0.5f; // inferred: ground height used by ControlGmkCoffinGetUp (.sdata, global)
 extern "C" void fn_80547708(void* arg, chr::GmkTarget_unk* target);
-
-// inferred: weak copy 0x8013C38C (address of the position), inlined here
-inline atn::Vector3* CharaTask::fn_8013C38C() {
-    return &mPos;
-}
 
 namespace chr {
 
@@ -23,10 +19,7 @@ ControlGmkCoffinOpening::ControlGmkCoffinOpening(Chara_unk* chara, const atn::Ve
     mChara->mPos = pos;
     mChara->mRot = atn::Vector3(0.0f, rotY, 0.0f);
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x231, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x231, 0, 0);
 }
 
 int ControlGmkCoffinOpening::vf0C() {
@@ -34,10 +27,7 @@ int ControlGmkCoffinOpening::vf0C() {
         Motion_unk* motion = &mChara->mMotion;
         float frame = motion->mTracks[0].m08;
         if (frame >= motion->fn_80097D7C(0)) {
-            motion->m34C = 1;
-            motion->mTracks[0].m20 = 1.0f;
-            motion->fn_80097C08(0, 0x232, 0.0f, 1, 0, 1, 0.1f);
-            motion->mTracks[0].m0C = 1.0f;
+            StartMotionB_unk(*motion, 0x232, 1, 0);
             mState = 1;
         }
     }
@@ -85,10 +75,8 @@ ControlGmkCoffinGetUp::ControlGmkCoffinGetUp(Chara_unk* chara, const atn::Vector
     motion->mTracks[0].m0C = 0.0f;
     mChara->mPos = pos;
     mChara->mRot = rot;
-    ((CharaTask*)mChara)->fn_80145334();
-    if (lbl_8087F498 != 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0xE, 0, 1.0f, 10.0f);
-    }
+    mChara->fn_80145334();
+    Speak_unk(this, 0xE);
 }
 
 int ControlGmkCoffinGetUp::vf0C() {
@@ -108,10 +96,7 @@ int ControlGmkCoffinGetUp::vf0C() {
             mChara->mColli.mFlags |= 1;
             mChara->fn_8015495C(0, 1, 1, 1);
             Motion_unk* m = &mChara->mMotion;
-            m->m34C = 1;
-            m->mTracks[0].m20 = 1.0f;
-            m->fn_80097C08(0, 2, 1.0f, 0, 0, 1, 0.1f);
-            m->mTracks[0].m0C = 1.0f;
+            BlendMotionB_unk(*m, 2, 1.0f, 0, 0);
             atn::Vector3 ofs(-16.0f, 0.0f, -18.0f);
             Mtx mtx;
             PSMTXRotRad(mtx, 'y', mChara->mRot.y);
@@ -119,7 +104,7 @@ int ControlGmkCoffinGetUp::vf0C() {
             Chara_unk* chara = mChara;
             atn::Vector3 np = chara->mPos + ofs;
             chara->mPos = np;
-            ((CharaTask*)mChara)->fn_80145334();
+            mChara->fn_80145334();
             return 1;
         }
         if (motion->mTracks[0].m08 >= 3.0f) {
@@ -135,10 +120,7 @@ ControlGmkTrapBat::ControlGmkTrapBat(Chara_unk* chara, float damage) : ControlBa
     chara->m58C = 0;
     mChara->m560 = 0x5E;
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x236, 0.0f, 1, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x236, 1, 0);
 }
 
 int ControlGmkTrapBat::vf0C() {
@@ -151,12 +133,12 @@ int ControlGmkTrapBat::vf0C() {
 }
 
 boost::function<void()> ControlGmkTrapBat::vf10() const {
-    if ((mChara->mStatus.m0C & 0x20) == 0x20) {
+    if (mChara->mStatus.IsState_unk(0x20)) {
         atn::Vector3 dir(0.0f, 0.0f, -0.01f);
         Mtx mtx;
         PSMTXRotRad(mtx, 'y', mChara->mRot.y);
         PSMTXMultVec(mtx, &dir, &dir);
-        return boost::bind(&CharaTask::fn_8015E7A0, (CharaTask*)mChara, dir, -1, false);
+        return boost::bind(&CharaTask::fn_8015E7A0, mChara, dir, -1, false);
     }
     return ControlBase::vf10();
 }
@@ -172,20 +154,11 @@ ControlGmkBreakArmor::ControlGmkBreakArmor(Chara_unk* chara, GmkTarget_unk* targ
         rot.y = dir.ToRotationZ_unk().y;
         mChara->mRot = rot;
     }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->HasC48_unk()) {
-        mChara->fn_80154344();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag31_unk(this);
+    LeaveC48_unk(this);
+    LeaveFlag6_unk(this);
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0xB, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0xB, 0, 0);
 }
 
 int ControlGmkBreakArmor::vf0C() {

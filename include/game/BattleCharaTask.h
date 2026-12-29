@@ -30,7 +30,7 @@ public:
     virtual void vfF0();
 
     void fn_800E2FE0(); // inferred: update (the body of vf10)
-    // inferred: weak copies 0x800F7FB4 and 0x801511C4 (names invented); member by member through a reference to
+    // codegen: weak copies 0x800F7FB4 and 0x801511C4 (names invented); member by member through a reference to
     // the record (with the implicit operator= of PlayerState_unk the inlined copies of GameTask fn_8036CC90 and
     // em005 vf40 change registers; written on m1470 directly, the copy of m0C in em005 vf40 swaps r5/r6)
     int GetM146C_unk() { return m146C; }
@@ -101,8 +101,8 @@ public:
     int m1468;
     int m146C;
     PlayerState_unk m1470; // inferred: pending state (fn_800E2FE0 runs it)
-    atn::Vector3 m148C; // inferred: copied from mColli.m3C
-    float m1498;        // inferred: copied from mColli.m54
+    atn::Vector3 m148C; // inferred: copied from mColli.mCapsule.mStart
+    float m1498;        // inferred: copied from mColli.mCapsule.mRadius
     float m149C;
     int m14A0;
     int m14A4;

@@ -7,13 +7,8 @@
 #include "game/ResHandle.h"
 #include "game/GameTask.h"
 #include "game/CharaTask.h"
-
-extern "C" char* strcpy(char* dst, const char* src);
-// inferred: plays the sound `name` at `pos`
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-class GameTask;
-extern "C" GameTask* lbl_8087F430;
+#include "game/PlayerManager.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 namespace gmk {
 
@@ -126,11 +121,11 @@ int TodomeCountUp::vf40(GimmickMsg_unk* msg) {
         m54 = msg->mType;
         break;
     case 3:
-        if ((void*)msg->m10 == mTarget && m54 == 2) {
+        if (msg->m10 == mTarget && m54 == 2) {
             fn_800C344C(mNames[mCount].mName, &msg->m10->mPos, 0, -1, 1.0f);
             mCount++;
             if (lbl_8087F430 != 0 && m104 > 0) {
-                ((GameTask*)lbl_8087F430)->fn_80370AE4(m104, mCount);
+                lbl_8087F430->fn_80370AE4(m104, mCount);
             }
         }
         break;
@@ -149,12 +144,7 @@ int TodomeCountUp::vf60() {
 void TodomeCountUp::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
     group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
 }
 

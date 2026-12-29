@@ -3,16 +3,7 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "db/StrategyAiTable_unk.h"
-
-extern "C" int atoi(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
-
+#include <stdlib.h>
 
 static const char sFileNameStr[] = "/boot/strategy_ai_table.csv";
 static const char* const sKinds[] = {"ATTACK", "GUARD", 0};
@@ -37,8 +28,8 @@ extern "C" void fn_8021CCC4() {
     if (sEntries == 0) {
         unsigned long size;
         StrategyAiEntry_unk* entry;
-        void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
-        csv.SetData((const char*)data, size);
+        char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+        csv.SetData(data, size);
         sCount = 0;
         while (csv.fn_8005BBF8() != 0) {
             if (*csv.fn_8005B9CC() != '\0') {
@@ -51,7 +42,7 @@ extern "C" void fn_8021CCC4() {
             sCount++;
         }
         sEntries = new ((MemoryTag)1, "", "", 0) StrategyAiEntry_unk[sCount];
-        csv.SetData((const char*)data, size);
+        csv.SetData(data, size);
         int i = 0;
         while (csv.fn_8005BBF8() != 0) {
             if (*csv.fn_8005B9CC() != '\0') {

@@ -19,35 +19,19 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "atn/EfpHandle_unk.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "sdk/msl.h"
+#include <stdlib.h>
+#include "game/CreateCamera_unk.h"
+#include "macros.h"
 
-extern "C" GameTask* lbl_8087F430; // inferred: the field
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int rand();
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" MP::Manager2* lbl_8087F610; // inferred: arena session
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-// inferred: db/OptionParts_unk.cpp
-struct OptionColorOut_unk;
-extern "C" void fn_8020C4C8(int* palettes, OptionParts_unk* parts, OptionColorOut_unk* out);
-extern "C" void fn_8020CC64(atn::Model* model, OptionParts_unk* parts, OptionColorOut_unk* out);
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
-extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
 
 // inferred: model of the parts every character wears under the item (slots 0 and 1 of a costume)
 static const char* const sBaseModels[4] = {"pc101_up_z.chr", "pc101_lo_z.chr", "", ""};
 
-// inferred: same inline as game/CharaTask.cpp (its literals are @STRING@ objects in .sdata)
-inline void CreateCamera_unk(atn::Model* model) {
-    model->m208.reset(new ((MemoryTag)6, "", "", 0) ModelCamera_unk());
-}
 
 namespace chr {
 
@@ -66,7 +50,7 @@ CharaEquip_unk::CharaEquip_unk(int slot, int id, int color, ::CharaTask* chara, 
         name = sBaseModels[m000];
         m424 = 0;
     }
-    if (((EquipParamEntry_unk*)m414)->fn_8020EF4C()) {
+    if (m414->fn_8020EF4C()) {
         if (slot != 0) {
             m010 = 1;
         } else {
@@ -405,15 +389,15 @@ void CharaEquip_unk::fn_80565568() {
             model->fn_80093D98(name.c_str(), show);
         }
         if (fn_80219558(m40C->m50) == 0) {
-            model->fn_8009373C("op_hane", !((EquipParamEntry_unk*)m414)->fn_8020EF4C());
+            model->fn_8009373C("op_hane", !m414->fn_8020EF4C());
         }
         if (fn_80219558(m40C->m50) == 1) {
-            model->fn_8009373C("op_necklace01", !((EquipParamEntry_unk*)m414)->fn_8020EF4C());
-            model->fn_8009373C("op_necklace02", !((EquipParamEntry_unk*)m414)->fn_8020EF4C());
+            model->fn_8009373C("op_necklace01", !m414->fn_8020EF4C());
+            model->fn_8009373C("op_necklace02", !m414->fn_8020EF4C());
         }
     }
 }
-// inferred: instantiated here: its "basic_string: out_of_range" follows the strings of fn_80565568 in the pool
+// codegen: instantiated here: its "basic_string: out_of_range" follows the strings of fn_80565568 in the pool
 // (the linker drops the copy), as in atn/FileList.cpp
 } // namespace chr
 
@@ -450,15 +434,10 @@ void CharaEquip_unk::fn_805659B4() {
     }
 }
 
-#define EQUIP_MAX(a, b) ((a) > (b) ? (a) : (b))
-
-static inline float Mag_unk(const atn::Vector3& v) {
-    return PSVECMag(&v);
-}
 
 // inferred: largest component (the largest scale of a matrix); name invented
 inline float MaxScale_unk(const atn::Vector3& scale) {
-    return EQUIP_MAX(scale.x, EQUIP_MAX(scale.y, scale.z));
+    return MAX(scale.x, MAX(scale.y, scale.z));
 }
 
 // inferred: scene of a model (its own, else the one of the renderer); name invented
@@ -470,7 +449,7 @@ inline atn::Scene* SceneOf_unk(atn::Model& model) {
 // gmk/ArenaFloor.cpp: the z column first)
 static inline float ColLen_unk(const atn::Matrix3x4& mtx, int i) {
     atn::Vector3 v(mtx.m[0][i], mtx.m[1][i], mtx.m[2][i]);
-    return PSVECMag(&v);
+    return v.Length_unk();
 }
 static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
     float sz = ColLen_unk(mtx, 2);
@@ -479,7 +458,7 @@ static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
     return MaxScale_unk(atn::Vector3(sx, sy, sz));
 }
 
-// inferred: the address of the character matrix is kept by a `const*const&` (r31 in the original); the scale
+// codegen: the address of the character matrix is kept by a `const*const&` (r31 in the original); the scale
 // through MaxScale_unk(mtx) (z column first) gives the stack of the original
 void CharaEquip_unk::fn_80565B98() {
     if (m024.mLods[0].m08 == 0) {
@@ -532,16 +511,16 @@ void CharaEquip_unk::fn_80565F34() {
     m024.fn_8008CD60();
 }
 
-// inferred: the three-argument Resize_unk (the original references its @STRING@ pair FiiPCc); the owner
+// codegen: the three-argument Resize_unk (the original references its @STRING@ pair FiiPCc); the owner
 // name is unused in release (invented). The model is the character's motion read directly (GetModel_unk
 // gives other registers).
 void CharaEquip_unk::fn_80566010() {
     if (m024.mLods[0].m08 != 0) {
-        int count = ((ModelData_unk*)m024.mLods[0].m08)->m44;
+        int count = m024.mLods[0].m08->m44;
         m3F8.Resize_unk(count, 6, "CharaEquip");
         atn::Model* model = &m40C->mMotion;
         for (int i = 0; i < count; i++) {
-            m3F8.mData[(unsigned int)i] = model->fn_800928B0(((ModelData_unk*)m024.mLods[0].m08)->m48[i]->m14, 0);
+            m3F8.mData[(unsigned int)i] = model->fn_800928B0(m024.mLods[0].m08->m48[i]->m14, 0);
         }
     }
 }

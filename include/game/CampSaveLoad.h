@@ -155,4 +155,6 @@ public:
     static MenuLoadTask* sInstance; // 0x8087F06C
 };
 
+extern "C" int lbl_8087D990; // inferred: last save slot (-1: none)
+
 #endif

@@ -4,6 +4,7 @@
 #include "game/CharaTask.h"
 #include "game/ResHandle.h"
 #include "atn/Lerp_unk.h"
+#include "game/MtxHelpers_unk.h"
 
 // inferred: debug menu entries; the last two arguments are a callback and its argument
 typedef void (*MenuCallback_unk)(void* arg);
@@ -28,7 +29,7 @@ CharaLook_unk::~CharaLook_unk() {}
 
 void CharaLook_unk::fn_801298EC(chr::Chara_unk* chara) {
     mChara = chara;
-    mNeck = ((atn::Model*)&chara->mMotion)->GetNodeNoByName("neck", 0);
+    mNeck = chara->mMotion.GetNodeNoByName("neck", 0);
 }
 
 void CharaLook_unk::fn_80129930(const atn::Vector3& pos, float speed) {
@@ -204,18 +205,10 @@ void CharaLook_unk::fn_80129A6C() {
     }
 }
 
-extern "C" int strcmp(const char* a, const char* b);
-
 // inferred: rotations used by the node hook; names invented
 inline atn::Matrix3x4 RotMtx_unk(char axis, float rad) {
     atn::Matrix3x4 r;
     PSMTXRotRad(r.m, axis, rad);
-    return r;
-}
-
-static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 r;
-    PSMTXConcat(a.m, b.m, r.m);
     return r;
 }
 
@@ -353,7 +346,7 @@ void fn_8012AC64(CharaLook_unk* look) {
     look->mSpeed = 1.0f;
     look->mEyeSpeed = 1.0f;
     look->fn_80129A6C();
-    ((atn::Model*)&look->mChara->mMotion)->CalcMatrixStack(atn::ModelNodeCallback_unk());
+    look->mChara->mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
     look->mSpeed = speed;
     look->mEyeSpeed = eyeSpeed;
 }

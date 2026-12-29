@@ -20,75 +20,36 @@
 #include "atn/DrawHelper.h"
 #include "game/GameTask.h"
 #include "game/HomeButtonMenu.h"
+#include "sdk/mtx.h"
+#include "sdk/gxvert.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
+#include "atn/FileList.h"
+#include "game/MenuHelpers_unk.h"
+#include "game/MtxHelpers_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int sprintf(char* buf, const char* format, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" int fn_8006BA30();                       // inferred: language (0 Japanese)
 namespace atn {
 class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;
 extern "C" void DVDSetAutoFatalMessaging(int enable);
 extern "C" int DVDGetDriveStatus();
 extern "C" atn::Task* lbl_8087F530; // inferred: root task
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 // inferred: view of HomeButtonMenu (game/HomeButtonMenu.cpp), only the members used here
 // HomeButtonMenu: game/HomeButtonMenu.h
 #include "atn/WPad_unk.h"
-extern "C" WPad_unk* lbl_8087F018; // inferred: input manager
 extern "C" int DVDCheckDisk();
 // inferred: arena (lbl_8087F610)
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610;
-extern "C" atn::net::Manager* lbl_8087F628;
 // inferred: sound, bgm, movie and field pauses
 #include "atn/VideoTHP.h"
 #include "atn/NandManager.h"
 #include "sdk/OSFont.h"
-extern "C" atn::VideoTHP* lbl_8087F010;
-extern "C" GameTask* lbl_8087F430;
-extern "C" atn::NandManager* lbl_8087EF68; // inferred: save manager
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-// GX and OS
-typedef float SysMtx[3][4];
-typedef float SysMtx44[4][4];
+// OS
 extern "C" unsigned short OSGetFontEncode();
 extern "C" int OSInitFont(OSFontHeader* font);
 extern "C" const char* OSGetFontTexture(const char* string, void** image, int* x, int* y, int* width);
-extern "C" void C_MTXOrtho(SysMtx44 m, float t, float b, float l, float r, float n, float f);
-extern "C" void GXSetProjection(SysMtx44 m, int type);
-extern "C" void PSMTXIdentity(SysMtx m);
-extern "C" void PSMTXScale(SysMtx m, float x, float y, float z);
-extern "C" void GXLoadPosMtxImm(SysMtx m, int id);
-extern "C" void GXSetCurrentMtx(int id);
-extern "C" void GXClearVtxDesc();
-extern "C" void GXSetVtxDesc(int attr, int type);
-extern "C" void GXSetVtxAttrFmt(int fmt, int attr, int cnt, int type, int frac);
-extern "C" void GXLoadTexObj(GXTexObj* obj, int id);
-extern "C" void GXBegin(int type, int fmt, unsigned short n);
-// inferred: write gather pipe of the GX FIFO (as in atn/LensFlare.cpp)
-union SysWGPipe_unk {
-    unsigned char u8;
-    short s16;
-    unsigned short u16;
-};
-#define GXWGFifo (*(volatile SysWGPipe_unk*)0xCC008000)
-// inferred: GX vertex helpers of the SDK (inline)
-inline void GXPosition3s16_unk(short x, short y, short z) {
-    GXWGFifo.s16 = x;
-    GXWGFifo.s16 = y;
-    GXWGFifo.s16 = z;
-}
-inline void GXTexCoord2s16_unk(short s, short t) {
-    GXWGFifo.s16 = s;
-    GXWGFifo.s16 = t;
-}
 // inferred: messages per language (6) and error (31), four lines each (generated from the data of the DOL;
 // the literals are in .rodata in this order, the empty one in .sdata2)
 static const char* const sMessages[6][31][4] = {
@@ -294,17 +255,6 @@ static const char* const sMessages[6][31][4] = {
 
 #include "game/ErrorManager.h"
 
-// inferred: setters of the layout panes (as in atn/D2A_Task.cpp; names invented)
-static inline void SetText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-static inline void SetParam_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
-static inline void SetRate_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-
 // inferred: panes of the message lines
 static const char* sLinePanes[] = {"select00_text", "select01_text", "select02_text", "string0007(1)"};
 static const char* sChoicePanes[] = {"select00_text", "select01_text"};
@@ -355,7 +305,7 @@ inline int IsSaving_unk(atn::NandManager* save) {
     return saving;
 }
 
-// inferred: draws a string with the OS font (name invented; as an inline the registers of the first loop
+// codegen: draws a string with the OS font (name invented; as an inline the registers of the first loop
 // come out as in the original)
 static inline void DrawString_unk(ErrorManager* m, const char* msg, int y) {
     char text[0x100];
@@ -369,14 +319,14 @@ static inline void DrawString_unk(ErrorManager* m, const char* msg, int y) {
         int cx;
         void* image;
         p = OSGetFontTexture(p, &image, &cx, &cy, &width);
-        // inferred: not get(); a reference to get() here emits its weak copy behind fn_803646C4 (the original has
+        // codegen: not get(); a reference to get() here emits its weak copy behind fn_803646C4 (the original has
         // it behind fn_80364BE8)
         OSFontHeader* font = (OSFontHeader*)&*m->mFont;
         GXTexObj obj;
         GXInitTexObj(&obj, image, font->sheetWidth, font->sheetHeight, font->sheetFormat, 0, 0, 0);
         GXInitTexObjLOD(&obj, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
         GXLoadTexObj(&obj, 0);
-        SysMtx mtx;
+        Mtx mtx;
         PSMTXScale(mtx, 1.0f / ((OSFontHeader*)&*m->mFont)->sheetWidth, 1.0f / ((OSFontHeader*)&*m->mFont)->sheetHeight, 1.0f);
         GXLoadTexMtxImm(mtx, 30, 1);
         GXSetNumTexGens(1);
@@ -411,7 +361,7 @@ void ErrorManager::fn_80363DBC() {
         mWindow->fn_800D246C(0);
         mWindow->mFlags |= 4;
         mWindow->mRepeat = 0;
-        SetParam_unk(&mWindow->mData.m10, "pos0001(1)", 4, -15000.0f);
+        SetPaneValue_unk(&mWindow->mData.m10, "pos0001(1)", 4, -15000.0f);
         mChoice->fn_800D246C(0);
         mChoice->mFlags |= 4;
         mChoice->mRepeat = 0;
@@ -499,7 +449,7 @@ void ErrorManager::fn_80363DBC() {
             for (int i = 0; i < 4; i++) {
                 wchar_t text[0x100];
                 fn_80363C28(text, sMessages[fn_8006BA30()][mError][i], 0x100);
-                SetText_unk(&mWindow->mData.m10, sLinePanes[i], text);
+                SetPaneText_unk(&mWindow->mData.m10, sLinePanes[i], text);
             }
             mWindow->mSpeed = 1.0f;
             mWindow->mFlags &= ~4;
@@ -583,11 +533,6 @@ void ErrorManager::fn_80363DBC() {
     }
 }
 
-// inferred: colour as 0xRRGGBBAA from four components in [0, 1] (name invented)
-static inline unsigned int ToU8_unk(float f) {
-    return f >= 1.0f ? 255 : (f <= 0.0f ? 0 : (unsigned int)(255.0f * f + 0.5f));
-}
-
 // inferred: colour converted with the ToU8_unk of this file (a temporary, like atn::Color::ToU32: its
 // slot goes below the pointer to member test as in the original). Name invented.
 struct ErrColor_unk {
@@ -598,22 +543,22 @@ struct ErrColor_unk {
         a = a_;
     }
     unsigned int ToARGB_unk() const {
-        unsigned int ur = ToU8_unk(r);
-        unsigned int ug = ToU8_unk(g);
-        unsigned int ub = ToU8_unk(b);
-        unsigned int ua = ToU8_unk(a);
+        unsigned int ur = ColorByte_unk(r);
+        unsigned int ug = ColorByte_unk(g);
+        unsigned int ub = ColorByte_unk(b);
+        unsigned int ua = ColorByte_unk(a);
         return (ua << 24) | (ur << 16) | (ug << 8) | ub;
     }
     float r, g, b, a;
 };
 
-// inferred: draws one line of the message with the OS font (name invented; DrawString_unk has to be inlined
+// codegen: draws one line of the message with the OS font (name invented; DrawString_unk has to be inlined
 // one level deeper for its locals to get the original registers and stack slots)
 static inline void DrawLine_unk(ErrorManager* m, const char* msg, int y) {
     DrawString_unk(m, msg, y);
 }
 
-// inferred: clears the screen before drawing the message with the OS font when the layouts are not available
+// codegen: clears the screen before drawing the message with the OS font when the layouts are not available
 // (name invented; gfx has to come from an inline for the loop registers to match)
 static inline atn::GraphicsDevice_unk* BeginFontDraw_unk() {
     atn::GraphicsDevice_unk* gfx;
@@ -664,10 +609,10 @@ void ErrorManager::fn_80364BE8() {
     }
     OSInitFont((OSFontHeader*)mFont.get());
     atn::GraphicsDevice_unk* gfx = lbl_8087EEE0;
-    SysMtx44 proj;
+    float proj[4][4];
     C_MTXOrtho(proj, 0.0f, gfx->mHeight, 0.0f, gfx->mWidth, 0.0f, -100.0f);
     GXSetProjection(proj, 1);
-    SysMtx mtx;
+    Mtx mtx;
     PSMTXIdentity(mtx);
     GXLoadPosMtxImm(mtx, 0);
     GXSetCurrentMtx(0);
@@ -694,14 +639,14 @@ void ErrorManager::fn_80364DB4(int x, int y, int s, int t) {
     short t0 = t;
     short t1 = t + ((OSFontHeader*)mFont.get())->cellHeight;
     GXBegin(0x80, 0, 4);
-    GXPosition3s16_unk(x0, y0, 0);
-    GXTexCoord2s16_unk(s0, t0);
-    GXPosition3s16_unk(x1, y0, 0);
-    GXTexCoord2s16_unk(s1, t0);
-    GXPosition3s16_unk(x1, y1, 0);
-    GXTexCoord2s16_unk(s1, t1);
-    GXPosition3s16_unk(x0, y1, 0);
-    GXTexCoord2s16_unk(s0, t1);
+    GXPosition3s16(x0, y0, 0);
+    GXTexCoord2s16(s0, t0);
+    GXPosition3s16(x1, y0, 0);
+    GXTexCoord2s16(s1, t0);
+    GXPosition3s16(x1, y1, 0);
+    GXTexCoord2s16(s1, t1);
+    GXPosition3s16(x0, y1, 0);
+    GXTexCoord2s16(s0, t1);
 }
 
 void ErrorManager::fn_80364E7C(int message) {
@@ -712,7 +657,7 @@ void ErrorManager::fn_80364E7C(int message) {
         for (int i = 0; i < 2; i++) {
             wchar_t text[0x100];
             fn_80363C28(text, sMessages[fn_8006BA30()][message][i], 0x100);
-            SetText_unk(&mChoice2->mData.m10, sChoicePanes[i], text);
+            SetPaneText_unk(&mChoice2->mData.m10, sChoicePanes[i], text);
         }
         mChoice2->mSpeed = 1.0f;
         mChoice2->mFrame = 0.0f;
@@ -726,7 +671,7 @@ void ErrorManager::fn_80364E7C(int message) {
         for (int i = 0; i < 4; i++) {
             wchar_t text[0x100];
             fn_80363C28(text, sMessages[fn_8006BA30()][message][i], 0x100);
-            SetText_unk(&mChoice->mData.m10, sLinePanes[i], text);
+            SetPaneText_unk(&mChoice->mData.m10, sLinePanes[i], text);
         }
         mChoice->mSpeed = 1.0f;
         mChoice->mFrame = 0.0f;
@@ -749,12 +694,12 @@ void ErrorManager::fn_8036503C() {
     } else {
         rect = choice->fn_801F4E8C(fn_800DC6B4("cursor_point1"));
     }
-    SetParam_unk(&mCursor->mData.m10, "cursor_pos", 0, rect.x);
-    SetParam_unk(&mCursor->mData.m10, "cursor_pos", 1, rect.y);
-    SetParam_unk(&mCursor->mData.m10, "cursor_pos", 4, rect.z);
-    SetRate_unk(&mCursor->mData.m10, "wRate", rect.w);
-    SetRate_unk(&mCursor->mData.m10, "hRate", rect.h);
-    void* pad = lbl_8087EF70;
+    SetPaneValue_unk(&mCursor->mData.m10, "cursor_pos", 0, rect.x);
+    SetPaneValue_unk(&mCursor->mData.m10, "cursor_pos", 1, rect.y);
+    SetPaneValue_unk(&mCursor->mData.m10, "cursor_pos", 4, rect.z);
+    SetPaneFloat_unk(&mCursor->mData.m10, "wRate", rect.w);
+    SetPaneFloat_unk(&mCursor->mData.m10, "hRate", rect.h);
+    Pad_unk* pad = lbl_8087EF70;
     if (pad == 0) {
         return;
     }

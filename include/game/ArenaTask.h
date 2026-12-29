@@ -1,8 +1,7 @@
 #ifndef GAME_ARENATASK_H
 #define GAME_ARENATASK_H
 
-#include "atn/D2A_Data.h"
-#include "atn/Task.h"
+#include "atn/D2A_Task.h"
 #include "game/CharaStatus.h"
 namespace gs {
 struct WarpPoint;
@@ -10,21 +9,6 @@ struct WarpPoint;
 class GameScene;
 
 class CharaTask;
-
-// inferred: animation task of the arena results (d2anime, made by fn_801F3FF8); names invented
-class ArenaAnim_unk : public atn::Task {
-public:
-    unsigned char m48[0x58 - 0x48];
-    atn::D2A_Layout_unk m58;        // 0x58: inferred: layout
-    unsigned char mA0[0xFC - 0xA0];
-    // inferred: flags as atn::D2A_Task::mLoop... (bitfields: the same bits on the Wii and on PC)
-    unsigned int mLoop : 1; // 0xFC
-    unsigned int mVisible : 1;
-    unsigned int mPlaying : 1;
-    unsigned int mRepeat : 1;
-    unsigned int mFC_rest : 28;
-    float m100;                     // 0x100: inferred: current frame
-};
 
 // inferred from __vt__9ArenaTask (0x80777358): counts the defeats of each team in the arena
 // battles and draws the score ("%d - %d")
@@ -87,7 +71,7 @@ public:
     int mScore1;               // 0x2AC: inferred: score of the other team
     int mTimer;                // 0x2B0: inferred: frames of the score zoom
     int mResult;               // 0x2B4
-    ArenaAnim_unk* mAnims[4];  // 0x2B8
+    atn::D2A_Task* mAnims[4];  // 0x2B8
     int mFirstResult;          // 0x2C8
     FixedArray_unk<Voice_unk, 8> mVoices[4]; // 0x2CC
     int mSe;                   // 0x3DC

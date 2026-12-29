@@ -53,7 +53,7 @@ public:
     MapArea* Find_unk(atn::Sphere sphere) { return FindArea(sphere); }
 
     static MapManager* instance_; // 0x8087F558
-    // inferred: weak getter (called with bl by Event::Manager, e.g. 0x80487510); name invented
+    // codegen: weak getter (called with bl by Event::Manager, e.g. 0x80487510); name invented
     static MapManager* GetInstance_unk() { return instance_; }
 
     atn::FixedArray_unk<MapTask*, 64> mMaps; // 0x48: atn::static_vector<MapTask*, 64> (DWARF)

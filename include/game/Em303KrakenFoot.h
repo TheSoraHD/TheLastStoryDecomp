@@ -13,6 +13,7 @@ struct WarpPoint;
 // inferred from __vt__15Em303KrakenFoot (0x80787120): leg of the kraken (Em302Kraken calls
 // fn_802E2328/fn_802E2360/fn_802E2468). Data file "/database/chara/special/" + db_name (default
 // "db_em303_00_00.csv").
+class Em302Kraken;
 class Em303KrakenFoot : public EnemyTask {
 public:
     Em303KrakenFoot(atn::Task* parent, EnemyInfo_unk* info);
@@ -53,7 +54,7 @@ public:
     int m14C0;
     int m14C4;
     float m14C8;
-    int m14CC;                // inferred: target character (stored as an int by fn_802E3E38)
+    CharaTask* m14CC;                // inferred: target character
     CharaTask* m14D0;         // inferred: caught character (released by vf40/fn_802E55B0)
     void* m14D4;              // inferred: node "catch_point"
     HitInfo_unk* m14D8;       // inferred: "SwingSkillId"
@@ -65,7 +66,7 @@ public:
     int m14F0;                // inferred: "CatchNotifyFlag" (SpecialFlag_unk: global flag, index)
     int m14F4;
     atn::EfpFile m14F8; // inferred: "/effect/ef_bd006.efp"
-    int m1504;                // inferred: the kraken (CharaTask*, set by fn_802E2468)
+    Em302Kraken* m1504;                // inferred: the kraken (set by fn_802E2468)
     ResHandle m1508;          // inferred: debug menu group
     int m150C;                // inferred: "DebugDisp"
 

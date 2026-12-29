@@ -4,12 +4,8 @@
 #include "std/string.h"
 #include "std/string_members.h"
 #include <boost/tokenizer.hpp>
-
-extern "C" int atoi(const char* s);
-extern "C" char* strchr(const char* s, int c);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-// inferred: copies a wide text to buf + pos and returns the next position (db/CharaIdTable_unk)
-extern "C" int fn_802089C4(const wchar_t** out, const wchar_t* src, wchar_t* buf, int pos);
+#include "atn/Util_unk.h"
+#include "db/CharaIdTable_unk.h"
 
 namespace atn {
 // inferred: degrees to radians (math/Vec.h has it inline; here it is called out of line and its
@@ -20,60 +16,60 @@ float DegToRad_unk(float deg);
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer_unk;
 
 void BulletParam_unk::fn_80219F84(atn::Csv* csv, int version, char* buf, wchar_t* texts, int* a, int* b) {
-    this->mId = atoi(csv->fn_8005B9CC());
+    mId = atoi(csv->fn_8005B9CC());
     // inferred: columns that are not used
     csv->fn_8005B9CC();
     csv->fn_8005B9CC();
     csv->fn_8005B9CC();
-    this->mKind = atoi(csv->fn_8005B9CC());
-    this->m10 = atoi(csv->fn_8005B9CC());
-    this->m03 = atoi(csv->fn_8005B9CC());
-    this->m02 = atoi(csv->fn_8005B9CC());
-    this->m14 = atoi(csv->fn_8005B9CC());
-    this->m18 = atoi(csv->fn_8005B9CC());
-    this->m1C = atoi(csv->fn_8005B9CC());
-    this->m20 = atoi(csv->fn_8005B9CC());
-    this->m28 = fn_800DC288(csv->fn_8005B9CC());
-    this->m2C = fn_800DC288(csv->fn_8005B9CC());
-    this->m30 = fn_800DC288(csv->fn_8005B9CC());
-    this->m34 = fn_800DC288(csv->fn_8005B9CC());
-    this->m38 = fn_800DC288(csv->fn_8005B9CC());
-    this->m3C = atoi(csv->fn_8005B9CC());
-    this->m40 = fn_800DC288(csv->fn_8005B9CC());
-    this->m44 = fn_800DC288(csv->fn_8005B9CC());
-    this->m48 = atoi(csv->fn_8005B9CC());
-    this->m4C = fn_800DC288(csv->fn_8005B9CC());
-    this->m50 = atn::DegToRad_unk(fn_800DC288(csv->fn_8005B9CC()));
-    this->m54 = fn_800DC288(csv->fn_8005B9CC());
-    this->m58 = fn_800DC288(csv->fn_8005B9CC());
-    this->m5C = atoi(csv->fn_8005B9CC());
-    this->m64 = atoi(csv->fn_8005B9CC());
-    this->m68 = atoi(csv->fn_8005B9CC());
-    this->m6C = atoi(csv->fn_8005B9CC());
+    mKind = atoi(csv->fn_8005B9CC());
+    m10 = atoi(csv->fn_8005B9CC());
+    m03 = atoi(csv->fn_8005B9CC());
+    m02 = atoi(csv->fn_8005B9CC());
+    m14 = atoi(csv->fn_8005B9CC());
+    m18 = atoi(csv->fn_8005B9CC());
+    m1C = atoi(csv->fn_8005B9CC());
+    m20 = atoi(csv->fn_8005B9CC());
+    m28 = fn_800DC288(csv->fn_8005B9CC());
+    m2C = fn_800DC288(csv->fn_8005B9CC());
+    m30 = fn_800DC288(csv->fn_8005B9CC());
+    m34 = fn_800DC288(csv->fn_8005B9CC());
+    m38 = fn_800DC288(csv->fn_8005B9CC());
+    m3C = atoi(csv->fn_8005B9CC());
+    m40 = fn_800DC288(csv->fn_8005B9CC());
+    m44 = fn_800DC288(csv->fn_8005B9CC());
+    m48 = atoi(csv->fn_8005B9CC());
+    m4C = fn_800DC288(csv->fn_8005B9CC());
+    m50 = atn::DegToRad_unk(fn_800DC288(csv->fn_8005B9CC()));
+    m54 = fn_800DC288(csv->fn_8005B9CC());
+    m58 = fn_800DC288(csv->fn_8005B9CC());
+    m5C = atoi(csv->fn_8005B9CC());
+    m64 = atoi(csv->fn_8005B9CC());
+    m68 = atoi(csv->fn_8005B9CC());
+    m6C = atoi(csv->fn_8005B9CC());
 
     std::string str;
     str = csv->fn_8005B9CC();
     Tokenizer_unk tok(str, boost::char_separator<char>(":"));
     int n = 0;
-    memset(this->m74, 0, sizeof(this->m74));
+    memset(m74, 0, sizeof(m74));
     for (Tokenizer_unk::iterator it = tok.begin(); it != tok.end() && n < 7; it++) {
-        this->m74[n] = fn_800DC288(it->c_str());
+        m74[n] = fn_800DC288(it->c_str());
         n++;
     }
 
     str = csv->fn_8005B9CC();
-    this->m90.mFlags = atoi(str.c_str());
+    m90.mFlags = atoi(str.c_str());
     const char* second = strchr(str.c_str(), ':');
     if (second != 0) {
-        this->m94 = atoi(second + 1);
+        m94 = atoi(second + 1);
     }
 
-    memset(this->m98, 0, sizeof(this->m98));
+    memset(m98, 0, sizeof(m98));
     str = csv->fn_8005B9CC();
     tok.assign(str, boost::char_separator<char>(":"));
     n = 0;
     for (Tokenizer_unk::iterator it = tok.begin(); it != tok.end() && n < 4; it++) {
-        this->m98[n] = atoi(it->c_str());
+        m98[n] = atoi(it->c_str());
         n++;
     }
 
@@ -83,14 +79,14 @@ void BulletParam_unk::fn_80219F84(atn::Csv* csv, int version, char* buf, wchar_t
     for (Tokenizer_unk::iterator it = tok.begin(); it != tok.end(); it++) {
     }
 
-    this->mA8 = atoi(csv->fn_8005B9CC());
+    mA8 = atoi(csv->fn_8005B9CC());
     // inferred: columns that are not used
     csv->fn_8005B9CC();
     csv->fn_8005B9CC();
     csv->fn_8005B9CC();
-    this->mAC = atoi(csv->fn_8005B9CC());
-    this->mB0 = atoi(csv->fn_8005B9CC());
-    this->m24 = atoi(csv->fn_8005B9CC());
+    mAC = atoi(csv->fn_8005B9CC());
+    mB0 = atoi(csv->fn_8005B9CC());
+    m24 = atoi(csv->fn_8005B9CC());
 }
 
 BulletParam_unk::BulletParam_unk() {
@@ -138,17 +134,16 @@ BulletParam_unk::BulletParam_unk() {
 }
 
 void BulletParam_unk::fn_8021A5F8(atn::CsvU* csv, int version, char* buf, wchar_t* texts, int* a, int* b) {
-    *b = fn_802089C4(&this->mName, csv->fn_8005B9CC(), texts, *b);
-    *b = fn_802089C4(&this->mText, csv->fn_8005B9CC(), texts, *b);
+    *b = fn_802089C4(&mName, csv->fn_8005B9CC(), texts, *b);
+    *b = fn_802089C4(&mText, csv->fn_8005B9CC(), texts, *b);
 }
-
 
 int BulletParam_unk::fn_8021A684() {
     return fn_8021A77C() || (fn_8021A888() && !fn_8021A9CC());
 }
 
 int BulletParam_unk::fn_8021A77C() {
-    return this != 0 && this->mKind == 0;
+    return this != 0 && mKind == 0;
 }
 
 int BulletParam_unk::fn_8021A7A0() {
@@ -156,27 +151,27 @@ int BulletParam_unk::fn_8021A7A0() {
 }
 
 int BulletParam_unk::fn_8021A888() {
-    return (this != 0 && this->mKind == 1) || fn_8021A960();
+    return (this != 0 && mKind == 1) || fn_8021A960();
 }
 
 int BulletParam_unk::fn_8021A8D0() {
-    return (this != 0 && this->mKind == 2) || fn_8021A984();
+    return (this != 0 && mKind == 2) || fn_8021A984();
 }
 
 int BulletParam_unk::fn_8021A918() {
-    return (this != 0 && this->mKind == 3) || fn_8021A9A8();
+    return (this != 0 && mKind == 3) || fn_8021A9A8();
 }
 
 int BulletParam_unk::fn_8021A960() {
-    return this != 0 && this->mKind == 4;
+    return this != 0 && mKind == 4;
 }
 
 int BulletParam_unk::fn_8021A984() {
-    return this != 0 && this->mKind == 5;
+    return this != 0 && mKind == 5;
 }
 
 int BulletParam_unk::fn_8021A9A8() {
-    return this != 0 && this->mKind == 6;
+    return this != 0 && mKind == 6;
 }
 
 int BulletParam_unk::fn_8021A9CC() {
@@ -184,5 +179,5 @@ int BulletParam_unk::fn_8021A9CC() {
 }
 
 int BulletParam_unk::fn_8021AA48() {
-    return fn_8021A8D0() && this != 0 && (this->mAC & 0x20) == 0x20;
+    return fn_8021A8D0() && this != 0 && (mAC & 0x20) == 0x20;
 }

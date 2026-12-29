@@ -1,22 +1,15 @@
 #include "game/Em209BigGolem.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/EffectManager.h"
 #include "game/Em209SmallGolem.h"
 #include "math/Vec.h"
 #include "math/VecAssign_unk.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-#include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
+#include "game/StartMotion_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/EnemySteps_unk.h"
 
-// inferred: node position (name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 
 Em209BigGolem::Em209BigGolem(atn::Task* parent, EnemyInfo_unk* info) : Em209SmallGolem(parent, info) {
     m1510 = 0x409;
@@ -36,18 +29,12 @@ void Em209BigGolem::vf40(HitMsg_unk* hit) {
     if (m55C == 6 && m560 >= 22 && m560 <= 23) {
         m58C = 0;
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_802CFAE4();
-        vf48();
-        fn_80178A6C();
-        fn_8015495C(0, 1, 1, 1);
-        fn_8016DA4C();
+        StopActions_unk(this);
         m58C = 2;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x2E, 0, 0);
         m574 = lbl_807C7030;
         m1434 = 30;
         vf9C(1);
@@ -55,19 +42,17 @@ void Em209BigGolem::vf40(HitMsg_unk* hit) {
 }
 
 
-// The chained assignment of a and GolemAssign_unk for b keep the copy registers (r3/r4) in order.
+// The chained assignment of a and the inline for b keep the copy registers (r3/r4) in order.
 void Em209BigGolem::vf20() {
     atn::Vector3 a;
     atn::Vector3 b;
     float radius = m5B0;
-    m620 = radius / 2.0f;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = radius / 2.0f;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     (a = mPos + m5A4).y += 0.8f * radius;
     atn::VecAssign_unk(b, GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1")));
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = radius;
+    SetCapsule_unk(mColli, a, b, radius);
 }
 
 void Em209BigGolem::vfEC() {
@@ -78,20 +63,7 @@ void Em209BigGolem::vfEC() {
                 if (m1434 == 30) {
                     fn_800EB7A0();
                 } else if (m1434 == 15) {
-                    Color4f_unk color;
-                    atn::Vector3 rot;
-                    atn::Vector3 pos;
-                    rot.x = 0.0f;
-                    rot.y = 0.0f;
-                    rot.z = 0.0f;
-                    pos.x = 0.0f;
-                    pos.y = 0.0f;
-                    pos.z = 0.0f;
-                    color.r = 1.0f;
-                    color.g = 1.0f;
-                    color.b = 1.0f;
-                    color.a = 1.0f;
-                    lbl_8087F3C0->fn_8023A8B4(&m1528, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                    PlayEffect_unk(&m1528, &mMotion);
                     vf9C(1);
                 }
                 m1434--;

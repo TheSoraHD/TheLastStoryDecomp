@@ -6,17 +6,9 @@
 #include "std/string_members.h"
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
-
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int atoi(const char* s);
-extern "C" double sqrt(double x);
-// inferred: bullets (as in gmk/LandMine.cpp)
-class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" GameConfig_unk* lbl_8087F0A8;
+#include "game/VecHelpers_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 EnemySeaLizerd::EnemySeaLizerd(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(120), m14C0(0), m14C4(0), m14C8(2), m14CC(0), m14D0(0),
@@ -126,11 +118,6 @@ void EnemySeaLizerd::vf10() {
     }
 }
 
-// inferred: position of a model node (name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 void EnemySeaLizerd::fn_80354DA4() {
     atn::Vector3 head = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     atn::Vector3 target(mC58.mC4->mPos);
@@ -155,7 +142,7 @@ static inline float Gravity_unk() {
     return -98.1f / (lbl_8087F0A8->m030 * lbl_8087F0A8->m030);
 }
 
-// inferred: speed of the bullet, read again for the final scale (name invented)
+// codegen: speed of the bullet, read again for the final scale (name invented)
 static inline float BulletSpeed_unk(HitInfo_unk* bullet) {
     return bullet->m4C;
 }
@@ -185,7 +172,7 @@ void EnemySeaLizerd::fn_80354EE4() {
             float time = dist / bullet->m4C;
             float vy = dir.y / time + -0.5f * time * Gravity_unk();
             dir.y = 0.0f;
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             float speed = bullet->m4C;
             dir.x *= speed;
             dir.y = vy;
@@ -206,9 +193,7 @@ void EnemySeaLizerd::fn_80354EE4() {
 inline atn::Vector3 GetFrontPos_unk(CharaTask* const& chara) {
     CharaTask* c = chara;
     atn::Vector3 offset(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', c->mRot.y);
-    PSMTXMultVec(m, &offset, &offset);
+    RotateVec_unk(offset, 'y', c->mRot.y);
     return chara->mPos + offset;
 }
 
@@ -246,18 +231,13 @@ void EnemySeaLizerd::fn_80355390() {
     lbl_8087F048->fn_8010A308(&from, &to, 5.0f);
 }
 
-// inferred: linear interpolation (name invented)
-static inline atn::Vector3 LerpBA_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
 void EnemySeaLizerd::vf28() {
     if (m58C == 6) {
         float frame = mMotion.mTracks[0].m08;
         float t = frame / mMotion.fn_80097D7C(0);
         atn::Model::Node_unk* node = &mMotion.m21C.mData[m524];
         atn::Vector3* v = &node->mPos;
-        mPos = *v + LerpBA_unk(m14E4, m14D8, t);
+        mPos = *v + LerpTo_unk(m14E4, m14D8, t);
         v->x = 0.0f;
         v->y = 0.0f;
         v->z = 0.0f;

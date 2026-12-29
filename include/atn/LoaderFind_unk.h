@@ -30,7 +30,7 @@ inline It __find_if2_unk(It first, It last, Pred pred) {
     return first;
 }
 
-// inferred: lookup of a resource by path hash. The early return gives the bne+b of 0x80472E5C; the result
+// codegen: lookup of a resource by path hash. The early return gives the bne+b of 0x80472E5C; the result
 // goes out through a reference so that it is written straight into the caller's variable (r30).
 template <class T>
 void Loader::Find_unk(T*& out, unsigned int hash) {

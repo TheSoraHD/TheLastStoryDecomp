@@ -38,7 +38,7 @@ typedef std::vector<PathChara_unk*> PathCharaList_unk;
 struct PathVecList_unk : public std::vector<atn::Vector3> {};
 struct PathData_unk {
     PathData_unk() : m00(0), m04(0.0f) {}
-    inline void fn_8043E07C(); // inferred: reset (weak, out of line)
+    inline void fn_8043E07C(); // codegen: reset (weak, out of line)
     int m00;
     float m04;
     atn::Vector3 m08;

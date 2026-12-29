@@ -55,5 +55,7 @@ extern "C" WeaponParamEntry_unk* fn_80206B70(int index);         // inferred: en
 extern "C" bool fn_80206B9C(int code);                           // inferred: whether an item code is a weapon
 extern "C" WeaponParamEntry_unk* fn_80206C50(int code);          // inferred: entry of an item code
 
+extern "C" void fn_80204E54();
+extern "C" void fn_80206F44();
 
 #endif

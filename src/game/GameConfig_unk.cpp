@@ -1,10 +1,10 @@
 #include "game/GameConfig_unk.h"
 #include "atn/MindowsCommon.h"
 #include "atn/Memory.h"
-extern "C" int sprintf(char* buf, const char* format, ...);
 #include "macros.h"
 #include "atn/Light_unk.h"
 #include "std/vector_object_unk.h"
+#include "sdk/msl.h"
 
 namespace std {
 
@@ -18,11 +18,8 @@ inline void vector<atn::Light>::__push_unk(size_type, const atn::Light& x) {
 
 #include "atn/SceneAddLight_unk.h" // after the specialization that it uses
 
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
 GameConfig_unk* lbl_8087F0A8; // inferred: the instance (.sbss of this unit, 0x8087F0A8)
 extern "C" int lbl_8087EED0; // inferred: profile layer (debug menu "Profile Layer")
-extern "C" void* __construct_array(void* array, void* ctor, void* dtor, unsigned long size, unsigned long count);
 
 // inferred: names of the IgnoreLongHate entries (debug menu "Hate/IgnoreLongHate")
 static const char* const sHateNames[10] = {"SP", "HM", "GG", "LZ", "UD", "GI", "BS", "RN", "MN", "DM"};
@@ -129,7 +126,7 @@ void DialogConfig_unk::fn_801856B8(void* menu) {
     }
 }
 
-// inferred: also inlined in fn_80186520; the out-of-line copy is unused (the linker drops it), but its
+// codegen: also inlined in fn_80186520; the out-of-line copy is unused (the linker drops it), but its
 // strings come before the ones of fn_80185AD4 in the pool
 void DifficultyParam_unk::Register_unk(void* group) {
     atn::MindowsFolder* folder = (atn::MindowsFolder*)group;

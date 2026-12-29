@@ -6,21 +6,10 @@
 #include "gmk/SeTable.h"
 #include "std/string.h"
 #include "std/string_members.h"
+#include "sdk/msl.h"
 #include <boost/tokenizer.hpp>
+#include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
-// inferred: loads a whole file / releases it
-extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int arg);
 
 static const char* const sKinds[5] = {"qu", "ql", "qg", "qw", "qs"};
 static const char* const sSlots[5] = {"up", "lo", "ga", "wa", "qs"};
@@ -41,8 +30,8 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer_unk;
 // inferred: loads /boot/equip_param.csv (and then the texts)
 extern "C" void fn_8020DF88() {
     unsigned long size = 0;
-    void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
-    atn::Csv csv((const char*)data, size);
+    char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+    atn::Csv csv(data, size);
     int count = 0;
     while (csv.fn_8005BBF8() != 0) {
         if (strcmp(csv.fn_8005B9CC(), "") == 0) {
@@ -52,7 +41,7 @@ extern "C" void fn_8020DF88() {
     count += 0x80;
     sEntries = new ((MemoryTag)3, "", "", 0) EquipParamEntry_unk[count];
     sCount = count;
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     int i = 0;
     while (csv.fn_8005BBF8() != 0) {
         if (strcmp(csv.fn_8005B9CC(), "") != 0) {
@@ -219,7 +208,7 @@ extern "C" EquipParamEntry_unk* fn_8020ED84(int kind, int id) {
             }
         }
     }
-    for (unsigned int i = 0; i < (unsigned int)sCount; i++) {
+    for (unsigned int i = 0; i < sCount; i++) {
         if (kind == sEntries[i].mKind && id == sEntries[i].mId) {
             return &sEntries[i];
         }
@@ -256,7 +245,7 @@ bool EquipParamEntry_unk::fn_8020EF4C() {
     if (this == 0) {
         return false;
     }
-    return (unsigned int)(this->mA8 - 8) <= 2;
+    return (unsigned int)(mA8 - 8) <= 2;
 }
 
 // inferred: item code of an entry
@@ -265,9 +254,9 @@ int EquipParamEntry_unk::fn_8020EF80() {
         return 0;
     }
     int code = 200000;
-    code += this->mKind * 1000;
-    code += this->mId % 1000;
-    code += this->mId / 1000 * 1000000;
+    code += mKind * 1000;
+    code += mId % 1000;
+    code += mId / 1000 * 1000000;
     return code;
 }
 
@@ -297,14 +286,14 @@ bool EquipParamEntry_unk::fn_8020F0AC(int slot) {
     case 2:
     case 6:
     case 4:
-        if (this->mA8 != 9 && this->mA8 != 10) {
+        if (mA8 != 9 && mA8 != 10) {
             result = true;
         }
         break;
     case 3:
     case 1:
     case 5:
-        if (this->mA8 != 8) {
+        if (mA8 != 8) {
             result = true;
         }
         break;

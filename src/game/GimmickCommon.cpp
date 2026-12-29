@@ -65,93 +65,32 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "game/TownTask.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include <stdlib.h>
+#include "gmk/GimmickMath_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" unsigned long strlen(const char* s);
-extern "C" char* strstr(const char* s, const char* find);
-extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" unsigned int fn_800DC6B4(const char* s);   // inferred: string hash
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" atn::Matrix3x4 lbl_807C7060;              // inferred: identity matrix
 
 #include "game/GameConfig_unk.h"
-extern "C" GameConfig_unk* lbl_8087F0A8;
+#include "sdk/msl.h"
+#include "game/MtxHelpers_unk.h"
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 #define __MIN_unk(a, b) ((a) < (b) ? (a) : (b))
-
-// inferred: rotation matrix z * y * x (inlined twice in 0x803ECBD4). Written out instead of
-// using __MtxRotate: the angle is read through the vector after the 0.0f constant is loaded,
-// and the rotation matrix is above the product on the stack.
-static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-}
-
-// inferred: sets the translation column (the arguments are read z first)
-static inline void __SetTrans_unk(atn::Matrix3x4& m, float x, float y, float z) {
-    m.m[0][3] = x;
-    m.m[1][3] = y;
-    m.m[2][3] = z;
-}
-
-static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
 
 // inferred: largest component
 inline float __MaxElem_unk(const atn::Vector3& v) {
     return __MAX_unk(v.x, __MAX_unk(v.y, v.z));
 }
 
-// inferred: float color (converted from/to GXColor)
-struct ColorF_unk {
-    ColorF_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
-    GXColor ToGX() const {
-        GXColor c;
-        c.r = (unsigned char)(255.0f * r);
-        c.g = (unsigned char)(255.0f * g);
-        c.b = (unsigned char)(255.0f * b);
-        c.a = (unsigned char)(255.0f * a);
-        return c;
-    }
-    float r, g, b, a;
-};
+#include "game/MatColor_unk.h"
 
 void GimmickMaterialFade_unk::fn_803EBC44(atn::CsvTab* csv, atn::Model* model) {
     mMaterial = model->fn_80092954(csv->fn_8005B9CC());
     if (mMaterial != 0) {
         mStart = atoi(csv->fn_8005B9CC());
         mLength = atoi(csv->fn_8005B9CC());
-        mFrom = ColorF_unk(mMaterial->mColor).a;
+        mFrom = MatColor_unk(mMaterial->mColor).a;
         mTo = fn_800DC288(csv->fn_8005B9CC());
         mMode = mMaterial->m4D;
     }
@@ -162,7 +101,7 @@ void GimmickMaterialFade_unk::fn_803EBD6C(atn::Model* model, const char* name, i
     if (mMaterial != 0) {
         mStart = start;
         mLength = length;
-        mFrom = ColorF_unk(mMaterial->mColor).a;
+        mFrom = MatColor_unk(mMaterial->mColor).a;
         mTo = to;
         mMode = mMaterial->m4D;
     }
@@ -182,7 +121,7 @@ void GimmickMaterialFade_unk::fn_803EBE74(atn::Model* model) {
             t = 1.0f - t;
         }
         float a = mFrom + t * (mTo - mFrom);
-        ColorF_unk color(mMaterial->mColor);
+        MatColor_unk color(mMaterial->mColor);
         color.a = a;
         mMaterial->mColor = color.ToGX();
         if (t > 0.0f) {
@@ -319,7 +258,7 @@ GimmickCommon::~GimmickCommon() {
     }
 }
 
-// inferred: the string pool has an extra NUL after each sprintf format of this unit (offsets
+// codegen: the string pool has an extra NUL after each sprintf format of this unit (offsets
 // 0x11, 0x92 and 0x9F of 0x80751DD0), so the formats are written with an explicit "\0"
 void GimmickCommon::fn_803EC758(char* name) {
     sprintf(name, "gm%03d_%03d_%04d\0", mId / 1000, mId % 1000, m4C);
@@ -452,17 +391,17 @@ void GimmickCommon::fn_803ECBD4(atn::Model* model, int callback) {
     atn::Matrix3x4 offset;
     __MakeRotation_unk(offset, m84);
     PSMTXConcat(offset.m, mtx.m, mtx.m);
-    __SetTrans_unk(mtx, m6C.x, m6C.y, m6C.z);
+    __SetTrans3_unk(mtx, m6C.x, m6C.y, m6C.z);
     __MtxCopy(model->mMtx.m, mtx.m);
     atn::Vector3 ax;
     atn::Vector3 ay;
     atn::Vector3 az;
-    __Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
-    float sz = PSVECMag(&az);
-    __Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
-    float sy = PSVECMag(&ay);
-    __Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
-    float sx = PSVECMag(&ax);
+    Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
+    float sz = az.Length_unk();
+    Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
+    float sy = ay.Length_unk();
+    Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
+    float sx = ax.Length_unk();
     atn::Vector3 s(sx, sy, sz);
     model->m54 = __MAX_unk(s.x, __MAX_unk(s.y, s.z));
     if (callback != 0) {
@@ -483,17 +422,17 @@ void GimmickCommon::fn_803ED0D4(atn::Model* model, int callback) {
     atn::Matrix3x4 offset;
     __MakeRotation_unk(offset, m84);
     PSMTXConcat(offset.m, mtx.m, mtx.m);
-    __SetTrans_unk(mtx, m6C.x, m6C.y, m6C.z);
+    __SetTrans3_unk(mtx, m6C.x, m6C.y, m6C.z);
     __MtxCopy(model->mMtx.m, mtx.m);
     atn::Vector3 ax;
     atn::Vector3 ay;
     atn::Vector3 az;
-    __Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
-    float sz = PSVECMag(&az);
-    __Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
-    float sy = PSVECMag(&ay);
-    __Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
-    float sx = PSVECMag(&ax);
+    Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
+    float sz = az.Length_unk();
+    Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
+    float sy = ay.Length_unk();
+    Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
+    float sx = ax.Length_unk();
     atn::Vector3 s(sx, sy, sz);
     model->m54 = __MAX_unk(s.x, __MAX_unk(s.y, s.z));
     if (callback != 0) {
@@ -511,7 +450,7 @@ void GimmickCommon::fn_803ED610(atn::Model* model) {
         model->fn_8008CD60();
         if (lbl_8087F0A8->mDrawGimmickName != 0) {
             atn::Vector3 d = atn::RenderManager::instance_->mCamera.mPos - m6C;
-            if (PSVECSquareMag(&d) < 90000.0f) {
+            if (d.LengthSq_unk() < 90000.0f) {
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(m6C);
                 if (0.0f < screen.z && screen.z < 1.0f) {
                     char name[0x20];
@@ -529,7 +468,7 @@ void GimmickCommon::fn_803ED774(atn::Model* model) {
     if (m9C != 0) {
         model->fn_8008CD60();
         if (lbl_8087F0A8->mDrawGimmickName != 0) {
-            if (PSVECSquareMag(&(atn::RenderManager::instance_->mCamera.mPos - m6C)) < 90000.0f) {
+            if ((atn::RenderManager::instance_->mCamera.mPos - m6C).LengthSq_unk() < 90000.0f) {
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(m6C);
                 if (0.0f < screen.z && screen.z < 1.0f) {
                     char text[0x20];
@@ -623,7 +562,7 @@ void GimmickCommon::fn_803EDB18(atn::Model* model) {
 }
 
 void GimmickCommon::fn_803EDCF4() {
-    if (PSVECSquareMag(&(atn::RenderManager::instance_->mCamera.mPos - m6C)) < 90000.0f) {
+    if ((atn::RenderManager::instance_->mCamera.mPos - m6C).LengthSq_unk() < 90000.0f) {
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(m6C);
         if (0.0f < screen.z && screen.z < 1.0f) {
             char text[0x20];
@@ -638,10 +577,10 @@ void GimmickCommon::fn_803EDCF4() {
 int GimmickCommon::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag) {
     if (vf60() != 0 && flag == 0) {
         atn::Vector3 d = m6C - *pos;
-        if (PSVECSquareMag(&d) > 400.0f) {
+        if (d.LengthSq_unk() > 400.0f) {
             return 0;
         }
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         return PSVECDotProduct(&d, dir) > 0.5f;
     }
     return 0;

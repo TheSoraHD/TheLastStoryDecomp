@@ -3,13 +3,10 @@
 #include "atn/Memory.h"
 #include "atn/LensFlare.h"
 
-extern "C" int atoi(const char* str);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int rand();
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
+#include <stdlib.h>
+#include "atn/EffectApi_unk.h"
 
 MapPartsEfp* MapPartsEfp::fn_804965EC(atn::Task* parent, int type, atn::CsvTab* csv) {
     if (parent != 0) {

@@ -3,19 +3,12 @@
 #include "atn/Memory.h"
 #include "atn/Array_unk.h"
 #include "std/vector.h"
-
-extern "C" int atoi(const char* s);
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
+#include "atn/Util_unk.h"
 
 #include "db/ArrowSet_unk.h"
+#include <stdlib.h>
 
-// inferred: reallocation of vector<int> (inlined in fn_80207310): the capacity read before the growth travels in a
+// codegen: reallocation of vector<int> (inlined in fn_80207310): the capacity read before the growth travels in a
 // one-field struct (r22 in the original, 0x80207544, ahead of the constants of the loop: with a plain local or a
 // reference it goes behind them). Same steps as the generic __insert_realloc_unk of std/vector.h
 namespace std {
@@ -29,9 +22,9 @@ static inline unsigned int __int_grow_unk(__int_cap_unk old, unsigned int n) {
     }
     unsigned int cap;
     if (old.mCap < __int_max_unk() / 3) {
-        cap = old.mCap + __vec_max_unk((unsigned int)((old.mCap + 1) * 3 / 5), n);
+        cap = old.mCap + __vec_max_unk((old.mCap + 1) * 3 / 5, n);
     } else if (old.mCap < __int_max_unk() / 3 * 2) {
-        cap = old.mCap + __vec_max_unk((unsigned int)((old.mCap + 1) / 2), n);
+        cap = old.mCap + __vec_max_unk((old.mCap + 1) / 2, n);
     } else {
         cap = __int_max_unk();
     }
@@ -42,13 +35,13 @@ static inline unsigned int __int_grow_unk(__int_cap_unk old, unsigned int n) {
 }
 template <>
 inline void vector<int>::__insert_realloc_unk(size_type n, const int& x) {
-    __vec_split_unk<int> buf(&this->mCap);
+    __vec_split_unk<int> buf(&mCap);
     __int_cap_unk old;
-    old.mCap = this->mCap;
-    size_type cap = __int_grow_unk(old, this->mSize + n - old.mCap);
+    old.mCap = mCap;
+    size_type cap = __int_grow_unk(old, mSize + n - old.mCap);
     buf.mData = __vec_alloc_sel_unk<int>::alloc(cap);
     buf.mCap = cap;
-    buf.mStart = this->mSize;
+    buf.mStart = mSize;
     buf.__append_copies_unk(n, x);
     __swap_out_unk(buf);
 }
@@ -68,8 +61,8 @@ static int sCount;
 extern "C" void fn_80207310() {
     if (sEntries == 0) {
         unsigned long size;
-        void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
-        atn::Csv csv((const char*)data, size);
+        char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+        atn::Csv csv(data, size);
         while (csv.fn_8005BBF8() != 0) {
             const char* field = csv.fn_8005B9CC();
             if (*field == '\0' || *field == ';') {
@@ -78,7 +71,7 @@ extern "C" void fn_80207310() {
             sCount++;
         }
         sEntries = new ((MemoryTag)3, "", "", 0) ArrowSetEntry_unk[sCount];
-        csv.SetData((const char*)data, size);
+        csv.SetData(data, size);
         int i = 0;
         while (csv.fn_8005BBF8() != 0) {
             const char* field = csv.fn_8005B9CC();
@@ -98,7 +91,7 @@ extern "C" void fn_80207310() {
             }
             entry->mValues.Resize_unk(values.size(), 1, 0);
             for (unsigned int j = 0; j < values.size(); j++) {
-                entry->mValues.mData[j] = values[j];
+                entry->mValues[j] = values[j];
             }
             i++;
         }

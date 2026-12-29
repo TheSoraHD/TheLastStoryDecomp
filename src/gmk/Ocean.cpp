@@ -1,27 +1,19 @@
 #include "gmk/Ocean.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "sdk/msl.h"
+#include <math.h>
+#include "gmk/GimmickMath_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" double sin(double x);
-extern "C" double modf(double x, double* ip);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 
 // inferred: the ocean being shown (read by the characters)
 static gmk::Ocean* sInstance;
 // inferred: size of a cell of the wave grid
 static float sGridSize = 45.455f;
 
-// inferred: translation matrix by value (name invented)
-static inline atn::Matrix3x4 TransMtx_unk(const atn::Vector3& v) {
-    atn::Matrix3x4 m;
-    PSMTXTrans(m.m, v.x, v.y, v.z);
-    return m;
-}
 
 namespace gmk {
 
@@ -48,9 +40,7 @@ namespace gmk {
 int Ocean::vf0C() {
     if (fn_803EC91C() == 0) {
         fn_803EDB18(&mModel);
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        UpdateMainModel_unk(this);
         sInstance = this;
         return 1;
     }
@@ -58,16 +48,12 @@ int Ocean::vf0C() {
 }
 
 void Ocean::vf10() {
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     fn_804186D8();
 }
 
 void Ocean::vf14() {
-    if (vf38() != 0) {
-        fn_803ED774(vf38());
-    }
+    DrawMainModel_unk(this);
 }
 
 int Ocean::vf1C() {
@@ -81,7 +67,7 @@ int Ocean::vf1C() {
 // The wave members are written through mWaves[state][index] each time (no reference): that gives the
 // order of the address computation of the original (same in gmk::FallingTower::vf20)
 void Ocean::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -96,7 +82,7 @@ void Ocean::vf20() {
             if (index <= 1) {
                 mWaves[state][index].mAmp = fn_800DC288(csv.fn_8005B9CC());
                 mWaves[state][index].mSpeed = fn_800DC288(csv.fn_8005B9CC());
-                mWaves[state][index].mPhase = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+                mWaves[state][index].mPhase = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
             }
         }
     } while (csv.fn_8005BBF8() != 0);
@@ -119,7 +105,7 @@ void Ocean::fn_804186D8() {
     }
     for (int i = 0; i < 2; i++) {
         if (nodes[i] > -1) {
-            MtxPtr mtx = mModel.mMtx.mNodes.mData[nodes[i]].m;
+            MtxPtr mtx = mModel.mMtx.mNodes[nodes[i]].m;
             *(atn::Matrix3x4*)mtx = TransMtx_unk(atn::Vector3(0.0f, heights[i], 0.0f));
             PSMTXConcat(mModel.mMtx.m, mtx, mtx);
         }
@@ -133,7 +119,7 @@ void Ocean::fn_804186D8() {
 inline float Bilinear_unk(const float* c, float u, float w) {
     return c[0] * ((1.0f - u) * (1.0f - w)) + c[1] * (u * (1.0f - w)) + c[2] * ((1.0f - u) * w) + c[3] * (u * w);
 }
-// inferred: index of the table of the wave, wrapped every four cells (name invented): the sum in the parameter gives the
+// codegen: index of the table of the wave, wrapped every four cells (name invented): the sum in the parameter gives the
 // registers r10 and r9 (0x80418A40, 0x80418A70)
 inline int WrapCell_unk(int i, int n) {
     i += n;
@@ -142,10 +128,9 @@ inline int WrapCell_unk(int i, int n) {
 
 // inferred: point of the sea surface under `pos` (the start of a segment)
 // `pos` is not const: its loads wait for the stores to the locals (0x80418924, 0x80418B80)
-// logica revisada 2026-12-23
 atn::Vector3 gmk::Ocean::fn_804188A0(atn::Vector3* pos) {
     atn::Vector3 origin(-1000.0f, 0.0f, -1000.0f);
-    atn::Matrix3x4 inv(*(atn::Matrix3x4*)this->mModel.mMtx.m);
+    atn::Matrix3x4 inv(mModel.mMtx);
     PSMTXInverse(inv.m, inv.m);
     atn::Vector3 local(*pos);
     PSMTXMultVec(inv.m, &local, &local);
@@ -168,11 +153,11 @@ atn::Vector3 gmk::Ocean::fn_804188A0(atn::Vector3* pos) {
     t = 0.0f >= t ? 0.0f : t;
     float y[2];
     int nodes[2];
-    nodes[0] = this->mModel.GetNodeNoByName("joint1", 0);
-    nodes[1] = this->mModel.GetNodeNoByName("joint2", 0);
+    nodes[0] = mModel.GetNodeNoByName("joint1", 0);
+    nodes[1] = mModel.GetNodeNoByName("joint2", 0);
     for (int i = 0; i < 2; i++) {
         if (nodes[i] > -1) {
-            y[i] = ((atn::Matrix3x4*)this->mModel.mMtx.mNodes.mData[nodes[i]].m)->GetTrans_unk().y;
+            y[i] = ((atn::Matrix3x4*)mModel.mMtx.mNodes[nodes[i]].m)->GetTrans_unk().y;
         }
     }
     float h = y[0] * t + y[1] * (1.0f - t);
@@ -198,24 +183,11 @@ void Ocean::vf70(int state) {
     }
 }
 
-// inferred: debug menu group of the gimmick in an inline (the pool address is then built before the
-// group is moved to r3, as in the original); name invented
-static inline atn::MindowsFolder* MenuGroup_unk(Ocean* self, atn::MindowsFolder* menu, char* name) {
-    if (self->mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        return self->mF0.mRes = menu->fn_8008937C(name);
-    }
-    return 0;
-}
-
 void Ocean::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
     atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
-    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
-    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80087994("isShow", &m9C, 0, 0);
+    AddBaseMenu_unk(this, group);
     group->fn_800874C8("locData", &m58, 0, 99, 1, 0, 0);
     mB0.fn_803F11F8(group);
     for (int i = 0; i < 2; i++) {

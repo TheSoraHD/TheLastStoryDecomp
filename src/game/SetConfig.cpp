@@ -4,11 +4,9 @@
 #include "atn/Memory.h"
 #include "atn/SoundManager.h"
 #include "string.h"
+#include "sdk/sc.h"
 
-extern "C" unsigned char SCGetSoundMode();
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 SetConfig* SetConfig::sInstance;
 
