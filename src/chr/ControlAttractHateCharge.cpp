@@ -13,6 +13,7 @@
 #include "MP/Manager2.h"
 #include "game/StartMotion_unk.h"
 #include "sdk/msl.h"
+#include "chr/ControlHelpers_unk.h"
 
 
 // inferred: RGBA colour (names invented)
@@ -110,9 +111,7 @@ ControlOverdrive::ControlOverdrive(Chara_unk* chara, int skill)
         buf[strlen(buf) - 1] = 0;
         fn_800C31F4(buf, 0, -1, 1.0f);
     }
-    if (lbl_8087F498 != 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x24, 0, 1.0f, 10.0f);
-    }
+    Speak_unk(this, 0x24);
     mChara->SetHit_unk(fn_80219E6C(mSkill));
 }
 

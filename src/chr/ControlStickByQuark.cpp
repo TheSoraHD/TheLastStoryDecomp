@@ -429,9 +429,7 @@ ControlThrustForKraken::ControlThrustForKraken(Chara_unk* chara, int kraken, con
     Motion_unk* m = &mChara->mMotion;
     BlendMotionB_unk(*m, 0x20D, 1.0f, 0, 1);
     m->mTracks[0].m08 = 23.0f;
-    if (lbl_8087F498 != 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
-    }
+    Speak_unk(this, 0x20);
 }
 
 // inferred: bullet of the thrust at the kraken from the weapon node; the rotation is the last argument
@@ -1059,9 +1057,7 @@ ControlThrown::ControlThrown(Chara_unk* chara, const atn::Vector3& target, int f
         m->fn_80097C08(0, 0x220, 0.0f, 1, 0, 1, 0.1f);
         mState = 1;
     }
-    if (lbl_8087F498 != 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x10, 0, 1.0f, 10.0f);
-    }
+    Speak_unk(this, 0x10);
 }
 
 // inferred: as CharaTask::fn_80139E9C, inlined (name invented)

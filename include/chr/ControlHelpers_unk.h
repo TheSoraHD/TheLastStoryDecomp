@@ -65,4 +65,11 @@ static inline void StopMove_unk(chr::ControlBase* control) {
     chara->m584 = 0.0f;
 }
 
+// inferred: makes the character speak `kind` (name invented)
+static inline void Speak_unk(chr::ControlBase* control, int kind) {
+    if (lbl_8087F498 != 0) {
+        lbl_8087F498->fn_803EA77C(control->mChara, kind, 0, 1.0f, 10.0f);
+    }
+}
+
 #endif

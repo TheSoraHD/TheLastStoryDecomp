@@ -550,9 +550,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(Chara_unk* chara, const atn::Vector
     if (lbl_8087F048 != 0) {
         lbl_8087F048->fn_8010653C(mChara, &mChara->mMotion);
     }
-    if (lbl_8087F498 != 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
-    }
+    Speak_unk(this, 0x20);
 }
 
 // inferred: height of a parabola of top `h` at s in [-1, 1] (the height by const&: f4/f5 of the original;
@@ -665,9 +663,7 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(Chara_unk* chara, const atn::
         buf[strlen(buf) - 1] = 0;
         fn_800C31F4(buf, 0, -1, 1.0f);
     }
-    if (lbl_8087F498 != 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x24, 0, 1.0f, 10.0f);
-    }
+    Speak_unk(this, 0x24);
 }
 
 // inferred: warps to the target point after frame 61 and attacks there

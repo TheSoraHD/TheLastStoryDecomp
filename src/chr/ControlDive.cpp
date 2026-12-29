@@ -169,9 +169,7 @@ int ControlStool::vf0C() {
 ControlSwapPos::ControlSwapPos(Chara_unk* chara, const atn::Vector3& dir) : ControlBase(chara), m08(dir), m14(0) {
     chara->m560 = 0x3F;
     PlayDiveMotion_unk(&mChara->mMotion, 0x62, 1.0f);
-    if (lbl_8087F498 != 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0xC, 0, 1.0f, 10.0f);
-    }
+    Speak_unk(this, 0xC);
 }
 
 // The position and rotation are stored through the accessors 0x8013C38C and 0x8012A1B8.
@@ -236,9 +234,7 @@ ControlBackStep::ControlBackStep(Chara_unk* chara, const atn::Vector3& dir, int 
     if (dir2.LengthSq_unk() > 0.00001f) {
         mChara->mRot = dir2.ToRotation_unk();
     }
-    if (lbl_8087F498 != 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0xC, 0, 1.0f, 10.0f);
-    }
+    Speak_unk(this, 0xC);
 }
 
 int ControlBackStep::vf0C() {

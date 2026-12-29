@@ -76,9 +76,7 @@ ControlGmkCoffinGetUp::ControlGmkCoffinGetUp(Chara_unk* chara, const atn::Vector
     mChara->mPos = pos;
     mChara->mRot = rot;
     mChara->fn_80145334();
-    if (lbl_8087F498 != 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0xE, 0, 1.0f, 10.0f);
-    }
+    Speak_unk(this, 0xE);
 }
 
 int ControlGmkCoffinGetUp::vf0C() {
