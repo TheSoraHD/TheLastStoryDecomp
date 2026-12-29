@@ -1,6 +1,7 @@
 // atn/Pad_unk.cpp: interfaz de mando del juego sobre el gestor de Wii Remote (nombre de fichero
 // inventado). Traduce puerto/boton/eje del juego a los del gestor (lbl_8087F018, atn/WPad_unk.cpp).
 #include "atn/Memory.h"
+#include "atn/Pad_unk.h"
 
 // the Wii Remote manager (lbl_8087F018, 0x40F8 bytes, created by fn_800DDA70): its per-port flags mFlags (bit 0
 // classic controller, bit 1 nunchuk?) are written with masks by atn/WPad_unk.cpp and read the same way here
@@ -13,8 +14,6 @@ inline unsigned int FlagBit1_unk(const WPad_unk* wpad, int port) {
     return (wpad->mFlags[port] >> 1) & 1;
 }
 
-// inferred: game pad (empty object created by fn_800A5508); the methods do not use `this`
-struct Pad_unk {};
 
 
 // inferred: port, button and axis translation tables

@@ -13,8 +13,7 @@ static inline float CosF_unk(float x) { return cos(x); }
 static inline float BlurWidth_unk(const atn::RenderConfig* r) { return r->m418; }
 static inline float BlurHeight_unk(const atn::RenderConfig* r) { return r->m41C; }
 #include "atn/PostFxManager.h"
-extern "C" void fn_800A981C(GXTexObj* src, void* dst, int width, int height, int format, void* arg5, int arg6,
-                            float offsetX, float offsetY); // inferred: directional blur pass
+#include "atn/PostFx.h"
 
 namespace atn {
 

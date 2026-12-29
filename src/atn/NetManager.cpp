@@ -99,7 +99,7 @@ extern "C" int fn_806B0EB0(unsigned char** aids);
 extern "C" int fn_806B1170(unsigned char aid);
 extern "C" void DWC_AddMatchKeyInt(int arg, const char* key, int* value);
 extern "C" void DWC_AddMatchKeyString(int arg, const char* key, const char* value);
-extern "C" int fn_806B3C20();
+extern "C" unsigned long fn_806B3C20();
 extern "C" int DWC_RequestSuspendMatchAsync(int open, void (*cb)(int result, int open, void* param), void* param);
 extern "C" int DWCi_IsMatchingSuspended();
 extern "C" void fn_806CE060(unsigned long value);

@@ -17,19 +17,18 @@ using atn::Vector3;
 
 // inferred: the third query shape (vf14) has the layout of a capsule (two points and a radius): a
 // swept sphere
-typedef ColliCapsuleShape_unk ColliSweepShape_unk;
 
 extern "C" int fn_80059BAC(ColliResult_unk* results, int max, const ColliSphereShape_unk* s, ColliObjNode_unk* node,
                            const Matrix3x4* mtx, const Vector3* scale, unsigned int mask, int attr);
 extern "C" int fn_8005A0D4(ColliResult_unk* results, int max, const ColliCapsuleShape_unk* c, ColliObjNode_unk* node,
                            const Matrix3x4* mtx, const Vector3* scale, unsigned int mask, int attr);
-extern "C" int fn_8005A5FC(ColliResult_unk* results, int max, const ColliSweepShape_unk* b, ColliObjNode_unk* node,
+extern "C" int fn_8005A5FC(ColliResult_unk* results, int max, const ColliCapsuleShape_unk* b, ColliObjNode_unk* node,
                            const Matrix3x4* mtx, const Vector3* scale, unsigned int mask, int attr);
 extern "C" int fn_8005AADC(ColliResult_unk* results, int max, const ColliSphereShape_unk* s, ColliTreeNode_unk* node,
                            unsigned int mask, int attr);
 extern "C" int fn_8005AD7C(ColliResult_unk* results, int max, const ColliCapsuleShape_unk* c, ColliTreeNode_unk* node,
                            unsigned int mask, int attr);
-extern "C" int fn_8005B064(ColliResult_unk* results, int max, const ColliSweepShape_unk* b, ColliTreeNode_unk* node,
+extern "C" int fn_8005B064(ColliResult_unk* results, int max, const ColliCapsuleShape_unk* b, ColliTreeNode_unk* node,
                            unsigned int mask, int attr);
 
 // inferred: the attribute passes the query filter (no flag of the mask, any or the same id)
@@ -156,7 +155,7 @@ extern "C" int fn_80059784(ColliResult_unk* results, int max, const ColliCapsule
     return n;
 }
 
-extern "C" int fn_80059A40(ColliResult_unk* results, int max, const ColliSweepShape_unk* b, ColliObjTriList_unk* list,
+extern "C" int fn_80059A40(ColliResult_unk* results, int max, const ColliCapsuleShape_unk* b, ColliObjTriList_unk* list,
                            const Matrix3x4* mtx, const ColliSphereShape_unk* bound, unsigned int mask, int attr,
                            float scale) {
     if (list->mTriangles == 0) {
@@ -265,7 +264,7 @@ inline int __TestCapsuleList_unk(ColliResult_unk* results, int max, const ColliC
     return fn_80059784(results, max, cap, list, &m, &bound, mask, attr, k);
 }
 
-inline int __TestSweepList_unk(ColliResult_unk* results, int max, const ColliSweepShape_unk* b,
+inline int __TestSweepList_unk(ColliResult_unk* results, int max, const ColliCapsuleShape_unk* b,
                                ColliObjTriList_unk* list, const Matrix3x4& m, float k, unsigned int mask, int attr) {
     ColliSphereShape_unk bound;
     Vector3 c;
@@ -373,7 +372,7 @@ extern "C" int fn_8005A0D4(ColliResult_unk* results, int max, const ColliCapsule
     return n;
 }
 
-extern "C" int fn_8005A5AC(ColliResult_unk* results, int max, const ColliSweepShape_unk* b, ColliObjData_unk* object,
+extern "C" int fn_8005A5AC(ColliResult_unk* results, int max, const ColliCapsuleShape_unk* b, ColliObjData_unk* object,
                            const Matrix3x4* mtx, unsigned int mask, int attr) {
     if (object == 0) {
         return 0;
@@ -382,7 +381,7 @@ extern "C" int fn_8005A5AC(ColliResult_unk* results, int max, const ColliSweepSh
     return fn_8005A5FC(results, max, b, object->mRoot, mtx, &scale, mask, attr);
 }
 
-extern "C" int fn_8005A5FC(ColliResult_unk* results, int max, const ColliSweepShape_unk* b, ColliObjNode_unk* node,
+extern "C" int fn_8005A5FC(ColliResult_unk* results, int max, const ColliCapsuleShape_unk* b, ColliObjNode_unk* node,
                            const Matrix3x4* mtx, const Vector3* scale, unsigned int mask, int attr) {
     int n = 0;
     while (node != 0) {
@@ -595,7 +594,7 @@ extern "C" int fn_8005AD7C(ColliResult_unk* results, int max, const ColliCapsule
 }
 
 // inferred: the swept sphere touches the box of the node
-inline bool __SweepInNode_unk(const ColliTreeNode_unk* node, const ColliSweepShape_unk* b) {
+inline bool __SweepInNode_unk(const ColliTreeNode_unk* node, const ColliCapsuleShape_unk* b) {
     if (node->mBox[0].x > b->mStart.x + b->mRadius && node->mBox[0].x > b->mEnd.x + b->mRadius) {
         return false;
     }
@@ -617,7 +616,7 @@ inline bool __SweepInNode_unk(const ColliTreeNode_unk* node, const ColliSweepSha
     return true;
 }
 
-inline bool __SweepInRangeZ_unk(float min, float max, const ColliSweepShape_unk* b) {
+inline bool __SweepInRangeZ_unk(float min, float max, const ColliCapsuleShape_unk* b) {
     if (min > b->mStart.z + b->mRadius && min > b->mEnd.z + b->mRadius) {
         return false;
     }
@@ -627,12 +626,12 @@ inline bool __SweepInRangeZ_unk(float min, float max, const ColliSweepShape_unk*
     return true;
 }
 
-extern "C" int fn_8005B05C(ColliResult_unk* results, int max, const ColliSweepShape_unk* b, ColliTreeHeader_unk* tree,
+extern "C" int fn_8005B05C(ColliResult_unk* results, int max, const ColliCapsuleShape_unk* b, ColliTreeHeader_unk* tree,
                            unsigned int mask, int attr) {
     return fn_8005B064(results, max, b, tree->mRoot, mask, attr);
 }
 
-extern "C" int fn_8005B064(ColliResult_unk* results, int max, const ColliSweepShape_unk* b, ColliTreeNode_unk* node,
+extern "C" int fn_8005B064(ColliResult_unk* results, int max, const ColliCapsuleShape_unk* b, ColliTreeNode_unk* node,
                            unsigned int mask, int attr) {
     int n = 0;
     if (__SweepInNode_unk(node, b)) {

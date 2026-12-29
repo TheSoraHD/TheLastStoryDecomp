@@ -696,12 +696,12 @@ static inline bool PPAddRequestM_unk(unsigned char a, int b, unsigned char c) {
 static inline MpFriendList_unk* PPFriendList_unk() {
     return &lbl_8087F628->mFriendList;
 }
-extern "C" void fn_8026607C(void* mgr, void* efp, void* owner, int arg);
-extern "C" void fn_800F7FA8(void* mgr, void* owner, int id);
+extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* owner, int arg);
+extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int id);
 extern "C" atn::RenderConfig* fn_802F0990();
 extern "C" atn::Task* fn_8036635C();
-extern "C" inline void* fn_8000D9E8() {
-    return lbl_8087F8A0;
+extern "C" inline PlayerManager* fn_8000D9E8() {
+    return (PlayerManager*)lbl_8087F8A0;
 }
 #include "db/WeaponParam_unk.h"
 #include "chr/CharaEquip_unk.h"
@@ -1231,7 +1231,7 @@ inline atn::net::NetRanking_unk* CreateRanking_unk() {
 extern WPad_unk* lbl_8087F018; // inferred: Wii Remote manager (defined in atn/WPad_unk.cpp)
 extern "C" MP::PacketPackMP* lbl_8087F62C; // inferred: copy of lbl_8087F61C
 extern "C" int lbl_8087F630;              // inferred: forced id of the session (local play when 0)
-extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg); // inferred: listener of the characters
+extern "C" void fn_804EB934(const int kind, CharaTask* chara, void* arg); // inferred: listener of the characters
 extern "C" void fn_804F60D4(void* arg, void* value);
 extern "C" void fn_804F60D8(void* arg, void* value);
 extern "C" void fn_804F60DC(void* arg, void* value);
@@ -1241,7 +1241,7 @@ void* fn_8050CFC8(void* arg); // inferred: main function of the network thread (
 } // namespace net
 } // namespace atn
 
-extern "C" void itow(int value, wchar_t* buf, int radix);
+extern "C" wchar_t* itow(int value, wchar_t* buf, int radix);
 // inferred: names shown by the network debug page fn_804F8464 (inline members: each literal is its own object
 // in .data in the original)
 struct PPDebugNames_unk {
@@ -2288,7 +2288,7 @@ void MP::Manager2::vf10() {
         if (mgr->fn_804DF404() == 0) {
             PPPlayer_unk* own = mgr->fn_804EB870();
             if (own != 0) {
-                own->mRef.mChara = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
+                own->mRef.mChara = fn_8000D9E8()->GetHead_unk();
                 own->mRef.mChara->fn_804D63A8(1);
                 own->mFlags.m27 = 1;
             }
@@ -2566,7 +2566,7 @@ void MP::Manager2::vf10() {
                 mgr->fn_804DA48C(6);
                 mgr->m9768 = 1;
             }
-            if (((PlayerManager*)fn_8000D9E8()) != 0 && mgr->fn_804FB968(((PlayerManager*)fn_8000D9E8())->GetHead_unk()) != 0) {
+            if (fn_8000D9E8() != 0 && mgr->fn_804FB968(fn_8000D9E8()->GetHead_unk()) != 0) {
                 mgr->m99F0[3] = 1;
             }
             break;
@@ -5597,7 +5597,7 @@ struct PPPlayerInfo_unk {
 
 // inferred: the main character
 static inline CharaTask* PPHead_unk() {
-    return ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
+    return fn_8000D9E8()->GetHead_unk();
 }
 // inferred: sends the state of the own player (message 0x1015), of the team players of this machine and of the
 // characters of the list (message 0x101C)
@@ -5687,7 +5687,7 @@ struct PPMsgSpecialFull_unk {
 // machine (0x101A) and of the character list (0x101A, or 0x101B with the state of the special enemies)
 void MP::Manager2::fn_804E7628() {
     fn_804EB870();
-    CharaTask* own = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
+    CharaTask* own = fn_8000D9E8()->GetHead_unk();
     {
         NetMsgI_unk<PPMsgCharaFull_unk> msg(0x1014);
         PPMsgCharaFull_unk* data = &msg.mData;
@@ -5764,7 +5764,7 @@ void MP::Manager2::fn_804E7628() {
 // Over the inline budget as in the original (the padded fn_804E80C8): every accessor is called with bl.
 void MP::Manager2::fn_804E7AC0() {
     fn_804EB870();
-    CharaTask* own = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
+    CharaTask* own = fn_8000D9E8()->GetHead_unk();
     const int slot = fn_804CF424(own->GetModel_unk());
     if (own->GetModel_unk()->fn_80139F2C(slot) >= 0) {
         PPNetMsg_unk<PPCharaState_unk, 0x35> msg(0x1017);
