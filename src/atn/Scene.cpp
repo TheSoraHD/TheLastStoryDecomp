@@ -9,6 +9,7 @@
 #include "atn/Camera_unk.h"
 #include "atn/Memory.h"
 #include "std/vector.h"
+#include "atn/Helpers_unk.h"
 
 using namespace atn;
 
@@ -72,18 +73,6 @@ struct SceneLightData_unk {
 static inline float __EvalTrack_unk(SceneTrack_unk& track) {
     short frame = 0;
     return track.fn_8047202C(frame, 0.0f);
-}
-
-// inferred: rows and translation of a matrix (names invented)
-inline void SetRow_unk(Matrix3x4& m, int i, const Vector3& v) {
-    m.m[i][0] = v.x;
-    m.m[i][1] = v.y;
-    m.m[i][2] = v.z;
-}
-inline void SetTrans_unk(Matrix3x4& m, const Vector3& v) {
-    m.m[0][3] = v.x;
-    m.m[1][3] = v.y;
-    m.m[2][3] = v.z;
 }
 
 // inferred: plane from its normal and distance (name invented)

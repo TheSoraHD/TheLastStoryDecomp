@@ -8,6 +8,7 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "atn/Lerp_unk.h"
+#include "atn/Helpers_unk.h"
 
 // inferred: rows of the color matrix (atn::Vector4_unk; operators in atn/Vector4_unk.h)
 typedef atn::Vector4_unk ColorVec4_unk;
@@ -113,11 +114,6 @@ static inline GXColor ToGXColorF_unk(const ColorF_unk& v) {
     return c;
 }
 
-// inferred: v limited to [lo, hi] (the limit is loaded just before its comparison)
-static inline float CmClamp_unk(const float& v, const float& lo, const float& hi) {
-    return v < lo ? lo : (v > hi ? hi : v);
-}
-
 // inferred: the 8-bit color back to floats, component by component
 static inline ColorF_unk FromGXColor_unk(const GXColor& b) {
     const float max = 255.0f;
@@ -189,10 +185,10 @@ void PostFxColorMatrix::vf10(RenderManager* view) {
     ColorF_unk k[4];
     for (int i = 0; i < 3; i++) {
         ColorF_unk c(cols[i].x, cols[i].y, cols[i].z, cols[i].w);
-        c.x = CmClamp_unk(c.x * inv, lbl_8087D830, lbl_8087D834);
-        c.y = CmClamp_unk(c.y * inv, lbl_8087D838, lbl_8087D83C);
-        c.z = CmClamp_unk(c.z * inv, lbl_8087D840, lbl_8087D844);
-        c.w = CmClamp_unk(c.w * inv, lbl_8087D848, lbl_8087D84C);
+        c.x = ClampF_unk(c.x * inv, lbl_8087D830, lbl_8087D834);
+        c.y = ClampF_unk(c.y * inv, lbl_8087D838, lbl_8087D83C);
+        c.z = ClampF_unk(c.z * inv, lbl_8087D840, lbl_8087D844);
+        c.w = ClampF_unk(c.w * inv, lbl_8087D848, lbl_8087D84C);
         GXColor b = QuantizeColumn_unk(c);
         k[i] = FromGXColor_unk(b);
     }

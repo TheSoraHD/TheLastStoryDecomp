@@ -7,6 +7,7 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "sdk/mtx.h"
 #include <math.h>
+#include "atn/Helpers_unk.h"
 
 // inferred: sphere test (inlined; name invented)
 static inline bool IsCulled_unk(Frustum_unk* frustum, const atn::Sphere& sphere) {
@@ -170,11 +171,6 @@ static inline Matrix3x4 MakeScale_unk(const Vector3& v) {
     PSMTXScale(r.m, v.x, v.y, v.z);
     return r;
 }
-static inline Matrix3x4 MakeTrans_unk(const Vector3& v) {
-    Matrix3x4 r;
-    PSMTXTrans(r.m, v.x, v.y, v.z);
-    return r;
-}
 inline Matrix3x4 operator*(const Matrix3x4& a, const Matrix3x4& b) {
     Matrix3x4 r;
     PSMTXConcat(a.m, b.m, r.m);
@@ -191,7 +187,7 @@ static inline Matrix3x4 MakeScale_unk(float x, float y, float z) {
 }
 // codegen: m = m * trans(x, y, z); the translation is declared before the product (stack order)
 static inline void Translate_unk(Matrix3x4& m, float x, float y, float z) {
-    Matrix3x4 t = MakeTrans_unk(Vector3(x, y, z));
+    Matrix3x4 t = TransMtx_unk(Vector3(x, y, z));
     m = m * t;
 }
 

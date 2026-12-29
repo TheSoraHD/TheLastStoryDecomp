@@ -8,14 +8,8 @@
 #include "atn/RenderSetting_unk.h"
 #include "sdk/mtx.h"
 #include <math.h>
+#include "atn/Helpers_unk.h"
 
-
-// inferred: translation matrix by value (names invented)
-static inline atn::Matrix3x4 MakeTrans_unk(const atn::Vector3& v) {
-    atn::Matrix3x4 m;
-    PSMTXTrans(m.m, v.x, v.y, v.z);
-    return m;
-}
 
 // inferred: directional blur pass: draws `src` five times with offsets of (dx, dy) and copies the
 // result to `dst`
@@ -59,10 +53,10 @@ extern "C" void fn_800A981C(GXTexObj* src, void* dst, int width, int height, int
     if (forward != 0) {
         atn::Matrix3x4 m0;
         m0.SetIdentity();
-        atn::Matrix3x4 m1 = MakeTrans_unk(atn::Vector3(dx, dy, 0.0f));
-        atn::Matrix3x4 m2 = MakeTrans_unk(atn::Vector3(2.0f * dx, 2.0f * dy, 0.0f));
-        atn::Matrix3x4 m3 = MakeTrans_unk(atn::Vector3(3.0f * dx, 3.0f * dy, 0.0f));
-        atn::Matrix3x4 m4 = MakeTrans_unk(atn::Vector3(4.0f * dx, 4.0f * dy, 0.0f));
+        atn::Matrix3x4 m1 = TransMtx_unk(atn::Vector3(dx, dy, 0.0f));
+        atn::Matrix3x4 m2 = TransMtx_unk(atn::Vector3(2.0f * dx, 2.0f * dy, 0.0f));
+        atn::Matrix3x4 m3 = TransMtx_unk(atn::Vector3(3.0f * dx, 3.0f * dy, 0.0f));
+        atn::Matrix3x4 m4 = TransMtx_unk(atn::Vector3(4.0f * dx, 4.0f * dy, 0.0f));
         GXLoadTexMtxImm(m0.m, 0x1E, 1);
         GXLoadTexMtxImm(m1.m, 0x21, 1);
         GXLoadTexMtxImm(m2.m, 0x24, 1);
@@ -71,10 +65,10 @@ extern "C" void fn_800A981C(GXTexObj* src, void* dst, int width, int height, int
     } else {
         atn::Matrix3x4 m0;
         m0.SetIdentity();
-        atn::Matrix3x4 m1 = MakeTrans_unk(atn::Vector3(-dx, -dy, 0.0f));
-        atn::Matrix3x4 m2 = MakeTrans_unk(atn::Vector3(-2.0f * dx, -2.0f * dy, 0.0f));
-        atn::Matrix3x4 m3 = MakeTrans_unk(atn::Vector3(dx, dy, 0.0f));
-        atn::Matrix3x4 m4 = MakeTrans_unk(atn::Vector3(2.0f * dx, 2.0f * dy, 0.0f));
+        atn::Matrix3x4 m1 = TransMtx_unk(atn::Vector3(-dx, -dy, 0.0f));
+        atn::Matrix3x4 m2 = TransMtx_unk(atn::Vector3(-2.0f * dx, -2.0f * dy, 0.0f));
+        atn::Matrix3x4 m3 = TransMtx_unk(atn::Vector3(dx, dy, 0.0f));
+        atn::Matrix3x4 m4 = TransMtx_unk(atn::Vector3(2.0f * dx, 2.0f * dy, 0.0f));
         GXLoadTexMtxImm(m0.m, 0x1E, 1);
         GXLoadTexMtxImm(m1.m, 0x21, 1);
         GXLoadTexMtxImm(m2.m, 0x24, 1);
@@ -117,9 +111,6 @@ static inline GXColor BloomKColor_unk(const atn::Color& c) {
                      (unsigned char)(255.0f * c.a)};
     return color;
 }
-// inferred: as in atn/Layer2DBlur.cpp (the sizes are read after the sin/cos call of each argument)
-static inline float CosF_unk(float x) { return cos(x); }
-static inline float SinF_unk(float x) { return sin(x); }
 static inline float BlurWidth_unk(const atn::RenderConfig* r) { return r->m054.mBlurWidth; }
 static inline float BlurHeight_unk(const atn::RenderConfig* r) { return r->m054.mBlurHeight; }
 

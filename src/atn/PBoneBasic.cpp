@@ -10,6 +10,7 @@
 #include "math/VecAssign_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include "atn/Helpers_unk.h"
 
 // inferred: physics bones (a bone that swings between two nodes of a model, read from a CSV).
 // Member names are invented.
@@ -61,13 +62,6 @@ void fn_800A73A4(atn::Vector3* rot, atn::Vector3* dir) {
     rot->x = 0.0f;
 }
 
-// inferred: cross product by value (name invented)
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
-
 // inferred: sets the translation of m (name invented)
 inline void SetTrans_unk(atn::Matrix3x4* m, const atn::Vector3& v) {
     m->m[0][3] = v.x;
@@ -104,13 +98,6 @@ inline void RotateTR_unk(atn::Matrix3x4& m, char axis, float rad) {
     PSMTXRotRad(r, axis, rad);
     PSMTXConcat(m.m, r, t);
     __MtxCopy(m.m, t);
-}
-
-// inferred: a * b by value (name invented)
-static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 t;
-    PSMTXConcat(a.m, b.m, t.m);
-    return t;
 }
 
 static inline void MulRotY_unk(atn::Matrix3x4& m, float rad) {

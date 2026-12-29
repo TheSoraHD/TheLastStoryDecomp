@@ -21,6 +21,7 @@
 #include "sdk/vi.h"
 #include <math.h>
 #include "atn/TextureDraw_unk.h"
+#include "atn/Helpers_unk.h"
 
 extern "C" {
 
@@ -857,12 +858,6 @@ static inline float GetBottom_unk(const Camera_unk* c) { return c->mBottom; }
 static inline float GetLeft_unk(const Camera_unk* c) { return c->mLeft; }
 static inline float GetRight_unk(const Camera_unk* c) { return c->mRight; }
 
-static inline atn::Matrix3x4 MtxMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 r;
-    PSMTXConcat(a.m, b.m, r.m);
-    return r;
-}
-
 // inferred: GXLoadTexObj unless the object is already loaded in the map (same as fn_800763FC)
 inline void BindTexObj_unk(GraphicsDevice_unk* device, const GXTexObj* obj, int map) {
     if (device->mTexObjs[map] == obj) {
@@ -899,10 +894,6 @@ inline void SetTexture_unk(int map, atn::Texture_unk* tex) {
     LoadTexObj_unk(ref.mDevice, obj, map);
 }
 
-static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECDotProduct(&a, &b);
-}
-
 // inferred: the texture is loaded (same test as GimmickCommon::fn_803EDB0C)
 static inline bool IsTextureReady_unk(atn::Texture_unk* tex) {
     return tex->mImage != 0 || (tex->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
@@ -918,9 +909,6 @@ inline int AllocCoord4_unk(TevStats_unk* stats) {
 }
 
 static inline const atn::Matrix3x4& InvView_unk(const Camera_unk& camera) { return camera.mInvView; }
-static inline float Cos_unk(float a) { return cos(a); }
-static inline float Sin_unk(float a) { return sin(a); }
-
 // inferred: up vector and orthographic limits set through setters (the products are computed from the top to the right,
 // as arguments evaluated right to left); names invented
 inline void SetUp_unk(Camera_unk& camera, const atn::Vector3& up) { camera.mUp = up; }
@@ -961,7 +949,7 @@ extern "C" void fn_80073194(TevStats_unk* stats, int flags, CharaLightData_unk* 
     SetTexture_unk(map, tex);
     atn::Matrix3x4 texMtx;
     atn::Matrix3x4 rot;
-    fn_800D5C84(rot.m, 1.0f, 1.0f, Sin_unk(angle), Cos_unk(angle), 0.0f, 0.0f);
+    fn_800D5C84(rot.m, 1.0f, 1.0f, SinF_unk(angle), CosF_unk(angle), 0.0f, 0.0f);
     if (dir.LengthSq_unk() < 0.001f) {
         atn::Matrix3x4 trans;
         trans.SetIdentity();
@@ -979,7 +967,7 @@ extern "C" void fn_80073194(TevStats_unk* stats, int flags, CharaLightData_unk* 
         bias.m[1][3] = 0.5f;
         bias.m[2][2] = 0.0f;
         bias.m[2][3] = 1.0f;
-        texMtx = MtxMul_unk(rot, MtxMul_unk(bias, MtxMul_unk(scale, MtxMul_unk(trans, InvView_unk(view)))));
+        texMtx = MulMtx_unk(rot, MulMtx_unk(bias, MulMtx_unk(scale, MulMtx_unk(trans, InvView_unk(view)))));
     } else {
         Camera_unk camera(0, 0);
         camera.mProjType = 1;
@@ -1003,7 +991,7 @@ extern "C" void fn_80073194(TevStats_unk* stats, int flags, CharaLightData_unk* 
         proj2.SetIdentity();
         fn_800D5E18(proj2.m, GetTop_unk(&camera), GetBottom_unk(&camera), GetLeft_unk(&camera), GetRight_unk(&camera),
                     0.5f, -0.5f, 0.5f, 0.5f);
-        texMtx = MtxMul_unk(proj2, MtxMul_unk(rot, MtxMul_unk(camera.mView, InvView_unk(view))));
+        texMtx = MulMtx_unk(proj2, MulMtx_unk(rot, MulMtx_unk(camera.mView, InvView_unk(view))));
     }
     GXLoadTexMtxImm(texMtx.m, postMtx, 0);
     GXSetTevSwapMode(stage, 0, 0);
@@ -1231,8 +1219,8 @@ extern "C" void fn_800742C8(TevStats_unk* stats, int flags) {
     inv.m[0][3] = 0.0f;
     inv.m[1][3] = 0.0f;
     inv.m[2][3] = 0.0f;
-    atn::Matrix3x4 nrmMtx = MtxMul_unk(sNrmScale, MtxMul_unk(inv, rot));
-    atn::Matrix3x4 posMtx = MtxMul_unk(proj, MtxMul_unk(view->mShadowCamera.mView, view->mCamera.mInvView));
+    atn::Matrix3x4 nrmMtx = MulMtx_unk(sNrmScale, MulMtx_unk(inv, rot));
+    atn::Matrix3x4 posMtx = MulMtx_unk(proj, MulMtx_unk(view->mShadowCamera.mView, view->mCamera.mInvView));
     GXLoadTexMtxImm(posMtx.m, postMtx0, 0);
     GXLoadTexMtxImm(nrmMtx.m, postMtx1, 0);
     GXSetTevOrder(stage0, coord0, map0, 0xFF);
@@ -1276,7 +1264,7 @@ extern "C" void fn_800748D8(TevStats_unk* stats, int flags) {
     atn::RenderManager* view = atn::RenderManager::instance_;
     fn_800D5E18(proj.m, GetTop_unk(&view->mShadowCamera), GetBottom_unk(&view->mShadowCamera),
                 GetLeft_unk(&view->mShadowCamera), GetRight_unk(&view->mShadowCamera), 0.5f, -0.5f, 0.5f, 0.5f);
-    atn::Matrix3x4 texMtx = MtxMul_unk(proj, MtxMul_unk(view->mShadowCamera.mView, view->mCamera.mInvView));
+    atn::Matrix3x4 texMtx = MulMtx_unk(proj, MulMtx_unk(view->mShadowCamera.mView, view->mCamera.mInvView));
     GXLoadTexMtxImm(texMtx.m, postMtx, 0);
     int mode = lbl_8087EFA8->m104.mMode;
     if (atn::RenderManager::instance_->mScene->mShadowSet != 0) {
@@ -1319,7 +1307,7 @@ extern "C" void fn_80074B24(TevStats_unk* stats, atn::ShadowMap_unk* shadow, int
     const Camera_unk& view = atn::RenderManager::instance_->mCamera;
     fn_800D5E18(proj.m, GetTop_unk(&shadow->mCamera), GetBottom_unk(&shadow->mCamera), GetLeft_unk(&shadow->mCamera),
                 GetRight_unk(&shadow->mCamera), 0.5f, -0.5f, 0.5f, 0.5f);
-    atn::Matrix3x4 texMtx = MtxMul_unk(proj, MtxMul_unk(shadow->mCamera.mView, view.mInvView));
+    atn::Matrix3x4 texMtx = MulMtx_unk(proj, MulMtx_unk(shadow->mCamera.mView, view.mInvView));
     GXLoadTexMtxImm(texMtx.m, postMtx, 0);
     GXSetTevOrder(stage0, coord, map, 4);
     GXSetTevColorIn(stage0, 15, 10, 8, 15);

@@ -16,6 +16,7 @@
 #include "math/VecAssign_unk.h"
 #include "atn/RenderSystem_unk.h"
 #include "atn/TextureDraw_unk.h"
+#include "atn/Helpers_unk.h"
 
 
 // inferred: object of the render list; vf14 returns nonzero (and its bounds) when it casts a shadow
@@ -52,13 +53,6 @@ struct ShadowColorF_unk {
     operator GXColor() const { return ToGX_unk(); }
     float r, g, b, a;
 };
-
-// inferred: product of two matrices by value; name invented
-static inline atn::Matrix3x4 MtxMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 r;
-    PSMTXConcat(a.m, b.m, r.m);
-    return r;
-}
 
 // inferred: scale of row 1 of the depth matrix (last value of the .sdata2 of the unit; name invented)
 static const float kDepthScale_unk = 256.0f;
@@ -171,9 +165,6 @@ static inline Camera_unk& CameraRef_unk(atn::RenderManager* view) { return view-
 // codegen: accessors: with the camera read through both, the copy of it is scheduled as in the original; names invented
 static inline atn::RenderManager* View_unk() { return atn::RenderManager::instance_; }
 static inline const Camera_unk& CameraOf_unk(const atn::RenderManager* view) { return view->mCamera; }
-
-// inferred: vector times a length; name invented
-static inline Vector3 Scaled_unk(const Vector3& v, float k) { return v * k; }
 
 // inferred: middle of two points from their sum; name invented
 static inline Vector3 HalfOf_unk(const Vector3& sum) {
@@ -471,8 +462,8 @@ void LayerShadow::vf20() {
                 GetRight_unk(&mLightCamera), 0.5f, -0.5f, 0.5f, 0.5f);
     Matrix3x4 depth;
     LightDepthMtx_unk(&depth, mLightCamera.mNear, mLightCamera.mFar, kDepthScale_unk);
-    mDepthMtx = MtxMul_unk(depth, MtxMul_unk(mLightCamera.mView, mCamera.mInvView));
-    mTexMtx = MtxMul_unk(tex, MtxMul_unk(mLightCamera.mView, mCamera.mInvView));
+    mDepthMtx = MulMtx_unk(depth, MulMtx_unk(mLightCamera.mView, mCamera.mInvView));
+    mTexMtx = MulMtx_unk(tex, MulMtx_unk(mLightCamera.mView, mCamera.mInvView));
 }
 
 LayerShadow::~LayerShadow() {}

@@ -24,6 +24,7 @@
 #include "sdk/mtx.h"
 #include <math.h>
 #include "sdk/gxvert.h"
+#include "atn/Helpers_unk.h"
 
 extern "C" void fn_8006C7FC();
 extern "C" void fn_8006C858(); // inferred: destroys the font manager (atn/Font_unk.cpp)
@@ -1230,13 +1231,6 @@ void DrawHelper::fn_80063D3C(const Vector3& pos, float radius, float a, unsigned
     atn::RenderManager::instance_->AddRender(cmd, 0xD, a);
 }
 
-// inferred: cross product returned by value (local inline, name invented)
-inline Vector3 DrawCross_unk(const Vector3& a, const Vector3& b) {
-    Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
-
 // inferred: point transformed by a matrix, by value (local inline, name invented)
 inline Vector3 DrawMultVec_unk(const Mtx m, const Vector3& v) {
     Vector3 r = v;
@@ -1266,8 +1260,8 @@ void DrawHelper::fn_800641CC(const Vector3& pos, const Vector3& dir, unsigned in
     if (Abs_unk(PSVECDotProduct(&dir, &up)) > 0.99f) {
         atn::VecAssign_unk(up, Vector3(0.0f, 0.0f, -1.0f));
     }
-    Vector3 right = DrawCross_unk(dir, up).GetNormalize();
-    up = DrawCross_unk(right, dir).GetNormalize();
+    Vector3 right = Cross_unk(dir, up).GetNormalize();
+    up = Cross_unk(right, dir).GetNormalize();
     Camera_unk camera(0, 0);
     camera.SetPosition(Vector3(0.0f, 0.0f, 0.0f));
     camera.SetTarget_unk(Vector3(-dir.x, -dir.y, -dir.z));
@@ -1316,15 +1310,10 @@ void DrawHelper::fn_800641CC(const Vector3& pos, const Vector3& dir, unsigned in
     atn::RenderManager::instance_->AddRender(cmd, 0xD, a);
 }
 
-// inferred: exact comparison of two points (local inline, name invented)
-inline bool DrawSamePos_unk(const Vector3& a, const Vector3& b) {
-    return a.x == b.x && a.y == b.y && a.z == b.z;
-}
-
 // inferred: wire capsule between 'a' and 'b' (two spheres and 8 lines)
 void DrawHelper::fn_8006471C(const Vector3& a, const Vector3& b, unsigned int color, float radius, float z) {
     fn_80063D3C(a, radius, z, color);
-    if (DrawSamePos_unk(a, b)) {
+    if (IsSame_unk(a, b)) {
         return;
     }
     fn_80063D3C(b, radius, z, color);
@@ -1346,7 +1335,7 @@ void DrawHelper::fn_8006471C(const Vector3& a, const Vector3& b, unsigned int co
     if (Abs_unk(dir.y) > 0.99f) {
         side.Set_unk(0.0f, 0.0f, radius);
     } else {
-        side = DrawCross_unk(dir, Vector3(0.0f, 1.0f, 0.0f));
+        side = Cross_unk(dir, Vector3(0.0f, 1.0f, 0.0f));
         side.Normalize_unk();
         side *= radius;
     }
@@ -1368,19 +1357,6 @@ void DrawHelper::fn_8006471C(const Vector3& a, const Vector3& b, unsigned int co
     atn::RenderManager::instance_->AddRender(cmd, 0xD, z);
 }
 
-// inferred: textured quad of 1x1 centered in the origin, scaled, rotated (z, y, x) and moved to 'pos'
-// (a 3D sprite of game/GameUI); uv0 for the left/top corners, uv1 for the others
-// inferred: a = a * rot_z * rot_y * rot_x and a = a * scale (names invented)
-static inline Matrix3x4 DrawScaleMtx_unk(const Vector3& s) {
-    Matrix3x4 m;
-    PSMTXScale(m.m, s.x, s.y, s.z);
-    return m;
-}
-static inline Matrix3x4 DrawMul_unk(const Matrix3x4& a, const Matrix3x4& b) {
-    Matrix3x4 m;
-    PSMTXConcat(a.m, b.m, m.m);
-    return m;
-}
 static inline Matrix3x4& DrawTurnAxes_unk(Matrix3x4& r, const Vector3& rot) {
     r.SetIdentity();
     if (0.0f != rot.z) {
@@ -1401,7 +1377,7 @@ static inline void DrawMulRotation_unk(Matrix3x4& a, const Vector3& rot) {
     a = t;
 }
 static inline void DrawScale_unk(Matrix3x4& m, const Vector3& s) {
-    m = DrawMul_unk(m, DrawScaleMtx_unk(s));
+    m = MulMtx_unk(m, ScaleMtx_unk(s));
 }
 void DrawHelper::fn_80064AC4(const Vector3& pos, const Vector3& rot, const Vector3& scale, const Vector2_unk& uv0,
                              const Vector2_unk& uv1, unsigned int color, int a, int b, int c, float z) {

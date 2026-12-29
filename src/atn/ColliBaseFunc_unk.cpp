@@ -13,6 +13,7 @@
 #include "std/new.h"
 #include "sdk/mtx.h"
 #include <math.h>
+#include "atn/Helpers_unk.h"
 
 using atn::ColliBase;
 using atn::ColliCapsuleShape_unk;
@@ -256,22 +257,6 @@ int QuerySegment_unk(ColliManager_unk* mgr, ColliResult_unk* results, int max, c
     return mgr->fn_8004CF3C(results, max, &s, mask, ignore, attr, &cell);
 }
 
-// inferred: helpers of the queries (names invented)
-static inline float Dot_unk(const Vector3& a, const Vector3& b) {
-    return PSVECDotProduct(&a, &b);
-}
-
-inline float Distance_unk(const Vector3& a, const Vector3& b) {
-    return (a - b).Length_unk();
-}
-
-// inferred: a x b by value (name invented)
-static inline Vector3 Cross_unk(const Vector3& a, const Vector3& b) {
-    Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
-
 // inferred: flags of the attribute of a hit
 inline unsigned int AttrFlags_unk(const ColliResult_unk* r) {
     return r->m34->mFlags;
@@ -341,10 +326,6 @@ static inline unsigned int HitFlags_unk(ColliResult_unk* hit, const Vector3& dir
 static inline Vector3 Back_unk(const Vector3& n, float radius, float len) {
     return Vector3(n.x * COLLI_MIN_UNK(0.95f * len, 0.5f * radius), n.y * COLLI_MIN_UNK(0.95f * len, 0.5f * radius),
                    n.z * COLLI_MIN_UNK(0.95f * len, 0.5f * radius));
-}
-
-inline float DistSq_unk(const Vector3& a, const Vector3& b) {
-    return (a - b).LengthSq_unk();
 }
 
 // inferred: moving sphere query: moves the sphere by `move` in steps, sliding along the hit

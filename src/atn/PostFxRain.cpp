@@ -14,6 +14,7 @@
 
 
 #include "atn/GraphicsDevice.h" // inferred: the clear color (ARGB) of the graphics device
+#include "atn/Helpers_unk.h"
 
 
 namespace atn {
@@ -89,13 +90,6 @@ static inline void ScaleMtx_unk(Matrix3x4& m, const Vec2_unk& scale) {
     PSMTXScale(m.m, s.x, s.y, s.z);
 }
 
-// inferred: sets the translation column of a matrix
-static inline void SetTrans_unk(Matrix3x4& m, float x, float y, float z) {
-    m.m[0][3] = x;
-    m.m[1][3] = y;
-    m.m[2][3] = z;
-}
-
 // inferred: draws the scrolling heat waves into the indirect texture
 // codegen: the four colors are an array (ascending on the stack), the scale vector a local of an inline, the
 // screen size is read into locals before the call and the translation is set by an inline with parameters
@@ -140,11 +134,6 @@ void PostFxRain::fn_800B0CD4() {
     atn::RenderManager::instance_->fn_800BFCB4(c[0], c[1], c[2], c[3], sw, sh, 0.0f, 0.0f);
     lbl_8087EEE0->fn_80075DEC();
     GXSetBlendMode(0, 1, 0, 3);
-}
-
-template <class T>
-static inline const T& Max_unk(const T& a, const T& b) {
-    return a < b ? b : a;
 }
 
 // inferred: color helpers (their results are temporaries of the caller)

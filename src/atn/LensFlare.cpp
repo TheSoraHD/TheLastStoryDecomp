@@ -10,6 +10,7 @@
 #include "atn/AABB_unk.h"
 #include "sdk/gxvert.h"
 #include "atn/ColorF_unk.h"
+#include "atn/Helpers_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
@@ -64,11 +65,6 @@ struct LensVertex_unk {
     atn::Vector2_unk mUV;
 };
 
-// inferred: clamps v to [min, max]
-inline float LensClamp_unk(const float& v, const float& min, const float& max) {
-    return v < min ? min : (v > max ? max : v);
-}
-
 namespace atn {
 
 LensFlare::LensFlare(int arg, int count, const Vector3& pos, float size) : m04(arg), mPos(pos), m14(size) {
@@ -111,16 +107,12 @@ void LensFlare::fn_80077534() {
     atn::RenderManager::instance_->AddRender(this, 0xC, 0.0f);
 }
 
-// inferred: opposite vector (name invented)
-static inline Vector3 LensNeg_unk(const Vector3& v) {
-    return Vector3(-v.x, -v.y, -v.z);
-}
 void LensFlare::vf10(RenderManager* arg) {
     RenderManager* camera = arg;
     camera->fn_800BDB40(0);
     if (m04 == 1) {
         atn::Light* light = camera->mScene->GetLight(0);
-        Vector3 dir = LensNeg_unk(light->mDir);
+        Vector3 dir = Neg_unk(light->mDir);
         mPos = camera->mCamera.mPos + dir * 800.0f;
     }
     atn::Sphere sphere;
@@ -139,13 +131,13 @@ void LensFlare::vf10(RenderManager* arg) {
             float area = (screen.mMin.x - screen.mMax.x) * (screen.mMin.y - screen.mMax.y);
             float width = lbl_8087EEE0->mWidth;
             float height = lbl_8087EEE0->mHeight;
-            screen.mMin.x = LensClamp_unk(screen.mMin.x, lbl_8087D740, width);
-            screen.mMin.y = LensClamp_unk(screen.mMin.y, lbl_8087D744, height);
-            screen.mMax.x = LensClamp_unk(screen.mMax.x, lbl_8087D748, width);
-            screen.mMax.y = LensClamp_unk(screen.mMax.y, lbl_8087D74C, height);
+            screen.mMin.x = ClampF_unk(screen.mMin.x, lbl_8087D740, width);
+            screen.mMin.y = ClampF_unk(screen.mMin.y, lbl_8087D744, height);
+            screen.mMax.x = ClampF_unk(screen.mMax.x, lbl_8087D748, width);
+            screen.mMax.y = ClampF_unk(screen.mMax.y, lbl_8087D74C, height);
             float left = (screen.mMin.x - screen.mMax.x) * (screen.mMin.y - screen.mMax.y) / area;
             float alpha = (1.0f - visible) - (1.0f - left);
-            fn_80078938(LensClamp_unk(alpha, lbl_8087D750, lbl_8087D754));
+            fn_80078938(ClampF_unk(alpha, lbl_8087D750, lbl_8087D754));
         }
     }
 }
@@ -197,7 +189,7 @@ static inline Vector3 LensMul_unk(const Vector3& a, float s) { return Vector3(a.
 void LensFlare::fn_80078938(float alpha) {
     RenderManager* rm = RenderManager::instance_;
     Light* light = rm->mScene->GetLight(0);
-    Vector3 dir = LensNeg_unk(light->mDir);
+    Vector3 dir = Neg_unk(light->mDir);
     float halfY = LensSunSize_unk();
     const float& size = LensSunSize_unk();
     float halfX = size;

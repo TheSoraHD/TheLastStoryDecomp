@@ -16,8 +16,7 @@
 #include "sdk/mtx.h"
 #include <math.h>
 #include "atn/RenderSystem_unk.h"
-
-
+#include "atn/Helpers_unk.h"
 
 
 // inferred: identity matrix (.bss)
@@ -99,12 +98,6 @@ namespace atn {
 extern "C" void fn_800B4390(const Plane_unk* plane, const atn::Vector3* in, int count, atn::Vector3* out,
                             int* outCount);
 // inferred: draws the triangles of an occluder (see the definition)
-
-// inferred: std::min
-template <class T>
-inline const T& Min_unk(const T& a, const T& b) {
-    return b < a ? b : a;
-}
 
 // codegen: function without callers that the linker removes: in the original the .sdata2 of the file
 // starts with 0.5f, 255.0f, 0.0f, 1.0f (before the constants of the constructor), the constants of a color
@@ -540,12 +533,6 @@ int lbl_8087D88C = 31;
 int lbl_8087D890 = 0;
 #pragma pop
 int lbl_8087D894 = 31;
-}
-
-// inferred: std::max
-template <class T>
-static inline const T& Max_unk(const T& a, const T& b) {
-    return a < b ? b : a;
 }
 
 // inferred: clamps v to [lo, hi]

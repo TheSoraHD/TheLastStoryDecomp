@@ -8,6 +8,7 @@
 #include "math/VecAssign_unk.h"
 #include "sdk/mtx.h"
 #include <math.h>
+#include "atn/Helpers_unk.h"
 
 
 // codegen: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
@@ -97,11 +98,6 @@ extern "C" float fn_80050C38(const ColliLine_unk* a, const ColliLine_unk* b, Vec
     return sq;
 }
 
-
-// inferred: dot product of two vectors by reference (takes temporaries; name invented)
-static inline float Dot_unk(const Vector3& a, const Vector3& b) {
-    return PSVECDotProduct(&a, &b);
-}
 
 // inferred: distance to a line, or a huge one when the foot of the perpendicular is outside the segment; toStart,
 // toEnd: from the ends of the segment to the foot (name invented)
@@ -697,11 +693,6 @@ extern "C" int fn_8005339C(ColliResult_unk* r, const Sphere* s, const ColliTrian
         return 1;
     }
     return 0;
-}
-
-// inferred: same point (name invented)
-inline bool IsSame_unk(const Vector3& a, const Vector3& b) {
-    return a.x == b.x && a.y == b.y && a.z == b.z;
 }
 
 // inferred: p moved along dir by sqrt(k) when k is positive (name invented)

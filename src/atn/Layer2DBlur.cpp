@@ -4,10 +4,7 @@
 #include "atn/GXDecl.h"
 #include "atn/RenderManager.h"
 #include <math.h>
-
-// codegen: float wrappers of sin/cos (inlined: the target reloads lbl_8087EFA8 after each call)
-static inline float SinF_unk(float x) { return sin(x); }
-static inline float CosF_unk(float x) { return cos(x); }
+#include "atn/Helpers_unk.h"
 
 // inferred: blur size (read after the sin/cos call of each argument, as in the target); names invented
 static inline float BlurWidth_unk(const atn::RenderConfig* r) { return r->m418; }

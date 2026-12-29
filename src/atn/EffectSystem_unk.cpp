@@ -17,6 +17,7 @@
 #include "math/VecAssign_unk.h"
 #include "atn/EffectVertex_unk.h"
 #include "atn/EffectTexturePair_unk.h"
+#include "atn/Helpers_unk.h"
 
 using atn::Vector3;
 namespace atn {
@@ -364,17 +365,6 @@ static inline atn::Matrix3x4& EffectRotateAxes_unk(atn::Matrix3x4& m, const Vect
     EffectRotate_unk(m, 'z', rot->z);
     return m;
 }
-// inferred: matrix helpers (names invented); the results are temporaries of the caller
-static inline atn::Matrix3x4 EffectMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 r;
-    PSMTXConcat(a.m, b.m, r.m);
-    return r;
-}
-static inline atn::Matrix3x4 EffectTrans_unk(const Vector3& v) {
-    atn::Matrix3x4 r;
-    PSMTXTrans(r.m, v.x, v.y, v.z);
-    return r;
-}
 static inline void EffectSetTransMtx_unk(atn::Matrix3x4& m, const Vector3& v) {
     PSMTXTrans(m.m, v.x, v.y, v.z);
 }
@@ -427,23 +417,23 @@ extern "C" void fn_8022C9C8(void* work, const atn::Matrix3x4* prev, float* out, 
         atn::RenderManager* rm = atn::RenderManager::instance_;
         atn::Matrix3x4 base;
         if (w->m08 & 1) {
-            base = EffectTrans_unk(rm->mCamera.mPos);
+            base = TransMtx_unk(rm->mCamera.mPos);
         } else {
             const Vector3* camRot = rm->mCamera.GetRot_unk();
             const Vector3* const& camPos = rm->mCamera.GetPosition_unk();
             atn::Matrix3x4* const& dst = &base;
             EffectPosRotMtx_unk(dst, camPos, camRot);
         }
-        *(atn::Matrix3x4*)out = EffectMul_unk(base, *prev);
+        *(atn::Matrix3x4*)out = MulMtx_unk(base, *prev);
         break;
     }
     case 3:
         if (w->m08 & 1) {
             atn::Matrix3x4 t;
             EffectSetTransMtx_unk(t, ((atn::Matrix3x4*)((char*)w->mData + 8))->GetTrans_unk());
-            *(atn::Matrix3x4*)out = EffectMul_unk(t, *prev);
+            *(atn::Matrix3x4*)out = MulMtx_unk(t, *prev);
         } else {
-            *(atn::Matrix3x4*)out = EffectMul_unk(*(atn::Matrix3x4*)((char*)w->mData + 8), *prev);
+            *(atn::Matrix3x4*)out = MulMtx_unk(*(atn::Matrix3x4*)((char*)w->mData + 8), *prev);
         }
         break;
     case 4:
@@ -457,16 +447,16 @@ extern "C" void fn_8022C9C8(void* work, const atn::Matrix3x4* prev, float* out, 
                 float l = s.x > (s.y > s.z ? s.y : s.z) ? s.x : (s.y > s.z ? s.y : s.z);
                 EffectScaleMtx_unk(t, l);
             }
-            *(atn::Matrix3x4*)out = EffectMul_unk(t, *prev);
+            *(atn::Matrix3x4*)out = MulMtx_unk(t, *prev);
         } else {
-            *(atn::Matrix3x4*)out = EffectMul_unk(*(atn::Matrix3x4*)w->mData, *prev);
+            *(atn::Matrix3x4*)out = MulMtx_unk(*(atn::Matrix3x4*)w->mData, *prev);
         }
         break;
     case 6: {
         Vector3* v = (Vector3*)w->mData;
         atn::Matrix3x4 t;
         PSMTXTrans(t.m, v->x, v->y, v->z);
-        *(atn::Matrix3x4*)out = EffectMul_unk(t, *prev);
+        *(atn::Matrix3x4*)out = MulMtx_unk(t, *prev);
         break;
     }
     default:
@@ -873,24 +863,12 @@ static inline const EffectFade_unk& FadeAt_unk(const EffectSlot_unk* s, int i) {
     return s->m1A8[(i + s->m1B0) % s->m1B4];
 }
 
-// inferred: cross product by value (0x80232330)
-static inline Vector3 EffCross_unk(const Vector3& a, const Vector3& b) {
-    Vector3 c;
-    PSVECCrossProduct(&a, &b, &c);
-    return c;
-}
-
-// inferred: scaled vector (one inline more than operator*, as in game/Em203GreaterDaemon fn_8028AC70; name invented)
-static inline Vector3 EffScale1_unk(const Vector3& v, float s) {
-    return v * s;
-}
-
 // inferred: point of a Catmull-Rom spline between b and c (same code as the weak copy 0x8028AC70; name invented)
 static inline Vector3 CatmullRom_unk(const Vector3& a, const Vector3& b, const Vector3& c, const Vector3& d, float t) {
     float t2 = t * t;
     float t3 = t2 * t;
-    Vector3 p = EffScale1_unk(a, -t3 + 2.0f * t2 - t) + EffScale1_unk(b, 3.0f * t3 - 5.0f * t2 + 2.0f) +
-                EffScale1_unk(c, -3.0f * t3 + 4.0f * t2 + t) + EffScale1_unk(d, t3 - t2);
+    Vector3 p = Scaled_unk(a, -t3 + 2.0f * t2 - t) + Scaled_unk(b, 3.0f * t3 - 5.0f * t2 + 2.0f) +
+                Scaled_unk(c, -3.0f * t3 + 4.0f * t2 + t) + Scaled_unk(d, t3 - t2);
     float half = 0.5f;
     return p * half;
 }
@@ -970,7 +948,7 @@ void EffectInst_unk::fn_8022DD1C(EffectSlot_unk* slot, atn::Matrix3x4* view, con
             PSMTXRotAxisRad(r.m, &slot->m184, slot->m180);
             PSMTXConcat(r.m, rot.m, rot.m);
         }
-        mtx = EffectMul_unk(slot->mMtx, rot);
+        mtx = MulMtx_unk(slot->mMtx, rot);
         pivotU = 1.0f - pivotU;
         EffectSetPos_unk(mtx, pos);
     } else if (flags & 0x200) {
@@ -989,7 +967,7 @@ void EffectInst_unk::fn_8022DD1C(EffectSlot_unk* slot, atn::Matrix3x4* view, con
         atn::Matrix3x4 rot = EffectRotateView_unk(atn::RenderManager::instance_->mCamera.mRot.y, slot->mAC);
         uv.u += uv.w;
         uv.w = -uv.w;
-        mtx = EffectMul_unk(slot->mMtx, rot);
+        mtx = MulMtx_unk(slot->mMtx, rot);
         EffectSetPos_unk(mtx, pos);
     } else if ((flags & 0x20000) == 0) {
         mtx = *invView;
@@ -1004,7 +982,7 @@ void EffectInst_unk::fn_8022DD1C(EffectSlot_unk* slot, atn::Matrix3x4* view, con
         if (0.0f != slot->mAC) {
             atn::Matrix3x4 r;
             PSMTXRotRad(r.m, 'z', slot->mAC);
-            mtx = EffectMul_unk(mtx, r);
+            mtx = MulMtx_unk(mtx, r);
         }
         useCenter = 1;
         pivotU = 1.0f - pivotU;
@@ -1083,13 +1061,13 @@ void EffectInst_unk::fn_8022DD1C(EffectSlot_unk* slot, atn::Matrix3x4* view, con
                 prev = p;
                 if (param->m4C & 1) {
                     axis = side;
-                    side = EffCross_unk(side, Vector3(0.0f, 1.0f, 0.0f));
+                    side = Cross_unk(side, Vector3(0.0f, 1.0f, 0.0f));
                     if (!axis.IsZero_unk()) {
                         PSMTXMultVec(EffectRotAxis_unk(axis, angle).m, &side, &side);
                     }
                 } else {
                     EffectAssignV_unk(axis, invView->GetTrans_unk() - p);
-                    side = EffCross_unk(axis, side);
+                    side = Cross_unk(axis, side);
                 }
                 if (side.LengthSq_unk() > 0.0f) {
                     side.Normalize_unk();
@@ -1298,12 +1276,6 @@ static inline bool EffectAnimFlag_unk(const EffectAnimData_unk* data, int emitte
     return (data->mAnimFlags[emitter] & flag) == flag;
 }
 
-// inferred: sets the translation of a matrix (name invented)
-static inline void EffSetTrans_unk(atn::Matrix3x4& m, float x, float y, float z) {
-    m.m[0][3] = x;
-    m.m[1][3] = y;
-    m.m[2][3] = z;
-}
 // inferred: product by components (name invented)
 static inline Vector3 EffScale_unk(const Vector3& v, const Vector3& s) { return Vector3(v.x * s.x, v.y * s.y, v.z * s.z); }
 // inferred: moves an instance (animated: by the curves 12-14 from its first frame; else by its velocity,
@@ -1347,7 +1319,7 @@ void EffectSystem_unk::fn_802301EC(EffectInst_unk* inst, EffectParam_unk* param,
         d *= inst->mA8;
         PSMTXMultVec(rot.m, &d, &d);
         d += inst->mMtx.GetTrans_unk();
-        EffSetTrans_unk(inst->mMtx, d.x, d.y, d.z);
+        SetTrans_unk(inst->mMtx, d.x, d.y, d.z);
     } else {
         atn::Matrix3x4 rot = inst->m6C;
         Vector3 v = param->mBC;
@@ -1358,15 +1330,15 @@ void EffectSystem_unk::fn_802301EC(EffectInst_unk* inst, EffectParam_unk* param,
         PSMTXMultVec(rot.m, &v, &v);
         v = v * sTimeStep;
         v += inst->mMtx.GetTrans_unk();
-        EffSetTrans_unk(inst->mMtx, v.x, v.y, v.z);
+        SetTrans_unk(inst->mMtx, v.x, v.y, v.z);
         if (sFrameStep != 0) {
             v = EffScale_unk(inst->mMtx.GetTrans_unk(), param->mC8);
-            EffSetTrans_unk(inst->mMtx, v.x, v.y, v.z);
+            SetTrans_unk(inst->mMtx, v.x, v.y, v.z);
         }
     }
     Vector3 pos = inst->mVec * sTimeStep;
     pos += inst->mMtx.GetTrans_unk();
-    EffSetTrans_unk(inst->mMtx, pos.x, pos.y, pos.z);
+    SetTrans_unk(inst->mMtx, pos.x, pos.y, pos.z);
     inst->mC8 = 0.0f;
     if (frame % period == 0) {
         for (int i = 0; i < count; i++) {
@@ -1706,13 +1678,8 @@ void EffectInst_unk::fn_80231754(EffectSlot_unk* slot, float* mtx) {
     }
 }
 
-// inferred: same vector (name invented)
-static inline bool EffectVecEqual_unk(const Vector3& a, const Vector3& b) {
-    return a.x == b.x && a.y == b.y && a.z == b.z;
-}
-
 static inline bool EffectVecDiffer_unk(const Vector3& a, const Vector3& b) {
-    return !EffectVecEqual_unk(a, b);
+    return !IsSame_unk(a, b);
 }
 
 // inferred: position (or direction) through a matrix, by value (its copy at sp+0x50, after the locals of the
@@ -1878,7 +1845,7 @@ int EffectInst_unk::fn_8023193C(EffectParam_unk* param, EffectSlot_unk* slot, co
                     float round = 3.1415927f * (2.0f * radius);
                     float turns = move.Length_unk() / round;
                     slot->m180 += param->m254 * (6.2831855f * turns);
-                    slot->m184 = EffCross_unk(move, Vector3(0.0f, -1.0f, 0.0f));
+                    slot->m184 = Cross_unk(move, Vector3(0.0f, -1.0f, 0.0f));
                     slot->m184.Normalize_unk();
                 }
             }
