@@ -2812,8 +2812,6 @@ static inline float LengthXZ_unk(const atn::Vector3& v) {
 // inferred: motions of the ledge movement to each side with mFlag5; names invented
 enum HangMotion_unk { HANG_L_unk = 0x1B7, HANG_R_unk = 0x1B8 };
 
-// codegen: accessors, names invented (they give the operand order of dt and the registers of the copy of mC14)
-static inline const atn::Vector3& DirOf_unk(const CharaTask* c) { return c->mC14; }
 
 // inferred: movement while hanging from a ledge (mC14 direction, mC20/mC2C ends; called by vf34)
 void CharaTask::fn_80141674(const atn::Vector3* target, float a, float b) {
@@ -2836,7 +2834,8 @@ void CharaTask::fn_80141674(const atn::Vector3* target, float a, float b) {
         links[0] = mC38 - 1;
         links[1] = mC3C - 1;
     } else if (dot > 0.5f) {
-        move = DirOf_unk(this);
+        const atn::Vector3& front = mC14;
+        move = front;
         end = &mC2C;
         mFlag29 = 1;
         links[0] = mC3C - 1;
@@ -3513,27 +3512,22 @@ inline void __MtxRotateYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
 static inline void GetCol_unk(const atn::Matrix3x4& m, int i, atn::Vector3& v) {
     Vec3Set_unk(v, m.m[0][i], m.m[1][i], m.m[2][i]);
 }
-// codegen: same, into a matrix object (one more inline level); name invented
-static inline void SetMtx_unk(const Mtx src, atn::Matrix3x4& dst) {
-    __MtxCopySD_unk(src, dst.m);
-}
 
-// codegen: m = m * rotation around an axis; m = m * scale; largest scale of the matrix. The temporaries of the
-// original sit on the stack as locals of these inlines; names invented
+// inferred: m = m * rotation around an axis; m = m * scale; names invented
 static inline void MtxRotateAxis_unk(atn::Matrix3x4& m, char axis, float angle) {
-    Mtx t;
+    atn::Matrix3x4 t;
     Mtx r;
     PSMTXRotRad(r, axis, angle);
-    PSMTXConcat(m.m, r, t);
-    SetMtx_unk(t, m);
+    PSMTXConcat(m.m, r, t.m);
+    m = t;
 }
 
 static inline void MtxScale_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
-    Mtx t;
+    atn::Matrix3x4 t;
     Mtx scale;
     PSMTXScale(scale, s.x, s.y, s.z);
-    PSMTXConcat(m.m, scale, t);
-    SetMtx_unk(t, m);
+    PSMTXConcat(m.m, scale, t.m);
+    m = t;
 }
 
 // inferred: builds the model matrix (mMotion.mMtx) from the position, rotation and scale, or
@@ -10036,11 +10030,6 @@ int CharaTask::fn_8017380C(const atn::Vector3* pos, const atn::Vector3* move) {
     return 0;
 }
 
-// codegen: z-first copy through one more inline level (gives the dst/src registers of the
-// original in fn_80174104); name invented
-static inline void AssignZ_unk(atn::Vector3& dst, const atn::Vector3& src) {
-    dst.Assign_unk(src);
-}
 
 // inferred: the second and third rays clear result.m3C (the original stores 0 to the first result
 // there).
@@ -10060,7 +10049,7 @@ int CharaTask::fn_80174104(atn::Vector3* pos, atn::Vector3* move) {
     }
     atn::Vector3 dir(move->x, 0.0f, move->z);
     if (PSVECSquareMag(&dir) < 0.01f) {
-        AssignZ_unk(dir, fn_8014052C());
+        atn::VecAssign_unk(dir, fn_8014052C());
         return 0;
     }
     PSVECNormalize(&dir, &dir);
