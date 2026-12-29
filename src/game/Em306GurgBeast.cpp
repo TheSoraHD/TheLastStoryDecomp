@@ -181,10 +181,7 @@ static inline void UpdateColli_unk(Em306GurgBeast* self) {
         atn::VecAssign_unk(top, base);
         top.y += self->m5B4 - 2.0f * self->m614.mRadius;
     }
-    float radius = self->m614.mRadius;
-    self->mColli.mCapsule.mStart = base;
-    self->mColli.mCapsule.mEnd = top;
-    self->mColli.mCapsule.mRadius = radius;
+    SetCapsule_unk(self->mColli, base, top, self->m614.mRadius);
 }
 
 void Em306GurgBeast::vf10() {

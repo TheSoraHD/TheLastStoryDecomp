@@ -455,11 +455,6 @@ void Em310Gargoyle::fn_8030B74C(const atn::Vector3* points, float t) {
     mRot.z += (bank - mRot.z) * 0.1f;
 }
 
-// codegen: motion of the first track (its register in the test of fn_8030B92C is the one of an accessor); name invented
-static inline int FirstMotion_unk(const CharaTask* chara) {
-    return chara->mMotion.mTracks[0].m00;
-}
-
 // inferred: flies along the route from m1524 to m1528 (the speed m14C4 eases to 4); dives when the route
 // turns down
 void Em310Gargoyle::fn_8030B92C() {
@@ -489,7 +484,7 @@ void Em310Gargoyle::fn_8030B92C() {
         m158C = m1588;
         m1588 = ids[2];
         m1590 = 0.0f;
-        if (FirstMotion_unk(this) == 0x14) {
+        if (mMotion.fn_80139F2C(0) == 0x14) {
             atn::Vector3 a = points[2] - points[1];
             atn::Vector3 b = points[3] - points[2];
             if (a.LengthSq_unk() > 0.001f && b.LengthSq_unk() > 0.001f) {

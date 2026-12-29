@@ -1096,11 +1096,6 @@ fn_80232B7C(this, 20);
     m14F4 = 0;
 }
 
-// codegen: time scale of the render settings through a setter (registers of the blur copy; name invented)
-static inline void SetTimeScale_unk(atn::RenderConfig* settings, float scale) {
-    settings->m3A4 = scale;
-}
-
 // inferred: plays an effect at a position on the model with a scale (name invented)
 inline void PlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos, float scale) {
     Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
@@ -1144,7 +1139,8 @@ void Em301LShade::fn_802D57B8() {
     MotionBlurParam_unk blur = game->m240;
     blur.mEnabled = 1;
     game->m240 = blur;
-    SetTimeScale_unk(lbl_8087EFA8, 0.5f);
+    atn::RenderConfig* settings = lbl_8087EFA8;
+    settings->m3A4 = 0.5f;
     lbl_8087F430->fn_80370320(0xD0, 1, 0);
     dir.Set_unk(c.mTarget.x - mPos.x, 0.0f, c.mTarget.z - mPos.z);
     atn::Vector3 rot = dir.ToRotationZ_unk();

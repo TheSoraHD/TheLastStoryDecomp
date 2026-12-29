@@ -131,12 +131,6 @@ inline int Em101ElderZesyaSecond::CountNear_unk(float dist) {
     return count;
 }
 
-// codegen: sphere of a collision sphere through an accessor (name invented; the copy through it gives
-// the src/dst registers of the original)
-inline atn::Sphere* SphereOf_unk(atn::ColliSphere* c) {
-    return &c->mSphere;
-}
-
 // inferred: flag 0xEC while the magic control is casting (name invented)
 static inline void CheckMagic_unk(Em101ElderZesyaSecond* self) {
     if (self->m560 == 30 && self->mControl && (static_cast<chr::ControlMagic*>(self->mControl.get()))->m1D != 0) {
@@ -299,7 +293,8 @@ void Em101ElderZesyaSecond::vf10() {
         atn::Vector3 c(0.0f, -10000.0f, 0.0f);
         atn::VecAssign_unk(sphere.mCenter, c);
     }
-    *SphereOf_unk(&m1580) = sphere;
+    atn::Sphere& dst = m1580.mSphere;
+    dst = sphere;
 }
 
 void Em101ElderZesyaSecond::vf14() {
