@@ -393,7 +393,7 @@
   "classes": [
    "atn::LayerShadow"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/RenderSetting_unk.cpp",
