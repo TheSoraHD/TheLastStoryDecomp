@@ -270,8 +270,8 @@ void RandomItem::fn_8043465C() {
         return;
     }
     atn::Sphere sphere;
-    sphere.mCenter = player->m614;
-    sphere.mRadius = player->m620;
+    sphere.mCenter = player->m614.mCenter;
+    sphere.mRadius = player->m614.mRadius;
     RandomItemDrop_unk* prev = m144;
     m144 = 0;
     for (unsigned int i = 0; i < mDrops.size(); i++) {

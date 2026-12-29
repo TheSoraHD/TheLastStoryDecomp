@@ -663,8 +663,8 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& target, float move, float 
     atn::ColliResult_unk result;
     atn::Vector3 oldPos = pos;
     atn::Sphere sphere;
-    sphere.mCenter = m614;
-    sphere.mRadius = m620;
+    sphere.mCenter = m614.mCenter;
+    sphere.mRadius = m614.mRadius;
     unsigned int mask = 0x80000000;
     mask |= fn_80179D44();
     lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, mask, &mColli, 0, sphere.mRadius);
@@ -703,19 +703,19 @@ void LastCocoonImago::vf24() {
     }
 }
 
-// inferred: m620 set first, the sphere filled through a local declared after the loop, the copies of the
+// inferred: m614.mRadius set first, the sphere filled through a local declared after the loop, the copies of the
 // capsules through SetCapsule_unk and the head through VecAssign_unk
 // inferred: places the collision capsule, the hit capsules of the body and the sphere
 void LastCocoonImago::vf20() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
-    atn::Vector3 a = m614;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
+    atn::Vector3 a = m614.mCenter;
     atn::Vector3 b = a;
-    b.y += m5B4 - 2.0f * m620;
+    b.y += m5B4 - 2.0f * m614.mRadius;
     mColli.m3C = a;
     mColli.m48 = b;
-    mColli.m54 = m620;
+    mColli.m54 = m614.mRadius;
     for (int i = 0; i < 11; i++) {
         float r = sImagoCapsules_unk[i].mRadius;
         a = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk(sImagoCapsules_unk[i].mFrom))->GetTrans_unk();

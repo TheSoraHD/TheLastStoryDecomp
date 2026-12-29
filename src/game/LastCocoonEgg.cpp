@@ -703,10 +703,10 @@ void LastCocoonEgg::fn_80455F2C() {
 }
 
 void LastCocoonEgg::fn_804560A4() {
-    m620 = m5B0 * m14D0;
-    m614 = mPos + m5A4;
-    float radius = m620;
-    atn::Vector3 a = m614;
+    m614.mRadius = m5B0 * m14D0;
+    m614.mCenter = mPos + m5A4;
+    float radius = m614.mRadius;
+    atn::Vector3 a = m614.mCenter;
     atn::Vector3 b = a;
     float h = m14D0 * m5B4 - 2.0f * radius;
     b.y += h > 1.0f ? h : 1.0f;

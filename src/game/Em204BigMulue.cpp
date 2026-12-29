@@ -387,9 +387,9 @@ void Em204BigMulue::vf54() {
 }
 
 void Em204BigMulue::vf20() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     float radius = 0.1f * m5B0;
     atn::Vector3 a;
     atn::Vector3 b;

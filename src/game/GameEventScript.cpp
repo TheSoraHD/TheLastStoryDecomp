@@ -1410,8 +1410,8 @@ void GameEventScript::CharaMarkers_unk(Manager* manager, atn::SimpleArray<gs::Np
 // ground below (the same block in four functions; name invented)
 static inline PlayerTask* LeaderSphere_unk(atn::Sphere& sphere) {
     PlayerTask* leader = lbl_8087F8A0->mHead;
-    sphere.mCenter = leader->m614;
-    sphere.mRadius = leader->m620;
+    sphere.mCenter = leader->m614.mCenter;
+    sphere.mRadius = leader->m614.mRadius;
     if (leader->m55C == 6 && leader->m560 == 11) {
         atn::ColliResult_unk result;
         atn::Vector3 to = sphere.mCenter + atn::Vector3(0.0f, -100.0f, 0.0f);
@@ -1980,16 +1980,16 @@ void GameEventScript::fn_8039AF50() {
 void GameEventScript::fn_8039B2BC() {
     atn::Sphere own;
     PlayerTask* leader = Leader_unk();
-    own.mCenter = leader->m614;
-    own.mRadius = leader->m620;
+    own.mCenter = leader->m614.mCenter;
+    own.mRadius = leader->m614.mRadius;
     atn::Sphere near;
-    near.mCenter = leader->m614;
+    near.mCenter = leader->m614.mCenter;
     near.mRadius = 150.0f;
     atn::Sphere inner;
-    inner.mCenter = leader->m614;
+    inner.mCenter = leader->m614.mCenter;
     inner.mRadius = 30.0f;
     atn::Sphere view;
-    view.mCenter = leader->m614;
+    view.mCenter = leader->m614.mCenter;
     view.mRadius = 170.0f;
     GameScene* scene = mScene;
     for (unsigned int i = 0; i < scene->mE4.size(); i++) {
@@ -2369,16 +2369,16 @@ inline bool& GameEventScript::Done_unk(const int& key) {
 void GameEventScript::fn_8039B7B0() {
     atn::Sphere own;
     PlayerTask* leader = Leader_unk();
-    own.mCenter = leader->m614;
-    own.mRadius = leader->m620;
+    own.mCenter = leader->m614.mCenter;
+    own.mRadius = leader->m614.mRadius;
     atn::Sphere near;
-    near.mCenter = leader->m614;
+    near.mCenter = leader->m614.mCenter;
     near.mRadius = 150.0f;
     atn::Sphere inner;
-    inner.mCenter = leader->m614;
+    inner.mCenter = leader->m614.mCenter;
     inner.mRadius = 30.0f;
     atn::Sphere view;
-    view.mCenter = leader->m614;
+    view.mCenter = leader->m614.mCenter;
     view.mRadius = 170.0f;
     GameScene* scene = mScene;
     for (unsigned int i = 0; i < scene->mEC.size(); i++) {

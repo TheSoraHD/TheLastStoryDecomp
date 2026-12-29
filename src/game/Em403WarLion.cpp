@@ -727,18 +727,18 @@ void Em403WarLion::fn_803258D4(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk)
     }
 }
 
-// inferred: copies through VecAssign_unk, the radius in a local and m620 doubled in place (as QuadrupedTask)
+// inferred: copies through VecAssign_unk, the radius in a local and m614.mRadius doubled in place (as QuadrupedTask)
 // inferred: places the collision capsule along the body (own version of CharaTask::vf20)
 void Em403WarLion::vf20() {
-    m620 = m5B0;
-    m620 *= 2.0f;
+    m614.mRadius = m5B0;
+    m614.mRadius *= 2.0f;
     atn::Vector3 ofs(0.0f, 0.0f, -10.0f);
     atn::Matrix3x4 m;
     SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &ofs, &ofs);
-    m614 = mPos + m5A4 + ofs;
-    m614.y += m620;
-    atn::Vector3 a(mPos.x, mPos.y + m620, mPos.z);
+    m614.mCenter = mPos + m5A4 + ofs;
+    m614.mCenter.y += m614.mRadius;
+    atn::Vector3 a(mPos.x, mPos.y + m614.mRadius, mPos.z);
     atn::Vector3 b;
     int tail = mMotion.GetNodeNoByName("tale", 0);
     if (tail > -1) {
@@ -746,9 +746,9 @@ void Em403WarLion::vf20() {
         b.y -= 1.0f;
     } else {
         atn::VecAssign_unk(b, a);
-        b.y += m5B4 - 2.0f * m620;
+        b.y += m5B4 - 2.0f * m614.mRadius;
     }
-    float radius = m620;
+    float radius = m614.mRadius;
     mColli.m3C = a;
     mColli.m48 = b;
     mColli.m54 = radius;
@@ -832,7 +832,7 @@ void Em403WarLion::fn_803267E8() {
                     from.y += 10.0f;
                     atn::Vector3 to = from + d.GetNormalize() * 500.0f;
                     if (fn_801404F8()->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
-                        result.m04 -= d.GetNormalize() * m620;
+                        result.m04 -= d.GetNormalize() * m614.mRadius;
                         if ((result.m04 - from).Length_unk() > 80.0f) {
                             m1500 = result.m04;
                             m1500.y = mPos.y;
@@ -852,7 +852,7 @@ void Em403WarLion::fn_803267E8() {
                     from.y += 10.0f;
                     atn::Vector3 to = from + d.GetNormalize() * 500.0f;
                     if (fn_801404F8()->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
-                        result.m04 -= d.GetNormalize() * m620;
+                        result.m04 -= d.GetNormalize() * m614.mRadius;
                         if ((result.m04 - from).Length_unk() > 60.0f) {
                             m1500 = result.m04;
                             m1500.y = mPos.y;
@@ -1434,7 +1434,7 @@ void Em403WarLion::fn_8032A3D4(atn::Vector3* pos, float* angle, const atn::Vecto
     atn::ColliResult_unk result;
     atn::Vector3 from = *target;
     dir.x = 0.0f;
-    from.y += m620;
+    from.y += m614.mRadius;
     dir.y = 0.0f;
     float best = 0.0f;
     float yaw = mRot.y;
@@ -1444,7 +1444,7 @@ void Em403WarLion::fn_8032A3D4(atn::Vector3* pos, float* angle, const atn::Vecto
         Mtx m;
         PSMTXRotRad(m, 'y', a);
         atn::Vector3 v = MultVec_unk(m, dir);
-        lbl_8087EE98->fn_8004D388(&result, &from, &v, 0x80000000, &mColli, 0, m620);
+        lbl_8087EE98->fn_8004D388(&result, &from, &v, 0x80000000, &mColli, 0, m614.mRadius);
         v = result.m10;
         atn::Vector3 d = v - from;
         float sq = d.LengthSq_unk();

@@ -536,14 +536,14 @@ void Em309Ghoul::vf44() {
 
 
 void Em309Ghoul::vf20() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     atn::Vector3 base(mPos.x, mPos.y, mPos.z);
     atn::Vector3 head;
     atn::VecAssign_unk(head, base);
-    head.y += 1.5f * m620;
-    float r = m620;
+    head.y += 1.5f * m614.mRadius;
+    float r = m614.mRadius;
     mColli.m3C = base;
     mColli.m48 = head;
     mColli.m54 = r;

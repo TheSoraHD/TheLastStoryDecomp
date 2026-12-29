@@ -2286,14 +2286,14 @@ int GameScene::fn_803CB044(GameSceneRoute_unk* out, CharaTask* chara, int check,
         if (point >= 0 && link.mFrom != point && link.mTo != point) {
             continue;
         }
-        if (atn::Vector3(link.mMid.x - chara->m614.x, link.mMid.y - chara->m614.y, link.mMid.z - chara->m614.z)
+        if (atn::Vector3(link.mMid.x - chara->m614.mCenter.x, link.mMid.y - chara->m614.mCenter.y, link.mMid.z - chara->m614.mCenter.z)
                 .LengthSq_unk() > 10000.0f) {
             continue;
         }
         Segment_unk seg;
         seg.mStart = a.mPos;
         seg.mEnd = b.mPos;
-        float h = Sum_unk(chara->m620, chara->m5A4.y);
+        float h = Sum_unk(chara->m614.mRadius, chara->m5A4.y);
         seg.mStart.y += h;
         seg.mEnd.y += h;
         atn::Vector3 dir(seg.mEnd.x - seg.mStart.x, seg.mEnd.y - seg.mStart.y, seg.mEnd.z - seg.mStart.z);
@@ -2305,13 +2305,13 @@ int GameScene::fn_803CB044(GameSceneRoute_unk* out, CharaTask* chara, int check,
             continue;
         }
         atn::ColliSphereShape_unk sphere;
-        sphere.mCenter = chara->m614;
-        sphere.mRadius = chara->m620;
+        sphere.mCenter = chara->m614.mCenter;
+        sphere.mRadius = chara->m614.mRadius;
         sphere.mRadius = dot * reach + (float)MaxD_unk(sphere.mRadius, 16.0f);
         atn::Vector3 closest;
         float dist = fn_80050A1C(&sphere.mCenter, &seg, &closest);
         if (dist < sphere.mRadius * sphere.mRadius && dist < best) {
-            atn::Vector3 off(closest.x - chara->m614.x, 0.0f, closest.z - chara->m614.z);
+            atn::Vector3 off(closest.x - chara->m614.mCenter.x, 0.0f, closest.z - chara->m614.mCenter.z);
             if (!(off.LengthSq_unk() < 4.0f)) {
                 if (!(DotV_unk(off.GetNormalize(), fwd) > 0.5f)) {
                     continue;
@@ -2596,7 +2596,7 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
 }
 
 int GameScene::fn_803CC198(const atn::Vector3* pos, const atn::Vector3* dir, CharaTask* chara) {
-    return fn_803CC1A4(pos, chara->m620, 0.5f, dir);
+    return fn_803CC1A4(pos, chara->m614.mRadius, 0.5f, dir);
 }
 
 
@@ -2631,7 +2631,7 @@ int GameScene::fn_803CC1A4(const atn::Vector3* pos, float radius, float cosMin, 
 
 int GameScene::fn_803CC3BC(const atn::Vector3* pos, const atn::Vector3* dir, CharaTask* chara) {
     float cosMin = cos(1.0471975803375244);
-    float radius = chara->m620;
+    float radius = chara->m614.mRadius;
     for (unsigned int i = 0; i < mB4.size(); i++) {
         gs::HideLink_unk& link = mB4[i];
         if (link.m08 == 0) {

@@ -509,8 +509,8 @@ void Em206CocoonMp::fn_802BC4EC(const atn::Vector3& target, float move, float sp
     atn::ColliResult_unk result;
     atn::Vector3 oldPos = pos;
     atn::Sphere sphere;
-    sphere.mCenter = m614;
-    sphere.mRadius = m620;
+    sphere.mCenter = m614.mCenter;
+    sphere.mRadius = m614.mRadius;
     unsigned int mask = 0x80000000;
     mask |= fn_80179D44();
     lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, mask, &mColli, 0, sphere.mRadius);
@@ -555,15 +555,15 @@ inline void Em206CocoonMp::NotifyIce_unk() {
 }
 
 void Em206CocoonMp::vf20() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
-    atn::Vector3 a = m614;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
+    atn::Vector3 a = m614.mCenter;
     atn::Vector3 top = a;
     top.y += 15.0f;
     mColli.m3C = a;
     mColli.m48 = top;
-    mColli.m54 = m620;
+    mColli.m54 = m614.mRadius;
     int mask = m14F0 != 0 ? 0xE0 : 0;
     if (m58C == 10) {
         mask |= 4;

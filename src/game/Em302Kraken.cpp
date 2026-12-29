@@ -494,13 +494,13 @@ void Em302Kraken::vf54() {
 }
 
 void Em302Kraken::vf20() {
-    m620 = m5B0;
+    m614.mRadius = m5B0;
     MtxPtr head = mMotion.GetNodeMtx_unk("head");
-    m614 = GetNodePos_unk(head) + m5A4;
-    atn::Vector3 a = m614;
+    m614.mCenter = GetNodePos_unk(head) + m5A4;
+    atn::Vector3 a = m614.mCenter;
     atn::Vector3 b = a;
     b.y += m5B4;
-    float r = m620;
+    float r = m614.mRadius;
     mColli.m3C = a;
     mColli.m48 = b;
     mColli.m54 = r;
@@ -629,7 +629,7 @@ void Em302Kraken::fn_802DA174() {
                     m590 = lbl_8087F048->fn_800F8548();
                     m58C = 8;
                     fn_8016E970(3);
-                    fn_800C344C("SE_EM302_013", &m614, 0, -1, 1.0f);
+                    fn_800C344C("SE_EM302_013", &m614.mCenter, 0, -1, 1.0f);
                     m14D4 = 0;
                     m14D0++;
                 }
@@ -971,7 +971,7 @@ void Em302Kraken::fn_802DBA3C() {
 void Em302Kraken::fn_802DBC68() {
     if (m14C4 == 50) {
         lbl_8087F430->fn_80370AE4(0x5C, 1);
-        fn_800C344C("SE_EM302_019", &m614, 0, -1, 1.0f);
+        fn_800C344C("SE_EM302_019", &m614.mCenter, 0, -1, 1.0f);
     }
     if (mMotion.mTracks[0].m00 == 0x14D) {
         float frame = mMotion.mTracks[0].m08;
@@ -1034,7 +1034,7 @@ void Em302Kraken::fn_802DC014() {
     mMotion.mTracks[0].m0C = -1.0f;
     mMotion.fn_80097C08(0, 0x2D, 0.0f, 0, 0, 1, 0.1f);
     mMotion.mTracks[0].m08 = mMotion.fn_80097D7C(0);
-    fn_800C344C("SE_EM302_014", &m614, 0, -1, 1.0f);
+    fn_800C344C("SE_EM302_014", &m614.mCenter, 0, -1, 1.0f);
     PlayEffectAt_unk(this, 21, &m1570, mPos + atn::Vector3(0.0f, 70.0f, 0.0f), 1.0f);
     ShowCharaMessage_unk(this, 0x135);
 }
@@ -1047,7 +1047,7 @@ void Em302Kraken::fn_802DC1C0() {
     m58C = 11;
     fn_8016E970(3);
     StartMotion_unk(mMotion, 0x145, 0, 0);
-    m1588 = fn_800C344C("SE_EM302_011", &m614, 0, -1, 1.0f);
+    m1588 = fn_800C344C("SE_EM302_011", &m614.mCenter, 0, -1, 1.0f);
     fn_80232B7C(this, 100);
     PlayEffect_unk(lbl_8087F3C0, &m158C, &mMotion);
     fn_80232B7C(this, 101);
@@ -1064,7 +1064,7 @@ void Em302Kraken::fn_802DC3D0() {
     m58C = 12;
     fn_8016E970(3);
     StartMotion_unk(mMotion, 0x147, 0, 0);
-    fn_800C344C("SE_EM302_012", &m614, 0, -1, 1.0f);
+    fn_800C344C("SE_EM302_012", &m614.mCenter, 0, -1, 1.0f);
     m1588.fn_800CB5C8(0, 0);
     lbl_8087F3C0->fn_80239DAC(this, 100, 1);
     fn_80232B7C(0, 0);

@@ -176,15 +176,15 @@ static inline void UpdateColli_unk(Em314Ivy* p) {
     if (ref != 0) {
         atn::VecAssign_unk(base, GetNodePos_unk(ref));
     }
-    p->m620 = p->m5B0;
-    p->m614 = base + p->m5A4;
-    p->m614.y += p->m620;
-    atn::Vector3 top = p->m614;
+    p->m614.mRadius = p->m5B0;
+    p->m614.mCenter = base + p->m5A4;
+    p->m614.mCenter.y += p->m614.mRadius;
+    atn::Vector3 top = p->m614.mCenter;
     atn::Vector3 head = top;
-    head.y += p->m5B4 - 2.0f * p->m620;
+    head.y += p->m5B4 - 2.0f * p->m614.mRadius;
     p->mColli.m3C = top;
     p->mColli.m48 = head;
-    p->mColli.m54 = p->m620;
+    p->mColli.m54 = p->m614.mRadius;
 }
 
 void Em314Ivy::vf10() {

@@ -1135,8 +1135,7 @@ public:
     float m5B4;
     atn::ColliCapsule mColli; // 0x5B8
     int m610;
-    atn::Vector3 m614;
-    float m620;
+    atn::Sphere m614;
     atn::SimpleVector<Item14_unk> m624;
     int m630;
     int m634;

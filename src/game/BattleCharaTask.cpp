@@ -1906,9 +1906,9 @@ void BattleCharaTask::fn_800E8688(int id, int b, CharaTask* target, const atn::V
         CharaTask* lock = mFC4 != 0 ? mFC4 : mFC0;
         if (lock != 0) {
             found = 1;
-            pos = lock->m614;
+            pos = lock->m614.mCenter;
             pos.y = lock->mPos.y;
-            radius = lock->m620;
+            radius = lock->m614.mRadius;
         }
     }
     if (!found && mFlag31) {
@@ -2625,9 +2625,9 @@ void BattleCharaTask::fn_800EB270(int id) {
     } else if (mC58.mC4 != 0) {
         pos = mC58.mC4->mPos;
         if (fn_80041A28(0, this, mC58.mC4) == 2 && mMotion.fn_80097D40(0x161)) {
-            fn_8015783C(fn_80219E6C(id), pos, mC58.mC4->m620);
+            fn_8015783C(fn_80219E6C(id), pos, mC58.mC4->m614.mRadius);
         } else {
-            fn_801562A0(fn_80219E6C(id), pos, 0, 0, 0, 0, mC58.mC4->m620);
+            fn_801562A0(fn_80219E6C(id), pos, 0, 0, 0, 0, mC58.mC4->m614.mRadius);
         }
     } else {
         fn_801561E4(fn_80219E6C(id));

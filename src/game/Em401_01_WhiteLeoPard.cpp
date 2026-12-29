@@ -717,20 +717,20 @@ void Em401_01_WhiteLeoPard::fn_80321900(atn::Matrix3x4* mtx, const atn::NodeChun
 
 // inferred: places the collision capsule along the body (own version of CharaTask::vf20; as Em403WarLion)
 void Em401_01_WhiteLeoPard::vf20() {
-    m620 = m5B0;
+    m614.mRadius = m5B0;
     if (mFlag13) {
         if (m648 != 0) {
             if (!IsFlag31_unk(this)) {
-                m620 += 2.0f;
+                m614.mRadius += 2.0f;
             }
         } else if (m570 > 2.0f * m500 && m508 > 2.005f * m500) {
-            m620 = 2.0f * ((m570 - 2.0f * m500) / (m508 - 2.0f * m500)) + m5B0;
+            m614.mRadius = 2.0f * ((m570 - 2.0f * m500) / (m508 - 2.0f * m500)) + m5B0;
         }
     }
-    m620 *= 1.5f;
-    m614 = mPos + m5A4;
-    m614.y += m620;
-    atn::Vector3 a(mPos.x, mPos.y + m620, mPos.z);
+    m614.mRadius *= 1.5f;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
+    atn::Vector3 a(mPos.x, mPos.y + m614.mRadius, mPos.z);
     atn::Vector3 b;
     int tail = mMotion.GetNodeNoByName("tale", 0);
     if (tail > -1) {
@@ -738,9 +738,9 @@ void Em401_01_WhiteLeoPard::vf20() {
         b.y -= 1.0f;
     } else {
         atn::VecAssign_unk(b, a);
-        b.y += m5B4 - 2.0f * m620;
+        b.y += m5B4 - 2.0f * m614.mRadius;
     }
-    float radius = m620;
+    float radius = m614.mRadius;
     mColli.m3C = a;
     mColli.m48 = b;
     mColli.m54 = radius;

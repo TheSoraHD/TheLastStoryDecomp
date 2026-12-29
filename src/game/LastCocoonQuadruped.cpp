@@ -405,11 +405,11 @@ void LastCocoonQuadruped::vf54() {
 }
 
 void LastCocoonQuadruped::vf20() {
-    m620 = 1.5f * m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = 1.5f * m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     float radius = m5B0;
-    atn::Vector3 a = m614;
+    atn::Vector3 a = m614.mCenter;
     atn::Vector3 b = a;
     b.y += MAX(m5B4 - 2.0f * radius, 1.0f);
     SetCapsule_unk(mColli, a, b, radius);
@@ -1429,7 +1429,7 @@ void LastCocoonQuadruped::fn_80468534(atn::Vector3* pos, float* angle, const atn
     atn::ColliResult_unk result;
     atn::Vector3 from = at;
     dir.x = 0.0f;
-    from.y += m620;
+    from.y += m614.mRadius;
     dir.y = 0.0f;
     float best = 0.0f;
     float yaw = mRot.y;
@@ -1439,7 +1439,7 @@ void LastCocoonQuadruped::fn_80468534(atn::Vector3* pos, float* angle, const atn
         atn::Matrix3x4 m;
         m.SetRotationY_unk(a);
         atn::Vector3 v = MultVec_unk(m.m, dir);
-        lbl_8087EE98->fn_8004D388(&result, &from, &v, 0x80000000, &mColli, 0, m620);
+        lbl_8087EE98->fn_8004D388(&result, &from, &v, 0x80000000, &mColli, 0, m614.mRadius);
         v = result.m10;
         float sq = (v - from).LengthSq_unk();
         if (sq > best) {

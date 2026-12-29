@@ -322,14 +322,14 @@ void Em308InvertCrab::vf20() {
         atn::VecAssign_unk(off, v);
     }
     pos += off;
-    m620 = 0.7f * m5B0;
-    m614 = pos;
+    m614.mRadius = 0.7f * m5B0;
+    m614.mCenter = pos;
     bottom = pos;
-    m614.y -= 0.7f * m5B0;
+    m614.mCenter.y -= 0.7f * m5B0;
     bottom.y = mPos.y - 0.7f * m5B0;
     mColli.m3C = pos;
     mColli.m48 = bottom;
-    mColli.m54 = m620;
+    mColli.m54 = m614.mRadius;
 }
 
 // codegen: the ground under the crab (ray from 5 above to 100 below) has an attribute 0x14, 0x15 or

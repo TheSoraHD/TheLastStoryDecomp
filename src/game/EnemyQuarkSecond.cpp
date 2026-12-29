@@ -716,7 +716,7 @@ inline void EnemyQuarkSecond::fn_8033A7A0() {
 // inferred: moves the collision capsule start in front of the body (same code as EnemyQuarkStand::fn_803470F0)
 void EnemyQuarkSecond::fn_8033AB88() {
     atn::ColliCapsuleShape_unk cap = QuarkGetCapsule_unk(mColli);
-    cap.mStart = m614 + QuarkFrontY_unk(this) * 10.0f;
+    cap.mStart = m614.mCenter + QuarkFrontY_unk(this) * 10.0f;
     cap.mStart.y -= 10.0f;
     QuarkSetCapsule_unk(mColli, cap);
 }
@@ -724,8 +724,8 @@ void EnemyQuarkSecond::fn_8033AB88() {
 // inferred: damage spheres (same code as EnemyQuarkStand::vf50)
 void EnemyQuarkSecond::vf50() {
     Item14_unk item;
-    item.m04.mCenter = m614 + QuarkFrontOf_unk(this) * 10.0f;
-    item.m04.mRadius = m620;
+    item.m04.mCenter = m614.mCenter + QuarkFrontOf_unk(this) * 10.0f;
+    item.m04.mRadius = m614.mRadius;
     item.m04.mCenter.y -= 10.0f;
     m624.push_back(item);
     item.m04.mRadius = 10.0f;
@@ -745,8 +745,8 @@ void EnemyQuarkSecond::vf54() {
         return;
     }
     unsigned int i = 0;
-    m624[i].m04.mRadius = m620;
-    m624[i].m04.mCenter = m614 + QuarkFrontY_unk(this) * 10.0f;
+    m624[i].m04.mRadius = m614.mRadius;
+    m624[i].m04.mCenter = m614.mCenter + QuarkFrontY_unk(this) * 10.0f;
     m624[i++].m04.mCenter.y -= 10.0f;
     m624[i].m04.mRadius = 10.0f;
     m624[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));

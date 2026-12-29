@@ -270,9 +270,9 @@ static inline void LookAt_unk(CharaTask* self, CharaTask* target) {
 
 // inferred: collision capsule standing on the position (own version of CharaTask::vf20; name invented)
 inline void Em316LastLaser::UpdateColli_unk() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m5B0;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m5B0;
     atn::Vector3 a;
     atn::Vector3 b(mPos);
     a = b;

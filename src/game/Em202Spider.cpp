@@ -325,9 +325,9 @@ void Em202Spider::vf10() {
     if (m58C == 5) {
         atn::Vector3 off = FrontDir_unk(this) * 20.0f;
         pos += off;
-        m620 = m5B0;
-        m614 = feet;
-        m614.y += m620;
+        m614.mRadius = m5B0;
+        m614.mCenter = feet;
+        m614.mCenter.y += m614.mRadius;
     }
     atn::Vector3 top = pos;
     top.y = mPos.y + m5B0;

@@ -705,19 +705,19 @@ void Em309GhoulSimple::vf108() {
 
 
 void Em309GhoulSimple::vf20() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
-    atn::Vector3 top = m614;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
+    atn::Vector3 top = m614.mCenter;
     atn::Vector3 head;
     int spine = mMotion.GetNodeNoByName("spine1", 0);
     if (spine > -1) {
         atn::VecAssign_unk(head, GetNodePos_unk(mMotion.mMtx.mNodes[spine].m));
     } else {
         head = top;
-        head.y += m5B4 - 2.0f * m620;
+        head.y += m5B4 - 2.0f * m614.mRadius;
     }
-    float r = m620;
+    float r = m614.mRadius;
     mColli.m3C = top;
     mColli.m48 = head;
     mColli.m54 = r;

@@ -291,8 +291,8 @@ int ControlKnockdown::vf0C() {
             // ControlDamageLastOne::vf0C): with it the result of fn_801AE41C is in r27 (0x801ADC4C)
             const atn::Vector3* const& start = &from;
             from = mChara->mPos;
-            from.y += mChara->m620;
-            atn::Vector3 to(0.0f, 0.0f, 2.0f + mChara->m620);
+            from.y += mChara->m614.mRadius;
+            atn::Vector3 to(0.0f, 0.0f, 2.0f + mChara->m614.mRadius);
             Mtx mtx;
             PSMTXRotRad(mtx, 'y', 3.1415927f + m08.y);
             PSMTXMultVec(mtx, &to, &to);

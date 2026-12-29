@@ -570,15 +570,15 @@ void Em301LShade::vf54() {
 }
 
 void Em301LShade::vf20() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
-    atn::Vector3 a = m614;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
+    atn::Vector3 a = m614.mCenter;
     atn::Vector3 b = a;
-    b.y += m5B4 - 2.0f * m620;
+    b.y += m5B4 - 2.0f * m614.mRadius;
     mColli.m3C = a;
     mColli.m48 = b;
-    mColli.m54 = m620;
+    mColli.m54 = m614.mRadius;
 }
 
 atn::Vector3 Em301LShade::vf64(int center) {

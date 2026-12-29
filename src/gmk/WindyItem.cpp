@@ -198,8 +198,8 @@ void WindyItem::vf10() {
     atn::Vector3& center = sphere.mCenter;
     CharaTask* player = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
     if (player != 0) {
-        center = player->m614;
-        sphere.mRadius = player->m620;
+        center = player->m614.mCenter;
+        sphere.mRadius = player->m614.mRadius;
     } else {
         center = atn::RenderManager::instance_->mCamera.mPos;
         sphere.mRadius = 5.0f;
@@ -457,8 +457,8 @@ void gmk::WindyItem::fn_804392C0() {
         atn::Vector3& center = sphere.mCenter;
         CharaTask* player = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
         if (player != 0) {
-            center = player->m614;
-            sphere.mRadius = player->m620;
+            center = player->m614.mCenter;
+            sphere.mRadius = player->m614.mRadius;
         } else {
             center = atn::RenderManager::instance_->mCamera.mPos;
             sphere.mRadius = 5.0f;

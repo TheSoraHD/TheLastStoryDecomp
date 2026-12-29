@@ -1256,12 +1256,12 @@ int Em003LesserDaemon::fn_8024F9B8() {
         if (colli2->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) != 0) {
             if ((float)__fabs(result.m04.y - mPos.y) < 5.0f) {
                 from = result.m04;
-                from.y += 0.5f + m620;
+                from.y += 0.5f + m614.mRadius;
                 atn::Vector3 move(0.0f, 0.0f, 0.0f);
                 ColliManager_unk* world = lbl_8087EE98;
-                int hit = world->fn_8004D388(&result, &from, &move, fn_80179D44() | 0x80000000, 0, 0, m620);
+                int hit = world->fn_8004D388(&result, &from, &move, fn_80179D44() | 0x80000000, 0, 0, m614.mRadius);
                 pos = result.m10;
-                pos.y -= 0.5f + m620;
+                pos.y -= 0.5f + m614.mRadius;
                 if (hit == 0) {
                     mWarpDest = pos;
                     return 1;

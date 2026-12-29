@@ -168,10 +168,10 @@ void Em306GurgBeast::fn_802EE9A8(const char* text, int length) {
 
 // codegen: collision capsule from the feet to the node "tail" (name invented; stack order of vf10)
 static inline void UpdateColli_unk(Em306GurgBeast* self) {
-    self->m620 = self->m5B0;
-    self->m614 = self->mPos + self->m5A4;
-    self->m614.y += self->m620;
-    atn::Vector3 base(self->mPos.x, self->mPos.y + self->m620, self->mPos.z);
+    self->m614.mRadius = self->m5B0;
+    self->m614.mCenter = self->mPos + self->m5A4;
+    self->m614.mCenter.y += self->m614.mRadius;
+    atn::Vector3 base(self->mPos.x, self->mPos.y + self->m614.mRadius, self->mPos.z);
     atn::Vector3 top;
     int index = self->mMotion.GetNodeNoByName("tail", 0);
     if (index > -1) {
@@ -180,9 +180,9 @@ static inline void UpdateColli_unk(Em306GurgBeast* self) {
         top.y -= 1.0f;
     } else {
         atn::VecAssign_unk(top, base);
-        top.y += self->m5B4 - 2.0f * self->m620;
+        top.y += self->m5B4 - 2.0f * self->m614.mRadius;
     }
-    float radius = self->m620;
+    float radius = self->m614.mRadius;
     self->mColli.m3C = base;
     self->mColli.m48 = top;
     self->mColli.m54 = radius;
@@ -697,10 +697,10 @@ void Em306GurgBeast::vf108() {
             atn::Vector3 move = m14D8 * k;
             move *= scale;
             atn::ColliResult_unk result;
-            fn_801404F8()->fn_8004D388(&result, &m614, &move, 0x80, &mColli, 0, m620);
+            fn_801404F8()->fn_8004D388(&result, &m614.mCenter, &move, 0x80, &mColli, 0, m614.mRadius);
             mPos = result.m10;
             mPos -= m5A4;
-            mPos.y -= m620;
+            mPos.y -= m614.mRadius;
             if ((result.m3C & 1) != 1) {
                 m14D8.y += fn_800F52F8()->fn_802F0998();
             } else {

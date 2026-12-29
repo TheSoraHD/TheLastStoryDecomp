@@ -359,13 +359,13 @@ void Em208Queen::vf54() {
 
 
 void Em208Queen::vf20() {
-    m620 = m5B0;
+    m614.mRadius = m5B0;
     atn::Vector3 down(0.0f, 0.0f, -10.0f);
     atn::Matrix3x4 m;
     SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &down, &down);
-    m614 = mPos + m5A4 + down;
-    m614.y += m620;
+    m614.mCenter = mPos + m5A4 + down;
+    m614.mCenter.y += m614.mRadius;
     MtxPtr left = mMotion.GetNodeMtx_unk("leftleg");
     MtxPtr right = mMotion.GetNodeMtx_unk("rightleg");
     atn::Vector3 mid;
@@ -374,7 +374,7 @@ void Em208Queen::vf20() {
     atn::VecAssign_unk(head, GetNodePos_unk(mMotion.GetNodeMtx_unk("neck")));
     mColli.m3C = mid;
     mColli.m48 = head;
-    mColli.m54 = 2.0f * m620;
+    mColli.m54 = 2.0f * m614.mRadius;
     mColli.mFlags &= ~0x80000000;
 }
 

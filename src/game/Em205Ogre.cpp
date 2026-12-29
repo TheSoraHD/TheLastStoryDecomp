@@ -522,17 +522,17 @@ void Em205Ogre::fn_802B98B0() {
     if (ref != 0) {
         atn::VecAssign_unk(base, GetNodePos_unk(ref));
     }
-    m620 = m5B0;
-    m614 = base + m5A4;
-    m614.y += m620;
-    atn::Vector3 top = m614;
+    m614.mRadius = m5B0;
+    m614.mCenter = base + m5A4;
+    m614.mCenter.y += m614.mRadius;
+    atn::Vector3 top = m614.mCenter;
     if (m58C == 9 && m14BC >= 2) {
         MtxPtr left = mMotion.GetNodeMtx_unk("leftfoot");
         MtxPtr right = mMotion.GetNodeMtx_unk("rightfoot");
         if (left != 0 && right != 0) {
             float half = 0.5f;
             atn::VecAssign_unk(top, (GetNodePos_unk(left) + GetNodePos_unk(right)) * half);
-            top.y = m614.y;
+            top.y = m614.mCenter.y;
         }
     }
     atn::Vector3 head;
@@ -542,10 +542,10 @@ void Em205Ogre::fn_802B98B0() {
         head.y -= 1.0f;
     } else {
         atn::VecAssign_unk(head, top);
-        head.y += m5B4 - 2.0f * m620;
+        head.y += m5B4 - 2.0f * m614.mRadius;
     }
-    SetCapsule_unk(mColli, top, head, m620);
-    m1420 = 1.2f * (head.y - top.y + 2.0f * m620);
+    SetCapsule_unk(mColli, top, head, m614.mRadius);
+    m1420 = 1.2f * (head.y - top.y + 2.0f * m614.mRadius);
 }
 
 void Em205Ogre::vf30(atn::MindowsFolder* menu) {

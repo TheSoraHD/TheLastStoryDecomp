@@ -683,13 +683,13 @@ void Em204Mulue::fn_802A74A4() {
 void Em204Mulue::fn_802A7970() {
     atn::Vector3 a;
     atn::Vector3 b;
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
-    a = m614;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
+    a = m614.mCenter;
     b = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     b.y -= 1.0f;
-    SetCapsule_unk(mColli, a, b, m620);
+    SetCapsule_unk(mColli, a, b, m614.mRadius);
     {
         float r = 7.0f;
         atn::VecAssign_unk(a, GetNodePos_unk(mMotion.GetNodeMtx_unk("leftforearm")));

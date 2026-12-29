@@ -615,16 +615,16 @@ void Em203GreaterDaemonRed::vf40(HitMsg_unk* hit) {
 // inferred: the feet points as temporaries, center/head assigned through VecAssign_unk (copies of the
 // original) and the radius read into a local before the capsule
 void Em203GreaterDaemonRed::vfF8() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     atn::Vector3 center;
     atn::VecAssign_unk(center, (((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("leftfoot"))->GetTrans_unk() +
                                 ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("rightfoot"))->GetTrans_unk()) *
                                    0.5f);
     atn::Vector3 head;
     atn::VecAssign_unk(head, ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"))->GetTrans_unk());
-    float radius = m620;
+    float radius = m614.mRadius;
     mColli.m3C = center;
     mColli.m48 = head;
     mColli.m54 = radius;

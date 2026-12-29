@@ -48,9 +48,9 @@ void Em209BigGolem::vf20() {
     atn::Vector3 a;
     atn::Vector3 b;
     float radius = m5B0;
-    m620 = radius / 2.0f;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = radius / 2.0f;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     (a = mPos + m5A4).y += 0.8f * radius;
     atn::VecAssign_unk(b, GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1")));
     mColli.m3C = a;

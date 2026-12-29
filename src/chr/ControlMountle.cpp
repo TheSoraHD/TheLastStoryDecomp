@@ -104,7 +104,7 @@ int ControlMountle::vf0C() {
     float frame = m->mTracks[0].m08;
     if (frame <= m24) {
         atn::ColliResult_unk res;
-        float reach = mChara->m620;
+        float reach = mChara->m614.mRadius;
         atn::Vector3 from = mChara->mPos;
         atn::Vector3 pos = mChara->mPos;
         float ts = lbl_8087EFA8->m3A4;
@@ -208,7 +208,7 @@ int ControlGuardMountle::vf0C() {
     if (frame < m->fn_80097D7C(0)) {
         atn::ColliResult_unk res;
         if (m->mTracks[0].m08 < 19.0f) {
-            float reach = mChara->m620;
+            float reach = mChara->m614.mRadius;
             atn::Vector3 from = mChara->mPos;
             atn::Vector3 pos = mChara->mPos;
             float speed = m->mTracks[0].m0C;

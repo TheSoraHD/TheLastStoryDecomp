@@ -210,7 +210,7 @@ void PickTask::vf10() {
                 for (unsigned int k = 0; k < table->mF4.mSize; k++) {
                     gs::AiArea* area = &table->mF4.mData[k];
                     if (area->m24 == label->m0C || area->m24 == label->m10) {
-                        atn::Sphere* sphere = (atn::Sphere*)&c->m614;
+                        atn::Sphere* sphere = &c->m614;
                         atn::ColliBoxShape_unk box;
                         box.mMtx.SetIdentity();
                         RotateY_unk(box.mMtx.m, area->m14);

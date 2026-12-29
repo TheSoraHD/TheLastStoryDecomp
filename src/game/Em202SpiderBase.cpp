@@ -251,9 +251,9 @@ void Em202SpiderBase::vf10() {
     if (m58C == 8) {
         atn::Vector3 off = FrontDir_unk(this) * 10.0f;
         pos += off;
-        m620 = m5B0;
-        m614 = pos;
-        m614.y += m620;
+        m614.mRadius = m5B0;
+        m614.mCenter = pos;
+        m614.mCenter.y += m614.mRadius;
     }
     atn::Vector3 top;
     atn::VecAssign_unk(top, pos);

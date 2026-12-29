@@ -152,15 +152,15 @@ inline void Em303KrakenFoot::UpdateColli_unk(const char* node) {
     if (ref != 0) {
         atn::VecAssign_unk(base, GetNodePos_unk(ref));
     }
-    m620 = m5B0;
-    m614 = base + m5A4;
-    m614.y += m620;
-    atn::Vector3 a = m614;
+    m614.mRadius = m5B0;
+    m614.mCenter = base + m5A4;
+    m614.mCenter.y += m614.mRadius;
+    atn::Vector3 a = m614.mCenter;
     atn::Vector3 top = a;
-    top.y += m5B4 - 2.0f * m620;
+    top.y += m5B4 - 2.0f * m614.mRadius;
     mColli.m3C = a;
     mColli.m48 = top;
-    mColli.m54 = m620;
+    mColli.m54 = m614.mRadius;
 }
 
 void Em303KrakenFoot::vf10() {

@@ -196,9 +196,9 @@ void Em002_02SkeltonKing::vf20() {
     atn::Vector3 a;
     atn::Vector3 b;
     atn::Vector3 c;
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     MtxPtr left = mMotion.GetNodeMtx_unk("leftleg");
     MtxPtr right = mMotion.GetNodeMtx_unk("rightleg");
     atn::VecAssign_unk(a, (((atn::Matrix3x4*)left)->GetTrans_unk() + ((atn::Matrix3x4*)right)->GetTrans_unk()) * 0.5f);
@@ -207,7 +207,7 @@ void Em002_02SkeltonKing::vf20() {
     b.y -= 10.0f;
     mColli.m3C = a;
     mColli.m48 = b;
-    mColli.m54 = m620;
+    mColli.m54 = m614.mRadius;
     mColli.mFlags &= ~0x80000000;
     c = neck != 0 ? ((atn::Matrix3x4*)neck)->GetTrans_unk() : b;
     mHead.mSphere.mCenter = c;

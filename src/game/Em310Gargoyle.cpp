@@ -743,9 +743,9 @@ void Em310Gargoyle::fn_8030D0D8() {
 
 // inferred: the capsule goes from the "hips" node one unit along the facing direction
 void Em310Gargoyle::vf20() {
-    m620 = m5B0;
-    m614 = GetNodePos_unk(mMotion.GetNodeMtx_unk("hips"));
-    atn::Vector3 from = m614;
+    m614.mRadius = m5B0;
+    m614.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("hips"));
+    atn::Vector3 from = m614.mCenter;
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 m;
     Mtx rz;
@@ -773,25 +773,25 @@ void Em310Gargoyle::vf20() {
     }
     PSMTXMultVec(m.m, &dir, &dir);
     dir += from;
-    SetCapsule_unk(mColli, from, dir, m620);
+    SetCapsule_unk(mColli, from, dir, m614.mRadius);
 }
 
 
 // inferred: one damage sphere on the collision sphere
 void Em310Gargoyle::vf50() {
     Item14_unk item;
-    item.m04.mCenter = m614;
-    item.m04.mRadius = m620;
+    item.m04.mCenter = m614.mCenter;
+    item.m04.mRadius = m614.mRadius;
     m624.push_back(item);
     mFlagB29 = 0;
 }
 
-// inferred: the damage sphere follows the collision sphere (m614/m620)
+// inferred: the damage sphere follows the collision sphere (m614.mCenter/m614.mRadius)
 void Em310Gargoyle::vf54() {
     if (m624.size() != 0) {
         Item14_unk* item = m624.mData;
-        item->m04.mCenter = m614;
-        item->m04.mRadius = m620;
+        item->m04.mCenter = m614.mCenter;
+        item->m04.mRadius = m614.mRadius;
     }
 }
 

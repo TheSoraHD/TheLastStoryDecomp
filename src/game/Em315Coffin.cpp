@@ -610,9 +610,9 @@ template <class C> static inline void CoffinSet_unk(C& c, const atn::Vector3& a,
 }
 
 void Em315Coffin::fn_80315654() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     atn::Vector3 center(mPos.x, mPos.y + m5B0, mPos.z);
     MtxPtr hips = mMotion.GetNodeMtx_unk("hips");
     if (hips != 0) {
@@ -620,12 +620,12 @@ void Em315Coffin::fn_80315654() {
     }
     atn::Vector3 head;
     atn::VecAssign_unk(head, center);
-    atn::Vector3 off(0.0f, m5B4 - 2.0f * m620, 0.0f);
+    atn::Vector3 off(0.0f, m5B4 - 2.0f * m614.mRadius, 0.0f);
     atn::Matrix3x4 m;
     SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &off, &off);
     head += off;
-    CoffinSet_unk(mColli, center, head, m620);
+    CoffinSet_unk(mColli, center, head, m614.mRadius);
     mColli.m20 = 0x80;
 }
 

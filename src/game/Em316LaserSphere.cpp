@@ -632,16 +632,16 @@ void Em316LaserSphere::fn_80317EF8() {
 
 // inferred: bottom declared first and copied from top
 void Em316LaserSphere::fn_80318594() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     atn::Vector3 bottom;
     atn::Vector3 top(mPos);
     bottom = top;
     top.y += 0.1f;
     mColli.m3C = bottom;
     mColli.m48 = top;
-    mColli.m54 = m620;
+    mColli.m54 = m614.mRadius;
 }
 
 atn::Vector3 Em316LaserSphere::fn_80318648(CharaTask* chara) {
@@ -679,8 +679,6 @@ CharaTask* Em316LaserSphere::fn_80318A30() {
     return 0;
 }
 
-// inferred: the magic `data` of `chara` targets `target` (bullet manager); returns < 0 when not (as in
-// game/Em403WarLion.cpp)
 
 // inferred: `chara` aims at the sphere: the magic it holds (state 6/30) once fired, its magic or skill, or the
 // line of its aimed shot crosses the capsule of the sphere
