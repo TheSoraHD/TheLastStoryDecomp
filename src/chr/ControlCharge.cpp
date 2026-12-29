@@ -328,11 +328,7 @@ int ControlChargeAttackBase::vf28() {
 }
 
 int ControlChargeAttackBase::vf24() {
-    int result = 0;
-    if (m28 != 0 && m20 > -6.0f) {
-        result = 1;
-    }
-    return result;
+    return m28 != 0 && m20 > -6.0f;
 }
 
 void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& from, atn::Vector3& target) {
