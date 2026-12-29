@@ -68,8 +68,7 @@ char* CryptMP::vf0C() {
         m10 = 1;
     }
     int j = 0;
-    unsigned int k;
-    for (k = 0; k < vf10() * 2; k++) {
+    for (unsigned int k = 0; k < vf10() * 2; k++) {
         if ((int)k % 2 == 0) {
             m18[j++] = m14[k];
         }

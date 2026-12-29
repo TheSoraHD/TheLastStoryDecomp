@@ -2708,11 +2708,10 @@ void Sort_unk(T* first, T* last, Compare comp) {
             sOffset = -4;
         }
         T* i;
-        T* j;
         T* pivot = last - 1;
         Median3_unk(a, b, pivot, comp);
         i = first;
-        j = pivot;
+        T* j = pivot;
         while (comp(*i, *pivot)) {
             i++;
         }
@@ -2804,23 +2803,20 @@ static inline bool HasStream_unk(atn::AudioDevice* device, const char* name) {
 void Manager::fn_80488E00(Sequence* seq) {
     mVoices.clear();
     m2378 = -1;
-    Section* section;
-    Channel* channel;
-    Action* action;
     StringData* data;
     Cut* cut = seq->FindCutByIndex_unk(seq->m94);
     int frame = 0;
     while (cut != 0) {
         for (int i = 0; i < (int)cut->mSections.size(); i++) {
-            section = cut->IsSectionIndex_unk(i) ? cut->mSections[i].get() : 0;
+            Section* section = cut->IsSectionIndex_unk(i) ? cut->mSections[i].get() : 0;
             if (section->m14 != 0 && section->m0C == 1) {
                 for (int j = 0; j < (int)section->mChannels.size(); j++) {
-                    channel = section->IsChannelIndex_unk(j) ? section->mChannels[j].get() : 0;
+                    Channel* channel = section->IsChannelIndex_unk(j) ? section->mChannels[j].get() : 0;
                     if (channel->m10 != 0 && channel->m0C == 5) {
                         int k = 0;
                         if ((int)channel->mActions.size() > 0)
                         for (; k < (int)channel->mActions.size(); k++) {
-                            action = channel->IsActionIndex_unk(k) ? channel->mActions[k].get() : 0;
+                            Action* action = channel->IsActionIndex_unk(k) ? channel->mActions[k].get() : 0;
                             FindVoiceData_unk(data, seq->m114, action->GetParam_unk(0)->m04.i);
                             if (data != 0 && data->GetName_unk().size() != 0 &&
                                 (lbl_8087EE90 == 0 || HasStream_unk(lbl_8087EE90, data->GetName_unk().c_str()))) {

@@ -65,7 +65,6 @@ static inline void ClearList_unk(D2AMpMenu::RANKING_DATA_LIST* list) {
 D2AMpMenu::D2AMpMenu(atn::Task* parent)
     : atn::Task(parent), mBC(0), mC4(0), mC8(0), mCC(-1), mD0(0), mD4(0), mD8(0), mDC(0), mE4(0), mE8(-1),
       m154(3) {
-    int i;
     RsColor_unk color(0.0f, 0.0f, 0.0f, 0.0f);
     lbl_8087EFA8->m03C = color;
     mLists[0] = &mNear;
@@ -119,10 +118,10 @@ D2AMpMenu::D2AMpMenu(atn::Task* parent)
     for (int n = 0; n < 3; n++) {
         ClearList_unk(mLists[n]);
     }
-    for (i = 0; i < 2; i++) {
+    for (int i = 0; i < 2; i++) {
         mEC[i] = -1;
     }
-    for (i = 0; i < 23; i++) {
+    for (int i = 0; i < 23; i++) {
         mF4[i] = -1;
     }
     m299C.Clear();
@@ -1054,7 +1053,6 @@ static inline atn::net::Manager*& NetManagerRef_unk() { return *(atn::net::Manag
 
 // inferred: draws the fade of the menu
 static inline void DrawFade_unk(int mode, const D2AMpMenu::Work_unk& fade) {
-    unsigned int color;
     int alpha = 255;
     if (fade.m08 != 0) {
         alpha = 255 / fade.m08 * fade.m04;
@@ -1064,7 +1062,7 @@ static inline void DrawFade_unk(int mode, const D2AMpMenu::Work_unk& fade) {
         alpha = 255 - alpha;
     }
     bool black = mode == 1 || mode == 2;
-    color = black ? 0 : 0xFFFFFF;
+    unsigned int color = black ? 0 : 0xFFFFFF;
     FillScreen_unk(-10000.0f, color + (alpha << 24));
 }
 // inferred: draw of the menu: shows the windows of the current state, then the fade

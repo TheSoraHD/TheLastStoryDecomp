@@ -123,10 +123,9 @@ static inline void __grow_params_unk(vector<Event::ActionParam_unk>& v, unsigned
 template <>
 inline void vector<Event::ActionParam_unk>::__append_unk(size_type n) {
     size_type cap;
-    size_type old; // codegen: declared after cap (r31 and r27)
     if (n > capacity() || this->mSize > capacity() - n) {
         // codegen: expand_by of MSL (its growth is dead code)
-        old = this->mCap;
+        size_type old = this->mCap;
         __check_params_unk(*this, __vec_sum_unk(this, n) - capacity(), old);
         __recommend_params_unk(*this, old, n);
     } else {

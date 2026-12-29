@@ -1365,11 +1365,10 @@ int ActionActorNode::vf08(Action* arg) {
     StoreVec_unk(rot, angles);
     atn::Vector3 scale = edit != 0 ? edit->m20 : atn::Vector3(1.0f, 1.0f, 1.0f);
     int flags = edit != 0 ? edit->m04 : 0;
-    int end;
     int start;
     int fadeIn = arg->m18;
     start = arg->m10;
-    end = arg->m14;
+    int end = arg->m14;
     int fadeOut = arg->m1C;
     int length = end - start;
     float t = 1.0f;
@@ -1900,13 +1899,10 @@ int ActionActorMaterial::vf08(Action* arg) {
     int length;
     int fadeIn;
     int fadeOut;
-    Actor* actor;
-    atn::Model::Res_unk* res;
-    atn::Model* model;
-    actor = FindActorAt_unk(manager, section->m10);
+    Actor* actor = FindActorAt_unk(manager, section->m10);
     GetTimes_unk(arg, start, length, fadeIn, fadeOut);
-    model = actor->fn_8001296C();
-    res = model->GetRes_unk();
+    atn::Model* model = actor->fn_8001296C();
+    atn::Model::Res_unk* res = model->GetRes_unk();
     int index = model->fn_8009290C(arg->GetParam_unk(0)->m04.i);
     if (index >= 0) {
     int shown = arg->GetParam_unk(1)->m04.i;

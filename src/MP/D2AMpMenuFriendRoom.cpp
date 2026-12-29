@@ -376,8 +376,7 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
             room = list->fn_8050F664(0);
         }
         mB4 = 0;
-        int i;
-        for (i = 0; i < mFC.size(); i++) {
+        for (int i = 0; i < mFC.size(); i++) {
             if (lbl_8087F610->fn_804DC114(mFC[i]) >= 0) {
                 mB4++;
             }

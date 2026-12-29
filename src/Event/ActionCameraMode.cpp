@@ -352,8 +352,6 @@ int ActionCameraSetting::vf08(Action* arg) {
     EventManager_unk* manager = arg->fn_805381C8();
     float fovy;
     float curFovy;
-    float aspect;
-    float curAspect;
     float now = manager->m198;
     float left = (float)(arg->m10 + arg->m18) - now;
     float t;
@@ -373,9 +371,9 @@ int ActionCameraSetting::vf08(Action* arg) {
         camera->m1FC = f;
         camera->mFovy = f;
     }
-    aspect = arg->GetParam_unk(2)->m04.f;
+    float aspect = arg->GetParam_unk(2)->m04.f;
     if (aspect != 0.0f) {
-        curAspect = camera->mAspect;
+        float curAspect = camera->mAspect;
         camera->mAspect = curAspect + t * (aspect - curAspect);
     }
     // inferred: two more parameters are tested but not used
@@ -614,10 +612,8 @@ int ActionCameraEffect::vf08(Action* arg) {
     EventManager_unk* manager = arg->fn_805381C8();
     int start;
     int end;
-    int fadeIn;
-    float now;
-    fadeIn = arg->m18;
-    now = manager->m198;
+    int fadeIn = arg->m18;
+    float now = manager->m198;
     int fadeOut = arg->m1C;
     start = arg->m10;
     end = arg->m14;

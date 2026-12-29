@@ -806,8 +806,7 @@ static inline int GetNext_unk(Cut* cut) {
 static inline void PrintCut_unk(char* buf, int i, Cut* cut, const char* mark) {
     int id;
     int len;
-    const char* skip;
-    skip = cut->fn_8053C124(cut->mSkip);
+    const char* skip = cut->fn_8053C124(cut->mSkip);
     len = cut->m2C;
     const char* name = cut->fn_80222A24();
     id = cut->mIndex;
@@ -816,8 +815,7 @@ static inline void PrintCut_unk(char* buf, int i, Cut* cut, const char* mark) {
 static inline void PrintCutWide_unk(char* buf, int i, Cut* cut, const char* mark) {
     int id;
     int len;
-    const char* skip;
-    skip = cut->fn_8053C124(cut->mSkip);
+    const char* skip = cut->fn_8053C124(cut->mSkip);
     len = cut->m2C;
     const char* name = cut->fn_80222A24();
     id = cut->mIndex;

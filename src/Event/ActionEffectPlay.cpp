@@ -702,19 +702,17 @@ int ActionMessagePrint::vf08(Action* arg) {
 int ActionMessagePrint::vf0C(Action* arg, int phase) {
     if (phase == 0 && lbl_8087F540->m238C <= 0) {
         int window;
-        int text;
         unsigned int kind;
         int style;
         int size;
-        int wait;
         arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
         window = arg->GetParam_unk(0)->m04.i;
-        text = arg->GetParam_unk(1)->m04.i;
+        int text = arg->GetParam_unk(1)->m04.i;
         kind = arg->GetParam_unk(4)->m04.i;
         style = arg->GetParam_unk(5)->m04.i;
         size = arg->GetParam_unk(6)->m04.i;
-        wait = arg->GetParam_unk(7)->m04.i;
+        int wait = arg->GetParam_unk(7)->m04.i;
         float speed0 = 0.5f;
         float speed1 = 0.5f;
         if (kind <= 2) {

@@ -407,8 +407,7 @@ void D2AMpMenuResult::vf14() {
         fn_800DD3FC(text, L"%s %s\0", lbl_8087F86C->Get_unk(id), result);
         float size;
         float y;
-        float x;
-        x = 319.0f;
+        float x = 319.0f;
         y = 42.0f;
         size = 24.0f;
         float w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 5, 0.0f);

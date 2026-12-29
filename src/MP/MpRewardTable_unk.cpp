@@ -374,7 +374,6 @@ void MpLevelTable_unk::fn_80507310(const char* data, int size) {
         if (strcmp(name, "title") == 0) {
             int n = atoi(csv.fn_8005B9CC());
             this->mLevels.Resize_unk(n, 0);
-            int last;
             while (csv.fn_8005BBF8()) {
                 const char* f2 = csv.fn_8005B9CC();
                 if (f2[0] == ';') {
@@ -383,7 +382,7 @@ void MpLevelTable_unk::fn_80507310(const char* data, int size) {
                 if (strcmp(f2, "end") == 0) {
                     break;
                 }
-                last = atoi(csv.fn_8005B9CC()) - 1;
+                int last = atoi(csv.fn_8005B9CC()) - 1;
                 if (last >= n) {
                     break;
                 }
