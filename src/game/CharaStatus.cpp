@@ -123,15 +123,6 @@ static inline void AddPercent_unk(int& value, int percent) {
     value += (int)((float)(value * percent) / 100.0f);
 }
 
-// inferred: name invented
-static inline bool IsArenaMode_unk(const MP::Manager2* arena) {
-    bool result = true;
-    if (arena->mMode != 0 && arena->mMode != 1) {
-        result = false;
-    }
-    return result;
-}
-
 // codegen: the session is a multiplayer battle (mode 0 or 1), and the same question without the arena pointer;
 // the registers of the original need the two inline levels; names invented
 static inline int IsArenaBattle_unk() {

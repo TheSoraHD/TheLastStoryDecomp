@@ -532,11 +532,8 @@ void ShopIdentify::fn_80589DE0(ShopIdentifyEntry_unk* entry, int help) {
 
 // codegen: text of an entry of the table, read through an accessor (the original reads it twice, with two address
 // forms), and layout of a task through two accessors (allocated after the text); names invented
-static inline const wchar_t* Ptr_unk(TextTable_unk* t, int i) {
-    return t->mStrings[i].mPtr;
-}
 static inline const wchar_t* TypeName_unk(TextTable_unk* table, int type) {
-    return Ptr_unk(table, type) != 0 ? Ptr_unk(table, type) : &lbl_808813D0;
+    return TextPtr_unk(table, type) != 0 ? TextPtr_unk(table, type) : &lbl_808813D0;
 }
 void ShopIdentify::fn_8058A0F0(ShopIdentifyEntry_unk* entry) {
     mResult->mFlags &= ~4;

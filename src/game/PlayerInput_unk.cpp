@@ -8,7 +8,7 @@
 #include "string.h"
 #include "game/GameTask.h"
 #include "game/TacView.h"
-#include "atn/Pad_unk.h"
+#include "atn/PadRef_unk.h"
 #include "game/PlayerManager.h"
 
 
@@ -21,13 +21,6 @@ inline atn::Camera* atn::RenderManager::fn_800F7258() {
 // inferred: weak copy of another file
 extern "C" inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
-}
-// inferred: weak copies 0x801156BC and 0x801156C4 of Event/Path.cpp
-inline Pad_unk* GetPad_unk() {
-    return lbl_8087EF70;
-}
-inline SetConfig* GetSetConfig_unk() {
-    return SetConfig::sInstance;
 }
 // inferred: the leader is controlled by the game (field and tactics view idle)
 inline int IsLocked_unk() {

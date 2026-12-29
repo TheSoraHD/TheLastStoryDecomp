@@ -39,6 +39,7 @@
 #include "atn/Util_unk.h"
 #include <string.h>
 #include "game/MenuHelpers_unk.h"
+#include "game/MtxHelpers_unk.h"
 
 extern "C" int fn_800C310C(const char* name); // inferred: nonzero while the message group loads
 namespace atn {
@@ -1345,17 +1346,12 @@ void NewTitleTask::vf10() {
     atn::RenderManager::instance_->SetCamera_unk(ViewCamera_unk(this));
 }
 
-// inferred: 0..1 to 0..255 (rounded)
-static inline unsigned int ToU8_unk(float c) {
-    return c >= 1.0f ? 0xFF : (c <= 0.0f ? 0 : (unsigned int)(255.0f * c + 0.5f));
-}
-
 // inferred: colour packed as ARGB (0..255 each)
 static inline unsigned int PackColor_unk(const atn::Color& c) {
-    unsigned int r = ToU8_unk(c.r);
-    unsigned int g = ToU8_unk(c.g);
-    unsigned int b = ToU8_unk(c.b);
-    unsigned int a = ToU8_unk(c.a);
+    unsigned int r = ColorByte_unk(c.r);
+    unsigned int g = ColorByte_unk(c.g);
+    unsigned int b = ColorByte_unk(c.b);
+    unsigned int a = ColorByte_unk(c.a);
     return a << 24 | r << 16 | g << 8 | b;
 }
 

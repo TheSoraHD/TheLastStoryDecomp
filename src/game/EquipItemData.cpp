@@ -7,17 +7,12 @@
 #include "atn/Util_unk.h"
 #include "atn/FilePath_unk.h"
 #include "db/HairBackControl_unk.h"
+#include "game/MtxHelpers_unk.h"
 
 
 extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
-
-static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
 
 EquipItemData::EquipItemData(atn::CsvTab* csv)
     : mModel(0x505, 0x20), mTarget(0), mNode(-1), mScale(1.0f, 1.0f, 1.0f) {
@@ -131,11 +126,11 @@ void EquipItemData::vf08() {
     atn::Vector3 ax;
     atn::Vector3 ay;
     atn::Vector3 az;
-    __Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
+    Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
     float sz = az.Length_unk();
-    __Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
+    Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
     float sy = ay.Length_unk();
-    __Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
+    Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
     float sx = ax.Length_unk();
     atn::Vector3 s(sx, sy, sz);
     mModel.m54 = __MAX_unk(s.x, __MAX_unk(s.y, s.z));

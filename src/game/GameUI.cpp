@@ -17,7 +17,7 @@
 #include "atn/D2A_TaskApi_unk.h"
 #include "atn/D2A_TaskInstance.h"
 #include "sdk/mtx.h"
-#include "atn/Pad_unk.h"
+#include "atn/PadRef_unk.h"
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Font_unk.h"
@@ -1376,12 +1376,6 @@ inline GameConfigUI_unk* GameConfig_unk::GetFlags_unk() {
     return &mUI;
 }
 extern "C" GameConfig_unk* fn_800F52F8();        // inferred: returns lbl_8087F0A8
-inline SetConfig* GetSetConfig_unk() {
-    return SetConfig::sInstance;
-}
-inline Pad_unk* GetPad_unk() {
-    return lbl_8087EF70;
-}
 
 // inferred: other managers
 extern "C" Event::Manager* fn_8000DB1C();                   // inferred: returns lbl_8087F540
@@ -2841,13 +2835,6 @@ inline bool IsFieldPlaying_unk() {
         r = true;
     }
     return r;
-}
-// codegen: text of a message, checked and then read again (names invented)
-static inline const wchar_t* TextPtr_unk(TextTable_unk* table, int id) {
-    return table->mStrings[id].mPtr;
-}
-static inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
-    return TextPtr_unk(table, id) != 0 ? TextPtr_unk(table, id) : &lbl_808813D0;
 }
 // inferred: the result screen is waiting (as MP::Manager2::IsWaiting_unk, with the two values through accessors)
 static inline int StateOf_unk(const MP::Manager2* m) {

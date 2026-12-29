@@ -24,6 +24,7 @@
 #include "atn/DebugMessages_unk.h"
 #include "atn/EfpHandle_unk.h"
 #include "sdk/mtx.h"
+#include "game/MtxHelpers_unk.h"
 
 // game/ReplayBuffer.cpp (0x8056A84C-0x80570A14): the replay of the field (records the characters and their
 // effects). Partial: only some of the functions are written.
@@ -82,13 +83,6 @@ struct ReplayBlend_unk {
 // game/Em401_01_WhiteLeoPard.cpp)
 extern "C" void fn_800F29D0(atn::Model* model, atn::ModelNodeCallback_unk callback);
 extern "C" void fn_8031F2A4(atn::Model* model, boost::function<void(atn::MotionBuffer*, int)> callback);
-
-// inferred: sets a vector (the arguments are evaluated z first, as in game/CharaTask.cpp)
-static inline void Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
 
 // inferred: byte of the replay data to 0..1 (name invented)
 static inline float FromByte_unk(unsigned char b) {

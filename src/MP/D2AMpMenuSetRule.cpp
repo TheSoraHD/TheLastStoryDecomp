@@ -1,5 +1,5 @@
 #include "MP/D2AMpMenu_unk.h"
-#include "atn/Pad_unk.h"
+#include "atn/PadRef_unk.h"
 #include "atn/NumberFormat_unk.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
@@ -23,9 +23,6 @@ extern "C" int fn_804FB620(MP::Manager2* s, int mode); // inferred: highest valu
 
 
 
-
-// codegen: fn_804CE61C keeps the pad in a register numbered as an inline result
-static inline Pad_unk* GetPad_unk() { return lbl_8087EF70; }
 
 namespace MP {
 

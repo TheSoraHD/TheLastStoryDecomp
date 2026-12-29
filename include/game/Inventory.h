@@ -183,4 +183,10 @@ public:
 
 extern "C" int fn_80444CF8(wchar_t* text, int code, int count, int rare); // inferred: item name
 
+// inferred: number of dyes of the kind `kind` in the bag (name invented)
+static inline int GetDyeCount_unk(int kind) {
+    Inventory* inv = Inventory::instance_;
+    return inv->fn_804444E8(inv->fn_80444A50(kind));
+}
+
 #endif

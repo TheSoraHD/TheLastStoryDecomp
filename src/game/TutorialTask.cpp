@@ -222,10 +222,6 @@ inline void SetVideoState4_unk(atn::VideoTHP* video) {
 inline MenuCommonTask* GetMenuCommon_unk() { // inferred: weak copy 0x805BB58C
     return MenuCommonTask::sInstance;
 }
-// inferred: accessors of other files called by vf10 (their weak copies are elsewhere)
-inline SetConfig* GetSetConfig_unk() {
-    return SetConfig::sInstance;
-}
 // codegen: inline here (defined out of line in game/PlayerInput_unk.cpp; the first call above is a bl)
 inline SetConfigControl_unk* SetConfig::fn_80122280() {
     return &mControl;

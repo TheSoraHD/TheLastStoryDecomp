@@ -8,6 +8,7 @@
 #include "atn/DrawHelper.h"
 #include "std/string_members.h"
 #include <math.h>
+#include "game/MtxHelpers_unk.h"
 
 // inferred: text of the buffer; the copy of an entry goes through it (0x80478978). Defined here so that the @N labels
 // of the other files that include the header do not move
@@ -87,14 +88,11 @@ inline bool HasFlag_unk(unsigned int flags, unsigned int flag) {
     return (flags & flag) == flag;
 }
 // inferred: float colour component to a byte (names invented)
-inline unsigned int ToByte_unk(float x) {
-    return x >= 1.0f ? 255 : (x <= 0.0f ? 0 : (unsigned int)(255.0f * x + 0.5f));
-}
 inline unsigned int ToRGBA_unk(const LogColor_unk& c) {
-    unsigned int r = ToByte_unk(c.r);
-    unsigned int g = ToByte_unk(c.g);
-    unsigned int b = ToByte_unk(c.b);
-    unsigned int a = ToByte_unk(c.a);
+    unsigned int r = ColorByte_unk(c.r);
+    unsigned int g = ColorByte_unk(c.g);
+    unsigned int b = ColorByte_unk(c.b);
+    unsigned int a = ColorByte_unk(c.a);
     return (a << 24) | (r << 16) | (g << 8) | b;
 }
 

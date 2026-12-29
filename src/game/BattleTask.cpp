@@ -1307,11 +1307,6 @@ inline float HalfWidth_unk(const BattleShots_unk::iterator& shot) {
 template<class T> static inline float FrameOf_unk(T* task) { return task->mFrame; }
 template<class T> static inline float EndFrameOf_unk(T* task) { return task->mData.mEndFrame; }
 
-// inferred: rotates `v` by `m` (inlined in vf14 with a temporary matrix per call; name invented)
-static inline void RotateBy_unk(atn::Vector3& v, const atn::Matrix3x4& m) {
-    PSMTXMultVec(m.m, &v, &v);
-}
-
 // inferred: draw of the battle every frame: the reticle (d2anime mCB30 and the arrow mCB60 turned toward the
 // aimed direction), the debug displays (morale gauge, enemies aiming at the leader, hate tables, hate range,
 // shot records), the models of mSlots and the end of the d2anime m3E2F4
@@ -1593,9 +1588,9 @@ void BattleTask::vf14() {
                 fn_800F7250()->fn_80063484(16, bottom.x, bottom.y, bottom.z, shot->mDir.y, 0.0f, shot->mRadius, shot->mData->m50, color);
                 fn_800F7250()->fn_80063764(top, bottom, 0.0f, color);
                 atn::Vector3 v(0.0f, 0.0f, shot->mRadius);
-                RotateBy_unk(v, atn::Matrix3x4::fn_8013A13C(shot->mDir.y - 0.5f * shot->mData->m50));
+                TurnVec_unk(v, atn::Matrix3x4::fn_8013A13C(shot->mDir.y - 0.5f * shot->mData->m50));
                 fn_800F7250()->fn_80063764(top + v, bottom + v, 0.0f, color);
-                RotateBy_unk(v, atn::Matrix3x4::fn_8013A13C(shot->mData->m50));
+                TurnVec_unk(v, atn::Matrix3x4::fn_8013A13C(shot->mData->m50));
                 fn_800F7250()->fn_80063764(top + v, bottom + v, 0.0f, color);
                 if (shot->mData->m54 > 0.0f && shot->mData->m50 > 0.0f &&
                     HalfWidth_unk(shot) > shot->mData->m54) {
@@ -1604,18 +1599,18 @@ void BattleTask::vf14() {
                     float inner = shot->mData->m54 / half;
                     side = (float)asin(sine);
                     v.Set_unk(0.0f, 0.0f, inner);
-                    RotateBy_unk(v, atn::Matrix3x4::fn_8013A13C(shot->mDir.y - 0.5f * shot->mData->m50));
+                    TurnVec_unk(v, atn::Matrix3x4::fn_8013A13C(shot->mDir.y - 0.5f * shot->mData->m50));
                     atn::Vector3 a;
                     atn::VecAssign_unk(a, v);
                     v.Set_unk(0.0f, 0.0f, shot->mRadius);
-                    RotateBy_unk(v, atn::Matrix3x4::fn_8013A13C(shot->mDir.y - side));
+                    TurnVec_unk(v, atn::Matrix3x4::fn_8013A13C(shot->mDir.y - side));
                     atn::Vector3 b = v;
                     fn_800F7250()->fn_80063764(a + top, b + top, 0.0f, color);
                     fn_800F7250()->fn_80063764(a + bottom, b + bottom, 0.0f, color);
                     fn_800F7250()->fn_80063764(a + top, a + bottom, 0.0f, color);
                     fn_800F7250()->fn_80063764(b + top, b + bottom, 0.0f, color);
-                    RotateBy_unk(a, atn::Matrix3x4::fn_8013A13C(shot->mData->m50));
-                    RotateBy_unk(b, atn::Matrix3x4::fn_8013A13C(2.0f * side));
+                    TurnVec_unk(a, atn::Matrix3x4::fn_8013A13C(shot->mData->m50));
+                    TurnVec_unk(b, atn::Matrix3x4::fn_8013A13C(2.0f * side));
                     fn_800F7250()->fn_80063764(a + top, b + top, 0.0f, color);
                     fn_800F7250()->fn_80063764(a + bottom, b + bottom, 0.0f, color);
                     fn_800F7250()->fn_80063764(a + top, a + bottom, 0.0f, color);

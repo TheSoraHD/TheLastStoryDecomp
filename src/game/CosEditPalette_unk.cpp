@@ -55,12 +55,6 @@ inline void SetPos_unk(const char* name, D2A_TaskInstance32_unk* inst, const atn
 // inferred: not used by this file (only its __sinit is left)
 static atn::Vector3 sHidePos(0.0f, -600.0f, 0.0f);
 
-// inferred: number of dye items of a kind
-static inline int GetDyeCount_unk(int kind) {
-    Inventory* inv = Inventory::instance_;
-    return inv->fn_804444E8(inv->fn_80444A50(kind));
-}
-
 // inferred: shows the equipment of the four slots with a colour, a palette id or a costume set
 // (inlined in fn_801D5AB0 and fn_801D6188)
 inline void CosEditProtector::SetEquip_unk(int member, CharaTask* chara, int color, short id, int set, int saved) {

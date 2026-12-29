@@ -25,6 +25,7 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include "game/MenuHelpers_unk.h"
+#include "game/MtxHelpers_unk.h"
 
 extern "C" int fn_8006BA30();                       // inferred: language (0 Japanese)
 namespace atn {
@@ -533,11 +534,6 @@ void ErrorManager::fn_80363DBC() {
     }
 }
 
-// inferred: colour as 0xRRGGBBAA from four components in [0, 1] (name invented)
-static inline unsigned int ToU8_unk(float f) {
-    return f >= 1.0f ? 255 : (f <= 0.0f ? 0 : (unsigned int)(255.0f * f + 0.5f));
-}
-
 // inferred: colour converted with the ToU8_unk of this file (a temporary, like atn::Color::ToU32: its
 // slot goes below the pointer to member test as in the original). Name invented.
 struct ErrColor_unk {
@@ -548,10 +544,10 @@ struct ErrColor_unk {
         a = a_;
     }
     unsigned int ToARGB_unk() const {
-        unsigned int ur = ToU8_unk(r);
-        unsigned int ug = ToU8_unk(g);
-        unsigned int ub = ToU8_unk(b);
-        unsigned int ua = ToU8_unk(a);
+        unsigned int ur = ColorByte_unk(r);
+        unsigned int ug = ColorByte_unk(g);
+        unsigned int ub = ColorByte_unk(b);
+        unsigned int ua = ColorByte_unk(a);
         return (ua << 24) | (ur << 16) | (ug << 8) | ub;
     }
     float r, g, b, a;

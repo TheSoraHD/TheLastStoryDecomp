@@ -610,14 +610,6 @@ atn::Vector4_unk Inventory::fn_80444C50(int icon) {
 }
 
 #include "atn/TextTable_unk.h"
-// inferred: word `id` of the text table written with an if (a free inline; name invented)
-static inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
-    const wchar_t* const* w = reinterpret_cast<const wchar_t* const*>(t->mStrings);
-    if (w[id] != 0) {
-        return w[id];
-    }
-    return &lbl_808813D0;
-}
 
 // inferred: text of `count` items `code` (game/GameUI, gmk/DropItem, game/BattleResult); 0 without a name
 extern "C" int fn_80444CF8(wchar_t* text, int code, int count, int rare) {

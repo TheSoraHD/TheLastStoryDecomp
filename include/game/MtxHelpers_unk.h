@@ -62,4 +62,24 @@ static inline void RotateY_unk(atn::Vector3& v, float angle) {
     PSMTXMultVec(m, &v, &v);
 }
 
+// inferred: sets a vector, scales it by component, and turns it by a matrix
+static inline void Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
+    v.x = x;
+    v.y = y;
+    v.z = z;
+}
+static inline void ScaleVec_unk(atn::Vector3& v, const atn::Vector3& s) {
+    v.x *= s.x;
+    v.y *= s.y;
+    v.z *= s.z;
+}
+static inline void TurnVec_unk(atn::Vector3& v, const atn::Matrix3x4& m) {
+    PSMTXMultVec(m.m, &v, &v);
+}
+
+// inferred: channel of a colour, 0.0f to 1.0f, as a byte
+static inline unsigned int ColorByte_unk(float f) {
+    return f >= 1.0f ? 255 : (f <= 0.0f ? 0 : (unsigned int)(255.0f * f + 0.5f));
+}
+
 #endif

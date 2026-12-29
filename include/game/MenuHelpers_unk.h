@@ -47,4 +47,9 @@ static inline bool IsAnimeEnd_unk(atn::D2A_Task* anime) {
     return anime->mFrame >= last;
 }
 
+// inferred: another value by index of the pane `name`
+static inline void SetPaneValue2_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FEDBC(fn_800DC6B4(name), index, value);
+}
+
 #endif

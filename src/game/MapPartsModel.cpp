@@ -17,12 +17,6 @@
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 
-static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
-
 MapPartsModel* MapPartsModel::fn_8049B9B8(atn::Task* parent, int type, atn::CsvTab* csv) {
     if (parent != 0) {
         return new ((MemoryTag)12, "", "", 0) MapPartsModel(parent, type, csv);
@@ -135,11 +129,11 @@ void MapPartsModel::vf28(atn::CsvTab* csv) {
         atn::Vector3 ax;
         atn::Vector3 ay;
         atn::Vector3 az;
-        __Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
+        Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
         float sz = az.Length_unk();
-        __Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
+        Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
         float sy = ay.Length_unk();
-        __Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
+        Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
         float sx = ax.Length_unk();
         atn::Vector3 s(sx, sy, sz);
         mModel.m54 = __MAX_unk(s.x, __MAX_unk(s.y, s.z));
@@ -179,11 +173,11 @@ void MapPartsModel::vf14() {
             atn::Vector3 ax;
             atn::Vector3 ay;
             atn::Vector3 az;
-            __Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
+            Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
             float sz = az.Length_unk();
-            __Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
+            Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
             float sy = ay.Length_unk();
-            __Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
+            Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
             float sx = ax.Length_unk();
             atn::Vector3 s(sx, sy, sz);
             mModel.m54 = __MAX_unk(s.x, __MAX_unk(s.y, s.z));

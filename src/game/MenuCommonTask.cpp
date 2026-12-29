@@ -27,6 +27,7 @@
 #include "game/MenuHelpers_unk.h"
 #include "atn/D2A_TaskApi_unk.h"
 #include "sdk/msl.h"
+#include "game/MtxHelpers_unk.h"
 
 extern "C" void fn_805115D0(MenuD2A_unk* anime, int arg1, int arg2, float a, float b);
 extern "C" void fn_805114D4(atn::Task* anime, int arg1, int arg2, float a, float b);
@@ -951,10 +952,6 @@ void MenuCommonTask::fn_804A65A0(const wchar_t* text) {
 // inferred: the colours of the menu text are the ones of the HUD (GameUI OnCursor m288C, OnCursorShadow m289C)
 #include "game/GameUI.h"
 
-// inferred: 8-bit color packed as ARGB (names invented)
-inline unsigned int ColorByte_unk(float f) {
-    return f >= 1.0f ? 0xFF : (f <= 0.0f ? 0 : (unsigned int)(255.0f * f + 0.5f));
-}
 struct MenuColor_unk {
     MenuColor_unk(const float* v, unsigned int alpha = 0) {
         unsigned int r = ColorByte_unk(v[0]);

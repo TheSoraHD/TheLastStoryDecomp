@@ -37,6 +37,7 @@
 #include <math.h>
 #include "game/MenuHelpers_unk.h"
 #include "db/PlayerParam_unk.h"
+#include "game/PlayerList_unk.h"
 TacView* lbl_8087F9F8; // .sbss of this unit: the instance
 
 // inferred: sector (0 ahead, 1-7 clockwise, 8 none) of the direction `dir` seen from above
@@ -1098,9 +1099,6 @@ static inline void TacViewInfoHit_unk(HitInfo_unk*& hit, const TacViewSel_unk& s
 }
 
 // inferred: leader of the party and radius of a character (names invented)
-static inline CharaTask* Leader_unk() {
-    return lbl_8087F8A0->mHead;
-}
 static inline float BodyRadius_unk(const CharaTask* c) {
     return c->m5B0;
 }

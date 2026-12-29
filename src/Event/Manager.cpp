@@ -8,7 +8,7 @@
 #include "sdk/mtx.h"
 #include "atn/SoundRef.h"
 #include "atn/Util_unk.h"
-#include "atn/Pad_unk.h"
+#include "atn/PadRef_unk.h"
 
 namespace std {
 // codegen: resize of the points of a curve (weak copy 0x8048A584, called by EffectLists_unk::Set_unk): the pieces of
@@ -353,9 +353,6 @@ extern "C" float fn_802A7964(float rad);
 extern "C" atn::RenderConfig* fn_802F0990();         // inferred: returns lbl_8087EFA8
 struct Pad_unk;
 // inferred: weak copies, as in Event/Path.cpp and game/GameUI.cpp
-inline Pad_unk* GetPad_unk() {
-    return lbl_8087EF70;
-}
 inline atn::SoundManager* GetSoundMgr_unk() {
     return lbl_8087EFE8;
 }

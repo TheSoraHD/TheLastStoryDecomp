@@ -121,6 +121,8 @@
 #include "db/CharaParam_unk.h"
 #include "db/HairBackControl_unk.h"
 #include "sdk/msl.h"
+#include "game/CharaFlags_unk.h"
+#include "game/PlayerList_unk.h"
 // inferred: squared distance from a point to a segment; the closest point goes to `out` if given
 // (0x80050A1C)
 extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);
@@ -253,14 +255,6 @@ extern "C" int fn_8021BE98(char* name, ArmsCond_unk* entry);  // inferred: name 
 
 
 #include "atn/TextTable_unk.h"
-// inferred: word `id` of the text table written with an if (a free inline; name invented)
-static inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
-    const wchar_t* const* w = reinterpret_cast<const wchar_t* const*>(t->mStrings);
-    if (w[id] != 0) {
-        return w[id];
-    }
-    return &lbl_808813D0;
-}
 
 CharaTask::CharaTask(atn::Task* parent, int type, void* data)
     : atn::Task(parent), mType(type), m4C(type), m50((int)data), m58(0), m5C(0), m60(0), m64(0),
@@ -1996,11 +1990,6 @@ inline bool CharaTask::HasRideParts_unk() {
     return false;
 }
 
-// codegen: mFlag31 read through a const pointer, as fn_8013C3A8 (the original reloads the word); name invented
-static inline int IsFalling_unk(const CharaTask* chara) {
-    return chara->mFlag31;
-}
-
 static inline void CheckLanding_unk(CharaTask* chara);
 
 void CharaTask::vf34(const atn::Vector3& rot, int arg, float a, float b) {
@@ -2023,7 +2012,7 @@ void CharaTask::vf34(const atn::Vector3& rot, int arg, float a, float b) {
             b = MIN(1.2f, b);
         }
     }
-    if (IsFalling_unk(this)) {
+    if (IsFlag31_unk(this)) {
         m13AC = 0;
         if (mC48 != 0) {
             CheckLanding_unk(this);
@@ -3540,16 +3529,9 @@ inline void __MtxRotateYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     PSMTXConcat(m.m, __MakeRotationYXZ_unk(rot, r).m, t);
     __MtxCopySD_unk(t, m.m);}
 
-// inferred: sets a vector (the arguments are evaluated z first, as in GimmickCommon.cpp)
-static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
-
 // inferred: column of a matrix (name invented)
 static inline void GetCol_unk(const atn::Matrix3x4& m, int i, atn::Vector3& v) {
-    __Vec3Set_unk(v, m.m[0][i], m.m[1][i], m.m[2][i]);
+    Vec3Set_unk(v, m.m[0][i], m.m[1][i], m.m[2][i]);
 }
 // codegen: same, into a matrix object (one more inline level); name invented
 static inline void SetMtx_unk(const Mtx src, atn::Matrix3x4& dst) {
@@ -3748,9 +3730,6 @@ static inline atn::Matrix3x4 __MakeRotation_unk(const atn::Vector3& r) {
 }
 static inline atn::Matrix3x4 __RotationZYX_unk(const atn::Vector3& r) {
     return __MakeRotation_unk(r);
-}
-static inline void __Turn_unk(atn::Vector3& v, const atn::Matrix3x4& m) {
-    PSMTXMultVec(m.m, &v, &v);
 }
 static inline atn::Matrix3x4 __RotationOf_unk(const atn::Quaternion_unk& q) {
     atn::Matrix3x4 m;
@@ -3957,7 +3936,7 @@ void CharaTask::fn_80145334() {
         mPos = other->mPos;
         mRot = other->mRot;
         atn::Vector3 offset(0.0f, 0.0f, 12.0f);
-        __Turn_unk(offset, __RotationZYX_unk(mRot));
+        TurnVec_unk(offset, __RotationZYX_unk(mRot));
         mPos += offset;
         mRot.y += 3.1415927f;
     }
@@ -5525,11 +5504,6 @@ void CharaTask::fn_8014C228() {
 extern "C" bool fn_80051A88(const atn::Model::Sphere_unk* sphere, const atn::Vector3* point); // inferred: point in sphere
 
 
-// inferred: next character of the player lists (PlayerTask::mNext)
-static inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext;
-}
-
 // inferred: names invented
 inline atn::Scene* CharaTask::GetLens_unk() {
     return (mMotion.m1DC == 0) ? atn::RenderManager::instance_->mScene : mMotion.m1DC;
@@ -5563,7 +5537,6 @@ inline void CharaTask::SetEmoteMtx_unk() {
 // codegen: the character recovers from a state (0x100 or 0x10000); the shared part (static so
 // that the sound name stays in the file pool)
 // inferred: flag accessors that keep the bit (names invented)
-static inline int LedgeBit_unk(const CharaTask* c) { return c->mFlag31; }
 static inline int Flag5Bit_unk(const CharaTask* c) { return c->mFlag5; }
 static inline void Recover_unk(CharaTask* chara) {
     if (chara->mType != 2) {
@@ -5574,7 +5547,7 @@ static inline void Recover_unk(CharaTask* chara) {
         chara->mF14 = 1;
     }
     chara->mC58.fn_8011BEB8(0);
-    if (LedgeBit_unk(chara)) {
+    if (IsFlag31_unk(chara)) {
         chara->ReleaseLedge_unk();
     }
     if (Flag5Bit_unk(chara)) {
@@ -5681,16 +5654,9 @@ void CharaTask::fn_8014C468() {
 }
 
 // inferred: arena tests of fn_8014C540 (names invented)
-inline bool IsArenaModeOf2_unk(const MP::Manager2* arena) {
-    bool result = true;
-    if (arena->mMode != 0 && arena->mMode != 1) {
-        result = false;
-    }
-    return result;
-}
 inline bool IsArenaBattle2_unk() {
     bool result = false;
-    if (lbl_8087F610 != 0 && IsArenaModeOf2_unk(lbl_8087F610)) {
+    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610)) {
         result = true;
     }
     return result;
@@ -10917,16 +10883,9 @@ void CharaTask::fn_80178208(chr::ControlBase* control) {
 
 
 // codegen: arena modes 0 and 1; the registers of the original need the two inline levels; names invented
-inline bool IsArenaModeOf_unk(const MP::Manager2* arena) {
-    bool result = true;
-    if (arena->mMode != 0 && arena->mMode != 1) {
-        result = false;
-    }
-    return result;
-}
 inline bool IsArenaBattle_unk() {
     bool result = false;
-    if (lbl_8087F610 != 0 && IsArenaModeOf_unk(lbl_8087F610)) {
+    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610)) {
         result = true;
     }
     return result;

@@ -73,15 +73,10 @@
 
 #include "game/GameConfig_unk.h"
 #include "sdk/msl.h"
+#include "game/MtxHelpers_unk.h"
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 #define __MIN_unk(a, b) ((a) < (b) ? (a) : (b))
-
-static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
 
 // inferred: largest component
 inline float __MaxElem_unk(const atn::Vector3& v) {
@@ -413,11 +408,11 @@ void GimmickCommon::fn_803ECBD4(atn::Model* model, int callback) {
     atn::Vector3 ax;
     atn::Vector3 ay;
     atn::Vector3 az;
-    __Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
+    Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
     float sz = az.Length_unk();
-    __Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
+    Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
     float sy = ay.Length_unk();
-    __Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
+    Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
     float sx = ax.Length_unk();
     atn::Vector3 s(sx, sy, sz);
     model->m54 = __MAX_unk(s.x, __MAX_unk(s.y, s.z));
@@ -444,11 +439,11 @@ void GimmickCommon::fn_803ED0D4(atn::Model* model, int callback) {
     atn::Vector3 ax;
     atn::Vector3 ay;
     atn::Vector3 az;
-    __Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
+    Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
     float sz = az.Length_unk();
-    __Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
+    Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
     float sy = ay.Length_unk();
-    __Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
+    Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
     float sx = ax.Length_unk();
     atn::Vector3 s(sx, sy, sz);
     model->m54 = __MAX_unk(s.x, __MAX_unk(s.y, s.z));

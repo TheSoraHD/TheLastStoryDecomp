@@ -12,6 +12,7 @@
 #include "atn/Util_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "db/HairBackControl_unk.h"
+#include "game/MtxHelpers_unk.h"
 
 // inferred: reads a node edit from a "NODE_EDIT" line (as in game/EquipItemData.cpp)
 extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);
@@ -62,11 +63,6 @@ static inline void RotateBy_unk(atn::Quaternion_unk& q, const atn::Vector3& rad)
     atn::Quaternion_unk rot = ToQuat_unk(rad);
     PSQUATMultiply(&q, &rot, &result);
     q = result;
-}
-static inline void ScaleBy_unk(atn::Vector3& v, const atn::Vector3& s) {
-    v.x *= s.x;
-    v.y *= s.y;
-    v.z *= s.z;
 }
 static inline float FrameStep_unk() {
     return lbl_8087EFA8->m3A4;
@@ -146,7 +142,7 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
                     fn_80099010(pose, node);
                     pose->m04 += edits[j].m08;
                     RotateBy_unk(pose->m10, edits[j].m14);
-                    ScaleBy_unk(nodes[index].m20, edits[j].m20);
+                    ScaleVec_unk(nodes[index].m20, edits[j].m20);
                     break;
                 }
             }

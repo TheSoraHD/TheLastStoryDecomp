@@ -343,10 +343,6 @@ void CampSaveLoad::vf10() {
 inline int IsHeld_unk(int button) {
     return lbl_8087EF70 != 0 ? fn_800A55D4(lbl_8087EF70, 0, button) : 0;
 }
-// inferred: name invented (as SetLayoutValue_unk)
-inline void SetLayoutValue2_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FEDBC(fn_800DC6B4(name), index, value);
-}
 // inferred: text of a pane (returned by value)
 extern "C" std::basic_string<wchar_t> fn_800A4450(void* pane, int a, int b);
 namespace atn {
@@ -413,7 +409,7 @@ void CampSaveLoad::vf14() {
         GetLogParams_unk(m5C, &rect, &color, &extra, &work);
         float scale = 0.05f;
         float width = fn_8006EF48(lbl_8087EEC8, rect.w, fn_800A4450(m5C->mData.m10.fn_801FEC74("logText"), 0, 0).data(), 1, 1, 0.0f);
-        SetLayoutValue2_unk(LayoutOf_unk(m5C), "logColor", 0, 0.0f);
+        SetPaneValue2_unk(LayoutOf_unk(m5C), "logColor", 0, 0.0f);
         unsigned int color2 = work.mColor.ToU32();
         lbl_8087EEB0->fn_80061AE4(rect.x - scroll, rect.y, rect.z, rect.w, rect.h, text, color.ToU32(), 1, 1, 0, 1, color2, 0.0f,
             work.m00, work.m04, rect.x - width * scale, width, scale);
@@ -421,7 +417,7 @@ void CampSaveLoad::vf14() {
             m4C8 = 0.0f;
         }
     } else {
-        SetLayoutValue2_unk(LayoutOf_unk(m5C), "logColor", 0, 0.0f);
+        SetPaneValue2_unk(LayoutOf_unk(m5C), "logColor", 0, 0.0f);
     }
     if (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0x391) > 0) {
         lbl_8087EEB0->fn_80060D58(0.0f, 0.0f, 100.0f, (float)lbl_8087EEE0->mWidth, (float)lbl_8087EEE0->mHeight,

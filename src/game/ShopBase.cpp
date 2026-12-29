@@ -29,7 +29,7 @@
 #include "sdk/msl.h"
 
 // inferred: TextTable_unk::GetPair_unk written with an if (as the original allocates it here)
-inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
+inline const wchar_t* ShopText_unk(TextTable_unk* table, int id) {
     if (table->mStrings[id].mPtr != 0) {
         return table->mStrings[id].mPtr;
     }
@@ -85,11 +85,11 @@ struct ShopEntryLess_unk {
         }
         const wchar_t* na = ia->mName;
         if (a.m48 == 0 && wa != 0) {
-            na = GetText_unk(lbl_8087F1E4, wa->mType + 0xEB);
+            na = ShopText_unk(lbl_8087F1E4, wa->mType + 0xEB);
         }
         const wchar_t* nb = ib->mName;
         if (b.m48 == 0 && wb != 0) {
-            nb = GetText_unk(lbl_8087F1E4, wb->mType + 0xEB);
+            nb = ShopText_unk(lbl_8087F1E4, wb->mType + 0xEB);
         }
         wchar_t sa[0x40];
         fn_800DD3FC(sa, L"%s", na);
@@ -448,9 +448,9 @@ void ShopBase::fn_8058036C() {
         m68->MeltTask();
         m6C = 0;
     }
-    const wchar_t* title = GetText_unk(lbl_8087F1E4, mTitle + 0x1D1);
+    const wchar_t* title = ShopText_unk(lbl_8087F1E4, mTitle + 0x1D1);
     SetPaneText_unk(&m70->mData.m10, "title", title);
-    const wchar_t* name = GetText_unk(lbl_8087F1E4, mName + 0x1D1);
+    const wchar_t* name = ShopText_unk(lbl_8087F1E4, mName + 0x1D1);
     SetPaneText_unk(&m70->mData.m10, "shopName", name);
     switch (vf3C()) {
     case 0:
@@ -549,7 +549,7 @@ void ShopBase::fn_805807A4() {
             } else {
                 WeaponParamEntry_unk* weapon = fn_80206C50(entry->m00);
                 if (weapon != 0) {
-                    mAC[i]->SetText_unk("itemName", GetText_unk(lbl_8087F1E4, weapon->mType + 0xEB));
+                    mAC[i]->SetText_unk("itemName", ShopText_unk(lbl_8087F1E4, weapon->mType + 0xEB));
                 } else {
                     mAC[i]->SetText_unk("itemName", L"WEAPON");
                 }
@@ -800,10 +800,10 @@ void ShopBase::fn_8058181C(int show, int message, int arg) {
             window->mSpeed = 3.0f;
             if (arg) {
                 wchar_t text[0x100];
-                fn_800DD3FC(text, GetText_unk(lbl_8087F1E4, sMessages[message]), arg);
+                fn_800DD3FC(text, ShopText_unk(lbl_8087F1E4, sMessages[message]), arg);
                 SetPaneText_unk(&m74->mData.m10, "warning_msg", text);
             } else {
-                const wchar_t* text = GetText_unk(lbl_8087F1E4, sMessages[message]);
+                const wchar_t* text = ShopText_unk(lbl_8087F1E4, sMessages[message]);
                 if (text != 0) {
                     SetPaneText_unk(&m74->mData.m10, "warning_msg", text);
                 }
@@ -828,7 +828,7 @@ void ShopBase::fn_80581964(int show, int message, int arg) {
             m84 = 1;
             m88 = message;
             m80->mSpeed = 3.0f;
-            const wchar_t* text = GetText_unk(lbl_8087F1E4, sMessages[message]);
+            const wchar_t* text = ShopText_unk(lbl_8087F1E4, sMessages[message]);
             if (text != 0) {
                 SetPaneText_unk(&m80->mData.m10, "check_msg", text);
             }

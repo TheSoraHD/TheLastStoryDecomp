@@ -711,11 +711,6 @@ static inline float MinF_unk(float a, float b) {
     return a < b ? a : b;
 }
 
-// inferred: weak copy 0x801156C4 (GetSetConfig_unk__Fv)
-static inline SetConfig* GetSetConfig_unk() {
-    return SetConfig::sInstance;
-}
-
 
 // inferred: the anime `n` of m16E8, taken from the popups of the same source and owner (by
 // index: the pointer of the loop goes before the anime in fn_8054D794; name invented)

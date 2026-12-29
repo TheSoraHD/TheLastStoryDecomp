@@ -15,7 +15,7 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "game/MenuCommonTask.h"
 #include "atn/Util_unk.h"
-#include "atn/Pad_unk.h"
+#include "atn/PadRef_unk.h"
 #include "game/MenuHelpers_unk.h"
 #include "atn/D2A_TaskApi_unk.h"
 #include "sdk/msl.h"
@@ -114,10 +114,6 @@ static const NewCampOptionText_unk sSwapHelp[2] = {{0, 0xF4240}, {0, 0xF4257}};
 // codegen: SetPaneTextRef_unk with one inline level more (registers of SetInfo_unk and vf14)
 inline void SetPaneTextLevel_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* const& text) {
     SetPaneText_unk(layout, name, text);
-}
-// inferred: integer value of a pane (name invented)
-static inline void SetPaneValue2_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FEDBC(fn_800DC6B4(name), index, value);
 }
 
 inline void NewCampOptionPage_unk::Load_unk() {
@@ -1156,9 +1152,6 @@ inline void ShowHelp_unk(const NewCampOptionDef_unk* def) {
     }
 }
 
-static inline Pad_unk* GetPad_unk() {
-    return lbl_8087EF70;
-}
 void NewCampPartsOption::fn_80525A08(int count, int ofs) {
     Pad_unk* pad = GetPad_unk();
     m84 = count;

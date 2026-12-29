@@ -9,7 +9,8 @@
 #include "sdk/sc.h"
 #include <stdlib.h>
 #include "atn/SoundRef.h"
-#include "atn/Pad_unk.h"
+#include "atn/PadRef_unk.h"
+#include "game/VecHelpers_unk.h"
 
 // inferred: reallocation of the push_back of the listeners of the characters (constructor of MP::Manager2). Declared before
 // MP/Manager2.h and defined at the end of the file: the "Memory allocation failure" literal of the listeners (0x80791748) is then
@@ -647,9 +648,6 @@ inline int atn::net::Manager::fn_804D6348() {
 
 inline atn::Loader* ResMgr_unk() {
     return lbl_8087F518;
-}
-inline Pad_unk* GetPad_unk() {
-    return lbl_8087EF70;
 }
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
@@ -8111,10 +8109,6 @@ void PPPlayer_unk::fn_804EFE98() {
 
 extern "C" int fn_804F1060();
 #include "game/HitUtil_unk.h"
-// inferred: -v component by component (as HitNeg_unk of BattleTask; name invented)
-static inline atn::Vector3 PPNeg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
 
 // inferred: messages 10 and 11 (only in the game, state 30): a hit of a character on another one. The hate of the
 // target is updated, the status effects of the attacker are replaced by the ones of the message and the listeners
@@ -8238,7 +8232,7 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
                         PSMTXMultVec(m.m, &dir, &dir);
                     }
                     calc.m1C = dir + HitCenter_unk(target);
-                    atn::VecAssign_unk(calc.m28, PPNeg_unk(dir.GetNormalize()));
+                    atn::VecAssign_unk(calc.m28, Neg_unk(dir.GetNormalize()));
                     calc.m00 = attacker;
                     calc.m04 = target;
                     calc.m08 = hit;
@@ -8260,7 +8254,7 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
                 }
             }
             if ((hit->m90.mFlags & 0x4000u) == 0x4000u && target->mStatus.IsState_unk(0x4000)) {
-                target->fn_801681B0(PPNeg_unk(PPFront_unk(target)), 0, (hit->mAC >> 9) & 1);
+                target->fn_801681B0(Neg_unk(PPFront_unk(target)), 0, (hit->mAC >> 9) & 1);
             }
             if (apply && lbl_8087F048 != 0 && (hit->mAC & 0x80000) != 0x80000 && hit->mKind != 6 && hit->mKind != 5 &&
                 hit->mKind != 3 && hit->mId != 0x1774 && hit->mId != 0x4FCC) {

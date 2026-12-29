@@ -20,6 +20,7 @@
 #include "gmk/GimmickMath_unk.h"
 #include "db/CharaParam_unk.h"
 #include "db/HairBackControl_unk.h"
+#include "game/CharaFlags_unk.h"
 
 namespace std {
 // inferred: the destroy loop of the strings with the size and the data in locals (same form as game/MapPartsArea.cpp;
@@ -791,12 +792,6 @@ static inline gs::WarpPoint* FindWarpIn_unk(GameScene* scene, int id) {
     return 0;
 }
 
-// inferred: bit 25 of the flag word at 0x12A4 through an accessor (reloaded before it is cleared; as in
-// gmk/ReinforcePoint.cpp)
-static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
-    return chara->mFlag25;
-}
-
 // inferred: the first character of the list of each manager (names invented)
 static inline NpcTask* FirstChara_unk(NpcManager* manager) {
     return manager->mHead;
@@ -1241,9 +1236,6 @@ struct ColliManager_unk;
 
 // inferred: flags of the word at 0x12A4 through accessors (the original keeps the word and tests the bits apart;
 // names invented)
-static inline unsigned int IsFlag31_unk(const CharaTask* chara) {
-    return chara->mFlag31;
-}
 static inline unsigned int IsFlag6_unk(const CharaTask* chara) {
     return chara->mFlag6;
 }

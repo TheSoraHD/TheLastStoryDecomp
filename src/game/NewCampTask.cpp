@@ -395,9 +395,6 @@ extern "C" inline PlayerManager* fn_8000D9E8() {
 extern "C" inline atn::RenderConfig* fn_802F0990() {
     return lbl_8087EFA8;
 }
-inline SetConfig* GetSetConfig_unk() {
-    return SetConfig::sInstance;
-}
 inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
     m374 = p;
 }

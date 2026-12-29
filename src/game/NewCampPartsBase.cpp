@@ -236,11 +236,6 @@ void NewCampPartsBase::vf54(NewCampPartsEntry_unk* entry, const char* node) {
 }
 
 // inferred: componentwise product in place and scale of a matrix (names invented)
-static inline void ScaleVec_unk(atn::Vector3& v, const atn::Vector3& s) {
-    v.x *= s.x;
-    v.y *= s.y;
-    v.z *= s.z;
-}
 static inline void ScaleBy_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
     mtx = MulMtx_unk(mtx, ScaleMtx_unk(s));
 }

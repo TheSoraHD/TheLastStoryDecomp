@@ -904,4 +904,13 @@ static inline bool PPInTeam_unk(PPPlayer_unk* player, unsigned int team) {
     return player->mFlags.m22 == team;
 }
 
+// inferred: the session is in mode 0 or 1 (name invented)
+static inline bool IsArenaMode_unk(const MP::Manager2* session) {
+    bool result = true;
+    if (session->mMode != 0 && session->mMode != 1) {
+        result = false;
+    }
+    return result;
+}
+
 #endif

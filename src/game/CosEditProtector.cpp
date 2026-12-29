@@ -526,10 +526,6 @@ inline void SetText_unk(atn::D2A_Task* task, const char* name, const wchar_t* te
     (&task->mData.m10)->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: number of dye items of a kind (as in game/CosEditPalette_unk.cpp)
-static inline int GetDyeCount_unk(int kind) {
-    Inventory* inv = Inventory::instance_;
-    return inv->fn_804444E8(inv->fn_80444A50(kind));
-}
 inline bool HasDye_unk(int kind) {
     return GetDyeCount_unk(kind) > 0 ? true : false;
 }

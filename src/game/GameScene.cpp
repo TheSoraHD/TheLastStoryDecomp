@@ -49,6 +49,7 @@
 #include "MP/Manager2.h"
 #include "db/ReverbPresetParam_unk.h"
 #include "game/GameSoundControl.h"
+#include "game/PlayerList_unk.h"
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
@@ -565,9 +566,6 @@ atn::Task* GameScene::fn_803C0C2C(unsigned int index) {
 
 static inline CrowdManager* Crowd_unk() {
     return CrowdManager::sInstance;
-}
-static inline PlayerTask* Leader_unk() {
-    return lbl_8087F8A0->mHead;
 }
 void GameScene::fn_803C0F48(int warp) {
     for (unsigned int i = 0; i < 6; i++) {
