@@ -393,11 +393,7 @@ void CharaTask::fn_80136544(const char* path) {
     m84.vf0C(path);
 }
 
-#include "atn/ModelCamera_unk.h"
-// inferred: inlined in fn_8013655C (its literals are @STRING@ objects in .sdata); name invented
-inline void CreateCamera_unk(atn::Model* model) {
-    model->m208.reset(new ((MemoryTag)6, "", "", 0) ModelCamera_unk());
-}
+#include "game/CreateCamera_unk.h"
 
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
 
@@ -2817,12 +2813,12 @@ static inline float LengthXZ_unk(const atn::Vector3& v) {
 enum HangMotion_unk { HANG_L_unk = 0x1B7, HANG_R_unk = 0x1B8 };
 
 // codegen: accessors, names invented (they give the operand order of dt and the registers of the copy of mC14)
-static inline float SpeedOf_unk(const CharaTask* c) { return c->mMotion.m350; }
 static inline const atn::Vector3& DirOf_unk(const CharaTask* c) { return c->mC14; }
 
 // inferred: movement while hanging from a ledge (mC14 direction, mC20/mC2C ends; called by vf34)
 void CharaTask::fn_80141674(const atn::Vector3* target, float a, float b) {
-    float dt = lbl_8087EFA8->m3A4 * SpeedOf_unk(this);
+    float speed = mMotion.m350;
+    float dt = lbl_8087EFA8->m3A4 * speed;
     atn::Vector3 move = DirY_unk(target->y);
     float dot = Dot_unk(move, mC14);
     atn::Vector3 side = Cross_unk(mC14, atn::Vector3(0.0f, 1.0f, 0.0f));
@@ -3631,18 +3627,6 @@ void CharaTask::fn_80144F4C(int a, void* b, float y0, float y1) {
 
 // inferred: sphere cast against the collision (hit in `result`, nonzero on a hit)
 
-// codegen: WrapAngle_unk with the period as a float constant (the pool of this file holds
-// (double)6.2831855f, not 6.283185307179586); name invented
-inline float __WrapAngleF_unk(float a) {
-    a = fmod(a, 6.2831855f);
-    if (a > 3.1415927f) {
-        a -= 6.2831855f;
-    }
-    if (a < -3.1415927f) {
-        a += 6.2831855f;
-    }
-    return a;
-}
 
 // inferred: helpers of the distance check in fn_80145334 (names invented)
 inline bool __IsEventView_unk() {
@@ -3849,9 +3833,9 @@ void CharaTask::fn_80145334() {
             m588 -= MIN(m588, 0.5f);
         }
     }
-    mRot.x = __WrapAngleF_unk(mRot.x);
-    mRot.y = __WrapAngleF_unk(mRot.y);
-    mRot.z = __WrapAngleF_unk(mRot.z);
+    mRot.x = atn::WrapAngle_unk(mRot.x);
+    mRot.y = atn::WrapAngle_unk(mRot.y);
+    mRot.z = atn::WrapAngle_unk(mRot.z);
     if (--m13F8 < 0) {
         m13F8 = 0;
     }
@@ -3942,9 +3926,9 @@ void CharaTask::fn_80145334() {
             mPos += m13D8;
             m13D8 *= lbl_8087F610->m5C8;
             mRot.y += MIN(MAX(m13E4, -0.2617994f), 0.2617994f);
-            mRot.y = __WrapAngleF_unk(mRot.y);
+            mRot.y = atn::WrapAngle_unk(mRot.y);
             m13E4 *= __Damping_unk(lbl_8087F610);
-            m13E4 = __WrapAngleF_unk(m13E4);
+            m13E4 = atn::WrapAngle_unk(m13E4);
         } else {
             mFlag1 = 0;
         }
@@ -5516,7 +5500,6 @@ inline void CharaTask::SetEmoteMtx_unk() {
 // codegen: the character recovers from a state (0x100 or 0x10000); the shared part (static so
 // that the sound name stays in the file pool)
 // inferred: flag accessors that keep the bit (names invented)
-static inline int Flag5Bit_unk(const CharaTask* c) { return c->mFlag5; }
 static inline void Recover_unk(CharaTask* chara) {
     if (chara->mType != 2) {
         chara->mF18 = chara->mF14;
@@ -5529,7 +5512,7 @@ static inline void Recover_unk(CharaTask* chara) {
     if (IsFlag31_unk(chara)) {
         chara->ReleaseLedge_unk();
     }
-    if (Flag5Bit_unk(chara)) {
+    if (Flag5Of_unk(chara)) {
         chara->mFlag5 = 0;
     }
     chara->Unlink_unk();
@@ -9240,14 +9223,9 @@ inline bool IsControl63_unk(CharaTask* chara) {
     return result;
 }
 
-// codegen: the motion state with the inline test of IsControl63_unk; the original has these two inline levels on each
-// side of the test; names invented
-inline bool IsMotion63_unk(CharaTask* chara) {
-    return IsControl63_unk(chara);
-}
 inline bool IsDeadMotion_unk(CharaTask* chara) {
     bool result = false;
-    if (chara->m55C == 6 && IsMotion63_unk(chara)) {
+    if (chara->m55C == 6 && IsControl63_unk(chara)) {
         result = true;
     }
     return result;
