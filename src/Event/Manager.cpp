@@ -1787,9 +1787,6 @@ inline MapTask* GetCurrentMap_unk() {
 
 // inferred: saves the render settings, the light settings of the scene and of the map areas, the
 // map and the BGM before an event (once: m1AB0.m00)
-// codegen: enum type of the old size of a cleared list, which the optimizer does not propagate (0x80483408 lwz r7).
-// Name invented.
-enum ListSize_unk { LIST_SIZE_ZERO };
 void Manager::fn_80482ED8() {
     if (m1AB0.m00 != 0) {
         return;
@@ -1811,8 +1808,9 @@ void Manager::fn_80482ED8() {
         target->m374 = none;
         m1AB0.m100 = config->m2AC;
         m1AB0.m120.Get_unk(view->fn_800C16B4());
-        ListSize_unk count = (ListSize_unk)m1AB0.m110.mSize;
-        ListSize_unk size = (ListSize_unk)m1AB0.m110.mSize;
+        // codegen: clear() written out: the size goes behind the default parameters (0x80483408 lwz r7)
+        const unsigned int& size = m1AB0.m110.mSize;
+        unsigned int count = size;
         m1AB0.m110.mSize = size - count;
         MapManager::instance_->fn_80491528(fn_80481B9C, &m1AB0);
         m1AB0.m11C = atn::RenderManager::instance_->fn_800C16B4()->m074;
