@@ -249,7 +249,7 @@ int SpecialEnemyBase::fn_805A45F8(float radius, float angle, float rotOffset) {
     PSMTXMultVec(m.m, &front, &front);
     PSMTXRotRad(m2, 'y', rotOffset);
     PSMTXMultVec(m2, &front, &front);
-    float limit = cos(0.017453292f * angle);
+    float limit = cos(atn::DegToRad_unk(angle));
     if (lbl_8087F8A0 != 0) {
         for (CharaTask* c = (CharaTask*)lbl_8087F8A0->mHead; c != 0; c = ((EnemyTask*)c)->mNext) {
             if (c->CanAct_unk() && !c->IsFlag54C_unk(0x2000) && !c->fn_8016F3D0(this, 1)) {

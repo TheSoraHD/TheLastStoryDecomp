@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "math/Vec.h"
 #include "atn/ColliTest_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "atn/ColliManager_unk.h"
@@ -1022,7 +1023,7 @@ void LastCocoonImago::fn_8045D3A4() {
     camera.mTarget = target;
     float fov = curve->fn_805BF204(mMotion.mTracks[0].m08, 0);
     float aspect = camera.mAspect;
-    camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * (0.017453292f * fov)) / aspect);
+    camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * atn::DegToRad_unk(fov)) / aspect);
     camera.fn_8004B378();
     float frame = mMotion.mTracks[0].m08;
     if (frame < mMotion.fn_80097D7C(0)) {

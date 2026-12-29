@@ -164,7 +164,7 @@ static inline int OldCtrlMode_unk(const CharaTask* c) { return c->m564; }
 static inline int CtrlSub_unk(const CharaTask* c) { return c->m560; }
 static inline int IsCrouching_unk(const CharaTask* c) { return c->mFlag6; }
 static inline int IsGuarding_unk(const CharaTask* c) { return c->mFlag5; }
-static inline float DegToRadShown_unk(float d) { return d * 0.017453292f; }
+static inline float DegToRadShown_unk(float d) { return atn::DegToRad_unk(d); }
 
 // inferred: debug view of the AI (DebugMode): the keys of the USB keyboard pick a character of the kind m78
 // and its AI state is drawn in a panel, with its route points and its view cone; DrawHate lists its hate
