@@ -193,41 +193,21 @@ void Action::fn_805377F0(int id, int variant) {
     std::__push_first_key_unk(mKeys, end);
 }
 
-Section* Action::fn_805381A0() {
-    void* context = reinterpret_cast<void**>(this)[2];
-    return reinterpret_cast<Section**>(context)[2];
-}
+Section* Action::fn_805381A0() { return mChannel->mSection; }
 
 } // namespace Event
 
-extern "C" void* fn_805381AC(void* self) {
-    void* context = reinterpret_cast<void**>(self)[2];
-    return reinterpret_cast<void**>(context)[2];
-}
+extern "C" Event::Section* fn_805381AC(Event::Action* action) { return action->mChannel->mSection; }
 
-extern "C" void* fn_805381B8(void* self) {
-    void* context = reinterpret_cast<void**>(self)[2];
-    context = reinterpret_cast<void**>(context)[2];
-    return reinterpret_cast<void**>(context)[2];
-}
+extern "C" Event::Cut* fn_805381B8(Event::Action* action) { return action->mChannel->mSection->mCut; }
 
 namespace Event {
 
-EventManager_unk* Action::fn_805381C8() {
-    void* context = reinterpret_cast<void**>(this)[2];
-    context = reinterpret_cast<void**>(context)[2];
-    context = reinterpret_cast<void**>(context)[2];
-    return reinterpret_cast<EventManager_unk**>(context)[2];
-}
+EventManager_unk* Action::fn_805381C8() { return mChannel->mSection->mCut->mSequence; }
 
 } // namespace Event
 
-extern "C" void* fn_805381DC(void* self) {
-    void* context = reinterpret_cast<void**>(self)[2];
-    context = reinterpret_cast<void**>(context)[2];
-    context = reinterpret_cast<void**>(context)[2];
-    return reinterpret_cast<void**>(context)[2];
-}
+extern "C" Event::Sequence* fn_805381DC(Event::Action* action) { return action->mChannel->mSection->mCut->mSequence; }
 
 namespace Event {
 
@@ -306,7 +286,7 @@ atn::Vector3 Action::fn_805384CC(int n) {
 
 MtxPtr Action::fn_805389B8(int n) const {
     // inferred: the event manager is the Sequence of the cut (fn_80541C94 is in Event/Sequence)
-    EventManager_unk* const& manager = (EventManager_unk*)mChannel->mSection->mCut->mSequence;
+    EventManager_unk* const& manager = mChannel->mSection->mCut->mSequence;
     Actor* actor = manager->FindActor_unk(GetConstParam_unk(this, n)->m04.i);
     atn::Vector3 pos;
     __VecCopy(&pos.x, &lbl_807C7030.x);
@@ -323,10 +303,7 @@ atn::Vector3 Action::fn_80538B18(int n) {
     v.x = GetParamAt_unk(n)->m04.f;
     v.y = GetParamAt_unk(n + 1)->m04.f;
     v.z = GetParamAt_unk(n + 2)->m04.f;
-    void* context = reinterpret_cast<void**>(this)[2];
-    context = reinterpret_cast<void**>(context)[2];
-    context = reinterpret_cast<void**>(context)[2];
-    return reinterpret_cast<EventManager_unk**>(context)[2]->fn_80541C94(v);
+    return mChannel->mSection->mCut->mSequence->fn_80541C94(v);
 }
 
 atn::Vector3 Action::fn_80538C14(int n) {

@@ -344,8 +344,6 @@ extern "C" Event::Manager* fn_8000DB1C();        // inferred: returns lbl_8087F5
 Event::Manager* lbl_8087F540;
 Event::SequenceRoot* Event::SequenceRoot::sInstance;
 Event::PostSequence* Event::PostSequence::sInstance;
-extern "C" void* fn_805381B8(void* action); // inferred: cut of the action (Event/Node.cpp)
-extern "C" void* fn_805381DC(void* action); // inferred: sequence of the action (Event/Node.cpp)
 extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready
 extern "C" atn::Vector3 fn_80383728(Camera_unk* camera); // inferred: position looked at by the camera
 extern "C" atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t);
@@ -2539,7 +2537,7 @@ void Manager::fn_8048871C(Sequence* seq, const char* name, int fade, int start) 
         if (data == 0) {
             return;
         }
-        Cut* end = (Cut*)fn_805381B8(action);
+        Cut* end = fn_805381B8(action);
         int frames = FramesTo_unk(seq, end);
         m1F58 = action->m10 + frames + m1F64;
         if (m1F58 <= m1F64 + 3 && seq->m194 != 10) {
@@ -2883,7 +2881,7 @@ void Manager::fn_80489A50(Action* action, int keep) {
         return;
     }
     int id = next->GetParam_unk(0)->m04.i;
-    StringData* data = ((Sequence*)fn_805381DC(next))->m114.Find_unk(id);
+    StringData* data = fn_805381DC(next)->m114.Find_unk(id);
     if (data == 0) {
         return;
     }

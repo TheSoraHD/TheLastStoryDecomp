@@ -9,6 +9,7 @@ namespace Event {
 
 class Channel;
 class Section;
+class Cut;
 class Sequence;
 typedef Sequence EventManager_unk; // inferred: the event manager of the actions is the sequence (Event/Sequence.h)
 
@@ -117,5 +118,10 @@ public:
 };
 
 } // namespace Event
+
+// inferred: section, cut and sequence of an action (free functions of Event/Node.cpp)
+extern "C" Event::Section* fn_805381AC(Event::Action* action);
+extern "C" Event::Cut* fn_805381B8(Event::Action* action);
+extern "C" Event::Sequence* fn_805381DC(Event::Action* action);
 
 #endif

@@ -947,9 +947,6 @@ template <class T>
 T* FindById_unk(DataList_unk<T>* list, int id);
 
 
-// inferred: channel of the action (defined as extern "C" in Event/Node.cpp)
-extern "C" void* fn_805381AC(void* self);
-
 // inferred: adds (or replaces) the row of a motion; the key is the action, moved by `upper` for the
 // upper body motion; the color marks a changed speed or start frame
 void DebugInfo_unk::fn_80223F50(Action* action, int motion, int start, int loop, float speed, int upper) {
@@ -966,7 +963,7 @@ void DebugInfo_unk::fn_80223F50(Action* action, int motion, int start, int loop,
     }
     DebugInfoColumn_unk column;
     column.mTexts.push_back(fn_800DC980("%d", action->fn_802239F8()));
-    column.mTexts.push_back(std::string(((Node*)fn_805381AC(action))->fn_80222A24()));
+    column.mTexts.push_back(std::string(fn_805381AC(action)->fn_80222A24()));
     column.mTexts.push_back(std::string(fn_80218218(motion)));
     column.mTexts.push_back(fn_800DC980("%.2f", speed));
     column.mTexts.push_back(fn_800DC980("%d", start));
