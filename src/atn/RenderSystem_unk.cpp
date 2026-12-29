@@ -234,7 +234,7 @@ inline void DrawCmd_unk::SetSortKey_unk() {
 // inferred: the commands of mCmds are built with the default color and callback as temporaries and
 // their sort key (0x800BC874)
 inline DrawCmd_unk::DrawCmd_unk(unsigned int flags = 0, Material_unk* mat = 0, DrawMesh_unk* mesh = 0,
-                                Mtx* mtx = 0, atn::Scene* lens = 0, void* vtx = 0, DrawArray_unk* arrays = 0,
+                                Mtx* mtx = 0, atn::Scene* lens = 0, void* vtx = 0, VtxArray_unk* arrays = 0,
                                 DrawColor_unk color = DrawColor_unk(1.0f, 1.0f, 1.0f, 1.0f), void* m34 = 0,
                                 void* m38 = &lbl_8087D81C, ModelCallback_unk cb = ModelCallback_unk())
     : m04(flags), m08(mat), m0C(mesh), m10(lens), m14(mtx), m18(vtx), m1C(arrays), m20(0), m24(color), m34(m34),

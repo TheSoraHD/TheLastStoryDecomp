@@ -93,8 +93,8 @@ struct LightSet_unk {
         }
     }
     void fn_80079EFC(Light_unk* light, float dist); // inferred: inserts a light
-    void fn_8007A36C(LightList_unk* list, const atn::Vector3& pos, float radius, int arg);
-    void fn_8007A41C(LightList_unk* list);
+    static LightSet_unk fn_8007A36C(LightList_unk* list, const atn::Vector3& pos, float radius, int arg);
+    static LightSet_unk fn_8007A41C(LightList_unk* list);
 
     int mCount;
     Light_unk* mLight[4];

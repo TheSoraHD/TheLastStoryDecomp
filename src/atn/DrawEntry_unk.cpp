@@ -26,7 +26,7 @@
 #include "atn/FixedArray.h"
 #include "macros.h"
 
-#include "atn/LightSetFree_unk.h"
+#include "atn/Light_unk.h"
 #include "atn/DrawModel_unk.h"
 #include "atn/DrawEntry_unk.h"
 
