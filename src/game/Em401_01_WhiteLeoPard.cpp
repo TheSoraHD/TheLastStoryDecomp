@@ -27,6 +27,7 @@
 #include "game/MatColor_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/CharaFlags_unk.h"
 
 // inferred: event flags counted by fn_8031FE4C (lbl_80749898) and route places of the retreat
 // (lbl_807498A4)
@@ -720,18 +721,12 @@ void Em401_01_WhiteLeoPard::fn_80321900(atn::Matrix3x4* mtx, const atn::NodeChun
     }
 }
 
-// codegen: mFlag31 read through an int accessor: the original reloads the flag word 0x12A4 for it
-// (a bool accessor adds two cntlzw); name invented (as QuadrupedTask)
-static inline int OnLedge_unk(const CharaTask* chara) {
-    return chara->mFlag31;
-}
-
 // inferred: places the collision capsule along the body (own version of CharaTask::vf20; as Em403WarLion)
 void Em401_01_WhiteLeoPard::vf20() {
     m620 = m5B0;
     if (mFlag13) {
         if (m648 != 0) {
-            if (!OnLedge_unk(this)) {
+            if (!IsFlag31_unk(this)) {
                 m620 += 2.0f;
             }
         } else if (m570 > 2.0f * m500 && m508 > 2.005f * m500) {

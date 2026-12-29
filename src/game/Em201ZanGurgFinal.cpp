@@ -36,6 +36,7 @@
 #include "db/WeaponParam_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/BurstHelpers_unk.h"
 // inferred: shield of the arena (fn_800457A4 makes a part, as in game/CharaTask.cpp; fn_80206C50 returns the
 // weapon data of an item id, as in gmk/DropItem.cpp)
 extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
@@ -1059,53 +1060,12 @@ void Em201ZanGurgFinal::fn_80269168() {
     }
 }
 
-inline bool IsTarget2_unk(CharaTask* c) {
-    bool free;
-    bool active;
-    bool r;
-    unsigned int flags;
-    r = false;
-    active = false;
-    free = false;
-    flags = c->mFlags;
-    if ((flags & 4) != 4 && (flags & 1) != 1) {
-        free = true;
-    }
-    if (free && !c->mStatus.IsState_unk(0x20)) {
-        active = true;
-    }
-    if (active) {
-        bool grappled = false;
-        if (c->m55C == 6 && c->m560 == 28) {
-            grappled = true;
-        }
-        if (!grappled) {
-            r = true;
-        }
-    }
-    return r;
-}
-
 // codegen: the bullets of the burst (as in game/EnemyQuarkSecond.cpp). The matrix is returned by reference and the front vector
 // and the shot are inlines: that gives the addresses kept in registers by the original (names invented)
-static inline atn::Matrix3x4& BurstRotation_unk(atn::Matrix3x4& m, float rad) {
-    PSMTXRotRad(m.m, 'y', rad);
-    return m;
-}
-static inline void SetBurstDir_unk(atn::Vector3& dir, const atn::Matrix3x4& m, const atn::Vector3& rot) {
-    dir = FrontDir_unk(rot);
-    PSMTXMultVec(m.m, &dir, &dir);
-}
 static inline void FireBurst_unk(BattleTask* mgr, CharaTask* self, HitInfo_unk* data, const atn::Vector3& dir,
                                  const HomingParam_unk& param) {
     atn::Vector3 pos = self->fn_801781B0();
     mgr->fn_800F8574(self, fn_80219E6C(data->m6C), &pos, &dir, &param, 0x2006, 0, 0.0f, 1.0f);
-}
-static inline unsigned int AtLeast_unk(unsigned int n, unsigned int least) {
-    if (n < least) {
-        n = least;
-    }
-    return n;
 }
 
 void Em201ZanGurgFinal::fn_802692B4() {
@@ -1119,7 +1079,7 @@ void Em201ZanGurgFinal::fn_802692B4() {
         mgr->fn_800FAB80(this, data, mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
         FixedArray_unk<CharaTask*, 32> targets;
         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
-            if (IsTarget2_unk(p) && !p->IsFlag54C_unk(0x2000) && !fn_8016F3D0(p, 1) && p->mC58.mC0 != 0) {
+            if (IsBurstTarget_unk(p) && !p->IsFlag54C_unk(0x2000) && !fn_8016F3D0(p, 1) && p->mC58.mC0 != 0) {
                 targets.PushBack_unk(p);
             }
         }
@@ -1736,10 +1696,6 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
 // inferred: smaller of two values, as a macro (name invented)
 #define MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
 
-// inferred: small helpers of fn_8026DB8C (names invented)
-static inline float LerpF_unk(const float& a, const float& b, float t) {
-    return (b - a) * t + a;
-}
 // inferred: m = rot_y * rot_x * rot_z (shield in flight)
 static inline atn::Matrix3x4& SetRotYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     m.SetIdentity();

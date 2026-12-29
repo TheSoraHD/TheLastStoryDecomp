@@ -456,17 +456,6 @@ void EnemyTasha::fn_80357330() {
     m14EC = leader;
 }
 
-// inferred: angle from `from` toward `to` by `t` along the shortest way (as in game/EnemyJill.cpp)
-static inline float LerpAngle_unk(float to, float from, float t) {
-    float d = to - from;
-    if (d > 3.1415927f) {
-        return t * (d - 6.2831855f) + from;
-    } else if (d < -3.1415927f) {
-        return t * (6.2831855f + d) + from;
-    }
-    return t * d + from;
-}
-
 void EnemyTasha::vfFC() {
     fn_8016E970(2);
     vf100(6);

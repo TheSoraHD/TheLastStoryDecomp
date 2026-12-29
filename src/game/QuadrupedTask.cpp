@@ -33,6 +33,7 @@
 #include "game/BeastHelpers_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/CharaFlags_unk.h"
 
 // inferred: node callbacks of the model (as in game/Em403WarLion.cpp)
 typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
@@ -677,18 +678,12 @@ void QuadrupedTask::fn_805688CC(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk
     }
 }
 
-// codegen: mFlag31 read through an int accessor: the original reloads the flag word 0x12A4 for it
-// (a bool accessor adds two cntlzw); name invented
-static inline int OnLedge_unk(const CharaTask* chara) {
-    return chara->mFlag31;
-}
-
 // inferred: places the collision capsule along the body (own version of CharaTask::vf20; as Em403WarLion)
 void QuadrupedTask::vf20() {
     m620 = m5B0;
     if (mFlag13) {
         if (m648 != 0) {
-            if (!OnLedge_unk(this)) {
+            if (!IsFlag31_unk(this)) {
                 m620 += 2.0f;
             }
         } else if (m570 > 2.0f * m500 && m508 > 2.005f * m500) {

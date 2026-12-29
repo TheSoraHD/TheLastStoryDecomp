@@ -51,4 +51,24 @@ static inline void SetCamTarget_unk(GameCameraTarget_unk& target, const atn::Vec
     target.m04 = keep != 0 ? target.m08 : 0;
 }
 
+// inferred: route table of the current field
+static inline GameScene* Scene_unk() {
+    return lbl_8087F430->m10D8;
+}
+
+// codegen: target of the camera (named local: registers)
+static inline GameCameraTarget_unk* CamTargetOf_unk(GameTask* g) {
+    GameCameraTarget_unk* t = &g->mCamera.mTarget;
+    return t;
+}
+
+// codegen: SetCamTarget_unk through a pointer by reference
+static inline void SetCamTarget_unk(GameCameraTarget_unk* const& t, const atn::Vector3& pos, float f, int keep) {
+    t->m01 = t->m00;
+    t->m00 = 1;
+    t->mPos = pos;
+    t->m24 = f;
+    t->m04 = keep != 0 ? t->m08 : 0;
+}
+
 #endif

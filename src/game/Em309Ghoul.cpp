@@ -30,6 +30,7 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include <math.h>
+#include "game/FieldHelpers_unk.h"
 
 
 // codegen: [0,1] float channel to 0..255 (name invented; with `?:` the channels take the registers of
@@ -63,9 +64,6 @@ extern "C" inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-
-// codegen: loaded scene (name invented; register order of the searches of the constructor)
-static inline GameScene* GhoulScene_unk() { return lbl_8087F430->m10D8; }
 
 // codegen: GameScene::FindPlace_unk with the id first (register order; name invented)
 static inline gs::WarpPoint* GhoulFindPlaceId_unk(int id, GameScene* table) {
@@ -116,7 +114,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, EnemyInfo_unk* info)
         }
     }
     for (int i = 0; i < 3; i++) {
-        gs::WarpPoint* place = GhoulFindPlaceId_unk(m1500[i], GhoulScene_unk());
+        gs::WarpPoint* place = GhoulFindPlaceId_unk(m1500[i], Scene_unk());
         if (place != 0) {
             m150C[i] = place;
         } else {
@@ -124,7 +122,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, EnemyInfo_unk* info)
             m1668 = 1;
         }
     }
-    GameScene* table = GhoulScene_unk();
+    GameScene* table = Scene_unk();
     gs::WarpPoint* center = GhoulFindPlaceId_unk(0x385, table);
     if (center != 0) {
         m1600 = center;

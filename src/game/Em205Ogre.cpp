@@ -27,14 +27,6 @@ struct HomingParam_unk;
 
 
 
-// inferred: names invented
-static inline void SafeNormalize_unk(atn::Vector3* v) {
-    if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
-        return;
-    }
-    PSVECNormalize(v, v);
-}
-
 // inferred: hit point rate in percent, at least 1 while alive (name invented)
 inline int Em205Ogre::HpPercent_unk() {
     float rate = mStatus.mParamB.m84 > 0 ? mStatus.m04 / (float)mStatus.mParamB.m84 : 0.0f;

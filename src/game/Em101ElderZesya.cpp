@@ -36,6 +36,7 @@
 #include "game/DamageCalc_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/TargetTest_unk.h"
 
 // inferred: kind of each barrier (rodata table 0x80743CF0: indexes into the HitRange_unk values)
 static const int sBarrierKinds_unk[4] = {3, 0, 1, 4};
@@ -70,20 +71,6 @@ struct ElderTargets_unk {
     unsigned int mCount;
     PlayerTask* mData[16];
 };
-// inferred: alive, not hidden and not grappled (written out as in the original; name invented)
-// inferred: flags of a word read by reference (name invented)
-static inline bool HasBits_unk(const unsigned int& word, unsigned int bits) {
-    return (word & bits) == bits;
-}
-static inline int IsDown_unk(CharaTask* chara) {
-    return chara->IsFlag_unk(4) || HasBits_unk(chara->mFlags, 1);
-}
-static inline int IsHeld_unk(CharaTask* chara) {
-    return chara->m55C == 6 && chara->m560 == 28;
-}
-static inline bool IsTarget_unk(CharaTask* chara) {
-    return !IsDown_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20 && !IsHeld_unk(chara);
-}
 
 // inferred: barrier sizes (radius, height); static vector of the file built by the __sinit (0x8025A03C)
 static atn::Vector3 sChantOffset_unk(35.0f, 80.0f, 1.0f);
@@ -264,11 +251,6 @@ static inline void StartLook_unk(GameCameraTarget_unk* const& t, const atn::Vect
     t->mPos = *pos;
     t->m24 = f;
     t->m04 = keep != 0 ? t->m08 : 0;
-}
-// inferred: camera target through an accessor (name invented)
-static inline GameCameraTarget_unk* TargetOf_unk(GameTask* g) {
-    GameCameraTarget_unk* t = &g->mCamera.mTarget;
-    return t;
 }
 // inferred: moves the target of the camera (name invented)
 static inline void SetLook_unk(atn::Vector3* p, const atn::Vector3& pos) {
@@ -539,7 +521,7 @@ void Em101ElderZesya::vf10() {
     if (m1650 != 0) {
         if (m164C == 0) {
             field->mCamera.m834 = this;
-            StartLook_unk(TargetOf_unk(field), &m1654, 0.0f, 0);
+            StartLook_unk(CamTargetOf_unk(field), &m1654, 0.0f, 0);
             m164C = 1;
         } else {
             field->mCamera.m834 = this;

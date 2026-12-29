@@ -32,23 +32,13 @@
 #include "game/FieldHelpers_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/CharaFlags_unk.h"
+#include "game/CocoonHelpers_unk.h"
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 // inferred: name table of the field (lbl_8087F430 + 0x54F4) (as in game/CharaTask.cpp)
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 #include "math/Color4f_unk.h"
-
-// inferred: angle wrap to [-180, 180] (name invented)
-static inline float WrapDeg_unk(float deg) {
-    float d = fmod(deg, 360.0);
-    if (d > 180.0f) {
-        d -= 360.0f;
-    }
-    if (d < -180.0f) {
-        d += 360.0f;
-    }
-    return d;
-}
 
 // inferred: scale of the effects of the egg (initialized by the __sinit at 0x802C7BC8)
 static atn::Vector3 sEffectScale_unk(1.2f, 1.2f, 1.2f);
@@ -187,17 +177,6 @@ static inline void ScaleMul_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
 }
 static inline void ScaleBy_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
     ScaleMul_unk(m, s);
-}
-static inline void RotateAxes_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
-    }
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
-    }
 }
 // inferred: Matrix3x4::RotateZYX_unk with the three axes in an inline of their own
 static inline void RotateZYX2_unk(atn::Matrix3x4& d, const atn::Vector3& rot) {
@@ -1111,11 +1090,6 @@ extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, flo
 
 #include "game/AimResult_unk.h"
 
-// inferred: distance between two points (as in gmk/WindyItem.cpp; name invented)
-static inline float AimDistance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return (a - b).Length_unk();
-}
-
 // inferred: screen position of `pos` (name invented)
 static inline atn::Vector3 ToScreen_unk(const atn::Vector3& pos) {
     atn::Vector3 r = atn::RenderManager::instance_->GetScreenPosition(pos);
@@ -1225,10 +1199,6 @@ void Em206EggMonster::fn_802C653C() {
     }
 }
 
-// inferred: flag of a character as a word (0x802C68F0 reads the word again before clearing the bit; name invented)
-static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
-    return chara->mFlag25;
-}
 // inferred: brings `chara` back to life at `pos`
 void Em206EggMonster::fn_802C6878(CharaTask* chara, atn::Vector3& pos) {
     if (chara != 0 && (chara->mStatus.IsState_unk(0x20) || chara->mC58.mC0 == 0)) {

@@ -232,14 +232,6 @@ int Em309GhoulSimple::vf10C(HitMsg_unk* msg) {
     return 1;
 }
 
-// inferred: names invented (as in game/Em205Ogre.cpp)
-static inline void SafeNormalize_unk(atn::Vector3* v) {
-    if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
-        return;
-    }
-    PSVECNormalize(v, v);
-}
-
 // inferred: hit by skill 0xCB: the ghoul turns its back to the knockback direction and plays state 12;
 // a hit by skill 0x658 during the head attack (13) raises "HeadAttackNotifyFlag"
 void Em309GhoulSimple::vf40(HitMsg_unk* msg) {

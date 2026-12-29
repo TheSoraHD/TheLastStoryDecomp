@@ -15,6 +15,7 @@
 #include "atn/EffectApi_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/VecHelpers_unk.h"
 
 // inferred: field (lbl_8087F430); the event flags are read with fn_80370A78 and written with fn_80370AE4
 namespace atn {
@@ -103,11 +104,6 @@ inline GimmickCommon* PickArmorStand_unk() {
         result = list[rand() % list.size()];
     }
     return result;
-}
-
-// inferred: linear interpolation (name invented)
-inline float LerpF_unk(const float& a, const float& b, float t) {
-    return (b - a) * t + a;
 }
 
 // codegen: speed of the armor when it leaves a high place, forwards; two levels of inline (stack slots of the

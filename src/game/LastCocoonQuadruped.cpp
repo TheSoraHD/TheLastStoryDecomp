@@ -60,17 +60,6 @@ static float sAngle_unk = atn::DegToRad_unk(50.0f);
 
 
 struct HitResult_unk;
-// inferred: as in game/Em206EggMonster.cpp (name invented)
-static inline float WrapDeg_unk(float deg) {
-    float d = fmod(deg, 360.0);
-    if (d > 180.0f) {
-        d -= 360.0f;
-    }
-    if (d < -180.0f) {
-        d += 360.0f;
-    }
-    return d;
-}
 
 // inferred: places the quadruped walks around (ids 601-610; names invented)
 struct QuadPlace_unk {

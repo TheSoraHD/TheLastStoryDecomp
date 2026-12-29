@@ -35,6 +35,7 @@
 #include "game/ListClear_unk.h"
 #include "atn/D2A_TaskApi_unk.h"
 #include <stdlib.h>
+#include "game/CharaFlags_unk.h"
 
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" GameTask* fn_80121F00();
@@ -66,10 +67,6 @@ extern "C" inline void fn_80244CBC(atn::D2A_Task* task, int repeat) {
 
 #include "atn/NandEmpty_unk.h"
 
-// inferred: flag accessor (as in gmk/ReinforcePoint.cpp; name invented)
-static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
-    return chara->mFlag25;
-}
 // inferred: names invented
 static inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed) {
     model->m34C = 1;

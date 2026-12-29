@@ -32,6 +32,8 @@
 
 #include "math/Color4f_unk.h"
 #include <math.h>
+#include "game/CocoonHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
 // inferred: multiplayer session (lbl_8087F610, as in game/Em204MulueMp.cpp)
 namespace MP {
 struct Manager2; // MP/Manager2.h
@@ -478,15 +480,6 @@ void Em206CocoonMp::vf54() {
     }
 }
 
-
-// inferred: helpers of the walk (names invented)
-static inline float FrameTime_unk() {
-    return lbl_8087EFA8->m3A4;
-}
-static inline atn::Vector3 Friction_unk(const atn::Vector3& v, float dt) {
-    return atn::Vector3(v.x * MIN(1.0f, 0.19999999f * dt), v.y * MIN(1.0f, 0.19999999f * dt),
-                        v.z * MIN(1.0f, 0.19999999f * dt));
-}
 
 // inferred: turns towards `target` and walks (when `move` is over a third) at `speed`, with gravity, the push
 // m6B8 and the collision sweep; leans with the turn (m584)
@@ -1218,9 +1211,6 @@ void Em206CocoonMp::fn_802BF5C0() {
 }
 
 // inferred: scene of the game task, and copy of the position of a place (names invented)
-static inline GameScene* CocoonScene_unk() {
-    return lbl_8087F430->m10D8;
-}
 static inline void SetPlacePos_unk(atn::Vector3* const& dst, const atn::Vector3& src) {
     *dst = src;
 }
@@ -1239,7 +1229,7 @@ void Em206CocoonMp::fn_802C0058() {
             mMotion.fn_80097C08(0, 0x168, 0.0f, 0, 0, 1, 0.025f);
             mMotion.mTracks[0].m0C = 1.0f;
             m1508 = mPos;
-            SetPlacePos_unk(&m1514, CocoonScene_unk()->FindPlace_unk(500)->mPos);
+            SetPlacePos_unk(&m1514, Scene_unk()->FindPlace_unk(500)->mPos);
             return;
         }
         StartRoll_unk();

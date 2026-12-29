@@ -32,7 +32,6 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/BeastHelpers_unk.h"
-#include "game/PlayerList_unk.h"
 #include <stdlib.h>
 #include <math.h>
 

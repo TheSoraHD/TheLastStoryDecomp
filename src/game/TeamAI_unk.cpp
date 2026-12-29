@@ -13,6 +13,7 @@
 #include "atn/DebugMessages_unk.h"
 #include "sdk/mtx.h"
 #include <stdlib.h>
+#include "game/TargetTest_unk.h"
 
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
@@ -281,11 +282,8 @@ float TeamAI_unk::fn_805AE454() {
 static inline int TeamIsDown_unk(CharaTask* chara) {
     return chara->IsFlag_unk(4) || chara->IsFlag_unk(1);
 }
-static inline int TeamIsHeld_unk(CharaTask* chara) {
-    return chara->m55C == 6 && chara->m560 == 28;
-}
 static inline int TeamCanAct_unk(CharaTask* chara) {
-    return !TeamIsDown_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20 && !TeamIsHeld_unk(chara);
+    return !TeamIsDown_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20 && !IsHeld_unk(chara);
 }
 
 // inferred: members that can still fight, in percent

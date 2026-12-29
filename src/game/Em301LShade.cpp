@@ -37,10 +37,11 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/ListClear_unk.h"
-#include "game/PlayerList_unk.h"
 #include "game/MatColor_unk.h"
 #include <stdlib.h>
 #include "game/ListGrowAt_unk.h"
+#include "game/TargetTest_unk.h"
+#include "game/CharaFlags_unk.h"
 
 // inferred: camera settings block of the field (as CameraParam_unk of chr/ControlBreakOpen.cpp)
 struct ShadeCamera_unk {
@@ -111,21 +112,6 @@ inline void PlayEffectD_unk(atn::EfpFile* efp, atn::Model* model) {
     mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-
-// inferred: names invented
-// inferred: flags of a word read by reference (name invented)
-static inline bool HasBits_unk(const unsigned int& word, unsigned int bits) {
-    return (word & bits) == bits;
-}
-static inline int IsDown_unk(CharaTask* chara) {
-    return chara->IsFlag_unk(4) || HasBits_unk(chara->mFlags, 1);
-}
-static inline int IsHeld_unk(CharaTask* chara) {
-    return chara->m55C == 6 && chara->m560 == 28;
-}
-static inline bool ShadeFree_unk(CharaTask* chara) {
-    return !IsDown_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20 && !IsHeld_unk(chara);
-}
 
 // inferred: starts the absorb effect of element `kind` (names invented)
 inline void Em301LShade::StartAbsorb_unk(int kind) {
@@ -1238,7 +1224,7 @@ void Em301LShade::fn_802D5D18(int kind) {
             if ((c->mStatus.m0C & 0x100) == 0x100 || (c->mStatus.m0C & 0x40) == 0x40) {
                 continue;
             }
-            if (ShadeFree_unk(c) && c->fn_8016E484()) {
+            if (IsTarget_unk(c) && c->fn_8016E484()) {
                 if (m14D4 == 0 || fn_80219558(c->m50) == 2 || c->mStatus.m224 > 1) {
                     list.PushBack_unk(c);
                 }
@@ -1325,12 +1311,6 @@ int Em301LShade::fn_802D6004() {
         }
     }
     return m15AC.size();
-}
-
-// inferred: bit 25 of the flag word at 0x12A4 through an accessor (reloaded before it is cleared, as in
-// gmk/ReinforcePoint.cpp; name invented)
-static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
-    return chara->mFlag25;
 }
 
 // inferred: calls the reinforcements: two members of "reinforce_chara" (four the first time) appear at

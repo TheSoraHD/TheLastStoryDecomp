@@ -32,6 +32,7 @@
 #include "game/FieldHelpers_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/DaemonHelpers_unk.h"
 
 namespace std {
 
@@ -1277,13 +1278,6 @@ void Em203GreaterDaemonRed::fn_802995D4() {
     if (end >= mMotion.fn_80097D7C(0)) {
         ToIdle_unk();
     }
-}
-
-// codegen: quotient through an inline with the operands as parameters (registers of the frame and of the
-// constant in the movement tests; name invented)
-static inline float Div2_unk(float a, float b) {
-    float q = a / b;
-    return q;
 }
 
 // inferred: state 20 (falls to the ground and goes back up)

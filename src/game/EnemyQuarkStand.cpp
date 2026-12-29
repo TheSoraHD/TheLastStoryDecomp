@@ -1467,20 +1467,9 @@ static inline const Camera_unk& GameCam_unk(const GameTask* task) {
 }
 // codegen: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
 // invented)
-static inline void QuarkAxesOf_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    if (r.y != 0.0f) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', r.y);
-    }
-    if (r.x != 0.0f) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', r.x);
-    }
-    if (r.z != 0.0f) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', r.z);
-    }
-}
 static inline atn::Matrix3x4& QuarkRotationOf_unk(atn::Matrix3x4& rot, const atn::Vector3& r) {
     rot.SetIdentity();
-    QuarkAxesOf_unk(rot, r);
+    RotateAxesYXZ_unk(rot, r);
     return rot;
 }
 static inline void QuarkTurn_unk(atn::Matrix3x4& m, const atn::Vector3& r) {

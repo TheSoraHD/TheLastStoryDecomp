@@ -24,6 +24,7 @@
 #include "game/PlayerManager.h"
 #include "game/VecHelpers_unk.h"
 #include <math.h>
+#include "game/ChaserHelpers_unk.h"
 
 namespace std {
 // codegen: push_back of the target ids (ChaserGuard::ChaserGuard): the steps of std/vector.h, but the first
@@ -58,14 +59,6 @@ namespace atn {
 class Font_unk;
 }
 
-// inferred: front direction for a rotation around y (as in CharaTask.cpp)
-static inline atn::Vector3 GetFrontOf_unk(Mtx m, CharaTask* chara) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    PSMTXRotRad(m, 'y', chara->mRot.y);
-    PSMTXMultVec(m, &v, &v);
-    return v;
-}
-
 // inferred: direction from `pos` to the chased player (name invented)
 inline atn::Vector3 DirToPlayer_unk(const atn::Vector3& pos) {
     return lbl_8087F098->fn_80183860(&pos)->mPos - pos;
@@ -73,18 +66,6 @@ inline atn::Vector3 DirToPlayer_unk(const atn::Vector3& pos) {
 
 // inferred: names of the states (debug display)
 static const char* sStateNames_unk[] = {"START", "CHASE", "DETECT", "CAUGHT", "LOST", "SEARCH", "CLEAR", 0};
-
-// inferred: converts a [0,1] float channel to 0..255 (as in atn/D2A_Line.cpp)
-static inline unsigned int ToU8_unk(float f) {
-    return (f >= 1.0f) ? 255 : (f <= 0.0f) ? 0 : (unsigned int)(f * 255.0f + 0.5f);
-}
-static inline unsigned int ToArgb_unk(const Color4f_unk& c) {
-    unsigned int r = ToU8_unk(c.r);
-    unsigned int g = ToU8_unk(c.g);
-    unsigned int b = ToU8_unk(c.b);
-    unsigned int a = ToU8_unk(c.a);
-    return (a << 24) | (r << 16) | (g << 8) | b;
-}
 
 ChaserGuard::ChaserGuard(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(0.0f, 0.0f, 0.0f), m14D0(0), m14D4(0), m14D8(0),

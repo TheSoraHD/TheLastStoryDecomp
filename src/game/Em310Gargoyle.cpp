@@ -16,6 +16,8 @@
 #include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
 #include <math.h>
+#include "game/CharaFlags_unk.h"
+#include "game/FieldHelpers_unk.h"
 
 // inferred: per type data, indexed by type - 0x385
 // inferred: data of each type (.data of this unit; the offsets mOfs are zero in the original, so they are left out)
@@ -29,17 +31,12 @@ Em310Gargoyle::Data_unk lbl_80787F68[3] = {
 #include "math/Color4f_unk.h"
 
 
-// codegen: route table of the game task (getter; one more inline level for the registers of the ctor)
-static inline GameScene* GargoyleTable_unk() {
-    return lbl_8087F430->m10D8;
-}
-
 Em310Gargoyle::Em310Gargoyle(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(0), m14C4(1.0f), m14C8(0), m14CC(0.0f), m14D0(0),
       m14D4(0), m14DC(0), m14E0(0), m14E4(0), m14EC(0), m14F0(0), m14F1(0), m150D(1), m1588(0), m158C(0),
       m15D0(0.0f), m15E0(2), m15F0(0), m15F1(0), m1604(0), m1608(1.3f), m160C(0.5f) {
     int type = *(int*)info - 0x385;
-    GameScene* table = GargoyleTable_unk();
+    GameScene* table = Scene_unk();
     mData = lbl_80787F68[m14C0 = type];
     for (int i = 0; i < 4; i++) {
         mData.mOfs[i] = table->FindPlace_unk(mData.mSeats[i].m04)->mPos - table->FindPlace_unk(mData.mSeats[i].m00)->mPos;
@@ -525,11 +522,6 @@ void Em310Gargoyle::fn_8030B92C() {
             mMotion.fn_80097C08(0, m14F1 != 0 ? 0x2E : 0x14, 0.0f, 1, 0, 1, 0.1f);
         }
     }
-}
-
-// inferred: accessor of mFlag25 (name invented, as in game/Em302Kraken.cpp)
-static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
-    return chara->mFlag25;
 }
 
 // inferred: a rider leaves the seat: back on its own (m570 2.0), facing `dir`

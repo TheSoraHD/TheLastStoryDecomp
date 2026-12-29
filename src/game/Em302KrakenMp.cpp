@@ -35,6 +35,7 @@
 #include "game/DamageCalc_unk.h"
 
 #include "math/Color4f_unk.h"
+#include "game/KrakenHelpers_unk.h"
 // inferred: multiplayer session (lbl_8087F610, as in game/Em305VampireMp.cpp)
 namespace MP {
 struct Manager2; // MP/Manager2.h
@@ -50,10 +51,6 @@ T* At_unk(std::vector<T>* v, unsigned int i);
 struct Count4_unk;
 extern "C" int fn_800E0AA8(const Count4_unk* c);
 extern "C" bool fn_800E0AB0(const Count4_unk* c);
-// inferred: clears flags of the model (weak copy 0x802D8540 of game/Em302Kraken.cpp); name invented
-inline void ClearModelFlag_unk(atn::Model* model, unsigned int flag) {
-    model->mFlags &= ~flag;
-}
 
 // inferred: the first gimmick of GimmickManager::instance_ (as in game/Em302Kraken.cpp); name invented
 inline GimmickCommon* FirstGimmick_unk() {
@@ -97,17 +94,6 @@ inline void Em302KrakenMp::Reset_unk() {
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 0;
     fn_8016E970(3);
-}
-
-// inferred: plays an effect at a world position (same code in game/Em302Kraken.cpp); name invented
-static inline void PlayEffectAt_unk(void* owner, int id, atn::EfpFile* efp, const atn::Vector3& pos, float scale) {
-    fn_80232B7C(owner, id);
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, pos, lbl_807C7030, color, -1, -1, 1, scale);
 }
 
 

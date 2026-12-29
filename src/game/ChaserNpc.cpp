@@ -19,29 +19,12 @@
 #include "game/FieldHelpers_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/ChaserHelpers_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 #include "game/U16Table_unk.h"
 
 #include "math/Color4f_unk.h"
-// inferred: converts a [0,1] float channel to 0..255 (as in atn/D2A_Line.cpp)
-static inline unsigned int ToU8_unk(float f) {
-    return (f >= 1.0f) ? 255 : (f <= 0.0f) ? 0 : (unsigned int)(f * 255.0f + 0.5f);
-}
-static inline unsigned int ToArgb_unk(const Color4f_unk& c) {
-    unsigned int r = ToU8_unk(c.r);
-    unsigned int g = ToU8_unk(c.g);
-    unsigned int b = ToU8_unk(c.b);
-    unsigned int a = ToU8_unk(c.a);
-    return (a << 24) | (r << 16) | (g << 8) | b;
-}
-// inferred: front direction for a rotation around y (as in CharaTask.cpp)
-static inline atn::Vector3 GetFrontOf_unk(Mtx m, CharaTask* chara) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    PSMTXRotRad(m, 'y', chara->mRot.y);
-    PSMTXMultVec(m, &v, &v);
-    return v;
-}
 
 ChaserNpc* ChaserNpc::sInstance;
 

@@ -14,7 +14,6 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
-#include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/DamageCalc_unk.h"
 #include <stdlib.h>

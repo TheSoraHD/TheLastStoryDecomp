@@ -34,6 +34,7 @@
 #include "game/FieldHelpers_unk.h"
 #include "game/PlayerList_unk.h"
 #include <math.h>
+#include "game/CocoonHelpers_unk.h"
 
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" int fn_80051B14(const atn::ColliSphereShape_unk* s, const atn::ColliCapsuleShape_unk* c); // inferred: hit test
@@ -632,15 +633,6 @@ void LastCocoonImago::vf54() {
 }
 
 
-// inferred: helpers of the walk (names invented)
-static inline float FrameTime_unk() {
-    return lbl_8087EFA8->m3A4;
-}
-static inline atn::Vector3 Friction_unk(const atn::Vector3& v, float dt) {
-    return atn::Vector3(v.x * MIN(1.0f, 0.19999999f * dt), v.y * MIN(1.0f, 0.19999999f * dt),
-                        v.z * MIN(1.0f, 0.19999999f * dt));
-}
-
 // inferred: turns towards `rot` and walks (when `move` is over a third) at `speed`, with gravity, the push
 // m6B8 and the collision sweep; leans with the turn (m584)
 void LastCocoonImago::fn_8045ABB4(const atn::Vector3& target, float move, float speed) {
@@ -1065,20 +1057,9 @@ static inline const Camera_unk& GameCam_unk(const GameTask* task) {
 }
 // codegen: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
 // invented)
-static inline void ImagoAxesOf_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    if (r.y != 0.0f) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', r.y);
-    }
-    if (r.x != 0.0f) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', r.x);
-    }
-    if (r.z != 0.0f) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', r.z);
-    }
-}
 static inline atn::Matrix3x4& ImagoRotationOf_unk(atn::Matrix3x4& rot, const atn::Vector3& r) {
     rot.SetIdentity();
-    ImagoAxesOf_unk(rot, r);
+    RotateAxesYXZ_unk(rot, r);
     return rot;
 }
 static inline void ImagoTurn_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
@@ -1356,9 +1337,6 @@ extern "C" int fn_80051B70(const atn::Vector3* line, const CharaTask::Sphere_unk
 // inferred: the field camera looks around (as in gmk/WindyItem.cpp; name invented)
 #include "game/AimResult_unk.h"
 // inferred: helpers of the arrow (as in gmk/WindyItem.cpp; names invented)
-static inline float AimDistance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return (a - b).Length_unk();
-}
 static inline void VecPut_unk(atn::Vector3& d, const atn::Vector3& v) {
     d = v;
 }

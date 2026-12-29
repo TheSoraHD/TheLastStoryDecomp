@@ -34,11 +34,11 @@
 #include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/ListClear_unk.h"
-#include "game/PlayerList_unk.h"
 #include "game/SpiderHelpers_unk.h"
 #include <stdlib.h>
 #include <math.h>
 #include "game/ListGrowSize_unk.h"
+#include "game/CharaFlags_unk.h"
 
 
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
@@ -1116,12 +1116,6 @@ void Em202ForestSpider::fn_80277BC0() {
     }
 }
 
-// inferred: bit 25 of the character flags read through a const accessor (reloaded before the clear, as in
-// game/Em302Kraken.cpp); name invented
-static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
-    return chara->mFlag25;
-}
-
 // inferred: z of a vector by value (the original reads the z of the offset again; name invented)
 static inline float SpiderZOf_unk(const atn::Vector3& v) {
     return v.z;
@@ -1224,24 +1218,13 @@ int Em202ForestSpider::fn_8027851C(CharaTask* chara) {
 
 // codegen: rotation z/y/x and scale of a matrix; every step is an inline of its own, as in game/Em206EggMonster.cpp
 // (stack order of the original; names invented)
-static inline void ThreadAxes_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
-    }
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
-    }
-}
 static inline void ThreadRotate_unk(atn::Matrix3x4& d, const atn::Vector3& rot) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 m;
     atn::Matrix3x4* p = &m;
     MtxPtr dst = d.m;
     p->SetIdentity();
-    ThreadAxes_unk(*p, rot);
+    RotateAxes_unk(*p, rot);
     PSMTXConcat(dst, p->m, t.m);
     d = t;
 }

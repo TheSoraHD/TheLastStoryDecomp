@@ -59,17 +59,6 @@ inline void ShowMessage_unk(Em208Queen* queen, wchar_t* text, int id) {
     fn_800DD3FC(text, lbl_8087F1E4->Get_unk(id), queen->m60->mName);
     lbl_8087F048->fn_80109828(text);
 }
-// inferred: as AngleDiffDeg_unk of game/Em201ZanGurg.cpp
-static inline float AngleDiffDeg_unk(float a, float b) {
-    float d = fmod(57.295776f * (a - b), 360.0);
-    if (d > 180.0f) {
-        d -= 360.0f;
-    }
-    if (d < -180.0f) {
-        d += 360.0f;
-    }
-    return d;
-}
 
 // inferred: turns to the target on the ground plane (name invented)
 inline void Em208Queen::FaceTarget_unk() {

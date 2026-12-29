@@ -34,6 +34,7 @@
 #include "game/DamageCalc_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/DaemonHelpers_unk.h"
 
 namespace std {
 
@@ -1067,11 +1068,6 @@ void Em203GreaterDaemonRedMp::fn_802A16A4() {
     if (end >= mMotion.fn_80097D7C(0)) {
         StartState13_unk();
     }
-}
-
-// inferred: frame of the first motion track (name invented, as in game/Em203GreaterDaemon.cpp)
-static inline float FrameOf_unk(const atn::Model& model) {
-    return model.mTracks[0].m08;
 }
 
 // inferred: state 15 (moves from m157C to m1588 in 54 frames, then hovers); the frame test through FrameOf_unk

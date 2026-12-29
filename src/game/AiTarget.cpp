@@ -36,6 +36,7 @@
 #include "game/PlayerList_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/CharaFlags_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" void fn_8001C1B4(); // inferred: AI/AI_archer_attack01.cpp (empty)
@@ -159,7 +160,6 @@ void AIManager::vf10() {
 static inline int CtrlMode_unk(const CharaTask* c) { return c->m55C; }
 static inline int OldCtrlMode_unk(const CharaTask* c) { return c->m564; }
 static inline int CtrlSub_unk(const CharaTask* c) { return c->m560; }
-static inline int IsHiding_unk(const CharaTask* c) { return c->mFlag31; }
 static inline int IsCrouching_unk(const CharaTask* c) { return c->mFlag6; }
 static inline int IsGuarding_unk(const CharaTask* c) { return c->mFlag5; }
 static inline float DegToRadShown_unk(float d) { return d * 0.017453292f; }
@@ -466,7 +466,7 @@ void AIManager::vf14() {
             dh->fn_800616C0(v0, y, z - 1.0f, size, size, buf, 0xD0FFFFFF, 0.0f, 1, 1, 0);
             y += step;
             dh->fn_800616C0(x0, y, z - 1.0f, size, size, "Action", 0xD0FFFFAA, 0.0f, 1, 1, 0);
-            sprintf(buf, "Hide:%d Crouch:%d Guard:%d\0", IsHiding_unk(chara), IsCrouching_unk(chara), IsGuarding_unk(chara));
+            sprintf(buf, "Hide:%d Crouch:%d Guard:%d\0", IsFlag31_unk(chara), IsCrouching_unk(chara), IsGuarding_unk(chara));
             dh->fn_800616C0(v0, y, z - 1.0f, size, size, buf, 0xD0FFFFFF, 0.0f, 1, 1, 0);
             y += step;
             dh->fn_800616C0(x0, y, z - 1.0f, size, size, "Comment", 0xD0FFFFAA, 0.0f, 1, 1, 0);

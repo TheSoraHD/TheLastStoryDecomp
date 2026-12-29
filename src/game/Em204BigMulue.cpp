@@ -24,6 +24,7 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
+#include "game/CharaFlags_unk.h"
 
 namespace std {
 
@@ -238,9 +239,6 @@ inline void vector<BigMulueCapsule_unk>::__push_unk(size_type, const BigMulueCap
 // word once for both tests, as IsFlag25_unk in game/Em202ForestSpider.cpp); names invented
 static inline unsigned int IsFlag6_unk(const CharaTask* chara) {
     return chara->mFlag6;
-}
-static inline unsigned int IsFlag31_unk(const CharaTask* chara) {
-    return chara->mFlag31;
 }
 
 void Em204BigMulue::vf10() {

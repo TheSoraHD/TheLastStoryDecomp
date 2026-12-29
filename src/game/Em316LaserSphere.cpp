@@ -33,6 +33,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/CharaFlags_unk.h"
 
 namespace std {
 // codegen: insertion of one pointer (weak copy 0x8031ACC0): the steps of vector<T>::__insert_one_unk of std/vector.h. The
@@ -686,9 +687,6 @@ extern "C" int fn_80051BC4(const Segment_unk* a, const atn::ColliCapsuleShape_un
 
 // inferred: `chara` aims at the sphere: the magic it holds (state 6/30) once fired, its magic or skill, or the
 // line of its aimed shot crosses the capsule of the sphere
-static inline unsigned int IsFlag31_unk(const CharaTask* c) {
-    return c->mFlag31;
-}
 static inline unsigned int IsFlag6_unk(const CharaTask* c) {
     return c->mFlag6;
 }

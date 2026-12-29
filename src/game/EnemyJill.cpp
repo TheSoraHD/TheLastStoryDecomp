@@ -652,19 +652,6 @@ void EnemyJill::fn_8032FFF8() {
     }
 }
 
-// inferred: turns toward the target by `t` of the angle and starts the normal attack (inlined twice in
-// fn_80330218; names invented)
-// inferred: angle from `from` toward `to` by `t` along the shortest way (name invented)
-static inline float LerpAngle_unk(float to, float from, float t) {
-    float d = to - from;
-    if (d > 3.1415927f) {
-        return t * (d - 6.2831855f) + from;
-    } else if (d < -3.1415927f) {
-        return t * (6.2831855f + d) + from;
-    }
-    return t * d + from;
-}
-
 inline void EnemyJill::TurnTo_unk(float t) {
     if (mC58.mC4 != 0) {
         atn::Vector3 dir = mC58.mC4->mPos - mPos;

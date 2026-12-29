@@ -27,6 +27,7 @@
 #include "game/VecHelpers_unk.h"
 #include "game/DamageCalc_unk.h"
 #include <stdlib.h>
+#include "game/FieldHelpers_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 #include "game/GameCameraSetMode_unk.h"
@@ -620,19 +621,6 @@ static inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
     pos.z = pos.y = pos.x = 0.0f;
     color.a = color.b = color.g = color.r = 1.0f;
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-// inferred: target of the field camera (name invented)
-static inline GameCameraTarget_unk* CamTargetOf_unk(GameTask* field) {
-    GameCameraTarget_unk* target = &field->mCamera.mTarget;
-    return target;
-}
-// inferred: GameCamera::fn_8026610C with the target as a parameter (name invented)
-static inline void SetCamTarget_unk(GameCameraTarget_unk* const& t, const atn::Vector3& pos, float fovy, int keep) {
-    t->m01 = t->m00;
-    t->m00 = 1;
-    t->mPos = pos;
-    t->m24 = fovy;
-    t->m04 = keep != 0 ? t->m08 : 0;
 }
 // inferred: update of the states: movement (states 7, 10, 11), end of the motions, the final scene
 // (state 2) and, out of control mode 2, the counter attack (state 1) and the camera of state 8

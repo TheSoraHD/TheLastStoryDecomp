@@ -33,7 +33,6 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/ListClear_unk.h"
-#include "game/PlayerList_unk.h"
 #include <stdlib.h>
 
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
@@ -41,6 +40,9 @@
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 #include "math/Color4f_unk.h"
 #include "game/ListGrowAt_unk.h"
+#include "game/CharaFlags_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/KrakenHelpers_unk.h"
 
 // inferred: plays an effect on the model (same as in game/Em305Vampire.cpp; names invented)
 // inferred: same with the manager as a parameter (read first; fn_802DAA38)
@@ -82,10 +84,6 @@ T* At_unk(std::vector<T>* v, unsigned int i);
 struct Count4_unk;
 extern "C" int fn_800E0AA8(const Count4_unk* c);
 extern "C" bool fn_800E0AB0(const Count4_unk* c);
-// inferred: clears flags of the model (weak copy 0x802D8540); name invented
-inline void ClearModelFlag_unk(atn::Model* model, unsigned int flag) {
-    model->mFlags &= ~flag;
-}
 
 // inferred: back to state 0 (names invented)
 inline void Em302Kraken::Reset_unk() {
@@ -97,17 +95,6 @@ inline void Em302Kraken::Reset_unk() {
     m1588.fn_800CB5C8(0, 0);
     lbl_8087F3C0->fn_80239DAC(this, 100, 1);
     lbl_8087F3C0->fn_80239DAC(this, 101, 1);
-}
-
-// inferred: plays an effect at a world position (same code in game/Em302KrakenMp.cpp); name invented
-static inline void PlayEffectAt_unk(void* owner, int id, atn::EfpFile* efp, const atn::Vector3& pos, float scale) {
-    fn_80232B7C(owner, id);
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, pos, lbl_807C7030, color, -1, -1, 1, scale);
 }
 
 // inferred: legs alive and free (mC58.mC0 == 1); name invented
@@ -314,19 +301,6 @@ T* At_unk(std::vector<T>* v, unsigned int i) {
 }
 template Em303KrakenFoot** At_unk(std::vector<Em303KrakenFoot*>* v, unsigned int i);
 
-// inferred: camera target through an accessor (name invented)
-static inline GameCameraTarget_unk* TargetOf_unk(GameTask* g) {
-    GameCameraTarget_unk* t = &g->mCamera.mTarget;
-    return t;
-}
-// inferred: starts a target of the camera (as GameCamera::fn_8026610C; name invented)
-static inline void StartLook_unk(GameCameraTarget_unk* const& t, const atn::Vector3& pos, float f, int keep) {
-    t->m01 = t->m00;
-    t->m00 = 1;
-    t->mPos = pos;
-    t->m24 = f;
-    t->m04 = keep != 0 ? t->m08 : 0;
-}
 // inferred: stays in place turned as it is (name invented)
 static inline void Idle_unk(Em302Kraken* self, const atn::Vector3& src) {
     atn::Vector3 rot = src;
@@ -363,7 +337,7 @@ void Em302Kraken::vf10() {
                 pos.y += 20.0f;
                 if (m165C == 0) {
                     field->mCamera.m834 = this;
-                    StartLook_unk(TargetOf_unk(field), pos, 0.0f, 0);
+                    SetCamTarget_unk(CamTargetOf_unk(field), pos, 0.0f, 0);
                     m165C = 1;
                 } else {
                     field->mCamera.m834 = this;
@@ -1254,12 +1228,6 @@ KrakenCommand_unk* Em302Kraken::fn_802DC8B0() {
         m1698 = 0;
     }
     return &m168C[m1698++];
-}
-
-// inferred: bit 25 of the flag word at 0x12A4 through an accessor (reloaded before it is cleared, as in
-// gmk/ReinforcePoint.cpp; name invented)
-static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
-    return chara->mFlag25;
 }
 
 // inferred: local list of party members (derived from std::vector like the other lists; name invented)

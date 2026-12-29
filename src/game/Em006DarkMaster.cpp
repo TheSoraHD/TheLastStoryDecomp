@@ -6,18 +6,11 @@
 #include "game/EnemyManager.h"
 #include "game/BattleTask.h"
 #include "game/AiTarget.h" // AIManager::fn_80018D5C (route search)
+#include "game/VecHelpers_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 #include "game/Em312DarkServant.h" // the servants (enemies of kind 42), their master at m14D4
-
-// inferred: normalizes unless the vector is (almost) zero; name invented (as in gmk/WaterLevel.cpp)
-static inline void SafeNormalize_unk(atn::Vector3* v) {
-    if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
-        return;
-    }
-    PSVECNormalize(v, v);
-}
 
 Em006DarkMaster::Em006DarkMaster(atn::Task* parent, EnemyInfo_unk* info) : SpecialEnemyBase(parent, info), m14D4(0) {
     m54C |= 0x02000000;

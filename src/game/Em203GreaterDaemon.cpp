@@ -33,6 +33,7 @@
 #include "game/FieldHelpers_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/DaemonHelpers_unk.h"
 
 // codegen: empty release assert (some state functions of the original are not auto-inlined)
 
@@ -323,11 +324,6 @@ inline void Em203GreaterDaemon::PlayMotion_unk(int motion, int loop, int arg, fl
 // inferred: turns to the centre of the arena (name invented)
 inline void Em203GreaterDaemon::FaceCenter_unk() {
     mRot.y = (m1978 - mPos).GetNormalize().ToRotation_unk().y;
-}
-
-// inferred: route table of the game task (name invented)
-static inline GameScene* Scene_unk() {
-    return lbl_8087F430->m10D8;
 }
 
 // inferred: nearest route point (name invented)
@@ -943,17 +939,8 @@ void Em203GreaterDaemon::fn_8028B75C(int wait) {
     }
 }
 
-// inferred: frame of the first motion track (name invented, as in game/EnemyQuarkStand.cpp)
-static inline float FrameOf_unk(const atn::Model& model) {
-    return model.mTracks[0].m08;
-}
-
 // inferred: state 7 (flies around the arena along the route; m14B4: 0 take off, 1 flight, 2 landing)
 // inferred: step of a move that lasts `length` frames (name invented)
-static inline atn::Vector3 Part_unk(const atn::Vector3& v, float length) {
-    float inv = 1.0f / length;
-    return v * inv;
-}
 void Em203GreaterDaemon::fn_8028BFE0() {
     if (m14B4 == 0) {
         float length = mMotion.fn_80097D7C(0) - 2.0f;
@@ -1393,13 +1380,6 @@ void Em203GreaterDaemon::fn_8028EDC4() {
         m1974 = 0;
         fn_8028FC28();
     }
-}
-
-// codegen: quotient through an inline with the operands as parameters (registers of the frame and of the
-// constant in the movement tests; name invented)
-static inline float Div2_unk(float a, float b) {
-    float q = a / b;
-    return q;
 }
 
 // inferred: state 20 (falls to the ground and goes back up)
