@@ -24,9 +24,9 @@
 #include "atn/Pad_unk.h"
 #include "atn/Font_unk.h"
 #include "atn/D2A_Message.h"
+#include "atn/D2A_TaskApi_unk.h"
 
 
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 namespace atn {
 class Font_unk;
 }

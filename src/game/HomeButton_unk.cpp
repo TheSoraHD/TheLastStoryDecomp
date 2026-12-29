@@ -12,6 +12,7 @@
 #include "atn/GXDecl.h"
 #include "sdk/sc.h"
 #include "sdk/vi.h"
+#include "sdk/wpad.h"
 
 
 // inferred: HBM library (unnamed in symbols.txt)
@@ -25,7 +26,6 @@ extern "C" void HBMUpdateSound();
 extern "C" int HBMCalc(HBMControllerData* con);
 extern "C" int HBMGetSelectBtnNum();
 extern "C" void HBMDraw();
-extern "C" int WPADProbe(int chan, unsigned long* type);
 
 
 #include "atn/WPad_unk.h"

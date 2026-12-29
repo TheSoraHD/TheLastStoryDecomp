@@ -13,13 +13,9 @@ extern "C" int sprintf(char* s, const char* format, ...);
 #include "atn/D2A_MsgPiece_unk.h"
 
 // inferred: text helpers of other files (automatic names)
-extern "C" float fn_801F1418(wchar_t c, const wchar_t** text, float size);
-extern "C" float fn_801F14FC(const wchar_t* text, float size, int arg1, int font, float spacing); // inferred: width
-extern "C" void fn_801F1658(std::vector<D2A_MsgPiece_unk>* pieces, std::basic_string<wchar_t>* line);
 
 #include "atn/D2A_IconRect_unk.h"
 #include "atn/Helpers_unk.h"
-extern "C" float fn_801F1E7C(int icon, float size); // inferred: width of an icon
 
 namespace atn {
 class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)

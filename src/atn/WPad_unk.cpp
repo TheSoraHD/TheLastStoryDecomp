@@ -6,20 +6,8 @@
 #include "atn/Memory.h"
 #include <string.h>
 #include <math.h>
+#include "sdk/wpad.h"
 
-// inferred: RVL SDK (KPAD/WPAD) functions, names unknown
-extern "C" void WPADRegisterAllocator(void* (*alloc)(unsigned int), int (*free)(void*));
-extern "C" void KPADInit();                                                 // inferred: KPADInit
-extern "C" void KPADSetConnectCallback(int chan, void (*cb)(int, int));                   // inferred: KPADSetConnectCallback
-extern "C" void KPADDisableDPD(int chan);                                         // inferred: KPADDisableDPD
-extern "C" void KPADEnableDPD(int chan);                                         // inferred: KPADEnableDPD
-extern "C" void KPADEnableAimingMode(int chan);
-extern "C" int KPADRead(int chan, KPADStatus_unk* samples, int count);     // inferred: KPADRead
-extern "C" void WPADSetAutoSleepTime(unsigned char minute);
-extern "C" void WPADResetAutoSleepTimeCount(int chan);
-extern "C" void WPADDisconnect(int chan);
-extern "C" int WPADGetInfo(int chan, void* info);
-extern "C" void WPADControlMotor(int chan, unsigned int command);
 
 extern "C" {
 

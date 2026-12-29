@@ -19,10 +19,10 @@
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
 
 // inferred: creates a d2anime task (atn/D2A_Task.h declares it with the D2A_Task type; not included: its
 // D2A_Data.h gives a warning)
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
 extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
 extern "C" const wchar_t* fn_8011745C(int category); // inferred: name of a sort category

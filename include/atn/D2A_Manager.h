@@ -36,4 +36,10 @@ extern "C" atn::D2A_Manager* lbl_8087F138; // inferred: the instance
 
 extern "C" atn::D2A_Manager* fn_801F0D80(atn::Task* parent); // inferred: creates the instance
 
+// inferred: text with icon tags ("$x"): width of the tag that starts after the '$' `c` (it is skipped; -1 without one), of a
+// text and of an icon
+extern "C" float fn_801F1418(wchar_t c, const wchar_t** text, float size);
+extern "C" float fn_801F14FC(const wchar_t* text, float size, int arg, int font, float spacing);
+extern "C" float fn_801F1E7C(int icon, float size);
+
 #endif

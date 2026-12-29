@@ -16,6 +16,7 @@
 #include "game/MenuCommonTask.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
 
 namespace atn {
 // inferred: inline empty destructor (as in game/PopupTask.h): the swap temporary of fn_80522DD8 is not destroyed
@@ -43,7 +44,6 @@ class Font_unk;
 
 // inferred: d2anime instance task of the D3AnimeInstance objects
 typedef D2A_TaskInstance32_unk NewCampOptionInst_unk;
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
     return (atn::D2A_Task*)anime->GetTask();
 }

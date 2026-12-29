@@ -11,9 +11,9 @@
 #include <string.h>
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
 
 // inferred: creates a d2anime task playing `path` (returns the task)
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg);
 
 static const char sPathStr[] = "/data/d2a/ui_item_pop2.d2a";
 static const char* const sPath = sPathStr; // inferred: separate .rodata array + .sdata2 pointer

@@ -13,6 +13,7 @@
 #include "atn/Se_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Helpers_unk.h"
+#include "sdk/dwc.h"
 
 // inferred: reallocation of the push_back of the listeners of the characters (constructor of MP::Manager2). Declared before
 // MP/Manager2.h and defined at the end of the file: the "Memory allocation failure" literal of the listeners (0x80791748) is then
@@ -967,8 +968,6 @@ extern "C" inline bool fn_804D62E4(MP::D2AMpMenuLobby* lobby) {
 extern "C" inline void fn_804D62F8(MP::D2AMpMenuLobby* lobby, int value) {
     lobby->mDA4 = value;
 }
-extern "C" int DWC_GetNumConnectionHost();
-extern "C" int fn_806A8E70();
 inline int atn::net::Manager::fn_804D6300() {
     if (this->mC215 == 0) {
         return this->mFlags.mB12 ? 1 : DWC_GetNumConnectionHost();
@@ -3687,7 +3686,6 @@ void MP::Manager2::fn_804DC358() {
     fn_804DC450(mode);
 }
 
-extern "C" int DWC_GetOwnStatusString(char* status);
 // inferred: the status string says room status 1 or 5 (as `mode`); it is written again when it does not
 int MP::Manager2::fn_804DC374(int mode) {
     if (lbl_8087F628->m90 == 0) {
@@ -3713,7 +3711,6 @@ int MP::Manager2::fn_804DC374(int mode) {
 
 extern "C" int wcscmp(const wchar_t*, const wchar_t*);
 
-extern "C" int DWC_SetOwnStatusString(const char* status);
 // inferred: writes the own status string: room status `status`, game mode, name, number of hosts, 6 and friend code
 int MP::Manager2::fn_804DC450(int status) {
     if (this->mStateVar.mValue == -1) {
@@ -7122,8 +7119,6 @@ extern "C" int fn_804ED768(void* data, int init) {
     return 1;
 }
 
-extern "C" int DWC_GetMatchIntValue(int index, const char* key, int idefault);
-extern "C" const char* fn_806B3B80(int index, const char* key, const char* sdefault); // DWC_GetMatchStringValue
 
 // inferred: evaluation callback of the matchmaking (m99C0.mFuncs[2]): -1 if the session `index` lacks the debug
 // key or one of the filter keys or has another value; else the closeness of the fourth key (0x80 - distance,

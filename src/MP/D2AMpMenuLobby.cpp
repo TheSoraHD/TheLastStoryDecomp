@@ -19,12 +19,10 @@
 #include "MP/Manager2.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "sdk/dwc.h"
 
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");
 
-extern "C" int DWC_GetNumConnectionHost();
-extern "C" int fn_806A8E70();
-extern "C" int DWCi_IsMatchingSuspended();
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 // inferred: debug command              // inferred: nonzero once the game starts
 

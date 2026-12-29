@@ -8,10 +8,10 @@
 #include "sdk/mtx.h"
 #include <math.h>
 #include "atn/D3AnimeHelpers_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
 
 
 // inferred: d2anime task functions (automatic names)
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg);
 
 
 // inferred: frustum of the camera of the render manager and sphere test (inlined; names invented)
