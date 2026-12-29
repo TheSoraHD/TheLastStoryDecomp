@@ -1,5 +1,6 @@
 #include "gmk/RandomItem.h"
 #include "atn/SoundRef.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "game/CharaManager.h"
 #include "game/CharaTask.h"
@@ -26,14 +27,7 @@ extern "C" bool fn_8021D770(RandomTable_unk* table, int* item, char* name, int i
 // inferred: sphere and oriented box of the collision tests
 #include "atn/Sphere.h"
 #include "gmk/ItemPickup_unk.h"
-typedef atn::Sphere RandomItemSphere_unk;
-struct RandomItemBox_unk {
-    atn::Vector3 mSize;    // inferred: half size
-    atn::Matrix3x4 mMtx;
-};
-extern "C" int fn_80051CD8(const RandomItemSphere_unk* sphere, const RandomItemBox_unk* box); // inferred: sphere in box
 // inferred: debug drawing (lbl_8087EEB0)
-extern "C" int fn_80051B70(const atn::Vector3* line, const RandomItemSphere_unk* sphere); // inferred: segment hits sphere
 extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
 extern "C" int fn_80450B60(int item);
 extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data
@@ -56,26 +50,26 @@ inline void PlayItem_unk(atn::EffectManager* mgr, atn::EfpFile* efp, const atn::
     mgr->fn_8023A8B4(efp, 0, 0, pos, lbl_807C7030, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
 }
 // codegen: helpers of fn_804348C4 (levels of inline from the stack and the registers of the original; names invented)
-static inline RandomItemSphere_unk SphereOf_unk(const gmk::RandomItem* self) {
-    RandomItemSphere_unk s;
+static inline atn::Sphere SphereOf_unk(const gmk::RandomItem* self) {
+    atn::Sphere s;
     s.mCenter = self->m154;
     s.mRadius = self->m120;
     return s;
 }
-inline int CanSee_unk(const atn::Vector3& eye, const RandomItemSphere_unk& sphere) {
-    atn::Vector3 line[2];
-    VecPut_unk(line[0], eye);
-    line[1] = sphere.mCenter;
-    atn::Vector3 d = line[1] - line[0];
+inline int CanSee_unk(const atn::Vector3& eye, const atn::Sphere& sphere) {
+    Segment_unk line;
+    VecPut_unk(line.mStart, eye);
+    line.mEnd = sphere.mCenter;
+    atn::Vector3 d = line.mEnd - line.mStart;
     float radius = sphere.mRadius;
     float len = d.Length_unk();
     if (!((float)__fabs(len) < 1.1920929e-7f)) {
-        line[1] -= line[0];
-        line[1].Normalize_unk();
-        line[1] *= len - radius;
-        line[1] += line[0];
+        line.mEnd -= line.mStart;
+        line.mEnd.Normalize_unk();
+        line.mEnd *= len - radius;
+        line.mEnd += line.mStart;
     }
-    return lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000010, 0, 0) == 0;
+    return lbl_8087EE98->fn_8004ECC0(0, &line.mStart, &line.mEnd, 0x80000010, 0, 0) == 0;
 }
 
 // codegen: two inline levels for the matrix copy (the order of the hoisted addresses of vf14; name
@@ -140,12 +134,12 @@ void RandomItem::Start() {
         RandomItemDrop_unk& drop = mDrops[i];
         for (int j = 1; j <= n; j++) {
             gs::MovePoint* point = &table->m98[j - 1];
-            RandomItemSphere_unk sphere;
+            atn::Sphere sphere;
             sphere.mCenter = point->mPos;
             sphere.mRadius = 0.5f * point->m14;
             for (unsigned int k = 0; k < drop.mLocs.size(); k++) {
                 RandomItemLoc_unk& loc = drop.mLocs[k];
-                RandomItemBox_unk box;
+                atn::ColliBoxShape_unk box;
                 MakeLocMtx_unk(box.mMtx, loc);
                 box.mSize = loc.mSize;
                 if (fn_80051CD8(&sphere, &box) != 0) {
@@ -276,7 +270,7 @@ void RandomItem::fn_8043465C() {
     if ((m11C == 2 && m168 != 0) || m11C == 3) {
         return;
     }
-    RandomItemSphere_unk sphere;
+    atn::Sphere sphere;
     sphere.mCenter = player->m614;
     sphere.mRadius = player->m620;
     RandomItemDrop_unk* prev = m144;
@@ -285,7 +279,7 @@ void RandomItem::fn_8043465C() {
         RandomItemDrop_unk& drop = mDrops[i];
         for (unsigned int k = 0; k < drop.mLocs.size(); k++) {
             RandomItemLoc_unk& loc = drop.mLocs[k];
-            RandomItemBox_unk box;
+            atn::ColliBoxShape_unk box;
             MakeLocMtx_unk(box.mMtx, loc);
             box.mSize = loc.mSize;
             if (fn_80051CD8(&sphere, &box) != 0) {
@@ -335,15 +329,15 @@ void RandomItem::fn_804348C4() {
             break;
         }
         if (IsLook2_unk(camera.m7FC)) {
-            atn::Vector3 line[2];
-            line[0] = camera.mCamera.mPos;
-            line[1] = camera.mCamera.mTarget;
-            line[1] -= line[0];
-            line[1].Normalize_unk();
-            line[1] *= 800.0f;
-            line[1] += line[0];
-            RandomItemSphere_unk item = SphereOf_unk(this);
-            RandomItemSphere_unk sphere = item;
+            Segment_unk line;
+            line.mStart = camera.mCamera.mPos;
+            line.mEnd = camera.mCamera.mTarget;
+            line.mEnd -= line.mStart;
+            line.mEnd.Normalize_unk();
+            line.mEnd *= 800.0f;
+            line.mEnd += line.mStart;
+            atn::Sphere item = SphereOf_unk(this);
+            atn::Sphere sphere = item;
             float dist = Distance_unk(sphere.mCenter, camera.mCamera.mPos);
             atn::Vector3 lo(-item.mRadius, -item.mRadius, 0.0f);
             atn::Vector3 hi(item.mRadius, item.mRadius, 0.0f);
@@ -362,7 +356,7 @@ void RandomItem::fn_804348C4() {
             size.x += 12.0f;
             size.y += 12.0f;
             int found = 0;
-            if (fn_80051B70(line, &sphere) != 0 && CanSee_unk(line[0], sphere)) {
+            if (fn_80051B70(&line, &sphere) != 0 && CanSee_unk(line.mStart, sphere)) {
                 found = 1;
                 lbl_8087F490->fn_803E6ADC(item.mCenter + lo, item.mCenter + hi);
                 GameScene* scene = lbl_8087F430->m10D8;
@@ -372,7 +366,7 @@ void RandomItem::fn_804348C4() {
                 camera.fn_8037F6D8(&m154);
                 fn_80435684(3);
             }
-            if (!found && dist < 800.0f && CanSee_unk(line[0], sphere)) {
+            if (!found && dist < 800.0f && CanSee_unk(line.mStart, sphere)) {
                 atn::Vector3 at(center.x, center.y, p1.z);
                 lbl_8087F490->fn_803E3050(item.mCenter, at, size, dist);
             }
@@ -539,18 +533,18 @@ inline unsigned int Rand_unk(unsigned int n) {
 }
 // inferred: the point at `center` can be seen from `eye` (as CanSee_unk; name invented)
 inline int SeePoint_unk(const atn::Vector3& eye, const atn::Vector3& center, float radius) {
-    atn::Vector3 line[2];
-    VecPut_unk(line[0], eye);
-    line[1] = center;
-    atn::Vector3 d = line[1] - line[0];
+    Segment_unk line;
+    VecPut_unk(line.mStart, eye);
+    line.mEnd = center;
+    atn::Vector3 d = line.mEnd - line.mStart;
     float len = d.Length_unk();
     if (!(atn::Abs_unk(len) < 1.1920929e-7f)) {
-        line[1] -= line[0];
-        line[1].Normalize_unk();
-        line[1] *= len - radius;
-        line[1] += line[0];
+        line.mEnd -= line.mStart;
+        line.mEnd.Normalize_unk();
+        line.mEnd *= len - radius;
+        line.mEnd += line.mStart;
     }
-    return lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000010, 0, 0) == 0;
+    return lbl_8087EE98->fn_8004ECC0(0, &line.mStart, &line.mEnd, 0x80000010, 0, 0) == 0;
 }
 
 // inferred: places the item at a random route point of the current entry that is between half the

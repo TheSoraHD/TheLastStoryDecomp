@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "chr/ControlPushedDown.h"
 #include "game/GameTask.h"
 #include "game/GameVoice.h"
@@ -25,8 +26,6 @@ float lbl_8087DA44 = 0.5f; // inferred: side step speed at the end (.sdata, glob
 #include "atn/Segment_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/CharaPos_unk.h"
-// inferred: segment against capsule test (nonzero on a hit)
-extern "C" int fn_80053BD0(void* out, const Segment_unk* seg, const atn::Vector3* capsule);
 
 // codegen: flag read through an accessor (the flag word is loaded again before it is cleared);
 // name invented
@@ -461,7 +460,7 @@ int ControlPushedAvoid::vf0C() {
             seg.mEnd = m14;
             seg.mStart.y += 5.0f;
             seg.mEnd.y += 5.0f;
-            if (!fn_80053BD0(0, &seg, &m34->mColli.m3C)) {
+            if (!fn_80053BD0(0, &seg, m34->mColli.fn_80315644())) {
                 motion->fn_80097C08(0, mChara->m484[1], 0.0f, 1, 0, 1, 0.1f);
                 motion->m34C = 1;
                 motion->mTracks[0].m0C = 2.0f;

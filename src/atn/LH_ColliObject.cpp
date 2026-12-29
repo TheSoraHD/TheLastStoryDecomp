@@ -153,7 +153,7 @@ void LoadColliObject::fn_80472424(void* p, const Matrix3x4& mtx, const Vector3& 
     }
 }
 
-void* LH_ColliObject::fn_80472A34() {
+ColliObjData_unk* LH_ColliObject::fn_80472A34() {
     if (mCore != 0) {
         return ((LoadColliObject*)mCore)->m5C;
     }

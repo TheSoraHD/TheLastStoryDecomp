@@ -3,7 +3,7 @@
 // that fill an atn::ColliResult_unk (sphere, capsule, swept sphere against a sphere, a capsule, a
 // triangle or a box). The callers are atn/atn_colli.cpp, atn/ColliCalc_unk.cpp and the game.
 #include "atn/AABB_unk.h"
-#include "atn/ColliBase.h"
+#include "atn/ColliTest_unk.h"
 #include "math/Vec.h"
 #include "math/VecAssign_unk.h"
 #include "sdk/mtx.h"
@@ -22,11 +22,14 @@ using atn::ColliResult_unk;
 using atn::ColliSphereShape_unk;
 using atn::ColliTriangle_unk;
 using atn::Matrix3x4;
+using atn::Sphere;
 using atn::Vector3;
 
-#include "atn/ColliLine_unk.h"
-
-#include "atn/Segment_unk.h"
+// inferred: squared distance between two segments (fn_80050E18 is a member of the capsule, but it
+// only reads the segment); name invented
+inline float SegmentDistanceSq_unk(const Segment_unk& a, const Segment_unk& b, Vector3* outA, Vector3* outB) {
+    return ((const ColliCapsuleShape_unk&)a).fn_80050E18(&(const ColliCapsuleShape_unk&)b, outA, outB);
+}
 
 // inferred: squared distance from a point to a line; out: closest point of the line
 extern "C" float fn_80050900(const Vector3* p, const ColliLine_unk* line, Vector3* out) {
@@ -41,7 +44,7 @@ extern "C" float fn_80050900(const Vector3* p, const ColliLine_unk* line, Vector
 }
 
 // inferred: squared distance from a point to a segment; out: closest point of the segment
-extern "C" float fn_80050A1C(const Vector3* p, const ColliCapsuleShape_unk* seg, Vector3* out) {
+extern "C" float fn_80050A1C(const Vector3* p, const Segment_unk* seg, Vector3* out) {
     Vector3 dir = seg->mEnd - seg->mStart;
     Vector3 d = *p - seg->mStart;
     if (PSVECDotProduct(&dir, &d) < 0.0f) {
@@ -218,8 +221,8 @@ bool IsZeroF_unk(float f) {
 // inferred: contact of two segments at the given distance (radius); pts: in, the closest points of
 // the segments, moved back along lineA; -1 when they are parallel or too far, else the side flags
 // (bits 1/2: first point past the start/end side of segA, 4/8: second point for segB)
-extern "C" int fn_80051684(Vector3* pts, const ColliCapsuleShape_unk* segA, const ColliLine_unk* lineA,
-                           const ColliCapsuleShape_unk* segB, const ColliLine_unk* lineB, float radius) {
+extern "C" int fn_80051684(Vector3* pts, const Segment_unk* segA, const ColliLine_unk* lineA,
+                           const Segment_unk* segB, const ColliLine_unk* lineB, float radius) {
     Vector3 dirA = lineA->mDir;
     Vector3 dirB = lineB->mDir;
     float c = PSVECDotProduct(&dirA, &dirB);
@@ -232,7 +235,7 @@ extern "C" int fn_80051684(Vector3* pts, const ColliCapsuleShape_unk* segA, cons
     }
     Vector3 posA = lineA->mPos;
     Vector3 posB = lineB->mPos;
-    float dist = segA->fn_80050E18(segB, pts, 0);
+    float dist = SegmentDistanceSq_unk(*segA, *segB, pts, 0);
     float rr = radius * radius;
     if (dist > rr) {
         return -1;
@@ -276,28 +279,28 @@ extern "C" int fn_80051684(Vector3* pts, const ColliCapsuleShape_unk* segA, cons
 }
 
 // inferred: the two spheres touch
-extern "C" int fn_80051A88(const ColliSphereShape_unk* a, const ColliSphereShape_unk* b) {
+extern "C" int fn_80051A88(const Sphere* a, const Sphere* b) {
     Vector3 d = a->mCenter - b->mCenter;
     return d.LengthSq_unk() <= (a->mRadius + b->mRadius) * (a->mRadius + b->mRadius);
 }
 
 // inferred: the sphere touches the capsule
-extern "C" int fn_80051B14(const ColliSphereShape_unk* s, const ColliCapsuleShape_unk* c) {
+extern "C" int fn_80051B14(const Sphere* s, const ColliCapsuleShape_unk* c) {
     return fn_80050A1C(&s->mCenter, c, 0) <= (s->mRadius + c->mRadius) * (s->mRadius + c->mRadius);
 }
 
 // inferred: the segment of the capsule is in the sphere
-extern "C" int fn_80051B70(const ColliCapsuleShape_unk* c, const ColliSphereShape_unk* s) {
+extern "C" int fn_80051B70(const Segment_unk* c, const Sphere* s) {
     return fn_80050A1C(&s->mCenter, c, 0) <= s->mRadius * s->mRadius;
 }
 
 // inferred: the segment is in the capsule
-extern "C" int fn_80051BC4(const ColliCapsuleShape_unk* seg, const ColliCapsuleShape_unk* c) {
-    return seg->fn_80050E18(c, 0, 0) <= c->mRadius * c->mRadius;
+extern "C" int fn_80051BC4(const Segment_unk* seg, const ColliCapsuleShape_unk* c) {
+    return SegmentDistanceSq_unk(*seg, *c, 0, 0) <= c->mRadius * c->mRadius;
 }
 
 // inferred: the swept sphere touches the sphere
-extern "C" int fn_80051C10(const ColliCapsuleShape_unk* b, const ColliSphereShape_unk* s) {
+extern "C" int fn_80051C10(const ColliCapsuleShape_unk* b, const Sphere* s) {
     return !(fn_80050A1C(&s->mCenter, b, 0) > (b->mRadius + s->mRadius) * (b->mRadius + s->mRadius));
 }
 
@@ -330,7 +333,7 @@ inline bool Overlap_unk(const AABB_unk& box, const ColliSphereShape_unk& s) {
 }
 
 // inferred: the sphere touches the oriented box (test in the space of the box)
-extern "C" int fn_80051CD8(const ColliSphereShape_unk* s, const ColliBoxShape_unk* box) {
+extern "C" int fn_80051CD8(const Sphere* s, const ColliBoxShape_unk* box) {
     Matrix3x4 inv;
     AABB_unk aabb;
     ColliSphereShape_unk local;
@@ -390,7 +393,7 @@ inline bool Overlap_unk(const AABB_unk& box, const ColliCapsuleShape_unk& c) {
 }
 
 // inferred: the segment of the capsule may overlap the oriented box
-extern "C" int fn_80051E90(const ColliCapsuleShape_unk* c, const ColliBoxShape_unk* box) {
+extern "C" int fn_80051E90(const Segment_unk* c, const ColliBoxShape_unk* box) {
     Matrix3x4 inv0;
     Matrix3x4 inv1;
     Segment_unk seg;
@@ -426,7 +429,7 @@ extern "C" int fn_800520F0(const ColliCapsuleShape_unk* b, const ColliBoxShape_u
 
 // inferred: sphere s against sphere; on a hit fills the result: m04 point of the sphere surface
 // towards s, m10 the center of s pushed out, m1C the direction from the sphere to s
-extern "C" int fn_800523A0(ColliResult_unk* r, const ColliSphereShape_unk* s, const ColliSphereShape_unk* sphere) {
+extern "C" int fn_800523A0(ColliResult_unk* r, const Sphere* s, const Sphere* sphere) {
     if (r) {
         r->m00 = 0;
     }
@@ -455,7 +458,7 @@ extern "C" int fn_800523A0(ColliResult_unk* r, const ColliSphereShape_unk* s, co
 
 // inferred: sphere s against capsule; on a hit: m04 point of the capsule surface towards s, m10
 // the center of s pushed out, m1C/m28 the direction from the capsule to s
-extern "C" int fn_8005256C(ColliResult_unk* r, const ColliSphereShape_unk* s, const ColliCapsuleShape_unk* c) {
+extern "C" int fn_8005256C(ColliResult_unk* r, const Sphere* s, const ColliCapsuleShape_unk* c) {
     if (r) {
         r->m00 = 0;
     }
@@ -486,7 +489,7 @@ extern "C" int fn_8005256C(ColliResult_unk* r, const ColliSphereShape_unk* s, co
 
 // inferred: sphere against the triangle (v0, v1, v2) of unit normal n, the center being at the
 // signed distance dist of its plane. m00 of the result: 1 face, 2 edge, 3 corner
-extern "C" int fn_80052760(ColliResult_unk* r, const ColliSphereShape_unk* s, const Vector3* v0, const Vector3* v1,
+extern "C" int fn_80052760(ColliResult_unk* r, const Sphere* s, const Vector3* v0, const Vector3* v1,
                            const Vector3* v2, const Vector3* n, float radius, float dist) {
     Vector3 q = s->mCenter - *n * dist;
     Vector3 e01 = *v1 - *v0;
@@ -632,7 +635,7 @@ extern "C" int fn_80052760(ColliResult_unk* r, const ColliSphereShape_unk* s, co
 }
 
 // inferred: sphere against a triangle
-extern "C" int fn_80053254(ColliResult_unk* r, const ColliSphereShape_unk* s, ColliTriangle_unk* tri) {
+extern "C" int fn_80053254(ColliResult_unk* r, const Sphere* s, ColliTriangle_unk* tri) {
     if (r) {
         r->m00 = 0;
     }
@@ -657,13 +660,13 @@ extern "C" int fn_80053254(ColliResult_unk* r, const ColliSphereShape_unk* s, Co
 }
 
 // inferred: sphere against a triangle of a mesh placed by mtx (the bounding radius scaled by scale)
-extern "C" int fn_8005339C(ColliResult_unk* r, const ColliSphereShape_unk* s, const ColliTriangle_unk* tri,
+extern "C" int fn_8005339C(ColliResult_unk* r, const Sphere* s, const ColliTriangle_unk* tri,
                            const Matrix3x4* mtx, float scale) {
     if (r) {
         r->m00 = 0;
     }
     float rs = s->mRadius;
-    Vector3 c = *(const Vector3*)tri->mCenter;
+    Vector3 c = tri->Center_unk();
     PSMTXMultVec(mtx->m, &c, &c);
     // codegen: cache aligned local read through a reference: the original realigns the stack to 64 bytes
     // (clrlwi r11, r1, 26 at 0x8005339C) and no object of the frame needs it
@@ -674,16 +677,16 @@ extern "C" int fn_8005339C(ColliResult_unk* r, const ColliSphereShape_unk* s, co
         return 0;
     }
     Matrix3x4 rot = mtx->GetRotation_unk();
-    Vector3 n = *(const Vector3*)tri->mNormal;
+    Vector3 n = tri->Normal_unk();
     PSMTXMultVec(rot.m, &n, &n);
     n.Normalize_unk();
     float dist = Dot_unk(n, s->mCenter - c);
     if (dist * dist > rs * rs) {
         return 0;
     }
-    Vector3 p0 = *(const Vector3*)tri->mVertex[0];
-    Vector3 p1 = *(const Vector3*)tri->mVertex[1];
-    Vector3 p2 = *(const Vector3*)tri->mVertex[2];
+    Vector3 p0 = tri->Vertex_unk(0);
+    Vector3 p1 = tri->Vertex_unk(1);
+    Vector3 p2 = tri->Vertex_unk(2);
     PSMTXMultVec(mtx->m, &p0, &p0);
     PSMTXMultVec(mtx->m, &p1, &p1);
     PSMTXMultVec(mtx->m, &p2, &p2);
@@ -712,7 +715,7 @@ inline Vector3 Advance_unk(const Vector3& p, const Vector3& dir, const Vector3& 
 
 // inferred: segment (moving point) c against the sphere: m04/m10 the first point of the segment on
 // the sphere, m1C the normal there
-extern "C" int fn_8005361C(ColliResult_unk* r, const ColliCapsuleShape_unk* c, const ColliSphereShape_unk* sphere) {
+extern "C" int fn_8005361C(ColliResult_unk* r, const Segment_unk* c, const Sphere* sphere) {
     if (r) {
         r->m00 = 0;
     }
@@ -765,7 +768,7 @@ extern "C" int fn_8005361C(ColliResult_unk* r, const ColliCapsuleShape_unk* c, c
 
 // inferred: segment (moving point) c against the capsule cap: m04/m10 the contact point of the
 // segment, m1C the normal
-extern "C" int fn_80053BD0(ColliResult_unk* r, const ColliCapsuleShape_unk* c, const ColliCapsuleShape_unk* cap) {
+extern "C" int fn_80053BD0(ColliResult_unk* r, const Segment_unk* c, const ColliCapsuleShape_unk* cap) {
     Vector3 linePts[2];
     Vector3 pts[2];
     ColliLine_unk la;
@@ -793,7 +796,7 @@ extern "C" int fn_80053BD0(ColliResult_unk* r, const ColliCapsuleShape_unk* c, c
         }
         return 1;
     }
-    if (c->fn_80050E18(cap, pts, linePts) > rad * rad) {
+    if (SegmentDistanceSq_unk(*c, *cap, pts, linePts) > rad * rad) {
         return 0;
     }
     if (r) {
@@ -879,7 +882,7 @@ struct ColliPlane_unk {
 
 // inferred: segment (moving point) c against a triangle: m04/m10 the point of the plane crossed,
 // m1C/m28 the normal
-extern "C" int fn_80054038(ColliResult_unk* r, const ColliCapsuleShape_unk* c, ColliTriangle_unk* tri) {
+extern "C" int fn_80054038(ColliResult_unk* r, const Segment_unk* c, ColliTriangle_unk* tri) {
     if (r) {
         r->m00 = 0;
     }
@@ -958,7 +961,7 @@ inline bool FaceHit_unk(const ColliLine_unk& line, float nx, float ny, float nz,
 
 // inferred: segment (moving point) c against the oriented box: m04/m10 the point of the face crossed,
 // m1C the normal of that face (test in the space of the box)
-extern "C" int fn_8005454C(ColliResult_unk* r, const ColliCapsuleShape_unk* c, const ColliBoxShape_unk* box) {
+extern "C" int fn_8005454C(ColliResult_unk* r, const Segment_unk* c, const ColliBoxShape_unk* box) {
     if (r) {
         r->m00 = 0;
     }
@@ -1069,7 +1072,7 @@ extern "C" int fn_8005454C(ColliResult_unk* r, const ColliCapsuleShape_unk* c, c
 
 // inferred: swept sphere b against the sphere: m04 the point of the sphere touched, m10 the center
 // of b there, m1C the normal
-extern "C" int fn_800551BC(ColliResult_unk* r, const ColliCapsuleShape_unk* b, const ColliSphereShape_unk* sphere) {
+extern "C" int fn_800551BC(ColliResult_unk* r, const ColliCapsuleShape_unk* b, const Sphere* sphere) {
     if (r) {
         r->m00 = 0;
     }
@@ -1265,8 +1268,7 @@ extern "C" int fn_80055C40(ColliResult_unk* r, const ColliCapsuleShape_unk* b, c
             break;
         }
         Vector3 linePts[2];
-        if (((const ColliCapsuleShape_unk*)&seg)->fn_80050E18((const ColliCapsuleShape_unk*)&edges[i], 0, linePts) <=
-            radius) {
+        if (SegmentDistanceSq_unk(seg, edges[i], 0, linePts) <= radius) {
             ColliLine_unk la;
             ColliLine_unk lb;
             found = 1;
@@ -1274,8 +1276,7 @@ extern "C" int fn_80055C40(ColliResult_unk* r, const ColliCapsuleShape_unk* b, c
             lb.mPos = linePts[1];
             atn::VecAssign_unk(la.mDir, back);
             lb.mDir = ed.GetNormalize();
-            hits[i] = fn_80051684(&pts[i].mStart, (const ColliCapsuleShape_unk*)&seg, &la,
-                                  (const ColliCapsuleShape_unk*)&edges[i], &lb, radius);
+            hits[i] = fn_80051684(&pts[i].mStart, &seg, &la, &edges[i], &lb, radius);
         }
     }
     if (!found) {
@@ -1306,8 +1307,8 @@ extern "C" int fn_80055C40(ColliResult_unk* r, const ColliCapsuleShape_unk* b, c
     Vector3 cp[3][2];
     float dist[3][2];
     for (int i = 0; i < 3; i++) {
-        dist[i][0] = fn_80050A1C(&edges[i].mStart, (const ColliCapsuleShape_unk*)&seg, &cp[i][0]);
-        dist[i][1] = fn_80050A1C(&edges[i].mEnd, (const ColliCapsuleShape_unk*)&seg, &cp[i][1]);
+        dist[i][0] = fn_80050A1C(&edges[i].mStart, &seg, &cp[i][0]);
+        dist[i][1] = fn_80050A1C(&edges[i].mEnd, &seg, &cp[i][1]);
     }
     float min = 1e16f;
     int ei = -1;
@@ -1384,7 +1385,7 @@ extern "C" int fn_80056AE8(ColliResult_unk* r, const ColliCapsuleShape_unk* b, c
     }
     float rb = b->mRadius;
     const Vector3* end = &b->mEnd;
-    Vector3 c = *(const Vector3*)tri->mCenter;
+    Vector3 c = tri->Center_unk();
     PSMTXMultVec(mtx->m, &c, &c);
     float rt = tri->mRadius * scale;
     Vector3 move = *end - b->mStart;
@@ -1398,14 +1399,14 @@ extern "C" int fn_80056AE8(ColliResult_unk* r, const ColliCapsuleShape_unk* b, c
         return 0;
     }
     Matrix3x4 rot = mtx->GetRotation_unk();
-    Vector3 n = *(const Vector3*)tri->mNormal;
+    Vector3 n = tri->Normal_unk();
     PSMTXMultVec(rot.m, &n, &n);
     n.Normalize_unk();
-    Vector3 p0 = *(const Vector3*)tri->mVertex[0];
+    Vector3 p0 = tri->Vertex_unk(0);
     PSMTXMultVec(mtx->m, &p0, &p0);
-    Vector3 p1 = *(const Vector3*)tri->mVertex[1];
+    Vector3 p1 = tri->Vertex_unk(1);
     PSMTXMultVec(mtx->m, &p1, &p1);
-    Vector3 p2 = *(const Vector3*)tri->mVertex[2];
+    Vector3 p2 = tri->Vertex_unk(2);
     PSMTXMultVec(mtx->m, &p2, &p2);
     if (fn_80055C40(r, b, end, &move, &dir, &p0, &p1, &p2, &n, &c, rb)) {
         if (r) {

@@ -1,6 +1,7 @@
 #include "game/GameConfig_unk.h"
 #include "gmk/FloatingBox.h"
 #include "atn/Csv.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/Memory.h"
 #include "game/CharaManager.h"
 #include "game/CharaTask.h"
@@ -10,7 +11,6 @@
 #include <math.h>
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" int fn_80051CD8(const CharaTask::Sphere_unk* sphere, const void* box); // inferred: sphere in box
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: bounding box of the model resource; names invented. The corners are returned by value from

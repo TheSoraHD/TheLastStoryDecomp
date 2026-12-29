@@ -93,8 +93,7 @@ public:
 
     static EnvSeBox* fn_803626A8(atn::Task* parent, int id);
 
-    atn::Vector3 mSize;     // 0x64: inferred: half size
-    atn::Matrix3x4 mMtx;    // 0x70
+    atn::ColliBoxShape_unk mBox; // 0x64
     float mRadius;          // 0xA0
 };
 

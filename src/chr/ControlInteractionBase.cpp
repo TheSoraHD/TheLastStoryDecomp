@@ -6,10 +6,10 @@
 
 
 #include "atn/Segment_unk.h"
+#include "atn/ColliTest_unk.h"
 #include <stdlib.h>
 // inferred: squared distance from a point to a segment; the closest point goes to `out` if given
 // (0x80050A1C)
-extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);
 
 
 // codegen: flag test through an accessor (the flag word is loaded again before it is changed);

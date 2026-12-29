@@ -1,6 +1,7 @@
 #ifndef GMK_WINDYITEM_H
 #define GMK_WINDYITEM_H
 
+#include "atn/ColliBase.h"
 #include "atn/EfpHandle_unk.h"
 #include "atn/FixedArray.h"
 #include "atn/ResLoader_unk.h"
@@ -26,8 +27,7 @@ struct WindyArea_unk {
     float mSizeX;          // 0x1C: inferred: plain floats (the copy is not done as a Vector3)
     float mSizeY;
     float mSizeZ;
-    atn::Vector3 mHalf;    // 0x28: inferred: half size
-    atn::Matrix3x4 mMtx;   // 0x34: inferred: box matrix
+    atn::ColliBoxShape_unk mBox; // 0x28
 };
 
 // inferred: cubic segment of a path (the class of Event::PathSpline_unk: the weak vector code of the spline

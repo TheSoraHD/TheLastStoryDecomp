@@ -1,6 +1,7 @@
 // atn/Geometry_unk.cpp: utilidades de cajas alineadas (AABB): interseccion con rayos, volumen,
 // dibujo de depuracion, proyeccion a pantalla y escalado (nombre de fichero inventado).
 #include "atn/GraphicsDevice.h"
+#include "atn/ColliTest_unk.h"
 #include "math/Vec.h"
 #include "math/VecAssign_unk.h"
 #include "atn/Sphere.h"
@@ -218,7 +219,6 @@ struct Cylinder_unk {
     float mHeight;
 };
 #include "atn/Segment_unk.h"
-extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);
 
 // inferred: cylinder against sphere
 extern "C" int fn_80070D04(const Cylinder_unk* cyl, const atn::Sphere* sphere) {

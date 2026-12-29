@@ -2,6 +2,7 @@
 #include "game/GameConfig_unk.h"
 #include "game/EnvSeBase.h"
 #include "atn/RenderManager.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/SoundManager.h"
 #include "atn/Memory.h"
 #include "std/string.h"
@@ -20,17 +21,6 @@
 // inferred: debug menu entries
 typedef void (*EnvSeMenuCallback_unk)(void* arg);
 
-// inferred: shape tests of the collision library
-struct EnvSeSphere_unk {
-    atn::Vector3 mCenter;
-    float mRadius;
-};
-extern "C" int fn_80051CD8(const EnvSeSphere_unk* sphere, const void* box); // inferred: sphere in box
-struct EnvSeSegment_unk {
-    atn::Vector3 mStart;
-    atn::Vector3 mEnd;
-};
-extern "C" int fn_8005454C(atn::ColliResult_unk* hit, const EnvSeSegment_unk* seg, const void* box); // inferred: segment / box
 
 // inferred: creates the debug menu group `name` under `root` once (names invented)
 inline atn::MindowsFolder* LoadMenu_unk(ResHandle& handle, atn::MindowsFolder* root, const char* name) {
@@ -343,15 +333,15 @@ void EnvSeBox::vf1C(atn::Csv* csv) {
     pos.y = fn_800DC288(csv->fn_8005B9CC());
     pos.z = fn_800DC288(csv->fn_8005B9CC());
     float rot = fn_800DC288(csv->fn_8005B9CC());
-    mSize.x = fn_800DC288(csv->fn_8005B9CC());
-    mSize.y = fn_800DC288(csv->fn_8005B9CC());
-    mSize.z = fn_800DC288(csv->fn_8005B9CC());
-    pos.y += mSize.y;
-    mMtx = atn::Matrix3x4::fn_8013A13C(rot);
-    mMtx.m[0][3] = pos.x;
-    mMtx.m[1][3] = pos.y;
-    mMtx.m[2][3] = pos.z;
-    mRadius = mSize.Length_unk();
+    mBox.mSize.x = fn_800DC288(csv->fn_8005B9CC());
+    mBox.mSize.y = fn_800DC288(csv->fn_8005B9CC());
+    mBox.mSize.z = fn_800DC288(csv->fn_8005B9CC());
+    pos.y += mBox.mSize.y;
+    mBox.mMtx = atn::Matrix3x4::fn_8013A13C(rot);
+    mBox.mMtx.m[0][3] = pos.x;
+    mBox.mMtx.m[1][3] = pos.y;
+    mBox.mMtx.m[2][3] = pos.z;
+    mRadius = mBox.mSize.Length_unk();
 }
 
 int EnvSeBox::vf0C() {
@@ -363,31 +353,31 @@ void EnvSeBox::vf10() {
         return;
     }
     atn::Vector3 listener = lbl_8087EFE8->mListener.mPos;
-    atn::Vector3 d = listener - mMtx.GetTrans_unk();
+    atn::Vector3 d = listener - mBox.mMtx.GetTrans_unk();
     float dist = d.LengthSq_unk();
     if (dist < (mData->mDistance + mRadius) * (mData->mDistance + mRadius)) {
-        EnvSeSphere_unk sphere;
+        atn::Sphere sphere;
         sphere.mCenter = listener;
         sphere.mRadius = 0.0f;
-        if (fn_80051CD8(&sphere, &mSize)) {
+        if (fn_80051CD8(&sphere, &mBox)) {
             mData->mPos = listener;
         } else {
             if (!(atn::Abs_unk(d.LengthSq_unk()) < 1.1920929e-07f)) {
                 d.Normalize_unk();
             }
             d *= mRadius;
-            EnvSeSegment_unk seg;
-            seg.mStart = mMtx.GetTrans_unk() + d;
-            seg.mEnd = mMtx.GetTrans_unk();
+            Segment_unk seg;
+            seg.mStart = mBox.mMtx.GetTrans_unk() + d;
+            seg.mEnd = mBox.mMtx.GetTrans_unk();
             atn::ColliResult_unk hit;
-            if (fn_8005454C(&hit, &seg, &mSize)) {
+            if (fn_8005454C(&hit, &seg, &mBox)) {
                 mData->mPos = hit.m10;
             } else {
-                mData->mPos = mMtx.GetTrans_unk();
+                mData->mPos = mBox.mMtx.GetTrans_unk();
             }
         }
     } else {
-        mData->mPos = mMtx.GetTrans_unk();
+        mData->mPos = mBox.mMtx.GetTrans_unk();
     }
     if (m58 != 0) {
         lbl_8087F418->fn_8036055C(m48);
@@ -397,8 +387,8 @@ void EnvSeBox::vf10() {
 
 void EnvSeBox::vf14() {
     if (lbl_8087F418->m1A4 >= 1) {
-        lbl_8087EEB0->fn_800629F0(lbl_807C7030, mSize, 0.0f, m58 != 0 ? 0xFF80FFFF : 0xFF407F7F, &mMtx);
-        atn::Vector3 pos = mMtx.GetTrans_unk();
+        lbl_8087EEB0->fn_800629F0(lbl_807C7030, mBox.mSize, 0.0f, m58 != 0 ? 0xFF80FFFF : 0xFF407F7F, &mBox.mMtx);
+        atn::Vector3 pos = mBox.mMtx.GetTrans_unk();
         DrawName_unk(pos);
     }
 }
@@ -439,14 +429,14 @@ void EnvSeArea_unk::fn_80362FA4(atn::Csv* csv) {
     pos.y = fn_800DC288(csv->fn_8005B9CC());
     pos.z = fn_800DC288(csv->fn_8005B9CC());
     float rot = fn_800DC288(csv->fn_8005B9CC());
-    mSize.x = fn_800DC288(csv->fn_8005B9CC());
-    mSize.y = fn_800DC288(csv->fn_8005B9CC());
-    mSize.z = fn_800DC288(csv->fn_8005B9CC());
-    pos.y += mSize.y;
-    mMtx = atn::Matrix3x4::fn_8013A13C(rot);
-    mMtx.m[0][3] = pos.x;
-    mMtx.m[1][3] = pos.y;
-    mMtx.m[2][3] = pos.z;
+    mBox.mSize.x = fn_800DC288(csv->fn_8005B9CC());
+    mBox.mSize.y = fn_800DC288(csv->fn_8005B9CC());
+    mBox.mSize.z = fn_800DC288(csv->fn_8005B9CC());
+    pos.y += mBox.mSize.y;
+    mBox.mMtx = atn::Matrix3x4::fn_8013A13C(rot);
+    mBox.mMtx.m[0][3] = pos.x;
+    mBox.mMtx.m[1][3] = pos.y;
+    mBox.mMtx.m[2][3] = pos.z;
     mReverb = atoi(csv->fn_8005B9CC());
     mA0 = fn_800DC288(csv->fn_8005B9CC());
 }

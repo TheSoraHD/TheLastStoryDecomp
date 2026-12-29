@@ -4,6 +4,7 @@
 // of 0x100 results used by its queries: sphere (fn_8004CCA0), segment (fn_8004ED34) and moving
 // sphere (fn_8004D388).
 #include "atn/ColliBase.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/Memory.h"
 #include "atn/ColliData_unk.h"
 #include "atn/ColliManager_unk.h"
@@ -289,15 +290,6 @@ int ColliManager_unk::fn_8004D314(Vector3* hit, const Vector3* pos, const Vector
     return 0;
 }
 
-#include "atn/ColliLine_unk.h"
-// inferred: closest points of two lines
-struct ColliLinePoints_unk {
-    Vector3 mA;
-    Vector3 mB;
-};
-extern "C" float fn_80050900(const Vector3* p, const ColliLine_unk* line, Vector3* out); // inferred
-extern "C" void fn_80050C38(const ColliLine_unk* a, const ColliLine_unk* b, ColliLinePoints_unk* out); // inferred
-
 #define COLLI_MAX_UNK(a, b) ((a) < (b) ? (b) : (a))
 #define COLLI_MIN_UNK(a, b) ((b) < (a) ? (b) : (a))
 
@@ -528,9 +520,9 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
                         Vector3 q = results[bi].m10;
                         q.y = 0.0f;
                         if (fn_80050900(&q, &l2, 0) < sphere.mRadius * sphere.mRadius) {
-                            ColliLinePoints_unk pts;
-                            fn_80050C38(&l1, &l2, &pts);
-                            Vector3 mid = (pts.mA + pts.mB) * 0.5f;
+                            Vector3 pts[2];
+                            fn_80050C38(&l1, &l2, pts);
+                            Vector3 mid = (pts[0] + pts[1]) * 0.5f;
                             Vector3 e1 = l1.mPos - mid;
                             Vector3 e2 = l2.mPos - mid;
                             Vector3 sum = e1 + e2;

@@ -1,54 +1,16 @@
 // atn/atn_colli.cpp: collision shapes of the engine (atn::ColliBase and its subclasses
 // ColliSphere, ColliCapsule, ColliBox, ColliObject and ColliTree). The file name is inferred from
 // the engine files atn_<name>.cpp, which are linked in alphabetical order.
-#include "atn/ColliBase.h"
+#include "atn/ColliCalc_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/LH_ColliObject.h"
 #include "atn/ColliManager_unk.h"
-#include "atn/ColliData_unk.h"
 #include "atn/Camera_unk.h"
 #include "atn/RenderManager.h"
 #include "math/Vec.h"
 #include "atn/DrawHelper.h"
 #include "sdk/mtx.h"
 #include "sdk/gxvert.h"
-
-// inferred: shape tests (atn/ColliTest_unk.cpp); nonzero on a hit, filling the result
-extern "C" int fn_800523A0(atn::ColliResult_unk* r, const atn::ColliSphereShape_unk* s,
-                           const atn::ColliSphereShape_unk* sphere);
-extern "C" int fn_8005361C(atn::ColliResult_unk* r, const atn::ColliCapsuleShape_unk* c,
-                           const atn::ColliSphereShape_unk* sphere);
-extern "C" int fn_800551BC(atn::ColliResult_unk* r, const void* box, const atn::ColliSphereShape_unk* sphere);
-extern "C" int fn_8005256C(atn::ColliResult_unk* r, const atn::ColliSphereShape_unk* s,
-                           const atn::ColliCapsuleShape_unk* capsule);
-extern "C" int fn_80053BD0(atn::ColliResult_unk* r, const atn::ColliCapsuleShape_unk* c,
-                           const atn::ColliCapsuleShape_unk* capsule);
-extern "C" int fn_80055810(atn::ColliResult_unk* r, const void* box, const atn::ColliCapsuleShape_unk* capsule);
-// inferred: bounds tests against a box (no result)
-extern "C" int fn_80051CD8(const atn::ColliSphereShape_unk* s, const atn::ColliBoxShape_unk* box);
-extern "C" int fn_80051E90(const atn::ColliCapsuleShape_unk* c, const atn::ColliBoxShape_unk* box);
-extern "C" int fn_800520F0(const void* b, const atn::ColliBoxShape_unk* box);
-// inferred: tests against one triangle
-extern "C" int fn_80053254(atn::ColliResult_unk* r, const atn::ColliSphereShape_unk* s,
-                           const atn::ColliTriangle_unk* tri);
-extern "C" int fn_80054038(atn::ColliResult_unk* r, const atn::ColliCapsuleShape_unk* c,
-                           const atn::ColliTriangle_unk* tri);
-extern "C" int fn_8005691C(atn::ColliResult_unk* r, const void* b, const atn::ColliTriangle_unk* tri);
-// inferred: bounding sphere tests (no result)
-extern "C" int fn_80051A88(const atn::ColliSphereShape_unk* s, const atn::ColliSphereShape_unk* bound);
-extern "C" int fn_80051B70(const atn::ColliCapsuleShape_unk* c, const atn::ColliSphereShape_unk* bound);
-extern "C" int fn_80051C10(const void* b, const atn::ColliSphereShape_unk* bound);
-// inferred: triangle walkers of the loaded meshes (atn/ColliCalc_unk.cpp); return the number of hits
-extern "C" int fn_80059B5C(atn::ColliResult_unk* r, int max, const atn::ColliSphereShape_unk* s, void* object,
-                           const atn::Matrix3x4* mtx, unsigned int mask, int arg);
-extern "C" int fn_8005A084(atn::ColliResult_unk* r, int max, const atn::ColliCapsuleShape_unk* c, void* object,
-                           const atn::Matrix3x4* mtx, unsigned int mask, int arg);
-extern "C" int fn_8005A5AC(atn::ColliResult_unk* r, int max, const void* b, void* object, const atn::Matrix3x4* mtx,
-                           unsigned int mask, int arg);
-extern "C" int fn_8005AAD4(atn::ColliResult_unk* r, int max, const atn::ColliSphereShape_unk* s, void* tree,
-                           unsigned int mask, int arg);
-extern "C" int fn_8005AD74(atn::ColliResult_unk* r, int max, const atn::ColliCapsuleShape_unk* c, void* tree,
-                           unsigned int mask, int arg);
-extern "C" int fn_8005B05C(atn::ColliResult_unk* r, int max, const void* b, void* tree, unsigned int mask, int arg);
 
 namespace atn {
 
@@ -98,7 +60,7 @@ int ColliSphere::vf10(ColliResult_unk* results, int max, const ColliCapsuleShape
 }
 
 int ColliSphere::vf14(ColliResult_unk* results, int max, const void* box, unsigned int mask, int arg) {
-    if (max > 0 && fn_800551BC(results, box, &mSphere) != 0) {
+    if (max > 0 && fn_800551BC(results, (const ColliCapsuleShape_unk*)box, &mSphere) != 0) {
         results->m34 = (const ColliAttr_unk*)&m1C;
         results->m38 = this;
         return 1;
@@ -154,7 +116,7 @@ int ColliCapsule::vf10(ColliResult_unk* results, int max, const ColliCapsuleShap
 }
 
 int ColliCapsule::vf14(ColliResult_unk* results, int max, const void* box, unsigned int mask, int arg) {
-    if (max > 0 && fn_80055810(results, box, (const ColliCapsuleShape_unk*)&m3C) != 0) {
+    if (max > 0 && fn_80055810(results, (const ColliCapsuleShape_unk*)box, (const ColliCapsuleShape_unk*)&m3C) != 0) {
         results->m34 = (const ColliAttr_unk*)&m1C;
         results->m38 = this;
         return 1;
@@ -292,10 +254,10 @@ int ColliBox::vf10(ColliResult_unk* results, int max, const ColliCapsuleShape_un
 }
 
 int ColliBox::vf14(ColliResult_unk* results, int max, const void* box, unsigned int mask, int arg) {
-    if (max > 0 && fn_800520F0(box, &m3C) != 0) {
+    if (max > 0 && fn_800520F0((const ColliCapsuleShape_unk*)box, &m3C) != 0) {
         int n = 0;
         for (int i = 0; i < 12; i++) {
-            if (fn_8005691C(results, box, &mTriangles[i]) != 0) {
+            if (fn_8005691C(results, (const ColliCapsuleShape_unk*)box, &mTriangles[i]) != 0) {
                 results->m34 = (const ColliAttr_unk*)&m1C;
                 n++;
                 results->m38 = this;
@@ -370,10 +332,10 @@ int ColliObject::vf10(ColliResult_unk* results, int max, const ColliCapsuleShape
 }
 
 int ColliObject::vf14(ColliResult_unk* results, int max, const void* box, unsigned int mask, int arg) {
-    if (fn_80051C10(box, &mBound) == 0) {
+    if (fn_80051C10((const ColliCapsuleShape_unk*)box, &mBound) == 0) {
         return 0;
     }
-    int n = fn_8005A5AC(results, max, box, mObject, &mMtx, mask, arg);
+    int n = fn_8005A5AC(results, max, (const ColliCapsuleShape_unk*)box, mObject, &mMtx, mask, arg);
     for (int i = 0; i < n; i++) {
         results[i].m38 = this;
     }
@@ -387,7 +349,7 @@ void ColliObject::vf18(int a, int b, int c, int d) {
 }
 
 int ColliObject::fn_800584B4(int a, int b, int c) {
-    return fn_800584D8(0, 0, 0, ((ColliObjData_unk*)mObject)->mRoot, a, b, c);
+    return fn_800584D8(0, 0, 0, mObject->mRoot, a, b, c);
 }
 
 int ColliObject::fn_800584D8(int a, int b, int n, ColliObjNode_unk* node, int c, int d, int e) {
@@ -494,7 +456,7 @@ int ColliTree::vf10(ColliResult_unk* results, int max, const ColliCapsuleShape_u
 }
 
 int ColliTree::vf14(ColliResult_unk* results, int max, const void* box, unsigned int mask, int arg) {
-    int n = fn_8005B05C(results, max, box, mTree, mask, arg);
+    int n = fn_8005B05C(results, max, (const ColliCapsuleShape_unk*)box, mTree, mask, arg);
     for (int i = 0; i < n; i++) {
         results[i].m38 = this;
     }

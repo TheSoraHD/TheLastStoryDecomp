@@ -1,5 +1,6 @@
 #include "game/EnvSeManager.h"
 #include "atn/SoundRef.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/AudioDevice.h"
 #include "game/GameTask.h"
 #include "atn/RenderManager.h"
@@ -49,12 +50,6 @@ inline int IsDebugMenu_unk(GameConfig_unk* config) {
 // inferred: debug menu entries
 typedef void (*EnvSeMenuCallback_unk)(void* arg);
 
-// inferred: shape test of the collision library (as in game/EnvSeBase.cpp)
-struct EnvSeListener_unk {
-    atn::Vector3 mCenter;
-    float mRadius;
-};
-extern "C" int fn_80051CD8(const EnvSeListener_unk* sphere, const void* box); // inferred: sphere in box
 
 
 EnvSeManager* EnvSeManager::fn_8035DF48(atn::Task* parent) {
@@ -106,7 +101,7 @@ void EnvSeManager::vf10() {
 
 // inferred: draws the name of the area (names of the two helpers invented)
 static inline void DrawName_unk(const EnvSeArea_unk& area, bool current) {
-    atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(area.mMtx.GetTrans_unk());
+    atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(area.mBox.mMtx.GetTrans_unk());
     if (0.0f < screen.z && screen.z < 1.0f) {
         char text[0x100];
         sprintf(text, "Area[%d] %s\0", area.mId, area.mData.mName);
@@ -117,7 +112,7 @@ static inline void DrawName_unk(const EnvSeArea_unk& area, bool current) {
 // inferred: draws the box and the name of the area (`id`: current area)
 static inline void DrawArea_unk(const EnvSeArea_unk& area, int id) {
     bool current = id == area.mId;
-    lbl_8087EEB0->fn_800629F0(lbl_807C7030, area.mSize, 0.0f, current ? 0xFFFF80FF : 0xFF7F407F, &area.mMtx);
+    lbl_8087EEB0->fn_800629F0(lbl_807C7030, area.mBox.mSize, 0.0f, current ? 0xFFFF80FF : 0xFF7F407F, &area.mBox.mMtx);
     DrawName_unk(area, current);
 }
 void EnvSeManager::vf14() {
@@ -213,13 +208,13 @@ void EnvSeManager::fn_8035EA2C() {
             }
             if (area->m5C != 0 && lbl_8087EFE8 != 0) {
                 atn::Vector3 listener = lbl_8087EFE8->mListener.mPos;
-                atn::Vector3 d = listener - area->mMtx.GetTrans_unk();
+                atn::Vector3 d = listener - area->mBox.mMtx.GetTrans_unk();
                 float dist = d.LengthSq_unk();
                 if (bestDist > dist) {
-                    EnvSeListener_unk sphere;
+                    atn::Sphere sphere;
                     sphere.mCenter = listener;
                     sphere.mRadius = 2.5f;
-                    if (fn_80051CD8(&sphere, &area->mSize) != 0) {
+                    if (fn_80051CD8(&sphere, &area->mBox) != 0) {
                         bestDist = dist;
                         best = area;
                     }

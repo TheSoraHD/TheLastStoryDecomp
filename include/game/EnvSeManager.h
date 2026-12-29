@@ -7,6 +7,7 @@ class MindowsFolder;
 
 #include "atn/Array_unk.h"
 #include "atn/Bgm.h"
+#include "atn/ColliBase.h"
 #include "atn/Csv.h"
 #include "atn/LH_Binary.h"
 #include "atn/SoundRef.h"
@@ -63,8 +64,7 @@ struct EnvSeArea_unk {
     unsigned int m04;      // inferred: id of the BGM name in the sound engine
     EnvSeData_unk mData;   // 0x08
     int m5C;               // inferred: enabled by its event flag
-    atn::Vector3 mSize;    // 0x60
-    atn::Matrix3x4 mMtx;   // 0x6C
+    atn::ColliBoxShape_unk mBox; // 0x60
     int mReverb;           // 0x9C
     float mA0;
     ResHandle mMenu;       // 0xA4

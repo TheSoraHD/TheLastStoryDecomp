@@ -695,10 +695,7 @@ public:
     int fn_8014FB60();
 
     // inferred: bounding sphere returned by value
-    struct Sphere_unk {
-        atn::Vector3 mCenter;
-        float mRadius;
-    };
+    typedef atn::Sphere Sphere_unk;
 
     void fn_801539E0();
     Sphere_unk fn_80176548(const atn::Vector3& pos); // inferred

@@ -2,8 +2,8 @@
 // sphere, capsule and swept sphere queries of atn::ColliObject walk the node tree of the object
 // (fn_80059BAC and its copies) and test the triangles of each node (fn_80059660...); the queries
 // of atn::ColliTree walk its octree (fn_8005AADC...). Each query has its own copy of the code.
-#include "atn/ColliBase.h"
-#include "atn/ColliData_unk.h"
+#include "atn/ColliCalc_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "math/Vec.h"
 #include "sdk/mtx.h"
 
@@ -18,22 +18,6 @@ using atn::Vector3;
 // inferred: the third query shape (vf14) has the layout of a capsule (two points and a radius): a
 // swept sphere
 typedef ColliCapsuleShape_unk ColliSweepShape_unk;
-
-// inferred: shape tests (atn/ColliTest_unk.cpp)
-extern "C" int fn_800523A0(ColliResult_unk* r, const ColliSphereShape_unk* s, const ColliSphereShape_unk* sphere);
-extern "C" int fn_8005361C(ColliResult_unk* r, const ColliCapsuleShape_unk* c, const ColliSphereShape_unk* sphere);
-extern "C" int fn_800551BC(ColliResult_unk* r, const ColliSweepShape_unk* b, const ColliSphereShape_unk* sphere);
-extern "C" int fn_80051A88(const ColliSphereShape_unk* s, const ColliSphereShape_unk* bound);
-extern "C" int fn_80051B70(const ColliCapsuleShape_unk* c, const ColliSphereShape_unk* bound);
-extern "C" int fn_80051C10(const ColliSweepShape_unk* b, const ColliSphereShape_unk* bound);
-extern "C" int fn_80053254(ColliResult_unk* r, const ColliSphereShape_unk* s, const ColliTriangle_unk* tri);
-extern "C" int fn_80054038(ColliResult_unk* r, const ColliCapsuleShape_unk* c, const ColliTriangle_unk* tri);
-extern "C" int fn_8005691C(ColliResult_unk* r, const ColliSweepShape_unk* b, const ColliTriangle_unk* tri);
-// inferred: tests against a triangle in local space (transformed by mtx, radius scaled by scale)
-extern "C" int fn_8005339C(ColliResult_unk* r, const ColliSphereShape_unk* s, const ColliObjTriangle_unk* tri,
-                           const Matrix3x4* mtx, float scale);
-extern "C" int fn_80056AE8(ColliResult_unk* r, const ColliSweepShape_unk* b, const ColliObjTriangle_unk* tri,
-                           const Matrix3x4* mtx, float scale);
 
 extern "C" int fn_80059BAC(ColliResult_unk* results, int max, const ColliSphereShape_unk* s, ColliObjNode_unk* node,
                            const Matrix3x4* mtx, const Vector3* scale, unsigned int mask, int attr);
@@ -88,7 +72,7 @@ inline void SetTransformed_unk(Vector3& dst, const Matrix3x4* m, const Vector3& 
 inline ColliCalcTriangle_unk* StartTriangle_unk(ColliCalcTriangle_unk* tri, const ColliTriangle_unk& src,
                                                 const Matrix3x4* mtx) {
     ColliCalcTriangle_unk* dst = tri;
-    dst->mVertex[0] = __Transform_unk(mtx, ((ColliTriangle_unk&)src).Vertex_unk(0));
+    dst->mVertex[0] = __Transform_unk(mtx, src.Vertex_unk(0));
     return dst;
 }
 
@@ -97,11 +81,11 @@ inline ColliCalcTriangle_unk* TransformTriangle_unk(ColliCalcTriangle_unk* tri, 
                                                     const Matrix3x4* mtx, float scale) {
     Vector3 n;
     ColliCalcTriangle_unk* dst = StartTriangle_unk(tri, src, mtx);
-    SetTransformed_unk(dst->mVertex[1], mtx, ((ColliTriangle_unk&)src).Vertex_unk(1));
-    SetTransformed_unk(dst->mVertex[2], mtx, ((ColliTriangle_unk&)src).Vertex_unk(2));
-    SetTransformed_unk(dst->mCenter, mtx, ((ColliTriangle_unk&)src).Center_unk());
+    SetTransformed_unk(dst->mVertex[1], mtx, src.Vertex_unk(1));
+    SetTransformed_unk(dst->mVertex[2], mtx, src.Vertex_unk(2));
+    SetTransformed_unk(dst->mCenter, mtx, src.Center_unk());
     Matrix3x4 rot = mtx->GetRotation_unk();
-    n = ((ColliTriangle_unk&)src).Normal_unk();
+    n = src.Normal_unk();
     PSMTXMultVec(rot.m, &n, &n);
     n.Normalize_unk();
     dst->mNormal = n;
@@ -122,7 +106,7 @@ extern "C" int fn_80059660(ColliResult_unk* results, int max, const ColliSphereS
     for (unsigned int i = 0; i < list->mCount; i++) {
         ColliObjTriangle_unk* tri = &list->mTriangles[i];
         ColliAttr_unk* a = tri->mAttr;
-        if ((mask & a->mFlags) == 0 && (attr < 0 || attr == a->mId) && fn_8005339C(results, s, tri, mtx, scale) != 0) {
+        if ((mask & a->mFlags) == 0 && (attr < 0 || attr == a->mId) && fn_8005339C(results, s, &tri->mTri, mtx, scale) != 0) {
             results->m34 = a;
             n++;
             results->m40 = tri;
@@ -185,7 +169,7 @@ extern "C" int fn_80059A40(ColliResult_unk* results, int max, const ColliSweepSh
     for (unsigned int i = 0; i < list->mCount; i++) {
         ColliObjTriangle_unk* tri = &list->mTriangles[i];
         ColliAttr_unk* a = tri->mAttr;
-        if ((mask & a->mFlags) == 0 && (attr < 0 || attr == a->mId) && fn_80056AE8(results, b, tri, mtx, scale) != 0) {
+        if ((mask & a->mFlags) == 0 && (attr < 0 || attr == a->mId) && fn_80056AE8(results, b, &tri->mTri, mtx, scale) != 0) {
             n++;
             results->m34 = a;
             if (n >= max) {

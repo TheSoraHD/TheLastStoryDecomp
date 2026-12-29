@@ -1,5 +1,6 @@
 #include "game/Em204Mulue.h"
 #include "atn/EffectManager.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/BattleTask.h"
@@ -76,7 +77,6 @@ BattleTask* fn_8013A194(); // inferred: effect/bullet manager (weak copy of anot
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-extern "C" bool fn_80051A88(const CharaTask::Sphere_unk* sphere, const atn::Vector3* point); // inferred: point in sphere
 
 static inline atn::Vector3 GetNodePos2_unk(MtxPtr m) {
     float y = m[1][3]; float x = m[0][3]; return atn::Vector3(x, y, m[2][3]);
@@ -420,7 +420,7 @@ void Em204BigMulue::fn_802AE954() {
                     CharaTask::Sphere_unk c;
                     c.mCenter = m624[i].m04.mCenter;
                     c.mRadius = m624[i].m04.mRadius;
-                    if (fn_80051A88(&s, &c.mCenter)) {
+                    if (fn_80051A88(&s, &c)) {
                         hit = 1;
                         break;
                     }

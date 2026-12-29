@@ -17,6 +17,7 @@
 
 // inferred: nodes of the loaded collision data (defined in atn/atn_colli.cpp)
 class CharaTask;
+struct ColliObjData_unk;
 struct ColliObjNode_unk;
 struct ColliTreeNode_unk;
 struct ColliTreeHeader_unk; // atn/ColliData_unk.h
@@ -91,6 +92,9 @@ struct ColliTriangle_unk {
     Vector3& Vertex_unk(int i) { return *(Vector3*)mVertex[i]; }
     Vector3& Normal_unk() { return *(Vector3*)mNormal; }
     Vector3& Center_unk() { return *(Vector3*)mCenter; }
+    const Vector3& Vertex_unk(int i) const { return *(const Vector3*)mVertex[i]; }
+    const Vector3& Normal_unk() const { return *(const Vector3*)mNormal; }
+    const Vector3& Center_unk() const { return *(const Vector3*)mCenter; }
     float mVertex[3][3]; // 0x00
     float mNormal[3];    // 0x24
     float mCenter[3];    // 0x30
@@ -272,7 +276,7 @@ public:
     }
 
     LH_ColliObject mLoader; // 0x3C
-    void* mObject;          // 0x44
+    ColliObjData_unk* mObject; // 0x44
     Matrix3x4 mMtx;         // 0x48: inferred: world matrix (identity in the constructor)
     ColliSphereShape_unk mBound; // 0x78: inferred: bounding sphere in world space (fn_800588FC)
 };

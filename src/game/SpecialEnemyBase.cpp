@@ -2,6 +2,7 @@
 #include "game/GameTask.h"
 #include "game/SpecialEnemyBase.h"
 #include "atn/Csv.h"
+#include "atn/ColliTest_unk.h"
 #include "math/VecAssign_unk.h"
 #include "atn/ColliBase.h"
 #include "game/GimmickCommon.h"
@@ -81,8 +82,6 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 namespace atn {
 }
 typedef atn::Camera Camera_unk;
-// inferred: segment against sphere test; the segment is the camera eye and its point at 800 (contiguous in the original)
-extern "C" int fn_80051B70(const Segment_unk* line, const atn::Vector3* sphere);
 extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
 
 // inferred: reference to a flag of the data files ("G" = global flag, else event flag); names invented
@@ -355,7 +354,7 @@ int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
         atn::Vector2_unk size(0.5f * atn::Abs_unk(a.x - b.x), 0.5f * atn::Abs_unk(a.y - b.y));
         size.x += 12.0f;
         size.y += 12.0f;
-        if (fn_80051B70(&line, &target.mCenter) != 0 && fn_803ABE54(&line.mStart, &target.mCenter, target.mRadius) != 0) {
+        if (fn_80051B70(&line, &target) != 0 && fn_803ABE54(&line.mStart, &target.mCenter, target.mRadius) != 0) {
             lbl_8087F490->fn_803E6ADC(sphere.mCenter + lo, sphere.mCenter + hi);
             fn_800C31F4(sSound, 0, -1, 1.0f);
             return 1;
