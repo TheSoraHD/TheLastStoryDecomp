@@ -16,6 +16,11 @@
 #include "std/string_members.h"
 #include "atn/DrawHelper.h"
 #include "std/vector_object_unk.h"
+#include "game/PlayerManager.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 namespace std {
 
@@ -58,98 +63,22 @@ void vector<BigMulueSphere_unk>::__push_unk(size_type, const BigMulueSphere_unk&
 } // namespace std
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 // inferred: debug menu helpers (as in game/CharaTask.cpp)
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 BattleTask* fn_8013A194(); // inferred: effect/bullet manager (weak copy of another file)
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 // inferred: collision world (as in gmk/Cannonball.cpp; weak copy of another file)
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" GameUI* lbl_8087F490;
 extern "C" bool fn_80051A88(const CharaTask::Sphere_unk* sphere, const atn::Vector3* point); // inferred: point in sphere
-extern "C" GameTask* lbl_8087F430;
-
-// inferred: node position (weak copies of atn::Model::GetNodeMtx_unk and Matrix3x4::GetTrans_unk)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 
 static inline atn::Vector3 GetNodePos2_unk(MtxPtr m) {
     float y = m[1][3]; float x = m[0][3]; return atn::Vector3(x, y, m[2][3]);
-}
-
-// inferred: plays an effect on the model (as in game/Em302Kraken.cpp; names invented)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: identity rotated by z, y and x (as QueenRotZYX_unk of game/Em208Queen.cpp; name invented)
-inline void BigMulueRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (rot.z != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.y != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.x != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-}
-
-// inferred: a speed that is (almost) zero means "use the default" (names invented)
-inline float OrDefault_unk(float v, float def) {
-    if ((float)__fabs(v) < 1.1920929e-7f) {
-        return def;
-    }
-    return v;
 }
 
 Em204BigMulue::Em204BigMulue(atn::Task* parent, EnemyInfo_unk* info)
@@ -460,14 +389,6 @@ void Em204BigMulue::vf54() {
             m624.mData[1].m04.mCenter.y -= 8.0f;
         }
     }
-}
-
-// codegen: sets the segment and radius of a capsule (as in Em204MulueMp: the copies of the loop take the
-// registers of the original only through it; name invented)
-static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
-    c.m3C = a;
-    c.m48 = b;
-    c.m54 = r;
 }
 
 void Em204BigMulue::vf20() {
@@ -963,12 +884,6 @@ void Em204BigMulue::vf108() {
     }
 }
 
-// inferred: squared distance helper
-static inline float BigMulueDistSq_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 d = a - b;
-    return PSVECSquareMag(&d);
-}
-
 int Em204BigMulue::fn_802B0430(int state, float* over) {
     int result = 0;
     int far;
@@ -987,7 +902,7 @@ int Em204BigMulue::fn_802B0430(int state, float* over) {
     default:
         return 0;
     }
-    float dist = BigMulueDistSq_unk(mC58.mC4->mPos, mPos);
+    float dist = DistSq_unk(mC58.mC4->mPos, mPos);
     if (dist > (float)far) {
         result = 1;
         if (over != 0) {
@@ -998,13 +913,13 @@ int Em204BigMulue::fn_802B0430(int state, float* over) {
     atn::Vector3 from(mPos);
     atn::Vector3 dir(0.0f, 0.0f, 300.0f);
     atn::Matrix3x4 m;
-    BigMulueRotZYX_unk(m, mRot);
+    SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &dir, &dir);
     dir += mPos;
     from.y += 15.0f;
     dir.y += 15.0f;
     if ((fn_801404F8())->fn_8004ED34(&res, &from, &dir, fn_80179D44() | 0x80000000, 0, 0) != 0) {
-        dist = BigMulueDistSq_unk(res.m10, mPos);
+        dist = DistSq_unk(res.m10, mPos);
         if (dist < (float)near) {
             result = -1;
             if (over != 0) {
@@ -1216,7 +1131,7 @@ void Em204BigMulue::fn_802B17AC(float dist, float frames, float speed) {
     float step = speed * (dist / frames);
     atn::Vector3 v(0.0f, 0.0f, step);
     atn::Matrix3x4 m;
-    BigMulueRotZYX_unk(m, mRot);
+    SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &v, &v);
     mPos.x += v.x;
     mPos.y += v.y;
@@ -1270,10 +1185,10 @@ static inline void BigMulueFire_unk(Em204BigMulue* self, const atn::Vector3& to)
         BigMulueShot_unk shot;
         BigMulueWord_unk effect = (BigMulueWord_unk)(int)&self->m1A6C;
         shot.m00 = 2.0f;
-        shot.m04 = (atn::EffFile*)(int)effect;
+        shot.m04 = (atn::EffFile*)effect;
         shot.m08 = 0;
         BigMulueWord_unk skill = (BigMulueWord_unk)(int)self->m1540;
-        shot.m0C = (HitInfo_unk*)(int)skill;
+        shot.m0C = (HitInfo_unk*)skill;
         bullet->fn_8010EE78(&shot, &hips, &dir, self, -1, 0, -1.0f);
     }
 }
@@ -1283,7 +1198,7 @@ void Em204BigMulue::fn_802B1B50(int fire) {
         return;
     }
     atn::Matrix3x4 m;
-    BigMulueRotZYX_unk(m, mRot);
+    SetRotZYX_unk(m, mRot);
     if (!fire) {
         return;
     }

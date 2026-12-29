@@ -17,30 +17,20 @@
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
-extern "C" GameTask* lbl_8087F430;
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" PlayerManager* lbl_8087F8A0;
 // inferred: next character of the player lists (PlayerTask::mNext)
 static inline CharaTask* NextChara_unk(CharaTask* chara) {
     return static_cast<PlayerTask*>(chara)->mNext;
 }
 extern "C" double cos(double x);
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
@@ -98,17 +88,7 @@ Em202Spider::Em202Spider(atn::Task* parent, EnemyInfo_unk* info)
 
 Em202Spider::~Em202Spider() {}
 
-// inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em208Queen.cpp)
-static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        gs::WarpPoint* places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
-        }
-    }
-    return 0;
-}
-// codegen: as FindRoutePlace2_unk on the field table (register order of the place lookups of vf10)
+// codegen: on the field table (register order of the place lookups of vf10)
 static inline gs::WarpPoint* FindRoutePlace3_unk(int id) {
     GameScene* table = lbl_8087F430->m10D8;
     for (unsigned int i = 0; i < table->m78.size(); i++) {
@@ -211,11 +191,6 @@ inline float FlatDistSq_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECSquareMag(&d);
 }
 
-// inferred: translation of a node matrix (name invented, as in game/Em205Ogre.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 // inferred: effect `efp` on the model (names invented)
 inline void PlayModelEffect_unk(Em202Spider* self, int id, atn::EfpFile* efp) {
     fn_80232B7C(self, id);
@@ -250,29 +225,6 @@ inline void Em202Spider::ResetState_unk() {
     lbl_8087F3C0->fn_80239DAC(this, 200, 0);
 }
 
-// inferred: squared distance (name invented)
-static inline float TargetDistSq_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 d = a - b;
-    return PSVECSquareMag(&d);
-}
-// inferred: effect on the model with no offset (name invented)
-static inline void StartEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    atn::EffectManager* mgr = lbl_8087F3C0;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 // inferred: the same lookup with the id read by the inline (name invented)
 static inline gs::WarpPoint* FindRouteKey_unk(const int& key) {
     GameScene* table = lbl_8087F430->m10D8;
@@ -297,7 +249,7 @@ void Em202Spider::vf10() {
         CharaTask* target = 0;
         for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
             if (c->CanAct_unk()) {
-                float dist = TargetDistSq_unk(c->mPos, mPos);
+                float dist = DistSq_unk(c->mPos, mPos);
                 if (dist < best) {
                     best = dist;
                     target = c;
@@ -317,7 +269,7 @@ void Em202Spider::vf10() {
         if (m154C != 0) {
             m154C = 0;
             fn_80232B7C(this, 1000);
-            StartEffect_unk(&m1550, &mMotion);
+            PlayEffect_unk(lbl_8087F3C0, &m1550, &mMotion);
         }
         if (m55C == 2) {
             fn_8016E970(3);
@@ -626,17 +578,9 @@ void Em202Spider::vf7C(int arg) {
 }
 
 // inferred: result of a ray test (0x50 bytes, as in game/Em208Queen.cpp)
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 // inferred: nonzero when the sound group is loaded (game/Se_unk.cpp declares it with an int; same C symbol)
 extern "C" int fn_800C3118(const char* group);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 struct HomingParam_unk;
-
-// codegen: negated vector (Vector3::operator- is out of line in the shared header); name invented
-static inline atn::Vector3 Negate_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
 
 // inferred: dash attack in front; the position and the front vector come by value (names invented)
 inline void Em202Spider::Dash_unk(const atn::Vector3& rot, atn::Vector3 pos, atn::Vector3 fwd) {
@@ -673,7 +617,7 @@ void Em202Spider::fn_8027EB14() {
         }
         if (m58C - 6U > 2 && dist < m14DC) {
             if (dist < 0.8f * m14DC) {
-                atn::VecAssign_unk(rot, Negate_unk(dir.GetNormalize().ToRotation_unk()));
+                atn::VecAssign_unk(rot, Neg_unk(dir.GetNormalize().ToRotation_unk()));
                 rate = 1.0f;
             } else {
                 rate = 0.0f;
@@ -1122,11 +1066,6 @@ void Em202Spider::fn_80281ED8() {
     }
 }
 
-// inferred: squared length of a temporary vector (name invented)
-static inline float DistSq_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
-}
-
 // codegen: pieces of fn_80281F88 (registers and order of the original; names invented)
 static inline int RayBy_unk(atn::ColliResult_unk& result, const atn::Vector3& from, atn::Vector3& to, const atn::Vector3& d) {
     to = d;
@@ -1191,7 +1130,7 @@ void Em202Spider::fn_80281F88() {
     }
     float best = 1e16f;
     for (unsigned int i = 0; i < m14CC.size(); i++) {
-        float dist = DistSq_unk(wall - m14CC[i]->mPos);
+        float dist = LengthSq_unk(wall - m14CC[i]->mPos);
         if (best > dist) {
             best = dist;
             outer = i;
@@ -1205,8 +1144,8 @@ void Em202Spider::fn_80281F88() {
         Wrap_unk(a, n);
         int b = outer / 2 + 1;
         Wrap_unk(b, n);
-        float da = DistSq_unk(center - m14C0[a]->mPos);
-        if (da > DistSq_unk(center - m14C0[b]->mPos)) {
+        float da = LengthSq_unk(center - m14C0[a]->mPos);
+        if (da > LengthSq_unk(center - m14C0[b]->mPos)) {
             needle = a;
         } else {
             needle = b;
@@ -1219,8 +1158,8 @@ void Em202Spider::fn_80281F88() {
     Wrap_unk(a, n);
     int b = needle + 1;
     Wrap_unk(b, n);
-    float da = DistSq_unk(center - m14C0[a]->mPos);
-    if (da > DistSq_unk(center - m14C0[b]->mPos)) {
+    float da = LengthSq_unk(center - m14C0[a]->mPos);
+    if (da > LengthSq_unk(center - m14C0[b]->mPos)) {
         m14F4[1] = m14C0[a]->mId;
     } else {
         m14F4[1] = m14C0[b]->mId;

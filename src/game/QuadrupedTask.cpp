@@ -24,18 +24,12 @@
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include "game/PlayerManager.h"
 
-// inferred: node position (as in game/Em205Ogre.cpp; name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-extern "C" GameTask* lbl_8087F430;
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 // inferred: node pose (as in game/Em403WarLion.cpp)
 #include "atn/MotionBuffer.h"
+#include "game/VecHelpers_unk.h"
 
 // inferred: node callbacks of the model (as in game/Em403WarLion.cpp)
 typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
@@ -44,9 +38,6 @@ typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::
 extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 
 extern "C" void fn_8031F2A4(atn::Model* model, boost::function<void(atn::MotionBuffer*, int)> callback);
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 extern "C" int rand();
 extern "C" double sqrt(double x);
@@ -54,24 +45,9 @@ extern "C" double sin(double x);
 extern "C" double cos(double x);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
-// inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em208Queen.cpp)
-static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        gs::WarpPoint* places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
-        }
-    }
-    return 0;
-}
-
-// inferred: name invented (as in game/CharaTask.cpp)
-static inline float LengthXZ_unk(const atn::Vector3& v) {
-    return sqrt(v.x * v.x + v.z * v.z);
-}
 
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
+
 
 QuadrupedTask::QuadrupedTask(atn::Task* parent, void* data)
     : EnemyTask(parent, data), m14B0(0.0f, 0.0f, 0.0f), m1564(0) {
@@ -295,14 +271,9 @@ void QuadrupedTask::fn_80566FB4() {
 }
 
 
-// inferred: route table of the game task (name invented)
-static inline GameScene* TableOf_unk(GameTask* task) {
-    return task->m10D8;
-}
-
 // inferred: chooses the move of the AI state (mC58) from the distance to its target
 int QuadrupedTask::fn_80567424(CharaTask* target) {
-    GameScene* table = TableOf_unk(lbl_8087F430);
+    GameScene* table = lbl_8087F430->m10D8;
     CharaC58_unk& ai = target->mC58;
     RouteWalker_unk& walker = ai.m0C;
     if (table == 0) {

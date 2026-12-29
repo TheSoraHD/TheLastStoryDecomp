@@ -15,36 +15,20 @@
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include "game/PlayerManager.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
-extern "C" GameTask* lbl_8087F430;
 // codegen: weak getter of the field (lwz r3, lbl_8087F430; blr; as in gmk/Cannonball.cpp)
 static inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" double cos(double x);
 extern "C" double acos(double x);
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0 (as in game/Em303KrakenFootMp.cpp)
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-// inferred: node position (name invented, as in game/Em303KrakenFootMp.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 
 Em303KrakenFoot::Em303KrakenFoot(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C8(20.0f), m14CC(0), m14D0(0), m14D8(0),
@@ -76,9 +60,6 @@ int Em303KrakenFoot::fn_802E2328() {
 }
 
 // inferred: names invented
-inline bool InRange_unk(float v, float lo, float hi) {
-    return lo < v && v < hi;
-}
 inline float GetFrame_unk(Em303KrakenFoot* foot) {
     return foot->mMotion.mTracks[0].m08;
 }
@@ -617,19 +598,6 @@ inline void SetFlag_unk(FootFlag_unk* flag, int value) {
     }
 }
 
-// inferred: front direction of the foot (name invented)
-inline atn::Vector3 GetFront_unk(const float& rot) {
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rot);
-    PSMTXMultVec(m, &dir, &dir);
-    return dir;
-}
-// inferred: opposite vector (name invented)
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
-
 // inferred: not const, unlike CharaTask::IsPlayer (name invented)
 inline bool IsPlayer_unk(CharaTask* c) {
     return c->mType == 0;
@@ -702,7 +670,7 @@ void Em303KrakenFoot::fn_802E3EE8() {
                 Drop_unk();
             }
         } else {
-            m14D0->fn_8015E7A0(Neg_unk(GetFront_unk(mRot.y)), -1, 0);
+            m14D0->fn_8015E7A0(Neg_unk(FrontDir_unk(mRot.y)), -1, 0);
             SetState_unk(10);
             PlayMotion_unk(0x14A);
             Drop_unk();

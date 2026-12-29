@@ -735,7 +735,6 @@ extern "C" void fn_8026607C(void* mgr, void* efp, void* owner, int arg);
 extern "C" void fn_800F7FA8(void* mgr, void* owner, int id);
 extern "C" atn::RenderConfig* fn_802F0990();
 extern "C" atn::Task* fn_8036635C();
-extern "C" void* lbl_8087F8A0;
 extern "C" inline void* fn_8000D9E8() {
     return lbl_8087F8A0;
 }

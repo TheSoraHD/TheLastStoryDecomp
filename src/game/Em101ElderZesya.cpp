@@ -23,17 +23,17 @@
 #include "game/GameSceneFind_unk.h"
 #include "atn/TextTable_unk.h"
 #include "sdk/mtx.h"
+#include "game/PlayerManager.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 // inferred: kind of each barrier (rodata table 0x80743CF0: indexes into the HitRange_unk values)
 static const int sBarrierKinds_unk[4] = {3, 0, 1, 4};
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
-// inferred: debug menu entries (as in gmk/SwingObject.cpp)
 
 struct Gimmick_unk {
     unsigned char m00[0x04];
@@ -46,13 +46,7 @@ inline const atn::Vector3& Em101ElderZesya::Barrier_unk::GetPos_unk() const {
     return m04.mDesc->mPos;
 }
 
-// inferred: difference on the ground plane (name invented)
-inline atn::Vector3 FlatDiff_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return atn::Vector3(a.x - b.x, 0.0f, a.z - b.z);
-}
-
 #include "game/GameCameraSetMode_unk.h"
-extern "C" GameTask* lbl_8087F430;
 // inferred: result of fn_8003EA3C (as DamageResult_unk in game/Em002Skelton.cpp); names invented
 struct ElderDamage_unk {
     ElderDamage_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0), m14(-1) {
@@ -73,44 +67,12 @@ struct HitParam_unk;
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
 extern "C" void fn_8003EA3C(ElderDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
                             unsigned int flags, const HitParam_unk* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: damage
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 
-// inferred: plays an effect on the model (locals in the order of game/Em305Vampire.cpp)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" atn::Vector3 lbl_807C7030;              // inferred: zero vector
 extern "C" int rand();
 // inferred: list of free players (up to 16; names invented)
 struct ElderTargets_unk {
@@ -318,20 +280,6 @@ void Em101ElderZesya::fn_80256384() {
     } while (csv.fn_8005BBF8());
 }
 
-// inferred: rotation z, y, x of a matrix (as ChaserRotZYX_unk in game/ChaserNpc.cpp)
-inline void ElderRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
-    }
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
-    }
-}
-
 // inferred: starts a target of the camera (as GameCamera::fn_8026610C; name invented)
 static inline void StartLook_unk(GameCameraTarget_unk* const& t, const atn::Vector3* const& pos, float f, int keep) {
     t->m01 = t->m00;
@@ -348,13 +296,6 @@ static inline GameCameraTarget_unk* TargetOf_unk(GameTask* g) {
 // inferred: moves the target of the camera (name invented)
 static inline void SetLook_unk(atn::Vector3* p, const atn::Vector3& pos) {
     *p = pos;
-}
-// inferred: `from` turned `rad` around y (name invented)
-static inline void TurnY_unk(atn::Vector3& v, const atn::Vector3& from, float rad) {
-    v = from;
-    Mtx m;
-    PSMTXRotRad(m, 'y', rad);
-    PSMTXMultVec(m, &v, &v);
 }
 // inferred: throws the player backwards (name invented)
 static inline void BlowAway_unk(CharaTask* player) {
@@ -477,7 +418,7 @@ void Em101ElderZesya::vf10() {
             atn::Vector3 p = pos + offs[j];
             t.SetIdentity();
             atn::Matrix3x4 m3;
-            ElderRotZYX_unk(m3, r);
+            SetRotZYX_unk(m3, r);
             PSMTXConcat(m3.m, t.m, t.m);
             t.m[0][3] = p.x;
             t.m[1][3] = p.y;
@@ -724,24 +665,6 @@ inline void Em101ElderZesya::GetWarp_unk(atn::Vector3* pos, float* rot) {
         *pos = desc->mPos;
         *rot = desc->mRotY_unk;
     }
-}
-
-// inferred: same as PlayEffect_unk with the locals in the order of game/Em003LesserDaemon.cpp
-static inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: starts the magic of state 10 (name invented)
@@ -1079,14 +1002,6 @@ void Em101ElderZesya::vf3C(HitMsg_unk* msg, int arg) {
 // inferred: names invented
 inline int PartyCount_unk() {
     return lbl_8087F8A0->mCount;
-}
-static inline atn::Vector3 PartyCenter_unk() {
-    atn::Vector3 center = lbl_807C7030;
-    for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-        center += p->mPos;
-    }
-    center *= 1.0f / (float)PartyCount_unk();
-    return center;
 }
 
 

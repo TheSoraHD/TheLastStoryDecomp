@@ -23,29 +23,19 @@
 #include "gmk/Lemon.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); // inferred: a + b
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" GameTask* lbl_8087F430;
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" double cos(double x);
 extern "C" double sin(double x);
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: multiplayer session (lbl_8087F610, as in game/Em204MulueMp.cpp)
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610;
 
 // inferred: damage spheres of the body (table lbl_80746964; names invented)
 struct CocoonSphereDef_unk {
@@ -118,34 +108,6 @@ extern "C" CocoonHitParam_unk lbl_807C6B90;
 extern "C" void fn_8003EA3C(CocoonDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
                             unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
 
-// inferred: effect `efp` on a model with no offset (name invented, as in game/Em206EggMonster.cpp)
-static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: linear interpolation with the offset added last (name invented)
-inline atn::Vector3 LerpR_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
-// inferred: node position (as in game/Em403WarLion.cpp; name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 // inferred: starts state `state` (names invented)
 inline void Em206CocoonMp::SetState_unk(int state) {
     m14DC = 0;
@@ -170,7 +132,7 @@ inline void Em206CocoonMp::Die_unk() {
     m560 = 0x17;
     PlayMotion_unk(0x2E, 0, 0.5f);
     fn_80232B7C(0, 0);
-    PlayEffectM_unk(lbl_8087F3C0, &m191C, &mMotion);
+    PlayEffect_unk(lbl_8087F3C0, &m191C, &mMotion);
     m574 = lbl_807C7030;
     lbl_8087F430->fn_80370AE4(0x65, 1);
     BattleTask* mgr = lbl_8087F048;
@@ -504,7 +466,7 @@ void Em206CocoonMp::vf104() {
 
 void Em206CocoonMp::vf108() {}
 
-// inferred: matches with the by-value lerp (LerpR_unk) and the final mFlagB29 = 0
+// inferred: matches with the by-value lerp and the final mFlagB29 = 0
 // inferred: creates the damage spheres of the table sSpheres_unk
 void Em206CocoonMp::vf50() {
     Item14_unk item;
@@ -513,7 +475,7 @@ void Em206CocoonMp::vf50() {
         MtxPtr b = mMotion.GetNodeMtx_unk(sSpheres_unk[i].mNode2);
         if (a != 0) {
             if (b != 0) {
-                item.m04.mCenter = LerpR_unk(GetNodePos_unk(a), GetNodePos_unk(b), 0.6f);
+                item.m04.mCenter = LerpTo_unk(GetNodePos_unk(a), GetNodePos_unk(b), 0.6f);
             } else {
                 item.m04.mCenter = GetNodePos_unk(a);
             }
@@ -524,27 +486,18 @@ void Em206CocoonMp::vf50() {
     mFlagB29 = 0;
 }
 
-// inferred: front direction of a rotation (inline)
-inline atn::Vector3 CocoonFront_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx r;
-    PSMTXRotRad(r, 'y', rot.y);
-    PSMTXMultVec(r, &v, &v);
-    return v;
-}
-
 void Em206CocoonMp::vf54() {
     if (m624.mSize != 0) {
         for (int i = 0; i < 3; i++) {
             if (i == 0) {
-                m624.mData[i].m04.mCenter = mPos - CocoonFront_unk(mRot) * 3.0f;
+                m624.mData[i].m04.mCenter = mPos - FrontDir_unk(mRot) * 3.0f;
                 m624.mData[i].m04.mCenter.y += 0.5f * sSpheres_unk[i].mRadius;
             } else {
                 MtxPtr a = mMotion.GetNodeMtx_unk(sSpheres_unk[i].mNode);
                 MtxPtr b = mMotion.GetNodeMtx_unk(sSpheres_unk[i].mNode2);
                 if (a != 0) {
                     if (b != 0) {
-                        m624.mData[i].m04.mCenter = LerpR_unk(GetNodePos_unk(a), GetNodePos_unk(b), 0.6f);
+                        m624.mData[i].m04.mCenter = LerpTo_unk(GetNodePos_unk(a), GetNodePos_unk(b), 0.6f);
                     } else {
                         m624.mData[i].m04.mCenter = GetNodePos_unk(a);
                     }
@@ -554,9 +507,6 @@ void Em206CocoonMp::vf54() {
     }
 }
 
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings
 
 // inferred: helpers of the walk (names invented)
 static inline float FrameTime_unk() {
@@ -654,14 +604,6 @@ void Em206CocoonMp::vf24() {
     } else {
         PlayMotion_unk(2, 1, 1.5f);
     }
-}
-
-// codegen: sets the segment and radius of a capsule (as in Em204BigMulue: the copies of the loop take the
-// registers of the original only through it; name invented)
-static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
-    c.m3C = a;
-    c.m48 = b;
-    c.m54 = r;
 }
 
 // inferred: updates the collision of the body and of the capsules (masks 0xE0 in ice mode, 4 in state 10)
@@ -1094,13 +1036,6 @@ static inline float Sin_unk(float a) {
 static inline float Cos_unk(float a) {
     return cos(a);
 }
-static inline atn::Vector3 FrontOf_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(rot.y);
-    PSMTXMultVec(m.m, &v, &v);
-    return v;
-}
 
 // inferred: state 13 (rolls straight ahead): speeds up the roll (m570), falls with gravity, sweeps the
 // collision and hits in front; after 60 frames goes to state 14 when the target is no longer ahead (or
@@ -1165,7 +1100,7 @@ void Em206CocoonMp::fn_802BEE44() {
     mRot = rot;
     m574 = vel;
     atn::Vector3 saved = mPos;
-    mPos -= FrontOf_unk(mRot) * 5.0f;
+    mPos -= FrontDir_unk(mRot) * 5.0f;
     int id = m590;
     lbl_8087F048->fn_800F8C6C(0, 0, this, fn_80219E6C(0x5C0), id, 0.0f, 60, -1);
     mPos = saved;
@@ -1179,7 +1114,7 @@ void Em206CocoonMp::fn_802BEE44() {
         } else {
             to.Normalize_unk();
         }
-        if (PSVECDotProduct(&to, &FrontOf_unk(mRot)) < 0.70710677f || m1504 > 180) {
+        if (PSVECDotProduct(&to, &FrontDir_unk(mRot)) < 0.70710677f || m1504 > 180) {
             SetState_unk(14);
             m1504 = 0;
             mMotion.m34C = 1;
@@ -1295,7 +1230,7 @@ void Em206CocoonMp::fn_802BF5C0() {
     mRot = rot;
     m574 = vel;
     if (++m1504 > 30) {
-        if (PSVECDotProduct(&to, &FrontOf_unk(mRot)) > 0.9659258f || m1504 > 90) {
+        if (PSVECDotProduct(&to, &FrontDir_unk(mRot)) > 0.9659258f || m1504 > 90) {
             if (m14F4 > 1200) {
                 SetState_unk(16);
                 mMotion.m34C = 1;
@@ -1344,7 +1279,7 @@ void Em206CocoonMp::fn_802C0058() {
 void Em206CocoonMp::fn_802C0458() {
     if (mMotion.mTracks[0].m00 == 0x168) {
         float t = MIN(1.0f, mMotion.mTracks[0].m08 / 22.0f);
-        atn::Vector3 pos = LerpR_unk(m1508, m1514, t);
+        atn::Vector3 pos = LerpTo_unk(m1508, m1514, t);
         mPos = pos;
         mPos.y += -160.0f * ((t - 0.5f) * (t - 0.5f)) + 40.0f;
         float frame = mMotion.mTracks[0].m08;

@@ -21,16 +21,13 @@
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include "game/PlayerManager.h"
+#include "game/VecHelpers_unk.h"
 
 // inferred: event flags counted by fn_8031FE4C (lbl_80749898) and route places of the retreat
 // (lbl_807498A4)
 extern "C" const int lbl_80749898[3] = {0x1F, 0x20, 0x21};
 extern "C" const int lbl_807498A4[3] = {200, 201, 202};
-
-// inferred: node position (as in game/Em205Ogre.cpp; name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 
 Em401_01_WhiteLeoPard::Em401_01_WhiteLeoPard(atn::Task* parent, const EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14C0(0.0f, 0.0f, 0.0f), m155C(0), m1560(0), m1564(0), m1568(9999), m156C(0),
@@ -57,10 +54,6 @@ Em401_01_WhiteLeoPard::Em401_01_WhiteLeoPard(atn::Task* parent, const EnemyInfo_
 
 Em401_01_WhiteLeoPard::~Em401_01_WhiteLeoPard() {}
 
-extern "C" GameTask* lbl_8087F430;
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 
 // inferred: node callbacks of the model (as in game/Em403WarLion.cpp)
@@ -159,7 +152,6 @@ struct LeoColor_unk {
     float r, g, b, a;
 };
 extern "C" double sin(double x);
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: pulses the alpha of the "em405_efc" material every 120 frames; draws the view fan in debug
 void Em401_01_WhiteLeoPard::vf14() {
@@ -253,9 +245,6 @@ __declspec(noinline) void Em401_01_WhiteLeoPard::fn_8031FD34(HitMsg_unk* msg) {
     }
 }
 
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 extern "C" int rand();
 extern "C" double sqrt(double x);
@@ -838,11 +827,6 @@ void Em401_01_WhiteLeoPard::vf54() {
     }
 }
 
-inline float LeoMax_unk(float a, float b) {
-    return a > b ? a : b;
-}
-
-// (scheduling window) and the offsets of .sdata2; ~11 variants
 // inferred: starts the jump towards m1574 (or straight ahead), 20 frames
 void Em401_01_WhiteLeoPard::fn_803227A0() {
     m58C = 7;
@@ -882,7 +866,7 @@ void Em401_01_WhiteLeoPard::fn_80322AD4() {
         return;
     }
     m1588 += 0.3f;
-    m1588 = LeoMax_unk(m1588, 6.0f);
+    m1588 = m1588 > 6.0f ? m1588 : 6.0f;
     atn::Vector3 move(m157C * (float)m1588);
     atn::ColliResult_unk result;
     Sphere_unk sphere = fn_80176548(mPos);

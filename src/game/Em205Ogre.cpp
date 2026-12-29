@@ -16,31 +16,17 @@
 #include <boost/bind.hpp>
 #include "game/MapTask.h"
 #include "game/BattleTask.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" int rand();
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct HomingParam_unk;
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 // inferred: plays an effect resource (as in game/ColliAttrManager.cpp; the color is passed as null here)
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" GameTask* lbl_8087F430;
 
-
-// inferred: node position (name invented, as in game/Em209BigGolem.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 
 // inferred: names invented
 static inline void SafeNormalize_unk(atn::Vector3* v) {
@@ -544,14 +530,6 @@ void Em205Ogre::vf108() {
         return;
     }
     fn_8013CB68(rot, 0, speed, m568 * rate);
-}
-
-// codegen: sets the two points and the radius of the collision capsule (name invented; as an inline
-// the r3/r4 of the two copies match)
-static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
-    c.m3C = a;
-    c.m48 = b;
-    c.m54 = r;
 }
 
 void Em205Ogre::fn_802B98B0() {

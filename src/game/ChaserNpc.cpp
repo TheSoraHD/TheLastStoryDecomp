@@ -13,21 +13,14 @@
 #include "atn/ColliBase.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include "game/PlayerManager.h"
+#include "atn/Util_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int rand();
 extern "C" double acos(double x);
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" GameTask* lbl_8087F430;
 #include "game/U16Table_unk.h"
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-// inferred: debug drawing (lbl_8087EEB0) and camera (atn::RenderManager::instance_)
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg, int arg2, float volume); // inferred: plays a sound
 
 #include "math/Color4f_unk.h"
 // inferred: converts a [0,1] float channel to 0..255 (as in atn/D2A_Line.cpp)
@@ -45,12 +38,6 @@ static inline unsigned int ToArgb_unk(const Color4f_unk& c) {
 static inline atn::Vector3 GetFrontOf_unk(Mtx m, CharaTask* chara) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     PSMTXRotRad(m, 'y', chara->mRot.y);
-    PSMTXMultVec(m, &v, &v);
-    return v;
-}
-static inline atn::Vector3 GetFront_unk(Mtx m, float ry) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    PSMTXRotRad(m, 'y', ry);
     PSMTXMultVec(m, &v, &v);
     return v;
 }
@@ -100,12 +87,6 @@ void ChaserNpc::vf14() {
 // inferred: names of the states (debug display)
 static const char* sStateNames_unk[] = {"START", "STAY", "WALK", "RUN", "CAUGHT", "END"};
 
-// inferred: distance between two points (name invented; its vector is a local of the inline: lowest slot)
-static inline float DistanceTo_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 d = a - b;
-    return PSVECMag(&d);
-}
-
 // inferred: MAX(0, x) gives the srawi/andc of the original; the distance of state 1 through an inline puts
 // its vector at the bottom of the frame, the one of the debug text is a temporary
 void ChaserNpc::fn_80180AE0() {
@@ -118,7 +99,7 @@ void ChaserNpc::fn_80180AE0() {
         break;
     case 1: {
         CharaTask* player = lbl_8087F8A0->mHead;
-        if (DistanceTo_unk(player->mPos, mPos) < lbl_8087F0A8->m53C.mChCatchDistance && m14D0 == 0 &&
+        if (Distance_unk(player->mPos, mPos) < lbl_8087F0A8->m53C.mChCatchDistance && m14D0 == 0 &&
             lbl_8087F8A0->mHead->m560 != 0x69) {
             fn_8018161C(4);
         } else {
@@ -231,32 +212,6 @@ void ChaserNpc::fn_801814F0() {
     fn_80181D94();
 }
 
-// inferred: identity rotated by z, y and x (name invented)
-inline void ChaserRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (rot.z != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.y != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.x != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-}
-
 void ChaserNpc::fn_8018161C(int state) {
     switch (m14B0) {
     case 1:
@@ -296,7 +251,7 @@ void ChaserNpc::fn_8018161C(int state) {
         PSMTXScale(scale, m540.x, m540.y, m540.z);
         m14D4 = *(atn::Matrix3x4*)scale;
         atn::Matrix3x4 rot;
-        ChaserRotZYX_unk(rot, player->mRot);
+        SetRotZYX_unk(rot, player->mRot);
         PSMTXConcat(rot.m, m14D4.m, m14D4.m);
         atn::Vector3 pos = player->mPos - front * 5.0f + atn::Vector3(0.0f, 0.5f, 0.0f);
         m14D4.m[0][3] = pos.x;

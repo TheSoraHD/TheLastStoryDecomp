@@ -15,84 +15,27 @@
 #include "game/GameSceneFind_unk.h"
 #include "atn/EffectManager.h"
 #include "sdk/mtx.h"
+#include "game/PlayerManager.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
 extern "C" int atoi(const char* s);
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 // inferred: character data by name (game/CharaTask.cpp declares it with an int id; same C symbol)
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" double acos(double x);
 extern "C" int rand();
-extern "C" GameTask* lbl_8087F430;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-
-// inferred: plays an effect on the model (locals in the order of game/Em305Vampire.cpp)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: same as PlayEffect_unk with the locals in the order of game/Em003LesserDaemon.cpp
-static inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 // inferred: PlayEffectB_unk with the manager as a parameter (loaded before the other arguments)
 static inline void PlayEffectMB_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
     Color4f_unk color;
     atn::Vector3 rot;
     atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
     rot.x = 0.0f;
     rot.y = 0.0f;
     rot.z = 0.0f;
@@ -124,12 +67,8 @@ inline void ClearDoppel_unk(Em005DoppelGanger* self) {
 }
 
 // inferred: field events and the doppelganger helpers called by vf10 (classes unknown)
-extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" atn::EfpFile* fn_800EFC64(int id); // inferred: effect of a skill (game/BattleEfp_unk.cpp)
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
 Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(0), m14BC(0), m14C0(240), m14C4(0), m14F8(0),
@@ -277,15 +216,6 @@ static inline const int& MaxHp_unk(const CharaStatus& s) {
     return s.mParamB.m84;
 }
 
-// inferred: front of a rotation about y (name invented)
-static inline atn::Vector3 FrontOf_unk(const float& angle) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', angle);
-    PSMTXMultVec(m, &front, &front);
-    return front;
-}
-
 
 static inline void MoveW_unk(Em005DoppelGanger* self) {
     self->Move_unk();
@@ -309,11 +239,6 @@ static inline void UpdateAi_unk(Em005DoppelGanger* self) {
     }
 }
 
-// inferred: position of a node matrix (name invented)
-static inline atn::Vector3 NodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 // codegen: state 9, turns to the target and fires on frame 58 (name invented; as an inline the stack slots
 // of vf10 are the ones of the original)
 static inline void Shoot_unk(Em005DoppelGanger* self) {
@@ -333,10 +258,10 @@ static inline void Shoot_unk(Em005DoppelGanger* self) {
         CopyRobotTask* robot = self->m14FC;
         if (robot != 0) {
             MtxPtr m = robot->GetModel_unk()->GetNodeMtx_unk("rightwepoint");
-            pos = NodePos_unk(m);
+            pos = GetNodePos_unk(m);
             pos.z = 2.0f * sOffsetB_unk.z - pos.z;
         }
-        atn::Vector3 dir = FrontOf_unk(self->mRot.y);
+        atn::Vector3 dir = FrontDir_unk(self->mRot.y);
         lbl_8087F048->fn_800F8574(self, data, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
     }
 }
@@ -515,7 +440,7 @@ void Em005DoppelGanger::vf10() {
             robot->fn_8016E4C4(0);
         }
         if (m55C != 6 || (m560 != 0x7C && m560 != 0x7E && m560 != 0x7B)) {
-            PlayEffectM_unk(lbl_8087F3C0, &m14C8, &mMotion);
+            PlayEffect_unk(lbl_8087F3C0, &m14C8, &mMotion);
             fn_800C344C("SE_EM005_010_1", &mPos, 0, -1, 1.0f);
             if (m152C != 0) {
                 mPos = m152C->mPos;
@@ -899,7 +824,7 @@ void Em005DoppelGanger::fn_802531F4() {
         if (m560 == 126) {
             if ((float)__fabs(mMotion.mTracks[0].m08 - 43.0f) < 1.1920929e-7f) {
                 atn::EffectManager* mgr = lbl_8087F3C0;
-                PlayEffectM_unk(mgr, &m14C8, &mMotion);
+                PlayEffect_unk(mgr, &m14C8, &mMotion);
                 fn_800C344C("SE_EM005_010_1", &mPos, 0, -1, 1.0f);
             }
             if ((float)__fabs(mMotion.mTracks[0].m08 - 55.0f) < 1.1920929e-7f) {
@@ -917,7 +842,7 @@ void Em005DoppelGanger::fn_802531F4() {
     if (src != 0) {
         mPos = src->mPos;
         mPos.z = 2.0f * sOffsetB_unk.z - mPos.z;
-        atn::Vector3 front = FrontOf_unk(src->mRot.y);
+        atn::Vector3 front = FrontDir_unk(src->mRot.y);
         float angle = acos(-1.0f * PSVECDotProduct(&front, &sSphereOffset_unk));
         if (front.x < 0.0f) {
             angle *= -1.0f;

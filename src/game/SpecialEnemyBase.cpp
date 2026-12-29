@@ -68,21 +68,17 @@
 #include "game/Np131LivingArmor.h"
 #include "atn/RenderManager.h"
 #include "sdk/mtx.h"
+#include "game/PlayerManager.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int atoi(const char* s);
 extern "C" double cos(double x);
 extern "C" double acos(double x);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;  // inferred: player manager
 extern "C" CharaIdEntry_unk* fn_8020924C(int id);
-// inferred: debug menu entries (as in gmk/SwingObject.cpp)
 // inferred: the field task (lbl_8087F430): event flags (fn_80370A78/fn_80370AE4), global flags
 // (fn_80370174/fn_80370320) and its camera (GameCamera::m7FC sub mode, mCamera position, target and
 // inverse view matrix)
-extern "C" GameTask* lbl_8087F430;
 namespace atn {
 struct Camera;
 }
@@ -90,7 +86,6 @@ typedef atn::Camera Camera_unk;
 // inferred: segment against sphere test; the segment is the camera eye and its point at 800 (contiguous in the original)
 extern "C" int fn_80051B70(const Segment_unk* line, const atn::Vector3* sphere);
 extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 // inferred: reference to a flag of the data files ("G" = global flag, else event flag); names invented
 // inferred: half size of the mark (passed to GameUI::fn_803E3050) and its screen center

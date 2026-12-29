@@ -28,6 +28,9 @@
 #include "std/vector_vec3_unk.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 // inferred: circuit of the war lion around the arena: place id and two flags (names invented)
 struct WarLionPlace_unk {
@@ -40,19 +43,14 @@ extern "C" const WarLionPlace_unk lbl_80749B00[10] = {
     {0x260, 0, 1}, {0x25B, 1, 0}, {0x25F, 0, 1}, {0x25C, 1, 0}, {0x25E, 0, 1},
 };
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: weak getter 0x8013C504 of game/CharaTask.cpp, inlined here where the budget allows
 inline GameScene* GameTask::fn_8013C504() {
     return m10D8;
 }
-extern "C" GameTask* lbl_8087F430;
 // inferred: field accessor (weak copy 0x80121F00, as in game/EnemyJill.cpp)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 // inferred: length of a motion, 30 frames when it is missing (as in game/CharaTask.cpp); name invented
@@ -72,37 +70,10 @@ static inline float Clamp01_unk(float x) {
     }
     return x;
 }
-extern "C" HitInfo_unk* fn_80219E6C(int id);
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
 #include "atn/Copy_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: collision world and its ray tests (as in gmk/Cannonball.cpp)
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 ColliManager_unk* fn_801404F8();
-
-// inferred: plays an effect on the model (name invented, as in game/Em002Skelton.cpp)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 // inferred: starts the state `state` (inlined in every state change; name invented)
 inline void Em403WarLion::SetState_unk(int state) {
@@ -712,7 +683,6 @@ void Em403WarLion::vf24() {
     mMotion.mTracks[2].m20 = dash;
 }
 
-extern "C" int strcmp(const char* a, const char* b);
 
 // inferred: rotation of a node pose (name invented; read through an inline, found with the Val_unk probe)
 static inline atn::Quaternion_unk RotOf_unk(const atn::MotionBuffer& node) {
@@ -750,33 +720,6 @@ void Em403WarLion::fn_803256F8(atn::MotionBuffer* nodes, int count) {
             }
         }
     }
-}
-
-// inferred: m = m * rotation(r) z, y, x (as in game/MapPartsModel.cpp; name invented)
-static inline atn::Matrix3x4& MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
 }
 
 // inferred: turns the neck with the lean and the waist with m14B4 (node matrix callback)
@@ -827,11 +770,6 @@ void Em403WarLion::fn_803258D4(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk)
     }
 }
 
-// inferred: node position (as in game/Em205Ogre.cpp; name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 // inferred: copies through VecAssign_unk, the radius in a local and m620 doubled in place (as QuadrupedTask)
 // inferred: places the collision capsule along the body (own version of CharaTask::vf20)
 void Em403WarLion::vf20() {
@@ -839,7 +777,7 @@ void Em403WarLion::vf20() {
     m620 *= 2.0f;
     atn::Vector3 ofs(0.0f, 0.0f, -10.0f);
     atn::Matrix3x4 m;
-    MakeRotationZYX_unk(m, mRot);
+    SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &ofs, &ofs);
     m614 = mPos + m5A4 + ofs;
     m614.y += m620;
@@ -1131,19 +1069,6 @@ void Em403WarLion::fn_80327E78() {
     }
 }
 
-// inferred: difference of angles in degrees in [-180, 180] (as in game/Em201ZanGurg.cpp; name invented)
-static inline float AngleDiffDeg_unk(float a, float b) {
-    float d = a - b;
-    d = fmod(57.295776f * d, 360.0);
-    if (d > 180.0f) {
-        d -= 360.0f;
-    }
-    if (d < -180.0f) {
-        d += 360.0f;
-    }
-    return d;
-}
-
 // inferred: roar (state 8): turns towards the target, then attacks with bullet 0x672
 // inferred: the maximum turn is 2 degrees through DegToRad_unk (a literal goes first in the fmuls)
 void Em403WarLion::fn_80327EF0() {
@@ -1404,12 +1329,6 @@ void Em403WarLion::fn_8032943C() {
     }
 }
 
-// inferred: linear interpolation with the step first (fadds of the step and the start; atn::Lerp_unk adds
-// them the other way)
-static inline atn::Vector3 WarLionLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
 void Em403WarLion::fn_80329744() {
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
@@ -1435,7 +1354,7 @@ void Em403WarLion::fn_80329744() {
             } else {
                 t = MIN(1.0f, (mMotion.mTracks[0].m08 - 22.0f) / (end - 22.0f));
             }
-            mPos = WarLionLerp_unk(m1574, m1580, t);
+            mPos = LerpTo_unk(m1574, m1580, t);
         } else if (m14C4 == 0) {
             m14C4 = 1;
         } else {
@@ -1529,7 +1448,6 @@ void Em403WarLion::vfEC() {
     }
 }
 
-extern "C" PlayerManager* lbl_8087F8A0;
 // codegen: first player through an inline (registers of fn_80329ED8; name invented)
 static inline PlayerTask* FirstOf_unk(PlayerManager* players) {
     return players->mHead;

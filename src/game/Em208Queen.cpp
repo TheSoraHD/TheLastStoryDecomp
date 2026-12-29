@@ -21,14 +21,14 @@
 #include "game/GameScene.h"
 #include "atn/TextTable_unk.h"
 #include "sdk/mtx.h"
+#include "game/PlayerManager.h"
+#include "atn/Util_unk.h"
+#include "game/SkillEffectManager.h"
+#include "game/VecHelpers_unk.h"
 
 // inferred: debug menu entries (as in game/Em101LittleZesya.cpp)
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" atn::Vector3 lbl_807C7030;              // inferred: zero vector
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" int rand();
 extern "C" double acos(double x);
-extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 struct GameTask;
 // inferred: kind and value of a damage record (inline; name invented)
@@ -36,25 +36,16 @@ inline void SetDamage_unk(DamageResult_unk& damage, int kind, int value) {
     damage.mType = kind;
     damage.mDamage = value;
 }
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" GameConfig_unk* lbl_8087F0A8;
-// inferred: debug drawing (lbl_8087EEB0, as in gmk/Brazier.cpp)
 // inferred: camera and projection to the screen (as in MP/D2AMpMenuCockpit.cpp)
-// inferred: panes of a d2anime layout (as in include/MP/D2AMpMenu_unk.h)
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
 
 // inferred: skill effects (as in gmk/HealPoint.cpp); the callback is empty here
 struct SkillEffect;
 class SkillEffectManager;
-extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
                                    const atn::Vector3* pos, const atn::Vector3* rot,
                                    boost::function<void(SkillEffect*)> callback, float rate);
-extern "C" GameTask* lbl_8087F430;
 
 // inferred: offset of the point hit by the cannon shots (same values as chr/ControlCannonLift.cpp)
 static atn::Vector3 sShotOffset_unk(3.882f, 98.679f, 10.846f);
@@ -107,9 +98,6 @@ inline void Em208Queen::FaceTarget_unk() {
     mRot = d.ToRotationZ_unk();
 }
 
-inline int HpLeft_unk(CharaStatus* status) {
-    return (int)status->m04 - 1;
-}
 inline atn::D2A_Task* GetSlash_unk(Em208Queen* queen) {
     return queen->m1540;
 }
@@ -118,13 +106,6 @@ static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* nam
 }
 static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-inline void SetSlashText_unk(Em208Queen* queen, const char* name, const wchar_t* text) {
-    SetPaneText_unk(&GetSlash_unk(queen)->mData.m10, name, text);
-}
-// inferred: node position (name invented, as in game/Em205Ogre.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 // inferred: the shots of the cannons (bullets 2000 and 2009); name invented
 inline bool IsCannonShot_unk(HitMsg_unk* msg) {
@@ -188,32 +169,6 @@ inline void Em208Queen::PlayMotion_unk(int motion) {
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, motion, 0.0f, 0, 0, 1, 0.1f);
-}
-
-// inferred: identity rotated by z, y and x (as ChaserRotZYX_unk of game/ChaserNpc.cpp; name invented)
-inline void QueenRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (rot.z != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.y != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.x != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
 }
 
 // inferred: identity rotated around y (name invented)
@@ -343,8 +298,7 @@ void Em208Queen::vf10() {
 }
 
 // inferred: layout of a task, through its data (names invented)
-static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) { return &data->m10; }
-static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) { return LayoutOf1_unk(&task->mData); }
+static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) { return &task->mData.m10; }
 void Em208Queen::vf14() {
     fn_80149A30();
     if (mC58.mC0 != 0) {
@@ -452,7 +406,7 @@ void Em208Queen::vf20() {
     m620 = m5B0;
     atn::Vector3 down(0.0f, 0.0f, -10.0f);
     atn::Matrix3x4 m;
-    QueenRotZYX_unk(m, mRot);
+    SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &down, &down);
     m614 = mPos + m5A4 + down;
     m614.y += m620;
@@ -636,22 +590,6 @@ void Em208Queen::fn_802CA490() {
     }
 }
 
-// inferred: names invented
-inline atn::Vector3 Em208Queen::GetFrontPoint_unk() {
-    Mtx m;
-    PSMTXRotRad(m, 'y', mRot.y);
-    atn::Vector3 front;
-    front = atn::Vector3(0.0f, 15.0f, 40.0f);
-    PSMTXMultVec(m, &front, &front);
-    return mPos + front;
-}
-inline atn::Vector3 Em208Queen::GetShotPoint_unk() {
-    Mtx m;
-    PSMTXRotRad(m, 'y', mRot.y);
-    atn::Vector3 offset = sShotOffset_unk;
-    PSMTXMultVec(m, &offset, &offset);
-    return mPos + offset;
-}
 // inferred: `o` turned by the matrix (name invented)
 static inline atn::Vector3 TurnB_unk(Mtx m, const atn::Vector3& o) {
     atn::Vector3 v;
@@ -964,9 +902,6 @@ void Em208Queen::vfEC() {
 static inline atn::Vector3 Scale_unk(const atn::Vector3& v, float t) {
     float k = t;
     return atn::Vector3(v.x * k, v.y * k, v.z * k);
-}
-static inline atn::Vector3 Step_unk(const atn::Vector3& to, const atn::Vector3& from, float t) {
-    return Scale_unk(to - from, t);
 }
 void Em208Queen::fn_802CC19C(int arg, atn::Vector3 pos) {
     SetState_unk(7);
