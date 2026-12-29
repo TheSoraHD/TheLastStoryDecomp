@@ -39,30 +39,21 @@
 #include "game/MapTask.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" int rand();
 extern "C" double sqrt(double x);
 extern "C" double acos(double x);
-extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 // inferred: field (lbl_8087F430): camera taken by the boss (m8A0/m4D8/m97C, as in game/EnemyTrista.cpp)
 class GameScene;
 #include "game/GameCameraSetMode_unk.h"
-extern "C" GameTask* lbl_8087F430;
 extern "C" GameTask* fn_80121F00(); // inferred: field accessor
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 BattleTask* fn_8013A194(); // inferred: bullet manager (returns lbl_8087F048)
 extern "C" atn::EffFile* fn_800EFD04(int id); // inferred: effect resources of a bullet
 extern "C" atn::EfpFile* fn_800EFDA0(int id);
@@ -71,32 +62,22 @@ extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
 extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg); // inferred: fn_80232B7C(owner, arg)
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int a, int b, int c, float scale);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume); // 3D sound
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" GameUI* lbl_8087F490; // inferred: game UI
 extern "C" double tan(double x);
 extern "C" double atan(double x);
 #include "atn/Xsca_unk.h"
-// inferred: item manager (Inventory::instance_, as in gmk/RandomMerchant.cpp) and the equipment slots of a player
 // inferred: weak copy of an accessor of game/EnemyQuarkSecond (bit 31 of the word at 8 of a model
 // part); name kept
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // codegen: weak copies of small inline helpers of other files, called out of line because vf0C is over
 // the inline budget (names kept)
 extern "C" PlayerManager* fn_8000D9E8();
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager                  // inferred: player manager
 // codegen: more weak copies of small inline helpers called out of line by vf10 (names kept)
 extern "C" float fn_8029F3AC(CharaStatus* status);               // inferred: hit point ratio
 extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr); // inferred: first player
 extern "C" CharaTask* fn_802A4094(CharaTask* chara);             // inferred: next player
 extern "C" int fn_80267B28(CharaTask* chara);                    // inferred: returns m560
 class EnemyQuarkStand;
-// inferred: stores a pair in CharaStatus::m2CC (weak copy in game/EnemyQuarkSecond.cpp)
-extern "C" HitInfo_unk* fn_80219E6C(int id);
 
 // inferred: inline constructors of the helper members (weak copies 0x8034585C-0x803458E0)
 inline QuarkStandState_unk::QuarkStandState_unk()

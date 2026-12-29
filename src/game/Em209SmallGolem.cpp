@@ -14,29 +14,16 @@
 #include "atn/Lerp_unk.h"
 #include "game/GameTask.h"
 #include "atn/EffectManager.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 // inferred: character data by name (game/CharaTask.cpp declares it with an int id; same C symbol)
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
-// inferred: debug menu entries (as in game/Em101LittleZesya.cpp and game/NewCampPartsHint.cpp)
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 
-// inferred: field (lbl_8087F430) and its event counters (as in gmk/Coffin.cpp)
-extern "C" GameTask* lbl_8087F430;
-extern "C" PlayerManager* lbl_8087F8A0;
-extern "C" GameUI* lbl_8087F490;
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg, int arg2, float volume); // inferred: plays a sound
 #include "game/GameConfig_unk.h"
-extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: settings (pad at 0x48C)
 struct HomingParam_unk;
 // inferred: hint of the HUD (GameUI::m764) built as a temporary (name invented)
 struct GolemUIHint_unk : public GameUIElem1C_unk {
@@ -529,7 +516,6 @@ inline void Em209SmallGolem::FaceTarget_unk() {
     }
     mRot = d.ToRotation_unk();
 }
-
 
 
 // inferred: chooses the next attack (state 8 close to the target, else the needles)

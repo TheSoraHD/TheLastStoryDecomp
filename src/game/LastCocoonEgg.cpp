@@ -21,12 +21,9 @@
 
 #include "math/Color4f_unk.h"
 #include "atn/ColorU32_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameTask* lbl_8087F430;
+#include "game/PlayerManager.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
 // inferred: shakes the camera of the field keeping the parity of the frame (as gmk/ShakeCamera)
 static inline void Shake_unk(GameTask* field, int frame, float x, float y) {
     field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
@@ -36,8 +33,6 @@ static inline void Shake_unk(GameTask* field, int frame, float x, float y) {
 }
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); // inferred: a + b
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: sets flags of the parameters (weak copy of other files, as in game/Em201ZanGurgFinal.cpp)
 extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flags) {
     param->m9C |= flags;

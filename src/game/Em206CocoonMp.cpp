@@ -22,33 +22,18 @@
 #include "game/GameConfig_unk.h"
 #include "gmk/Lemon.h"
 #include "game/GameSceneFind_unk.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); // inferred: a + b
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" GameTask* lbl_8087F430;
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double cos(double x);
 extern "C" double sin(double x);
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: multiplayer session (lbl_8087F610, as in game/Em204MulueMp.cpp)
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610;
 
 // inferred: damage spheres of the body (table lbl_80746964; names invented)
 struct CocoonSphereDef_unk {
@@ -557,9 +542,6 @@ void Em206CocoonMp::vf54() {
     }
 }
 
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings
 
 // inferred: helpers of the walk (names invented)
 static inline float FrameTime_unk() {

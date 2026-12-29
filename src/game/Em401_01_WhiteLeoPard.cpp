@@ -20,6 +20,7 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "game/PlayerManager.h"
 
 // inferred: event flags counted by fn_8031FE4C (lbl_80749898) and route places of the retreat
 // (lbl_807498A4)
@@ -56,10 +57,6 @@ Em401_01_WhiteLeoPard::Em401_01_WhiteLeoPard(atn::Task* parent, const EnemyInfo_
 
 Em401_01_WhiteLeoPard::~Em401_01_WhiteLeoPard() {}
 
-extern "C" GameTask* lbl_8087F430;
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
 
@@ -159,7 +156,6 @@ struct LeoColor_unk {
     float r, g, b, a;
 };
 extern "C" double sin(double x);
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: pulses the alpha of the "em405_efc" material every 120 frames; draws the view fan in debug
 void Em401_01_WhiteLeoPard::vf14() {
@@ -253,14 +249,10 @@ __declspec(noinline) void Em401_01_WhiteLeoPard::fn_8031FD34(HitMsg_unk* msg) {
     }
 }
 
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 extern "C" int rand();
 extern "C" double sqrt(double x);
 extern "C" double cos(double x);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: GameScene::FindPlace_unk with the array read inside the loop through operator[]

@@ -27,9 +27,10 @@
 #include "game/DamageResult_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/GameScene.h"
+#include "game/PlayerManager.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" GameTask* lbl_8087F430;
 // inferred: shakes the camera of the field keeping the parity of the frame (as gmk/ShakeCamera)
 static inline void Shake_unk(GameTask* field, int frame, float x, float y) {
     field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
@@ -37,8 +38,6 @@ static inline void Shake_unk(GameTask* field, int frame, float x, float y) {
     field->mCamera.mShake.mWidth = x;
     field->mCamera.mShake.mHeight = y;
 }
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: nodes of the hit spheres (vf50, vf54)
 static const char* const sSphereNodes_unk[3] = {"head", "waist", "spine"};
@@ -61,7 +60,6 @@ static const QuadCapsule_unk sQuadCapsules_unk[5] = {
 static float sAngle_unk = atn::DegToRad_unk(50.0f);
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" float PSVECSquareMag(const atn::Vector3* v);
 
 // inferred: as in game/CharaTask.cpp (names invented)
 static inline float GetMotionLength_unk(atn::Model* model, int id) {
@@ -83,7 +81,6 @@ static inline float Clamp01_unk(float x) {
 static inline float LengthSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
-
 
 
 struct HitResult_unk;
@@ -111,9 +108,6 @@ static const QuadPlace_unk sQuadPlaces[10] = {
 };
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: plays an effect on the model with the default color and scale (as in game/LastCocoonEgg.cpp)
 static inline void PlayEfp_unk(atn::EfpFile* efp, void* model) {
     atn::Vector3 pos;
@@ -128,8 +122,6 @@ static inline void PlayEfp_unk(atn::EfpFile* efp, void* model) {
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: ray test
 
 // inferred: GameScene::FindPlace_unk on the field table with the array read inside the loop
 // (as in game/Em208Queen.cpp)
@@ -156,7 +148,6 @@ inline void LastCocoonQuadruped::SetMode_unk(int mode) {
 }
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); // inferred: a + b
 // inferred: node callbacks of the model (as in game/CharaTask.cpp and game/Em403WarLion.cpp)
 typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
                         std::allocator<boost::function_base> >
@@ -577,7 +568,6 @@ void LastCocoonQuadruped::fn_80461838() {
 }
 
 
-extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings (m030: frames per second)
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 

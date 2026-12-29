@@ -20,16 +20,14 @@
 #include "game/DamageResult_unk.h"
 #include "game/GameScene.h"
 #include "atn/TextTable_unk.h"
+#include "game/PlayerManager.h"
+#include "atn/Util_unk.h"
+#include "game/SkillEffectManager.h"
 
 // inferred: debug menu entries (as in game/Em101LittleZesya.cpp)
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" atn::Vector3 lbl_807C7030;              // inferred: zero vector
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" double acos(double x);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 struct GameTask;
 // inferred: kind and value of a damage record (inline; name invented)
@@ -37,25 +35,16 @@ inline void SetDamage_unk(DamageResult_unk& damage, int kind, int value) {
     damage.mType = kind;
     damage.mDamage = value;
 }
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" GameConfig_unk* lbl_8087F0A8;
-// inferred: debug drawing (lbl_8087EEB0, as in gmk/Brazier.cpp)
 // inferred: camera and projection to the screen (as in MP/D2AMpMenuCockpit.cpp)
-// inferred: panes of a d2anime layout (as in include/MP/D2AMpMenu_unk.h)
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
 
 // inferred: skill effects (as in gmk/HealPoint.cpp); the callback is empty here
 struct SkillEffect;
 class SkillEffectManager;
-extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
                                    const atn::Vector3* pos, const atn::Vector3* rot,
                                    boost::function<void(SkillEffect*)> callback, float rate);
-extern "C" GameTask* lbl_8087F430;
 
 // inferred: offset of the point hit by the cannon shots (same values as chr/ControlCannonLift.cpp)
 static atn::Vector3 sShotOffset_unk(3.882f, 98.679f, 10.846f);

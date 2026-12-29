@@ -23,29 +23,18 @@
 #include "game/GameSceneFind_unk.h"
 
 #include "game/GameCameraSetMode_unk.h"
-extern "C" GameTask* lbl_8087F430;
-extern "C" GameConfig_unk* lbl_8087F0A8;
+#include "game/PlayerManager.h"
+#include "atn/EffectApi_unk.h"
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 // inferred: name table of the field (lbl_8087F430 + 0x54F4) (as in game/CharaTask.cpp)
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
 #include "math/Color4f_unk.h"
 
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data
 extern "C" double acos(double x);
-extern "C" double fmod(double x, double y);
 extern "C" double sqrt(double x);
 extern "C" double sin(double x);
 extern "C" int rand();
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 // inferred: angle wrap to [-180, 180] (name invented)
 static inline float WrapDeg_unk(float deg) {
     float d = fmod(deg, 360.0);
@@ -57,12 +46,7 @@ static inline float WrapDeg_unk(float deg) {
     }
     return d;
 }
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" float PSVECMag(const atn::Vector3* v);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
 
 // inferred: scale of the effects of the egg (initialized by the __sinit at 0x802C7BC8)
 static atn::Vector3 sEffectScale_unk(1.2f, 1.2f, 1.2f);
@@ -242,7 +226,6 @@ static const EggWave_unk sWaves_unk[3] = {
     {103, {107, 108, 109}},
 };
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // codegen: helpers of the flight matrix of the egg (names invented). The stack of the original keeps the matrices of
 // each step in order of appearance, so every step is an inline of its own
@@ -1182,7 +1165,6 @@ void Em206EggMonster::vf54() {
 // inferred: segment against sphere test; the segment is the camera eye and its point at 800 (contiguous in the original)
 extern "C" int fn_80051B70(const Segment_unk* line, const atn::Vector3* sphere);
 extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 #include "game/AimResult_unk.h"
 
@@ -1360,7 +1342,6 @@ __declspec(noinline) int Em206EggMonster::fn_802C69BC() {
     return 0;
 }
 
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: flight of the thrown egg (m14F4): it explodes after m14D8 frames, sticks to the character it
 // hits or stays where it falls on the ground

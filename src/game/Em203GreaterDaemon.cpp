@@ -22,22 +22,19 @@
 #include "game/DamageResult_unk.h"
 #include "game/GameSceneFind_unk.h"
 #include "atn/TextTable_unk.h"
+#include "game/PlayerManager.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
 
 // codegen: empty release assert (some state functions of the original are not auto-inlined)
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 // inferred: input state of the field (as in game/EnemyJill.cpp); the rumble block at 0x900
 inline void SetCameraLookPos_unk(GameCamera& camera, const atn::Vector3& pos) {
     camera.mTarget.mPos = pos;
 }
-// inferred: input of the field (weak copy 0x80122550 of another file)
 // inferred: starts a rumble (weak copy 0x8028CFB8, also called by Em309Ghoul and EnemyQuarkSecond)
 // codegen: the empty asserts (release build) only count for the inline budget: with them fn_8028CB38 goes over
 // it and calls every inline out of line, as the original (about 130-150 are needed; the original had
@@ -50,24 +47,16 @@ extern "C" inline void fn_8028CFB8(GameCamera* input, int frames, float a, float
     input->mShake.mFrame = input->mShake.mFrame % 2;
     input->mShake.mHeight = b;
 }
-extern "C" GameTask* lbl_8087F430;
 // inferred: field accessor (weak copy 0x80121F00 of another file)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 // inferred: player manager accessor (weak copy 0x8000D9E8 of another file)
 extern "C" CharaManager<PlayerTask>* fn_8000D9E8();
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" atn::Vector3 lbl_807C7030;              // inferred: zero vector
 extern "C" double sqrt(double x);
 extern "C" int rand();
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: skill effect manager (class unknown, as in gmk/HealPoint.cpp)
 class SkillEffect;
@@ -82,7 +71,6 @@ extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferr
 extern "C" inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
-// inferred: debug drawing (lbl_8087EEB0, as in gmk/Brazier.cpp)
 // inferred: accessors of IntVector_unk (weak copies 0x800E0AA8/0x800E0AB0 of atn/WordWrap_unk.cpp)
 extern "C" inline unsigned int fn_800E0AA8(const IntVector_unk* v) {
     return v->mSize;
@@ -125,8 +113,6 @@ extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
     }
     return m;
 }
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
@@ -134,8 +120,6 @@ inline ColliManager_unk* fn_801404F8() {
 inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
 }
-// inferred: sets CharaTask::m560 (weak copy 0x801C0730 of another file)
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 // inferred: weak copies 0x800F7FA0 and 0x800F7FA8 of another file (as in game/EnemyQuarkSecond.cpp)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
@@ -147,7 +131,6 @@ extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mod
 #include "math/Color4f_unk.h"
 struct HomingParam_unk;
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: homing parameters with their defaults (the constants are pooled before the values set by
 // the callers); name invented

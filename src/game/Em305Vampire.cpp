@@ -14,28 +14,17 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" int atoi(const char* s);
 extern "C" double strtod(const char* str);
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
-// inferred: debug menu entries (as in game/CharaTask.cpp and game/NewCampPartsHint.cpp)
 
 // inferred: plays an effect on the model (same as in Em305VampireMp.cpp)
 static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
@@ -55,15 +44,11 @@ static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-
-extern "C" GameTask* lbl_8087F430;
 
 // inferred: multiplayer session (lbl_8087F610), as in Em305VampireMp.cpp
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610;
 
 // inferred: size of a list by reference, and clear() of MSL written with it (names invented)
 template <class V>

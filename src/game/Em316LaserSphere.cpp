@@ -25,6 +25,10 @@
 #include "atn/ColliBase.h"
 #include "macros.h"
 #include "game/BattleTask.h"
+#include "game/PlayerManager.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
 
 namespace std {
 // codegen: insertion of one pointer (weak copy 0x8031ACC0): the steps of vector<T>::__insert_one_unk of std/vector.h. The
@@ -77,32 +81,18 @@ Em316LaserSphere** LaserVector_unk::__insert_one_unk(Em316LaserSphere** pos, Em3
 } // namespace std
 
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-// inferred: debug menu entries (as in game/CharaTask.cpp)
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 // inferred: state (6, 0x8C) = the player reflecting the laser (chr::ControlReflectLaser); accessors of the
 // character and its control (weak copies 0x80318F90, 0x80319998)
 extern "C" inline chr::ControlBase* fn_80318F90(CharaTask* chara) {
     return chara->mControl.get();
 }
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: sound effects of the sphere (laser, laser end, ?, death); name invented
 static const char* const sSounds_unk[] = {"SE_EM601_006", "SE_EM601_002", "SE_EM601_006", "SE_EM601_004"};
@@ -142,7 +132,6 @@ inline int IsZero3_unk(const atn::Vector3& v) {
 }
 
 #include "math/Color4f_unk.h"
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 // inferred: plays `efp` on `model` with default placement (as CoffinEffect_unk of game/Em315Coffin.cpp)
 inline void LaserEffect_unk(atn::EfpFile* efp, atn::Model* model) {
@@ -816,8 +805,6 @@ void Em316LaserSphere::fn_80318F9C() {
     }
 }
 
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
 void Em316LaserSphere::vfEC() {
     if (m14C0 >= 30) {
@@ -1050,7 +1037,6 @@ void Em316LaserSphere::fn_80319C90() {
     lbl_8087F3C0->fn_8023A680(&m15A8, -1, 5, &m15E8, 0, 0, 0, 0, -1, 1, 1.0f);
 }
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 void Em316LaserSphere::fn_8031A484() {
     int zero = 0;

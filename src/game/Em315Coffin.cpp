@@ -10,25 +10,18 @@
 #include "atn/ColliBase.h"
 #include "atn/Lerp_unk.h"
 #include "atn/EffectManager.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" CharaRes_unk* fn_80204E04(int type, int arg);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
 // codegen: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
 
 class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 #include "game/GameConfig_unk.h"
 extern "C" GameConfig_unk* fn_800F52F8();
 BattleTask* fn_8013A194();
@@ -37,15 +30,12 @@ extern "C" int fn_80267B28(CharaTask* chara); // inferred: returns m560
 extern "C" atn::RenderConfig* fn_802F0990(); // inferred: returns lbl_8087EFA8
 extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
 extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg); // inferred: fn_80232B7C(owner, arg)
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int a, int b, int c, float scale);
 ColliManager_unk* fn_801404F8();
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 // inferred: color as four floats (as ColorF_unk in game/Em305VampireMp.cpp)
 struct ColorF_unk {

@@ -1,14 +1,8 @@
 #include "game/Em002Skelton.h"
 #include "atn/EffectManager.h"
+#include "atn/EffectApi_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" void fn_80232B7C(const void* owner, int group);
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 // inferred: parameters of fn_8003EA3C (defined in CharaTask.cpp)
 struct HitParam_unk;
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters

@@ -8,15 +8,10 @@
 #include "game/BattleTask.h"
 
 extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" double sqrt(double x);
 // inferred: bullets (as in gmk/LandMine.cpp)
 class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 EnemySeaLizerd::EnemySeaLizerd(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(120), m14C0(0), m14C4(0), m14C8(2), m14CC(0), m14D0(0),

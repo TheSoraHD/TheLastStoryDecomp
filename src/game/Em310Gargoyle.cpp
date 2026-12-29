@@ -13,10 +13,9 @@
 #include "game/GameTask.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
 
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" GameTask* lbl_8087F430;
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 // inferred: per type data, indexed by type - 0x385
 // inferred: data of each type (.data of this unit; the offsets mOfs are zero in the original, so they are left out)
 extern "C" {
@@ -26,13 +25,7 @@ Em310Gargoyle::Data_unk lbl_80787F68[3] = {
     {0x387, 0xCB, 0xCE, 0xC9, 0xD3, 0x4B1, 0x4B2, 0x4B3, 0x4B4, 0x4B5, {{0x4BB, 0x4BC}, {0x4C5, 0x4C6}, {0x4CF, 0x4D0}, {0x4D9, 0x4DA}}},
 };
 }
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
 // inferred: node position (name invented, as in game/Em205Ogre.cpp)
 static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
@@ -205,11 +198,8 @@ extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferr
 #include "game/U16Table_unk.h"
 // inferred: fn_8010A308 moves a hit capsule (as in game/EnemySeaLizerd.cpp)
 class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: wraps an angle to [-180, 180] (0x802A7910 of game/Em204Mulue.cpp; constants not in this pool)
 extern "C" float fn_802A7910(float deg);
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data by id
 // inferred: bullet manager accessor (CharaTask.cpp) and bullet launcher (as in game/Em203GreaterDaemon.cpp)
 BattleTask* fn_8013A194();
 struct HomingParam_unk;
@@ -852,7 +842,6 @@ void Em310Gargoyle::vf20() {
     dir += from;
     SetCapsule_unk(mColli, from, dir, m620);
 }
-
 
 
 // inferred: one damage sphere on the collision sphere

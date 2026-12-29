@@ -1,4 +1,5 @@
 #include <stdarg.h>
+#include "atn/Util_unk.h"
 #include "std/string_members.h"
 
 // Text and hash utilities of the engine: string to int/float (char and wide), CRC-32 hashes,

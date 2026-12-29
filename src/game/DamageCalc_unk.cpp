@@ -16,9 +16,7 @@
 // Everything below is inferred from the damage computation (0x8003EA3C..0x80041A80); names invented.
 
 extern "C" int rand();
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
 extern "C" void* fn_800EFC64(int id);         // inferred: effect of a skill (game/BattleEfp_unk.cpp)
 
 // inferred: skill effect manager (as in gmk/HealPoint.cpp)
@@ -29,21 +27,10 @@ extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* us
                                     const atn::Vector3* pos, const atn::Vector3* rot,
                                     boost::function<void(SkillEffect*)> callback, float rate);
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-
-extern "C" GameTask* lbl_8087F430;
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
-// inferred: collision world (lbl_8087EE98)
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
 #include "atn/net/Manager.h"
-extern "C" atn::net::Manager* lbl_8087F628;
 
 #include "MP/Manager2.h"
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 
 #include "game/HitEvent_unk.h"
 

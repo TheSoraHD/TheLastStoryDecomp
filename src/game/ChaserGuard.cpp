@@ -19,6 +19,8 @@
 #include "game/GameSceneFind_unk.h"
 #include "game/GameConfig_unk.h"
 #include "game/ChaseManager.h"
+#include "game/PlayerManager.h"
+#include "atn/Util_unk.h"
 
 namespace std {
 // codegen: push_back of the target ids (ChaserGuard::ChaserGuard): the steps of std/vector.h, but the first
@@ -46,32 +48,18 @@ inline void vector<int>::__insert_realloc_unk(size_type n, const int& x) {
 }
 } // namespace std
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 extern "C" double acos(double x);
 extern "C" double fabs(double x);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" GameTask* lbl_8087F430;
-extern "C" GameUI* lbl_8087F490; // inferred: the HUD (fn_803E3BE8 shows a message)
 #include "math/Color4f_unk.h"
-extern "C" ChaseManager* lbl_8087F098;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: accessor (the original computes the address of the parameters once and reuses it)
 inline GameConfig4DC_unk* GetChaseParam_unk() {
     return &lbl_8087F0A8->m4DC;
 }
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 // inferred: debug drawing (lbl_8087EEB0), font (lbl_8087EEC8) and camera (atn::RenderManager::instance_)
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg, int arg2, float volume); // inferred: plays a sound
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 // inferred: front direction for a rotation around y (as in CharaTask.cpp)
 static inline atn::Vector3 GetFrontOf_unk(Mtx m, CharaTask* chara) {

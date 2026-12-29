@@ -9,7 +9,6 @@
 #include "game/AiTarget.h"
 
 extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 // inferred: same helper as in game/CharaTask.cpp
 static inline float LengthSq_unk(const atn::Vector3& v) {
@@ -17,7 +16,6 @@ static inline float LengthSq_unk(const atn::Vector3& v) {
 }
 #include "game/U16Table_unk.h"
 
-extern "C" GameTask* lbl_8087F430;
 // inferred: the route manager of the town walkers is the AI manager (lbl_8087EE68, game/AiTarget.h)
 
 CrowdSimulation* CrowdSimulation::sInstance;

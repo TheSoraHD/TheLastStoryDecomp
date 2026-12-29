@@ -23,15 +23,12 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "game/PlayerManager.h"
 
 // inferred: node position (as in game/Em205Ogre.cpp; name invented)
 static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
-extern "C" GameTask* lbl_8087F430;
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 // inferred: node pose (as in game/Em403WarLion.cpp)
 #include "atn/MotionBuffer.h"
@@ -44,15 +41,11 @@ typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::
 extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 
 extern "C" void fn_8031F2A4(atn::Model* model, boost::function<void(atn::MotionBuffer*, int)> callback);
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 extern "C" int rand();
 extern "C" double sqrt(double x);
 extern "C" double sin(double x);
 extern "C" double cos(double x);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em208Queen.cpp)
@@ -71,10 +64,6 @@ static inline float LengthXZ_unk(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
 
-
-
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 QuadrupedTask::QuadrupedTask(atn::Task* parent, void* data)
     : EnemyTask(parent, data), m14B0(0.0f, 0.0f, 0.0f), m1564(0) {

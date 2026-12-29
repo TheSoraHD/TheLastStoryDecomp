@@ -7,15 +7,7 @@
 #include "game/FriendManager.h"
 #include "game/GimmickCommon.h"
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-// inferred: field (lbl_8087F430); the event flags are read with fn_80370A78 and written with fn_80370AE4
-extern "C" GameTask* lbl_8087F430;
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: length
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 
 // inferred: plays an effect on the model (name invented)
 static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {

@@ -27,6 +27,7 @@
 #include "math/VecAssign_unk.h"
 #include "std/vector_vec3_unk.h"
 #include "game/GameSceneFind_unk.h"
+#include "atn/EffectApi_unk.h"
 
 // inferred: circuit of the war lion around the arena: place id and two flags (names invented)
 struct WarLionPlace_unk {
@@ -39,20 +40,14 @@ extern "C" const WarLionPlace_unk lbl_80749B00[10] = {
     {0x260, 0, 1}, {0x25B, 1, 0}, {0x25F, 0, 1}, {0x25C, 1, 0}, {0x25E, 0, 1},
 };
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: weak getter 0x8013C504 of game/CharaTask.cpp, inlined here where the budget allows
 inline GameScene* GameTask::fn_8013C504() {
     return m10D8;
 }
-extern "C" GameTask* lbl_8087F430;
 // inferred: field accessor (weak copy 0x80121F00, as in game/EnemyJill.cpp)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 // inferred: length of a motion, 30 frames when it is missing (as in game/CharaTask.cpp); name invented
@@ -72,18 +67,9 @@ static inline float Clamp01_unk(float x) {
     }
     return x;
 }
-extern "C" HitInfo_unk* fn_80219E6C(int id);
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
 #include "atn/Copy_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: collision world and its ray tests (as in gmk/Cannonball.cpp)
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 ColliManager_unk* fn_801404F8();
 
 // inferred: plays an effect on the model (name invented, as in game/Em002Skelton.cpp)
@@ -714,7 +700,6 @@ void Em403WarLion::vf24() {
 }
 
 extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
-extern "C" int strcmp(const char* a, const char* b);
 
 // inferred: rotation of a node pose (name invented; read through an inline, found with the Val_unk probe)
 static inline atn::Quaternion_unk RotOf_unk(const atn::MotionBuffer& node) {
@@ -1531,7 +1516,6 @@ void Em403WarLion::vfEC() {
     }
 }
 
-extern "C" PlayerManager* lbl_8087F8A0;
 // codegen: first player through an inline (registers of fn_80329ED8; name invented)
 static inline PlayerTask* FirstOf_unk(PlayerManager* players) {
     return players->mHead;

@@ -7,26 +7,17 @@
 #include "std/string_members.h"
 #include "game/GameTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "atn/EffectApi_unk.h"
 
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" GameTask* lbl_8087F430;
 // inferred: effects (as in game/Em002Skelton.cpp)
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 // codegen: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
 static inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
-extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 // inferred: result of a segment test (hit position at +4)
 #include "atn/ColliManager_unk.h"
 // inferred: weak getter of the collision world

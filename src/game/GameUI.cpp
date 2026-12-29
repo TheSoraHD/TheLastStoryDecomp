@@ -88,7 +88,6 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: message table (lbl_8087F1E4, as in game/MenuCommonTask.cpp)
 extern "C" const wchar_t lbl_808813D0;
 #include "atn/TextTable_unk.h"
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: item data of an id, null for 0 (name invented)
 inline ItemParamEntry_unk* GetItem_unk(int id) {
     return id > 0 ? fn_80211480(id) : 0;

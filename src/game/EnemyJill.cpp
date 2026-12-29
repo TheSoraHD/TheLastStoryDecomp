@@ -16,18 +16,14 @@
 #include "game/BattleTask.h"
 #include "game/GameUI.h"
 #include "game/GameChoiceWindow.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" HitInfo_unk* fn_80219E6C(int id);
-// inferred: debug menu entries (as in gmk/SwingObject.cpp)
 #include "atn/RenderSetting_unk.h"
 #include "atn/Lerp_unk.h"
 #include "chr/ControlAttackBase.h"
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 // codegen: const info (the load of info->m20 is scheduled into the prologue only through a const pointer)
 EnemyJill::EnemyJill(atn::Task* parent, const EnemyInfo_unk* info)
@@ -160,15 +156,8 @@ void EnemyJill::fn_8032E3DC() {
     } while (csv.fn_8005BBF8());
 }
 
-extern "C" GameTask* lbl_8087F430;
 
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
 // inferred: plays an effect on the model (name invented, as in game/Em002Skelton.cpp)
 static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
@@ -205,7 +194,6 @@ extern "C" inline void fn_80266174(GameCamera* input, int value) {
 extern "C" inline void fn_8032EC94(int* p) {
     *p = 0;
 }
-extern "C" PlayerManager* lbl_8087F8A0;
 extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
@@ -406,9 +394,6 @@ int EnemyJill::fn_8032F0EC() {
 }
 
 // inferred: collision world and its ray test (as in game/EnemyTrista.cpp)
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: length
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 int EnemyJill::fn_8032F204() {
@@ -491,7 +476,6 @@ float EnemyJill::Stripped1_unk() {
     return 57.295776f * (rot.y - y);
 }
 
-extern "C" GameUI* lbl_8087F490;
 
 void EnemyJill::fn_8032F6A8() {
     if (m15B4.mCount == 0) {
@@ -982,7 +966,6 @@ void EnemyJill::fn_80331898() {
     }
 }
 
-extern "C" double fmod(double x, double y);
 
 // inferred: starts the absorb (state 16) unless the target is already held (names invented)
 inline void EnemyJill::StartAbsorb_unk() {

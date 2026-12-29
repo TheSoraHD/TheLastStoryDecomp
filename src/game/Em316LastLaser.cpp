@@ -17,33 +17,23 @@
 #include <boost/tokenizer.hpp>
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
+#include "game/PlayerManager.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: sets bits of CharaParam_unk::m9C (weak copy 0x802660FC, first emitted by game/Em201ZanGurgFinal)
 extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flag) {
     param->m9C |= flag;
 }
 
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
 class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 extern "C" int atoi(const char* s);
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: plays `efp` on `model` with default placement (as CoffinEffect_unk of game/Em315Coffin.cpp)
 inline void LastLaserEffect_unk(atn::EfpFile* efp, atn::Model* model) {
@@ -538,7 +528,6 @@ void Em316LastLaser::vfEC() {
 inline atn::Vector3 atn::Vector3::operator-() const {
     return atn::Vector3(-x, -y, -z);
 }
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: state 9: the laser sweeps from m150C along m1524 for 90 frames and hurts the character it hits (skill
 // 0x76E); then back to the wait with a new delay
@@ -629,7 +618,6 @@ inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: translation matrix by value, rotation and scale (weak copies of another file, as in
 // game/BattleTask.cpp)
