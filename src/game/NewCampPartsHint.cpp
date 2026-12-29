@@ -229,18 +229,12 @@ void NewCampPartsHint::vf14() {
     }
 }
 
-// inferred: clear() of the list with the size read through a const reference, as the MSL accessor (the
-// original keeps `size - size`); names invented
-static inline const unsigned int& SizeOf_unk(const NewCampTutorialList_unk& list) { return list.mSize; }
-static inline void ClearList_unk(NewCampTutorialList_unk& list) {
-    unsigned int n = SizeOf_unk(list);
-    list.mSize = SizeOf_unk(list) - n;
-}
-
 // inferred: rebuilds the list of the tutorials of the current category
 inline void NewCampPartsHint::ReadList_unk() {
     int kind = sCategories[mCategory].mKind;
-    ClearList_unk(mList);
+    const unsigned int& size = mList.mSize;
+    unsigned int n = size;
+    mList.mSize = size - n;
     int count = fn_8021F094();
     for (int i = 0; i < count; i++) {
         TutorialEntry_unk* tutorial = fn_8021F0D4(i);
