@@ -1479,7 +1479,7 @@ T* DataList_unk<T>::Add_unk(const char* name, int arg) {
 template <class T>
 T* DataList_unk<T>::AddSlow_unk(const char*, int n) {
     std::__vec_event_unk<T>::__reserve_more_unk(*this, n);
-    return mData;
+    return this->mData;
 }
 
 // codegen: never called (the linker removes it): see AllocLists_unk
