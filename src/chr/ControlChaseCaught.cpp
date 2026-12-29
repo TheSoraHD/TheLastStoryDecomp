@@ -17,6 +17,7 @@
 #include "math/VecNegate_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/PlayerManager.h"
+#include "chr/ControlHelpers_unk.h"
 
 // inferred: *this = *this * rot(axis, rad) (name invented, as in game/CharaTask.cpp)
 static inline void Rotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {
@@ -39,11 +40,6 @@ inline void SetRotation_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
     if (0.0f != rot.x) {
         Rotate_unk(mtx, 'x', rot.x);
     }
-}
-
-// inferred: `from` moved toward `to` by the fraction `t` (name invented)
-static inline atn::Vector3 Approach_unk(const atn::Vector3& from, const atn::Vector3& to, float t) {
-    return (to - from) * t + from;
 }
 
 

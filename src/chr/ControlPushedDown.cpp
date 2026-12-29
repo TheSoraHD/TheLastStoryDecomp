@@ -23,6 +23,7 @@ float lbl_8087DA44 = 0.5f; // inferred: side step speed at the end (.sdata, glob
 #include "atn/Segment_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/CharaPos_unk.h"
+#include "chr/ControlHelpers_unk.h"
 // inferred: segment against capsule test (nonzero on a hit)
 extern "C" int fn_80053BD0(void* out, const Segment_unk* seg, const atn::Vector3* capsule);
 
@@ -33,14 +34,6 @@ inline unsigned int GetFlag5_unk(const CharaTask* chara) {
 }
 
 
-// inferred: front direction of the character (name invented)
-static inline atn::Vector3 GetFrontDir_unk(CharaTask* chara) {
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx mtx;
-    PSMTXRotRad(mtx, 'y', chara->mRot.y);
-    PSMTXMultVec(mtx, &dir, &dir);
-    return dir;
-}
 
 static const char* const sSe[] = {"SE_BTCOM_041"};
 

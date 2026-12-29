@@ -20,6 +20,7 @@
 // inferred: finds the place where `chara` stands in the route tables
 
 #include "game/GameUI.h"
+#include "chr/ControlHelpers_unk.h"
 
 
 // inferred: plays an effect at the gimmick (name invented)
@@ -37,8 +38,6 @@ inline void PlayEfp2_unk(GimmickCommon* owner, atn::EfpFile* efp, int arg) {
     lbl_8087F3C0->mSystem.mLayer = 0;
 }
 
-// inferred: names invented
-static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }
 // inferred: direction behind a rotation around y (name invented)
 inline atn::Vector3 Back_unk(CharaTask* chara) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);

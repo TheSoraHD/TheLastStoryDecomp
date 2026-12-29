@@ -7,6 +7,7 @@
 #include "atn/Util_unk.h"
 #include "atn/FilePath_unk.h"
 #include <stdlib.h>
+#include "chr/ControlHelpers_unk.h"
 
 // codegen: the destroy loop of the strings with the size in a local, as in game/MapPartsArea (the count of ~CharaPathMove
 // opens r27, 0x8043D898, before the loop that deletes the characters takes its registers)
@@ -321,9 +322,6 @@ __declspec(noinline) void PathChara_unk::fn_8043E770() {
 // inferred: names invented
 static inline float YawOf_unk(const atn::Vector3& rot) {
     return rot.y;
-}
-static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) {
-    chara->mPos = pos;
 }
 static inline void SetRot_unk(CharaTask* chara, const atn::Vector3& rot) {
     chara->mRot = rot;

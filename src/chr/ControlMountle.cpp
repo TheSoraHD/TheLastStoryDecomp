@@ -18,6 +18,7 @@
 #include "math/VecNegate_unk.h"
 #include "atn/ColliManagerRef_unk.h"
 #include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 
@@ -324,10 +325,6 @@ ControlWallMountle::ControlWallMountle(Chara_unk* chara, const atn::Vector3& nor
     mChara->mRot = m08.ToRotation_unk();
 }
 
-// codegen: global frame speed and speed of the first track, both read through accessors (register order of
-// 0x801C1B74)
-static inline float FrameSpeed_unk() { return lbl_8087EFA8->m3A4; }
-static inline float MotionSpeed_unk(const Motion_unk* m) { return m->mTracks[0].m0C; }
 int ControlWallMountle::vf0C() {
     Motion_unk* m = &mChara->mMotion;
     m38 += FrameSpeed_unk() * MotionSpeed_unk(m);

@@ -1,0 +1,34 @@
+#ifndef CHR_CONTROLHELPERS_UNK_H
+#define CHR_CONTROLHELPERS_UNK_H
+
+// inferred: helpers shared by the states of the characters (file name invented)
+#include "atn/RenderSetting_unk.h"
+#include "game/CharaTask.h"
+
+// inferred: moves the character (name invented)
+static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }
+// inferred: global frame speed and speed of the first track, read through accessors
+static inline float FrameSpeed_unk() { return lbl_8087EFA8->m3A4; }
+static inline float MotionSpeed_unk(const atn::Model* m) { return m->mTracks[0].m0C; }
+// codegen: hit position of a ray test by value (the copy gives the registers of ControlGrappleThrown::vf0C); name
+// invented
+static inline atn::Vector3 HitPos_unk(const atn::ColliResult_unk& res) { return res.m10; }
+// inferred: front direction of the character (name invented)
+static inline atn::Vector3 GetFrontDir_unk(CharaTask* chara) {
+    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
+    Mtx mtx;
+    PSMTXRotRad(mtx, 'y', chara->mRot.y);
+    PSMTXMultVec(mtx, &dir, &dir);
+    return dir;
+}
+// codegen: flag test through an accessor (the flag word is loaded again before it is changed);
+// name invented
+static inline bool HasCharaFlag_unk(const CharaTask* chara, unsigned int flag) {
+    return (chara->m54C & flag) == flag;
+}
+// inferred: `from` moved toward `to` by the fraction `t` (name invented)
+static inline atn::Vector3 Approach_unk(const atn::Vector3& from, const atn::Vector3& to, float t) {
+    return (to - from) * t + from;
+}
+
+#endif

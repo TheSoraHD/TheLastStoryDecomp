@@ -18,6 +18,7 @@
 #include <stdlib.h>
 #include "sdk/cstdio_unk.h"
 #include "db/HairBackControl_unk.h"
+#include "game/CreateCamera_unk.h"
 
 // Everything below is inferred from Event::DialogHead (0x802251F8..0x802280B4); names are invented.
 
@@ -31,10 +32,6 @@ extern "C" std::string fn_800DC980(const char* format, ...); // inferred: format
 // inferred: frames per second of the fade in (the only .sdata value of the file)
 float lbl_8087DBB0 = 30.0f;
 
-// inferred: inlined (its literals are @STRING@ objects in .sdata, shared with game/CharaTask.cpp)
-inline void CreateCamera_unk(atn::Model* model) {
-    model->m208.reset(new ((MemoryTag)6, "", "", 0) ModelCamera_unk());
-}
 
 // inferred: length of the column `i` of a matrix (as in game/CostumeEditChara.cpp)
 inline float __ColumnLength_unk(const atn::Matrix3x4& m, int i) {

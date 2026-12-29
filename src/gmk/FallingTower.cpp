@@ -11,6 +11,7 @@
 #include "math/Color4f_unk.h"
 #include "gmk/GimmickMath_unk.h"
 #include "db/HairBackControl_unk.h"
+#include "game/CopyString_unk.h"
 
 // inferred: limits of the wave blend factor (.sdata; the zero needs explicit_zero_data, approved 2026-11-19 for the
 // units that need it to link)
@@ -20,12 +21,6 @@ static float sBlendMin = 0.0f;
 #pragma pop
 static float sBlendMax = 1.0f;
 
-// inferred: copies a string unless it is the destination itself (name invented)
-static inline void CopyString_unk(char* dst, const char* src) {
-    if (src != dst) {
-        memcpy(dst, src, strlen(src) + 1);
-    }
-}
 
 namespace gmk {
 

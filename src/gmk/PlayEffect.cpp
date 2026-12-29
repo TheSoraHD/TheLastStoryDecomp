@@ -8,13 +8,8 @@
 
 #include "math/Color4f_unk.h"
 #include "atn/EffectApi_unk.h"
+#include "game/CopyString_unk.h"
 
-// inferred: copies a string unless it is the destination itself (name invented)
-static inline void CopyString_unk(char* dst, const char* src) {
-    if (src != dst) {
-        memcpy(dst, src, strlen(src) + 1);
-    }
-}
 
 namespace gmk {
 

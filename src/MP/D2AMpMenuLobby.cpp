@@ -20,6 +20,7 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include "sdk/cstdio_unk.h"
+#include "MP/SessionRef_unk.h"
 
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");
 
@@ -250,10 +251,6 @@ int D2AMpMenuLobby::vf0C() {
     return 0;
 }
 
-// codegen: lbl_8087F610 through a reference (the original reloads the global after the time check)
-static inline MP::Manager2*& SessionRef_unk() {
-    return *(MP::Manager2**)&lbl_8087F610;
-}
 
 // inferred: changes the state: leaves the current one (mD8C keeps it) and sets up the parts of the new one
 void D2AMpMenuLobby::fn_804BC628(int state) {

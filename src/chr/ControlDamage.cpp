@@ -28,6 +28,7 @@
 #include "math/VecNegate_unk.h"
 #include "atn/ColliManagerRef_unk.h"
 #include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 // inferred: RGBA colour (names invented)
 typedef EffectColor_unk Color4f_unk;
@@ -264,10 +265,6 @@ inline atn::Scene* ModelLens_unk(const atn::ModelBase* model) {
     return (model->m1DC == 0) ? atn::RenderManager::instance_->mScene : model->m1DC;
 }
 
-// inferred: hit position of a ray test (name invented)
-static inline atn::Vector3 HitPos_unk(const atn::ColliResult_unk& res) {
-    return res.m10;
-}
 
 int ControlKnockdown::vf0C() {
     int result = 0;

@@ -24,6 +24,7 @@
 #include "atn/FileList.h"
 #include <stdlib.h>
 #include "sdk/cstdio_unk.h"
+#include "game/CreateCamera_unk.h"
 
 
 
@@ -32,10 +33,6 @@
 // inferred: model of the parts every character wears under the item (slots 0 and 1 of a costume)
 static const char* const sBaseModels[4] = {"pc101_up_z.chr", "pc101_lo_z.chr", "", ""};
 
-// inferred: same inline as game/CharaTask.cpp (its literals are @STRING@ objects in .sdata)
-inline void CreateCamera_unk(atn::Model* model) {
-    model->m208.reset(new ((MemoryTag)6, "", "", 0) ModelCamera_unk());
-}
 
 namespace chr {
 

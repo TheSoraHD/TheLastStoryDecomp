@@ -15,6 +15,7 @@
 #include "game/StartMotion_unk.h"
 #include "game/PlayerManager.h"
 #include "MP/Manager2.h"
+#include "chr/ControlHelpers_unk.h"
 
 namespace MP {
 struct Manager2; // MP/Manager2.h
@@ -75,10 +76,6 @@ inline void ControlDropDown::End_unk() {
 // inferred: session manager by reference (the original reads the global again); names invented
 static inline MP::Manager2* const& Mp_unk() {
     return lbl_8087F610;
-}
-// inferred: setters of the position and of the movement of a character (names invented)
-static inline void SetPos_unk(CharaTask* c, const atn::Vector3& v) {
-    c->mPos = v;
 }
 static inline void SetMove_unk(CharaTask* c, const atn::Vector3& v) {
     c->m574 = v;

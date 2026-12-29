@@ -23,6 +23,7 @@ typedef atn::Vector4_unk MpUV_unk; // inferred: texture rectangle
 
 
 #include "MP/MpPoint_unk.h"
+#include "MP/SessionRef_unk.h"
 
 namespace MP {
 
@@ -658,11 +659,6 @@ bool D2AMpMenuResult::fn_804C8204() {
     return result;
 }
 
-// codegen: the session manager through a reference: the second read of the global is not a common subexpression of
-// the first one (register of `rank`)
-static inline MP::Manager2*& SessionRef_unk() {
-    return *(MP::Manager2**)&lbl_8087F610;
-}
 void D2AMpMenuResult::fn_804C822C() {
     char name[0x40] = {0};
     wchar_t text[0x100] = {0};

@@ -15,6 +15,7 @@
 #include <math.h>
 #include "game/StartMotion_unk.h"
 #include "MP/Manager2.h"
+#include "chr/ControlHelpers_unk.h"
 
 
 // inferred: attack table of a motion (by the path of its resource)
@@ -931,9 +932,6 @@ ControlSwapAttack::ControlSwapAttack(Chara_unk* chara, Chara_unk* target)
         lbl_8087F498->fn_803EA77C(mChara, 0, 0, 1.0f, 10.0f);
     }
 }
-
-// codegen: position of a character set through one level of inline (name invented)
-static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }
 
 
 int ControlSwapAttack::vf0C() {

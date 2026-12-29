@@ -13,6 +13,7 @@
 #include "math/Color4f_unk.h"
 #include <stdlib.h>
 #include "atn/EffectApi_unk.h"
+#include "gmk/GimmickMath_unk.h"
 
 typedef atn::Camera Camera_unk;
 
@@ -26,10 +27,6 @@ void fn_8041CD24(MapArea* part, void* light) {
     part->mScene.mLightMask = -1;
 }
 
-// inferred: random value in [0, 1] (name invented)
-static inline float Rand_unk() {
-    return rand() % 1001 / 1000.0f;
-}
 
 namespace gmk {
 

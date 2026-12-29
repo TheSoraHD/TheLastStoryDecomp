@@ -11,6 +11,7 @@
 #include "math/Vec.h"
 #include "atn/Model_unk.h"
 #include "atn/SoundRef.h"
+#include "MP/SessionRef_unk.h"
 
 
 // inferred: the character of a player slot as this file sees it (PPPlayer_unk::mRef.mChara; with the
@@ -223,9 +224,6 @@ void D2AMpMenuCockpit::vf14() {
 // the loops, not in an inline (the vector temporaries keep the order of the original); the mode is
 // read before the team (register order of the two loads).
 // The on-screen test is written in each if (an inline bool function leaves its result in a register).
-// codegen: typed reference to the session (the original reloads lbl_8087F610 at the top of the player loop
-// body; as SessionRef_unk of MP/D2AMpMenuLobby.cpp)
-static inline MP::Manager2*& SessionRef_unk() { return *(MP::Manager2**)&lbl_8087F610; }
 
 void D2AMpMenuCockpit::fn_804B5B10() {
     if (lbl_8087F610->fn_804EB870() == 0) {

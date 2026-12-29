@@ -22,10 +22,6 @@ inline void __Vec2Set_unk(atn::Vector2_unk& v, float x, float y) {
     v.x = x;
     v.y = y;
 }
-// inferred: random value in [0, 1] (name invented)
-static inline float Rand_unk() {
-    return rand() % 1001 / 1000.0f;
-}
 // inferred: squared distance (name invented)
 inline float DistSq_unk(const atn::Vector3& p, const atn::Vector3& q) {
     atn::Vector3 d = p - q;

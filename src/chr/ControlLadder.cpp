@@ -15,6 +15,7 @@
 #include <stdlib.h>
 #include "game/StartMotion_unk.h"
 #include "game/PlayerManager.h"
+#include "chr/ControlHelpers_unk.h"
 
 
 extern "C" int fn_80051A88(const atn::ColliSphereShape_unk* a, const atn::ColliSphereShape_unk* b); // inferred: spheres touch
@@ -64,10 +65,6 @@ static inline atn::Vector3 Front_unk(CharaTask* chara) {
     return v;
 }
 
-// inferred: setters of the position and of the rotation of a character (names invented)
-static inline void SetPos_unk(CharaTask* c, const atn::Vector3& v) {
-    c->mPos = v;
-}
 static inline void SetRot_unk(CharaTask* c, const atn::Vector3& v) {
     c->mRot = v;
 }

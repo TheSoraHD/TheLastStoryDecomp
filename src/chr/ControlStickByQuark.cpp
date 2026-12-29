@@ -39,6 +39,7 @@
 #include "game/StartMotion_unk.h"
 #include "game/DamageCalc_unk.h"
 #include "sdk/cstdio_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 // inferred: starts a shake of the field camera (GameCamera::mShake, name invented); the frame keeps its parity
 static inline void Shake_unk(GameTask* task, int time, float a, float b) {
@@ -622,9 +623,6 @@ static inline void RotY_unk(atn::Vector3& v, float rad) {
     PSMTXMultVec(m.m, &v, &v);
 }
 
-// inferred: global frame speed and speed of the first track, read through accessors
-static inline float FrameSpeed_unk() { return lbl_8087EFA8->m3A4; }
-static inline float MotionSpeed_unk(const Motion_unk* m) { return m->mTracks[0].m0C; }
 
 // inferred: the thrust (frames 0-15), the hit (15-65) and the step back (65-80); the back
 // point is moved aside when a wall is behind the character
@@ -1054,8 +1052,6 @@ static inline atn::Matrix3x4& RotateAxes_unk(atn::Matrix3x4& mtx, const atn::Vec
     return mtx;
 }
 
-// inferred: hit point of a collision test and collision offset of a character (names invented)
-static inline atn::Vector3 HitPos_unk(const atn::ColliResult_unk& res) { return res.m10; }
 static inline const atn::Vector3& ColliOffset_unk(const CharaTask* chara) { return chara->m5A4; }
 
 // inferred: falls back for 64 frames, then takes a 10000 damage

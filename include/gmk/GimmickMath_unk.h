@@ -2,6 +2,7 @@
 #define GMK_GIMMICKMATH_UNK_H
 
 // inferred: matrix helpers of the gimmicks (file and names invented)
+#include <stdlib.h>
 #include "math/Vec.h"
 #include "sdk/mtx.h"
 
@@ -83,6 +84,11 @@ static inline atn::Matrix3x4 TransMtx_unk(const atn::Vector3& v) {
     atn::Matrix3x4 m;
     PSMTXTrans(m.m, v.x, v.y, v.z);
     return m;
+}
+
+// inferred: random value in [0, 1] (name invented)
+static inline float Rand_unk() {
+    return rand() % 1001 / 1000.0f;
 }
 
 #endif

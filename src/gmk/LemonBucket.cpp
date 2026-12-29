@@ -14,12 +14,10 @@
 #include "gmk/CameraDist_unk.h"
 #include "game/PlayerManager.h"
 #include "db/HairBackControl_unk.h"
+#include "gmk/GimmickMath_unk.h"
 
 static const char* const sSe[] = {"SE_EVCOM_013", "SE_DGCOM_010"};
 
-static inline float Rand_unk() {
-    return rand() % 1001 / 1000.0f;
-}
 // inferred: *this = *this * rot(axis, rad) (name invented)
 static inline void Rotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {
     Mtx r;

@@ -15,10 +15,6 @@
 extern "C" void fn_804491F4(int* a, int* b, int arg2, int arg3, int arg4, float rate);
 
 
-// inferred: random value in [0, 1] and interpolation (names invented)
-static inline float Rand_unk() {
-    return rand() % 1001 / 1000.0f;
-}
 static inline float RandRange_unk(float a, float b) {
     return a + (b - a) * Rand_unk();
 }

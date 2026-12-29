@@ -21,10 +21,7 @@
 #include "gmk/GimmickEffect_unk.h"
 #include "math/SafeNormalize_unk.h"
 #include "db/HairBackControl_unk.h"
-// inferred: inlined (its literals are @STRING@ objects in .sdata, shared with game/CharaTask.cpp)
-inline void CreateCamera_unk(atn::Model* model) {
-    model->m208.reset(new ((MemoryTag)6, "", "", 0) ModelCamera_unk());
-}
+#include "game/CreateCamera_unk.h"
 // inferred: reflections enabled (.sdata of this unit)
 extern "C" {
 int lbl_8087DF50 = 1;

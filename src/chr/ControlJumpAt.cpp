@@ -8,13 +8,9 @@
 #include "game/GameConfig_unk.h"
 #include <stdlib.h>
 #include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 
-// inferred: `from` moved toward `to` by the fraction `t` (name invented, as in
-// chr/ControlChaseCaught.cpp)
-static inline atn::Vector3 Approach_unk(const atn::Vector3& from, const atn::Vector3& to, float t) {
-    return (to - from) * t + from;
-}
 
 namespace chr {
 
@@ -169,12 +165,6 @@ boost::function<void()> ControlGrappled::vf10() const {
 }
 
 } // namespace chr
-
-// codegen: hit position of a sweep result, returned by value (name invented; the copy through it
-// gives the src/dst registers of the original in ControlGrappleThrown::vf0C)
-static inline atn::Vector3 HitPos_unk(const atn::ColliResult_unk& r) {
-    return r.m10;
-}
 
 namespace chr {
 
