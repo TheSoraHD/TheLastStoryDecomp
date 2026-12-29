@@ -22,6 +22,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
+#include "MP/Manager2.h"
 
 extern "C" const char* fn_8020BD3C(int index); // inferred: name of the group of a colour (db/PaletteTable_unk)
 extern "C" const char* fn_8020BD78(int index); // inferred: name of an effect palette
@@ -333,7 +334,6 @@ class BattleTask;
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610;                              // inferred: multiplayer session
 // inferred: shows a damage on the battle UI (game/BattleTask)
 // inferred: message of an item got (game/BattleTask; 1 item, 2 weapon, 3 money)
 extern "C" int fn_80444EFC(CharaTask* chara);

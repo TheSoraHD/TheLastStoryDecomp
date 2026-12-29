@@ -16,6 +16,7 @@
 #include "sdk/mtx.h"
 #include "atn/FileList.h"
 #include <stdlib.h>
+#include "atn/StringFormat_unk.h"
 
 // Everything below is inferred from Event::DialogHead (0x802251F8..0x802280B4); names are invented.
 
@@ -24,7 +25,6 @@ static inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
 // inferred: graphics device (lbl_8087EEE0, atn/GraphicsDevice.cpp)
-extern "C" std::string fn_800DC980(const char* format, ...); // inferred: formatted string
 extern "C" int fn_802180A8(const char* name);                // inferred: motion id from its name
 extern "C" int sprintf(char* s, const char* format, ...);
 

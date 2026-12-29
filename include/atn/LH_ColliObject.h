@@ -3,6 +3,8 @@
 
 #include "atn/LoadHandle.h"
 
+struct ColliObjData_unk; // atn/ColliData_unk.h
+
 namespace atn {
 
 struct ColliSphereShape_unk;
@@ -14,7 +16,7 @@ public:
     atn::ColliSphereShape_unk* fn_80472C90();
     virtual void vf0C(const char* path); // 0x80472A50
 
-    void* fn_80472A34(); // inferred: returns the loaded collision object (LoadColliObject::m5C)
+    ColliObjData_unk* fn_80472A34(); // inferred: returns the loaded collision object (LoadColliObject::m5C)
 };
 
 } // namespace atn

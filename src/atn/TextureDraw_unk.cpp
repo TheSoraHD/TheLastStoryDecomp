@@ -1,5 +1,6 @@
 // inferred: texture projection matrices (versions of the SDK C_MTXLight* functions and the texture
 // projection used by the engine passes). File name invented.
+#include "atn/TextureDraw_unk.h"
 #include "math/Vec.h"
 #include "atn/RenderManager.h"
 #include "atn/Sphere.h"
@@ -7,14 +8,9 @@
 #include "atn/Light_unk.h"
 #include <string.h>
 #include <math.h>
+#include "atn/Helpers_unk.h"
+#include "atn/Camera_unk.h"
 
-
-// inferred: matrix product by value (as in atn/LayerShadow.cpp)
-static inline atn::Matrix3x4 MtxMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 r;
-    PSMTXConcat(a.m, b.m, r.m);
-    return r;
-}
 
 // inferred: 2D texture matrix: scale (sx, sy), rotation by (c, s) around the center and offset (tx, ty)
 extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s, float tx, float ty) {
@@ -72,15 +68,6 @@ extern "C" void fn_800D5E18(float m[3][4], float t, float b, float l, float r, f
 }
 
 
-// inferred: vector helpers of the projection (names invented)
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
 // inferred: up vector for a view along `dir` (z when dir is almost vertical)
 inline void UpFor_unk(const atn::Vector3& dir, atn::Vector3& up) {
     if (atn::Abs_unk(dir.x) < 1e-6f && atn::Abs_unk(dir.z) < 1e-6f) {
@@ -120,17 +107,6 @@ static inline void CopyVec_unk(atn::Vector3& d, const atn::Vector3& s) {
 // inferred: the view matrices are read from the manager at each copy (0x800D609C)
 static inline void CopyTo_unk(atn::Matrix3x4& d, const atn::Matrix3x4& s) {
     CopyMtx_unk(s.m, d.m);
-}
-// inferred: projection parameters of a camera (names invented)
-static inline float GetTop_unk(const Camera_unk* c) { return c->mTop; }
-static inline float GetBottom_unk(const Camera_unk* c) { return c->mBottom; }
-static inline float GetLeft_unk(const Camera_unk* c) { return c->mLeft; }
-static inline float GetRight_unk(const Camera_unk* c) { return c->mRight; }
-// inferred: row i of a matrix
-inline void SetRow_unk(atn::Matrix3x4& m, int i, const atn::Vector3& v) {
-    m.m[i][0] = v.x;
-    m.m[i][1] = v.y;
-    m.m[i][2] = v.z;
 }
 // inferred: clears the translation
 inline void ClearTrans_unk(atn::Matrix3x4& m) {
@@ -175,7 +151,7 @@ extern "C" void fn_800D5F68(Mtx out, int mode, int camera, int unused, const atn
         SetRow_unk(look, 1, up2);
         SetRow_unk(look, 2, Neg_unk(dir));
         ClearTrans_unk(camInv);
-        m = MtxMul_unk(bias, MtxMul_unk(look, camInv));
+        m = MulMtx_unk(bias, MulMtx_unk(look, camInv));
         break;
     }
     case 3: {
@@ -218,7 +194,7 @@ extern "C" void fn_800D5F68(Mtx out, int mode, int camera, int unused, const atn
         SetRow_unk(look, 1, up2);
         SetRow_unk(look, 2, h);
         ClearTrans_unk(camInv);
-        m = MtxMul_unk(bias, MtxMul_unk(look, camInv));
+        m = MulMtx_unk(bias, MulMtx_unk(look, camInv));
         break;
     }
     case 4: {
@@ -256,7 +232,7 @@ extern "C" void fn_800D5F68(Mtx out, int mode, int camera, int unused, const atn
         } else {
             fn_800D5D00(proj.m, 180.0f * c->GetFovy_unk() / 3.1415927f, c->mAspect, 0.5f, -0.5f, 0.5f, 0.5f);
         }
-        m = MtxMul_unk(proj, MtxMul_unk(camView, camInv));
+        m = MulMtx_unk(proj, MulMtx_unk(camView, camInv));
         break;
     }
     }

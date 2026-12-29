@@ -6,7 +6,7 @@
 
 #include "math/Color4f_unk.h"
 #include <stdlib.h>
-extern "C" void fn_80232B7C(const void* owner, int group);
+#include "atn/EffectApi_unk.h"
 
 MapPartsEfp* MapPartsEfp::fn_804965EC(atn::Task* parent, int type, atn::CsvTab* csv) {
     if (parent != 0) {

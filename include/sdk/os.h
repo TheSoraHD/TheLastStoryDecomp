@@ -20,6 +20,14 @@ struct OSMutex {
     OSMutex* prev;       // 0x14
 };
 
+// bus clock of the console and the time base, a quarter of it (macros of revolution/os.h)
+#define OS_BUS_CLOCK (*(unsigned int*)0x800000F8)
+#define OS_TIMER_CLOCK (OS_BUS_CLOCK / 4)
+#define OSTicksToSeconds(ticks) ((ticks) / OS_TIMER_CLOCK)
+#define OSTicksToMilliseconds(ticks) ((ticks) / (OS_TIMER_CLOCK / 1000))
+#define OSMillisecondsToTicks(msec) ((msec) * (OS_TIMER_CLOCK / 1000))
+#define OSMicrosecondsToTicks(usec) (((usec) * (OS_TIMER_CLOCK / 125000)) / 8)
+
 extern "C" {
 void OSInitMutex(OSMutex* mutex);
 void OSLockMutex(OSMutex* mutex);

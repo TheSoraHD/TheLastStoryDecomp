@@ -23,18 +23,13 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include "atn/Font_unk.h"
+#include "atn/D2A_Message.h"
+#include "atn/D2A_TaskApi_unk.h"
 
 
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-// inferred: text parameter of a d2anime message (fn_801FEC74)
-namespace atn {
-struct D2A_TextParam_unk;
-}
-extern "C" std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, int index, int table); // inferred
 namespace atn {
 class Font_unk;
 }
-
 
 
 extern "C" GameSaveData_unk* lbl_8087F460;

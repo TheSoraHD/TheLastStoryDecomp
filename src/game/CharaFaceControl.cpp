@@ -13,10 +13,7 @@
 
 extern "C" int fn_802180A8(const char* name);       // inferred: motion id from its name
 // inferred: reads a node edit from a "NODE_EDIT" line (as in game/EquipItemData.cpp)
-extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);
 // inferred: node pose helpers of the engine (names unknown)
-extern "C" void fn_80099010(void* pose, atn::Model::NodeRes_unk* node);   // inferred: resets a pose
-extern "C" void fn_80098948(void* dst, int arg, void* a, void* b, float t); // inferred: blends two poses
 // inferred: pose of the node `hash` of a motion at `frame`; zero on success
 
 #include "atn/MotionBuffer.h"
@@ -146,9 +143,9 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
                     pose = &nodes[index];
                     pose->m00 = 0;
                     fn_80099010(pose, node);
-                    pose->m04 += edits[j].m08;
+                    pose->mPos += edits[j].m08;
                     RotateBy_unk(pose->m10, edits[j].m14);
-                    ScaleBy_unk(nodes[index].m20, edits[j].m20);
+                    ScaleBy_unk(nodes[index].mScale, edits[j].m20);
                     break;
                 }
             }

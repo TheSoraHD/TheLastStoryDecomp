@@ -165,7 +165,6 @@ public:
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" WPad_unk* lbl_8087F018;
 extern "C" GameSaveData_unk* lbl_8087F460; // inferred: pending save data
 
 extern "C" void fn_80212790();
@@ -176,7 +175,6 @@ extern "C" void fn_800EF588(int type, int map);
 extern "C" atn::Task* fn_8052A888(atn::Task* parent);
 
 #include "db/TutorialTable_unk.h"
-extern "C" void fn_802328DC(int frame); // inferred: effect system frame
 extern "C" void fn_80450B28();         // inferred: freezes the item slot animations
 extern "C" void fn_80450B44(); // inferred: resumes the item slot animations
 extern "C" int VISetTimeToDimming(int type);
@@ -821,8 +819,6 @@ int GameTask::vf0C() {
     return 0;
 }
 
-// inferred: evaluates an atn::ParseTree compiled into a ParseCode_unk (atn/ParseTree.cpp)
-extern "C" float fn_800A6BDC(const unsigned char* code);
 
 // inferred: sets the level of the party and the enemies for the field (arg: the field starts; else the
 // saved status is restored)
@@ -1118,7 +1114,7 @@ static inline gs::WarpPoint* FindWarpPointAt_unk(GameScene* scene, int id) {
 
 // inferred: milliseconds since the start (OSTicksToMilliseconds(OSGetTime()))
 static inline long long GetTimeMs_unk() {
-    return OSGetTime() / ((*(unsigned int*)0x800000F8 / 4) / 1000);
+    return OSTicksToMilliseconds(OSGetTime());
 }
 
 inline void CharaTask::SetPosition_unk(const atn::Vector3& pos) {

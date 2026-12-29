@@ -1,5 +1,6 @@
 // atn/FileUtil_unk.cpp: compresion de texturas a CMPR (DXT1 de GX) y comprobacion de orden de bytes. Nombre de
 // fichero inventado.
+#include "atn/FileUtil_unk.h"
 
 // ---------------------------------------------------------------------------------------------
 // CMPR (S3TC/DXT1) encoder. Pixels are RGBA8, 4x4 per block; a block is two RGB565 colors and

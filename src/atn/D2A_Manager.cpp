@@ -11,6 +11,7 @@
 #include "atn/D2A_Manager.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "atn/Font_unk.h"
 
 // Manager of the d2anime icons and textures shared by the menus: loads the icon layouts (one task
 // per icon kind), the window textures and the table of texts, and replaces the "$xx" tags of the
@@ -19,10 +20,7 @@
 extern "C" int wcsncmp(const wchar_t* a, const wchar_t* b, unsigned long n); // inferred: wcsncmp
 
 namespace atn {
-class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" float fn_8006F17C(atn::Font_unk* mgr, wchar_t c, int arg, int font, float size); // inferred: char width
 
 // inferred: definition of an icon tag ("$Bca"...): 0x34 bytes
 struct D2A_IconDef_unk {
@@ -350,7 +348,7 @@ extern "C" float fn_801F14FC(const wchar_t* text, float size, int arg, int font,
         }
         float w = fn_801F1418(c, &p, size);
         if (w < 0.0f) {
-            w = fn_8006F17C(lbl_8087EEC8, c, arg, font, size);
+            w = fn_8006F17C(lbl_8087EEC8, c, arg, size, font);
         }
         width += w;
         width += spacing;

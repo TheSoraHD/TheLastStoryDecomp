@@ -8,14 +8,12 @@
 #include "atn/WordWrap_unk.h"
 
 #include "std/vector_wstring_push_unk.h"
+#include "atn/Font_unk.h"
 
 
 // inferred: font of the game texts and the width of one character
 namespace atn {
-class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" float fn_8006F17C(void* font, wchar_t c, int a, int b, float size);
 
 // inferred: kinsoku table (sorted by character)
 struct KinsokuEntry_unk {
@@ -188,11 +186,11 @@ std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float maxWidth, floa
         if (measure != 0) {
             float w = measure(c, &p, size);
             if (w < 0.0f) {
-                w = fn_8006F17C(lbl_8087EEC8, c, a, b, size);
+                w = fn_8006F17C(lbl_8087EEC8, c, a, size, b);
             }
             width += w;
         } else {
-            width += fn_8006F17C(lbl_8087EEC8, c, a, b, size);
+            width += fn_8006F17C(lbl_8087EEC8, c, a, size, b);
         }
         width += spacing;
         if (width > maxWidth) {

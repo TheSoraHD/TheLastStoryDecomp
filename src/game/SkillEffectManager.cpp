@@ -16,6 +16,8 @@
 #include "game/CharaManager.h"
 #include <boost/function.hpp>
 #include "game/BattleTask.h"
+#include "MP/Manager2.h"
+#include "atn/EffectApi_unk.h"
 SkillEffectManager* lbl_8087F9E8; // .sbss of this unit: the instance
 
 
@@ -23,7 +25,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610;                     // inferred: arena mode (see game/CharaTask.cpp)
 typedef EffectColor_unk Color4f_unk;
 struct Motion_unk;
 
@@ -34,7 +35,6 @@ extern "C" int fn_8059A298(atn::Vector3* pos, atn::Vector3* rot, int arg); // in
 namespace atn {
 class EffectManager;
 }
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: names the next effect of `owner`
 // inferred: weapons 406-412 and 883-886 (of each thousand) carry their effects higher (name invented)
 inline bool IsHighArms_unk(CharaTask* chara) {
     if (chara->m648 == 0 || ((Arms*)chara->m648)->m274 == 0 || ((Arms*)chara->m648)->m274->mKind != 0) {

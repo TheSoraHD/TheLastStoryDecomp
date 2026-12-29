@@ -1,9 +1,11 @@
 #include "std/string.h"
 #include "atn/Util_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/Pad_unk.h"
 #include "atn/SoundRef.h"
 #include "Event/ActionHelpers_unk.h"
 #include "atn/D2A_LayoutValue_unk.h"
+#include "atn/EffectApi_unk.h"
 namespace std {
 // codegen: the length through an unsigned int local: strlen of the literal in r27, behind the literal (r25)
 // (ActionSoundPlay::vf0C, 0x8055F81C-0x8055F82C)
@@ -67,7 +69,6 @@ namespace atn {
 typedef atn::Camera Camera_unk;
 #include "Event/MessageLayoutPos_unk.h"
 // inferred: owner of the next effects (the event manager; the group is the action)
-extern "C" void fn_80232B7C(const void* owner, int group);
 struct Pad_unk;
 // inferred: point light (index, position, radius, color)
 // inferred: spot light (position, direction, two angles, color)
@@ -107,8 +108,6 @@ extern "C" int fn_805A38F0(const char* name, int arg2, int arg3);   // inferred:
 
 // inferred: starts the movie of the event (name, fade frames, the BGM is stopped...)
 extern "C" int fn_803CE160(int a, int b, int c);
-
-extern "C" int fn_80051B70(const Segment_unk* line, const atn::Sphere* sphere); // inferred: segment hits sphere
 
 
 namespace Event {
@@ -171,7 +170,6 @@ inline AudioEntry_unk* FindAudio_unk(EventManager_unk* manager, int id) {
 
 
 // inferred: text of the dialog balloons (atn, lbl_8087F008); the type is the one of Event/Dialog.cpp
-extern "C" wchar_t* fn_800DC3C8(wchar_t* s, const wchar_t* delim, wchar_t** context); // inferred: wcstok
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 namespace Event {

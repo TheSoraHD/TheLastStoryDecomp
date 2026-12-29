@@ -6,10 +6,8 @@
 #include "atn/TextureComposite.h"
 #include "atn/PostFxManager.h"
 #include "sdk/os.h"
-
-
-extern "C" void fn_800C0FBC(void* image, int format, int width, int height); // inferred: untiles an image
-extern "C" void fn_8006945C(const unsigned char* src, int width, int height, unsigned char* dst); // inferred: DXT1
+#include "atn/RenderSystem_unk.h"
+#include "atn/FileUtil_unk.h"
 
 
 // inferred: reverses the four 2-bit indices of a byte (name invented)

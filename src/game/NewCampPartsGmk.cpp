@@ -12,14 +12,13 @@
 #include "atn/Scene.h"
 #include "atn/CameraVector_unk.h"
 #include "atn/Util_unk.h"
-
+#include "atn/EffectApi_unk.h"
 
 
 // inferred: name invented (an inline: the value is set after the manager is loaded, 0x80512CF4)
 inline void SetSystemM70_unk(atn::EffectManager* mgr, int v) {
     mgr->mSystem.m70 = v;
 }
-extern "C" void fn_80232B7C(const void* owner, int group);
 // codegen: plays an effect with the default color and scale (name invented; the color is a
 // temporary of an inlined function, below the others on the stack of 0x80512C90)
 inline void PlayEfp_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {

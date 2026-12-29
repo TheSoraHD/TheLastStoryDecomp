@@ -14,19 +14,16 @@
 #include "atn/DebugMessages_unk.h"
 #include <math.h>
 #include "atn/Util_unk.h"
+#include "atn/FileList.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
-extern "C" int fn_800D1C60(int mode); // inferred: converts a blend mode (atn/Shader_unk.cpp)
-extern "C" int fn_800D1CD4(int mode); // inferred: converts a blend factor
-extern "C" ShaderManager_unk* lbl_8087EFE0;
 
 extern "C" {
 
 void GXInitTexObjWrapMode(GXTexObj* obj, int wrapS, int wrapT);
 }
 
-extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path (atn/FileList)
 
 // inferred: keys of a material block
 static const char* const sMaterialKeys[] = {
@@ -147,7 +144,6 @@ TexStage_unk& TexStage_unk::operator=(const TexStage_unk& o) {
     return *this;
 }
 
-extern "C" int fn_8007B078(const char* name);
 
 void TexStage_unk::fn_8007AB38(const atn::ShaderDesc_unk* desc, int index) {
     mId = fn_8007B078(desc->mTexNames[index]);
@@ -174,11 +170,6 @@ void TexStage_unk::fn_8007AB38(const atn::ShaderDesc_unk* desc, int index) {
 // inferred: id of the texture `name`, -1 if unknown
 extern "C" int fn_8007B078(const char* name) {
     return FindName_unk(sTexNames, name, strlen(name));
-}
-
-// inferred: the texture is usable (as in atn/ModelDraw_unk.cpp)
-static inline bool TexReady_unk(atn::Texture_unk* tex) {
-    return tex->mImage != 0 || (tex->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
 }
 
 void TexStage_unk::fn_8007B100() {

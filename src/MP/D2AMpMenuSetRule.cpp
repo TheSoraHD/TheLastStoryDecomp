@@ -18,7 +18,6 @@ inline void fn_804D824C_unk(MP::Manager2* s) {
     s->fn_804D824C(s->fn_804EB870(), 0);
 }
 
-extern "C" int fn_804FB620(MP::Manager2* s, int mode); // inferred: highest value of the first rule
 
 
 

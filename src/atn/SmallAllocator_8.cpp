@@ -2,6 +2,7 @@
 // the global operators new/delete). The file starts at 0x80081E54 (the MEMAllocator callbacks,
 // atn::MemoryManager::Instance and the constructor are outside the split); names invented except
 // atn::MemoryManager::Instance/Free (RSO).
+#include "atn/SmallAllocator.h"
 #include "IAllocator.h"
 #include "atn/ReleaseAssert_unk.h"
 #include "atn/DLAllocator.h"

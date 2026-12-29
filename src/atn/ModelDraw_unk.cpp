@@ -5,6 +5,7 @@
 #include "atn/RenderSetting_unk.h"
 #include "atn/Camera_unk.h"
 #include "atn/GraphicsDevice.h"
+#include "atn/Helpers_unk.h"
 #include "atn/GXDecl.h"
 #include "atn/LH_Model.h"
 #include "atn/Material_unk.h"
@@ -28,6 +29,8 @@
 #include "atn/Light_unk.h"
 #include "sdk/mtx.h"
 #include <math.h>
+#include "atn/TextureDraw_unk.h"
+#include "atn/RenderSystem_unk.h"
 
 extern "C" {
 void GXSetTevColor(int id, GXColor color);
@@ -35,9 +38,6 @@ void GXSetArray(int attr, const void* base, unsigned char stride);
 void GXCallDisplayList(const void* list, unsigned int size);
 }
 
-// inferred: PSMTXInverse + transpose (normal matrix of a position matrix)
-// inferred: texture matrix from scale, rotation (sin, cos) and translation
-extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s, float tx, float ty);
 
 static inline ShaderTex_unk* GetShader_unk(Material_unk* mat) { return mat->m08; }
 
@@ -77,7 +77,6 @@ inline DrawCmd_unk::DrawCmd_unk(unsigned int flags, Material_unk* mat, DrawMesh_
     : m04(flags), m08(mat), m0C(mesh), m10(lens), m14(mtx), m18(vtx), m1C(arrays), m20(0), m24(color), m34(m34),
       m38(m38), mFunc1(cb.mFunc1), mFunc2(cb.mFunc2), mArg1(cb.mArg1),
       mArg2(cb.mArg2) {}
-extern "C" void fn_800BC438(DrawCmd_unk* cmd); // inferred: computes the sort key
 
 template <class T, int N>
 inline void DrawQueue_unk<T, N>::push_back(const T& v) {
@@ -92,8 +91,6 @@ inline void atn::RenderManager::Push_unk(const DrawCmd_unk& cmd) {
     mCmds.push_back(cmd);
 }
 
-extern "C" unsigned char lbl_8087EFB0; // inferred: shadow pass
-extern "C" ShaderManager_unk* lbl_8087EFE0;
 
 #include "atn/DrawEntry_unk.h"
 
@@ -101,7 +98,6 @@ extern "C" {
 void fn_8009B93C(DrawEntry_unk* entry);
 void fn_8009B9E8(Material_unk* mat, DrawMesh_unk* mesh, DrawSubMesh_unk* sub, Mtx* mtx, int* cache);
 void fn_8009BB9C(Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx);
-void fn_8009BF3C(DrawMesh_unk* mesh, Material_unk* mat, atn::Scene* lens, DrawColor_unk* color);
 void fn_8009C508(const Material_unk* mat);
 void fn_8009C688(const Material_unk* mat);
 void fn_8009C84C(Material_unk* mat);
@@ -109,7 +105,6 @@ void fn_8009CC28(DrawMesh_unk* mesh, Material_unk* mat, ShaderTex_unk* shader, i
 void fn_8009D1A4(Material_unk* mat);
 void fn_8009D58C(DrawEntry_unk* entry, DrawNode_unk* node, DrawPart_unk* part, int visible);
 void fn_8009DCE0(const Material_unk* mat);
-void fn_8009DE60(DrawCmd_unk* cmd, float dist);
 void fn_8009E448(DrawEntry_unk* entry, DrawNode_unk* root);
 }
 
@@ -125,19 +120,6 @@ static unsigned char sSecondPass_unk = 0; // inferred: second pass of the transp
 static Material_unk* sLastMat_unk = 0; // inferred: last material
 static int sMipLoaded_unk = 0; // inferred: the mip test textures are loaded
 
-// inferred: is the texture loaded (inline of the texture class)
-static inline int TexReady_unk(atn::Texture_unk* t) {
-    return t->mImage != 0 ||
-           (t->fn_800D59B8() == 0 && t->m20.fn_80473EFC() == 3);
-}
-
-// inferred: float cosine and sine (names invented)
-static inline float CosF_unk(float x) {
-    return (float)cos(x);
-}
-static inline float SinF_unk(float x) {
-    return (float)sin(x);
-}
 
 // inferred: texture matrix of a UV transform
 static inline void UvMtx_unk(Mtx m, TexUv_unk* uv) {
@@ -538,8 +520,6 @@ void fn_8009C688(const Material_unk* mat) {
     }
 }
 
-static inline const float& MaxRef_unk(const float& a, const float& b) { return a < b ? b : a; }
-
 void fn_8009C84C(Material_unk* mat) {
     ShaderTex_unk* shader = GetShader_unk(mat);
     atn::ShaderDesc_unk* desc = shader->mDesc;
@@ -566,7 +546,7 @@ void fn_8009C84C(Material_unk* mat) {
             float mx = m[0][0];
             for (int r = 0; r < 2; r++) {
                 for (int c = 0; c < 3; c++) {
-                    mx = MaxRef_unk(mx, m[r][c]);
+                    mx = Max_unk(mx, m[r][c]);
                 }
             }
             if (mx >= 1.0f || mx < -1.0f) {

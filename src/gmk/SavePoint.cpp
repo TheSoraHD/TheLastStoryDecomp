@@ -9,11 +9,11 @@
 #include "atn/SoundRef.h"
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
+#include "atn/EffectApi_unk.h"
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group);
 
 
 // inferred: plays an effect on a model (name invented)

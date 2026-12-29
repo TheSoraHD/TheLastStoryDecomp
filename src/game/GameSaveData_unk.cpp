@@ -1,6 +1,7 @@
 // game/GameSaveData_unk.cpp (0x803B9804-0x803BEBAC): collection and restoration of the save data
 // (GameSaveData_unk, the 0x134A8-byte game state) and of the header of a save slot (GameSaveSlot_unk).
 #include "game/GameSaveData.h"
+#include "atn/Util_unk.h"
 #include "game/GameTask.h"
 #include "game/GameSaveLoadBackgroundCommon.h"
 #include "game/GameConfig_unk.h"
@@ -31,7 +32,6 @@
 #include "game/GameSceneFind_unk.h"
 #include <stdlib.h>
 
-extern "C" unsigned int fn_800DC500(const void* data, unsigned long len); // inferred: checksum
 extern "C" int lbl_8087DD64;                   // inferred: format of the loaded save data
 extern "C" int fn_8021150C(int code);                     // inferred: index of an item code in the bag
 

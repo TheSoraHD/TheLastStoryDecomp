@@ -1,6 +1,7 @@
 // atn/PostFxGamma.cpp: gamma (tone) post effect: averages the luminance of the last frames on a 1x1
 // texture and maps the frame through a gamma ramp chosen by that luminance.
 #include "atn/PostFx.h"
+#include "atn/RenderSystem_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/PostFxGamma.h"
 #include "atn/Texture_unk.h"
@@ -10,9 +11,7 @@
 #include "atn/RenderSetting_unk.h"
 #include <math.h>
 #include "atn/Color.h"
-
-
-extern "C" void fn_800C0D4C(void* image, int format, int width, int height); // inferred: converts to texture tiles
+#include "atn/Helpers_unk.h"
 
 
 // inferred: limits of the ramp values (writable globals in .sdata; names invented)
@@ -46,20 +45,6 @@ inline int Pow2Floor_unk(int v) {
 }
 
 
-inline GXColor ToGXColor_unk(const atn::Color& c) {
-    GXColor r;
-    r.r = 255.0f * c.r;
-    r.g = 255.0f * c.g;
-    r.b = 255.0f * c.b;
-    r.a = 255.0f * c.a;
-    return r;
-}
-
-// inferred: max that returns a reference (std::max)
-static inline const float& MaxRef_unk(const float& a, const float& b) {
-    return a < b ? b : a;
-}
-
 extern "C" void fn_800ACFC8(float m[2][3], int* exp) {
     *exp = 0;
     int first = 1;
@@ -69,7 +54,7 @@ extern "C" void fn_800ACFC8(float m[2][3], int* exp) {
         again = 0;
         for (int i = 0; i < 2; i++) {
             for (int j = 0; j < 3; j++) {
-                mx = MaxRef_unk(mx, m[i][j]);
+                mx = Max_unk(mx, m[i][j]);
             }
         }
         if (atn::Abs_unk(mx) >= 1.0f) {
@@ -127,7 +112,7 @@ static inline void ConvertImage_unk(void* image, const GXTexObj* obj) {
     int width;
     int height = GXGetTexObjHeight(obj);
     width = GXGetTexObjWidth(obj);
-    fn_800C0D4C(image, GXGetTexObjFmt(obj), width, height);
+    fn_800C0D4C((unsigned char*)image, GXGetTexObjFmt(obj), width, height);
 }
 // codegen: builds the ramp texture (one row per exponent)
 // codegen: noinline: the original calls it with bl

@@ -10,24 +10,14 @@
 #include "atn/net/Manager.h"
 #include "sdk/os.h"
 #include "atn/Util_unk.h"
+#include "atn/NandManager.h"
+#include "sdk/dwc.h"
 
-extern "C" unsigned int fn_800DC500(const void* data, unsigned long len); // inferred: hash
-extern "C" int DWC_CheckDirtyFlag(void* data);
-extern "C" unsigned long long DWC_CreateFriendKey(void* userData);
-extern "C" int DWC_GetFriendDataType(void* friendData);
-extern "C" int DWC_IsValidFriendData(void* friendData);
-extern "C" int DWC_GetGsProfileId(void* userData, void* friendData);
-extern "C" int fn_806CF0E0(void* friendData);
-extern "C" unsigned long long fn_806D0030(void* friendData); // inferred: friend key of the data
-extern "C" unsigned char DWC_GetFriendStatus(void* friendData, void* status); // inferred: online state
-extern "C" int fn_806CF160(void* friendData);
 
-#define OS_TIMER_CLOCK_UNK (*(unsigned int*)0x800000F8 / 4)
-
-NetStats_unk::NetStats_unk() : mPeriod(OS_TIMER_CLOCK_UNK), mLastTime(0) {}
+NetStats_unk::NetStats_unk() : mPeriod(OS_TIMER_CLOCK), mLastTime(0) {}
 
 void NetStats_unk::fn_8050E6CC(int ms) {
-    mPeriod = ms * (OS_TIMER_CLOCK_UNK / 1000);
+    mPeriod = OSMillisecondsToTicks(ms);
 }
 
 void NetStats_unk::fn_8050E6F4() {
@@ -52,10 +42,10 @@ float NetStats_unk::fn_8050E7DC(float value, int unit) {
         result = value / (int)mPeriod;
         break;
     case 2:
-        result = value / ((long long)(int)mPeriod / (OS_TIMER_CLOCK_UNK / 1000));
+        result = value / (OSTicksToMilliseconds((long long)(int)mPeriod));
         break;
     case 3:
-        result = value / ((long long)(int)mPeriod / OS_TIMER_CLOCK_UNK);
+        result = value / (OSTicksToSeconds((long long)(int)mPeriod));
         break;
     }
     return result;
@@ -77,9 +67,6 @@ MpFriendList_unk::MpFriendList_unk() {
     }
 }
 
-extern "C" void DWC_CreateUserData(void* userData);
-extern "C" void DWC_ReportUserData(void* userData);
-extern "C" void DWC_ReportFriendData(void* userData, void* friendData);
 extern "C" wchar_t* wcsncpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 // inferred: wide to multibyte text with the font
 
@@ -135,14 +122,7 @@ int MpFriendList_unk::fn_8050EB88() {
     return this->mFriendKey != 0;
 }
 
-extern "C" int DWC_CanChangeFriendList();
-extern "C" void DWC_DeleteBuddyFriendData(void* friendData);
-extern "C" void DWC_ClearDirtyFlag(void* data);
 // inferred: writes `size` bytes at `offset` of a save file (atn/NandManager.cpp)
-extern "C" int fn_800A5218(const char* path, int offset, const void* data, int size);
-extern "C" int DWC_CheckFriendKey(void* userData, unsigned long long key);
-extern "C" void DWC_CreateFriendKeyToken(DWCFriendData_unk* token, unsigned long long key);
-extern "C" int DWC_IsEqualFriendData(const void* a, const void* b);
 extern "C" std::basic_string<wchar_t> fn_8050F470(unsigned long long key);
 
 static unsigned int lbl_8087F880;
@@ -260,7 +240,6 @@ int MpFriendList_unk::fn_8050EF14(int id, int save) {
 }
 
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" void fn_806AC0A0(const char* keyValues, int arg); // inferred: DWC buddy status data
 
 // codegen: calls fn_8050F198, defined below and inlined by -ipa file (stack slots and registers)
 // inferred: sets the own name (reported to the friends as "\name\<name>"); with `save`, writes the list

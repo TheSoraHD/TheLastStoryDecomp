@@ -110,4 +110,11 @@ struct ModelCameraParam_unk {
 // inferred: applies a camera to a model
 extern "C" void fn_80095F10(void* model, ModelCameraParam_unk* param);
 
+// inferred: limits of the projection of a camera, and its view matrix backwards (names invented)
+static inline float GetTop_unk(const Camera_unk* c) { return c->mTop; }
+static inline float GetBottom_unk(const Camera_unk* c) { return c->mBottom; }
+static inline float GetLeft_unk(const Camera_unk* c) { return c->mLeft; }
+static inline float GetRight_unk(const Camera_unk* c) { return c->mRight; }
+static inline const atn::Matrix3x4& InvView_unk(const Camera_unk& camera) { return camera.mInvView; }
+
 #endif

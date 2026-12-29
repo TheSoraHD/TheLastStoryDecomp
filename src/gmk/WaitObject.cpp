@@ -18,12 +18,12 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "atn/EffectApi_unk.h"
 
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: clamps (MAX/MIN macros: the value is computed again; names invented)
 #define Max_unk(a, b) ((a) > (b) ? (a) : (b))
 #define Min_unk(a, b) ((a) < (b) ? (a) : (b))

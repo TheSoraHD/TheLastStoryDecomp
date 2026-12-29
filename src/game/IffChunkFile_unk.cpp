@@ -1,9 +1,8 @@
 // inferred: reader of chunk files (see include/game/ChunkFile_unk.h). Real file name unknown: the
 // link order puts it between game/HomingBullet and the item manager. Names invented.
 #include "game/ChunkFile_unk.h"
+#include "atn/FileUtil_unk.h"
 
-extern "C" int fn_8006969C(); // inferred: the platform is big endian
-extern "C" bool fn_800696B4(); // inferred: the platform is little endian
 
 // inferred: byte swap written with the rlwimi intrinsic (slwi + three rlwimi in the original)
 static inline unsigned int Swap32_unk(unsigned int x) {

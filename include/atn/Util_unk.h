@@ -8,4 +8,9 @@ extern "C" float fn_800DC288(const char* s);        // string to float
 extern "C" float fn_800DC3CC(const wchar_t* s);     // wide string to float
 extern "C" unsigned int fn_800DC6B4(const char* s); // hash of a string
 
+extern "C" wchar_t* fn_800DC3C8(wchar_t* s, const wchar_t* delim, wchar_t** context);
+extern "C" unsigned int fn_800DC500(const void* data, unsigned long len); // CRC-32
+extern "C" char* fn_800DC978(char* s);
+extern "C" char* fn_800DC97C(int value, char* buf, int radix);
+
 #endif

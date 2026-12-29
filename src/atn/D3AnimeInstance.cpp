@@ -7,11 +7,7 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "sdk/mtx.h"
 #include <math.h>
-
-// inferred: sphere test (inlined; name invented)
-static inline bool IsCulled_unk(Frustum_unk* frustum, const atn::Sphere& sphere) {
-    return frustum->fn_8004FF58(&sphere) == 0;
-}
+#include "atn/D3AnimeHelpers_unk.h"
 
 namespace atn {
 
@@ -164,42 +160,6 @@ void D3AnimeInstance::UpdateMtx() {
     __MtxCopy(mtx.m, m);
 }
 
-// inferred: matrix helpers of the engine (names invented)
-static inline Matrix3x4 MakeScale_unk(const Vector3& v) {
-    Matrix3x4 r;
-    PSMTXScale(r.m, v.x, v.y, v.z);
-    return r;
-}
-static inline Matrix3x4 MakeTrans_unk(const Vector3& v) {
-    Matrix3x4 r;
-    PSMTXTrans(r.m, v.x, v.y, v.z);
-    return r;
-}
-inline Matrix3x4 operator*(const Matrix3x4& a, const Matrix3x4& b) {
-    Matrix3x4 r;
-    PSMTXConcat(a.m, b.m, r.m);
-    return r;
-}
-inline Vector3 operator*(const Matrix3x4& m, const Vector3& v) {
-    Vector3 r(v);
-    PSMTXMultVec(m.m, &r, &r);
-    return r;
-}
-// inferred: scale matrix from components (the vector temporary is built inside)
-static inline Matrix3x4 MakeScale_unk(float x, float y, float z) {
-    return MakeScale_unk(Vector3(x, y, z));
-}
-// codegen: m = m * trans(x, y, z); the translation is declared before the product (stack order)
-static inline void Translate_unk(Matrix3x4& m, float x, float y, float z) {
-    Matrix3x4 t = MakeTrans_unk(Vector3(x, y, z));
-    m = m * t;
-}
-
-// codegen: DrawHelper singleton accessor (weak copy fn_800F7250 in other units; read through it the
-// pointer is reloaded in the registers of the original)
-static inline DrawHelper* GetDrawHelper_unk() {
-    return lbl_8087EEB0;
-}
 // codegen: the screen size is converted before the camera view is read (volatile registers of the original)
 void D3AnimeInstance::Draw() {
     int iw = lbl_8087EEE0->mWidth;

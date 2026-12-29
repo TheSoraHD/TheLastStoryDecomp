@@ -18,13 +18,13 @@
 #include "atn/EffectManager.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "atn/EffectApi_unk.h"
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
 #include "game/CharaListeners_unk.h"
 #include "gmk/GimmickEffect_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: the field task (lbl_8087F430); the frustum of its camera tests the spawn points
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: name invented

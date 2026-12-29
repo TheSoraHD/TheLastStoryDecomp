@@ -5,29 +5,20 @@
 #include "atn/DrawHelper.h"
 #include "atn/WordWrap_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Font_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 
-// inferred: functions of the string tables (automatic names)
-extern "C" void fn_801F0670(atn::D2A_StringTable_unk* table, int key, std::basic_string<wchar_t> value, int arg);
-extern "C" std::basic_string<wchar_t> fn_801F0758(atn::D2A_StringTable_unk* table, int key);
 
 #include "atn/D2A_MsgPiece_unk.h"
 
 // inferred: text helpers of other files (automatic names)
-extern "C" float fn_801F1418(wchar_t c, const wchar_t** text, float size);
-extern "C" float fn_801F14FC(const wchar_t* text, float size, int arg1, int font, float spacing); // inferred: width
-extern "C" void fn_801F1658(std::vector<D2A_MsgPiece_unk>* pieces, std::basic_string<wchar_t>* line);
 
 #include "atn/D2A_IconRect_unk.h"
-extern "C" float fn_801F1E7C(int icon, float size); // inferred: width of an icon
+#include "atn/Helpers_unk.h"
 
 namespace atn {
-class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;
-// inferred: width of a text (atn/Font_unk.cpp: font, size, text, spacing, proportional, font index)
-extern "C" float fn_8006EF48(atn::Font_unk* mgr, float size, const wchar_t* text, int proportional, int font, float spacing);
 
 // inferred: lines of the message being drawn (shared by all messages)
 static std::vector<std::basic_string<wchar_t> > sLines;
@@ -42,17 +33,6 @@ struct D2A_MsgOutline_unk {
     float r, g, b, a;
 };
 
-inline unsigned int MsgToU8_unk(float f) {
-    return (f >= 1.0f) ? 255 : (f <= 0.0f) ? 0 : (unsigned int)(f * 255.0f + 0.5f);
-}
-
-// inferred: current text at frame `frame` (one entry; same loop as UpdateAnim_unk of D2A_Common; name invented)
-static inline void UpdateText_unk(D2A_TextParam_unk& text, int frame) {
-    for (int i = 0; i < 1; i++) {
-        text.mValue[i] = fn_801F0758(&text.mTables[i], frame);
-    }
-}
-
 D2A_Message::D2A_Message(D2A_Data* owner, int id)
     : D2A_Common(owner, id), mFont(1), mAlign(0), mLineSpace(2.0f) {
     mType = 1;
@@ -60,7 +40,7 @@ D2A_Message::D2A_Message(D2A_Data* owner, int id)
     sprintf(name, "string%04d\0", id);
     mText.mId = fn_800DC6B4(name);
     mText.fn_801F25E0(0, std::basic_string<wchar_t>(L"MESSAGE"), 0, 1);
-    UpdateText_unk(mText, 0);
+    UpdateAnim_unk(mText, 0);
 }
 
 // inferred: the text goes by value here and in fn_801F0670 (the copy is the temporary of the argument)
@@ -101,10 +81,10 @@ namespace atn {
 
 // inferred: ARGB colour of the text, one local per channel, in the order r, g, b, a (0x801F31FC)
 static inline unsigned int MsgArgb_unk(const D2A_DrawColor& c) {
-    unsigned int r = MsgToU8_unk(c.r);
-    unsigned int g = MsgToU8_unk(c.g);
-    unsigned int b = MsgToU8_unk(c.b);
-    unsigned int a = MsgToU8_unk(c.a);
+    unsigned int r = ToU8_unk(c.r);
+    unsigned int g = ToU8_unk(c.g);
+    unsigned int b = ToU8_unk(c.b);
+    unsigned int a = ToU8_unk(c.a);
     return (a << 24) | (r << 16) | (g << 8) | b;
 }
 // inferred: whether the text has an outline (name invented)

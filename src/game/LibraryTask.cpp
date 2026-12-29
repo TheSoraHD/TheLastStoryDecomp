@@ -15,12 +15,11 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include <string.h>
+#include "atn/Se_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
-extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group
-extern "C" void fn_800C3124(const char* group); // inferred: releases a sound group
 namespace atn {
 class Font_unk;
 }

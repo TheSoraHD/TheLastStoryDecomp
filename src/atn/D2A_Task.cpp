@@ -16,8 +16,6 @@
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
 
-// inferred: functions of the d2anime layout at D2A_Data + 0x10 (automatic names)
-extern "C" void fn_801FFA04(void* data, int size, atn::D2A_Data* d2a, void* textures, int arg);
 
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop) {
     if (parent != 0) {
@@ -68,7 +66,7 @@ int D2A_Task::vf0C() {
             if (mFile.fn_80470580() != 0) {
                 mLoaded = 1;
                 int size = mFile.fn_8047059C();
-                fn_801FFA04(mFile.fn_80470580(), size, &mData, &lbl_8087F138->mTexts, 1);
+                fn_801FFA04((const char*)mFile.fn_80470580(), size, &mData, &lbl_8087F138->mTexts, 1);
                 mData.fn_801EFB00();
                 mFile.fn_80473F88();
                 if (mLoop) {

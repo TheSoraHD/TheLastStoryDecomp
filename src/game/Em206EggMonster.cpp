@@ -1,5 +1,6 @@
 #include "game/GameConfig_unk.h"
 #include "atn/EffectManager.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/Color4f_unk.h"
 #include "game/GameCamera.h"
@@ -1027,8 +1028,6 @@ void Em206EggMonster::vf54() {
     }
 }
 
-// inferred: segment against sphere test; the segment is the camera eye and its point at 800 (contiguous in the original)
-extern "C" int fn_80051B70(const Segment_unk* line, const atn::Vector3* sphere);
 extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
 
 #include "game/AimResult_unk.h"
@@ -1076,7 +1075,7 @@ void Em206EggMonster::fn_802C5F5C() {
             int hit = 0;
             atn::Vector2_unk center(0.5f * (a.x + b.x), 0.5f * (a.y + b.y));
             atn::Vector2_unk size(0.5f * atn::Abs_unk(a.x - b.x), 0.5f * atn::Abs_unk(a.y - b.y));
-            if (fn_80051B70(&line, &aim.mCenter) != 0 && fn_803ABE54(&line.mStart, &aim.mCenter, aim.mRadius) != 0) {
+            if (fn_80051B70(&line, &aim) != 0 && fn_803ABE54(&line.mStart, &aim.mCenter, aim.mRadius) != 0) {
                 hit = 1;
                 lbl_8087F490->fn_803E6ADC(sphere.mCenter + lo, sphere.mCenter + hi);
                 lbl_8087F430->fn_80370AE4(0xFF, 1);

@@ -4,6 +4,7 @@
 // of 0x100 results used by its queries: sphere (fn_8004CCA0), segment (fn_8004ED34) and moving
 // sphere (fn_8004D388).
 #include "atn/ColliBase.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/Memory.h"
 #include "atn/ColliData_unk.h"
 #include "atn/ColliManager_unk.h"
@@ -12,6 +13,7 @@
 #include "std/new.h"
 #include "sdk/mtx.h"
 #include <math.h>
+#include "atn/Helpers_unk.h"
 
 using atn::ColliBase;
 using atn::ColliCapsuleShape_unk;
@@ -255,22 +257,6 @@ int QuerySegment_unk(ColliManager_unk* mgr, ColliResult_unk* results, int max, c
     return mgr->fn_8004CF3C(results, max, &s, mask, ignore, attr, &cell);
 }
 
-// inferred: helpers of the queries (names invented)
-static inline float Dot_unk(const Vector3& a, const Vector3& b) {
-    return PSVECDotProduct(&a, &b);
-}
-
-inline float Distance_unk(const Vector3& a, const Vector3& b) {
-    return (a - b).Length_unk();
-}
-
-// inferred: a x b by value (name invented)
-static inline Vector3 Cross_unk(const Vector3& a, const Vector3& b) {
-    Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
-
 // inferred: flags of the attribute of a hit
 inline unsigned int AttrFlags_unk(const ColliResult_unk* r) {
     return r->m34->mFlags;
@@ -288,15 +274,6 @@ int ColliManager_unk::fn_8004D314(Vector3* hit, const Vector3* pos, const Vector
     }
     return 0;
 }
-
-#include "atn/ColliLine_unk.h"
-// inferred: closest points of two lines
-struct ColliLinePoints_unk {
-    Vector3 mA;
-    Vector3 mB;
-};
-extern "C" float fn_80050900(const Vector3* p, const ColliLine_unk* line, Vector3* out); // inferred
-extern "C" void fn_80050C38(const ColliLine_unk* a, const ColliLine_unk* b, ColliLinePoints_unk* out); // inferred
 
 #define COLLI_MAX_UNK(a, b) ((a) < (b) ? (b) : (a))
 #define COLLI_MIN_UNK(a, b) ((b) < (a) ? (b) : (a))
@@ -349,10 +326,6 @@ static inline unsigned int HitFlags_unk(ColliResult_unk* hit, const Vector3& dir
 static inline Vector3 Back_unk(const Vector3& n, float radius, float len) {
     return Vector3(n.x * COLLI_MIN_UNK(0.95f * len, 0.5f * radius), n.y * COLLI_MIN_UNK(0.95f * len, 0.5f * radius),
                    n.z * COLLI_MIN_UNK(0.95f * len, 0.5f * radius));
-}
-
-inline float DistSq_unk(const Vector3& a, const Vector3& b) {
-    return (a - b).LengthSq_unk();
 }
 
 // inferred: moving sphere query: moves the sphere by `move` in steps, sliding along the hit
@@ -528,9 +501,9 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
                         Vector3 q = results[bi].m10;
                         q.y = 0.0f;
                         if (fn_80050900(&q, &l2, 0) < sphere.mRadius * sphere.mRadius) {
-                            ColliLinePoints_unk pts;
-                            fn_80050C38(&l1, &l2, &pts);
-                            Vector3 mid = (pts.mA + pts.mB) * 0.5f;
+                            Vector3 pts[2];
+                            fn_80050C38(&l1, &l2, pts);
+                            Vector3 mid = (pts[0] + pts[1]) * 0.5f;
                             Vector3 e1 = l1.mPos - mid;
                             Vector3 e2 = l2.mPos - mid;
                             Vector3 sum = e1 + e2;

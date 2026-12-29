@@ -74,4 +74,8 @@ public:
 
 extern "C" atn::NandManager* lbl_8087EF68; // inferred: the instance
 
+extern "C" atn::NandManager* fn_800A2C48(atn::Task* parent); // inferred: creates the instance
+// inferred: writes `data` at `offset` of a file of the home folder at once
+extern "C" int fn_800A5218(const char* path, int offset, const void* data, int size);
+
 #endif

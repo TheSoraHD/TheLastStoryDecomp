@@ -14,6 +14,7 @@
 
 
 #include "atn/GraphicsDevice.h" // inferred: the clear color (ARGB) of the graphics device
+#include "atn/Helpers_unk.h"
 
 
 namespace atn {
@@ -89,13 +90,6 @@ static inline void ScaleMtx_unk(Matrix3x4& m, const Vec2_unk& scale) {
     PSMTXScale(m.m, s.x, s.y, s.z);
 }
 
-// inferred: sets the translation column of a matrix
-static inline void SetTrans_unk(Matrix3x4& m, float x, float y, float z) {
-    m.m[0][3] = x;
-    m.m[1][3] = y;
-    m.m[2][3] = z;
-}
-
 // inferred: draws the scrolling heat waves into the indirect texture
 // codegen: the four colors are an array (ascending on the stack), the scale vector a local of an inline, the
 // screen size is read into locals before the call and the translation is set by an inline with parameters
@@ -142,20 +136,6 @@ void PostFxRain::fn_800B0CD4() {
     GXSetBlendMode(0, 1, 0, 3);
 }
 
-template <class T>
-static inline const T& Max_unk(const T& a, const T& b) {
-    return a < b ? b : a;
-}
-
-// inferred: color helpers (their results are temporaries of the caller)
-static inline GXColor RainGXColor_unk(unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
-    GXColor c;
-    c.r = r;
-    c.g = g;
-    c.b = b;
-    c.a = a;
-    return c;
-}
 static inline GXColor RainARGB_unk(unsigned int argb) {
     GXColor c;
     c.b = argb;
@@ -181,7 +161,7 @@ void PostFxRain::vf10(RenderManager* view) {
     GXInitTexObj(&m60, image, w, h, 1, 0, 0, 0);
     GXInitTexObjLOD(&m60, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
     GXPixModeSync();
-    GXSetCopyClear(RainGXColor_unk(0x7F, 0x7F, 0x7F, 0x7F), 0xFFFFFF);
+    GXSetCopyClear(MakeGXColor_unk(0x7F, 0x7F, 0x7F, 0x7F), 0xFFFFFF);
     atn::RenderManager::instance_->fn_800C0508(1);
     GXSetCopyClear(RainARGB_unk(lbl_8087EEE0->mClearColor), 0xFFFFFF);
     fn_800B0CD4();

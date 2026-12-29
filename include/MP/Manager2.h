@@ -904,4 +904,8 @@ static inline bool PPInTeam_unk(PPPlayer_unk* player, unsigned int team) {
     return player->mFlags.m22 == team;
 }
 
+// inferred: functions of atn/PacketPack.cpp: requests the face of a player and gets the number of the players of a game mode
+extern "C" unsigned int fn_804FAB40(MP::Manager2* mgr, int value, PPPlayer_unk* player, int* seq, unsigned int flush);
+extern "C" int fn_804FB620(void* unused, int mode);
+
 #endif

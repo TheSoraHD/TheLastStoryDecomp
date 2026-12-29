@@ -14,9 +14,8 @@
 #include "atn/DrawHelper.h"
 #include <stdlib.h>
 #include "atn/Pad_unk.h"
+#include "atn/FileList.h"
 
-extern "C" int fn_8006BA30(); // inferred: language
-extern "C" int fn_804F7F18();
 
 #include "atn/net/Manager.h" // inferred: lbl_8087F628; the name of the local player is mFriendList.mName
 

@@ -6,21 +6,13 @@
 #include "std/tree.h"
 #include "std/new.h"
 
-extern "C" int fn_8006969C(); // inferred: nonzero when the data must be byte swapped
 
 #include "atn/XsfCurveSet_unk.h"
 #include "atn/XsfFile_unk.h"
 #include "std/string_members.h"
+#include "atn/FileUtil_unk.h"
+#include "atn/Helpers_unk.h"
 
-
-// inferred: byte swap written with the rlwimi intrinsic (slwi + three rlwimi in the original)
-static inline unsigned int __Swap32_unk(unsigned int x) {
-    unsigned int r = x << 24;
-    r = __rlwimi(r, x, 8, 24, 31);
-    r = __rlwimi(r, x, 24, 16, 23);
-    r = __rlwimi(r, x, 8, 8, 15);
-    return r;
-}
 
 
 // codegen: swapped copy of a float into *dst (MWCC turns the store of the expression into stwbrx); called
@@ -299,15 +291,6 @@ __declspec(noinline) int XsfCurveSet_unk::fn_805BF4B4(int channel, float time, f
 __declspec(noinline) int XsfCurveSet_unk::fn_805BF590(int channel, float time, float value) {
     return mChannels[channel]
         .Insert_unk(XsfKeyPair_unk(time, XsfKey_unk(value, 0.0f, 0.0f, 0.0f, 0.0f, false)));
-}
-
-template <class T>
-static inline const T& Min_unk(const T& a, const T& b) {
-    return b < a ? b : a;
-}
-template <class T>
-static inline const T& Max_unk(const T& a, const T& b) {
-    return a < b ? b : a;
 }
 
 // codegen: left child read through a reference (fn_805BF660 loads it again after the test; name invented)

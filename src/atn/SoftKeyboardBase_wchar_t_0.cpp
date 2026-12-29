@@ -8,8 +8,6 @@
 
 typedef atn::Vector2_unk Pos2_unk;
 
-extern "C" WPad_unk* lbl_8087F018;
-
 
 // inferred: true if the key `key` of the hardware keyboard is pressed
 int fn_800C6128(wchar_t key) {

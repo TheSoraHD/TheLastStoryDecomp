@@ -9,6 +9,7 @@
 #include "game/GameSoundControl.h"
 #include "atn/Memory.h"
 #include "game/MapTask.h"
+#include "MP/Manager2.h"
 
 // see GameBgm::BgmArray_unk
 extern "C" void __ct__Q23atn3BgmFv();
@@ -24,7 +25,6 @@ extern "C" int fn_80207F34(int id);
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610; // inferred: arena mode (as in game/CharaTask.cpp)
 extern "C" int fn_803CE160(int a, int b, int c);
 extern "C" int fn_803CE278(int a, int b, int c);
 extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the stream is ready
@@ -125,9 +125,9 @@ static inline GameSoundControl* __SoundControl_unk() {
 static inline void __FadeOutIf_unk(atn::Bgm* bgm, int fade) {
     if (bgm != 0) {
         if (__SoundControl_unk() != 0 && bgm->mSound.mPtr != 0 && (bgm->m10 & 1) == 1) {
-            int pos = ((atn::SoundCore*)bgm->mSound.mPtr)->fn_800CAA88() + fade * 1000 / 30;
-            if (pos > ((atn::SoundCore*)bgm->mSound.mPtr)->fn_800CA910()) {
-                pos -= ((atn::SoundCore*)bgm->mSound.mPtr)->fn_800CA910();
+            int pos = bgm->mSound.Core_unk()->fn_800CAA88() + fade * 1000 / 30;
+            if (pos > bgm->mSound.Core_unk()->fn_800CA910()) {
+                pos -= bgm->mSound.Core_unk()->fn_800CA910();
             }
             __SoundControl_unk()->fn_803CE0B4(bgm->mSound.fn_800CB6F8(), pos);
         }

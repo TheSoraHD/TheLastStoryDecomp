@@ -8,17 +8,13 @@
 #include "std/string_members.h"
 #include "std/vector.h"
 #include "atn/Xsca_unk.h"
+#include "atn/XsfFile_unk.h"
 
 // inferred: three floats
 struct XsfVec_unk {
     float x, y, z;
 };
 
-
-// inferred: read the keys of a chunk into a channel (defined in atn/XsfParser_unk.cpp, where the
-// split of the original file is not known; they receive the Xsca_unk unchanged)
-extern "C" void fn_805BE8FC(void* self, unsigned int* chunk, XsfCurveSet_unk* curves, int channel);
-extern "C" void fn_805BEA34(void* self, unsigned int* chunk, XsfCurveSet_unk* curves, int channel);
 
 // codegen: next chunk and first child of a chunk, as iterators by value: the copy in front of the
 // loop of fn_805BD4B8 keeps `lis r24; addi r24, r24` of `__files` in one register (as Begin_unk of
@@ -46,14 +42,6 @@ static inline unsigned int __HeaderSize_unk(XsfIter_unk& it) {
 // inferred: data of the chunk at `it`
 static inline unsigned int* __Data_unk(XsfIter_unk& it) {
     return (unsigned int*)((char*)it.mChunk + __HeaderSize_unk(it));
-}
-
-static inline unsigned int __Swap32_unk(unsigned int x) {
-    unsigned int r = x << 24;
-    r = __rlwimi(r, x, 8, 24, 31);
-    r = __rlwimi(r, x, 24, 16, 23);
-    r = __rlwimi(r, x, 8, 8, 15);
-    return r;
 }
 
 // codegen: byte swap as a C expression (MWCC stores it with stwbrx)

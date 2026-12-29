@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "atn/EffectManager.h"
@@ -39,7 +40,6 @@
 #include "game/EnemySteps_unk.h"
 
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" int fn_80051B14(const atn::ColliSphereShape_unk* s, const atn::ColliCapsuleShape_unk* c); // inferred: hit test
 
 
 // inferred: the three attacks of the imago: nodes, two values, a radius and the wait before the first one
@@ -1270,8 +1270,6 @@ __declspec(noinline) void LastCocoonImago::fn_8045ECC4() {
     m18F8->vf40(&msg);
 }
 
-extern "C" int fn_80051B70(const atn::Vector3* line, const CharaTask::Sphere_unk* sphere); // inferred: segment hits
-                                                                                             // sphere
 // inferred: the field camera looks around (as in gmk/WindyItem.cpp; name invented)
 #include "game/AimResult_unk.h"
 // inferred: helpers of the arrow (as in gmk/WindyItem.cpp; names invented)
@@ -1280,18 +1278,18 @@ static inline void VecPut_unk(atn::Vector3& d, const atn::Vector3& v) {
 }
 // inferred: the sphere can be seen from `eye` (as CanSee_unk of gmk/WindyItem.cpp, other mask; name invented)
 static inline int ImagoCanSee_unk(const atn::Vector3& eye, const CharaTask::Sphere_unk& sphere) {
-    atn::Vector3 line[2];
-    VecPut_unk(line[0], eye);
-    line[1] = sphere.mCenter;
+    Segment_unk line;
+    VecPut_unk(line.mStart, eye);
+    line.mEnd = sphere.mCenter;
     float radius = sphere.mRadius;
-    float len = AimDistance_unk(line[1], line[0]);
+    float len = AimDistance_unk(line.mEnd, line.mStart);
     if (!(atn::Abs_unk(len) < 1.1920929e-7f)) {
-        line[1] -= line[0];
-        line[1].Normalize_unk();
-        line[1] *= len - radius;
-        line[1] += line[0];
+        line.mEnd -= line.mStart;
+        line.mEnd.Normalize_unk();
+        line.mEnd *= len - radius;
+        line.mEnd += line.mStart;
     }
-    return lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000000, 0, 0) == 0;
+    return lbl_8087EE98->fn_8004ECC0(0, &line.mStart, &line.mEnd, 0x80000000, 0, 0) == 0;
 }
 
 // inferred: arrow of the weak point `index` (sphere of m624): when the field camera looks around and the sphere is
@@ -1302,13 +1300,13 @@ void LastCocoonImago::fn_8045EDEC(int index) {
     CharaTask::Sphere_unk ball = m624[index].m04;
     AimResult_unk result;
     if (field->mCamera.m7FC == 3 || field->mCamera.m7FC == 1 || field->mCamera.m7FC == 4) {
-        atn::Vector3 line[2];
-        line[0] = field->mCamera.mCamera.mPos;
-        line[1] = field->mCamera.mCamera.mTarget;
-        line[1] -= line[0];
-        line[1].Normalize_unk();
-        line[1] *= 800.0f;
-        line[1] += line[0];
+        Segment_unk line;
+        line.mStart = field->mCamera.mCamera.mPos;
+        line.mEnd = field->mCamera.mCamera.mTarget;
+        line.mEnd -= line.mStart;
+        line.mEnd.Normalize_unk();
+        line.mEnd *= 800.0f;
+        line.mEnd += line.mStart;
         CharaTask::Sphere_unk item = ball;
         item.mRadius *= 1.4f;
         float dist = AimDistance_unk(item.mCenter, field->mCamera.mCamera.mPos);
@@ -1327,7 +1325,7 @@ void LastCocoonImago::fn_8045EDEC(int index) {
         atn::Vector2_unk center(0.5f * (p1.x + p2.x), 0.5f * (p1.y + p2.y));
         atn::Vector2_unk size(0.5f * atn::Abs_unk(p1.x - p2.x), 0.5f * atn::Abs_unk(p1.y - p2.y));
         int shown = 0;
-        if (fn_80051B70(line, &item) != 0 && ImagoCanSee_unk(line[0], item)) {
+        if (fn_80051B70(&line, &item) != 0 && ImagoCanSee_unk(line.mStart, item)) {
             shown = 1;
             atn::Vector3 at(center.x, center.y, p1.z);
             lbl_8087F490->fn_803E3050(ball.mCenter, at, size, dist);
@@ -1342,7 +1340,7 @@ void LastCocoonImago::fn_8045EDEC(int index) {
                 m18D0 = 1;
             }
         }
-        if (shown == 0 && dist < 800.0f && ImagoCanSee_unk(line[0], item)) {
+        if (shown == 0 && dist < 800.0f && ImagoCanSee_unk(line.mStart, item)) {
             atn::Vector3 at(center.x, center.y, p1.z);
             lbl_8087F490->fn_803E3050(ball.mCenter, at, size, dist);
         }

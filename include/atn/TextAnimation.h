@@ -75,4 +75,6 @@ public:
 // inferred: the instance (created by fn_800D94F8)
 extern "C" atn::TextAnimation* lbl_8087F008;
 
+extern "C" atn::TextAnimation* fn_800D94F8(atn::Task* parent); // inferred: the instance, created on first use
+
 #endif

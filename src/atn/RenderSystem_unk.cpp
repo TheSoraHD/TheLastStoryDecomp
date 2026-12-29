@@ -1,3 +1,4 @@
+#include "atn/RenderSystem_unk.h"
 #include "atn/GXDecl.h"
 #include "atn/ReleaseAssert_unk.h"
 #include "atn/MemoryManager.h"
@@ -33,6 +34,8 @@
 #include "atn/MemoryMode_unk.h"
 #include "atn/Material_unk.h"
 #include "std/vector_object_cap_unk.h"
+#include "atn/TextureDraw_unk.h"
+#include "atn/Helpers_unk.h"
 namespace std {
 // inferred: push_back of elements with their own copy (std/vector_object_cap_unk.h, as in Event/Manager)
 template <>
@@ -49,7 +52,6 @@ inline void vector<atn::Light>::__push_unk(size_type, const atn::Light& x) {
 extern "C" int lbl_8087D8F8 = 0;
 #pragma pop
 extern "C" int lbl_8087D8FC = 255;
-extern "C" float lbl_8087D81C;
 // inferred: .sbss of this unit (0x8087EFB0-0x8087EFC0): the z pre-pass flag, the render manager and the
 // default scene
 unsigned char lbl_8087EFB0;
@@ -62,12 +64,9 @@ extern "C" void GXSetFog(int type, float start, float end, float nearZ, float fa
 extern "C" void GXGetViewportv(float viewport[6]);
 extern "C" void GXProject(float x, float y, float z, const float matrix[3][4], const float projection[7],
                             const float viewport[6], float* screenX, float* screenY, float* screenZ);
-extern "C" void fn_800D5F68(Mtx out, int mode, int a, int b, const atn::Sphere* bounds); // inferred: as atn/TextureDraw_unk.cpp
-extern "C" void fn_8009DE60(void* batch, float bias);
 extern "C" void fn_8007A4CC__13LightList_unkFv(void* lights);
 extern "C" void LCEnable();
 extern "C" void LCDisable();
-extern "C" void fn_800B95C4();
 void operator delete[](void* ptr);
 #include "atn/LayerOcclusionCPU.h"
 // inferred: draw order of the pass lists (std::sort comparator of fn_800BDBC8): higher mOrder first, then
@@ -81,7 +80,6 @@ template <class T, class Compare>
 void Sort_unk(T* first, T* last, Compare comp);
 
 void fn_800C5644();
-extern "C" void fn_8007A100();
 
 extern "C" void fn_800C0AA4(unsigned char* data, unsigned int width, unsigned int height, unsigned int xShift,
                             unsigned int yShift, unsigned int elementSize, unsigned int rowStride,
@@ -106,11 +104,6 @@ struct RenderSystemPassTables_unk {
     unsigned int counts[20];
 };
 
-// codegen: clamp with the bounds passed by reference (each bound is read twice; name invented)
-static inline int ClampRef_unk(int value, const int& lo, const int& hi) {
-    return value < lo ? lo : (value > hi ? hi : value);
-}
-
 void atn::RenderManager::fn_800BC468(GXTexObj* tex) {
     // inferred: 256x1 I8 ramp texture (4 rows of each 8x4 tile written)
     unsigned char* image;
@@ -126,7 +119,7 @@ void atn::RenderManager::fn_800BC468(GXTexObj* tex) {
         int row = (i >> 3) * 32;
         int col = i & 7;
         int value = (i - 128) * 4;
-        unsigned char c = ClampRef_unk(value, lbl_8087D8F8, lbl_8087D8FC);
+        unsigned char c = ClampI_unk(value, lbl_8087D8F8, lbl_8087D8FC);
         image[row + col] = c;
         image[row + col + 8] = c;
         image[row + col + 16] = c;
@@ -791,16 +784,6 @@ void atn::RenderManager::fn_800BFC18(atn::Color color, float a, float b) {
     DrawQuad_unk(this, c, width, height, a, b);
 }
 
-// inferred: ARGB word to GXColor (as in atn/GraphicsDevice.cpp)
-static inline GXColor ToGXColor_unk(unsigned int argb) {
-    GXColor color;
-    color.r = argb >> 16;
-    color.g = argb >> 8;
-    color.b = argb;
-    color.a = argb >> 24;
-    return color;
-}
-
 // inferred: color as an ARGB word (as fn_800BDBC8 builds the clear color)
 inline unsigned int ColorToARGB_unk(const atn::Color& c) {
     unsigned int r = ColorChannel_unk(c.r);
@@ -1264,18 +1247,18 @@ void atn::RenderManager::AddResolveTexture(atn::Texture_unk* tex, int format) {
     pair.texture = tex;
     pair.format = format;
     int* count = &mResolveCount;
-    unsigned char* entry = (unsigned char*)&mResolve[*count];
+    ResolveCommand* entry = &mResolve[*count];
     if (entry != 0) {
-        *(void**)entry = tex;
-        *(int*)(entry + sizeof(void*)) = format;
+        entry->mTex = tex;
+        entry->mFormat = format;
     }
     ++*count;
 }
 
 float atn::RenderManager::fn_800C169C(const atn::AABB_unk* bounds) {
-    void* pass = *(void**)this;
+    atn::LayerOcclusionCPU* pass = static_cast<atn::LayerOcclusionCPU*>(mLayers[0]);
     if (pass != 0) {
-        return ((atn::LayerOcclusionCPU*)pass)->fn_800B6218(bounds);
+        return pass->fn_800B6218(bounds);
     }
     return 0.0f;
 }

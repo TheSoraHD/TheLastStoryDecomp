@@ -10,6 +10,7 @@
 #include "atn/AABBTransform_unk.h"
 #include "atn/ModelInstance.h"
 #include "sdk/mtx.h"
+#include "atn/ModelScene_unk.h"
 
 // inferred: plane {normal, distance} (name invented)
 struct InstPlane_unk {
@@ -56,36 +57,8 @@ ModelInstance::~ModelInstance() {
     Release_unk(mData);
 }
 
-// inferred: flag tests of the model flags and the scene of a model (the current one by default) as inline
-// expressions, as in atn/Model fn_8008CD60 (names invented)
-static inline int TestFlags_unk(unsigned int flags, unsigned int flag) {
-    return (flags & flag) == flag;
-}
-
-static inline int IsMirrored_unk(unsigned int flags) {
-    return TestFlags_unk(flags, 0x400) || TestFlags_unk(flags, 0x800);
-}
-
-static inline Scene* CurrentScene_unk() {
-    return RenderManager::instance_->mScene;
-}
-
-static inline Scene* SceneOr_unk(Scene* scene) {
-    return scene == 0 ? CurrentScene_unk() : scene;
-}
-
-static inline int SceneReflects_unk(ModelBase* model) {
-    return SceneOr_unk(model->m1DC)->mReflectChara != 0 || (model->mFlags & 0x1000) == 0x1000;
-}
-
 static inline int SceneReflects_unk(ModelBase* model, unsigned int flags) {
     return SceneOr_unk(model->m1DC)->mReflectChara != 0 || (flags & 0x1000) == 0x1000;
-}
-
-// inferred: the instance is also drawn in the reflection pass (flags 0x400 or 0x800, and the scene reflects the
-// characters or flag 0x1000); name invented
-static inline int HasShadow_unk(ModelBase* model) {
-    return IsMirrored_unk(model->mFlags) && SceneReflects_unk(model);
 }
 
 static inline int CastsShadow_unk(unsigned int flags) {
@@ -97,7 +70,7 @@ static inline int CastsShadow_unk(unsigned int flags) {
 }
 
 // inferred: the same test with flags already read by the caller
-static inline int HasShadow_unk(ModelBase* model, const unsigned int& flags) {
+static inline int IsReflected_unk(ModelBase* model, const unsigned int& flags) {
     int shadow = 0;
     if (CastsShadow_unk(flags)) {
         if (SceneReflects_unk(model, flags)) {
@@ -131,7 +104,7 @@ void ModelInstance::fn_8009E6EC(int arg) {
     }
     mShadowVisible = 0;
     InstSphere2_unk shadow;
-    if (HasShadow_unk(&mData->mModel) && (mData->mModel.mFlags & 0x400) == 0x400) {
+    if (IsReflected_unk(&mData->mModel) && (mData->mModel.mFlags & 0x400) == 0x400) {
         atn::Scene* lens = mData->mModel.m1DC;
         if (lens == 0) {
             lens = atn::RenderManager::instance_->mScene;
@@ -154,7 +127,7 @@ void ModelInstance::fn_8009E6EC(int arg) {
     }
     MapModelCache_unk* data = DataPtr_unk(this);
     unsigned int shadowFlags = data->mModel.mFlags;
-    if (HasShadow_unk(&data->mModel, shadowFlags)) {
+    if (IsReflected_unk(&data->mModel, shadowFlags)) {
         if ((shadowFlags & 0x400) == 0x400) {
             if (mShadowVisible) {
                 atn::Scene* lens = data->mModel.m1DC;

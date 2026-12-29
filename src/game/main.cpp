@@ -23,6 +23,12 @@
 #include "sdk/os.h"
 #include "sdk/sc.h"
 #include "atn/Pad_unk.h"
+#include "atn/FileList.h"
+#include "atn/MindowsCommon.h"
+#include "atn/RenderSystem_unk.h"
+#include "atn/EffectLoader_unk.h"
+#include "atn/D2A_Manager.h"
+#include "atn/NandManager.h"
 
 extern "C" void OSInit();
 extern "C" void DVDInit();
@@ -45,8 +51,6 @@ extern "C" void fn_80363CE4(); // inferred: creates the ErrorManager singleton
 
 #include "atn/LoadManager.h"
 
-extern "C" WPad_unk* lbl_8087F018;
-
 
 #include "atn/PostFxManager.h"
 
@@ -54,17 +58,7 @@ namespace atn {
 struct GraphicsDevice_unk;
 }
 struct ColliManager_unk;
-extern "C" void fn_8006BA54(unsigned char lang);
-extern "C" void fn_80089620(void* owner);
-extern "C" void fn_800B95C4();
-extern "C" void fn_800696C8();
-extern "C" void fn_800BC798();
-extern "C" void fn_80239794(int a, int b, int c, int d);
-extern "C" void fn_8004C9B4();
 extern "C" void fn_800A5508();
-extern "C" void fn_800463A8();
-extern "C" void fn_801F0D80(atn::Task* root);
-extern "C" void fn_800A2C48(atn::Task* root);
 extern "C" void fn_80207F80();
 
 // inferred: inline setters of the callbacks run around the frame (weak copies here)
@@ -97,13 +91,6 @@ void fn_80479998(void*) {
 // inferred: end of the render time
 void fn_804799CC(void*) {
     lbl_8087F534->mTimer2.Stop_unk();
-}
-
-// inferred: calls every per-frame callback (name invented)
-static inline void CallAll_unk(FrameCallbacks_unk* callbacks) {
-    for (unsigned int i = 0; i < callbacks->mSize; i++) {
-        (*callbacks)[i]();
-    }
 }
 
 int main() {

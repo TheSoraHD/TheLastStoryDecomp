@@ -2,6 +2,7 @@
 #define ATN_LH_MOTION_H
 
 #include "atn/LoadHandle.h"
+#include "atn/MotionBuffer.h"
 #include "math/Vec.h"
 
 struct MotionPose_unk;
@@ -37,12 +38,15 @@ public:
 } // namespace atn
 
 // inferred: node pose filled by fn_800A04A0 from a motion (0x2C bytes); constructor 0x800A08E0
-struct MotionPose_unk {
+struct MotionPose_unk : public atn::MotionBuffer {
     MotionPose_unk(); // 0x800A08E0
-    unsigned int m00; // inferred: flags of the parts set (1 position, 2 rotation, 4 scale)
-    atn::Vector3 mPos; // 0x04
-    atn::Quaternion_unk m10; // inferred: rotation
-    atn::Vector3 mScale; // 0x20
 };
+
+struct ModelJoint_unk; // atn/ModelPose_unk.h
+
+// inferred: blends n node poses (atn/Model.cpp): out = a * (1 - t) + b * t for the parts set in both
+extern "C" void fn_80098948(MotionPose_unk* out, unsigned int n, const MotionPose_unk* a, const MotionPose_unk* b, float t);
+// inferred: completes a pose with the bind pose of the joint
+extern "C" void fn_80099010(atn::MotionBuffer* pose, const ModelJoint_unk* joint);
 
 #endif

@@ -2,6 +2,7 @@
 // effect start/stop functions are reconstructed so far.
 #include "db/CharaIdTable_unk.h"
 #include "atn/D2A_Data.h"
+#include "atn/ColliTest_unk.h"
 #include "db/BulletParam_unk.h"
 #include "game/BattleCalc_unk.h"
 #include "atn/ColliManager_unk.h"
@@ -2659,8 +2660,6 @@ int BattleTask::fn_800FBA9C(CharaTask* attacker, CharaTask* chara, HitInfo_unk* 
     return found;
 }
 
-extern "C" int fn_800551BC(atn::ColliResult_unk* r, const atn::ColliCapsuleShape_unk* capsule,
-                           const atn::ColliSphereShape_unk* sphere); // inferred: capsule against sphere
 
 // inferred: index of the hit sphere of `chara` reached by the hit `data` at `pos` (as fn_800FC1D0, the sphere
 // radius grows by data->m58, scaled by the attacker for some bullets; the first sphere tests the collision

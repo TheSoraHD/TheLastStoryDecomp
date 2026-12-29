@@ -285,4 +285,6 @@ typedef atn::RenderConfig::GodRay GodRayParam_unk;
 
 extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings (created by fn_800B95C4)
 
+extern "C" void fn_800B95C4(); // inferred: creates the render settings
+
 #endif

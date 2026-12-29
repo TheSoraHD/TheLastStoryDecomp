@@ -12,6 +12,7 @@
 // codegen: decompression (whole buffer, and by parts with the CXUncompContextLZ of the SDK); the length is
 // slot->mLength, left in r5 by the comparison before the call
 #include "sdk/cx.h"
+#include "atn/Helpers_unk.h"
 
 namespace atn {
 
@@ -212,12 +213,6 @@ extern "C" void fn_8046BBF0(Reader_unk* reader, ReadSlot_unk* slot) {
     }
 }
 
-// codegen: comparison of two iterators taken by value (end in r0 at 0x8046BEE8)
-template <class A, class B>
-static inline bool IterNe_unk(A a, B b) {
-    return a.mNode != b.mNode;
-}
-
 // inferred: next request: the first urgent one, else the one nearest the start of the disc
 extern "C" std::list<ReadRequest_unk*>::const_iterator fn_8046BEE4(Reader_unk* reader) {
     ReadRequest_unk* req;
@@ -349,15 +344,6 @@ inline void GetFileInfo_unk(int entry, unsigned long long& pos, unsigned int& si
     pos = (unsigned long long)file.offset << 2;
     size = file.size;
     DVDClose(&file);
-}
-
-// inferred: the archive data is loaded
-static inline int IsLoaded_unk(PfsArchive_unk* archive) {
-    int loaded = 0;
-    if (archive->mData.fn_80473EFC() == 3 && archive->mData.fn_80470580() != 0) {
-        loaded = 1;
-    }
-    return loaded;
 }
 
 // The second "Memory allocation failure" (std::list<ReadRequest_unk*>) is the weak string of an

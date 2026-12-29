@@ -17,6 +17,7 @@
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
 #include <math.h>
+#include "atn/EffectApi_unk.h"
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 namespace atn {
@@ -160,7 +161,6 @@ int ChaseManager::vf0C() {
     return ret;
 }
 
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
 // inferred: rotate `m` around `axis` when the angle is not zero (the constant is compared first)
 inline void ChaseRotate_unk(Mtx m, char axis, const float& rad) {

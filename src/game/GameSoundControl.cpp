@@ -11,6 +11,7 @@
 #include "game/MapTask.h"
 #include "Event/Manager.h"
 #include "Event/Sequence.h"
+#include "atn/AudioDevice.h"
 
 // inferred: the fade of the field (GameTask::m5620/m5624, atn::FadeCommon) is near its end (written as a macro: the original evaluates it in the branch
 // conditions); name invented
@@ -39,7 +40,6 @@ static inline atn::FadeCommon* FieldFade2_unk(GameTask* field) {
 namespace atn {
 class AudioDevice;
 }
-extern "C" atn::AudioDevice* lbl_8087EE90;
 class EnvSeManager;
 extern "C" EnvSeManager* lbl_8087F418;
 namespace Event {

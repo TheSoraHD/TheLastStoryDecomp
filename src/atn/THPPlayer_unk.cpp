@@ -1,3 +1,4 @@
+#include "atn/THPPlayer_unk.h"
 #include "sdk/dvd.h"
 #include "sdk/os.h"
 // inferred: THP movie player without threads, adapted from THPSimple.c of the THP SDK sample
@@ -55,19 +56,6 @@ struct THPHeader {
 struct THPFrameCompInfo {
     u32 numComponents;
     u8 frameComp[16];
-};
-
-struct THPVideoInfo {
-    u32 xSize;
-    u32 ySize;
-    u32 videoType;
-};
-
-struct THPAudioInfo {
-    u32 sndChannels;
-    u32 sndFrequency;
-    u32 sndNumSamples;
-    u32 sndNumTracks;
 };
 
 struct THPReadBuffer {

@@ -5,9 +5,8 @@
 // Loaders of the effect resources (atn::EffFile: LH_Effect, EfpFile: LH_Efp) and the byte
 // swapper of the effect files. Name of the file invented.
 
-extern "C" int fn_802386FC(void* res, int frames); // inferred: (EffectRes_unk.cpp)
-
 #include "atn/EffectManager.h"
+#include "atn/EffectRes_unk.h"
 
 #include "std/ios_init.h"
 
@@ -101,7 +100,7 @@ void atn::EffFile::Destroy() {
 // inferred: (atn::EffFile) length of the effect played for `frames` frames, 0 without resource
 int atn::EffFile::fn_80237784(int frames) {
     if (this->mResource != 0) {
-        return fn_802386FC(this->mResource, frames);
+        return fn_802386FC((EffectAnimData_unk*)this->mResource, frames);
     }
     return 0;
 }

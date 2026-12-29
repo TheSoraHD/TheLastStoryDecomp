@@ -5,8 +5,8 @@
 #include "atn/LoadManager.h"
 #include "atn/LoaderFind_unk.h"
 #include "atn/LoadMotion.h"
+#include "atn/Util_unk.h"
 
-extern "C" int fn_800DC500(const char* name, unsigned long len); // inferred: name to id
 extern "C" char* strrchr(const char* s, int c);               // inferred: strrchr
 
 

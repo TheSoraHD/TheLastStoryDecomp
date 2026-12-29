@@ -1,5 +1,6 @@
 // inferred: sound effect helpers (play a SE by name, load/release sound groups) on top of the sound
 // engine lbl_8087EE90 and atn::SoundManager lbl_8087EFE8. File name invented.
+#include "atn/Se_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/AudioDevice.h"
 #include "atn/SoundCore.h"

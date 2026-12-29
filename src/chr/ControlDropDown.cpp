@@ -12,12 +12,12 @@
 #include <stdlib.h>
 #include "math/SafeNormalize_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "MP/Manager2.h"
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;    // inferred: player manager
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610;
 
 // inferred: random float in [0, max] (name invented)
 static inline float RandTo_unk(float max) {

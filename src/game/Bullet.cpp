@@ -2,6 +2,7 @@
 // game/BootTask.cpp.
 #include "game/GameConfig_unk.h"
 #include "atn/ReleaseAssert_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "db/BulletParam_unk.h"
 #include "math/VecAssign_unk.h"
 #include "atn/Segment_unk.h"
@@ -31,6 +32,7 @@
 #include "atn/EffectManager.h"
 #include "sdk/mtx.h"
 #include <stdlib.h>
+#include "atn/EffectApi_unk.h"
 
 Bullet::Bullet()
     : m04(0), m08(0.0f, 0.0f, 0.0f), m14(0.0f, 0.0f, 0.0f), m20(0.0f, 0.0f, 0.0f), m5C(0.1f), m60(0), m64(0),
@@ -41,13 +43,8 @@ Bullet::Bullet()
 Bullet::~Bullet() {}
 
 
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: sets the owner of the next effects
-
-
 struct ColliManager_unk;
 
-extern "C" int fn_8005361C(atn::ColliResult_unk* result, const atn::ColliCapsuleShape_unk* seg,
-                           const atn::ColliSphereShape_unk* sphere); // inferred: segment against sphere
 
 // inferred: sound effects of the bullets
 static const char* const sSeNames_unk[] = {
@@ -381,7 +378,7 @@ void Bullet::fn_801100A0() {
             sphere.mCenter = shield->m10;
             sphere.mRadius = 1.1f * (shield->m5C * shield->m28);
             atn::ColliResult_unk res;
-            if ((seg.mStart - seg.mEnd).LengthSq_unk() > 2.0f && fn_8005361C(&res, (const atn::ColliCapsuleShape_unk*)&seg, &sphere) != 0) {
+            if ((seg.mStart - seg.mEnd).LengthSq_unk() > 2.0f && fn_8005361C(&res, &seg, &sphere) != 0) {
                 const atn::Vector3& at = m88->mPos;
                 fn_800C344C(sSeNames_unk[4], &at, 0, -1, 0.75f);
                 atn::Vector3 normal = res.m10 - sphere.mCenter;

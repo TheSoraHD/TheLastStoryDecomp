@@ -5,6 +5,7 @@
 #include "sdk/mtx.h"
 #include <math.h>
 #include "atn/Pad_unk.h"
+#include "atn/Helpers_unk.h"
 
 using namespace atn;
 
@@ -26,15 +27,6 @@ inline void Ortho_unk(Matrix44_unk& out, float t, float b, float l, float r, flo
     Matrix44_unk m;
     C_MTXOrtho(m.m, t, b, l, r, n, f);
     out = m;
-}
-
-// inferred: *this = *this * rot(axis, rad) (as in game/CharaTask.cpp; name invented)
-inline void Rotate_unk(Matrix3x4& mtx, char axis, float rad) {
-    Mtx r;
-    Mtx t;
-    PSMTXRotRad(r, axis, rad);
-    PSMTXConcat(mtx.m, r, t);
-    __MtxCopy(mtx.m, t);
 }
 
 // inferred: rotation rot_z * rot_y * rot_x (names invented)
@@ -113,26 +105,6 @@ inline Vector3 MultVec_unk(const Mtx m, const Vector3& v) {
 // inferred: name invented
 inline Vector3 Direction_unk(const Vector3& from, const Vector3& to) {
     return (to - from).GetNormalize();
-}
-
-// inferred: name invented
-inline Vector3 Neg_unk(const Vector3& v) {
-    return Vector3(-v.x, -v.y, -v.z);
-}
-
-// inferred: float wrappers of the math library (names invented)
-static inline float CosF_unk(float x) {
-    return cos(x);
-}
-static inline float SinF_unk(float x) {
-    return sin(x);
-}
-
-// inferred: cross product by value (name invented)
-static inline Vector3 Cross_unk(const Vector3& a, const Vector3& b) {
-    Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
 }
 
 atn::Camera::Camera(int type, int projType)

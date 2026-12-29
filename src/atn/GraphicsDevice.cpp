@@ -20,6 +20,8 @@
 #include "sdk/sc.h"
 #include "sdk/vi.h"
 #include <math.h>
+#include "atn/TextureDraw_unk.h"
+#include "atn/Helpers_unk.h"
 
 extern "C" {
 
@@ -173,7 +175,6 @@ atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: the device (fn_80071220)
 
 extern "C" void fn_80072BDC();
 extern "C" GXTexRegion* fn_80076FD4(GXTexObj* obj, unsigned int id);
-extern "C" void fn_8009BF3C(void* mesh, void* material, void* lens, const float* color);
 
 extern "C" void fn_80072D74(unsigned long retraceCount);
 extern "C" void fn_80072E08(unsigned long retraceCount);
@@ -337,8 +338,8 @@ int GraphicsDevice_unk::fn_800713D4(int width, int height) {
     return 1;
 }
 
-// inferred: ARGB word to GXColor
-static inline GXColor ToGXColor_unk(unsigned int argb) {
+// inferred: ARGB word to GXColor, blue first
+static inline GXColor ClearColor_unk(unsigned int argb) {
     GXColor color;
     color.b = argb;
     color.r = argb >> 16;
@@ -354,7 +355,7 @@ void GraphicsDevice_unk::fn_8007192C() {
         VISetGamma(lbl_8087D73C);
     }
     GXSetDispCopyGamma(lbl_8087EFA8->m030);
-    GXSetCopyClear(ToGXColor_unk(this->mClearColor), this->mClearZ);
+    GXSetCopyClear(ClearColor_unk(this->mClearColor), this->mClearZ);
     int h = this->mHeight;
     int w = this->mWidth;
     int y = 0;
@@ -459,12 +460,8 @@ void GraphicsDevice_unk::fn_80071E04() {
     int y = 0;
     int x = 0;
     fn_80075F58(x, y, w, h);
-    float white[4];
-    white[0] = 1.0f;
-    white[1] = 1.0f;
-    white[2] = 1.0f;
-    white[3] = 1.0f;
-    fn_8009BF3C(0, 0, 0, white);
+    DrawColor_unk white(1.0f, 1.0f, 1.0f, 1.0f);
+    fn_8009BF3C(0, 0, 0, &white);
     this->mTexObjs[0] = 0;
     this->mTexObjs[1] = 0;
     this->mTexObjs[2] = 0;
@@ -854,22 +851,6 @@ extern "C" void fn_80072F64(TevStats_unk* stats, const atn::ShaderDesc_unk* desc
     }
 }
 
-extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s, float tx, float ty);
-// inferred: projection parameters read through getters (the original loads the arguments right to left,
-// as in atn/TextureDraw_unk.cpp)
-static inline float GetTop_unk(const Camera_unk* c) { return c->mTop; }
-static inline float GetBottom_unk(const Camera_unk* c) { return c->mBottom; }
-static inline float GetLeft_unk(const Camera_unk* c) { return c->mLeft; }
-static inline float GetRight_unk(const Camera_unk* c) { return c->mRight; }
-extern "C" void fn_800D5E18(float m[3][4], float t, float b, float l, float r, float scaleS, float scaleT,
-                            float transS, float transT);
-
-static inline atn::Matrix3x4 MtxMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 r;
-    PSMTXConcat(a.m, b.m, r.m);
-    return r;
-}
-
 // inferred: GXLoadTexObj unless the object is already loaded in the map (same as fn_800763FC)
 inline void BindTexObj_unk(GraphicsDevice_unk* device, const GXTexObj* obj, int map) {
     if (device->mTexObjs[map] == obj) {
@@ -883,7 +864,7 @@ inline void BindTexObj_unk(GraphicsDevice_unk* device, const GXTexObj* obj, int 
 // codegen: a counter of the texture coordinates and the shadow debug flag read through accessors that return a
 // reference (registers of fn_800742C8; names invented)
 static inline const int& Coords4_unk(const TevStats_unk* stats) { return stats->mCoords4; }
-static inline const int& ShadowDebug_unk(const atn::RenderConfig* rc) { return rc->m12C; }
+static inline int ShadowDebug_unk(const atn::RenderConfig* rc) { return rc->m12C; }
 // codegen: the loads of the shadow textures go through a second inline level with reference parameters (the
 // device + map address is added in the order of the original); names invented
 inline void LoadTexObj_unk(GraphicsDevice_unk* const& device, const GXTexObj* obj, int map) {
@@ -906,15 +887,6 @@ inline void SetTexture_unk(int map, atn::Texture_unk* tex) {
     LoadTexObj_unk(ref.mDevice, obj, map);
 }
 
-static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECDotProduct(&a, &b);
-}
-
-// inferred: the texture is loaded (same test as GimmickCommon::fn_803EDB0C)
-static inline bool IsTextureReady_unk(atn::Texture_unk* tex) {
-    return tex->mImage != 0 || (tex->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
-}
-
 // inferred: texture coordinate of type 4 for an effect (after the material ones); the callers keep it unsigned
 // (as the SDK enum of texture coordinates: the conversion leaves the copy that orders the temporary of the matrix)
 inline int AllocCoord4_unk(TevStats_unk* stats) {
@@ -923,10 +895,6 @@ inline int AllocCoord4_unk(TevStats_unk* stats) {
     }
     return stats->mCoords0 + (stats->mCoords13 + stats->mCoords4++);
 }
-
-static inline const atn::Matrix3x4& InvView_unk(const Camera_unk& camera) { return camera.mInvView; }
-static inline float Cos_unk(float a) { return cos(a); }
-static inline float Sin_unk(float a) { return sin(a); }
 
 // inferred: up vector and orthographic limits set through setters (the products are computed from the top to the right,
 // as arguments evaluated right to left); names invented
@@ -957,7 +925,7 @@ extern "C" void fn_80073194(TevStats_unk* stats, int flags, CharaLightData_unk* 
     atn::Vector3 offset(0.0f, 0.0f, 0.0f);
     float angle = 0.0f;
     atn::Texture_unk* tex = &lbl_8087EEB0->m40;
-    if (proj != 0 && IsTextureReady_unk(&proj->mTextures[proj->m44])) {
+    if (proj != 0 && TexReady_unk(&proj->mTextures[proj->m44])) {
         pos = proj->m04;
         size = proj->mSize;
         tex = &proj->mTextures[proj->m44];
@@ -968,7 +936,7 @@ extern "C" void fn_80073194(TevStats_unk* stats, int flags, CharaLightData_unk* 
     SetTexture_unk(map, tex);
     atn::Matrix3x4 texMtx;
     atn::Matrix3x4 rot;
-    fn_800D5C84(rot.m, 1.0f, 1.0f, Sin_unk(angle), Cos_unk(angle), 0.0f, 0.0f);
+    fn_800D5C84(rot.m, 1.0f, 1.0f, SinF_unk(angle), CosF_unk(angle), 0.0f, 0.0f);
     if (dir.LengthSq_unk() < 0.001f) {
         atn::Matrix3x4 trans;
         trans.SetIdentity();
@@ -986,7 +954,7 @@ extern "C" void fn_80073194(TevStats_unk* stats, int flags, CharaLightData_unk* 
         bias.m[1][3] = 0.5f;
         bias.m[2][2] = 0.0f;
         bias.m[2][3] = 1.0f;
-        texMtx = MtxMul_unk(rot, MtxMul_unk(bias, MtxMul_unk(scale, MtxMul_unk(trans, InvView_unk(view)))));
+        texMtx = MulMtx_unk(rot, MulMtx_unk(bias, MulMtx_unk(scale, MulMtx_unk(trans, InvView_unk(view)))));
     } else {
         Camera_unk camera(0, 0);
         camera.mProjType = 1;
@@ -1010,7 +978,7 @@ extern "C" void fn_80073194(TevStats_unk* stats, int flags, CharaLightData_unk* 
         proj2.SetIdentity();
         fn_800D5E18(proj2.m, GetTop_unk(&camera), GetBottom_unk(&camera), GetLeft_unk(&camera), GetRight_unk(&camera),
                     0.5f, -0.5f, 0.5f, 0.5f);
-        texMtx = MtxMul_unk(proj2, MtxMul_unk(rot, MtxMul_unk(camera.mView, InvView_unk(view))));
+        texMtx = MulMtx_unk(proj2, MulMtx_unk(rot, MulMtx_unk(camera.mView, InvView_unk(view))));
     }
     GXLoadTexMtxImm(texMtx.m, postMtx, 0);
     GXSetTevSwapMode(stage, 0, 0);
@@ -1238,8 +1206,8 @@ extern "C" void fn_800742C8(TevStats_unk* stats, int flags) {
     inv.m[0][3] = 0.0f;
     inv.m[1][3] = 0.0f;
     inv.m[2][3] = 0.0f;
-    atn::Matrix3x4 nrmMtx = MtxMul_unk(sNrmScale, MtxMul_unk(inv, rot));
-    atn::Matrix3x4 posMtx = MtxMul_unk(proj, MtxMul_unk(view->mShadowCamera.mView, view->mCamera.mInvView));
+    atn::Matrix3x4 nrmMtx = MulMtx_unk(sNrmScale, MulMtx_unk(inv, rot));
+    atn::Matrix3x4 posMtx = MulMtx_unk(proj, MulMtx_unk(view->mShadowCamera.mView, view->mCamera.mInvView));
     GXLoadTexMtxImm(posMtx.m, postMtx0, 0);
     GXLoadTexMtxImm(nrmMtx.m, postMtx1, 0);
     GXSetTevOrder(stage0, coord0, map0, 0xFF);
@@ -1283,7 +1251,7 @@ extern "C" void fn_800748D8(TevStats_unk* stats, int flags) {
     atn::RenderManager* view = atn::RenderManager::instance_;
     fn_800D5E18(proj.m, GetTop_unk(&view->mShadowCamera), GetBottom_unk(&view->mShadowCamera),
                 GetLeft_unk(&view->mShadowCamera), GetRight_unk(&view->mShadowCamera), 0.5f, -0.5f, 0.5f, 0.5f);
-    atn::Matrix3x4 texMtx = MtxMul_unk(proj, MtxMul_unk(view->mShadowCamera.mView, view->mCamera.mInvView));
+    atn::Matrix3x4 texMtx = MulMtx_unk(proj, MulMtx_unk(view->mShadowCamera.mView, view->mCamera.mInvView));
     GXLoadTexMtxImm(texMtx.m, postMtx, 0);
     int mode = lbl_8087EFA8->m104.mMode;
     if (atn::RenderManager::instance_->mScene->mShadowSet != 0) {
@@ -1313,7 +1281,7 @@ extern "C" void fn_80074B24(TevStats_unk* stats, atn::ShadowMap_unk* shadow, int
     atn::Texture_unk* tex = shadow->mTex;
     if (tex == 0) {
         static atn::Texture_unk sDefault;
-        if (!IsTextureReady_unk(&sDefault)) {
+        if (!TexReady_unk(&sDefault)) {
             sDefault.fn_800D594C("sys_petrify.texture");
             sDefault.m2D = 1;
             sDefault.m2E = 0;
@@ -1326,7 +1294,7 @@ extern "C" void fn_80074B24(TevStats_unk* stats, atn::ShadowMap_unk* shadow, int
     const Camera_unk& view = atn::RenderManager::instance_->mCamera;
     fn_800D5E18(proj.m, GetTop_unk(&shadow->mCamera), GetBottom_unk(&shadow->mCamera), GetLeft_unk(&shadow->mCamera),
                 GetRight_unk(&shadow->mCamera), 0.5f, -0.5f, 0.5f, 0.5f);
-    atn::Matrix3x4 texMtx = MtxMul_unk(proj, MtxMul_unk(shadow->mCamera.mView, view.mInvView));
+    atn::Matrix3x4 texMtx = MulMtx_unk(proj, MulMtx_unk(shadow->mCamera.mView, view.mInvView));
     GXLoadTexMtxImm(texMtx.m, postMtx, 0);
     GXSetTevOrder(stage0, coord, map, 4);
     GXSetTevColorIn(stage0, 15, 10, 8, 15);

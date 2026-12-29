@@ -12,14 +12,11 @@
 #include <math.h>
 
 
-extern "C" unsigned char lbl_8087EFB0; // inferred: z pre-pass active
-
-// inferred: texture matrix of a projection (atn/TextureDraw_unk.cpp)
-extern "C" void fn_800D5E18(float m[3][4], float t, float b, float l, float r, float scaleS, float scaleT,
-                            float transS, float transT);
-
 #include "atn/PostFxManager.h"
 #include "math/VecAssign_unk.h"
+#include "atn/RenderSystem_unk.h"
+#include "atn/TextureDraw_unk.h"
+#include "atn/Helpers_unk.h"
 
 
 // inferred: object of the render list; vf14 returns nonzero (and its bounds) when it casts a shadow
@@ -56,13 +53,6 @@ struct ShadowColorF_unk {
     operator GXColor() const { return ToGX_unk(); }
     float r, g, b, a;
 };
-
-// inferred: product of two matrices by value; name invented
-static inline atn::Matrix3x4 MtxMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 r;
-    PSMTXConcat(a.m, b.m, r.m);
-    return r;
-}
 
 // inferred: scale of row 1 of the depth matrix (last value of the .sdata2 of the unit; name invented)
 static const float kDepthScale_unk = 256.0f;
@@ -176,9 +166,6 @@ static inline Camera_unk& CameraRef_unk(atn::RenderManager* view) { return view-
 static inline atn::RenderManager* View_unk() { return atn::RenderManager::instance_; }
 static inline const Camera_unk& CameraOf_unk(const atn::RenderManager* view) { return view->mCamera; }
 
-// inferred: vector times a length; name invented
-static inline Vector3 Scaled_unk(const Vector3& v, float k) { return v * k; }
-
 // inferred: middle of two points from their sum; name invented
 static inline Vector3 HalfOf_unk(const Vector3& sum) {
     float half = 0.5f;
@@ -234,23 +221,20 @@ static inline Camera_unk& LightCam_unk(LayerShadow* layer) { return layer->mLigh
 static inline float& VecX_unk(Vector3& v) { return v.x; }
 static inline float& VecY_unk(Vector3& v) { return v.y; }
 static inline float& VecZ_unk(Vector3& v) { return v.z; }
-static inline const float& VecX_unk(const Vector3& v) { return v.x; }
-static inline const float& VecY_unk(const Vector3& v) { return v.y; }
-static inline const float& VecZ_unk(const Vector3& v) { return v.z; }
+static inline float VecX_unk(const Vector3& v) { return v.x; }
+static inline float VecY_unk(const Vector3& v) { return v.y; }
+static inline float VecZ_unk(const Vector3& v) { return v.z; }
 static inline const Vector3& CamPos_unk(const Camera_unk& c) { return c.mPos; }
 static inline const Vector3& CamTarget_unk(const Camera_unk& c) { return c.mTarget; }
 static inline const float& CamTop_unk(const Camera_unk& c) { return c.mTop; }
 static inline const float& CamBottom_unk(const Camera_unk& c) { return c.mBottom; }
 static inline const float& CamLeft_unk(const Camera_unk& c) { return c.mLeft; }
 static inline const float& CamRight_unk(const Camera_unk& c) { return c.mRight; }
-static inline const Matrix3x4& CamInvView_unk(const Camera_unk& c) { return c.mInvView; }
 static inline const Vector3& ShadowDir_unk(const atn::Scene* scene) { return scene->mShadow.mDir; }
 static inline Vector3& Corner_unk(Vector3* corners, int i) { return corners[i]; }
 static inline void SetMin_unk(AABB_unk& box, const Vector3& v) { box.mMin = v; }
 static inline void SetMax_unk(AABB_unk& box, const Vector3& v) { box.mMax = v; }
 static inline void Transform_unk(const Matrix3x4& m, Vector3& v) { PSMTXMultVec(m.m, &v, &v); }
-// inferred: the world bounds of the frustum as a box (same layout, see atn/Camera_unk.h)
-static inline const AABB_unk& BoxOf_unk(const Frustum_unk& f) { return *(const AABB_unk*)&f.mBounds; }
 
 void LayerShadow::vf10(void* arg) {
     if (arg == 0) {
@@ -296,7 +280,8 @@ void LayerShadow::vf10(void* arg) {
             node->mObj = 0;
         }
     }
-    AABB_unk fbox(BoxOf_unk(frustum));
+    // inferred: the world bounds of the frustum as a box (same layout, see atn/Camera_unk.h)
+    AABB_unk fbox(*(const AABB_unk*)&frustum.mBounds);
     s = lbl_8087EFA8;
     int fixed = s->m140;
     if (fixed != 0) {
@@ -355,7 +340,7 @@ void LayerShadow::vf10(void* arg) {
         const float& farLeft = scale * left;
         float near = mLightCamera.mNear;
         const float& nearZ = -near;
-        const float& farBottom = scale * bottom;
+        float farBottom = scale * bottom;
         Vector3 corners[8];
         VecX_unk(Corner_unk(corners, 0)) = left;
         VecY_unk(Corner_unk(corners, 0)) = top;
@@ -382,7 +367,7 @@ void LayerShadow::vf10(void* arg) {
         VecY_unk(Corner_unk(corners, 7)) = farBottom;
         VecZ_unk(Corner_unk(corners, 7)) = farZ;
         for (int i = 0; i < 8; i++) {
-            Transform_unk(CamInvView_unk(mLightCamera), corners[i]);
+            Transform_unk(InvView_unk(mLightCamera), corners[i]);
         }
         unsigned int green = 0xFF00FF00;
         lbl_8087EEB0->fn_80063764(Corner_unk(corners, 0), Corner_unk(corners, 1), 0.0f, green);
@@ -432,11 +417,6 @@ void LayerShadow::vf1C() {
     GXSetCopyClear(clear8, 0xFFFFFF);
 }
 
-static inline float GetTop_unk(const Camera_unk* c) { return c->mTop; }
-static inline float GetBottom_unk(const Camera_unk* c) { return c->mBottom; }
-static inline float GetLeft_unk(const Camera_unk* c) { return c->mLeft; }
-static inline float GetRight_unk(const Camera_unk* c) { return c->mRight; }
-
 // inferred: accessors (names invented)
 static inline int ConfigDepth_unk() {
     return lbl_8087EFA8->m134;
@@ -475,8 +455,8 @@ void LayerShadow::vf20() {
                 GetRight_unk(&mLightCamera), 0.5f, -0.5f, 0.5f, 0.5f);
     Matrix3x4 depth;
     LightDepthMtx_unk(&depth, mLightCamera.mNear, mLightCamera.mFar, kDepthScale_unk);
-    mDepthMtx = MtxMul_unk(depth, MtxMul_unk(mLightCamera.mView, mCamera.mInvView));
-    mTexMtx = MtxMul_unk(tex, MtxMul_unk(mLightCamera.mView, mCamera.mInvView));
+    mDepthMtx = MulMtx_unk(depth, MulMtx_unk(mLightCamera.mView, mCamera.mInvView));
+    mTexMtx = MulMtx_unk(tex, MulMtx_unk(mLightCamera.mView, mCamera.mInvView));
 }
 
 LayerShadow::~LayerShadow() {}

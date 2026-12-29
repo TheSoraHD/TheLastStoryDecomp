@@ -9,8 +9,12 @@ namespace atn {
 
 // inferred: animated table of strings (functions 0x801F0670, 0x801F0758; name invented)
 struct D2A_StringTable_unk {
-    void* mEntries;
-    int mCount;
+    struct Entry {
+        int mKey;
+        std::basic_string<wchar_t> mValue;
+    };
+    Entry* mEntries; // 0x00
+    int mCount;      // 0x04
 };
 
 // inferred: text parameter of a message (0x18 bytes); registered in the layout of the owner, which
@@ -55,5 +59,19 @@ public:
 };
 
 } // namespace atn
+
+// inferred: string tables (atn/D2A_ParamTable_unk.cpp): sets the string of an existing key (`arg` is not used)
+// and gets the string at `key` (the one of the previous key)
+extern "C" void fn_801F0670(atn::D2A_StringTable_unk* table, int key, std::basic_string<wchar_t> value, int arg);
+extern "C" std::basic_string<wchar_t> fn_801F0758(atn::D2A_StringTable_unk* table, int key);
+// inferred: text of a pane at `key` (defined in atn/NandManager.cpp)
+extern "C" std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, int key, int table);
+
+// inferred: current texts at frame `frame` (name invented)
+static inline void UpdateAnim_unk(atn::D2A_TextParam_unk& text, int frame) {
+    for (int i = 0; i < 1; i++) {
+        text.mValue[i] = fn_801F0758(&text.mTables[i], frame);
+    }
+}
 
 #endif

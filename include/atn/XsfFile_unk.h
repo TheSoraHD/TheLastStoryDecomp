@@ -42,4 +42,13 @@ public:
     XsfChunk_unk* mChunk;
 };
 
+// inferred: byte reverse of a word (name invented)
+static inline unsigned int __Swap32_unk(unsigned int x) {
+    unsigned int r = x << 24;
+    r = __rlwimi(r, x, 8, 24, 31);
+    r = __rlwimi(r, x, 24, 16, 23);
+    r = __rlwimi(r, x, 8, 8, 15);
+    return r;
+}
+
 #endif

@@ -21,6 +21,7 @@
 #include "nw4r/math/triangular.h"
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
+#include "atn/EulerToQuat_unk.h"
 
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
@@ -238,26 +239,6 @@ __declspec(noinline) int atn::LH_Motion::fn_800A05AC(unsigned int hash, int star
 
 void atn::LH_Motion::fn_800A05FC(MotionPose_unk* pose, int index, short* keys, float frame) {
     fn_800A0610(pose, this->m08->m18[index], keys, frame);
-}
-
-// inferred: quaternion from euler angles (inline copy of atn::Quaternion_unk::fn_801498F0)
-static inline atn::Quaternion_unk EulerToQuat_unk(const atn::Vector3& rot) {
-    atn::Quaternion_unk q;
-    float rx = rot.x;
-    float ry = rot.y;
-    float rz = rot.z;
-    float cx, cy, cz;
-    float sx, sy, sz;
-    nw4r::math::SinCosRad(&sx, &cx, rx / 2.0f);
-    nw4r::math::SinCosRad(&sy, &cy, ry / 2.0f);
-    nw4r::math::SinCosRad(&sz, &cz, rz / 2.0f);
-    float cycz = cy * cz;
-    float sysz = sy * sz;
-    q.w = cx * cycz + sx * sysz;
-    q.x = sx * cycz - cx * sysz;
-    q.y = cz * (cx * sy) + sz * (sx * cy);
-    q.z = sz * (cx * cy) - cz * (sx * sy);
-    return q;
 }
 
 void atn::LH_Motion::fn_800A0610(MotionPose_unk* pose, const MotionNode_unk* node, const short* keys, float frame) {

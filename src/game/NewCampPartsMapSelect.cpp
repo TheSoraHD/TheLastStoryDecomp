@@ -29,6 +29,7 @@
 #include "atn/Pad_unk.h"
 #include <string.h>
 #include "atn/Font_unk.h"
+#include "atn/EffectApi_unk.h"
 
 
 static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
@@ -46,7 +47,6 @@ static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* nam
 }
 // inferred: debug menu (atn/MindowsCommon.h; arguments in the order of game/NewCampPartsBase.cpp)
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: plays an effect with the default color and scale (name invented)
 static inline void PlayEfp_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
     lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, pos, rot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);

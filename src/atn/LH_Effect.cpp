@@ -1,5 +1,6 @@
 #include "atn/LH_Effect.h"
 #include "atn/EffectFileEntry_unk.h"
+#include "atn/EffectLoader_unk.h"
 #include "atn/LoadManager.h"
 #include "atn/LoaderFind_unk.h"
 #include "atn/Texture_unk.h"
@@ -9,28 +10,12 @@
 #include "std/string_members.h"
 #include "atn/FileList.h"
 
-extern "C" int fn_80239030(void* data, void* effect);       // inferred: parses the effect data
-extern "C" void fn_802396A0(void* data);                  // inferred: releases the data (atn/EffectLoader_unk.cpp)
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
 
 
 inline bool EffectTexturePair_unk::IsLoading_unk() {
     return m00.fn_800D59B8() || m30.fn_800D59B8();
 }
-
-// inferred: entry of the effect data, EffectFileEntry_unk of atn/EffectFileEntry_unk.h
-typedef EffectFileEntry_unk EffectEntry_unk;
-
-// inferred: effect data (0x44 bytes, cleared with memset by LoadEffect after mParsed; functions at 0x80239030/0x802396A0)
-struct EffectData_unk {
-    unsigned char m00[8];
-    unsigned int mNumEntries;  // 0x08
-    EffectEntry_unk* mEntries; // 0x0C
-    unsigned char m10[0x34 - 0x10];
-    void** mObjects;           // 0x34: one object per entry
-    unsigned char m38[0x40 - 0x38];
-    const char* mPath;         // 0x40
-};
 
 namespace atn {
 
@@ -41,7 +26,7 @@ public:
     virtual ~LoadEffect();
     virtual void vf0C();
 
-    EffectData_unk mData; // 0x5C
+    EffectAnimData_unk mData; // 0x5C
     int mParsed;          // 0xA0
 };
 
@@ -51,8 +36,8 @@ public:
 LoadEffect::~LoadEffect() {
     EffectTexturePair_unk* object;
     for (unsigned int i = 0; i < mData.mNumEntries; i++) {
-        EffectEntry_unk* entry = &mData.mEntries[i];
-        object = (EffectTexturePair_unk*)mData.mObjects[i];
+        EffectFileEntry_unk* entry = &mData.mEntries[i];
+        object = (EffectTexturePair_unk*)mData.mResources[i];
         if (object != 0) {
             if (entry->mType == 1) {
                 delete (atn::ModelBase*)object;
@@ -61,7 +46,7 @@ LoadEffect::~LoadEffect() {
             } else {
                 delete (Texture_unk*)object;
             }
-            mData.mObjects[i] = 0;
+            mData.mResources[i] = 0;
         }
     }
     fn_802396A0(&mData);
@@ -81,18 +66,18 @@ void LoadEffect::vf0C() {
         }
         bool loading = false;
         for (unsigned int i = 0; i < mData.mNumEntries; i++) {
-            EffectEntry_unk* entry = &mData.mEntries[i];
-            if (mData.mObjects[i] != 0) {
+            EffectFileEntry_unk* entry = &mData.mEntries[i];
+            if (mData.mResources[i] != 0) {
                 if (entry->mType == 1) {
-                    if (((atn::Model*)mData.mObjects[i])->fn_8008B140() != 0) {
+                    if (((atn::Model*)mData.mResources[i])->fn_8008B140() != 0) {
                         loading = true;
                     }
                 } else if (entry->mType == 2) {
-                    if (((EffectTexturePair_unk*)mData.mObjects[i])->IsLoading_unk()) {
+                    if (((EffectTexturePair_unk*)mData.mResources[i])->IsLoading_unk()) {
                         loading = true;
                     }
                 } else {
-                    if (((atn::Texture*)mData.mObjects[i])->fn_800D59B8() != 0) {
+                    if (((atn::Texture*)mData.mResources[i])->fn_800D59B8() != 0) {
                         loading = true;
                     }
                 }
@@ -103,14 +88,14 @@ void LoadEffect::vf0C() {
         }
         return;
     }
-    if (fn_80239030(m54, &mData) == 0) {
+    if (fn_80239030((EffectFileHeader_unk*)m54, &mData) == 0) {
         fn_80473130();
         fn_80473104(4);
     }
     mData.mPath = mPath;
     std::string dir = fn_8006B0C8(PathOf_unk(this));
     for (unsigned int i = 0; i < mData.mNumEntries; i++) {
-        EffectEntry_unk* entry = &mData.mEntries[i];
+        EffectFileEntry_unk* entry = &mData.mEntries[i];
         entry->fn_8022D754();
         std::string name = dir + "/" + entry->mName;
         if (entry->mType == 1) {
@@ -121,7 +106,7 @@ void LoadEffect::vf0C() {
             } else {
                 model->fn_8008AD4C(name.c_str(), 0);
             }
-            mData.mObjects[i] = model;
+            mData.mResources[i] = model;
         } else if (entry->mType == 2) {
             EffectTexturePair_unk* pair = new ((MemoryTag)7, "", "", 0) EffectTexturePair_unk;
             if (strlen(entry->mName) != 0) {
@@ -133,16 +118,16 @@ void LoadEffect::vf0C() {
             pair->m30.fn_800D5908(name.c_str());
             pair->m30.m2D = 1;
             pair->m30.m2E = 1;
-            mData.mObjects[i] = pair;
+            mData.mResources[i] = pair;
         } else if (strlen(entry->mName) != 0) {
             fn_8006AD24(name, "texture");
             Texture_unk* texture = new ((MemoryTag)7, "", "", 0) Texture_unk;
             texture->fn_800D5908(name.c_str());
             texture->m2D = 1;
             texture->m2E = 1;
-            mData.mObjects[i] = texture;
+            mData.mResources[i] = texture;
         } else {
-            mData.mObjects[i] = 0;
+            mData.mResources[i] = 0;
         }
     }
     mParsed = 1;

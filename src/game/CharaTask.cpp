@@ -1,5 +1,6 @@
 #include <boost/function.hpp>
 #include "atn/Task.h"
+#include "atn/ColliTest_unk.h"
 #include "db/CharaIdTable_unk.h"
 #include "atn/SoundRef.h"
 #include "db/EquipParam_unk.h"
@@ -112,9 +113,7 @@
 #include "atn/NumberFormat_unk.h"
 #include <string.h>
 #include <math.h>
-// inferred: squared distance from a point to a segment; the closest point goes to `out` if given
-// (0x80050A1C)
-extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);
+#include "atn/EffectApi_unk.h"
 
 
 // codegen: globals returned by accessors that are called out of line
@@ -421,9 +420,6 @@ typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::
 extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
 
-extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);
-extern "C" void fn_80089D70(Event::PoseKey_unk* edit, const char* node, const atn::Vector3& a, const atn::Vector3& b,
-                            const atn::Vector3& c, int flags);
 
 #include "game/Color4_unk.h"
 
@@ -5597,9 +5593,6 @@ void CharaTask::fn_8014C228() {
     fn_8014FD30();
 }
 
-extern "C" bool fn_80051A88(const atn::Model::Sphere_unk* sphere, const atn::Vector3* point); // inferred: point in sphere
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the effects (a matrix or an EfpFile)
-
 
 // inferred: next character of the player lists (PlayerTask::mNext)
 static inline CharaTask* NextChara_unk(CharaTask* chara) {
@@ -5985,14 +5978,14 @@ void CharaTask::fn_8014C540() {
             HitInfo_unk* data = fn_80219E6C(bullet->m70);
             for (CharaTask* chara = (lbl_8087F8A0 != 0) ? lbl_8087F8A0->mHead : 0; chara != 0; chara = NextChara_unk(chara)) {
                 if (chara->CanAct_unk() && chara->fn_8015EB2C() && !chara->IsGrappled_unk() && chara->mFlag22 != 1 &&
-                    !IsSameSide_unk(chara) && !chara->fn_801533C8(id, data) && fn_80051A88(&sphere, &chara->m614)) {
+                    !IsSameSide_unk(chara) && !chara->fn_801533C8(id, data) && fn_80051A88(&sphere, (const atn::Sphere*)&chara->m614)) {
                     lbl_8087F048->fn_800FC410(this, chara, 0, data, id, 30);
                 }
             }
             for (CharaTask* chara = (EnemyManager::sInstance != 0) ? (CharaTask*)EnemyManager::sInstance->mHead : 0; chara != 0;
                  chara = NextChara_unk(chara)) {
                 if (chara->CanAct_unk() && chara->fn_8015EB2C() && !chara->IsGrappled_unk() && chara->mFlag22 != 1 &&
-                    !IsSameSide_unk(chara) && !chara->fn_801533C8(id, data) && fn_80051A88(&sphere, &chara->m614)) {
+                    !IsSameSide_unk(chara) && !chara->fn_801533C8(id, data) && fn_80051A88(&sphere, (const atn::Sphere*)&chara->m614)) {
                     lbl_8087F048->fn_800FC410(this, chara, 0, data, id, 30);
                 }
             }

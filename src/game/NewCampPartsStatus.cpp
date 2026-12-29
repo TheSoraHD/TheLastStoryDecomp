@@ -19,13 +19,13 @@
 #include "atn/D2A_Task.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 
 // inferred: pane setters of a page task (names invented)
 inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value);
 inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text);
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
     return (atn::D2A_Task*)anime->GetTask();
 }

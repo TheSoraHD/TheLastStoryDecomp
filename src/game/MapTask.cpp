@@ -46,7 +46,6 @@ inline Vec2_unk operator*(const Vec2_unk& a, float s) {
 } // namespace atn
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" void fn_8009FE24(); // inferred: atn/Motion_unk.cpp
 
 // inferred: debug menu callback of "Enable" (atn::MindowsFunc_unk: the map and the address of the
 // pointer to the value): shows or hides all the parts

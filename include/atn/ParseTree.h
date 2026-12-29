@@ -121,4 +121,7 @@ public:
 
 } // namespace atn
 
+extern "C" float fn_800A6BD4(const unsigned char* code, float arg); // inferred: evaluates byte code with an argument
+extern "C" float fn_800A6BDC(const unsigned char* code);            // inferred: evaluates byte code
+
 #endif

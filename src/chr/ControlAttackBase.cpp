@@ -13,6 +13,7 @@
 #include "sdk/mtx.h"
 #include <stdlib.h>
 #include <math.h>
+#include "MP/Manager2.h"
 
 
 // inferred: attack table of a motion (by the path of its resource)
@@ -21,7 +22,6 @@
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610;
 
 
 extern "C" const char* fn_800EFF04(int id); // inferred: sound name of an effect id

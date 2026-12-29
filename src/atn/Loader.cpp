@@ -1,6 +1,7 @@
 // atn::Loader: path resolution (language suffix, override directory, data/<kind>/ prefix from the
 // extension), creation of the loader, update of the pending loads, cache purge, loading screen and
 // the archives opened at boot. Other methods: atn/LoadManager_unk.cpp and atn/FileSystem_unk.cpp.
+#include "atn/D2A_Message.h"
 #include "atn/D2A_Task.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/D2A_Data.h"
@@ -14,24 +15,19 @@
 #include <string.h>
 #include "sdk/dvd.h"
 #include "atn/Pad_unk.h"
+#include "atn/Font_unk.h"
+#include "atn/Helpers_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
 
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strrchr(const char* s, int c); // inferred: strrchr
-extern "C" void fn_8006A9A4(std::string& path);    // inferred: path normalisation
-extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path
 
-extern "C" void fn_8046C1C8();
 extern "C" _FILE_unk* fopen(const char* path, const char* mode);
 extern "C" int fclose(_FILE_unk* file);
 
 #include "atn/D2APoint_unk.h"
-extern "C" std::basic_string<wchar_t> fn_800A4450(void* text, int index, int table);
 namespace atn {
-class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
 
 extern "C" atn::Loader* lbl_8087F518 = 0;
 
@@ -266,15 +262,6 @@ int Loader::vf0C() {
     return fn_800D3FA4();
 }
 
-// inferred: the archive data is loaded (as in atn/LoadManager_unk.cpp)
-static inline int IsLoaded_unk(PfsArchive_unk* archive) {
-    int loaded = 0;
-    if (archive->mData.fn_80473EFC() == 3 && archive->mData.fn_80470580() != 0) {
-        loaded = 1;
-    }
-    return loaded;
-}
-
 // inferred: `core` waits for an archive index
 inline int IsPending_unk(const Loader* loader, LoadCore* core) {
     for (std::list<PendingLoad_unk>::const_iterator p = loader->mPending.begin(); p != loader->mPending.end(); ++p) {
@@ -284,12 +271,6 @@ inline int IsPending_unk(const Loader* loader, LoadCore* core) {
     }
     return 0;
 }
-// inferred: comparison of two iterators taken by value (0x8046E3F0)
-template <class A, class B>
-static inline bool IterNe_unk(A a, B b) {
-    return a.mNode != b.mNode;
-}
-
 // codegen: hash of a path as an enum: the original keeps the hash of the visited element in a variable of its own
 // (r4, 0x8046DFB0) and gives the end of the search the first register (r0, 0x8046DF94); an unsigned int is folded away
 enum PathHash_unk { kPathHashNone_unk = 0, kPathHashMax_unk = 0x7fffffff };
@@ -638,7 +619,7 @@ struct LayoutRef_unk {
 };
 // inferred: places the dots after the loading message (name invented)
 static inline void SetDotPos_unk(Loader* loader) {
-    void* text = loader->m3EE0->mData.m10.fn_801FEC74("string0011");
+    D2A_TextParam_unk* text = loader->m3EE0->mData.m10.fn_801FEC74("string0011");
     if (text != 0) {
         D2APoint_unk pos = GetPanePos_unk(loader->m3EE0, "message_0011");
         float w = fn_8006EF48(lbl_8087EEC8, pos.w, fn_800A4450(text, 0, 0).data(), 1, 4, 0.0f);

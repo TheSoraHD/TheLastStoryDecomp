@@ -35,6 +35,7 @@
 #include "atn/ColorF_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
+#include "atn/ModelScene_unk.h"
 
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
 // inferred: base of the locked cache (scratch for the node matrices); name invented
@@ -42,7 +43,6 @@ std::string fn_8006B0C8(const std::string& path); // inferred: directory of a pa
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 namespace atn { struct ModelBase; }
 extern "C" void fn_8008BD10(atn::ModelBase* model); // inferred: creates the materials (a ModelBase member in the original)
-extern "C" ShaderManager_unk* lbl_8087EFE0; // inferred: shader manager
 
 // codegen: empty asserts of the release build (they keep fn_80091684 and fn_80095300 over the inline
 // budget, as in the original); name invented
@@ -55,13 +55,6 @@ inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& 
     return r;
 }
 
-// inferred: skin matrices of the weighted vertex blocks (the paired-single versions 0x8009A0F8/0x8009A2C0
-// work on the locked cache; 0x80090C58/0x800910D4 on main memory and advance the output pointer)
-extern "C" void fn_80098948(MotionPose_unk* out, unsigned int n, const MotionPose_unk* a, const MotionPose_unk* b, float t);
-extern "C" void fn_8009A490(Mtx* out, const Mtx* a, const Mtx* b, int n, const Mtx root);
-extern "C" void fn_8009A504(Mtx* out, const Mtx* a, const Mtx* mats, const int* index, int n, const Mtx root);
-extern "C" void fn_8009A0F8(atn::Matrix3x4* out, const atn::Matrix3x4* mats, const SkinWeight2_unk* w, int n);
-extern "C" void fn_8009A2C0(atn::Matrix3x4** out, const atn::Matrix3x4* mats, const SkinWeight3_unk* w, int n);
 
 #include "atn/MotionCmd_unk.h"
 #include "atn/DebugMessages_unk.h"
@@ -817,34 +810,6 @@ static inline bool IsReady_unk(ModelBase* model) {
 // inferred: flag tests of mFlags (names invented)
 static inline bool HasFlag_unk(ModelBase* model, unsigned int flag) {
     return (model->mFlags & flag) == flag;
-}
-
-// inferred: flag tests of mFlags and the scene of the model (the current one by default) as inline expressions
-// (names invented)
-static inline int TestFlags_unk(unsigned int flags, unsigned int flag) {
-    return (flags & flag) == flag;
-}
-
-static inline int IsMirrored_unk(unsigned int flags) {
-    return TestFlags_unk(flags, 0x400) || TestFlags_unk(flags, 0x800);
-}
-
-static inline Scene* CurrentScene_unk() {
-    return RenderManager::instance_->mScene;
-}
-
-static inline Scene* SceneOr_unk(Scene* scene) {
-    return scene == 0 ? CurrentScene_unk() : scene;
-}
-
-static inline int SceneReflects_unk(ModelBase* model) {
-    return SceneOr_unk(model->m1DC)->mReflectChara != 0 || (model->mFlags & 0x1000) == 0x1000;
-}
-
-// inferred: the model is drawn in the reflection pass (flags 0x400 or 0x800, and the scene reflects the
-// characters or flag 0x1000), as in fn_8008CD60; name invented
-static inline int IsReflected_unk(ModelBase* model) {
-    return IsMirrored_unk(model->mFlags) && SceneReflects_unk(model);
 }
 
 // inferred: queues the model in the render passes of its flags (only the occlusion pass while its occlusion
@@ -1648,9 +1613,6 @@ inline void EraseEdit_unk(SimpleVector<Model::NodeEdit_unk>& v, Model::NodeEdit_
 }
 
 // inferred: appends a bone to the fixed array (name invented)
-inline void PushBone_unk(Model* model, PBoneInterface* bone) {
-    model->m384.push_back(bone);
-}
 
 } // namespace atn
 
@@ -1669,7 +1631,7 @@ static inline void Swap_unk(T& a, T& b) {
 // inferred: passed as LessU_unk& (Sort_unk<unsigned int, LessU_unk&>, like LessCache_unk of game/GameTask):
 // the callers pass the address of an uninitialized local and the recursion forwards it
 struct LessU_unk {
-    bool operator()(const unsigned int& a, const unsigned int& b) const { return a < b; }
+    bool operator()(unsigned int a, unsigned int b) const { return a < b; }
 };
 
 template <class T, class C>
@@ -2477,11 +2439,11 @@ void Model::fn_800973C0(CsvTab* csv) {
         if (type == 0) {
             PBoneInterface* bone = new ((MemoryTag)6, "", "", 0) PBoneBasic;
             bone->vf1C(this, csv);
-            PushBone_unk(this, bone);
+            m384.push_back(bone);
         } else if (type == 1) {
             PBoneInterface* bone = new ((MemoryTag)6, "", "", 0) PBoneOutForce;
             bone->vf1C(this, csv);
-            PushBone_unk(this, bone);
+            m384.push_back(bone);
         }
     }
 }
@@ -2823,7 +2785,7 @@ int Model::fn_80097E80(int advance) {
     fn_80098DD8(advance);
     fn_800991D0(advance);
     if (m35C) {
-        MotionBuffer* buffer = (MotionBuffer*)m21C.mData;
+        MotionBuffer* buffer = m21C.mData;
         m35C(buffer, GetRes_unk()->m44);
     }
     return 1;
@@ -3049,10 +3011,10 @@ void Model::fn_80098DD8(int advance) {
 } // namespace atn
 
 // codegen: stores a rotation in a pose (registers of fn_800991D0)
-inline void SetRot_unk(MotionPose_unk* pose, const atn::Quaternion_unk& rot) { pose->m10 = rot; }
+inline void SetRot_unk(atn::MotionBuffer* pose, const atn::Quaternion_unk& rot) { pose->m10 = rot; }
 
 // inferred: completes a pose with the bind pose of the joint (the parts the motion did not set)
-extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint) {
+extern "C" void fn_80099010(atn::MotionBuffer* pose, const ModelJoint_unk* joint) {
     if ((pose->m00 & 1) != 1) {
         pose->mPos = joint->GetTrans_unk();
         pose->m00 |= 1;
@@ -3151,7 +3113,7 @@ void Model::fn_800991D0(int advance) {
             }
         }
         if (i == 4 && m370) {
-            MotionBuffer* buffer = (MotionBuffer*)m21C.mData;
+            MotionBuffer* buffer = m21C.mData;
             m370(buffer, GetRes_unk()->m44);
         }
     }

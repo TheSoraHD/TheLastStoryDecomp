@@ -248,4 +248,8 @@ struct XsfCurveSet_unk {
     Channel_unk mChannels[13];  // 0x24
 };
 
+// inferred: keys of a chunk (atn/XsfParser_unk.cpp), with the other byte order and with the native one
+extern "C" void fn_805BE8FC(void* self, unsigned int* chunk, XsfCurveSet_unk* curves, int channel);
+extern "C" void fn_805BEA34(void* self, unsigned int* chunk, XsfCurveSet_unk* curves, int channel);
+
 #endif

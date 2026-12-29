@@ -63,11 +63,11 @@ int atn::SoundRef::fn_800CB4C4() {
 }
 
 int atn::SoundRef::fn_800CB4EC() {
-    return this->mPtr != 0 ? reinterpret_cast<atn::SoundCore*>(this->mPtr)->fn_800CA028() : 0;
+    return this->mPtr != 0 ? Core_unk()->fn_800CA028() : 0;
 }
 
 void atn::SoundRef::fn_800CB504() {
-    if (this->mPtr != 0) reinterpret_cast<atn::SoundCore*>(this->mPtr)->fn_800CA098();
+    if (this->mPtr != 0) Core_unk()->fn_800CA098();
 }
 
 void atn::SoundRef::fn_800CB518(int fadeFrames) {
@@ -89,7 +89,7 @@ int atn::SoundRef::fn_800CB58C() {
 }
 
 void atn::SoundRef::fn_800CB5B4(float a1, int a2) {
-    if (this->mPtr != 0) reinterpret_cast<atn::SoundCore*>(this->mPtr)->fn_800CA0AC(a1, a2);
+    if (this->mPtr != 0) Core_unk()->fn_800CA0AC(a1, a2);
 }
 
 void atn::SoundRef::fn_800CB5C8(int frames, int detach) {
@@ -100,11 +100,11 @@ void atn::SoundRef::fn_800CB5C8(int frames, int detach) {
 }
 
 void atn::SoundRef::fn_800CB640(int a1, unsigned long a2, int a3) {
-    if (this->mPtr != 0) reinterpret_cast<atn::SoundCore*>(this->mPtr)->fn_800CA1D4(a1, a2, a3);
+    if (this->mPtr != 0) Core_unk()->fn_800CA1D4(a1, a2, a3);
 }
 
 void atn::SoundRef::fn_800CB654(float a1, float a2, float a3) {
-    if (this->mPtr != 0) reinterpret_cast<atn::SoundCore*>(this->mPtr)->fn_800CA2FC(a1, a2, a3);
+    if (this->mPtr != 0) Core_unk()->fn_800CA2FC(a1, a2, a3);
 }
 
 void atn::SoundRef::fn_800CB668(int flag) {
@@ -112,23 +112,23 @@ void atn::SoundRef::fn_800CB668(int flag) {
 }
 
 void atn::SoundRef::fn_800CB688(float a2, int a1) {
-    if (this->mPtr != 0) reinterpret_cast<atn::SoundCore*>(this->mPtr)->fn_800CA42C(a2, a1);
+    if (this->mPtr != 0) Core_unk()->fn_800CA42C(a2, a1);
 }
 
 void atn::SoundRef::fn_800CB69C(int a1, float a2) {
-    if (this->mPtr != 0) reinterpret_cast<atn::SoundCore*>(this->mPtr)->fn_800CA5E8(a2, a1);
+    if (this->mPtr != 0) Core_unk()->fn_800CA5E8(a2, a1);
 }
 
 void atn::SoundRef::fn_800CB6B0(int a1, float a2) {
-    if (this->mPtr != 0) reinterpret_cast<atn::SoundCore*>(this->mPtr)->fn_800CA798(a1, a2);
+    if (this->mPtr != 0) Core_unk()->fn_800CA798(a1, a2);
 }
 
 const atn::Vector3* atn::SoundRef::fn_800CB6C4() {
-    return this->mPtr != 0 ? reinterpret_cast<const atn::Vector3*>(reinterpret_cast<char*>(this->mPtr) + 0x70) : &lbl_807C7030;
+    return this->mPtr != 0 ? &Core_unk()->m08.mActor.mPosition : &lbl_807C7030;
 }
 
 void atn::SoundRef::fn_800CB6E4(const atn::Vector3* pos) {
-    if (this->mPtr != 0) reinterpret_cast<atn::SoundCore*>(this->mPtr)->fn_800CA7E8(pos);
+    if (this->mPtr != 0) Core_unk()->fn_800CA7E8(pos);
 }
 
 int atn::SoundRef::fn_800CB6F8() {

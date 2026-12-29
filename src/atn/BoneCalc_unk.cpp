@@ -13,6 +13,7 @@
 #include "Event/PoseKey_unk.h"
 #include "math/Vec.h"
 #include "sdk/mtx.h"
+#include "atn/Helpers_unk.h"
 
 
 extern atn::Quaternion_unk lbl_807C7050; // inferred: identity quaternion (atn/Math_unk.cpp)
@@ -82,20 +83,6 @@ static inline const Event::PoseKey_unk* FindEdit_unk(const ModelPose_unk* pose, 
 // inferred: rot = r * rot (name invented)
 static inline void RotateBy_unk(atn::Quaternion_unk& rot, const atn::Quaternion_unk& r) {
     PSQUATMultiply(&r, &rot, &rot);
-}
-
-// inferred: scale matrix (name invented)
-static inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& s) {
-    atn::Matrix3x4 m;
-    PSMTXScale(m.m, s.x, s.y, s.z);
-    return m;
-}
-
-// inferred: matrix product (name invented)
-static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 r;
-    PSMTXConcat(a.m, b.m, r.m);
-    return r;
 }
 
 void ModelPose_unk::fn_8009A584(const atn::Matrix3x4& root) {
@@ -212,7 +199,7 @@ void ModelPose_unk::fn_8009ADA4(int joint, const atn::MotionBuffer* motion, cons
         Matrix3x4 base = *parent;
         Matrix3x4 local;
         Matrix3x4 childScale;
-        const MotionPose_unk* key = (const MotionPose_unk*)motion + index;
+        const atn::MotionBuffer* key = motion + index;
         const Event::PoseKey_unk* edit = FindEdit_unk(this, index);
 
         Vector3 pos = ((key->m00 & 1) == 1) ? key->mPos : node->GetTrans_unk();

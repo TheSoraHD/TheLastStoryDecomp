@@ -2,6 +2,7 @@
 #include "gmk/WindyItem.h"
 #include "gmk/RandomItem.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/Camera_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/BattleTask.h"
@@ -44,12 +45,13 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/FilePath_unk.h"
+#include "atn/Se_unk.h"
+#include "MP/Manager2.h"
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
 struct ColliManager_unk;
 struct GameTask;
-extern "C" int fn_80051CD8(const atn::ColliSphereShape_unk* sphere, const atn::ColliBoxShape_unk* box); // inferred: sphere in box
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v); // inferred: size (weak copy)
 
@@ -62,10 +64,6 @@ std::string lexical_cast<std::string, int>(const int&); // inferred: specialised
 } // namespace boost
 extern "C" GameEventScript* fn_80393610(atn::Task* parent, const char* path, int area, int map); // inferred: event script
 extern "C" int fn_803CE160(int area, int map, int sub); // inferred: the map uses the town BGM groups
-extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group
-extern "C" int fn_800C3118(const char* group); // inferred: the sound group is loaded
-extern "C" void fn_800C317C();
-extern "C" void fn_800C31EC();
 extern "C" void fn_803EC374(atn::Task* parent, gs::Gimmick* gimmick); // inferred: creates a gimmick of the scene
 extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index); // inferred: creates a gimmick
 #include "game/GameSaveData.h"
@@ -100,7 +98,6 @@ void __vec_object_links_unk<T>::Push(vector<T>& v, unsigned int, const T& x) {
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session
 
 // codegen: element of a list of the scene for the functions before vf14: a member defined out of its class template and
 // not `inline` (MWCC inlines it), so that these uses of SimpleArray::operator[] do not count as the first ones: the
@@ -2236,8 +2233,6 @@ void GameScene::fn_803CAED0(GameSceneRoute_unk* out, const gs::HideLink_unk* lin
     out->mToIndex = link->mTo + 1;
 }
 
-// inferred: squared distance from a point to a segment; the closest point goes to `out`
-extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);
 
 // inferred: larger of two values, as a double (the original rounds the result with frsp; name invented)
 inline double MaxD_unk(float a, float b) {
@@ -2403,8 +2398,6 @@ int GameScene::fn_803CB618(GameSceneRoute_unk* out, CharaTask* chara) {
     return 0;
 }
 
-extern "C" int fn_8005361C(atn::ColliResult_unk* result, const atn::ColliCapsuleShape_unk* seg,
-                           const atn::ColliSphereShape_unk* sphere); // inferred: segment against sphere
 
 // inferred: a x b
 static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
@@ -2507,7 +2500,7 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
         if (a.m14 == 10) {
             sphere.mRadius += 2.0f;
         }
-        if (fn_8005361C(&result, (const atn::ColliCapsuleShape_unk*)&seg, &sphere) == 0) {
+        if (fn_8005361C(&result, &seg, &sphere) == 0) {
             continue;
         }
         atn::Vector3 rot = normal.ToRotation_unk();

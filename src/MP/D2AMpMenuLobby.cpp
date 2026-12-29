@@ -19,21 +19,10 @@
 #include "MP/Manager2.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "sdk/dwc.h"
 
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");
 
-extern "C" int DWC_GetNumConnectionHost();
-extern "C" int fn_806A8E70();
-// inferred: cursor
-// inferred: list of the connected aids
-struct MpLobbyAids_unk {
-    unsigned char* mAids;
-};
-// inferred: sets the face (host)
-// inferred: requests the face
-extern "C" unsigned int fn_804FAB40(MP::Manager2* s, int face, PPPlayer_unk* player, int* id, int arg);
-extern "C" int fn_8050BA68(MpLobbyAids_unk* aids); // inferred: number of aids
-extern "C" int DWCi_IsMatchingSuspended();
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 // inferred: debug command              // inferred: nonzero once the game starts
 
@@ -201,10 +190,10 @@ static inline int GetAidIndex_unk(unsigned int aid) {
     if (lbl_8087F628->mFlags.mB12) {
         return 0;
     }
-    MpLobbyAids_unk aids;
+    unsigned char* aids;
     int count = fn_8050BA68(&aids);
     for (int i = 0; i < count; i++) {
-        if (aid == aids.mAids[i]) {
+        if (aid == aids[i]) {
             return i;
         }
     }
@@ -216,9 +205,9 @@ static inline unsigned int GetAid_unk(int i) {
     if (lbl_8087F628->mFlags.mB12) {
         return 0;
     }
-    MpLobbyAids_unk aids;
+    unsigned char* aids;
     if (fn_8050BA68(&aids) > i) {
-        return aids.mAids[i];
+        return aids[i];
     }
     return 0xFF;
 }

@@ -1,4 +1,5 @@
 #include "atn/ParseTree.h"
+#include "atn/ParseVars_unk.h"
 #include "atn/Memory.h"
 #include "atn/D2A_Data.h"
 #include "std/new.h"
@@ -379,7 +380,6 @@ extern "C" void fn_800A693C(unsigned char* code, atn::BaseNode* node, int* pos) 
     }
 }
 
-extern "C" float fn_800A6BDC(const unsigned char* code);
 
 // inferred: evaluates byte code with the given argument
 extern "C" float fn_800A6BD4(const unsigned char* code, float arg) {
@@ -463,22 +463,13 @@ extern "C" float fn_800A6BDC(const unsigned char* code) {
     return stack[0];
 }
 
-// inferred: byte code with its size, and the table of its variables
-struct ParseCodeRef_unk {
-    int mSize;
-    unsigned char* mCode;
-};
-struct ParseVars_unk {
-    float** mVars;
-};
-
 // inferred: resolves the variable references of byte code (1-based indices into vars)
-extern "C" void fn_800A6E8C(ParseCodeRef_unk* ref, ParseVars_unk* vars) {
-    if (ref->mSize == 0) {
+extern "C" void fn_800A6E8C(atn::D2A_Buffer_unk<unsigned char>* ref, std::vector<float*>* vars) {
+    if (ref->mCount == 0) {
         return;
     }
-    unsigned char* p = ref->mCode;
-    while (p < ref->mCode + ref->mSize) {
+    unsigned char* p = ref->mData;
+    while (p < ref->mData + ref->mCount) {
         while (*p != 0xFF) {
             switch (*p) {
             case 0:
@@ -492,8 +483,7 @@ extern "C" void fn_800A6E8C(ParseCodeRef_unk* ref, ParseVars_unk* vars) {
                     if (idx == 0xFFFFFFFF) {
                         *(float**)q = &sArgument;
                     } else {
-                        // byte offset: the original computes idx - 1 before scaling (subi; slwi; lwzx)
-                        *(float**)q = *(float**)((unsigned char*)vars->mVars + (idx - 1) * sizeof(float*));
+                        *(float**)q = (*vars)[idx - 1];
                     }
                 }
                 p += 5;

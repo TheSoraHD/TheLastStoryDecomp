@@ -10,11 +10,12 @@
 #include "math/VecAssign_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include "atn/Helpers_unk.h"
+#include "game/HitUtil_unk.h"
 
 // inferred: physics bones (a bone that swings between two nodes of a model, read from a CSV).
 // Member names are invented.
 
-extern "C" atn::Vector3 lbl_807C7030;                // inferred: zero vector
 
 // inferred: what the bones read of their atn::Model (accessors: the original loads the pose arguments right to
 // left; names invented)
@@ -25,7 +26,7 @@ inline atn::Matrix3x4* MtxOf_unk(atn::Model* model) {
     return model->mMtx.mNodes.mData;
 }
 inline const atn::MotionBuffer* MotionOf_unk(atn::Model* model) {
-    return (const atn::MotionBuffer*)model->m21C.mData;
+    return model->m21C.mData;
 }
 
 // inferred: rotation (x, y, z) that turns the z axis to dir
@@ -61,13 +62,6 @@ void fn_800A73A4(atn::Vector3* rot, atn::Vector3* dir) {
     rot->x = 0.0f;
 }
 
-// inferred: cross product by value (name invented)
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
-
 // inferred: sets the translation of m (name invented)
 inline void SetTrans_unk(atn::Matrix3x4* m, const atn::Vector3& v) {
     m->m[0][3] = v.x;
@@ -84,33 +78,12 @@ inline void RotateAlways_unk(atn::Matrix3x4& m, char axis, float rad) {
     __MtxCopy(m.m, t);
 }
 
-// inferred: rotation z, y, x (name invented; as MakeRotZYX_unk of game/HitUtil_unk.h)
-static inline void PBoneRotZYX_unk(atn::Matrix3x4* p, const atn::Vector3& rot) {
-    p->SetIdentity();
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'z', rot.z);
-    }
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'x', rot.x);
-    }
-}
-
 inline void RotateTR_unk(atn::Matrix3x4& m, char axis, float rad) {
     Mtx t;
     Mtx r;
     PSMTXRotRad(r, axis, rad);
     PSMTXConcat(m.m, r, t);
     __MtxCopy(m.m, t);
-}
-
-// inferred: a * b by value (name invented)
-static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 t;
-    PSMTXConcat(a.m, b.m, t.m);
-    return t;
 }
 
 static inline void MulRotY_unk(atn::Matrix3x4& m, float rad) {
@@ -178,7 +151,7 @@ void PBoneBasic::vf10() {
     m14 = Vector3(1.0f, 0.0f, 0.0f);
     Matrix3x4 local;
     Matrix3x4 m;
-    PBoneRotZYX_unk(&m, angles);
+    MakeRotZYX_unk(&m, angles);
     PSMTXMultVec(m.m, &m14, &m14);
     PSMTXMultVec(rot.m, &m14, &m14);
     m14 *= m5C;

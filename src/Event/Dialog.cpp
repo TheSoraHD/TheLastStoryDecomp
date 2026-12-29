@@ -30,9 +30,8 @@
 // Everything below is inferred from Event::Dialog (0x802280B4..0x80229DF0); names are invented.
 
 
-
-
 #include "atn/TextAnimation.h"
+#include "atn/Font_unk.h"
 
 // inferred: parameters of a text (fn_800DAB68)
 struct DialogColor_unk {
@@ -84,10 +83,6 @@ struct Pad_unk;
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
-
-
 
 
 namespace Event {

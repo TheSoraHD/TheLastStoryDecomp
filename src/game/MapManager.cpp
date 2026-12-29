@@ -6,6 +6,7 @@
 #include "atn/Memory.h"
 #include "game/AreaEffConfig.h"
 #include "atn/RenderManager.h"
+#include "MP/Manager2.h"
 
 
 // inferred: the scene of an area (null-checked, 0x80491504)
@@ -16,7 +17,6 @@ inline atn::Scene* ToScene_unk(MapArea* area) {
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (null out of the multiplayer mode)
 
 // inferred: weak copy at 0x8049103C (takes the function by value, so it is never inlined)
 inline void atn::RenderManager::SetMapHit_unk(MapHitFunc_unk func, void* arg) {

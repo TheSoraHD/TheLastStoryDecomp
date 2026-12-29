@@ -392,4 +392,11 @@ inline Model* ModelBase::GetModel_unk() {
 
 } // namespace atn
 
+// inferred: node edits (atn/Model.cpp): reads one from a line, fills one (flags: which parts are not identity) and
+// appends the "NODE_EDIT" lines of a text file
+extern "C" void fn_80089EE4(atn::Model::NodeEdit_unk* edit, atn::CsvTab* csv);
+extern "C" void fn_80089D70(atn::Model::NodeEdit_unk* edit, const char* name, const atn::Vector3& offset,
+                            const atn::Vector3& rot, const atn::Vector3& scale, int flags);
+extern "C" void fn_8008A00C(atn::SimpleVector<atn::Model::NodeEdit_unk>* edits, const void* text, int size);
+
 #endif

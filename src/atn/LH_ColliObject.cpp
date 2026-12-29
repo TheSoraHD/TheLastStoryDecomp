@@ -7,6 +7,7 @@
 #include "math/Vec.h"
 #include "sdk/mtx.h"
 #include "game/HColliData_unk.h"
+#include "atn/Helpers_unk.h"
 
 extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 
@@ -28,16 +29,6 @@ inline void __MtxTranslate_unk(atn::Matrix3x4& m, const float* p) {
     __MtxCopy(m.m, b);
 }
 
-static inline void __MtxRotAxis_unk(Mtx r, char axis, float rad) {
-    if (rad != 0.0f) {
-        Mtx a;
-        Mtx t;
-        PSMTXRotRad(a, axis, rad);
-        PSMTXConcat(r, a, t);
-        __MtxCopy(r, t);
-    }
-}
-
 // inferred: rotation z * y * x
 inline void __MtxRotateXYZ_unk(atn::Matrix3x4& m, const float* p) {
     atn::Vector3 v = __ToVec_unk(p);
@@ -45,9 +36,9 @@ inline void __MtxRotateXYZ_unk(atn::Matrix3x4& m, const float* p) {
     atn::Matrix3x4 r;
     MtxPtr rp = r.m;
     r.SetIdentity();
-    __MtxRotAxis_unk(rp, 'z', v.z);
-    __MtxRotAxis_unk(rp, 'y', v.y);
-    __MtxRotAxis_unk(rp, 'x', v.x);
+    RotateNonZero_unk(rp, 'z', v.z);
+    RotateNonZero_unk(rp, 'y', v.y);
+    RotateNonZero_unk(rp, 'x', v.x);
     PSMTXConcat(m.m, rp, b);
     __MtxCopy(m.m, b);
 }
@@ -153,7 +144,7 @@ void LoadColliObject::fn_80472424(void* p, const Matrix3x4& mtx, const Vector3& 
     }
 }
 
-void* LH_ColliObject::fn_80472A34() {
+ColliObjData_unk* LH_ColliObject::fn_80472A34() {
     if (mCore != 0) {
         return ((LoadColliObject*)mCore)->m5C;
     }

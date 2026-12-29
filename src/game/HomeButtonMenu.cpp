@@ -13,10 +13,9 @@
 #include "atn/NandManager.h"
 #include "atn/Pad_unk.h"
 #include "atn/WPad_unk.h"
-extern "C" WPad_unk* lbl_8087F018;
-extern "C" void KPADEnableDPD(int chan); // inferred: per controller channel (stops the rumble?)
 #include "game/ResetShutdown.h"
 #include "atn/GraphicsDevice.h"
+#include "sdk/wpad.h"
 
 
 HomeButtonMenu* HomeButtonMenu::sInstance;

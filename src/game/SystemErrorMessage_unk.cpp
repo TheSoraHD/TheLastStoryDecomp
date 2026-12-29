@@ -24,8 +24,8 @@
 #include "sdk/gxvert.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "atn/FileList.h"
 
-extern "C" int fn_8006BA30();                       // inferred: language (0 Japanese)
 namespace atn {
 class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 }
@@ -35,7 +35,6 @@ extern "C" atn::Task* lbl_8087F530; // inferred: root task
 // inferred: view of HomeButtonMenu (game/HomeButtonMenu.cpp), only the members used here
 // HomeButtonMenu: game/HomeButtonMenu.h
 #include "atn/WPad_unk.h"
-extern "C" WPad_unk* lbl_8087F018; // inferred: input manager
 extern "C" int DVDCheckDisk();
 // inferred: arena (lbl_8087F610)
 namespace MP {
@@ -45,7 +44,6 @@ struct Manager2; // MP/Manager2.h
 #include "atn/VideoTHP.h"
 #include "atn/NandManager.h"
 #include "sdk/OSFont.h"
-extern "C" atn::VideoTHP* lbl_8087F010;
 // OS
 extern "C" unsigned short OSGetFontEncode();
 extern "C" int OSInitFont(OSFontHeader* font);

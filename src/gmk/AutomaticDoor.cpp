@@ -12,11 +12,11 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "atn/EffectApi_unk.h"
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group);
 
 #include "atn/ModelCamera_unk.h"
 #include "gmk/GimmickEffect_unk.h"

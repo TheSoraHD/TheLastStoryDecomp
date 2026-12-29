@@ -14,4 +14,7 @@ struct D2A_MsgPieceT_unk {
 };
 typedef D2A_MsgPieceT_unk<wchar_t> D2A_MsgPiece_unk;
 
+// inferred: splits a line in pieces of text and icons (atn/D2A_Manager.cpp)
+extern "C" void fn_801F1658(std::vector<D2A_MsgPiece_unk>* pieces, std::basic_string<wchar_t>* line);
+
 #endif

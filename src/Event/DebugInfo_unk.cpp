@@ -5,6 +5,7 @@
 #include "atn/ReleaseAssert_unk.h"
 #include "std/string.h"
 #include "std/vector_object_unk.h"
+#include "atn/StringFormat_unk.h"
 
 namespace Event {
 
@@ -167,7 +168,6 @@ inline void __vec_storage_unk<Event::DebugInfoColumn_unk>::__shrink_unk(unsigned
 #include "game/MapTask.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" std::string fn_800DC980(const char* format, ...); // inferred: formatted string
 
 // inferred: accessors (inline: weak copies, some of other files)
 extern "C" inline Event::Manager* fn_8000DB1C() {

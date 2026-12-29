@@ -4,6 +4,7 @@
 // are still asm.
 #include "chr/ControlLadder.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "game/GameVoice.h"
 #include "game/CharaTask.h"
 #include "macros.h"
@@ -17,7 +18,6 @@
 
 struct Pad_unk;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" int fn_80051A88(const atn::ColliSphereShape_unk* a, const atn::ColliSphereShape_unk* b); // inferred: spheres touch
 
 namespace chr {
 

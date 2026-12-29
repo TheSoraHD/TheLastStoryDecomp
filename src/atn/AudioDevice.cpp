@@ -43,20 +43,13 @@ extern "C" void fn_80046220(int result, unsigned long arg) {
 extern "C" void fn_80046224(int result, unsigned long arg) {
 }
 
-// inferred: calls every per-frame callback (same inline as game/main.cpp; name invented)
-static inline void CallAll_unk(FrameCallbacks_unk* callbacks) {
-    for (unsigned int i = 0; i < callbacks->size(); i++) {
-        (*callbacks)[i]();
-    }
-}
-
 // inferred: wait callback of the sound archive: runs the per-frame callbacks and sleeps 1 ms
 extern "C" void fn_80046228() {
     FrameCallbacks_unk* callbacks = lbl_8087EE94;
     if (callbacks != 0) {
         CallAll_unk(callbacks);
     }
-    OSSleepTicks((*(unsigned int*)0x800000F8 / 4) / 1000);
+    OSSleepTicks(OSMillisecondsToTicks(1));
 }
 
 // inferred: error callback of the sound archive
@@ -95,10 +88,6 @@ AudioDevice::~AudioDevice() {
     lbl_8087EE8C = 0;
 }
 
-extern "C" int fn_8006BA6C();                          // inferred: current language
-extern "C" void fn_8006A9A4(std::string& path);        // inferred: path normalisation
-extern "C" std::string fn_8006B53C(const std::string& path);
-extern "C" std::string fn_8006B594(const std::string& path);
 extern "C" void AIInit(void* stack);
 extern "C" void AXInit();
 

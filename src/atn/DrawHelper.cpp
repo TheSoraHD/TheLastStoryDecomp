@@ -24,15 +24,12 @@
 #include "sdk/mtx.h"
 #include <math.h>
 #include "sdk/gxvert.h"
+#include "atn/Helpers_unk.h"
 
-extern "C" void fn_8006C7FC();
-extern "C" void fn_8006C858(); // inferred: destroys the font manager (atn/Font_unk.cpp)
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" int fn_800760E8(int n, int arg); // inferred: vertex format of the 3D texture commands
 
 // inferred: material and vertex format of the render device (atn/GraphicsDevice.cpp)
 // inferred: advance of a character (atn/Font_unk.cpp)
-extern "C" float fn_8006F17C(atn::Font_unk* font, wchar_t c, int bold, float size, int style);
 // inferred: draws a text with the font manager (atn/Font_unk.cpp, not matched there yet: the second
 // argument is the view in this call)
 
@@ -89,14 +86,8 @@ inline Vector3 DrawTransform_unk(const Matrix3x4& m, const Vector3& v) {
     return r;
 }
 
-// inferred: texture ready to be used (same test as gmk/AutomaticDoor and game/GimmickCommon)
-inline int DrawTexReady_unk(Texture_unk* tex) {
-    return tex->mImage != 0 ||
-           (tex->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
-}
-
 inline bool DrawTexValid_unk(Texture_unk* tex) {
-    return tex != 0 && DrawTexReady_unk(tex);
+    return tex != 0 && TexReady_unk(tex);
 }
 
 void DrawHelper::fn_8005DED8(int bufSize, const std::basic_string<char, std::char_traits<char>, std::allocator<char> >& fontName) {
@@ -1231,13 +1222,6 @@ void DrawHelper::fn_80063D3C(const Vector3& pos, float radius, float a, unsigned
     atn::RenderManager::instance_->AddRender(cmd, 0xD, a);
 }
 
-// inferred: cross product returned by value (local inline, name invented)
-inline Vector3 DrawCross_unk(const Vector3& a, const Vector3& b) {
-    Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
-
 // inferred: point transformed by a matrix, by value (local inline, name invented)
 inline Vector3 DrawMultVec_unk(const Mtx m, const Vector3& v) {
     Vector3 r = v;
@@ -1267,8 +1251,8 @@ void DrawHelper::fn_800641CC(const Vector3& pos, const Vector3& dir, unsigned in
     if (Abs_unk(PSVECDotProduct(&dir, &up)) > 0.99f) {
         atn::VecAssign_unk(up, Vector3(0.0f, 0.0f, -1.0f));
     }
-    Vector3 right = DrawCross_unk(dir, up).GetNormalize();
-    up = DrawCross_unk(right, dir).GetNormalize();
+    Vector3 right = Cross_unk(dir, up).GetNormalize();
+    up = Cross_unk(right, dir).GetNormalize();
     Camera_unk camera(0, 0);
     camera.SetPosition(Vector3(0.0f, 0.0f, 0.0f));
     camera.SetTarget_unk(Vector3(-dir.x, -dir.y, -dir.z));
@@ -1317,15 +1301,10 @@ void DrawHelper::fn_800641CC(const Vector3& pos, const Vector3& dir, unsigned in
     atn::RenderManager::instance_->AddRender(cmd, 0xD, a);
 }
 
-// inferred: exact comparison of two points (local inline, name invented)
-inline bool DrawSamePos_unk(const Vector3& a, const Vector3& b) {
-    return a.x == b.x && a.y == b.y && a.z == b.z;
-}
-
 // inferred: wire capsule between 'a' and 'b' (two spheres and 8 lines)
 void DrawHelper::fn_8006471C(const Vector3& a, const Vector3& b, unsigned int color, float radius, float z) {
     fn_80063D3C(a, radius, z, color);
-    if (DrawSamePos_unk(a, b)) {
+    if (IsSame_unk(a, b)) {
         return;
     }
     fn_80063D3C(b, radius, z, color);
@@ -1347,7 +1326,7 @@ void DrawHelper::fn_8006471C(const Vector3& a, const Vector3& b, unsigned int co
     if (Abs_unk(dir.y) > 0.99f) {
         side.Set_unk(0.0f, 0.0f, radius);
     } else {
-        side = DrawCross_unk(dir, Vector3(0.0f, 1.0f, 0.0f));
+        side = Cross_unk(dir, Vector3(0.0f, 1.0f, 0.0f));
         side.Normalize_unk();
         side *= radius;
     }
@@ -1369,19 +1348,6 @@ void DrawHelper::fn_8006471C(const Vector3& a, const Vector3& b, unsigned int co
     atn::RenderManager::instance_->AddRender(cmd, 0xD, z);
 }
 
-// inferred: textured quad of 1x1 centered in the origin, scaled, rotated (z, y, x) and moved to 'pos'
-// (a 3D sprite of game/GameUI); uv0 for the left/top corners, uv1 for the others
-// inferred: a = a * rot_z * rot_y * rot_x and a = a * scale (names invented)
-static inline Matrix3x4 DrawScaleMtx_unk(const Vector3& s) {
-    Matrix3x4 m;
-    PSMTXScale(m.m, s.x, s.y, s.z);
-    return m;
-}
-static inline Matrix3x4 DrawMul_unk(const Matrix3x4& a, const Matrix3x4& b) {
-    Matrix3x4 m;
-    PSMTXConcat(a.m, b.m, m.m);
-    return m;
-}
 static inline Matrix3x4& DrawTurnAxes_unk(Matrix3x4& r, const Vector3& rot) {
     r.SetIdentity();
     if (0.0f != rot.z) {
@@ -1402,7 +1368,7 @@ static inline void DrawMulRotation_unk(Matrix3x4& a, const Vector3& rot) {
     a = t;
 }
 static inline void DrawScale_unk(Matrix3x4& m, const Vector3& s) {
-    m = DrawMul_unk(m, DrawScaleMtx_unk(s));
+    m = MulMtx_unk(m, ScaleMtx_unk(s));
 }
 void DrawHelper::fn_80064AC4(const Vector3& pos, const Vector3& rot, const Vector3& scale, const Vector2_unk& uv0,
                              const Vector2_unk& uv1, unsigned int color, int a, int b, int c, float z) {
@@ -2131,16 +2097,6 @@ void DrawHelper::ComDrawFontSideFade::vf10(RenderManager* view) {
     }
 }
 
-// inferred: GXColor from its components (local inline, name invented)
-inline GXColor DrawGXColor_unk(unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
-    GXColor c;
-    c.r = r;
-    c.g = g;
-    c.b = b;
-    c.a = a;
-    return c;
-}
-
 void DrawHelper::ComDrawColliObject::vf10(RenderManager* view) {
     lbl_8087EEE0->fn_80076760(6, 2);
     GXSetNumChans(1);
@@ -2148,8 +2104,8 @@ void DrawHelper::ComDrawColliObject::vf10(RenderManager* view) {
     GXSetNumTevStages(1);
     GXSetTevOrder(0, 0xFF, 0xFF, 4);
     GXSetTevOp(0, 4);
-    GXSetChanAmbColor(0, DrawGXColor_unk(0, 0, 0, 0));
-    GXSetChanMatColor(0, DrawGXColor_unk(0, 0xFF, 0, 0xFF));
+    GXSetChanAmbColor(0, MakeGXColor_unk(0, 0, 0, 0));
+    GXSetChanMatColor(0, MakeGXColor_unk(0, 0xFF, 0, 0xFF));
     GXSetChanCtrl(0, 0, 0, 0, 0, 0, 2);
     GXLoadPosMtxImm(view->mCamera.mView.m, 0);
     GXSetCurrentMtx(0);
@@ -2166,8 +2122,8 @@ void DrawHelper::ComDrawColliTree::vf10(RenderManager* view) {
     GXSetNumTevStages(1);
     GXSetTevOrder(0, 0xFF, 0xFF, 4);
     GXSetTevOp(0, 4);
-    GXSetChanAmbColor(0, DrawGXColor_unk(0, 0, 0, 0));
-    GXSetChanMatColor(0, DrawGXColor_unk(0, 0xFF, 0, 0xFF));
+    GXSetChanAmbColor(0, MakeGXColor_unk(0, 0, 0, 0));
+    GXSetChanMatColor(0, MakeGXColor_unk(0, 0xFF, 0, 0xFF));
     GXSetChanCtrl(0, 0, 0, 1, 0, 0, 2);
     GXLoadPosMtxImm(view->mCamera.mView.m, 0);
     GXSetCurrentMtx(0);

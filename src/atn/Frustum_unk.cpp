@@ -4,6 +4,7 @@
 #include "atn/Segment_unk.h"
 #include "sdk/mtx.h"
 #include <math.h>
+#include "atn/Helpers_unk.h"
 
 
 using namespace atn;
@@ -11,13 +12,6 @@ using namespace atn;
 // inferred: same helper as in game/CharaTask.cpp
 static inline float LengthSq_unk(const Vector3& v) {
     return PSVECSquareMag(&v);
-}
-
-// inferred: cross product by value (name invented)
-static inline Vector3 Cross_unk(const Vector3& a, const Vector3& b) {
-    Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
 }
 
 // inferred: float wrapper of the math library (name invented)

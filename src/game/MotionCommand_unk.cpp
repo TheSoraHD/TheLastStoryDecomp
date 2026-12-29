@@ -18,11 +18,11 @@
 #include "atn/Util_unk.h"
 #include <string.h>
 #include <stdlib.h>
+#include "atn/EffectApi_unk.h"
 
 extern "C" const char* fn_80218218(int motion);     // inferred: motion name
 
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group);
 
 inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
