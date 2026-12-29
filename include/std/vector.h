@@ -710,7 +710,7 @@ private:
         }
         return cap;
     }
-    // codegen: growth without the length checks; push_back computes it once for one element and drops the
+    // inferred: growth without the length checks; push_back computes it once for one element and drops the
     // result (dead code that stays when push_back is inlined into a large function, CrowdManager 0x801EB188)
     size_type __recommend_unk(size_type n) {
         size_type cap = this->mCap;

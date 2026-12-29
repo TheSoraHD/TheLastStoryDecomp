@@ -26,7 +26,7 @@ CrowdSimulation* CrowdSimulation::fn_801EB93C(atn::Task* parent, CrowdDesc_unk* 
     return sInstance;
 }
 
-// codegen: the reader of the crowd file was removed by the linker (unreferenced); only its message is left in
+// inferred: the reader of the crowd file was removed by the linker (unreferenced); only its message is left in
 // @stringBase0, after the "" of fn_801EB93C. Reconstructed minimally so that the pool keeps its layout (as in
 // Event/Label).
 void fn_CrowdFileStripped_unk(const char* path) {

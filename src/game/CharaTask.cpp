@@ -5634,7 +5634,7 @@ static inline bool HasEventManager_unk() {
 static inline bool IsEventScene_unk(GameTask* scene) {
     return scene != 0 && IsEventState_unk(scene);
 }
-// codegen: collision result that fn_8014C540 declares and never reads (name invented); the original still stores its
+// inferred: collision result that fn_8014C540 declares and never reads (name invented); the original still stores its
 // zeros (stw r0 at 1060, 1064, 1068 and 1072(r1), 0x14CC-0x14E0) and its frame is 0x50 bytes larger
 struct LocalResult_unk {
     LocalResult_unk() {}

@@ -319,7 +319,7 @@ void Em202_01_BSpider::vf40(HitMsg_unk* msg) {
     }
 }
 
-// codegen: dead function (no caller; the linker drops it). In the original the int -> float constant (0x80744938) goes in
+// inferred: dead function (no caller; the linker drops it). In the original the int -> float constant (0x80744938) goes in
 // .rodata between the 90.0 of vf3C and the 2 pi of fn_802714B0 (0x80744940), and no function left between the two
 // converts an int; name and body invented
 float FrameOf_unk(int count) {

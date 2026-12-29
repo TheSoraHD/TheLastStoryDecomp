@@ -104,7 +104,7 @@ public:
     int IsRaging_unk() { return m15EC > 0; }
 
     inline void SetState_unk(int state);
-    void fn_DebugMenu_unk(); // codegen: removed by the linker (only its strings are left)
+    void fn_DebugMenu_unk(); // inferred: removed by the linker (only its strings are left)
     void fn_803241E8();
     void fn_80324A38(const atn::Vector3& rot, int arg, float a, float b);
     void fn_803256F8(atn::MotionBuffer* nodes, int count); // inferred: node pose callback

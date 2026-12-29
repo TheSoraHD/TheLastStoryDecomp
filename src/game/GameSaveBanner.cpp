@@ -44,7 +44,7 @@ GameSaveBanner* GameSaveBanner::fn_803B9044(atn::Task* parent, GameSaveBackgroun
     return sInstance;
 }
 
-// codegen: code removed by the linker (unreferenced); only its literal "banner.bin" is left in @stringBase0,
+// inferred: code removed by the linker (unreferenced); only its literal "banner.bin" is left in @stringBase0,
 // after the "" of fn_803B9044. Reconstructed minimally so that the pool keeps its layout (as in Event/Label).
 const char* fn_BannerFileStripped_unk() {
     return "banner.bin";

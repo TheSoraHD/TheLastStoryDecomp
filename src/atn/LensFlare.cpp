@@ -180,7 +180,7 @@ static inline Vector3 LensAdd_unk(const Vector3& a, const Vector3& b) { return V
 static inline Vector3 LensSub_unk(const Vector3& a, const Vector3& b) { return Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
 static inline Vector3 LensMul_unk(const Vector3& a, float s) { return Vector3(a.x * s, a.y * s, a.z * s); }
 
-// codegen: draws the elements along the line from the screen center to the sun (`alpha`: their opacity); the
+// inferred: draws the elements along the line from the screen center to the sun (`alpha`: their opacity); the
 // quad of the sun itself is built but not drawn (dead code of the original)
 void LensFlare::fn_80078938(float alpha) {
     RenderManager* rm = RenderManager::instance_;

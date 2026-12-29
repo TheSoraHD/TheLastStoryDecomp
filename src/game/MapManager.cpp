@@ -46,7 +46,7 @@ MapManager* MapManager::SetTask(atn::Task* parent) {
     return instance_;
 }
 
-// codegen: adds an area list; no caller is left in the .dol, the linker strips it (its "vector length
+// inferred: adds an area list; no caller is left in the .dol, the linker strips it (its "vector length
 // error" stays in @stringBase0 after the "" of SetTask). Name invented
 void MapManager::AddArea_unk(MapPartsArea* area) {
     mAreas.push_back(area);

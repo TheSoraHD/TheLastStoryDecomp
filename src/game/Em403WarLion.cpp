@@ -142,7 +142,7 @@ inline atn::Matrix3x4 TransMtx_unk(float x, float y, float z) {
 }
 
 
-// codegen: debug menu of the enemy; removed by the linker, only its strings are left in the pool (after
+// inferred: debug menu of the enemy; removed by the linker, only its strings are left in the pool (after
 // "waist"), as Em201ZanGurg::fn_DebugMenu_unk. The member is a guess.
 void Em403WarLion::fn_DebugMenu_unk() {
     atn::MindowsFolder* group = m1608.Load("em403_war_lion");
@@ -730,7 +730,7 @@ void Em403WarLion::vf20() {
 }
 
 #include "game/AngleDeg_unk.h"
-// codegen: stripped helper (only its constant -100 remains in .sdata2 right after 57.295776f); body and
+// inferred: stripped helper (only its constant -100 remains in .sdata2 right after 57.295776f); body and
 // name invented: what matters is the order of its literal
 extern "C" inline float WarLionStripped1_unk(float y) {
     return -100.0f * y;

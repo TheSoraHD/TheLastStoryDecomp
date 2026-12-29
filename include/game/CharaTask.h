@@ -730,7 +730,7 @@ public:
     int fn_801479D8();
     void fn_80147A18(int value);
     int fn_80148334();
-    // codegen: updates the parts and the equipment; every caller passes a float in f1 (squared distance
+    // inferred: updates the parts and the equipment; every caller passes a float in f1 (squared distance
     // to the camera, or a constant) that this function never reads
     void fn_80148B38(float distSq);
     // inferred: entry of the array at m62C (0x14 bytes)

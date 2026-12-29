@@ -2721,7 +2721,7 @@ int GameTask::fn_8036DAF4(GameSceneRoute_unk* route, CharaTask* chara, int check
     return scene->fn_803CB044(route, chara, check, point);
 }
 
-// codegen: `dir` is passed on in r8 but not used
+// inferred: `dir` is passed on in r8 but not used
 int GameTask::fn_8036DB24(GameSceneRoute_unk* route, CharaTask* chara, int point, int exclude, const atn::Vector3* dir) {
     GameScene* scene = m10D8;
     if (scene != 0) {

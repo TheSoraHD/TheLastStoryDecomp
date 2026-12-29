@@ -1442,7 +1442,7 @@ int Em003LesserDaemon::fn_80250884(float radius) {
     return count;
 }
 
-// codegen: debug menu of the daemon, with no caller left in the game (stripped by the linker): only its names
+// inferred: debug menu of the daemon, with no caller left in the game (stripped by the linker): only its names
 // stay in @stringBase0, between "lefthand" and the std::string messages. Body and name invented (the
 // members are guessed from the CSV keys: AngryCount m1674, WaitCount m168C, AngryWaitCount m16A4,
 // BarrierHitCount m1628, two entries per phase); it only needs to use the names in this order.

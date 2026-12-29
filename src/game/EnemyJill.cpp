@@ -451,7 +451,7 @@ int EnemyJill::fn_8032F608() {
     return 0;
 }
 
-// codegen: function stripped by the linker (no caller left); only its constants remain in .sdata2 between
+// inferred: function stripped by the linker (no caller left); only its constants remain in .sdata2 between
 // those of fn_8032F314 and fn_8032F828 (3.1415927f, the ToRotation_unk constants and 57.295776f). Body and name
 // invented: what matters is the order of its literals (as CharaTask::Stripped1_unk)
 float EnemyJill::Stripped1_unk() {

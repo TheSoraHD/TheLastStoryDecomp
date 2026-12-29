@@ -1039,7 +1039,7 @@ extern "C" int fn_800A5218(const char* path, int offset, const void* data, int s
     return 1;
 }
 
-// codegen: synchronous read of a file. No caller is left in the game (stripped by the linker):
+// inferred: synchronous read of a file. No caller is left in the game (stripped by the linker):
 // only its two strings remain in the pool, after the "/" of fn_800A5218. Body and name invented.
 int Stripped1_unk(const char* path, void* buf, int size) {
     NANDFileInfo info;

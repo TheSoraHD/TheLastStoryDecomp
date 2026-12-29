@@ -813,7 +813,7 @@ int Inventory::fn_80445130(int* code, int* count, int arg) {
         memset(kinds, 0, sizeof(kinds));
         for (unsigned int i = 0; i < list.size(); i++) {
             ItemParamEntry_unk* item = (ItemParamEntry_unk*)list.mData[i].mItem;
-            // codegen: the count is not read again; the original keeps the call and its cmpwi without a branch
+            // inferred: the count is not read again; the original keeps the call and its cmpwi without a branch
             if (IsRareHere_unk(item->mId)) {
                 found++;
             }

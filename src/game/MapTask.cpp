@@ -1022,7 +1022,7 @@ void MapTask::fn_804A1D2C() {
     }
 }
 
-// codegen: dead function (no caller; the linker drops it): "vector length error" of push_back is in the string pool
+// inferred: dead function (no caller; the linker drops it): "vector length error" of push_back is in the string pool
 // of the original between "CMD_DELETE" and the errors of std::string, and no function of this file left in the .dol
 // calls a vector member; name and body invented
 void AddMapArea_unk(MapPartsArea* list, MapArea* area) {

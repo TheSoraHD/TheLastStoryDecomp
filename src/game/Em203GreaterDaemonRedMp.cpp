@@ -1629,7 +1629,7 @@ int Em203GreaterDaemonRedMp::fn_802A49C8() {
     return mPos.y > 30.0f;
 }
 
-// codegen: dead function (the linker removed it) with the strings of the debug menu, the last ones of the pool (0x80745D25)
+// inferred: dead function (the linker removed it) with the strings of the debug menu, the last ones of the pool (0x80745D25)
 void Em203GreaterDaemonRedMpMenu_unk(atn::MindowsFolder* parent, int* values) {
     atn::MindowsFolder* group = parent->fn_8008937C("em203_GreaterDaemon");
     group->fn_80087994("DebugDisp", &values[0], 0, 0);

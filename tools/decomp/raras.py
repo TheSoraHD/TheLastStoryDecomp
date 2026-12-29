@@ -12,6 +12,7 @@ The level comes from the text of the comment and from the code under it (up to 6
   --lista   one line per form (file:line, level, comment)          --nivel N   only that level
   --md      the table of docs/formas-aprobadas.md on stdout
   --marca   turns `// inferred:` into `// codegen:` where the comment only talks about the code of the compiler
+            (review the result: it also marks the dead code and dead functions that rule 3 of CLAUDE.md leaves as inferred)
 """
 import collections, os, re, sys
 

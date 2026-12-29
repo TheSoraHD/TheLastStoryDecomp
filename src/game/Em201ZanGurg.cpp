@@ -402,7 +402,7 @@ void Em201ZanGurg::fn_80264C88() {
     }
 }
 
-// codegen: debug menu of the enemy; removed by the linker, only its strings are left in the pool
+// inferred: debug menu of the enemy; removed by the linker, only its strings are left in the pool
 // (after "rightwepoint"). The group name "em305" is the one in the pool.
 void Em201ZanGurg::fn_DebugMenu_unk() {
     atn::MindowsFolder* group = m1704.Load("em305");

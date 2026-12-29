@@ -427,7 +427,7 @@ template void D2A_TaskInstanceBase<8, 2>::SetValue0_unk(const char* name, float 
 template void D2A_TaskInstanceBase<8, 2>::SetValue1_unk(const char* name, int index, float value);
 template void D2A_TaskInstanceBase<8, 2>::SetNumber_unk(const char* name, int value, int digits);
 
-// codegen: only <8, 2> has it; removed by the linker (its format L"%f\0" is left in the wide string pool).
+// inferred: only <8, 2> has it; removed by the linker (its format L"%f\0" is left in the wide string pool).
 // An explicit specialization is not forced into the link as an explicit instantiation is
 template <>
 void D2A_TaskInstanceBase<8, 2>::SetFloat_unk(const char* name, float value) {

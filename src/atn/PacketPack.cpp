@@ -4577,7 +4577,7 @@ int MP::Manager2::fn_804DE884() {
 }
 
 #include "atn/DrawHelper.h"
-// codegen: debug text in two lines, without calls (the linker removes it). The pool of the original has 16.0f and 15.0f
+// inferred: debug text in two lines, without calls (the linker removes it). The pool of the original has 16.0f and 15.0f
 // (0x80887604, 0x80887608) between the constants of fn_804DE884 and those of fn_804EAA84, which do not use them
 void PPDebugLines_unk(float x, float y, const char* first, const char* second) {
     lbl_8087EEB0->fn_800616C0(x, y, 0.0f, 16.0f, 16.0f, first, 0xFFFFFFFF, 0.0f, 1, 1, 0);

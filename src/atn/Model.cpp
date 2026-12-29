@@ -1867,7 +1867,7 @@ void ModelBase::fn_80093158(ModelLod_unk* lod) {
     }
 }
 
-// codegen: debug code without callers that the linker removes: in the original its strings stay in the
+// inferred: debug code without callers that the linker removes: in the original its strings stay in the
 // pool between "LOD Node..." and "eye_L" (0x1A6-0x24C of @stringBase0: a range check of std::string, the
 // names of the material flags and a range check of std::vector). Name and body invented.
 void ModelDebugFlags_unk(DebugMessages_unk* out, unsigned int pos, unsigned int size, unsigned int n) {
@@ -3043,7 +3043,7 @@ int ModelBase::GetRenderType_unk() {
 }
 } // namespace atn
 
-// codegen: the last strings of the pool of the original (after "spine") are the range checks of std::map
+// inferred: the last strings of the pool of the original (after "spine") are the range checks of std::map
 // and std::string instantiations that the linker removes; written as one function without callers. Name and
 // body invented.
 void ModelLengthErrors_unk(unsigned int n, unsigned int max) {
@@ -3060,7 +3060,7 @@ void ModelLengthErrors_unk(unsigned int n, unsigned int max) {
 
 #include "std/vector_string.h"
 
-// codegen: the last object of .data of the original (0x80778910) is the literal of std::vector<std::string>::__allocate
+// inferred: the last object of .data of the original (0x80778910) is the literal of std::vector<std::string>::__allocate
 // and no function left in the unit uses it: the linker removed its user. Name and body invented.
 void ModelNames_unk(std::vector<std::string>& names, const std::string& name) {
     names.push_back(name);

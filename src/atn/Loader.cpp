@@ -677,7 +677,7 @@ void Loader::fn_8046F2C4() {
     fn_8046EF08(this, "preload/title08.pk", "preload/title08.pkh", 1);
 }
 
-// codegen: writes the list of loaded resources to a text file. Function without calls, dropped by the linker: the
+// inferred: writes the list of loaded resources to a text file. Function without calls, dropped by the linker: the
 // string pool of the original keeps "wt" and the format after "preload/title08.pk" (0x80755AF7), and no function of
 // the .dol uses them (approved 2026-12-22 for the strings of dropped functions)
 void DumpCores_unk(Loader* loader, const char* path) {

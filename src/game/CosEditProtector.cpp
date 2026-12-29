@@ -1067,7 +1067,7 @@ void CosEditProtector::fn_801D3DF4() {
     if (m48->m11F0 != this) {
         return;
     }
-    // codegen: matrix that nobody reads. The original keeps its twelve stores split by component (0.0f at 0x10C,
+    // inferred: matrix that nobody reads. The original keeps its twelve stores split by component (0.0f at 0x10C,
     // 0x138, 0x164, 0x190, 0x1B8, 0x1E4, 0x210, 0x23C, 0x364; 1.0f at 0x290, 0x2AC, 0x2C8: one slot of 0x30 each)
     atn::Matrix3x4 mtx;
     mtx.SetIdentity();

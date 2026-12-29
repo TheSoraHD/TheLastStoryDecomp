@@ -40,7 +40,7 @@ extern "C" atn::SoundRef fn_803B4338(int index, float volume) {
 }
 
 
-// codegen: creates the window, as fn_803B5470 and fn_803B612C for the other windows; unused, so removed
+// inferred: creates the window, as fn_803B5470 and fn_803B612C for the other windows; unused, so removed
 // by the linker (not in the DOL), but its literal is the first one of @stringBase0
 GameChoiceWindow* GameChoiceWindow::Create_unk(atn::Task* parent) {
     if (parent != 0) {

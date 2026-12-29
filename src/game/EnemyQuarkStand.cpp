@@ -681,7 +681,7 @@ atn::Vector3 EnemyQuarkStand::vf64(int center) {
     return m624.mData->m04.mCenter;
 }
 
-// codegen: dead function (no caller; the linker drops it). In the original the int -> float constant (0x8074A8D8) goes in
+// inferred: dead function (no caller; the linker drops it). In the original the int -> float constant (0x8074A8D8) goes in
 // .rodata before the 2 pi of fn_80348568 (0x8074A8E0), and no function left before that one converts an int; name and
 // body invented (same trace as in game/Em202_01_BSpider.cpp)
 float QuarkFrameOf_unk(int count) {

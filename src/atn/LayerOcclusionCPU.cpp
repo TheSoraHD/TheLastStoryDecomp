@@ -97,7 +97,7 @@ extern "C" void fn_800B4390(const Plane_unk* plane, const atn::Vector3* in, int 
                             int* outCount);
 // inferred: draws the triangles of an occluder (see the definition)
 
-// codegen: function without callers that the linker removes: in the original the .sdata2 of the file
+// inferred: function without callers that the linker removes: in the original the .sdata2 of the file
 // starts with 0.5f, 255.0f, 0.0f, 1.0f (before the constants of the constructor), the constants of a color
 // conversion placed before fn_800B3978; it recreates that order (name and body invented)
 extern "C" void LayerOcclusionPool_unk(float* out) {

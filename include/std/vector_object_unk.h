@@ -65,7 +65,7 @@ struct __vec_object_unk {
         v.mSize++;
     }
 
-    // codegen: growth of the capacity for n more elements; dead code in push_back (it stays in the elements copied
+    // inferred: growth of the capacity for n more elements; dead code in push_back (it stays in the elements copied
     // with the asm of math/Vec.h: 0x802AD3D4, ParseDUID_unk)
     static void __recommend_grow_unk(vector<T>& v, const unsigned int& n) {
         unsigned int cap = v.mCap;

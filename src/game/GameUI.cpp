@@ -2004,7 +2004,7 @@ void GameUI::fn_803D2A6C() {
                     CharaStatus* st = c->GetStatus_unk();
                     float hp = st->m04;
                     float rate = hp / (float)st->mParamB.m84;
-                    // codegen: never read (the original loads m88 and compares it with 0 without a branch, 0x803D46A8)
+                    // inferred: never read (the original loads m88 and compares it with 0 without a branch, 0x803D46A8)
                     float mpRate = st->mParamB.m88 > 0 ? st->m08 / (float)st->mParamB.m88 : 0.0f;
                     if (c->GetFlag22_unk()) {
                         bool show = true;

@@ -506,7 +506,7 @@ int Manager::fn_8050A100() {
     return 1;
 }
 
-// codegen: function removed by the linker; it explains the "" of the string pool after " and "
+// inferred: function removed by the linker; it explains the "" of the string pool after " and "
 void Manager::Stripped1_unk() {
     strcpy(m10, "");
 }
