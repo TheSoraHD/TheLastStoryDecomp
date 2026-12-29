@@ -109,8 +109,7 @@ public:
     int m08;
 };
 
-// inferred: reaction control created by EnemyTask::vf6C (kinds 9-12, control id 0x8E); it was
-// declared as EnemyReaction_unk in game/EnemyTask.cpp and game/EnemyTasha.cpp
+// inferred: reaction control created by EnemyTask::vf6C (kinds 9-12, control id 0x8E)
 class ControlDamageLastOne : public ControlBase {
 public:
     ControlDamageLastOne(Chara_unk* chara, const atn::Vector3* dir, int kind); // 0x801AFAC0

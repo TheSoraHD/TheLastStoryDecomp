@@ -2028,7 +2028,9 @@ void Manager::fn_80485028(int id, const atn::Vector3& pos, float radius, int col
     m1F10.push_back(key);
     atn::Light light;
     unsigned int c = color;
-    light.fn_800791B4(pos, atn::Color((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF), (1.0f / 255.0f) * (c & 0xFF),
+    light.fn_800791B4(pos,
+                      atn::Color((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF),
+                                 (1.0f / 255.0f) * (c & 0xFF),
                                      (1.0f / 255.0f) * (c >> 24)), radius);
     PushLight_unk(lbl_8087EEF8, light);
 }
@@ -2045,7 +2047,9 @@ void Manager::fn_80485964(const atn::Vector3& pos, const atn::Vector3& dir, floa
     m1F10.push_back(-1);
     atn::Light light;
     unsigned int c = color;
-    light.fn_80079210(pos, dir, atn::Color((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF), (1.0f / 255.0f) * (c & 0xFF),
+    light.fn_80079210(pos, dir,
+                      atn::Color((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF),
+                                 (1.0f / 255.0f) * (c & 0xFF),
                                      (1.0f / 255.0f) * (c >> 24)), a, b);
     PushLight_unk(lbl_8087EEF8, light);
 }
@@ -2056,7 +2060,9 @@ void Manager::fn_804862C4(const atn::Vector3& dir, int color) {
     m1F10.push_back(-2);
     atn::Light light;
     unsigned int c = color;
-    light.fn_800790D0(dir, atn::Color((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF), (1.0f / 255.0f) * (c & 0xFF),
+    light.fn_800790D0(dir,
+                      atn::Color((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF),
+                                 (1.0f / 255.0f) * (c & 0xFF),
                                      (1.0f / 255.0f) * (c >> 24)));
     PushLight_unk(lbl_8087EEF8, light);
 }

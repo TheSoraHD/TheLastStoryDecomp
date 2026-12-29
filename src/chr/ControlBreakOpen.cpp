@@ -31,10 +31,6 @@ static inline void SetFixedParam_unk(GameTask* task, const CameraParam_unk& para
 
 namespace chr {
 
-// NOTE: every function matches 100%, but the unit is not linked yet: the original emits the
-// weak ControlBase::vf5C/vf4C/vf48/vf44 and the destructor in reverse vtable order
-// (0x80188060-0x80188090); our compiler emits them in vtable order.
-
 ControlBreakOpen::ControlBreakOpen(Chara_unk* chara, BreakTarget_unk* target)
     : ControlBase(chara), mState(0), mTarget(target), mWait(20) {
     chara->m560 = 0x81;

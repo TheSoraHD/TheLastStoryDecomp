@@ -79,7 +79,7 @@ static inline int FindRoutePoint_unk(const atn::Vector3& pos, int type, int grou
 }
 
 // inferred: the route point through FindRoutePoint_unk (arguments loaded before fn_80179D44) and its kind
-// through RouteTypeOf_unk (Val_unk probe)
+// through RouteTypeOf_unk
 int ControlDive::vf0C() {
     int ret = 0;
     Motion_unk* motion = mChara->GetModel_unk();

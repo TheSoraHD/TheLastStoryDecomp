@@ -100,7 +100,8 @@ static inline void SetModeText_unk(MP::D2AMpMenuLobby* lobby, int mode) {
         MP::SetPaneText_unk(LayoutOf_unk(lobby->m64), "string0001(1)", L"");
     } else {
         MP::SetPaneText_unk(LayoutOf_unk(lobby->m64), "string0002(1)", L"$B+");
-        MP::SetPaneText_unk(LayoutOf_unk(lobby->m64), "string0001(1)", lbl_8087F86C->Get_unk(mode == 1 ? kModeName_D0_unk : kModeName_D1_unk));
+        MP::SetPaneText_unk(LayoutOf_unk(lobby->m64), "string0001(1)",
+                            lbl_8087F86C->Get_unk(mode == 1 ? kModeName_D0_unk : kModeName_D1_unk));
     }
 }
 

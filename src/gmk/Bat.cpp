@@ -136,7 +136,7 @@ void Bat::vf10() {
             mBats[best].mState = &Bat::fn_80403BFC;            PlayMotion_unk(&mBats.mData[best].mModel, 1);
         }
     }
-    if (((GameTask*)lbl_8087F430)->fn_80370A78(0) == 1 && mStarted == 0) {
+    if (lbl_8087F430->fn_80370A78(0) == 1 && mStarted == 0) {
         vf40(0);
     }
     for (int i = 0; i < mNum; i++) {

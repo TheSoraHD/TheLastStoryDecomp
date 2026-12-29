@@ -1036,7 +1036,7 @@ static inline atn::RenderConfig*& RenderSettingRef_unk() { return *(atn::RenderC
 // inferred: position of a character (name invented)
 static inline const atn::Vector3& PosOf_unk(const CharaTask* c) { return c->mPos; }
 
-// inferred: the frame speed and the position of the character read through accessors (Val_unk probe)
+// inferred: the frame speed and the position of the character read through accessors
 int ControlAttackLastOne::vf0C() {
     float speed = 0.0f;
     float rate = 1.0f;

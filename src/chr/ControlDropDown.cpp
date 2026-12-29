@@ -176,22 +176,26 @@ int ControlDropDown::vf0C() {
                         atn::ColliResult_unk result;
                         for (int i = 0; i < 4; i++) {
                             float t = 30.0f * (i + 1);
-                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t), &(mStart + fwd * t - up * t * 2.0f), 0x80000000, 0, 0) &&
+                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t),
+                                                          &(mStart + fwd * t - up * t * 2.0f), 0x80000000, 0, 0) &&
                                 PSVECDotProduct(&result.m28, &up) >= 0.8660254f) {
                                 SetPos_unk(mChara, result.m10);
                                 break;
                             }
-                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t), &(mStart - fwd * t - up * t * 2.0f), 0x80000000, 0, 0) &&
+                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t),
+                                                          &(mStart - fwd * t - up * t * 2.0f), 0x80000000, 0, 0) &&
                                 PSVECDotProduct(&result.m28, &up) >= 0.8660254f) {
                                 SetPos_unk(mChara, result.m10);
                                 break;
                             }
-                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t), &(mStart + side * t - up * t * 2.0f), 0x80000000, 0, 0) &&
+                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t),
+                                                          &(mStart + side * t - up * t * 2.0f), 0x80000000, 0, 0) &&
                                 PSVECDotProduct(&result.m28, &up) >= 0.8660254f) {
                                 SetPos_unk(mChara, result.m10);
                                 break;
                             }
-                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t), &(mStart - side * t - up * t * 2.0f), 0x80000000, 0, 0) &&
+                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t),
+                                                          &(mStart - side * t - up * t * 2.0f), 0x80000000, 0, 0) &&
                                 PSVECDotProduct(&result.m28, &up) >= 0.8660254f) {
                                 SetPos_unk(mChara, result.m10);
                                 break;

@@ -390,7 +390,6 @@ int ActionCameraSetting::vf08(Action* arg) {
     return 0;
 }
 
-// (tried locals and a const accessor); the color part matches
 void ActionCameraEffect::fn_8055BB08(MapArea* area, const void* data) {
     Action* arg = (Action*)data;
     if (arg->GetParam_unk(1)->m04.i != 0) {

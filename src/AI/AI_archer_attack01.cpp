@@ -1437,7 +1437,8 @@ struct AIStringWithAllocator_unk {
     AIString_unk mString;
     void* mAllocator;
 };
-extern "C" AIStringWithAllocator_unk* fn_8001E0B8(AIStringWithAllocator_unk* dst, const AIStringWithAllocator_unk* src, const unsigned int* allocator);
+extern "C" AIStringWithAllocator_unk* fn_8001E0B8(AIStringWithAllocator_unk* dst, const AIStringWithAllocator_unk* src,
+                                                  const unsigned int* allocator);
 
 
 // inferred: copies the script's variable blocks from the input to the output state and resets the
@@ -1655,7 +1656,8 @@ static inline void InsertValue_unk(void* result, void* tree, const AIStringWithA
     AIScriptMapNode_unk* pred;
     bool left;
     bool leftmost;
-    AIScriptMapNode_unk* parent = ScriptTreeFind_unk<AIScriptMapNode_unk, std::string>::FindInsertPos_unk(tree, (const std::string*)&value->mString, &pred, &left, &leftmost);
+    AIScriptMapNode_unk* parent = ScriptTreeFind_unk<AIScriptMapNode_unk, std::string>::FindInsertPos_unk(
+        tree, (const std::string*)&value->mString, &pred, &left, &leftmost);
     AIScriptInsertResult_unk r;
     AIScriptMapNode_unk* found = pred;
     if (found == 0 || StrLess_unk(found->mValue.first, v.first)) {
@@ -9340,7 +9342,8 @@ int AI::Script::AI_sword_leaderguard01::vf1C() {
             return -1;
         }
         if (fn_8001BE00((CharaTask*)lbl_807C6A40.mWork[1])) {
-            if (Distance_unk(lbl_807C68C0.mChara, (CharaTask*)lbl_807C6A40.mWork[1]) >= lbl_807C6A40.mLocal[4] && lbl_807C68C0.mFrame > 30) {
+            if (Distance_unk(lbl_807C68C0.mChara, (CharaTask*)lbl_807C6A40.mWork[1]) >= lbl_807C6A40.mLocal[4] &&
+                lbl_807C68C0.mFrame > 30) {
                 lbl_807C6A40.mLocal[1] = 0;
                 lbl_807C6A40.mValid = 1;
                 return 1;
@@ -9446,7 +9449,8 @@ int AI::Script::AI_sword_leaderguard01::vf0C() {
     if (state == 2) {
         if (fn_8001BE00((CharaTask*)lbl_807C6A40.mWork[1])) {
             if (fn_8001BE00(lbl_807C68C0.mTarget)) {
-                if (Distance_unk(lbl_807C68C0.mTarget, (CharaTask*)lbl_807C6A40.mWork[1]) < lbl_807C6A40.mLocal[3] && lbl_807C68C0.mFrame > 30) {
+                if (Distance_unk(lbl_807C68C0.mTarget, (CharaTask*)lbl_807C6A40.mWork[1]) < lbl_807C6A40.mLocal[3] &&
+                    lbl_807C68C0.mFrame > 30) {
                     lbl_807C6A40.mLocal[1] = 3;
                     lbl_807C6A40.mValid = 1;
                     Command_unk(4, (int)lbl_807C68C0.mTarget, 0, 0, 0);

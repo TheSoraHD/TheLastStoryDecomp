@@ -502,7 +502,8 @@ void D2AMpMenuResult::fn_804C76EC() {
     PPResult_unk* result = ResultOf_unk(lbl_8087F610);
     PPRanking_unk& list = result->m08;
     for (int i = 0; i < (int)list.size(); i++) {
-        if (local->mAid != list[(unsigned int)i].mAid || local->mFlags.m22 != list[(unsigned int)i].mFlags.m22 || list[(unsigned int)i].mFlags.mActive != 1) {
+        if (local->mAid != list[(unsigned int)i].mAid || local->mFlags.m22 != list[(unsigned int)i].mFlags.m22 ||
+            list[(unsigned int)i].mFlags.mActive != 1) {
             continue;
         }
         int id1 = lbl_8087F610->fn_804DD280(1);

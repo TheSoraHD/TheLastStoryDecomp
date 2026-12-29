@@ -422,7 +422,7 @@ void SwingObject::vf6C(atn::MindowsFolder* menu) {
 
 void SwingObject::fn_803FFC50() {
     if ((m58 & 1) == 1 && lbl_8087F430 != 0) {
-        if (((GameTask*)lbl_8087F430)->fn_80376224() == 0) {
+        if (lbl_8087F430->fn_80376224() == 0) {
             m54 = 1;
         } else {
             m54 = 2;

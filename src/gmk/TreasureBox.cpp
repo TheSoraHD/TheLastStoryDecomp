@@ -176,7 +176,7 @@ void TreasureBox::Start() {
         mColli.mFlags &= ~1;
     }
     GimmickMsg_unk msg(1);
-    if (lbl_8087F430 != 0 && mData != 0 && ((GameTask*)lbl_8087F430)->fn_80370174(mData->mFlag) > 0) {
+    if (lbl_8087F430 != 0 && mData != 0 && lbl_8087F430->fn_80370174(mData->mFlag) > 0) {
         msg.mType = 4;
     }
     vf40(&msg);

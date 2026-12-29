@@ -57,7 +57,7 @@ PassBoard::~PassBoard() {}
 
 // codegen: the cursor of the pairs is a named variable of the original: `mr r25, r31` (a copy of `this`), then
 // `addi r25, r25, 8` per name and the stores at 0x868/0x864 of it, in a register between those of `name` and
-// `names`. No subscript of mPairs gives that register (about 580 forms tried; rule for exhausted functions).
+// `names`. No subscript of mPairs gives that register.
 // mColli.m0C is set even without a map (the original jumps there from both null checks).
 int PassBoard::vf0C() {
     int count;

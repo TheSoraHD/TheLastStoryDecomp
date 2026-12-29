@@ -644,7 +644,7 @@ struct Manager2 : public atn::Task {
 
     // inferred: names invented (inline accessors of the units that read the session)
     // inferred: the message table m2A50 as the table of MP/MpMessage_unk.h (MP/D2AMpMenuMessageList,
-    // MP/D2AMpMenuSetMessage); the real element type is not known yet (see PPTable_unk)
+    // MP/D2AMpMenuSetMessage)
     MpMessageTable_unk& Messages_unk() { return m2A50; }
     // codegen: weak copies of game/GameUI (0x803D6DF4, 0x803D6E1C, 0x803D7060); PacketPack calls them out of line
     bool IsWaiting_unk() const {

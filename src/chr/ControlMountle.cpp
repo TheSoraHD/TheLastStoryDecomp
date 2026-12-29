@@ -208,7 +208,7 @@ ControlGuardMountle::ControlGuardMountle(Chara_unk* chara, const atn::Vector3& d
     model->SetMotionSpeed(0, 1.0f);
 }
 
-// inferred: gravity and scale in locals and the collision through GetColli_unk (mixto-20261116 qD/qS);
+// inferred: gravity and scale in locals and the collision through GetColli_unk;
 // res.m10 copied with __VecCopy (the original computes the source address first)
 int ControlGuardMountle::vf0C() {
     Motion_unk* m = &mChara->mMotion;

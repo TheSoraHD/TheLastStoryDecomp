@@ -1835,7 +1835,8 @@ void Actor::fn_80013558() {
             m17C.push_back(m164[i]);
             unsigned int hash = fn_800DC6B4(res->m50[i]);
             Material_unk* mat = ((Puppeteer<CharaTask>*)m1C)->GetTarget_unk()->GetModel_unk()->fn_800929C0(hash);
-            ((Puppeteer<CharaTask>*)m1C)->GetTarget_unk()->GetModel_unk()->fn_80094958(res->m50[i], &m158[i], &MatColor_unk(mat->m20), &MatColor_unk(mat->m1C));
+            ((Puppeteer<CharaTask>*)m1C)->GetTarget_unk()->GetModel_unk()->fn_80094958(res->m50[i], &m158[i],
+                                                                                       &MatColor_unk(mat->m20), &MatColor_unk(mat->m1C));
         }
     }
 }

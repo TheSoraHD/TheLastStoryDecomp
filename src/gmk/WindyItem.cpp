@@ -496,7 +496,10 @@ void gmk::WindyItem::fn_804392C0() {
         lbl_8087F3C0->fn_8023A8B4(&mEfp, 0, 0, pos, rot, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
     }
     for (int i = 1; i <= 16; i++) {
-        gmk::Leaf* g = GimmickManager::instance_ != 0 ? static_cast<gmk::Leaf*>(GimmickManager::instance_->fn_803EEE10(11001, i)) : 0; // inferred: 11001 = leaves
+        // inferred: 11001 = leaves
+        gmk::Leaf* g = GimmickManager::instance_ != 0
+                           ? static_cast<gmk::Leaf*>(GimmickManager::instance_->fn_803EEE10(11001, i))
+                           : 0;
         if (g != 0) {
             int len = (int)(0.8f * (float)mED8);
             g->m124 = 7.0f;

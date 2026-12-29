@@ -7,8 +7,9 @@
 struct HitParam_unk;
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
 #include "game/DamageResult_unk.h"
+// inferred: computes the damage
 extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const HitParam_unk* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
+                            unsigned int flags, const HitParam_unk* param, const atn::Vector3* pos, const atn::Vector3* rot);
 
 
 namespace chr {
@@ -80,7 +81,7 @@ int ControlUseSkill::vf0C() {
             BattleTask* mgr = lbl_8087F048;
             mgr->fn_800FB4B0(mChara, data, mgr->fn_800F8548(), &mChara->mPos, 0, 30, -1, 1);
         }
-        if (lbl_8087F430 != 0 && ((GameTask*)lbl_8087F430)->fn_80375184() && data->mId == mChara->mStatus.m2CC[3].m[0]) {
+        if (lbl_8087F430 != 0 && lbl_8087F430->fn_80375184() && data->mId == mChara->mStatus.m2CC[3].m[0]) {
             if (mChara->mType == 2) {
                 lbl_8087F048->fn_801092C8(0xC, mChara, data->mId, 0);
             } else {

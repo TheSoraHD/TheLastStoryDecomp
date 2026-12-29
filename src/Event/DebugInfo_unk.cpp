@@ -377,7 +377,9 @@ inline void vector<Event::DebugInfoColumn_unk>::__push_unk(size_type, const Even
     __vec_object_unk<Event::DebugInfoColumn_unk>::__push_unk(*this, x);
 }
 
-inline void __construct_column_unk(Event::DebugInfoColumn_unk* p, const Event::DebugInfoColumn_unk& x) { new (p) Event::DebugInfoColumn_unk(x); }
+inline void __construct_column_unk(Event::DebugInfoColumn_unk* p, const Event::DebugInfoColumn_unk& x) {
+    new (p) Event::DebugInfoColumn_unk(x);
+}
 
 // inferred: reserve of the rows of a debug table (inlined in 0x80220168): the rows are copy-constructed
 // into the new storage and the old ones destroyed with it, not moved as raw bytes
@@ -493,7 +495,7 @@ void DebugInfoTable_unk::fn_802219CC(float x, float y, float h, int row) {
     }
 }
 
-// inferred: draw functions of the pages (not written yet)
+// inferred: draw functions of the pages
 void fn_80221FA4(DebugInfo_unk* info);
 void fn_80222AD0(DebugInfo_unk* info);
 void fn_8022354C(DebugInfo_unk* info);

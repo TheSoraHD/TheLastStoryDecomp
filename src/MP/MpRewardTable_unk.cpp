@@ -344,7 +344,8 @@ extern "C" void fn_80506D94(MpMessageTable_unk* table, const wchar_t* data, unsi
             ListOffset_unk cur = (ListOffset_unk)ListAt_unk(table, o1).mCapacity;
             ListReserve_unk(messages, ((MpMessageCategory_unk*)((char*)table + o3))->mSize, cur, ListAt_unk(table, o2).mCapacity, 8);
         } else if (ListAt_unk(table, o1).mSize >= ListAt_unk(table, o1).mCapacity) {
-            ListReserve_unk(ListAt_unk(table, o1).mData, ListAt_unk(table, o1).mSize, ListAt_unk(table, o1).mCapacity, ListAt_unk(table, o1).mCapacity,
+            ListReserve_unk(ListAt_unk(table, o1).mData, ListAt_unk(table, o1).mSize, ListAt_unk(table, o1).mCapacity,
+                            ListAt_unk(table, o1).mCapacity,
                             ListAt_unk(table, o1).mSize * 2);
         }
         messages[ListAt_unk(table, o2).mSize] = e;

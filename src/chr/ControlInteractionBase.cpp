@@ -141,7 +141,8 @@ ControlBumpHead::ControlBumpHead(Chara_unk* chara, const atn::Vector3& a, const 
     }
     if (mChara->mType == 0 && lbl_8087F430 != 0) {
         // inferred: counts the bumps (flag 0xF8, at most 999)
-        ((GameTask*)lbl_8087F430)->fn_80370320(0xF8, ((GameTask*)lbl_8087F430)->fn_80370174(0xF8) + 1 < 999 ? ((GameTask*)lbl_8087F430)->fn_80370174(0xF8) + 1 : 999, 0);
+        lbl_8087F430->fn_80370320(0xF8, lbl_8087F430->fn_80370174(0xF8) + 1 < 999
+                                               ? lbl_8087F430->fn_80370174(0xF8) + 1 : 999, 0);
     }
 }
 

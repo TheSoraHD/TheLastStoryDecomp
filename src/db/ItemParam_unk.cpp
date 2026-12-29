@@ -86,7 +86,8 @@ extern "C" void fn_80210ACC() {
         }
     }
     sCount += 0x100;
-    sEntries = (ItemParamEntry_unk*)atn::MemoryManager::Instance()->AllocFromMem2(sCount * sizeof(ItemParamEntry_unk), 0x20, (MemoryTag)1, "", "",
+    sEntries = (ItemParamEntry_unk*)atn::MemoryManager::Instance()->AllocFromMem2(sCount * sizeof(ItemParamEntry_unk),
+                                                                                  0x20, (MemoryTag)1, "", "",
                                                  0, 0);
     sBuf = new ((MemoryTag)1, "", "", 0) char[a];
     csv.SetData((const char*)data, size);

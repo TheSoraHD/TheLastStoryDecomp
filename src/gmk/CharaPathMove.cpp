@@ -293,14 +293,13 @@ void PathChara_unk::fn_8043E6B0(const char* motion, float speed, std::vector<std
     mSpeed = speed;
 }
 
-// inferred: upper bound of the wait between walks (name invented; read through an inline, found with the
-// Val_unk probe)
+// inferred: upper bound of the wait between walks (name invented)
 static inline int UpperIntervalOf_unk(const gmk::CharaPathMove* owner) {
     return owner->mUpperInterval;
 }
 
 // codegen: the owner in a local for the first point, the yaw with ToRotationZ_unk (z rounded once) and the
-// interval through UpperIntervalOf_unk (Val_unk probe)
+// interval through UpperIntervalOf_unk
 // codegen: noinline: the original calls it with bl
 __declspec(noinline) void PathChara_unk::fn_8043E770() {
     if (mOwner != 0 && mChara != 0) {

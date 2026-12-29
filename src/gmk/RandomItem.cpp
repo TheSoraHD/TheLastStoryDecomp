@@ -96,8 +96,8 @@ inline int CanSee_unk(const atn::Vector3& eye, const RandomItemSphere_unk& spher
     return lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000010, 0, 0) == 0;
 }
 
-// codegen: two inline levels for the matrix copy (the order of the hoisted addresses of vf14; found by
-// regperm, permuta-20261207; name invented)
+// codegen: two inline levels for the matrix copy (the order of the hoisted addresses of vf14; name
+// invented)
 inline void MtxCopy_unk(Mtx dst, const Mtx src) {
     __MtxCopy(dst, src);
 }

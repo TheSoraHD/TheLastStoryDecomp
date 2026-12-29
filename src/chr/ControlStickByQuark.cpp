@@ -66,7 +66,7 @@ float lbl_8087DA00 = 0.0f;
 #pragma pop
 
 
-// inferred: HUD hint request (as ZanUIHint_unk of game/Em201ZanGurgFinal.cpp)
+// inferred: HUD hint request (name invented)
 struct ThrustHint_unk : public GameUIElem1C_unk {
     ThrustHint_unk(int a, int b, int c) {
         m08 = c;

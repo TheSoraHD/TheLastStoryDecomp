@@ -584,7 +584,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(Chara_unk* chara, const atn::Vector
 }
 
 // inferred: height of a parabola of top `h` at s in [-1, 1] (the height by const&: f4/f5 of the original;
-// name invented, permuta-20261207)
+// name invented)
 inline float Arc_unk(const float& h, float s) { return -h * (s * s) + h; }
 // inferred: jumps along a parabola of height m2C to the target point
 int ControlHighJumpAttack::vf0C() {
