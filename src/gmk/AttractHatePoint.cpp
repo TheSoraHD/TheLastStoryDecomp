@@ -11,7 +11,6 @@
 #include "game/PlayerTask.h"
 
 extern "C" int strcmp(const char* a, const char* b);
-extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab CSV)
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
@@ -49,7 +48,6 @@ int AttractHatePoint::vf1C() {
 
 void AttractHatePoint::vf20() {
     atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
-    csv.fn_8005BCE8(lbl_8087D710);
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {

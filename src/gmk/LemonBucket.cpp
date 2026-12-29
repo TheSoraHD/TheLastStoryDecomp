@@ -13,7 +13,6 @@ extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
-extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab CSV)
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
@@ -216,7 +215,6 @@ int LemonBucket::vf1C() {
 void LemonBucket::vf20() {
     atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
-    csv.fn_8005BCE8(lbl_8087D710);
     unsigned int fades = 0;
     unsigned int switches = 0;
     do {
@@ -253,7 +251,6 @@ void LemonBucket::vf20() {
 
 void LemonBucket::vf24() {
     atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
-    csv.fn_8005BCE8(lbl_8087D710);
     unsigned int fade = 0;
     unsigned int sw = 0;
     do {

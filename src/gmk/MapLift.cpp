@@ -18,7 +18,6 @@ extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" int atoi(const char* s);
-extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab CSV)
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s);   // inferred: motion id from its name
 // inferred: motion length (m08->m10)
@@ -275,7 +274,6 @@ int MapLift::vf1C() {
 
 void MapLift::vf20() {
     atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
-    csv.fn_8005BCE8(lbl_8087D710);
     int n = 0;
     do {
         const char* field = csv.fn_8005B9CC();
@@ -304,7 +302,6 @@ void MapLift::vf20() {
 
 void MapLift::vf24() {
     atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
-    csv.fn_8005BCE8(lbl_8087D710);
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {

@@ -7,14 +7,12 @@
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab CSV)
 
 #define LS_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define LS_MAX(a, b) ((a) > (b) ? (a) : (b))
 
 void LipSyncData_unk::fn_8007A530(const char* text, int size) {
     atn::CsvTab csv(text, size);
-    csv.fn_8005BCE8(lbl_8087D710);
     unsigned int count = fn_800DC12C(csv.fn_8005B9CC());
     Resize_unk(count, 4);
     m08 = fn_800DC12C(csv.fn_8005B9CC());

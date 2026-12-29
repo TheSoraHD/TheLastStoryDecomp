@@ -73,7 +73,7 @@ game/AreaEffConfig.cpp:
 	.text       start:0x80041A80 end:0x8004318C
 	.rodata     start:0x80730C78 end:0x80730D48
 	.data       start:0x807772B0 end:0x80777358
-	.sdata      start:0x8087D6F8 end:0x8087D708
+	.sdata      start:0x8087D6F8 end:0x8087D710
 	.sdata2     start:0x80880830 end:0x80880838
 
 game/ArenaTask.cpp:
@@ -87,6 +87,7 @@ game/Arms.cpp:
 	.text       start:0x80043EAC end:0x800457A4
 	.rodata     start:0x80730E28 end:0x80730F08
 	.data       start:0x807773A8 end:0x807774F0
+	.sdata      start:0x8087D710 end:0x8087D718
 	.sdata2     start:0x80880858 end:0x80880868
 
 game/ArmsCreate_unk.cpp:
@@ -103,7 +104,7 @@ atn/AudioDevice.cpp:
 	.text       start:0x80046220 end:0x8004AD9C
 	.rodata     start:0x80730F38 end:0x80731028
 	.data       start:0x80777520 end:0x80777570
-	.sdata      start:0x8087D718 end:0x8087D720
+	.sdata      start:0x8087D718 end:0x8087D728
 	.sbss       start:0x8087EE80 end:0x8087EE98
 	.sdata2     start:0x80880870 end:0x80880890
 
@@ -1409,6 +1410,7 @@ db/MapLink_unk.cpp:
 	.text       start:0x802150F0 end:0x80216AFC
 	.ctors      start:0x8072D304 end:0x8072D308
 	.rodata     start:0x8073FB28 end:0x8073FB80
+	.data       start:0x807830B8 end:0x807830C0
 	.bss        start:0x807C7FB0 end:0x807C7FF8
 	.sdata      start:0x8087DB80 end:0x8087DB90
 	.sbss       start:0x8087F258 end:0x8087F270

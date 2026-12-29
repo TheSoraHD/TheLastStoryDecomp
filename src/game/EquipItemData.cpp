@@ -11,7 +11,6 @@ extern "C" unsigned int fn_800DC6B4(const char* s);  // inferred: string hash
 extern "C" int fn_800DC12C(const char* s);           // inferred: string to int
 extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path
 extern "C" int fn_802180A8(const char* name);        // inferred: motion id
-extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab CSV)
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" float PSVECMag(const atn::Vector3* v);
 
@@ -68,7 +67,6 @@ int EquipItemData::fn_8036354C() {
 
 void EquipItemData::fn_803635E8() {
     atn::CsvTab csv((const char*)mLoader.fn_80470580(), mLoader.fn_8047059C());
-    csv.fn_8005BCE8(lbl_8087D710);
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -99,7 +97,6 @@ void EquipItemData::fn_803635E8() {
 
 void EquipItemData::fn_803637D4() {
     atn::CsvTab csv((const char*)mLoader.fn_80470580(), mLoader.fn_8047059C());
-    csv.fn_8005BCE8(lbl_8087D710);
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
