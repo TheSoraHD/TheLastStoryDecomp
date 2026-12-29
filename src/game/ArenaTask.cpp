@@ -15,7 +15,7 @@
 #include <stdlib.h>
 #include "sdk/msl.h"
 
-extern "C" ArenaAnim_unk* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
+#include "atn/D2A_TaskApi_unk.h"
 // inferred: debug drawing (lbl_8087EEB0) and the font used to measure the text (lbl_8087EEC8)
 namespace atn {
 class Font_unk;
@@ -131,7 +131,7 @@ void ArenaTask::vf14() {
         }
     }
     if (0 <= mResult && mResult < 5) {
-        ArenaAnim_unk* anim = 0;
+        atn::D2A_Task* anim = 0;
         int index = 0;
         switch (mResult) {
         case 1:
@@ -153,9 +153,9 @@ void ArenaTask::vf14() {
         }
         if (anim != 0) {
             anim->mFlags &= ~4;
-            anim->m58.fn_801FECE0(fn_800DC6B4("resultIndex"), index);
+            anim->mData.m10.fn_801FECE0(fn_800DC6B4("resultIndex"), index);
             if (mFirstResult != 0) {
-                anim->m100 = 0.0f;
+                anim->mFrame = 0.0f;
                 mFirstResult = 0;
             }
         }

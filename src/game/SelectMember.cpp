@@ -8,8 +8,11 @@
 #include "atn/SoundRef.h"
 #include "macros.h"
 #include "game/MenuCommonTask.h"
+#include "game/MenuHelpers_unk.h"
 #include "game/GameTask.h"
 #include "atn/D2A_TaskInstanceC.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "db/MapLink_unk.h"
 #include "atn/TextTable_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
@@ -17,13 +20,6 @@
 #include "sdk/msl.h"
 
 
-extern "C" SelectMemberAnim_unk* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
-// inferred: plays a system sound effect
-// inferred: pad input (lbl_8087EF70)
-// inferred: 2D point of a d2anime pane (0x14 bytes here); names invented
-// inferred: the draw rectangle of a pane (atn::D2A_DrawRect)
-typedef atn::D2A_DrawRect SelectMemberPoint_unk;
-extern "C" unsigned char* fn_80216544(int type, int progress, int value);
 #include "game/PlayerManager.h"
 #include "game/PlayerTask.h"
 #include "db/CharaIdTable_unk.h"
@@ -31,16 +27,6 @@ CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, i
                            int itemB);
 
 #include "game/CampSaveLoad.h"
-
-// inferred: position of the pane `name` (name invented)
-static inline SelectMemberPoint_unk __GetPos_unk(atn::Task* anim, const char* name) {
-    return static_cast<atn::D2A_Task*>(anim)->fn_801F4E8C(fn_800DC6B4(name));
-}
-
-// inferred: sets the text of the pane `name` (name invented)
-static inline void __SetText_unk(SelectMemberAnim_unk* anim, const char* name, const wchar_t* text) {
-    (anim->GetLayout_unk())->fn_801FEE08(fn_800DC6B4(name), text);
-}
 
 SelectMember* SelectMember::fn_8057162C(atn::Task* parent, int type, unsigned char save) {
     if (parent != 0) {
@@ -51,17 +37,17 @@ SelectMember* SelectMember::fn_8057162C(atn::Task* parent, int type, unsigned ch
 
 // codegen: creates one anim of the list from its path (the path is an argument, so it gets its register
 // before the offset of the loop, 0x805716B0)
-static inline SelectMemberAnim_unk* NewItem_unk(SelectMember* self, const char* path) {
-    return (SelectMemberAnim_unk*)D2A_TaskInstance32_unk::Create(self, path);
+static inline D2A_TaskInstance32_unk* NewItem_unk(SelectMember* self, const char* path) {
+    return (D2A_TaskInstance32_unk*)D2A_TaskInstance32_unk::Create(self, path);
 }
 
 SelectMember::SelectMember(atn::Task* parent, int type, unsigned char save)
     : atn::Task(parent), mCursor(0), mDecided(0), mSave(save), mType(type), mCursor2(0), mC8(0) {
-    (mAnims[0] = fn_801F3FF8(this, "/data/d2anime/member_select_base.d2a", 0))->fn_800D246C(1);
+    (mBaseAnim = fn_801F3FF8(this, "/data/d2anime/member_select_base.d2a", 0))->fn_800D246C(1);
     for (int i = 0; i < 7; i++) {
-        (mAnims[1 + i] = NewItem_unk(this, "/data/d2anime/member_select_list.d2a"))->fn_800D246C(1);
+        (mListAnim[i] = NewItem_unk(this, "/data/d2anime/member_select_list.d2a"))->fn_800D246C(1);
     }
-    (mAnims[8] = fn_801F3FF8(this, "/data/d2anime/member_select_info.d2a", 0))->fn_800D246C(1);
+    (mInfoAnim = fn_801F3FF8(this, "/data/d2anime/member_select_info.d2a", 0))->fn_800D246C(1);
     mMax = 0;
     mState = 0;
 }
@@ -70,18 +56,18 @@ SelectMember::~SelectMember() {}
 
 int SelectMember::vf0C() {
     if (fn_800D3FA4() != 0) {
-        mAnims[0]->fn_800D246C(0);
-        mAnims[0]->mVisible_unk = 0;
-        mAnims[0]->mFlags |= 4;
-        mAnims[0]->m58.fn_801FEF40(0);
+        mBaseAnim->fn_800D246C(0);
+        mBaseAnim->mRepeat = 0;
+        mBaseAnim->mFlags |= 4;
+        mBaseAnim->mData.m10.fn_801FEF40(0);
         for (int i = 0; i < 7; i++) {
-            mAnims[1 + i]->fn_800D246C(0);
-            mAnims[1 + i]->m4D = 0;
-            mAnims[1 + i]->mFlags |= 4;
+            mListAnim[i]->fn_800D246C(0);
+            mListAnim[i]->mLoop = 0;
+            mListAnim[i]->mFlags |= 4;
         }
-        mAnims[8]->fn_800D246C(0);
-        mAnims[8]->mVisible_unk = 0;
-        mAnims[8]->mFlags |= 4;
+        mInfoAnim->fn_800D246C(0);
+        mInfoAnim->mRepeat = 0;
+        mInfoAnim->mFlags |= 4;
         fn_80571C64(0);
         fn_80117228(30);
         return 1;
@@ -114,9 +100,11 @@ void SelectMember::vf10() {
 }
 
 void SelectMember::vf14() {
-    for (int i = 0; i < 9; i++) {
-        mAnims[i]->mFlags |= 4;
+    mBaseAnim->mFlags |= 4;
+    for (int i = 0; i < 7; i++) {
+        mListAnim[i]->mFlags |= 4;
     }
+    mInfoAnim->mFlags |= 4;
     switch (mState) {
     case 0:
         fn_80572450();
@@ -129,25 +117,25 @@ void SelectMember::vf14() {
         } else {
             sprintf(name, "cursur_point%d", mCursor);
         }
-        SelectMemberPoint_unk pos = __GetPos_unk(mAnims[0], name);
+        atn::D2A_DrawRect pos = GetPaneRect_unk(mBaseAnim, name);
         (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &pos, 0);
         break;
     }
     case 3: {
         fn_80572450();
-        mAnims[8]->mFlags &= ~4;
+        mInfoAnim->mFlags &= ~4;
         char name[64];
         sprintf(name, "cursor_point%d", mCursor2 + 1);
-        SelectMemberPoint_unk pos = __GetPos_unk(mAnims[8], name);
+        atn::D2A_DrawRect pos = GetPaneRect_unk(mInfoAnim, name);
         (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &pos, 0);
         break;
     }
     case 4: {
         fn_80572450();
-        mAnims[8]->mFlags &= ~4;
+        mInfoAnim->mFlags &= ~4;
         char name[64];
         sprintf(name, "cursor_point%d", mCursor2 + 1);
-        SelectMemberPoint_unk pos = __GetPos_unk(mAnims[8], name);
+        atn::D2A_DrawRect pos = GetPaneRect_unk(mInfoAnim, name);
         (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &pos, 0);
         break;
     }
@@ -161,14 +149,14 @@ void SelectMember::fn_80571C64(int state) {
     case 3:
         mCursor2 = 0;
         if (mType == 0x13A) {
-            __SetText_unk(mAnims[8], "check_msg", fn_80116FC0(0, 0x8954D8));
+            SetPaneText_unk(LayoutOf_unk(mInfoAnim), "check_msg", fn_80116FC0(0, 0x8954D8));
         } else {
-            __SetText_unk(mAnims[8], "check_msg", lbl_8087F1E4->Get_unk(881));
+            SetPaneText_unk(LayoutOf_unk(mInfoAnim), "check_msg", lbl_8087F1E4->Get_unk(881));
         }
         break;
     case 4:
         mCursor2 = 0;
-        __SetText_unk(mAnims[8], "check_msg", lbl_8087F1E4->Get_unk(883));
+        SetPaneText_unk(LayoutOf_unk(mInfoAnim), "check_msg", lbl_8087F1E4->Get_unk(883));
         break;
     case 5:
         MenuSaveTask::fn_8011770C(this);
@@ -195,7 +183,7 @@ void SelectMember::fn_80571DB8() {
         if (mMax <= n || (int)mMembers.mSize <= n) {
             fn_80571C64(3);
             fn_80117228(1);
-            mAnims[8]->m104 = 1.0f;
+            mInfoAnim->mSpeed = 1.0f;
         } else {
             fn_80117228(11);
         }
@@ -227,7 +215,7 @@ void SelectMember::fn_80571FD8() {
     if (fn_800A555C(pad, 0, 5) != 0) {
         fn_80571C64(2);
         fn_80117228(2);
-        mAnims[0]->m104 = 1.0f;
+        mBaseAnim->mSpeed = 1.0f;
         return;
     }
     if (fn_800A555C(pad, 0, 4) == 0) {
@@ -262,7 +250,7 @@ void SelectMember::fn_80571FD8() {
     } else {
         fn_80571C64(2);
         fn_80117228(2);
-        mAnims[0]->m104 = 1.0f;
+        mBaseAnim->mSpeed = 1.0f;
     }
 }
 
@@ -304,9 +292,9 @@ void SelectMember::fn_80572290() {
             }
         }
     }
-    unsigned char* key = fn_80216544(mType, progress, value);
-    if (key != 0) {
-        MapId_unk* rule = fn_8021771C(key[0], key[1], key[2]);
+    MapLinkJump_unk* link = fn_80216544(mType, progress, value);
+    if (link != 0) {
+        MapId_unk* rule = fn_8021771C(link->mType, link->mMap, link->mPoint);
         if (rule != 0) {
             mMax = rule->m54;
         }
@@ -316,23 +304,23 @@ void SelectMember::fn_80572290() {
 // The count of the selected members is written out here (with CountSelected_unk the count gets r25 instead
 // of r22).
 void SelectMember::fn_80572450() {
-    mAnims[0]->mFlags &= ~4;
+    mBaseAnim->mFlags &= ~4;
     int n = 0;
     for (unsigned int k = 0; k < mMembers.mSize; k++) {
         if (mMembers.mData[k].mSelected != 0) {
             n++;
         }
     }
-    ((atn::D2A_Task*)mAnims[0])->SetNumber_unk("memberNum(1)", n, 0);
-    ((atn::D2A_Task*)mAnims[0])->SetNumber_unk("memberMax(1)", mMax, 0);
+    mBaseAnim->SetNumber_unk("memberNum(1)", n, 0);
+    mBaseAnim->SetNumber_unk("memberMax(1)", mMax, 0);
     if (n >= mMax) {
-        ((atn::D2A_Task*)mAnims[0])->SetColor_unk("memberNumCol", 20.0f, 100.0f, 200.0f);
-        mAnims[0]->m100 = 10.0f;
+        mBaseAnim->SetColor_unk("memberNumCol", 20.0f, 100.0f, 200.0f);
+        mBaseAnim->mFrame = 10.0f;
     } else {
-        ((atn::D2A_Task*)mAnims[0])->SetColor_unk("memberNumCol", 255.0f, 255.0f, 255.0f);
-        mAnims[0]->m100 = 9.0f;
+        mBaseAnim->SetColor_unk("memberNumCol", 255.0f, 255.0f, 255.0f);
+        mBaseAnim->mFrame = 9.0f;
     }
-    SelectMemberPoint_unk pos;
+    atn::D2A_DrawRect pos;
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.w = 0.0f;
@@ -344,25 +332,25 @@ void SelectMember::fn_80572450() {
         }
         char name[64];
         sprintf(name, "member%02d", i);
-        pos = __GetPos_unk(mAnims[0], name);
-        ((D2A_TaskInstance32_unk*)mAnims[1 + i])->SetValues1_unk("base_pos", pos);
+        pos = GetPaneRect_unk(mBaseAnim, name);
+        mListAnim[i]->SetValues1_unk("base_pos", pos);
         Member_unk* member = &mMembers.mData[(unsigned int)i];
         CharaIdEntry_unk* info = fn_8020924C(fn_80219544(member->mId));
-        mAnims[1 + i]->mFlags &= ~4;
-        ((D2A_TaskInstance32_unk*)mAnims[1 + i])->SetText_unk("name(1)", info->mShortName);
+        mListAnim[i]->mFlags &= ~4;
+        mListAnim[i]->SetText_unk("name(1)", info->mShortName);
         PlayerTask* chara = lbl_8087F8A0->fn_8054A33C(member->mId);
         CharaStatus* status = chara != 0 ? &chara->mStatus : Inventory::instance_->GetPlayerStatusInfo(member->mId);
         CharaParam_unk param = fn_80134800(status, member->mId, 0, 0, 0, 0, 0, 0);
-        ((D2A_TaskInstance32_unk*)mAnims[1 + i])->SetNumber_unk("nowLv", param.m78, 0);
+        mListAnim[i]->SetNumber_unk("nowLv", param.m78, 0);
         float rate = (float)status->m1A8.mExp / MAX(1.0f, (float)(status->m1A8.mExp + status->fn_8012B028()));
         if (param.m78 >= 99) {
             rate = 0.0f;
         }
-        ((D2A_TaskInstance32_unk*)mAnims[1 + i])->SetValue0_unk("expRate", rate);
+        mListAnim[i]->SetValue0_unk("expRate", rate);
         if (member->mSelected != 0) {
-            mAnims[1 + i]->m54 = 2.0f;
+            mListAnim[i]->mSpeed = 2.0f;
         } else {
-            mAnims[1 + i]->m54 = -2.0f;
+            mListAnim[i]->mSpeed = -2.0f;
         }
     }
 }
