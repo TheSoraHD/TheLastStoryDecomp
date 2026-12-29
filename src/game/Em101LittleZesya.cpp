@@ -23,6 +23,7 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
 
 // codegen: empty release assert (the original functions are not auto-inlined)
 #define ASSERT_UNK(x) ((void)0)
@@ -33,41 +34,6 @@ extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" double sqrt(double x);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 #include "math/Color4f_unk.h"
-
-// inferred: plays an effect on the model (locals in the order of game/Em003LesserDaemon.cpp)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-// inferred: same with the locals in the order of game/Em305Vampire.cpp (name invented)
-static inline void PlayEffectA_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 Em101LittleZesya::Em101LittleZesya(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14D0(0), m14EC(0), m14F0(0), m14F4(0), m14F8(0),
@@ -388,7 +354,7 @@ void Em101LittleZesya::fn_8025D90C() {
                 mPos = m14C0->mPos;
             }
             fn_80232B7C(this, 102);
-            PlayEffect_unk(&m1584, &mMotion);
+            PlayEffectB_unk(&m1584, &mMotion);
         }
     } else if (dist <= range) {
         if (m14D0 > m1538) {
@@ -409,7 +375,7 @@ void Em101LittleZesya::fn_8025D90C() {
         mMotion.mTracks[0].m0C = 1.0f;
         mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
         fn_80232B7C(this, 101);
-        PlayEffectA_unk(&m156C, &mMotion);
+        PlayEffect_unk(&m156C, &mMotion);
         m1548 = 1;
     }
 }
@@ -456,7 +422,7 @@ __declspec(noinline) void Em101LittleZesya::fn_8025E008() {
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
     fn_80232B7C(this, 101);
-    PlayEffect_unk(&m156C, &mMotion);
+    PlayEffectB_unk(&m156C, &mMotion);
     m1548 = 2;
 }
 
@@ -510,7 +476,7 @@ void Em101LittleZesya::fn_8025E100() {
             mPos = m14C0->mPos;
         }
         fn_80232B7C(this, 102);
-        PlayEffect_unk(&m1584, &mMotion);
+        PlayEffectB_unk(&m1584, &mMotion);
     } else {
         m14D0 = 0;
         m14F4 = 0;
@@ -525,7 +491,7 @@ void Em101LittleZesya::fn_8025E100() {
             mRot.y = m14BC->m14;
         }
         fn_80232B7C(this, 101);
-        PlayEffect_unk(&m156C, &mMotion);
+        PlayEffectB_unk(&m156C, &mMotion);
     }
 }
 
@@ -555,7 +521,7 @@ __declspec(noinline) void Em101LittleZesya::fn_8025E834() {
         mMotion.mTracks[0].m0C = 1.0f;
         mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
         fn_80232B7C(this, 500);
-        PlayEffect_unk(&m1578, &mMotion);
+        PlayEffectB_unk(&m1578, &mMotion);
     }
 }
 

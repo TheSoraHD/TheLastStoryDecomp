@@ -19,6 +19,7 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -243,24 +244,6 @@ static inline float TargetDistSq_unk(const atn::Vector3& a, const atn::Vector3& 
     atn::Vector3 d = a - b;
     return PSVECSquareMag(&d);
 }
-// inferred: effect on the model with no offset (name invented)
-static inline void StartEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    atn::EffectManager* mgr = lbl_8087F3C0;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 // inferred: the same lookup with the id read by the inline (name invented)
 static inline gs::WarpPoint* FindRouteKey_unk(const int& key) {
     GameScene* table = lbl_8087F430->m10D8;
@@ -305,7 +288,7 @@ void Em202Spider::vf10() {
         if (m154C != 0) {
             m154C = 0;
             fn_80232B7C(this, 1000);
-            StartEffect_unk(&m1550, &mMotion);
+            PlayEffect_unk(lbl_8087F3C0, &m1550, &mMotion);
         }
         if (m55C == 2) {
             fn_8016E970(3);

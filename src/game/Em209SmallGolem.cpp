@@ -17,6 +17,7 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: character data by name (game/CharaTask.cpp declares it with an int id; same C symbol)
@@ -370,24 +371,6 @@ void Em209SmallGolem::vf40(HitMsg_unk* hit) {
     }
 }
 
-// inferred: effect `efp` on the model at its origin (as in Em202ForestSpider)
-static inline void EffOrigin_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
 // inferred: starts the effect m121C on the model and m1534 on the part in hand (CharaTask::vf98 starts only
 // the first one)
 void Em209SmallGolem::vf98() {
@@ -397,13 +380,13 @@ void Em209SmallGolem::vf98() {
     if (m121C) {
         fn_80232B7C(m121C.get(), 0);
         lbl_8087F3C0->mSystem.mLayer = 2;
-        EffOrigin_unk(lbl_8087F3C0, m121C.get(), &mMotion);
+        PlayEffect_unk(lbl_8087F3C0, m121C.get(), &mMotion);
         lbl_8087F3C0->mSystem.mLayer = 0;
     }
     if (m648 != 0) {
         fn_80232B7C(&m1534, 0);
         lbl_8087F3C0->mSystem.mLayer = 2;
-        EffOrigin_unk(lbl_8087F3C0, &m1534, (atn::Model*)&m648->mModel);
+        PlayEffect_unk(lbl_8087F3C0, &m1534, (atn::Model*)&m648->mModel);
         lbl_8087F3C0->mSystem.mLayer = 0;
     }
     mFlag18 = 1;

@@ -24,6 +24,7 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
 
 extern "C" double sqrt(double x);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
@@ -395,24 +396,6 @@ inline void Em309Ghoul::Die_unk(int motion, int flag) {
     lbl_8087F430->fn_80370320(0xD0, 1, 0);
 }
 
-// inferred: effect `efp` on the model at its origin (as in Em202ForestSpider)
-static inline void EffOrigin_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
 // inferred: hits: the head spear (0x134) or a hit while weak (m40 == 1 outside state 10) knock the ghoul back
 // and start the rolling state 10 away from the attacker (bent towards the home place); other hits only do
 // damage while the ghoul is under the coffin (state 12)
@@ -463,7 +446,7 @@ void Em309Ghoul::vf3C(HitMsg_unk* msg, int) {
             m15CC.y = a;
             fn_80300AD8();
         }
-        EffOrigin_unk(lbl_8087F3C0, &m1594, &mMotion);
+        PlayEffect_unk(lbl_8087F3C0, &m1594, &mMotion);
         m14F8 = 1;
         return;
     }
@@ -1017,46 +1000,10 @@ void Em309Ghoul::fn_80301200() {
     lbl_8087F430->fn_80370AE4(0xA3, 1);
 }
 
-// inferred: plays effect `efp` on `model` with default placement (name invented)
-inline void GhoulEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" double tan(double x);
 extern "C" double atan(double x);
 #include "atn/Xsca_unk.h"
-
-// inferred: same with the manager passed in (name invented)
-inline void GhoulEffect2_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 // inferred: same at a world position (name invented)
 inline void GhoulEffectAt_unk(atn::EffectManager* mgr, atn::EfpFile* efp, const atn::Vector3& pos,
@@ -1090,7 +1037,7 @@ void Em309Ghoul::vfEC() {
                 lbl_8087F3C0->fn_80239DAC(this, 300, 1);
                 if (fn_80219E6C(0xFA2) != 0) {
                     fn_80232B7C(0, 0);
-                    GhoulEffect2_unk(lbl_8087F3C0, &m1534, &mMotion);
+                    PlayEffect_unk(lbl_8087F3C0, &m1534, &mMotion);
                     fn_800C344C("SE_EM309_001", &mPos, 0, -1, 1.0f);
                     lbl_8087F048->fn_800F8548();
                 }
@@ -1108,7 +1055,7 @@ void Em309Ghoul::vfEC() {
         lbl_8087EFA8->m3A4 = 0.5f;
         if (m15B0 > 0 && --m15B0 == 0) {
             fn_80232B7C(this, 300);
-            GhoulEffect2_unk(lbl_8087F3C0, &m1528, &mMotion);
+            PlayEffect_unk(lbl_8087F3C0, &m1528, &mMotion);
         }
         if (m1684 != 0) {
             float f = mMotion.mTracks[0].m08;
@@ -1216,9 +1163,9 @@ void Em309Ghoul::fn_80301DDC() {
             mMotion.mTracks[0].m0C = 1.0f;
             mMotion.fn_80097C08(0, 0x147, 0.0f, 0, 0, 1, 0.1f);
             fn_80232B7C(this, 0x12E);
-            GhoulEffect2_unk(lbl_8087F3C0, &m1540, &mMotion);
+            PlayEffect_unk(lbl_8087F3C0, &m1540, &mMotion);
             fn_80232B7C(this, 0x140);
-            GhoulEffect2_unk(lbl_8087F3C0, &m1558, &mMotion);
+            PlayEffect_unk(lbl_8087F3C0, &m1558, &mMotion);
             wchar_t text[256];
             memset(text, 0, sizeof(text));
             fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x14D), m60->mName);
@@ -1597,7 +1544,7 @@ void Em309Ghoul::fn_80302F94() {
         fn_803010BC();
         lbl_8087F3C0->fn_80239DAC(this, 400, 1);
         fn_80232B7C(this, 0x130);
-        GhoulEffect_unk(&m1564, m1614->vf38());
+        PlayEffect_unk(&m1564, m1614->vf38());
         lbl_8087F430->fn_80370AE4(0xA4, 0);
     }
 }
@@ -1765,7 +1712,7 @@ void Em309Ghoul::fn_80304718() {
                 mMotion.mTracks[0].m0C = 1.0f;
                 mMotion.fn_80097C08(0, 0x14E, 0.0f, 1, 0, 1, 0.1f);
                 fn_80232B7C(this, 0x131);
-                GhoulEffect_unk(&m1570, m1614->vf38());
+                PlayEffect_unk(&m1570, m1614->vf38());
                 return;
             }
             if (mMotion.mTracks[0].m08 <= 10.0f) {
@@ -1796,7 +1743,7 @@ void Em309Ghoul::fn_80304718() {
         if (frame >= 19.0f && frame < 20.0f) {
             lbl_8087F3C0->fn_80239DAC(this, 0x131, 1);
             fn_80232B7C(this, 0x132);
-            GhoulEffect_unk(&m157C, m1614->vf38());
+            PlayEffect_unk(&m157C, m1614->vf38());
             fn_8017A300(fn_8020A81C("em_dg010Boss"));
             fn_8014C540();
         }

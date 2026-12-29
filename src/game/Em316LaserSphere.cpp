@@ -29,6 +29,7 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
 
 namespace std {
 // codegen: insertion of one pointer (weak copy 0x8031ACC0): the steps of vector<T>::__insert_one_unk of std/vector.h. The
@@ -132,24 +133,6 @@ inline int IsZero3_unk(const atn::Vector3& v) {
 }
 
 #include "math/Color4f_unk.h"
-
-// inferred: plays `efp` on `model` with default placement (as CoffinEffect_unk of game/Em315Coffin.cpp)
-inline void LaserEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 inline void Em316LaserSphere::SetAppear_unk(const atn::Vector3& pos, const atn::Vector3& offset) {
     m14D8 = pos + offset;
@@ -651,7 +634,7 @@ static inline void StartMove_unk(Em316LaserSphere* self) {
 static inline void Fire_unk(Em316LaserSphere* self) {
     self->SetState_unk(8);
     fn_80232B7C(self, 0x3E8);
-    LaserEffect_unk(&self->m1590, &self->mMotion);
+    PlayEffect_unk(&self->m1590, &self->mMotion);
 }
 void Em316LaserSphere::fn_80317EF8() {
     CharaTask* target = m14B8;

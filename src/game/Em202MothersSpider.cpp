@@ -13,6 +13,7 @@
 #include "game/GameSceneFind_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
 
 extern "C" int atoi(const char* s);
 extern "C" int rand();
@@ -30,24 +31,6 @@ extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float 
 // inferred: segment against sphere test (fn_80050A1C <= radius^2; radius at 0xC, 0x80051B98)
 extern "C" int fn_80051B70(const Segment_unk* line, const atn::ColliSphereShape_unk* sphere);
 #include "math/Color4f_unk.h"
-
-// inferred: effect `efp` on a model with no offset (name invented, as in game/Em202ForestSpider.cpp)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 // inferred: front direction of the character (name invented)
 static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {

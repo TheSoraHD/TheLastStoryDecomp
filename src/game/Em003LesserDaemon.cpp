@@ -24,6 +24,7 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
 
 extern "C" int atoi(const char* s);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
@@ -204,78 +205,6 @@ int Em003LesserDaemon::vf0C() {
     return 0;
 }
 
-// inferred: plays an effect on the model (locals in the order of vf88; name invented)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: same with the locals in the order of game/Em305Vampire.cpp (name invented)
-static inline void PlayEffectA_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: same as PlayEffect_unk with the manager read first (name invented)
-static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: same as PlayEffectA_unk with the manager read first (name invented)
-inline void PlayEffectAM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
 // inferred: plays an effect at a position (name invented)
 static inline void PlayEffectAt_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
     Color4f_unk color;
@@ -340,7 +269,7 @@ inline void Em003LesserDaemon::StartAttack_unk() {
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x156, 0.0f, 0, 0, 1, 0.1f);
     fn_80232B7C(0, 0);
-    PlayEffectA_unk(&m1564, &mMotion);
+    PlayEffect_unk(&m1564, &mMotion);
     m14C4++;
 }
 
@@ -354,7 +283,7 @@ inline void Em003LesserDaemon::StartLaser_unk() {
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
     fn_80232B7C(0, 0);
-    PlayEffectA_unk(&m154C, &mMotion);
+    PlayEffect_unk(&m154C, &mMotion);
     m164C = m1624 == 0 ? 3 : 1;
     m1650 = -1;
 }
@@ -366,7 +295,7 @@ inline void Em003LesserDaemon::StartMagic_unk() {
     m14B8 = 0;
     fn_8015F568(mC58.mC4->mPos, mC58.mC4, m14D0);
     fn_80232B7C(this, 0);
-    PlayEffectA_unk(&m1558, &mMotion);
+    PlayEffect_unk(&m1558, &mMotion);
 }
 
 // inferred: warps to the point farthest from itself (as case 13 of fn_8024E1C0, name invented)
@@ -439,7 +368,7 @@ static inline atn::Vector3 DashLerp_unk(const atn::Vector3& a, const atn::Vector
 static inline void Case9_unk(Em003LesserDaemon* self, float frame) {
     if (frame >= self->mMotion.fn_80097D7C(0)) {
         fn_80232B7C(&self->m1504, 0);
-        PlayEffectAM_unk(lbl_8087F3C0, &self->m1504, &self->mMotion);
+        PlayEffect_unk(lbl_8087F3C0, &self->m1504, &self->mMotion);
         self->ResetAction_unk();
         if (self->mFlag22 == 1 && self->m1640 >= 2 && self->m16D0 >= 0 && lbl_8087F430->fn_80370A78(self->m16D0) == 0) {
             lbl_8087F430->fn_80370AE4(self->m16D0, 1);
@@ -507,7 +436,7 @@ void Em003LesserDaemon::vf10() {
             if (m1624 != 0) {
                 lbl_8087F3C0->fn_80239DAC(&m1504, 0, 0);
                 fn_80232B7C(&m1504, 0);
-                PlayEffectAM_unk(lbl_8087F3C0, &m1504, &mMotion);
+                PlayEffect_unk(lbl_8087F3C0, &m1504, &mMotion);
             }
             fn_8016DA4C();
             ResetAction_unk();
@@ -712,7 +641,7 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
             m6D0.PushBack_unk(CharaPair8_unk(msg->m34, msg->m38));
             lbl_8087F3C0->fn_80239DAC(&m1504, 0, 0);
             fn_80232B7C(0, 0);
-            PlayEffectA_unk(&m1540, &mMotion);
+            PlayEffect_unk(&m1540, &mMotion);
             fn_800C344C("SE_SP007_003", &mPos, 0, -1, 1.0f);
             m1640++;
             if (m16D4 > 0) {
@@ -1009,7 +938,7 @@ void Em003LesserDaemon::fn_8024E1C0() {
         m14B8 = 0;
         fn_8015F568(mC58.mC4->mPos, mC58.mC4, m14D0);
         fn_80232B7C(this, 0);
-        PlayEffect_unk(&m1558, &mMotion);
+        PlayEffectB_unk(&m1558, &mMotion);
         break;
     case 8: {
         m58C = 8;
@@ -1020,7 +949,7 @@ void Em003LesserDaemon::fn_8024E1C0() {
         mMotion.mTracks[0].m0C = 1.0f;
         mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
         fn_80232B7C(0, 0);
-        PlayEffect_unk(&m154C, &mMotion);
+        PlayEffectB_unk(&m154C, &mMotion);
         m164C = m1624 == 0 ? 3 : 1;
         m1650 = -1;
         break;
@@ -1052,7 +981,7 @@ void Em003LesserDaemon::fn_8024E1C0() {
         mMotion.mTracks[0].m0C = 1.0f;
         mMotion.fn_80097C08(0, 0x156, 0.0f, 0, 0, 1, 0.1f);
         fn_80232B7C(0, 0);
-        PlayEffect_unk(&m1564, &mMotion);
+        PlayEffectB_unk(&m1564, &mMotion);
         m14C4++;
         break;
     }
@@ -1120,7 +1049,7 @@ void Em003LesserDaemon::fn_8024E7E4() {
             mMotion.fn_80097C08(0, 0x14B, 1.0f, 1, 0, 1, 0.1f);
             m14B8 = 1;
             fn_80232B7C(0, 0);
-            PlayEffectA_unk(&m1570, &mMotion);
+            PlayEffect_unk(&m1570, &mMotion);
         }
         break;
     }
@@ -1340,7 +1269,7 @@ void Em003LesserDaemon::fn_8024F1DC() {
                 } else {
                     m1650 = (m1650 + 1) % mPoints.mSize;
                 }
-                PlayEffectA_unk(&m157C, &mMotion);
+                PlayEffect_unk(&m157C, &mMotion);
             }
             mMotion.fn_80097C08(0, 0x146, 1.0f, 0, 1, 1, 0.1f);
             m14B8 = 0;
@@ -1510,7 +1439,7 @@ void Em003LesserDaemon::fn_8024FFE8() {
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
     fn_80232B7C(&m1504, 0);
-    PlayEffectAM_unk(lbl_8087F3C0, &m14F8, &mMotion);
+    PlayEffect_unk(lbl_8087F3C0, &m14F8, &mMotion);
     m1624 = m1628[m14C0];
     m1600 = mPos;
     mWarpDest = mPos;

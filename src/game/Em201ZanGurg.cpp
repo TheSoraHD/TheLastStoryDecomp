@@ -11,6 +11,7 @@
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -39,22 +40,6 @@ static inline void PlayMotion_unk(atn::Model* model, int motion, int arg3, int a
     model->mTracks[0].m20 = 1.0f;
     model->mTracks[0].m0C = 1.0f;
     model->fn_80097C08(0, motion, 0.0f, arg3, arg4, 1, 0.1f);
-}
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 Em201ZanGurg::Em201ZanGurg(atn::Task* parent, EnemyInfo_unk* info)
@@ -148,7 +133,7 @@ inline void Em201ZanGurg::SelectAttack_unk() {
                 PlayMotion_unk(&mMotion, 0x145, 1, 0);
                 mFB8 = 0.0f;
                 fn_80232B7C(this, 0);
-                PlayEffect_unk(&m16F8, &mMotion);
+                PlayEffectB_unk(&m16F8, &mMotion);
             }
             m16DC = m16E0;
         }

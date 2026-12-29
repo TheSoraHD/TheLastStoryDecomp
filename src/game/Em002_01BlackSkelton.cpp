@@ -8,24 +8,7 @@
 #include "game/GimmickCommon.h"
 
 #include "math/Color4f_unk.h"
-
-// inferred: plays an effect on the model (name invented)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
+#include "game/PlayEffect_unk.h"
 
 // inferred: event flags set for each character carried to a mirror ({flag, character id}, one table
 // per value of the flag 206)

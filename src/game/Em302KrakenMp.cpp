@@ -28,6 +28,7 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
@@ -111,24 +112,6 @@ static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-// inferred: plays an effect on the model (same as in game/Em305Vampire.cpp; names invented)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
 // inferred: message to the gimmick `g` (names invented)
 inline void SendGimmick_unk(GimmickCommon* g, int kind) {
     GimmickMsg_unk msg(kind);
@@ -155,25 +138,6 @@ static inline void PlayEffectAt_unk(void* owner, int id, atn::EfpFile* efp, cons
     lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, pos, lbl_807C7030, color, -1, -1, 1, scale);
 }
 
-
-// inferred: same as PlayEffect_unk with the manager read first; name invented
-static inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    atn::EffectManager* mgr = lbl_8087F3C0;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 // inferred: size of a list by reference, and clear() of MSL written with it (names invented)
 template <class V>
@@ -327,7 +291,7 @@ int Em302KrakenMp::vf0C() {
             }
             fn_802E1A0C();
             m14D4 = 1;
-            ClearModelFlag_unk((atn::Model*)&mMotion, 4);
+            ClearModelFlag_unk(&mMotion, 4);
         }
     } else if (m14D4 == 1) {
         if (m1588.IsLoading() == 0) {
@@ -1015,9 +979,9 @@ void Em302KrakenMp::fn_802E1414() {
     mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
     m1560 = fn_800C344C("SE_EM302_011", &m614, 0, -1, 1.0f);
     fn_80232B7C(this, 100);
-    PlayEffect2_unk(&m1564, (atn::Model*)&mMotion);
+    PlayEffect_unk(lbl_8087F3C0, &m1564, &mMotion);
     fn_80232B7C(this, 101);
-    PlayEffect2_unk(&m1588, (atn::Model*)&mMotion);
+    PlayEffect_unk(lbl_8087F3C0, &m1588, &mMotion);
     m15A0 = lbl_807C7030;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
@@ -1040,7 +1004,7 @@ void Em302KrakenMp::fn_802E1624() {
     m1560.fn_800CB5C8(0, 0);
     lbl_8087F3C0->fn_80239DAC(this, 100, 1);
     fn_80232B7C(0, 0);
-    PlayEffect_unk(&m1570, (atn::Model*)&mMotion);
+    PlayEffect_unk(&m1570, &mMotion);
     m1554 = 1;
 }
 
@@ -1070,7 +1034,7 @@ void Em302KrakenMp::fn_802E177C() {
         foot->fn_802E8084(3);
     }
     fn_80232B7C(0, 0);
-    PlayEffect_unk(&m15CC, (atn::Model*)&mMotion);
+    PlayEffect_unk(&m15CC, &mMotion);
     m1560.fn_800CB5C8(0, 0);
     lbl_8087F3C0->fn_80239DAC(this, 100, 1);
     lbl_8087F3C0->fn_80239DAC(this, 101, 1);
@@ -1099,7 +1063,7 @@ void Em302KrakenMp::vf110(SpecialState_unk* state) {
 void Em302KrakenMp::vf114(const SpecialState_unk* state) {
     if (state->m00 == 10 && m58C != 10) {
         fn_80232B7C(0, 0);
-        PlayEffect_unk(&m1570, (atn::Model*)&mMotion);
+        PlayEffect_unk(&m1570, &mMotion);
         GameTask* field = lbl_8087F430;
         field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
         field->mCamera.mShake.mLength = 140;

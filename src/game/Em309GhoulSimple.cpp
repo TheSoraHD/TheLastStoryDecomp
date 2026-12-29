@@ -20,6 +20,7 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int atoi(const char* s);
@@ -482,24 +483,6 @@ inline bool GhoulSlowed_unk(const unsigned int& flags) {
 // codegen: empty release asserts (rule of the autoinline threshold, as in game/Em309Ghoul.cpp): without them
 // vf108 is over the inlining budget and every helper is called
 
-// inferred: effect on a model at its origin (as in game/Em309Ghoul.cpp; name invented)
-static inline void GhoulEffect2_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    EffectColor_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
 // inferred: position of a node matrix (name invented)
 static inline atn::Vector3 NodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
@@ -587,7 +570,7 @@ void Em309GhoulSimple::vf108() {
             if (m14C0 > 30) {
                 mMotion.fn_80097C08(0, 0x147, 0.0f, 0, 0, 1, 0.1f);
                 fn_80232B7C(&m152C, 0);
-                GhoulEffect2_unk(lbl_8087F3C0, &m152C, &mMotion);
+                PlayEffect_unk(lbl_8087F3C0, &m152C, &mMotion);
                 m14BC++;
             }
         } else if (m14BC == 2) {
@@ -725,7 +708,7 @@ void Em309GhoulSimple::vf108() {
                         enemy->m54C &= ~0x2000;
                         enemy->vf80(pos, dir);
                         fn_80232B7C(pair, i);
-                        GhoulEffect2_unk(lbl_8087F3C0, &m163C, &enemy->mMotion);
+                        PlayEffect_unk(lbl_8087F3C0, &m163C, &enemy->mMotion);
                     }
                 }
                 fn_805A4A1C(&m1568, 1);

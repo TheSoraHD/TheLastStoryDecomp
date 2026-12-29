@@ -24,6 +24,7 @@
 #include "game/GameSceneFind_unk.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 #include "math/Color4f_unk.h"
@@ -106,24 +107,6 @@ extern "C" CocoonHitParam_unk lbl_807C6B90;
 extern "C" void fn_8003EA3C(CocoonDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
                             unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
 
-// inferred: effect `efp` on a model with no offset (name invented, as in game/Em206EggMonster.cpp)
-static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
 // inferred: linear interpolation with the offset added last (name invented)
 inline atn::Vector3 LerpR_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
     return (b - a) * t + a;
@@ -158,7 +141,7 @@ inline void Em206CocoonMp::Die_unk() {
     m560 = 0x17;
     PlayMotion_unk(0x2E, 0, 0.5f);
     fn_80232B7C(0, 0);
-    PlayEffectM_unk(lbl_8087F3C0, &m191C, &mMotion);
+    PlayEffect_unk(lbl_8087F3C0, &m191C, &mMotion);
     m574 = lbl_807C7030;
     lbl_8087F430->fn_80370AE4(0x65, 1);
     BattleTask* mgr = lbl_8087F048;

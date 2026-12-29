@@ -29,6 +29,7 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -65,43 +66,6 @@ extern "C" inline void fn_80244CBC(atn::D2A_Task* task, int repeat) {
 }
 
 #include "atn/NandEmpty_unk.h"
-
-// inferred: plays an effect on the model (as in game/Em302KrakenMp.cpp; names invented)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: same with the manager read last (name invented)
-static inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    atn::EffectManager* mgr = lbl_8087F3C0;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 // inferred: flag accessor (as in gmk/ReinforcePoint.cpp; name invented)
 static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
@@ -665,9 +629,9 @@ void Em001Necromancer::fn_8024675C(int index) {
     mFB8 = 0.0f;
     fn_80232B7C(this, 0);
     if (m152C == 2) {
-        PlayEffect2_unk(&m1584, &mMotion);
+        PlayEffect_unk(lbl_8087F3C0, &m1584, &mMotion);
     } else {
-        PlayEffect2_unk(&m1578, &mMotion);
+        PlayEffect_unk(lbl_8087F3C0, &m1578, &mMotion);
     }
 }
 
@@ -694,7 +658,7 @@ void Em001Necromancer::fn_80246C30(int arg) {
     SetState_unk(10);
     PlayMotion_unk(&mMotion, 0x1EA, 0, 0.1f);
     fn_80232B7C(this, 101);
-    PlayEffect2_unk(&m1590, &mMotion);
+    PlayEffect_unk(lbl_8087F3C0, &m1590, &mMotion);
     float rate = mStatus.mParamB.m84 > 0 ? mStatus.m04 / mStatus.mParamB.m84 : 0.0f;
     if (rate < 0.5f) {
         for (unsigned int i = 0; i < m14E8.mSize; i++) {
@@ -743,7 +707,7 @@ void Em001Necromancer::fn_80246E48() {
     }
     mRot.y = m1568;
     fn_80232B7C(this, 101);
-    PlayEffect2_unk(&m1590, &mMotion);
+    PlayEffect_unk(lbl_8087F3C0, &m1590, &mMotion);
 }
 
 // inferred: std::swap of two pointers (name invented)
@@ -827,7 +791,7 @@ void Em001Necromancer::fn_80247258() {
             enemy->mC58.mC0 = 1;
             enemy->vf80(pos, rot);
             fn_80232B7C(0, 0);
-            PlayEffect2_unk(&m159C, &enemy->mMotion);
+            PlayEffect_unk(lbl_8087F3C0, &m159C, &enemy->mMotion);
             if (first == 0) {
                 first = enemy;
             }

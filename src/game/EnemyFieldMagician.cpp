@@ -8,6 +8,7 @@
 #include "game/GameTask.h"
 #include "game/GameSceneFind_unk.h"
 #include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
 
 extern "C" int atoi(const char* s);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
@@ -64,24 +65,6 @@ static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matr
     atn::Matrix3x4 m;
     PSMTXConcat(a.m, b.m, m.m);
     return m;
-}
-
-// inferred: plays an effect on the model (as in game/Em002Skelton.cpp; name invented)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 inline void EnemyFieldMagician::PlayFieldEffect_unk(int index) {

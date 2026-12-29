@@ -12,6 +12,7 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
 
 extern "C" int atoi(const char* s);
 extern "C" int rand();
@@ -24,24 +25,6 @@ static const char* const sSounds[] = {"SE_BTCOM_026", "SE_BTCOM_040"};
 static const char* const sEffect0 = "/effect/ef_sp007a.efp";
 static const char* const sEffect1 = "/effect/ef_sp007d.efp";
 static const char* const sEffect2 = "/effect/ef_sp007e.efp";
-
-// inferred: names invented
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 namespace {
 
@@ -68,7 +51,7 @@ ControlShingan::ControlShingan(CharaTask* chara, int time) : chr::ControlBase(ch
     fn_800C344C(sSounds[0], &mChara->mPos, 0, -1, 1.0f);
     EnemyTrista* trista = (EnemyTrista*)mChara;
     fn_80232B7C(0, 0);
-    PlayEffect_unk(&trista->m14F8, &trista->mMotion);
+    PlayEffectB_unk(&trista->m14F8, &trista->mMotion);
 }
 
 int ControlShingan::vf0C() {
@@ -712,14 +695,14 @@ void EnemyTrista::fn_8035DC58(int on, float time) {
         if (prev == 0) {
             fn_80232B7C(this, 5);
             lbl_8087F3C0->mSystem.mLayer = 2;
-            PlayEffect_unk(&m1504, &mMotion);
+            PlayEffectB_unk(&m1504, &mMotion);
             lbl_8087F3C0->mSystem.mLayer = 0;
             fn_800C344C("SE_PC006_001", &mPos, 0, -1, 1.0f);
         }
     } else if (prev != 0) {
         lbl_8087F3C0->fn_80239DAC(this, 5, 1);
         fn_80232B7C(0, 0);
-        PlayEffect_unk(&m1510, &mMotion);
+        PlayEffectB_unk(&m1510, &mMotion);
         fn_800C344C("SE_PC006_003", &mPos, 0, -1, 1.0f);
     }
 }

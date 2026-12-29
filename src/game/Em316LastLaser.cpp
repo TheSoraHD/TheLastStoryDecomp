@@ -20,6 +20,7 @@
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: sets bits of CharaParam_unk::m9C (weak copy 0x802660FC, first emitted by game/Em201ZanGurgFinal)
@@ -34,24 +35,6 @@ extern "C" int rand();
 extern "C" int atoi(const char* s);
 #include "math/Color4f_unk.h"
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-// inferred: plays `efp` on `model` with default placement (as CoffinEffect_unk of game/Em315Coffin.cpp)
-inline void LastLaserEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 inline void Em316LastLaser::SetAppear_unk(const atn::Vector3& pos, const atn::Vector3& offset) {
     m14D4 = pos;
@@ -536,7 +519,7 @@ void Em316LastLaser::fn_8031CA30() {
         lbl_8087F3C0->fn_80239DAC(this, 0x65, 0);
         SetState_unk(9);
         fn_80232B7C(this, 0x66);
-        LastLaserEffect_unk(&m15A4, (atn::Model*)&mMotion);
+        PlayEffectB_unk(&m15A4, &mMotion);
         m1538.m04 = 0;
         m1530 = rand() % 90 + 15;
     } else {
@@ -649,7 +632,7 @@ void Em316LastLaser::fn_8031D350() {
     fn_802657FC(this, 8);
     fn_8016E970(3);
     fn_800F7FA8(fn_800F7FA0(), this, 0x65);
-    fn_8026607C(fn_800F7FA0(), &m1598, (atn::Model*)&mMotion, 1);
+    fn_8026607C(fn_800F7FA0(), &m1598, &mMotion, 1);
     atn::Vector3 dir = *m14B8->fn_8013C38C() - mPos;
     dir.Normalize_unk();
     m1524 = dir;

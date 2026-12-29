@@ -15,6 +15,7 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int atoi(const char* s);
@@ -609,24 +610,6 @@ inline void TashaRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     }
 }
 
-// inferred: plays an effect on the model (as PlayEffect_unk of game/EnemyTrista.cpp)
-inline void TashaPlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
 
 // inferred: state setter (weak copy 0x802657FC of game/Em201ZanGurgFinal.cpp)
 extern "C" void fn_802657FC(CharaTask* chara, int state);
@@ -918,12 +901,12 @@ static inline void TashaSwingEffect_unk(EnemyTasha* self) {
     case 14:
         fn_80232B7C(self, 5);
         lbl_8087F3C0->mSystem.mLayer = 2;
-        TashaPlayEffect_unk(&self->m1640, &self->mMotion);
+        PlayEffect_unk(&self->m1640, &self->mMotion);
         lbl_8087F3C0->mSystem.mLayer = 0;
         break;
     case 17:
         fn_80232B7C(self, 0);
-        TashaPlayEffect_unk(&self->m1634, &self->mMotion);
+        PlayEffect_unk(&self->m1634, &self->mMotion);
         break;
     }
 }
@@ -1275,12 +1258,12 @@ void EnemyTasha::fn_8035ACF0(int state) {
     case 14:
         fn_80232B7C(this, 5);
         lbl_8087F3C0->mSystem.mLayer = 2;
-        TashaPlayEffect_unk(&m1640, &mMotion);
+        PlayEffect_unk(&m1640, &mMotion);
         lbl_8087F3C0->mSystem.mLayer = 0;
         break;
     case 17:
         fn_80232B7C(this, 0);
-        TashaPlayEffect_unk(&m1634, &mMotion);
+        PlayEffect_unk(&m1634, &mMotion);
         break;
     }
 }

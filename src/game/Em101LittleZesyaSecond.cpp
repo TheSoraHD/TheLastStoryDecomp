@@ -17,6 +17,7 @@
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -368,25 +369,6 @@ void Em101LittleZesyaSecond::vf40(HitMsg_unk* hit) {
     }
 }
 
-// inferred: plays an effect on the model (locals in the order of Em003LesserDaemon's PlayEffectM_unk; name
-// invented)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
 // codegen: the two status tests written on the mask (with CharaStatus::IsState_unk the bool and the mask
 // swap r0/r3/r4) and the attack range computed before them
 // inferred: chooses the next action: warp after 5 hits, the warp attacks every m14D0 actions, the normal
@@ -420,7 +402,7 @@ void Em101LittleZesyaSecond::fn_80261078() {
         mMotion.mTracks[0].m0C = 1.0f;
         mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
         fn_80232B7C(this, 101);
-        PlayEffect_unk(&m1520, &mMotion);
+        PlayEffectB_unk(&m1520, &mMotion);
         m14E8 = 0;
         m14CC = m14D0 + 1;
         m1548 = 0;
@@ -445,7 +427,7 @@ void Em101LittleZesyaSecond::fn_80261078() {
                 mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
                 mMotion.mTracks[0].m0C = 2.0f;
                 fn_80232B7C(this, 102);
-                PlayEffect_unk(&m152C, &mMotion);
+                PlayEffectB_unk(&m152C, &mMotion);
             }
             m14CC = 0;
         }
@@ -482,7 +464,7 @@ void Em101LittleZesyaSecond::fn_80261078() {
             mMotion.mTracks[0].m0C = 1.0f;
             mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
             fn_80232B7C(this, 101);
-            PlayEffect_unk(&m1520, &mMotion);
+            PlayEffectB_unk(&m1520, &mMotion);
             m14E8 = 1;
         }
     }

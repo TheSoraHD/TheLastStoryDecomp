@@ -26,6 +26,7 @@
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
 
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" int fn_80051B14(const atn::ColliSphereShape_unk* s, const atn::ColliCapsuleShape_unk* c); // inferred: hit test
@@ -144,19 +145,6 @@ int LastCocoonImago::vf0C() {
 
 #include "math/Color4f_unk.h"
 extern "C" double sqrt(double x);
-// inferred: plays an effect on the model with the default color and scale (as in game/LastCocoonEgg.cpp)
-static inline void PlayEfp_unk(atn::EfpFile* efp, void* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    rot.Set_unk(0.0f, 0.0f, 0.0f);
-    pos.Set_unk(0.0f, 0.0f, 0.0f);
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 extern "C" double cos(double x);
 // inferred: starts the mode `mode` with the motion `motion` (names invented)
@@ -183,7 +171,7 @@ inline atn::Vector3 LastCocoonImago::Front_unk() {
 inline void LastCocoonImago::Charge_unk() {
     PlayMode_unk(11, 0x13F);
     fn_80232B7C(this, 1000);
-    PlayEfp_unk(&m14F0, &mMotion);
+    PlayEffect_unk(&m14F0, &mMotion);
     for (int i = 0; i < 11; i++) {
         mCapsules[i].m20 = 4;
     }
@@ -473,7 +461,7 @@ void LastCocoonImago::vf3C(HitMsg_unk* msg, int) {
         msg->m0C |= 0x80000000;
         msg->m0C &= ~8;
         fn_80232B7C(0, 0);
-        PlayEfp_unk(&m196C, &mMotion);
+        PlayEffect_unk(&m196C, &mMotion);
     }
     fn_80151448(msg);
     vf40(msg);
@@ -1136,19 +1124,6 @@ static inline void ImagoTurn_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     PSMTXConcat(m.m, ImagoRotationOf_unk(rot, r).m, t);
     __MtxCopy(m.m, t);
 }
-// inferred: PlayEfp_unk with the manager as a parameter (0x8045DCF8 loads it before the constants; name invented)
-static inline void PlayEfpM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, void* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    rot.Set_unk(0.0f, 0.0f, 0.0f);
-    pos.Set_unk(0.0f, 0.0f, 0.0f);
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 // inferred: mode 12: the camera follows the xsca curves "cm000_em206_00" around the imago until the motion ends
 // (then the capsules are disabled), effects and sounds at fixed frames, and from frame 200 the field camera
@@ -1187,7 +1162,7 @@ void LastCocoonImago::fn_8045D3A4() {
         (m14BC == 6 && mMotion.mTracks[0].m08 > 220.0f)) {
         m14BC++;
         fn_80232B7C(0, 0);
-        PlayEfpM_unk(lbl_8087F3C0, &m196C, &mMotion);
+        PlayEffect_unk(lbl_8087F3C0, &m196C, &mMotion);
         if (m14BC % 2 == 0) {
             fn_800C344C("SE_EM206_011", &mPos, 0, -1, 1.0f);
         }

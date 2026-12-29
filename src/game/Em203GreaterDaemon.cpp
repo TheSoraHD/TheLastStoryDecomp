@@ -26,6 +26,7 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
 
 // codegen: empty release assert (some state functions of the original are not auto-inlined)
 
@@ -1247,25 +1248,6 @@ static inline void RotateZ_unk(atn::Vector3& v, float angle) {
     PSMTXMultVec(m, &v, &v);
 }
 
-// inferred: plays `efp` on `model` with no offset and a white colour (as in game/Em003LesserDaemon.cpp; name
-// invented)
-static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
 // inferred: state 12 (drains Arganan: every AbsorbTime seconds a damage is applied to him and a
 // homing magic is fired from his head; m162C counts the drains)
 void Em203GreaterDaemon::fn_8028D5C8() {
@@ -1297,7 +1279,7 @@ void Em203GreaterDaemon::fn_8028D5C8() {
             param.mTurn = atn::DegToRad_unk(m19A0);
             lbl_8087F048->fn_800F8574(m1630, m14D8, &head, &dir, &param, 4, 0, 0.0f, 1.0f);
             fn_80232B7C(0, 0);
-            PlayEffectM_unk(lbl_8087F3C0, &m1634, &m1630->mMotion);
+            PlayEffect_unk(lbl_8087F3C0, &m1634, &m1630->mMotion);
             m162C++;
         }
     }

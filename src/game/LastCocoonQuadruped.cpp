@@ -1124,8 +1124,8 @@ void LastCocoonQuadruped::fn_80464608() {
 }
 
 
-// codegen: PlayEfp_unk through one more inline level (gives the stack slots of the original; name invented)
-inline void PlayEfpWrap_unk(atn::EfpFile* efp, void* model) {
+// codegen: PlayEffect_unk through one more inline level (gives the stack slots of the original; name invented)
+inline void PlayEfpWrap_unk(atn::EfpFile* efp, atn::Model* model) {
     PlayEfp_unk(efp, model);
 }
 

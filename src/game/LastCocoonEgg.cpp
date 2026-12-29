@@ -24,6 +24,7 @@
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
 // inferred: shakes the camera of the field keeping the parity of the frame (as gmk/ShakeCamera)
 static inline void Shake_unk(GameTask* field, int frame, float x, float y) {
     field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
@@ -383,31 +384,6 @@ static inline void PlayEfp2_unk(atn::EfpFile* efp, void* model, const atn::Vecto
     color.a = 1.0f;
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
-static inline void PlayEfp_unk(atn::EfpFile* efp, void* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    rot.Set_unk(0.0f, 0.0f, 0.0f);
-    pos.Set_unk(0.0f, 0.0f, 0.0f);
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-// inferred: the same with the manager as a parameter (name invented)
-static inline void PlayEfpM_unk(atn::EffectManager* effects, atn::EfpFile* efp, void* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    rot.Set_unk(0.0f, 0.0f, 0.0f);
-    pos.Set_unk(0.0f, 0.0f, 0.0f);
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    effects->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 // inferred: same, other layout of the locals (names invented)
 static inline void PlayEfp3_unk(atn::EfpFile* efp, void* model) {
     Color4f_unk color;
@@ -420,18 +396,6 @@ static inline void PlayEfp3_unk(atn::EfpFile* efp, void* model) {
     color.b = 1.0f;
     color.a = 1.0f;
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-static inline void PlayEfp4_unk(atn::EffectManager* mgr, atn::EfpFile* efp, void* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    rot.Set_unk(0.0f, 0.0f, 0.0f);
-    pos.Set_unk(0.0f, 0.0f, 0.0f);
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 // inferred: the hit is guarded (no damage, reaction 1)
 static inline void Guard_unk(HitMsg_unk* msg) {
@@ -459,7 +423,7 @@ void LastCocoonEgg::vf40(HitMsg_unk* msg) {
         fn_8016E970(3);
         lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
         fn_80232B7C(0, 0);
-        PlayEfp4_unk(lbl_8087F3C0, &m1940, &mMotion);
+        PlayEffect_unk(lbl_8087F3C0, &m1940, &mMotion);
         m2558 = 3;
         m1980 = 1;
         m255C = 0.3f;
@@ -696,7 +660,7 @@ void LastCocoonEgg::fn_80455638() {
                 part.m00->mStatus.fn_8012DF7C(damage.mDamage, 0, 0);
                 lbl_8087F048->fn_80108C10(&damage, part.m00->mPos + atn::Vector3(0.0f, 15.0f, 0.0f), this,
                             part.m00, 0, 0);
-                PlayEfp_unk(&m1988, &part.m00->mMotion);
+                PlayEffect_unk(&m1988, &part.m00->mMotion);
                 seg->m14 = EggNodePos_unk(part.m00->mMotion.GetNodeMtx_unk("spine"));
                 seg->m20 = mPos;
                 seg->m20.y += 10.0f * m14D0;
@@ -746,7 +710,7 @@ void LastCocoonEgg::fn_80455638() {
 
 void LastCocoonEgg::fn_80455D80() {
     fn_80232B7C(this, 1000);
-    PlayEfp_unk(&m1928, &mMotion);
+    PlayEffect_unk(&m1928, &mMotion);
     m1920 = 1;
 }
 
@@ -880,14 +844,14 @@ void LastCocoonEgg::fn_804562E4() {
             m14BC = 1;
             m14CC = 0;
             fn_80232B7C(this, 0x3E9);
-            PlayEfp_unk(&m252C, &mMotion);
+            PlayEffect_unk(&m252C, &mMotion);
         }
     } else if (m14BC == 1) {
         if (m14C0 < 45) {
             m14DC = 1.0f;
         } else {
             lbl_8087F3C0->fn_80239DAC(this, 0x3E9, 0);
-            PlayEfpM_unk(lbl_8087F3C0, &m2538, &mMotion);
+            PlayEffect_unk(lbl_8087F3C0, &m2538, &mMotion);
             fn_800C344C("SE_EM206_023", &mPos, 0, -1, 1.0f);
             m12CC = 1.0f;
             BattleTask* mgr;
@@ -977,7 +941,7 @@ void LastCocoonEgg::fn_80456E1C(CharaTask* target) {
     m58C = 6;
     fn_8016E970(3);
     fn_800C344C("SE_EM206_027", &mPos, 0, -1, 1.0f);
-    PlayEfp_unk(&m1950, &mMotion);
+    PlayEffect_unk(&m1950, &mMotion);
 }
 
 void LastCocoonEgg::fn_80456F04() {

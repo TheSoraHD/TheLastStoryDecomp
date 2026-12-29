@@ -25,6 +25,7 @@
 #include "game/GameCameraSetMode_unk.h"
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 // inferred: name table of the field (lbl_8087F430 + 0x54F4) (as in game/CharaTask.cpp)
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
@@ -50,42 +51,6 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 // inferred: scale of the effects of the egg (initialized by the __sinit at 0x802C7BC8)
 static atn::Vector3 sEffectScale_unk(1.2f, 1.2f, 1.2f);
-
-// inferred: effect `efp` on a model with no offset (name invented, as in game/Em202ForestSpider.cpp)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: same with the manager passed in (name invented)
-static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 // inferred: front direction of the character (name invented)
 static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
@@ -1062,7 +1027,7 @@ void Em206EggMonster::fn_802C4858() {
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.025f);
     fn_80232B7C(this, 1000);
-    PlayEffectM_unk(lbl_8087F3C0, &m1578, &mMotion);
+    PlayEffect_unk(lbl_8087F3C0, &m1578, &mMotion);
     m1528 = m1584;
     atn::Vector3 d = m1528->mPos - mPos;
     atn::Vector3 r = d.ToRotationZ_unk();
@@ -1087,7 +1052,7 @@ void Em206EggMonster::fn_802C4B70() {
     m16BC = 0;
     lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     fn_80232B7C(0, 0);
-    PlayEffectM_unk(lbl_8087F3C0, &m16A4, &mMotion);
+    PlayEffect_unk(lbl_8087F3C0, &m16A4, &mMotion);
     GameTask* field = lbl_8087F430;
     atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
     GameCameraModeParam_unk* const& cam = &field->mCamera.m46C;

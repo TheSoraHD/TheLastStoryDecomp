@@ -31,6 +31,7 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: camera settings block of the field (as CameraParam_unk of chr/ControlBreakOpen.cpp)
@@ -86,78 +87,6 @@ inline void std::__vec_split_unk<EnemyTask*>::__push_front_unk(EnemyTask** first
     this->mSize += n;
 }
 
-
-// inferred: plays an effect on the model (same as in game/Em305Vampire.cpp; names invented)
-// inferred: PlayEffect_unk with the manager as a parameter (read first; fn_802D4628)
-static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: same, with the locals declared in the other order (as in game/Em003LesserDaemon.cpp)
-static inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: same as PlayEffect_unk with the manager read last (as in game/Em302KrakenMp.cpp); name invented
-static inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    atn::EffectManager* mgr = lbl_8087F3C0;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 // inferred: node position (name invented, as in game/Em209BigGolem.cpp)
 static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
@@ -295,7 +224,7 @@ inline void Em301LShade::StartAbsorb_unk(int kind) {
     vf9C(1);
     lbl_8087F3C0->fn_80239DAC(m15F0, 0, 1);
     fn_80232B7C(m15F0, 0);
-    PlayEffectD_unk(&m15F0[m15E4], (atn::Model*)&mMotion);
+    PlayEffectD_unk(&m15F0[m15E4], &mMotion);
     m15EC = 300;
     if (m1680.mGlobal >= 0 && fn_805A49E4(&m1680) == 0) {
         fn_805A4A1C(&m1680, 1);
@@ -1043,7 +972,7 @@ int Em301LShade::fn_802D3C74() {
                 ShowMessage_unk(0x123);
             } else {
                 fn_80232B7C(this, 11);
-                PlayEffectB_unk(&m1548, (atn::Model*)&mMotion);
+                PlayEffectB_unk(&m1548, &mMotion);
                 SetState_unk(8);
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
@@ -1074,7 +1003,7 @@ int Em301LShade::fn_802D404C() {
     m54C |= 0x2000;
     if (m14E4 == 0) {
         fn_80232B7C(this, 0x15);
-        PlayEffectB_unk(&m15D8, (atn::Model*)&mMotion);
+        PlayEffectB_unk(&m15D8, &mMotion);
         SetState_unk(7);
         ShowMessage_unk(0x121);
     }
@@ -1171,7 +1100,7 @@ void Em301LShade::fn_802D4628() {
     }
     if (m14E8 == 25) {
         fn_80232B7C(this, 15);
-        PlayEffectM_unk(lbl_8087F3C0, &m1594, (atn::Model*)&mMotion);
+        PlayEffect_unk(lbl_8087F3C0, &m1594, &mMotion);
     }
     if (20 < m14E8 && m14E8 <= 90) {
         float t = (m14E8 - 20) / 70.0f;
@@ -1260,7 +1189,7 @@ void Em301LShade::fn_802D5020() {
         color.g = 1.0f;
         color.b = 1.0f;
         color.a = 1.0f;
-        lbl_8087F3C0->fn_8023A8B4(&m1514, (atn::Model*)&mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&m1514, &mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 1.0f);
         ShowMessage_unk(0x11D);
     }
     if (m14E8 == 80) {
@@ -1318,7 +1247,7 @@ void Em301LShade::vfEC() {
 // codegen: noinline: the original calls it with bl
 __declspec(noinline) void Em301LShade::fn_802D5674(int count) {
 fn_80232B7C(this, 20);
-    PlayEffect_unk(&m15CC, (atn::Model*)&mMotion);
+    PlayEffect_unk(&m15CC, &mMotion);
     SetState_unk(6);
     if (count >= (int)m162C.size()) {
         m14D8 = m1628;
@@ -1360,17 +1289,17 @@ void Em301LShade::fn_802D57B8() {
     fn_8016DA4C();
     m58C = 2;
     fn_8016E970(3);
-    ((atn::Model*)&mMotion)->fn_80097CCC(0, 0.0f);
+    (&mMotion)->fn_80097CCC(0, 0.0f);
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
     fn_80232B7C(this, 1000);
     if (m14D4 != 0) {
-        PlayEffect2_unk(&m1614, (atn::Model*)&mMotion);
+        PlayEffect_unk(lbl_8087F3C0, &m1614, &mMotion);
     } else {
         atn::Vector3 pos(0.0f, 13.0f * m540.x, 0.0f);
-        PlayEffectAt_unk(&m1608, (atn::Model*)&mMotion, pos, m540.x);
+        PlayEffectAt_unk(&m1608, &mMotion, pos, m540.x);
     }
     if (lbl_8087F430 != 0 && lbl_8087F430->fn_80375184() != 0 && mType == 2) {
         lbl_8087F048->fn_801092C8(6, this, 0, 0);

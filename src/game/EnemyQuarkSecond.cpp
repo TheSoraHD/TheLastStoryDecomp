@@ -34,6 +34,7 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
 
 inline MapTask* GameTask::GetCurrentMap() {
     if (m10D8 != 0) {
@@ -941,25 +942,6 @@ inline float QuarkMin_unk(float a, float b) {
 
 static void fn_8033E8D4(EnemyQuarkSecond* self, int flat, const atn::Vector3* target, float height);
 
-// inferred: plays `efp` on the model with the default placement, locals in the other order (as LaserEffect_unk of
-// game/Em316LaserSphere.cpp); name invented
-static inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
 // inferred: heights of the jump of state 13 (start and end of the rise and of the fall; .sdata of the unit, names
 // invented)
 static float sRiseFrom_unk = 90.0f;
@@ -1113,7 +1095,7 @@ void EnemyQuarkSecond::fn_8033D040() {
             m14B4++;
             PlayMotion_unk(0x16B, 0, 1.0f);
             fn_80232B7C(this, 0x3EA);
-            PlayEffectB_unk(&m162C, &mMotion);
+            PlayEffect_unk(&m162C, &mMotion);
             m14B8 = 0;
         }
     } else if (m14B4 == 1) {
@@ -1122,7 +1104,7 @@ void EnemyQuarkSecond::fn_8033D040() {
             mMotion.fn_80097C08(0, 0x16D, 0.0f, 0, 0, 1, 0.1f);
             lbl_8087F3C0->fn_80239DAC(this, 0x3EA, 0);
             fn_80232B7C(this, 0x3E9);
-            PlayEffectB_unk(&m1638, &mMotion);
+            PlayEffect_unk(&m1638, &mMotion);
         }
         mPos.y = QuarkMin_unk(90.0f, 5.0f + mPos.y);
         if (mMotion.mTracks[0].m00 == 0x16B) {
@@ -1797,24 +1779,6 @@ static void fn_803402C0(EnemyQuarkSecond* self, Bullet* b, const atn::Vector3& t
     b->m20 = v;
 }
 
-// inferred: effect of the stick attack at the model (name invented)
-static inline void StickEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
 // inferred: random offset between -5 and 5 (name invented)
 static inline float RandomOffset_unk() { return 10.0f * ((float)rand() / 32767.0f) + -5.0f; }
 
@@ -1828,7 +1792,7 @@ void EnemyQuarkSecond::fn_803405C0() {
             mMotion.fn_80097C08(0, 0x140, 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 0.7f;
             fn_80232B7C(this, 0x3EA);
-            StickEffect_unk(&m162C, &mMotion);
+            PlayEffect_unk(&m162C, &mMotion);
             m14B8 = 0;
             m16B2 = 1;
             m16B3 = 0;
@@ -1984,7 +1948,7 @@ void EnemyQuarkSecond::fn_803412AC() {
             BattleTask* mgr = lbl_8087F048;
             mgr->fn_800FAB80(PartyLead_unk(), fn_80219E6C(0x780), mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
             fn_80232B7C(&m168C, 0);
-            PlayEffectB_unk(&m168C, &mMotion);
+            PlayEffect_unk(&m168C, &mMotion);
             ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254(&m168C, 0, 0.5f);
             fn_800C31F4("SE_DG040_106", 0, -1, 1.0f);
         }
