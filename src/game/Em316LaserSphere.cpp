@@ -886,8 +886,8 @@ void Em316LaserSphere::fn_8031958C() {
             (static_cast<chr::ControlReflectLaser*>(fn_80318F90(m15B4)))->fn_80319998();
             m15B4 = 0;
         }
-        (fn_800F7FA0())->fn_80239DAC(this, 1000, 1);
-        (fn_800F7FA0())->fn_80239DAC(this, 1001, 1);
+        fn_800F7FA0()->fn_80239DAC(this, 1000, 1);
+        fn_800F7FA0()->fn_80239DAC(this, 1001, 1);
         return;
     }
     atn::Vector3 target;
@@ -911,7 +911,7 @@ void Em316LaserSphere::fn_8031958C() {
         atn::ColliResult_unk result;
         atn::Vector3 from(mPos);
         atn::Vector3 to = from + m155C * 1000.0f;
-        if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000004, 0, 0) != 0) {
+        if (fn_801404F8()->fn_8004ED34(&result, &from, &to, 0x80000004, 0, 0) != 0) {
             target = result.m04;
         } else {
             target = to;
@@ -926,9 +926,9 @@ void Em316LaserSphere::fn_8031958C() {
     m15E8 = m15B8;
     fn_800F8290(m15B8.m, 1.0f, 1.0f, len);
     m1618 = fn_800F80A8(target);
-    if ((fn_800F7FA0())->fn_80239D58(this, 1001) == 0) {
+    if (fn_800F7FA0()->fn_80239D58(this, 1001) == 0) {
         fn_800F7FA8(fn_800F7FA0(), this, 1001);
-        (fn_800F7FA0())->fn_8023A680(&m1584, -1, 5, &m1618, 0, 0, 0, 0, -1, 1, 1.0f);
+        fn_800F7FA0()->fn_8023A680(&m1584, -1, 5, &m1618, 0, 0, 0, 0, -1, 1, 1.0f);
     }
 }
 

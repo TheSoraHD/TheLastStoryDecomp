@@ -723,7 +723,7 @@ void Em204Mulue::fn_802A7970() {
 }
 
 void Em204Mulue::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
         m624[0].m04.mRadius = 1.5f * m5B0;
         m624[0].m04.mCenter = pos + m5A4;
@@ -976,7 +976,7 @@ void Em204Mulue::fn_802A9ADC(int aimed, int skipKind3) {
     SetRotZYX_unk(m, mRot);
     atn::Model* model = &mMotion;
     atn::Vector3 hips = GetNodePos_unk(model->GetNodeMtx_unk("hips"));
-    PlayerTask* player = (lbl_8087F8A0)->fn_8054A33C(1);
+    PlayerTask* player = lbl_8087F8A0->fn_8054A33C(1);
     atn::Vector3 dir;
     if (player != 0) {
         // inferred: the original normalizes a shadowing local, `dir` stays unset
@@ -1048,7 +1048,7 @@ void Em204Mulue::fn_802AA1B8() {
         int done = 0;
         if (m14B8 == 0) {
             if (m14C0 > 60) {
-                int n = m153C.mSize;
+                int n = m153C.size();
                 m14C0 = 0;
                 m14B8 = 1;
                 if (n >= 1) {

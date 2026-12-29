@@ -534,9 +534,9 @@ void Em302KrakenMp::vf50() {
 }
 
 void Em302KrakenMp::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         MtxPtr head = mMotion.GetNodeMtx_unk("head");
-        m624.mData[0].m04.mCenter = GetNodePos_unk(head) + m5A4;
+        m624[0].m04.mCenter = GetNodePos_unk(head) + m5A4;
     }
 }
 
@@ -1019,11 +1019,11 @@ void Em302KrakenMp::vf114(const SpecialState_unk* state) {
 
 // codegen: the named offset of the second return takes the upper stack slot, as in the original
 atn::Vector3 Em302KrakenMp::vfAC() {
-    if (m624.mSize == 0) {
+    if (m624.size() == 0) {
         return mPos + atn::Vector3(0.0f, 15.0f, 0.0f);
     }
     atn::Vector3 offset(0.0f, 15.0f, 0.0f);
-    return m624.mData[0].m04.mCenter + offset;
+    return m624[0].m04.mCenter + offset;
 }
 
 // codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool

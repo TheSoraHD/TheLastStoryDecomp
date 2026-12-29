@@ -374,7 +374,7 @@ void LastCocoonQuadruped::vf40(HitMsg_unk* msg) {
 
 atn::Vector3 LastCocoonQuadruped::vf64(int center) {
     atn::Vector3 result = mPos;
-    result = m624.mData[0].m04.mCenter;
+    result = m624[0].m04.mCenter;
     return result;
 }
 
@@ -390,15 +390,15 @@ void LastCocoonQuadruped::vf50() {
 }
 
 void LastCocoonQuadruped::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         for (int i = 0; i < 3; i++) {
             MtxPtr mtx = mMotion.GetNodeMtx_unk(sSphereNodes_unk[i]);
-            m624.mData[i].m04.mCenter = ((atn::Matrix3x4*)mtx)->GetTrans_unk();
+            m624[i].m04.mCenter = ((atn::Matrix3x4*)mtx)->GetTrans_unk();
             if (i == 1) {
-                m624.mData[i].m04.mRadius = 10.0f;
+                m624[i].m04.mRadius = 10.0f;
             } else if (i == 2) {
-                m624.mData[i].m04.mCenter = (m624.mData[0].m04.mCenter + m624.mData[1].m04.mCenter) * 0.5f;
-                m624.mData[i].m04.mRadius = 17.0f;
+                m624[i].m04.mCenter = (m624[0].m04.mCenter + m624[1].m04.mCenter) * 0.5f;
+                m624[i].m04.mRadius = 17.0f;
             }
         }
     }
@@ -781,7 +781,7 @@ void LastCocoonQuadruped::fn_80463174() {
             atn::Vector3 pos;
             CharaTask* chara = 0;
             if (m1558 >= 0) {
-                for (GimmickCommon* g = (fn_80279790())->fn_80279788(); g != 0; g = g->fn_802797D4()) {
+                for (GimmickCommon* g = fn_80279790()->fn_80279788(); g != 0; g = g->fn_802797D4()) {
                     if (g->fn_804635A4() == 0x455 && g->vf5C() != 0) {
                         pos = *g->fn_802797A0();
                         chara = g->fn_804635AC();
@@ -829,7 +829,7 @@ void LastCocoonQuadruped::fn_80463174() {
             from.y += 10.0f;
             atn::Vector3 to(tpos);
             to.y += 10.0f;
-            if ((fn_801404F8())->fn_8004ECC0(0, &from, &to, 0x80000080, &mColli, 0) == 0) {
+            if (fn_801404F8()->fn_8004ECC0(0, &from, &to, 0x80000080, &mColli, 0) == 0) {
                 m14C4 = 5;
                 fn_804678F4();
             }

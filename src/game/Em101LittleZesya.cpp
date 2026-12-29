@@ -194,7 +194,7 @@ static inline atn::Vector3 PartyCenter_unk() {
 inline int Em101LittleZesya::Nearest_unk(const atn::Vector3& pos) {
     float dist = 1e16f;
     int best = -1;
-    for (unsigned int i = 0; i < m14C4.mSize; i++) {
+    for (unsigned int i = 0; i < m14C4.size(); i++) {
         atn::Vector3 d = pos - m14C4[i];
         float len = sqrt(d.x * d.x + d.z * d.z);
         if (dist > len) {
@@ -210,7 +210,7 @@ static inline atn::Vector3* DestOf_unk(ZesyaWarp_unk& w) { atn::Vector3* p = &w.
 // inferred: route point next to `target` (at most 40 from it, dropped to the ground) and the rotation
 // looking at the target; `p` is the address of `dest` (name invented)
 inline void Em101LittleZesya::WarpNear_unk(CharaTask* const& target, atn::Vector3& dest, atn::Vector3* p, float* rot) {
-    int point = (lbl_8087F430->m10D8)->fn_803C1560(&target->mPos, 0, 0, 0, 1, -1.0f);
+    int point = lbl_8087F430->m10D8->fn_803C1560(&target->mPos, 0, 0, 0, 1, -1.0f);
     dest = lbl_8087F430->m10D8->m98[point - 1].mPos;
     *rot = (target->mPos - dest).ToRotationZ_unk().y;
     atn::Vector3 e = dest - target->mPos;
@@ -404,8 +404,8 @@ void Em101LittleZesya::fn_8025E100() {
         CharaTask* target = m14B8;
         mMotion.mTracks[0].m08 = 0.0f;
         if (target != 0) {
-            int point = (lbl_8087F430->m10D8)->fn_803C1560(&target->mPos, 0, 0, 0, 1, -1.0f);
-            atn::VecAssign_unk(*dest, lbl_8087F430->m10D8->m98.mData[point - 1].mPos);
+            int point = lbl_8087F430->m10D8->fn_803C1560(&target->mPos, 0, 0, 0, 1, -1.0f);
+            atn::VecAssign_unk(*dest, lbl_8087F430->m10D8->m98[point - 1].mPos);
             m1558 = (target->mPos - *dest).ToRotationZ_unk().y;
             atn::Vector3 e = *dest - target->mPos;
             e.y = 0.0f;

@@ -453,7 +453,7 @@ void Em203GreaterDaemonRedMp::vf40(HitMsg_unk* hit) {
         } else {
             int i = m1614;
             if (mStatus.m04 < mStatus.mParamB.m84 * m1624[i]) {
-                int last = m1624.mSize - 1;
+                int last = m1624.size() - 1;
                 m1614 = i + 1 < last ? i + 1 : last;
             }
         }
@@ -504,7 +504,7 @@ void Em203GreaterDaemonRedMp::vf50() {
 }
 
 void Em203GreaterDaemonRedMp::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         unsigned int i = 0;
         m624[i].m04.mRadius = 28.0f;
         m624[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("tail"));
@@ -870,9 +870,9 @@ void Em203GreaterDaemonRedMp::fn_8029FD34() {
             m14DC = 0;
         }
     } else if (m14D8 == 2) {
-        if (m16B8 * m16BC >= (int)m1600.mSize && m14DC % m16C8 == 0) {
+        if (m16B8 * m16BC >= (int)m1600.size() && m14DC % m16C8 == 0) {
             DaemonThunderMp_unk thunder;
-            if (m1600.mSize == 0) {
+            if (m1600.size() == 0) {
                 thunder.mPos = m14D4->mPos;
                 thunder.mFrame = m160C;
             } else {
@@ -1447,7 +1447,7 @@ void Em203GreaterDaemonRedMp::fn_802A3D80(int single) {
                 targets.push_back(p);
             }
         }
-        for (EnemyTask* e = (fn_801A03E0())->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
+        for (EnemyTask* e = fn_801A03E0()->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
             if (e->CanAct_unk() && !e->fn_8016F3D0(this, 1) && e->fn_802A409C() != 0) {
                 targets.push_back(e);
             }
@@ -1499,8 +1499,8 @@ int Em203GreaterDaemonRedMp::fn_802A4194(int arg) {
         }
     }
     GameScene* table = TableOf_unk(lbl_8087F430);
-    int index = (table)->fn_803C1560(&m15A8[nearest]->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
-    m156C = &table->m98.mData[index];
+    int index = table->fn_803C1560(&m15A8[nearest]->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
+    m156C = &table->m98[index];
     return 1;
 }
 
@@ -1527,8 +1527,8 @@ int Em203GreaterDaemonRedMp::fn_802A42CC() {
     }
     fn_802A4194(1);
     table = lbl_8087F430->m10D8;
-    int index = (table)->fn_803C1560(&m15A8[farthest]->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
-    m1570 = &table->m98.mData[index];
+    int index = table->fn_803C1560(&m15A8[farthest]->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
+    m1570 = &table->m98[index];
     if (m156C == 0 || m1570 == 0) {
         return 0;
     }

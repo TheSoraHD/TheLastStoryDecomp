@@ -300,8 +300,8 @@ void EnemyQuarkSecond::vf10() {
             if (fn_80339F04() == 0) {
                 fn_800F7FA8(fn_800F7FA0(), &m1680, 0);
                 fn_8026607C(fn_800F7FA0(), &m1680, &mMotion, 1);
-                (fn_800F7FA0())->fn_8023A108(&m1680, 0, 6);
-                (fn_800F7FA0())->fn_8023A254(&m1680, 0, 0.5f);
+                fn_800F7FA0()->fn_8023A108(&m1680, 0, 6);
+                fn_800F7FA0()->fn_8023A254(&m1680, 0, 0.5f);
             }
             mMotion.SetMotionSpeed(0, 0.5f);
             fn_8016E4C4(1);
@@ -353,7 +353,7 @@ void EnemyQuarkSecond::vf10() {
         }
         fn_80121F00()->fn_80370AE4(0x8C, 0);
         if (m14BC == 1) {
-            (fn_800F7FA0())->fn_80239DAC(&m1610, 0, 0);
+            fn_800F7FA0()->fn_80239DAC(&m1610, 0, 0);
             fn_800F7FA8(fn_800F7FA0(), &m1610, 0);
             fn_80276AE4(fn_800F7FA0(), &m1610, &mMotion, atn::Vector3(0.0f, 0.0f, 0.0f),
                         atn::Vector3(0.0f, 0.0f, 0.0f), -1, -1, 1, 4.0f);
@@ -741,7 +741,7 @@ void EnemyQuarkSecond::vf50() {
 }
 
 void EnemyQuarkSecond::vf54() {
-    if (m624.mSize == 0) {
+    if (m624.size() == 0) {
         return;
     }
     unsigned int i = 0;
@@ -1271,9 +1271,9 @@ void EnemyQuarkSecond::fn_8033EF90() {
                     }
                 }
             }
-            if (targets.mSize != 0) {
+            if (targets.size() != 0) {
                 for (int i = 0; i < 5; i++) {
-                    CharaTask* t = targets[i % targets.mSize];
+                    CharaTask* t = targets[i % targets.size()];
                     atn::Vector3 dir(0.0f, 1.0f, 0.0f);
                     HomingParam_unk param;
                     atn::Matrix3x4 m;
@@ -1667,7 +1667,7 @@ void EnemyQuarkSecond::fn_803412AC() {
             }
             mMotion.fn_80097C08(0, 0x1E1, 0.0f, 0, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 0.5f;
-            HideModel_unk(m6A4.mData[0]);
+            HideModel_unk(m6A4[0]);
             mPos.x = 0.0f;
             mPos.y = 0.0f;
             mPos.z = 0.0f;
@@ -1680,7 +1680,7 @@ void EnemyQuarkSecond::fn_803412AC() {
             mgr->fn_800FAB80(Leader_unk(), fn_80219E6C(0x780), mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
             fn_80232B7C(&m168C, 0);
             PlayEffect_unk(&m168C, &mMotion);
-            (lbl_8087F3C0)->fn_8023A254(&m168C, 0, 0.5f);
+            lbl_8087F3C0->fn_8023A254(&m168C, 0, 0.5f);
             fn_800C31F4("SE_DG040_106", 0, -1, 1.0f);
         }
     } else if ((unsigned int)(m14B4 - 1) <= 1) { // inferred: range test (steps 1 and 2)

@@ -734,7 +734,7 @@ void Em401_01_WhiteLeoPard::vf20() {
     atn::Vector3 b;
     int tail = mMotion.GetNodeNoByName("tale", 0);
     if (tail > -1) {
-        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.mMtx.mNodes.mData[tail].m));
+        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.mMtx.mNodes[tail].m));
         b.y -= 1.0f;
     } else {
         atn::VecAssign_unk(b, a);
@@ -763,7 +763,7 @@ void Em401_01_WhiteLeoPard::vf50() {
 
 // inferred: places the two damage spheres on the body and on the "tale" node (update of m624)
 void Em401_01_WhiteLeoPard::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         m624[0].m04.mRadius = 5.0f;
         m624[0].m04.mCenter = mPos + m5A4;
         m624[0].m04.mCenter.y += m624[0].m04.mRadius;

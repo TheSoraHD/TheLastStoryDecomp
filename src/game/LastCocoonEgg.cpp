@@ -435,7 +435,7 @@ atn::Vector3 LastCocoonEgg::vf64(int center) {
     if (center == 0) {
         result = mPos;
     } else {
-        result = m624.mData[0].m04.mCenter;
+        result = m624[0].m04.mCenter;
     }
     return result;
 }

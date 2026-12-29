@@ -342,7 +342,7 @@ void Em206EggMonster::vf10() {
             break;
         }
     }
-    if ((lbl_8087F8A0->mHead)->mFlag28) {
+    if (lbl_8087F8A0->mHead->mFlag28) {
         SetFlagOnce_unk(0xFD);
     } else if (lbl_8087F430->fn_80370A78(0xFD) != 0) {
         lbl_8087F430->fn_80370AE4(0xFD, 0);
@@ -513,9 +513,9 @@ void Em206EggMonster::vf3C(HitMsg_unk* msg, int) {
         msg->m94 = 0x80000000;
     }
     int part = *(int*)&msg->m3C[4];
-    msg->m1C = m624.mData[part].m04.mCenter;
-    msg->m1C += msg->m28 * m624.mData[part].m04.mRadius;
-    msg->m1C.y += m624.mData[part].m04.mRadius;
+    msg->m1C = m624[part].m04.mCenter;
+    msg->m1C += msg->m28 * m624[part].m04.mRadius;
+    msg->m1C.y += m624[part].m04.mRadius;
     fn_80151448(msg);
     vf40(msg);
     fn_8017A300(m1704);
@@ -764,9 +764,9 @@ int Em206EggMonster::fn_802C38E4() {
     }
     if (next == 4) {
         GameScene* routes = lbl_8087F430->m10D8;
-        int index = (routes)->fn_803C17FC(0x13);
+        int index = routes->fn_803C17FC(0x13);
         if (index != 0) {
-            atn::Vector3 d = routes->m98.mData[index - 1].mPos - mPos;
+            atn::Vector3 d = routes->m98[index - 1].mPos - mPos;
             if (d.Length_unk() < 150.0f) {
                 next = 3;
             }
@@ -1013,7 +1013,7 @@ void Em206EggMonster::vf50() {
 }
 
 void Em206EggMonster::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         m624[0].m04.mCenter = mPos + m5A4;
         m624[0].m04.mCenter.y += m624[0].m04.mRadius;
         m624[1].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("head")) + m5A4;

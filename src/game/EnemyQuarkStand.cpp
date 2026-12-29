@@ -685,7 +685,7 @@ void EnemyQuarkStand::vf50() {
 
 // inferred: updates the damage spheres of vf50
 void EnemyQuarkStand::vf54() {
-    if (m624.mSize == 0) {
+    if (m624.size() == 0) {
         return;
     }
     unsigned int i = 0;
@@ -812,7 +812,7 @@ void EnemyQuarkStand::fn_80348FF4() {
     if (m14B4 == 0) {
         fn_80352938(0.7f);
         if (mMotion.GetMotionFrame(0) >= 56.0f) {
-            (fn_800F7FA0())->fn_80239DAC(this, 0x3E8, 1);
+            fn_800F7FA0()->fn_80239DAC(this, 0x3E8, 1);
             fn_800F7FA8(fn_800F7FA0(), this, 0x3E8);
             fn_80276AE4(fn_800F7FA0(), &m163C, &mMotion, &lbl_807C7030, &lbl_807C7030, -1, -1, 1, 1.0f);
             m14B4++;
@@ -823,7 +823,7 @@ void EnemyQuarkStand::fn_80348FF4() {
             pos.fn_80011410(*(atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"));
             fn_803489F4(pos);
             fn_800F7FA8(fn_800F7FA0(), this, 0x3E8);
-            (fn_800F7FA0())->fn_8023A680(&m1648, -1, 5, &m1660, 0, 0, 0, 0, -1, 1, 1.0f);
+            fn_800F7FA0()->fn_8023A680(&m1648, -1, 5, &m1660, 0, 0, 0, 0, -1, 1, 1.0f);
             fn_800C31F4("SE_EM211_009_2", 0, -1, 1.0f);
             m1A24 = 0;
             m1A20 = fn_8013A194()->fn_800F8548();
@@ -855,7 +855,7 @@ void EnemyQuarkStand::fn_80348FF4() {
                 m181C.PushBack_unk(item);
             }
         } else {
-            (fn_800F7FA0())->fn_80239DAC(this, 0x3E8, 1);
+            fn_800F7FA0()->fn_80239DAC(this, 0x3E8, 1);
             m14B4++;
         }
     } else {
@@ -962,7 +962,7 @@ void EnemyQuarkStand::fn_80349BA0() {
                 }
             }
             for (int i = 0; i < 8; i++) {
-                CharaTask* t = targets[i % targets.mSize];
+                CharaTask* t = targets[i % targets.size()];
                 atn::Vector3 dir(0.0f, 1.0f, 0.0f);
                 HomingParam_unk param;
                 atn::Matrix3x4 m;
@@ -1145,7 +1145,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
             }
         }
         mMotion.mTracks[0].m0C = mMotion.mTracks[0].m08 < 60.0f ? 0.5f : 1.0f;
-        (lbl_8087F3C0)->fn_8023A254(&m16A8, 0, mMotion.mTracks[0].m0C);
+        lbl_8087F3C0->fn_8023A254(&m16A8, 0, mMotion.mTracks[0].m0C);
         if (mMotion.mTracks[0].m08 >= 88.0f) {
             GameTask* f = lbl_8087F430;
             ShakeCamera_unk(f, 10, 4.0f, 5.0f);

@@ -166,7 +166,7 @@ inline void EnemyTrista::FireEvent_unk() {
 }
 
 inline void EnemyTrista::StartEvent_unk() {
-    for (unsigned int i = 0; i < m1540.mSize; i++) {
+    for (unsigned int i = 0; i < m1540.size(); i++) {
         TristaEvent_unk* e = &m1540.mData[i];
         if (lbl_8087F430->fn_80370A78(e->m00) == 0) {
             lbl_8087F430->fn_80370AE4(e->m00, 1);
@@ -186,7 +186,7 @@ void EnemyTrista::vf10() {
             mC58.mC4 = lbl_8087F8A0->mHead;
         }
         if (m14D0 >= 0) {
-            TristaEvent_unk* e = &m1540.mData[m14D0];
+            TristaEvent_unk* e = &m1540[m14D0];
             if (lbl_8087F430->fn_80370A78(e->m00) != 1) {
                 if (lbl_8087F430->fn_80370A78(e->m04) == 0) {
                     m14D4 = m14D0;
@@ -571,8 +571,8 @@ int EnemyTrista::vfA8(int kind) {
 // inferred: keeps the hit points above the ratio of the next event (name invented)
 inline void EnemyTrista::ClampHp_unk() {
     int next = m14D4 + 1;
-    if (next < (int)m1540.mSize) {
-        float min = mStatus.mParamB.m84 * (m1540.mData[next].m08 - 0.01f);
+    if (next < (int)m1540.size()) {
+        float min = mStatus.mParamB.m84 * (m1540[next].m08 - 0.01f);
         if (mStatus.m04 < min) {
             mStatus.m04 = min;
         }
@@ -581,7 +581,7 @@ inline void EnemyTrista::ClampHp_unk() {
 
 // inferred: the guard breaks only with the skills of m151C
 inline bool HasHit_unk(const FixedArray_unk<HitInfo_unk*, 8>& hits, HitInfo_unk* hit) {
-    for (unsigned int i = 0; i < hits.mSize; i++) {
+    for (unsigned int i = 0; i < hits.size(); i++) {
         if (hits.mData[i] == hit) {
             return true;
         }
@@ -654,8 +654,8 @@ int EnemyTrista::fn_8035DA94() {
         return 0;
     }
     float ratio = mStatus.m04 / mStatus.mParamB.m84;
-    TristaEvent_unk* e = m1540.mData;
-    for (unsigned int i = 0; i < m1540.mSize; i++) {
+    TristaEvent_unk* e = m1540.begin();
+    for (unsigned int i = 0; i < m1540.size(); i++) {
         if (lbl_8087F430->fn_80370A78(e->m00) == 0 && ratio <= e->m08) {
             return 1;
         }

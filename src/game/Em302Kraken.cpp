@@ -487,9 +487,9 @@ void Em302Kraken::vf50() {
 }
 
 void Em302Kraken::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         MtxPtr head = mMotion.GetNodeMtx_unk("head");
-        m624.mData[0].m04.mCenter = GetNodePos_unk(head) + m5A4;
+        m624[0].m04.mCenter = GetNodePos_unk(head) + m5A4;
     }
 }
 
@@ -879,7 +879,7 @@ void Em302Kraken::fn_802DB534() {
         lbl_8087F430->fn_80370AE4(0xC9, 1);
     }
     if (m14C4 == 20) {
-        CameraShake_unk* shake = &(lbl_8087F430)->mCamera.mShake;
+        CameraShake_unk* shake = &lbl_8087F430->mCamera.mShake;
         shake->mFrame = shake->mFrame % 2;
         shake->mLength = 120;
         shake->mWidth = 1.0f;

@@ -219,9 +219,9 @@ static inline void TashaUpdateEvent_unk(EnemyTasha* self) {
 }
 
 static inline void TashaStartEvent_unk(EnemyTasha* self) {
-    TashaEvent_unk* e = self->m1588.mData;
+    TashaEvent_unk* e = self->m1588.begin();
     unsigned int i = 0;
-    for (; i < self->m1588.mSize; i++) {
+    for (; i < self->m1588.size(); i++) {
         if (self->fn_805A49E4(&e->m00) == 0) {
             self->fn_805A4A1C(&e->m00, 1);
             self->m162C = i;
@@ -386,8 +386,8 @@ extern "C" SkillEffectManager* fn_80356FFC() {
 // inferred: keeps the hit points above the threshold of the next event (name invented)
 inline void EnemyTasha::ClampHp_unk() {
     int next = m1630 + 1;
-    if (next < (int)m1588.mSize) {
-        float min = (float)mStatus.mParamB.m84 * (m1588.mData[next].m10 - 0.01f);
+    if (next < (int)m1588.size()) {
+        float min = (float)mStatus.mParamB.m84 * (m1588[next].m10 - 0.01f);
         if (mStatus.m04 < min) {
             mStatus.m04 = min;
         }
@@ -1147,7 +1147,7 @@ int EnemyTasha::fn_8035AB78() {
         return 0;
     }
     float ratio = mStatus.m04 / (float)mStatus.mParamB.m84;
-    for (int i = m1588.mSize - 1; i >= 0; i--) {
+    for (int i = m1588.size() - 1; i >= 0; i--) {
         TashaEvent_unk& event = m1588[(unsigned int)i];
         if (fn_805A49E4(&event.m00) == 0 && ratio <= event.m10) {
             return 1;

@@ -401,7 +401,7 @@ void Em202ForestSpider::vf7C(int arg) {
 }
 
 void Em202ForestSpider::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         m624[0].m04.mRadius = 1.5f * m5B0;
         m624[0].m04.mCenter = mPos + m5A4;
         m624[0].m04.mCenter.y += 0.5f * m624[0].m04.mRadius;
@@ -1299,7 +1299,7 @@ void Em202ForestSpider::fn_80279280() {
             }
             atn::Vector3 from = t->m28.GetTrans_unk();
             atn::Vector3 to = from + t->m10;
-            for (GimmickCommon* g = (fn_80279790())->fn_80279788(); g != 0; g = g->fn_802797D4()) {
+            for (GimmickCommon* g = fn_80279790()->fn_80279788(); g != 0; g = g->fn_802797D4()) {
                 if (g->fn_80279798() == 1) {
                     atn::Vector3 a(from);
                     a.y = 0.0f;
@@ -1317,17 +1317,17 @@ void Em202ForestSpider::fn_80279280() {
                             GimmickMsg_unk msg;
                             msg.mType = 4;
                             g->vf40(&msg);
-                            (fn_801404F8())->fn_8004D124();
+                            fn_801404F8()->fn_8004D124();
                         }
                     }
                 }
             }
             atn::ColliResult_unk result;
-            if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, m1900, &mColli, 0) != 0) {
+            if (fn_801404F8()->fn_8004ED34(&result, &from, &to, m1900, &mColli, 0) != 0) {
                 if (result.m38 != 0 && fn_801A03F4(result.m38)) {
                     if (result.m38->fn_801A0400() == t->m88) {
                         t->m28.fn_801479E4(result.m10);
-                        (fn_800F7FA0())->fn_80239DAC(t, 100, 1);
+                        fn_800F7FA0()->fn_80239DAC(t, 100, 1);
                         t->m04 = 1;
                         t->m88->fn_8015C0C0((int)this, t->m0C);
                         fn_800C344C("SE_EM202_012", &t->m28.GetTrans_unk(), 0, -1, 1.0f);

@@ -560,7 +560,7 @@ int EnemyJill::fn_8032FBF4() {
         return 0;
     }
     float ratio = mStatus.m04 / (float)mStatus.mParamB.m84;
-    for (int i = m14EC.mSize - 1; i >= 0; i--) {
+    for (int i = m14EC.size() - 1; i >= 0; i--) {
         JillEvent_unk& event = m14EC[(unsigned int)i];
         if (fn_80121F00()->fn_80370A78(event.m00) == 0 && ratio <= event.m08) {
             return 1;
@@ -571,14 +571,14 @@ int EnemyJill::fn_8032FBF4() {
 
 
 void EnemyJill::fn_8032FD30() {
-    JillEvent_unk* e = m14EC.mData;
-    for (unsigned int i = 0; i < m14EC.mSize; i++) {
+    JillEvent_unk* e = m14EC.begin();
+    for (unsigned int i = 0; i < m14EC.size(); i++) {
         if (fn_80121F00()->fn_80370A78(e->m00) == 0) {
             fn_80121F00()->fn_80370AE4(e->m00, 1);
             m1570 = i;
             m15B0.fn_800CB5C8(20, 0);
             m15B4.mCount = 0;
-            if (m1570 + 1 == m14EC.mSize) {
+            if (m1570 + 1 == m14EC.size()) {
                 m1578 = 1;
             }
             break;

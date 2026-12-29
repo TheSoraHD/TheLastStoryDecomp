@@ -10,8 +10,6 @@
 #include <stdlib.h>
 #include <math.h>
 
-// inferred: bullets (as in gmk/LandMine.cpp)
-
 EnemySeaLizerd::EnemySeaLizerd(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(120), m14C0(0), m14C4(0), m14C8(2), m14CC(0), m14D0(0),
       m14D4(0), m14D8(0.0f, 0.0f, 0.0f), m14F0(0) {

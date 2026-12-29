@@ -53,7 +53,7 @@ inline void EnemyFieldMagician::PlayFieldEffect_unk(int index) {
     pos += FrontDir_unk(mRot) * 10.0f;
     pos.y += 15.0f;
     fn_80232B7C(&m15C0[0], 0);
-    (fn_800F7FA0())->fn_8023A8B4(&m15C0[index], 0, 0, pos, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+    fn_800F7FA0()->fn_8023A8B4(&m15C0[index], 0, 0, pos, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
 }
 
 EnemyFieldMagician::EnemyFieldMagician(atn::Task* parent, EnemyInfo_unk* info)

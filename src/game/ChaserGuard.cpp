@@ -71,7 +71,7 @@ ChaserGuard::ChaserGuard(atn::Task* parent, EnemyInfo_unk* info)
       m14F8(0), m14FC(0), m1500(1.0f), m1504(0), m1508(0), m1510(0.0f, 0.0f, 0.0f) {
     atn::Csv csv(info->m2C, strlen(info->m2C));
     for (const char* tok = csv.fn_8005B9CC(); tok != 0 && strcmp("", tok) != 0; tok = csv.fn_8005B9CC()) {
-        m14EC.push_back((lbl_8087F430->m10D8)->fn_803C17FC(fn_800DC12C(tok)));
+        m14EC.push_back(lbl_8087F430->m10D8->fn_803C17FC(fn_800DC12C(tok)));
     }
     m14DC = info->m04;
     m14E8 = info->m14;
@@ -81,7 +81,7 @@ ChaserGuard::ChaserGuard(atn::Task* parent, EnemyInfo_unk* info)
 
 ChaserGuard::~ChaserGuard() {
     if (lbl_8087FA20 != 0) {
-        (lbl_8087FA20->m258)->fn_804AAFCC(this);
+        lbl_8087FA20->m258->fn_804AAFCC(this);
     }
 }
 
@@ -195,7 +195,7 @@ void ChaserGuard::fn_8017D13C() {
             lbl_8087EEB0->fn_80063764((mPos + atn::Vector3(0.0f, 5.0f, 0.0f)),
                 (m14B8 + atn::Vector3(0.0f, 5.0f, 0.0f)), 0.0f, ToArgb_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)));
             lbl_8087EEB0->fn_80063764((mPos + atn::Vector3(0.0f, 5.0f, 0.0f)),
-                (lbl_8087F430->m10D8->m98.mData[mC58.m0C.mPointB - 1].mPos + atn::Vector3(0.0f, 5.0f, 0.0f)), 0.0f,
+                (lbl_8087F430->m10D8->m98[mC58.m0C.mPointB - 1].mPos + atn::Vector3(0.0f, 5.0f, 0.0f)), 0.0f,
                 ToArgb_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)));
             lbl_8087EEB0->fn_80062C8C(12, mPos.x, mPos.y, mPos.z, 0.0f, lbl_8087F0A8->m4DC.mHearWalk, 10.0f,
                         ToArgb_unk(Color4f_unk(0.5f, 0.5f, 0.0f, 1.0f)));
@@ -395,7 +395,7 @@ void ChaserGuard::fn_8017F348() {
 
 // inferred: marks a chara on the minimap of the town (m258, name invented)
 inline void MarkChara_unk(CharaTask* chara, const atn::Color& color) {
-    (lbl_8087FA20->m258)->fn_804AAD68(chara, &color);
+    lbl_8087FA20->m258->fn_804AAD68(chara, &color);
 }
 
 void ChaserGuard::fn_8017F4A0(int state) {
@@ -413,7 +413,7 @@ void ChaserGuard::fn_8017F4A0(int state) {
         }
         GameUI* player = lbl_8087F490;
         if (player != 0) {
-            player->fn_803E3BE8((lbl_8087F430->m10D8)->fn_803CC6B4(0x2714), 0, 10.0f);
+            player->fn_803E3BE8(lbl_8087F430->m10D8->fn_803CC6B4(0x2714), 0, 10.0f);
         }
         break;
     }
@@ -426,7 +426,7 @@ void ChaserGuard::fn_8017F4A0(int state) {
         mC58.m0C.fn_801255C8();
         GameUI* player = lbl_8087F490;
         if (player != 0 && lbl_8087F098->mState != 0 && m14B0 == 4) {
-            player->fn_803E3BE8((lbl_8087F430->m10D8)->fn_803CC6B4(0x2715), 0, 10.0f);
+            player->fn_803E3BE8(lbl_8087F430->m10D8->fn_803CC6B4(0x2715), 0, 10.0f);
         }
         break;
     }
@@ -437,7 +437,7 @@ void ChaserGuard::fn_8017F4A0(int state) {
             m580 = 0.0f;
             m584 = 0.0f;
             GameUI* player = lbl_8087F490;
-            player->fn_803E3BE8((lbl_8087F430->m10D8)->fn_803CC6B4(0x2717), 0, 10.0f);
+            player->fn_803E3BE8(lbl_8087F430->m10D8->fn_803CC6B4(0x2717), 0, 10.0f);
         } else {
             m150C = lbl_8087F098->mCatcher;
             m1510 = mPos;
@@ -503,9 +503,9 @@ void ChaserGuard::fn_8017F4A0(int state) {
         GameUI* player = lbl_8087F490;
         if (player != 0) {
             if (m14B0 == 3) {
-                player->fn_803E3BE8((lbl_8087F430->m10D8)->fn_803CC6B4(0x2712), 0, 10.0f);
+                player->fn_803E3BE8(lbl_8087F430->m10D8->fn_803CC6B4(0x2712), 0, 10.0f);
             } else {
-                player->fn_803E3BE8((lbl_8087F430->m10D8)->fn_803CC6B4(0x2711), 0, 10.0f);
+                player->fn_803E3BE8(lbl_8087F430->m10D8->fn_803CC6B4(0x2711), 0, 10.0f);
             }
         }
         break;

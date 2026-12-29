@@ -604,7 +604,7 @@ void Em203GreaterDaemon::vf50() {
 }
 
 void Em203GreaterDaemon::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         unsigned int i = 0;
         m624[i].m04.mRadius = 25.0f;
         m624[i].m04.mCenter = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("tail"))->GetTrans_unk();
@@ -739,9 +739,9 @@ void Em203GreaterDaemon::fn_8028AFD8(int moving) {
     }
     if (m58C == 7) {
         GameScene* t1 = lbl_8087F430->m10D8;
-        int a = (t1)->fn_803C1560(&m152C->mPos, fn_80179D44(), 0, 2, 1, -1.0f);
+        int a = t1->fn_803C1560(&m152C->mPos, fn_80179D44(), 0, 2, 1, -1.0f);
         GameScene* t2 = lbl_8087F430->m10D8;
-        int b = (t2)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 2, 1, -1.0f);
+        int b = t2->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 2, 1, -1.0f);
         ids[1] = m1504;
         ids[0] = m1508;
         ids[2] = Next_unk(lbl_8087F430->m10D8, ids[1], b);
@@ -755,9 +755,9 @@ void Em203GreaterDaemon::fn_8028AFD8(int moving) {
         }
     } else if (m58C == 8) {
         GameScene* t3 = lbl_8087F430->m10D8;
-        int a = (t3)->fn_803C1560(&m152C->mPos, fn_80179D44(), 0, 1, 1, -1.0f);
+        int a = t3->fn_803C1560(&m152C->mPos, fn_80179D44(), 0, 1, 1, -1.0f);
         GameScene* t4 = lbl_8087F430->m10D8;
-        int b = (t4)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 1, 1, -1.0f);
+        int b = t4->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 1, 1, -1.0f);
         ids[1] = m1504;
         ids[0] = m1508;
         ids[2] = Next_unk(lbl_8087F430->m10D8, ids[1], b);
@@ -772,7 +772,7 @@ void Em203GreaterDaemon::fn_8028AFD8(int moving) {
     }
     atn::Vector3 points[4];
     for (int i = 0; i < 4; i++) {
-        points[i].Assign_unk(lbl_8087F430->m10D8->m98.mData[ids[i] - 1].mPos);
+        points[i].Assign_unk(lbl_8087F430->m10D8->m98[ids[i] - 1].mPos);
     }
     if (moving) {
         (points[2] - points[1]).Length_unk();
@@ -795,8 +795,8 @@ void Em203GreaterDaemon::fn_8028AFD8(int moving) {
     if (m1990 != 0) {
         const atn::Vector3* pos = &m14B0->mPos;
         GameScene* t5 = lbl_8087F430->m10D8;
-        int point = (t5)->fn_803C1560(pos, fn_80179D44(), 0, 1, 1, -1.0f);
-        lbl_8087EEB0->fn_80063D3C(lbl_8087F430->m10D8->m98.mData[point - 1].mPos, 10.0f, 10000.0f, 0xFF0000FF);
+        int point = t5->fn_803C1560(pos, fn_80179D44(), 0, 1, 1, -1.0f);
+        lbl_8087EEB0->fn_80063D3C(lbl_8087F430->m10D8->m98[point - 1].mPos, 10.0f, 10000.0f, 0xFF0000FF);
     }
 }
 
@@ -937,7 +937,7 @@ void Em203GreaterDaemon::fn_8028BFE0() {
         }
     } else if (m14B4 == 1) {
         GameScene* table = lbl_8087F430->m10D8;
-        if (m150C == (table)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 2, 1, -1.0f) && m1514 > m1518) {
+        if (m150C == table->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 2, 1, -1.0f) && m1514 > m1518) {
             if (m14C8 != 0) {
                 SetFlagOnce_unk(0x14);
             } else {
@@ -945,8 +945,8 @@ void Em203GreaterDaemon::fn_8028BFE0() {
                 m14B4 = 2;
                 m1514 = 0.0f;
                 GameScene* table2 = lbl_8087F430->m10D8;
-                int index = (table2)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
-                gs::MovePoint& point = table2->m98.mData[index];
+                int index = table2->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
+                gs::MovePoint& point = table2->m98[index];
                 m151C = point.mPos - mPos;
                 m1528 = atn::WrapAngle_unk((m1978 - m1530->mPos).ToRotationZ_unk().y - mRot.y);
                 return;
@@ -963,8 +963,8 @@ void Em203GreaterDaemon::fn_8028BFE0() {
             lbl_8087F3C0->fn_80239DAC(this, -2, 1);
             mRot.y = (m1978 - mPos).GetNormalize().ToRotation_unk().y;
             GameScene* table = lbl_8087F430->m10D8;
-            int index = (table)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
-            mPos = table->m98.mData[index].mPos;
+            int index = table->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
+            mPos = table->m98[index].mPos;
         } else {
             mPos += Part_unk(m151C, length);
             mRot.y += m1528 / length;
@@ -1046,14 +1046,14 @@ void Em203GreaterDaemon::fn_8028CB38() {
             if (m154C == 0) {
                 m154C = 1;
                 m1548 = 0;
-                (fn_800F7FA0())->fn_80239DAC(this, 1000, 1);
+                fn_800F7FA0()->fn_80239DAC(this, 1000, 1);
                 fn_800F7FA8(fn_800F7FA0(), this, 1000);
-                (fn_800F7FA0())->fn_8023A680(&m1568, -1, 5, &m1580, 0, 0, 0, 0, -1, 1, 1.0f);
+                fn_800F7FA0()->fn_8023A680(&m1568, -1, 5, &m1580, 0, 0, 0, 0, -1, 1, 1.0f);
             }
         } else if (m154C != 0) {
             m154C = 0;
             m1548 = 0;
-            (fn_800F7FA0())->fn_80239DAC(this, 1000, 1);
+            fn_800F7FA0()->fn_80239DAC(this, 1000, 1);
         }
         if (m154C != 0) {
             float t = (mMotion.GetMotionFrame(0) - 75.0f) / 75.0f;
@@ -1070,7 +1070,7 @@ void Em203GreaterDaemon::fn_8028CB38() {
                 from = pos;
                 to = from + dir * 1000.0f;
                 atn::ColliResult_unk result;
-                if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
+                if (fn_801404F8()->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
                     atn::Vector3 hit(result.m04);
                     fn_8013A194()->fn_800FAB80(this, m14D0, m1550, &hit, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
                 }
@@ -1456,9 +1456,9 @@ void Em203GreaterDaemon::fn_8028F560() {
     fn_8016E970(3);
     PlayMotion_unk(0x142, 0, 0, 1.0f);
     GameScene* table = lbl_8087F430->m10D8;
-    m1504 = (table)->fn_803C1560(&m152C->mPos, fn_80179D44(), 0, 2, 1, -1.0f);
+    m1504 = table->fn_803C1560(&m152C->mPos, fn_80179D44(), 0, 2, 1, -1.0f);
     table = lbl_8087F430->m10D8;
-    m1508 = (table)->fn_803C1560(&m152C->mPos, fn_80179D44(), 0, 2, 1, -1.0f);
+    m1508 = table->fn_803C1560(&m152C->mPos, fn_80179D44(), 0, 2, 1, -1.0f);
     m151C = m152C->mPos - mPos;
     mRot.y = (m1978 - mPos).GetNormalize().ToRotation_unk().y;
     m1528 = -1.5707964f;
@@ -1775,7 +1775,7 @@ void Em203GreaterDaemon::fn_802915F4(CharaTask* chara, int index, int kind) {
     atn::Vector3 target = GetNodePos_unk(chara->GetModel_unk()->GetNodeMtx_unk("spine1"));
     m1674[index].m70 = chara;
     m1674[index].m00 = target - head;
-    PSVECNormalize(&m1674[index].m00, &m1674[index].m00);
+    m1674[index].m00.Normalize_unk();
     m1674[index].m00 *= 30.0f;
     m1674[index].m0C.SetIdentity();
     MulRotZYX_unk(m1674[index].m0C, m1674[index].m00.ToRotation_unk());

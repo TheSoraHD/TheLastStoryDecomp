@@ -538,7 +538,7 @@ void Em205Ogre::fn_802B98B0() {
     atn::Vector3 head;
     int neck = mMotion.GetNodeNoByName("neck", 0);
     if (neck > -1) {
-        atn::VecAssign_unk(head, GetNodePos_unk(mMotion.mMtx.mNodes.mData[neck].m));
+        atn::VecAssign_unk(head, GetNodePos_unk(mMotion.mMtx.mNodes[neck].m));
         head.y -= 1.0f;
     } else {
         atn::VecAssign_unk(head, top);
@@ -591,21 +591,21 @@ void Em205Ogre::vf50() {
 }
 
 void Em205Ogre::vf54() {
-    if (m624.mSize < 2) {
+    if (m624.size() < 2) {
         return;
     }
-    m624.mData[0].m04.mRadius = mColli.m54;
-    m624.mData[0].m04.mCenter = mColli.m3C;
-    m624.mData[1].m04.mRadius = 0.5f * mColli.m54;
-    m624.mData[1].m04.mCenter = mColli.m48;
-    m624.mData[1].m04.mCenter.y += 0.5f * mColli.m54;
+    m624[0].m04.mRadius = mColli.m54;
+    m624[0].m04.mCenter = mColli.m3C;
+    m624[1].m04.mRadius = 0.5f * mColli.m54;
+    m624[1].m04.mCenter = mColli.m48;
+    m624[1].m04.mCenter.y += 0.5f * mColli.m54;
 }
 
 int Em205Ogre::vfB0(atn::Vector3* out) {
     if (m58C == 2) {
         return 0;
     }
-    *out = m624.mData[1].m04.mCenter;
+    *out = m624[1].m04.mCenter;
     return 1;
 }
 

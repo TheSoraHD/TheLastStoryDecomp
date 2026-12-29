@@ -675,7 +675,7 @@ void Em204MulueMp::fn_802B4B08() {
         SetCapsule_unk(m17F8, a, b, r);
     }
 }void Em204MulueMp::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
         m624[0].m04.mRadius = 1.5f * m5B0;
         m624[0].m04.mCenter = pos + m5A4;
@@ -817,7 +817,7 @@ void Em204MulueMp::fn_802B5DA4() {
         int done = 0;
         if (m14DC == 0) {
             if (m14E0 > 60) {
-                int n = m154C.mSize;
+                int n = m154C.size();
                 m14E0 = 0;
                 m14DC = 1;
                 if (n >= 1) {
@@ -881,7 +881,7 @@ void Em204MulueMp::fn_802B6104() {
         int done = 0;
         if (m14DC == 0) {
             if (m14E0 > 60) {
-                int n = m154C.mSize;
+                int n = m154C.size();
                 m14E0 = 0;
                 m14DC = 1;
                 if (n >= 1) {

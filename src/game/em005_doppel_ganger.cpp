@@ -611,12 +611,12 @@ void Em005DoppelGanger::vf10() {
 
 void Em005DoppelGanger::vf54() {
     CharaTask::vf54();
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         if (m14BC == 0) {
-            m624.mData[0].m04.mRadius = 5.0f;
-            m624.mData[0].m04.mCenter += sSphereOffset_unk * -3.0f;
+            m624[0].m04.mRadius = 5.0f;
+            m624[0].m04.mCenter += sSphereOffset_unk * -3.0f;
         } else {
-            m624.mData[0].m04.mRadius = 5.0f;
+            m624[0].m04.mRadius = 5.0f;
         }
     }
 }

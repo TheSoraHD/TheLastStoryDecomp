@@ -281,7 +281,7 @@ void Em204BigMulue::vf10() {
             }
             if (fn_800A555C(lbl_8087EF70, 0, 4) != 0) {
                 m14BC = 5;
-                pos = m624.mData[0].m04.mCenter;
+                pos = m624[0].m04.mCenter;
                 pos.y += 18.0f;
                 m1A48 = player->mPos;
                 PlayerState_unk state(1);
@@ -375,13 +375,13 @@ void Em204BigMulue::vf50() {
 }
 
 void Em204BigMulue::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         for (unsigned int i = 0; i < m1A34.size(); i++) {
-            m624.mData[i].m04.mRadius = m5B0 * m1A34[i].mScale;
-            m624.mData[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk(m1A34[i].mNode.data()));
+            m624[i].m04.mRadius = m5B0 * m1A34[i].mScale;
+            m624[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk(m1A34[i].mNode.data()));
         }
         if (m58C == 11) {
-            m624.mData[1].m04.mCenter.y -= 8.0f;
+            m624[1].m04.mCenter.y -= 8.0f;
         }
     }
 }
@@ -418,8 +418,8 @@ void Em204BigMulue::fn_802AE954() {
                 int hit = 0;
                 for (unsigned int i = 0; i < m1A34.size(); i++) {
                     CharaTask::Sphere_unk c;
-                    c.mCenter = m624.mData[i].m04.mCenter;
-                    c.mRadius = m624.mData[i].m04.mRadius;
+                    c.mCenter = m624[i].m04.mCenter;
+                    c.mRadius = m624[i].m04.mRadius;
                     if (fn_80051A88(&s, &c.mCenter)) {
                         hit = 1;
                         break;
@@ -438,7 +438,7 @@ void Em204BigMulue::fn_802AE954() {
 atn::Vector3 Em204BigMulue::vf64(int center) {
     atn::Vector3 r(mPos);
     if (center == 0) {
-        r = m624.mData[3].m04.mCenter;
+        r = m624[3].m04.mCenter;
     } else {
         r = mPos;
     }
@@ -868,11 +868,11 @@ void Em204BigMulue::vf108() {
         return;
     }
     fn_802B1B08(0);
-    (fn_801404F8())->fn_8004D124();
+    fn_801404F8()->fn_8004D124();
     fn_8013CB68(rot, 1, dist, m568 * speed);
     if (m1A44 != 0) {
         fn_802B1B08(1);
-        (fn_801404F8())->fn_8004D124();
+        fn_801404F8()->fn_8004D124();
     }
 }
 
@@ -910,7 +910,7 @@ int Em204BigMulue::fn_802B0430(int state, float* over) {
     dir += mPos;
     from.y += 15.0f;
     dir.y += 15.0f;
-    if ((fn_801404F8())->fn_8004ED34(&res, &from, &dir, fn_80179D44() | 0x80000000, 0, 0) != 0) {
+    if (fn_801404F8()->fn_8004ED34(&res, &from, &dir, fn_80179D44() | 0x80000000, 0, 0) != 0) {
         dist = (res.m10 - mPos).LengthSq_unk();
         if (dist < (float)near) {
             result = -1;

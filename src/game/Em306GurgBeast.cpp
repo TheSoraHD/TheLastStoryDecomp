@@ -175,7 +175,7 @@ static inline void UpdateColli_unk(Em306GurgBeast* self) {
     atn::Vector3 top;
     int index = self->mMotion.GetNodeNoByName("tail", 0);
     if (index > -1) {
-        MtxPtr tail = self->mMotion.mMtx.mNodes.mData[index].m;
+        MtxPtr tail = self->mMotion.mMtx.mNodes[index].m;
         atn::VecAssign_unk(top, GetNodePos_unk(tail));
         top.y -= 1.0f;
     } else {
@@ -251,11 +251,11 @@ int Em306GurgBeast::vf10C(HitMsg_unk* msg) {
     if (m1548 != 0) {
         if (m14E8 != 0) {
             msg->m04 = m14E8;
-            (m14E8)->vf3C(msg, 1);
+            m14E8->vf3C(msg, 1);
             m1558--;
         } else if (m152C != 0) {
             msg->m04 = m152C;
-            (m152C)->vf3C(msg, 1);
+            m152C->vf3C(msg, 1);
             if (m154C != 0) {
                 m1554--;
             }
@@ -693,16 +693,16 @@ void Em306GurgBeast::vf108() {
         }
         if (frame <= 57.0f) {
             float k = 2.0175438f;
-            float scale = (fn_802F0990())->fn_802F0988();
+            float scale = fn_802F0990()->fn_802F0988();
             atn::Vector3 move = m14D8 * k;
             move *= scale;
             atn::ColliResult_unk result;
-            (fn_801404F8())->fn_8004D388(&result, &m614, &move, 0x80, &mColli, 0, m620);
+            fn_801404F8()->fn_8004D388(&result, &m614, &move, 0x80, &mColli, 0, m620);
             mPos = result.m10;
             mPos -= m5A4;
             mPos.y -= m620;
             if ((result.m3C & 1) != 1) {
-                m14D8.y += (fn_800F52F8())->fn_802F0998();
+                m14D8.y += fn_800F52F8()->fn_802F0998();
             } else {
                 m14D8.y = 0.0f;
             }

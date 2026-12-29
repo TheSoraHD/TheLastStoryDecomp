@@ -742,7 +742,7 @@ void Em403WarLion::vf20() {
     atn::Vector3 b;
     int tail = mMotion.GetNodeNoByName("tale", 0);
     if (tail > -1) {
-        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.mMtx.mNodes.mData[tail].m));
+        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.mMtx.mNodes[tail].m));
         b.y -= 1.0f;
     } else {
         atn::VecAssign_unk(b, a);
@@ -793,11 +793,11 @@ void Em403WarLion::vf50() {
 }
 
 void Em403WarLion::vf54() {
-    if (m624.mSize != 0) {
-        m624.mData[0].m04.mRadius = mColli.m54;
-        m624.mData[0].m04.mCenter = mColli.m3C;
-        m624.mData[1].m04.mRadius = mColli.m54;
-        m624.mData[1].m04.mCenter = mColli.m48;
+    if (m624.size() != 0) {
+        m624[0].m04.mRadius = mColli.m54;
+        m624[0].m04.mCenter = mColli.m3C;
+        m624[1].m04.mRadius = mColli.m54;
+        m624[1].m04.mCenter = mColli.m48;
     }
 }
 
@@ -831,7 +831,7 @@ void Em403WarLion::fn_803267E8() {
                     atn::Vector3 from(mPos);
                     from.y += 10.0f;
                     atn::Vector3 to = from + d.GetNormalize() * 500.0f;
-                    if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
+                    if (fn_801404F8()->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
                         result.m04 -= d.GetNormalize() * m620;
                         if ((result.m04 - from).Length_unk() > 80.0f) {
                             m1500 = result.m04;
@@ -851,7 +851,7 @@ void Em403WarLion::fn_803267E8() {
                     atn::Vector3 from(mPos);
                     from.y += 10.0f;
                     atn::Vector3 to = from + d.GetNormalize() * 500.0f;
-                    if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
+                    if (fn_801404F8()->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
                         result.m04 -= d.GetNormalize() * m620;
                         if ((result.m04 - from).Length_unk() > 60.0f) {
                             m1500 = result.m04;
@@ -902,7 +902,7 @@ void Em403WarLion::fn_803267E8() {
                 from.y += 10.0f;
                 atn::Vector3 to(target);
                 to.y += 10.0f;
-                if ((fn_801404F8())->fn_8004ECC0(0, &from, &to, 0x80000000, &mColli, 0) == 0) {
+                if (fn_801404F8()->fn_8004ECC0(0, &from, &to, 0x80000000, &mColli, 0) == 0) {
                     m14CC = 4;
                     fn_80327A64();
                 }

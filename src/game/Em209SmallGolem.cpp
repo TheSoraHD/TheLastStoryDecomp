@@ -386,7 +386,7 @@ void Em209SmallGolem::vf50() {
 }
 
 void Em209SmallGolem::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         m624[0].m04.mRadius = m5B0;
         m624[0].m04.mCenter = mPos + m5A4;
         m624[0].m04.mCenter.y += m624[0].m04.mRadius;

@@ -222,7 +222,7 @@ atn::Vector3 Em206CocoonMp::vf64(int center) {
     if (center == 0) {
         result = mPos;
     } else if (m1900 != 0) {
-        result = m624.mData[1].m04.mCenter;
+        result = m624[1].m04.mCenter;
     }
     return result;
 }
@@ -386,7 +386,7 @@ void Em206CocoonMp::vf104() {
                 }
                 slots->m128[slots->fn_80108378(p)] = 0.2f;
             }
-            for (EnemyTask* e = (fn_801A03E0())->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
+            for (EnemyTask* e = fn_801A03E0()->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
                 if (!e->fn_8013A158()) {
                     if (e != mC58.mC4) {
                         list.push_back(e);
@@ -406,7 +406,7 @@ void Em206CocoonMp::vf104() {
         for (CharaTask* p = fn_802A36B0(fn_8000D9E8()); p != 0; p = fn_802A4094(p)) {
             slots->m128[slots->fn_80108378(p)] = 1.0f;
         }
-        for (EnemyTask* e = (fn_801A03E0())->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
+        for (EnemyTask* e = fn_801A03E0()->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
             if (!e->fn_8013A158()) {
                 slots->m128[slots->fn_80108378(e)] = 1.0f;
             }
@@ -437,19 +437,19 @@ void Em206CocoonMp::vf50() {
 }
 
 void Em206CocoonMp::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         for (int i = 0; i < 3; i++) {
             if (i == 0) {
-                m624.mData[i].m04.mCenter = mPos - FrontDir_unk(mRot) * 3.0f;
-                m624.mData[i].m04.mCenter.y += 0.5f * sSpheres_unk[i].mRadius;
+                m624[i].m04.mCenter = mPos - FrontDir_unk(mRot) * 3.0f;
+                m624[i].m04.mCenter.y += 0.5f * sSpheres_unk[i].mRadius;
             } else {
                 MtxPtr a = mMotion.GetNodeMtx_unk(sSpheres_unk[i].mNode);
                 MtxPtr b = mMotion.GetNodeMtx_unk(sSpheres_unk[i].mNode2);
                 if (a != 0) {
                     if (b != 0) {
-                        m624.mData[i].m04.mCenter = LerpTo_unk(GetNodePos_unk(a), GetNodePos_unk(b), 0.6f);
+                        m624[i].m04.mCenter = LerpTo_unk(GetNodePos_unk(a), GetNodePos_unk(b), 0.6f);
                     } else {
-                        m624.mData[i].m04.mCenter = GetNodePos_unk(a);
+                        m624[i].m04.mCenter = GetNodePos_unk(a);
                     }
                 }
             }

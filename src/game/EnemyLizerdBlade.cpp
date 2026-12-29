@@ -9,8 +9,6 @@
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
 
-// inferred: bullets (as in gmk/LandMine.cpp)
-
 // inferred: frame time (name invented)
 static inline float GetFrameTime_unk() {
     return lbl_8087EFA8->m3A4;

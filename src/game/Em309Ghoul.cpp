@@ -493,7 +493,7 @@ void Em309Ghoul::vf50() {
 }
 
 void Em309Ghoul::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         m624[0].m04.mRadius = 10.0f;
         m624[0].m04.mCenter = mPos + m5A4;
         m624[0].m04.mCenter.y += m624[0].m04.mRadius;
@@ -516,7 +516,7 @@ atn::Vector3 Em309Ghoul::vf64(int center) {
     } else if (lbl_8087F430->fn_80370A78(0xA1) == 0) {
         result = mPos;
     } else {
-        result = m624.mData[1].m04.mCenter;
+        result = m624[1].m04.mCenter;
     }
     return result;
 }
@@ -1520,7 +1520,7 @@ void Em309Ghoul::fn_803041C8() {
                 mPos = m1518->mPos;
                 mRot.x = 0.0f;
                 fn_80301200();
-                (fn_800F7FA0())->fn_80239DAC(this, 400, 1);
+                fn_800F7FA0()->fn_80239DAC(this, 400, 1);
                 fn_80121F00()->fn_80370AE4(0xA4, 0);
             }
         } else if (m1624 == 1) {
@@ -1565,7 +1565,7 @@ void Em309Ghoul::fn_803041C8() {
 
 // inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em202_01_BSpider.cpp)
 static inline gs::WarpPoint* GhoulFindPlace_unk(GameScene* table, int id) {
-    for (unsigned int i = 0; i < table->m78.mSize; i++) {
+    for (unsigned int i = 0; i < table->m78.size(); i++) {
         gs::WarpPoint* data = table->m78.mData;
         if (data[i].mId == id) {
             return &data[i];

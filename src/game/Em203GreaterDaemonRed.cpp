@@ -335,7 +335,7 @@ inline int Em203GreaterDaemonRed::SelectHover_unk() {
     // codegen: local that nobody reads (numbers of the array and the offset, r28/r29)
     gs::WarpPoint*& point = m1564[far];
     GameScene* table = TableOf_unk(lbl_8087F430);
-    int index = (table)->fn_803C1560(&AtR_unk(m1564.begin(), far)->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
+    int index = table->fn_803C1560(&AtR_unk(m1564.begin(), far)->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
     m1540 = &table->m98[index];
     if (m153C == 0 || m1540 == 0 || m153C == m1540) {
         return 0;
@@ -658,7 +658,7 @@ void Em203GreaterDaemonRed::vf50() {
 }
 
 void Em203GreaterDaemonRed::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         unsigned int i = 0;
         m624[i].m04.mRadius = 25.0f;
         m624[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("tail"));
@@ -724,7 +724,7 @@ void Em203GreaterDaemonRed::fn_80296268() {
         fn_8029A788();
     } else if (m14C4 == 2) {
         int skill = 0;
-        if (m1504[0].mSize != 0) {
+        if (m1504[0].size() != 0) {
             switch (m1504[0].mData[m151C]) {
             case 1:
                 m15B4 = m14F4[m14C8];
@@ -748,7 +748,7 @@ void Em203GreaterDaemonRed::fn_80296268() {
                 break;
             }
             m151C++;
-            if (m151C >= (int)m1504[0].mSize) {
+            if (m151C >= (int)m1504[0].size()) {
                 m151C = 0;
             }
             skill = m1504[0].mData[m151C];
@@ -994,9 +994,9 @@ void Em203GreaterDaemonRed::fn_8029795C() {
                 m14B8 = 0;
             }
         } else if (m14B4 == 3) {
-            if (m1690 * m1694 >= (int)m15D4.mSize && m14B8 % m16A0 == 0) {
+            if (m1690 * m1694 >= (int)m15D4.size() && m14B8 % m16A0 == 0) {
                 DaemonThunder_unk thunder;
-                if (m15D4.mSize == 0) {
+                if (m15D4.size() == 0) {
                     thunder.mPos = m14B0->mPos;
                     thunder.mFrame = m15E0;
                 } else {
@@ -1012,15 +1012,15 @@ void Em203GreaterDaemonRed::fn_8029795C() {
                     pos.z += step * (float)z;
                     atn::VecAssign_unk(thunder.mPos, pos);
 thunder.mFrame = m15E0;
-                    fn_80232B7C(this, m15D4.mSize + 999);
-                    const atn::Vector3& last = m15D4[m15D4.mSize - 1].mPos;
+                    fn_80232B7C(this, m15D4.size() + 999);
+                    const atn::Vector3& last = m15D4[m15D4.size() - 1].mPos;
                     atn::EffectManager* effects = lbl_8087F3C0;
                     effects->fn_8023A8B4(&m15E4, 0, 0, last, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
                     fn_800C31F4("SE_SP016_001", 0, -1, 1.0f);
                 }
                 m15D4.push_back(thunder);
             }
-            if (m15D4.mSize != 0 && m1690 % m15D4.mSize == 0 && m14B8 > m16A0) {
+            if (m15D4.size() != 0 && m1690 % m15D4.size() == 0 && m14B8 > m16A0) {
                 m14B8 = 0;
                 m14B4 = 2;
             }
@@ -1041,7 +1041,7 @@ thunder.mFrame = m15E0;
             }
         }
     }
-    for (unsigned int i = 0; i < m15D4.mSize; i++) {
+    for (unsigned int i = 0; i < m15D4.size(); i++) {
         if (m15E0 == m169C + m15D4[i].mFrame) {
             lbl_8087F3C0->fn_80239DAC(this, i + 1000, 1);
             BattleTask* effect = lbl_8087F048;
@@ -1056,7 +1056,7 @@ thunder.mFrame = m15E0;
         }
     }
     int max = m1690 * m1694;
-    if ((int)m15D4.mSize >= max && m15E0 >= m169C + m15D4[max - 1].mFrame + 30) {
+    if ((int)m15D4.size() >= max && m15E0 >= m169C + m15D4[max - 1].mFrame + 30) {
         for (unsigned int i = 0; i < m15D4.mSize; i++) {
             lbl_8087F3C0->fn_80239DAC(this, i + 2000, 1);
             lbl_8087F3C0->fn_80239DAC(this, i + 1000, 0);
@@ -1563,7 +1563,7 @@ int Em203GreaterDaemonRed::fn_8029B704() {
             fn_800C344C("SE_MB003_003", &pos, 0, -1, 1.0f);
         }
     }
-    for (unsigned int i = 0; i < m15A8.mSize; i++) {
+    for (unsigned int i = 0; i < m15A8.size(); i++) {
         if (m1580 == m15A8[i].mFrame) {
             ShakeCamera_unk(lbl_8087F430, 1, 0.2f, 0.1f);
         }
@@ -1643,8 +1643,8 @@ int Em203GreaterDaemonRed::fn_8029C564(int arg) {
         }
     }
     GameScene* table = TableOf_unk(lbl_8087F430);
-    int index = (table)->fn_803C1560(&m1564[nearest]->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
-    m153C = &table->m98.mData[index];
+    int index = table->fn_803C1560(&m1564[nearest]->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
+    m153C = &table->m98[index];
     return 1;
 }
 

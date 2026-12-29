@@ -278,7 +278,7 @@ int QuadrupedTask::fn_80567424(CharaTask* target) {
         d.Length_unk();
     }
     if (target->mC58.m00 == 0) {
-        walker.mDestPoint = (table)->fn_803C1560(&target->mPos, target->fn_80179D44(), 0, 0, 1, -1.0f);
+        walker.mDestPoint = table->fn_803C1560(&target->mPos, target->fn_80179D44(), 0, 0, 1, -1.0f);
     }
     if (target->mC58.mC0 >= 1) {
         if (target->mC58.mDone_unk) {
@@ -691,7 +691,7 @@ void QuadrupedTask::vf20() {
     atn::Vector3 b;
     int tail = mMotion.GetNodeNoByName("tale", 0);
     if (tail > -1) {
-        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.mMtx.mNodes.mData[tail].m));
+        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.mMtx.mNodes[tail].m));
         b.y -= 1.0f;
     } else {
         atn::VecAssign_unk(b, a);

@@ -421,7 +421,7 @@ void Em303KrakenFootMp::fn_802E7740() {
     switch (m14E4) {
     case 0:
         if (m14E0 > 30) {
-            atn::Vector3 d = (m14F4)->mPos - mPos;
+            atn::Vector3 d = m14F4->mPos - mPos;
             d.y = 0.0f;
             if (d.Length_unk() < 30.0f) {
                 SetState_unk(8);

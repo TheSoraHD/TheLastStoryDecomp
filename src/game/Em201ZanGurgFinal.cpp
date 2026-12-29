@@ -229,16 +229,16 @@ void Em201ZanGurgFinal::vf10() {
     if (m14EC > 0) {
         mStatus.m228 = 0.0f;
         if (--m14EC == 0) {
-            (fn_800F7FA0())->fn_80239DAC(&m15AC, 0, 1);
+            fn_800F7FA0()->fn_80239DAC(&m15AC, 0, 1);
             fn_800F7FA8(fn_800F7FA0(), &m15A0, 0);
-            (fn_800F7FA0())->fn_800F84D0(2);
+            fn_800F7FA0()->fn_800F84D0(2);
             fn_8026607C(fn_800F7FA0(), &m15A0, &mMotion, 1);
-            (fn_800F7FA0())->fn_800F84D0(0);
+            fn_800F7FA0()->fn_800F84D0(0);
         }
     }
     if (m14F0 > 0 && --m14F0 == 0) {
         if (m58C == 6) {
-            (fn_800F7FA0())->fn_80239DAC(this, 1000, 0);
+            fn_800F7FA0()->fn_80239DAC(this, 1000, 0);
         } else {
             m14F0 = 1;
         }
@@ -286,7 +286,7 @@ void Em201ZanGurgFinal::vf10() {
         }
     } else {
         if (m1650 == 0 && m14C0 == 1 && --m1654 < 0) {
-            (fn_800F7FA0())->fn_80239DAC(this, 200, 1);
+            fn_800F7FA0()->fn_80239DAC(this, 200, 1);
             fn_800F7FA8(fn_800F7FA0(), this, 200);
             fn_8026607C(fn_800F7FA0(), &m15C4, &mMotion, 1);
             m1650 = 1;
@@ -555,8 +555,8 @@ void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
                 fn_802657FC(this, 0);
                 fn_8026AF24();
             }
-            (fn_800F7FA0())->fn_80239DAC(this, 100, 0);
-            (fn_800F7FA0())->fn_80239DAC(this, 101, 1);
+            fn_800F7FA0()->fn_80239DAC(this, 100, 0);
+            fn_800F7FA0()->fn_80239DAC(this, 101, 1);
         } else if (m560 == 20) {
             mRot.y = (-msg->m28).ToRotation_unk().y;
             fn_800F7FA8(fn_800F7FA0(), 0, 0);
@@ -566,8 +566,8 @@ void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
                 fn_8026AF24();
                 mFlag5 = 1;
                 m164C = 10;
-                (fn_800F7FA0())->fn_80239DAC(this, 100, 0);
-                (fn_800F7FA0())->fn_80239DAC(this, 101, 1);
+                fn_800F7FA0()->fn_80239DAC(this, 100, 0);
+                fn_800F7FA0()->fn_80239DAC(this, 101, 1);
             } else if (msg->mAttacker != 0 && ++m1504 >= 2) {
                 if (msg->m44 == 0) {
                     msg->mAttacker->vf7C(1);
@@ -647,7 +647,7 @@ void Em201ZanGurgFinal::fn_80266FC4() {
     if (m14C0 == 1) {
         mC58.mC8 = (int)mC58.mC4;
         CharaTask* leader = lbl_8087F8A0->mHead;
-        CharaTask* yurick = (lbl_8087F8A0)->fn_8054A33C(3);
+        CharaTask* yurick = lbl_8087F8A0->fn_8054A33C(3);
         if (leader->mFlag28 || (m1630 != 0 && m1660 == 3)) {
             m1454 = 0;
             m14B8 = leader;
@@ -1891,9 +1891,9 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                 PlayerTask* user = lbl_8087F8A0->mHead;
                 WeaponParamEntry_unk* data = m1624->m274;
                 (Inventory::instance_)->fn_8044D104(data->mKind, data->mId, 0, user->m50);
-                old = user->mParts.mData[0];
+                old = user->mParts[0];
                 fn_80044E0C(old, 1);
-                user->mParts.mData[0] = m1624;
+                user->mParts[0] = m1624;
                 user->fn_8014EF48();
                 if (user->m648 == old) {
                     user->fn_8014DEE4(0, 0, 0);
@@ -1928,9 +1928,9 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         if (leader->m55C == 6 && (leader->m560 == 0x17 || leader->m560 == 0x63)) {
             WeaponParamEntry_unk* data = m1624->m274;
             (Inventory::instance_)->fn_8044D104(data->mKind, data->mId, 0, leader->m50);
-            old = leader->mParts.mData[0];
+            old = leader->mParts[0];
             fn_80044E0C(old, 1);
-            leader->mParts.mData[0] = m1624;
+            leader->mParts[0] = m1624;
             leader->fn_8014EF48();
             if (leader->m648 == old) {
                 leader->fn_8014DEE4(0, 0, 0);

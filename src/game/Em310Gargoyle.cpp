@@ -466,8 +466,8 @@ void Em310Gargoyle::fn_8030B92C() {
     int ids[4];
     int end;
     int start;
-    start = (lbl_8087F430->m10D8)->fn_803C17FC(mData.m14);
-    end = (lbl_8087F430->m10D8)->fn_803C17FC(mData.m18);
+    start = lbl_8087F430->m10D8->fn_803C17FC(mData.m14);
+    end = lbl_8087F430->m10D8->fn_803C17FC(mData.m18);
     ids[0] = m158C;
     ids[1] = m1588;
     ids[2] = lbl_8087F430->m10D8->mA0[ids[1] - 1].fn_803CD958(end - 1);
@@ -594,7 +594,7 @@ void Em310Gargoyle::fn_8030C490() {
             atn::Vector3 rot(mRot.x, mRot.y + 45.0f, mRot.z);
             atn::Matrix3x4 m = fn_8030CA38(mRot);
             int count = -3;
-            for (CharaTask* chara = (fn_801A03E0())->fn_801A0408(); chara != 0; chara = fn_801A03EC(chara)) {
+            for (CharaTask* chara = fn_801A03E0()->fn_801A0408(); chara != 0; chara = fn_801A03EC(chara)) {
                 if (chara->CanAct_unk() && chara->fn_800F530C()->mC0 != 0) {
                     count++;
                 }
@@ -699,8 +699,8 @@ void Em310Gargoyle::fn_8030CBC0() {
 void Em310Gargoyle::fn_8030CF84(int warp) {
     m58C = 7;
     if (warp != 0) {
-        int start = (lbl_8087F430->m10D8)->fn_803C17FC(mData.m14);
-        m158C = (lbl_8087F430->m10D8)->fn_803C17FC(mData.m18);
+        int start = lbl_8087F430->m10D8->fn_803C17FC(mData.m14);
+        m158C = lbl_8087F430->m10D8->fn_803C17FC(mData.m18);
         m1588 = start;
         m1590 = 0.0f;
         mPos = lbl_8087F430->m10D8->fn_8030C190(start)->mPos;
@@ -787,7 +787,7 @@ void Em310Gargoyle::vf50() {
 
 // inferred: the damage sphere follows the collision sphere (m614/m620)
 void Em310Gargoyle::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         Item14_unk* item = m624.mData;
         item->m04.mCenter = m614;
         item->m04.mRadius = m620;

@@ -219,7 +219,7 @@ inline int Em003LesserDaemon::FarthestFromSelfB_unk() {
     unsigned int i;
     float bestDist = 0.0f;
     int best = -1;
-    for (i = 0; i < mPoints.mSize; i++) {
+    for (i = 0; i < mPoints.size(); i++) {
         atn::Vector3 d = mPos - GetPoint_unk(i);
         float dist = d.LengthSq_unk();
         if (dist > bestDist) {
@@ -267,8 +267,8 @@ inline void Em003LesserDaemon::StartMagic_unk() {
 // inferred: warps to the point farthest from itself (as case 13 of fn_8024E1C0, name invented)
 inline void Em003LesserDaemon::WarpFar_unk() {
     int best = FarthestFromSelfB_unk();
-    if (best >= 0 && best < (int)mPoints.mSize) {
-        mWarpDest = mPoints.mData[best];
+    if (best >= 0 && best < (int)mPoints.size()) {
+        mWarpDest = mPoints[best];
         StartWarp_unk();
     }
     m14C4 = 0;
@@ -277,7 +277,7 @@ inline void Em003LesserDaemon::WarpFar_unk() {
 // codegen: the linked daemons that are not in state 2 warp too (name invented; the loop in an inline gives the
 // registers of the original)
 static inline void WarpLinks_unk(Em003LesserDaemon* self) {
-    for (unsigned int i = 0; i < self->mLinks.mSize; i++) {
+    for (unsigned int i = 0; i < self->mLinks.size(); i++) {
         if (self->mLinks.mData[i]->m58C != 2) {
             self->mLinks.mData[i]->fn_8024FE18(0);
         }
@@ -292,7 +292,7 @@ inline int Em003LesserDaemon::FarthestPoint_unk() {
     int best = 0;
     if (m14B0 != 0) {
         i = 0;
-        for (const atn::Vector3* p = mPoints.mData; i < mPoints.mSize; p++, i++) {
+        for (const atn::Vector3* p = mPoints.begin(); i < mPoints.size(); p++, i++) {
             atn::Vector3 d = *p - m14B0->mPos;
             float dist = d.Length_unk();
             if (dist > bestDist) {
@@ -582,8 +582,8 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
             if (msg->mData != 0) {
                 bool pierce = false;
                 if (msg->mAttacker != 0 && msg->mAttacker->mStatus.fn_80133EE8(0x3F) != 0) {
-                    ArmsCond_unk* e = msg->mAttacker->mStatus.mEntries.mData;
-                    for (unsigned int i = 0; i < msg->mAttacker->mStatus.mEntries.mSize; i++, e++) {
+                    ArmsCond_unk* e = msg->mAttacker->mStatus.mEntries.begin();
+                    for (unsigned int i = 0; i < msg->mAttacker->mStatus.mEntries.size(); i++, e++) {
                         if (e->mId == 0x3F && e->mValue == 7) {
                             pierce = true;
                         }
@@ -609,7 +609,7 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
             if (m16D4 > 0) {
                 lbl_8087F430->fn_80370AE4(m16D4, 1);
             }
-            for (unsigned int i = 0; i < mLinks.mSize; i++) {
+            for (unsigned int i = 0; i < mLinks.size(); i++) {
                 if (mLinks.mData[i]->m58C != 2) {
                     mLinks.mData[i]->fn_8024FE18(0);
                 }
@@ -925,7 +925,7 @@ void Em003LesserDaemon::fn_8024E1C0() {
     case 13: {
         int best = FarthestFromSelf_unk();
         if (best >= 0 && best < (int)mPoints.mSize) {
-            mWarpDest = mPoints.mData[best];
+            mWarpDest = mPoints[best];
             StartWarp_unk();
         }
         break;
@@ -1164,7 +1164,7 @@ void Em003LesserDaemon::fn_8024F1DC() {
         }
         float f;
         if (m1650 >= 0 && (f = mMotion.mTracks[0].m08, 5.0f <= f) && mMotion.mTracks[0].m08 <= 8.0f) {
-            atn::Vector3 pos = mPoints.mData[m1650];
+            atn::Vector3 pos = mPoints[m1650];
             mPos = pos;
         }
         mRot = rot;
@@ -1193,7 +1193,7 @@ void Em003LesserDaemon::fn_8024F1DC() {
                     float bestDist = 0.0f;
                     int best = -1;
                     i = 0;
-                    for (const atn::Vector3* point = mPoints.mData; i < mPoints.mSize; point++, i++) {
+                    for (const atn::Vector3* point = mPoints.begin(); i < mPoints.size(); point++, i++) {
                         float dist = DistSq_unk(mPos, *point);
                         if (dist > bestDist) {
                             best = i;
@@ -1293,7 +1293,7 @@ void Em003LesserDaemon::fn_8024FCDC() {
     StopActions_unk(this);
     lbl_8087F3C0->fn_80239DAC(&m1504, 0, 0);
     fn_800EB7A0();
-    for (unsigned int i = 0; i < mLinks.mSize; i++) {
+    for (unsigned int i = 0; i < mLinks.size(); i++) {
         if (mLinks.mData[i]->m58C != 2) {
             mLinks.mData[i]->fn_8024FE18(0);
         }
@@ -1327,7 +1327,7 @@ void Em003LesserDaemon::fn_8024FE18(int arg) {
 inline int Em003LesserDaemon::NearestPoint_unk(const atn::Vector3& pos) {
     float bestDist = 1e16f;
     int best = -1;
-    for (unsigned int i = 0; i < mPoints.mSize; i++) {
+    for (unsigned int i = 0; i < mPoints.size(); i++) {
         atn::Vector3 d = pos - GetPoint_unk(i);
         float dist = d.LengthSq_unk();
         if (dist < bestDist) {
@@ -1384,24 +1384,24 @@ void Em003LesserDaemon::fn_8024FFE8() {
     m1610 = dests[0];
     m1654 = 11;
     m1658 = rand() % 2 != 0 ? next : -1;
-    for (unsigned int i = 0; i < mLinks.mSize; i++) {
-        mLinks.mData[i]->fn_80176ACC();
-        mLinks.mData[i]->mStatus.fn_8012D8B8();
-        mLinks.mData[i]->mStatus.m04 = mStatus.m04;
-        mLinks.mData[i]->mPos = mPos;
-        mLinks.mData[i]->mRot = mRot;
-        mLinks.mData[i]->m14C0 = m14C0;
-        mLinks.mData[i]->fn_8024FFE8();
-        mLinks.mData[i]->mWarpDest = pts[i + 1];
-        mLinks.mData[i]->m1610 = dests[i + 1];
-        mLinks.mData[i]->m1654 = 11;
-        mLinks.mData[i]->m1658 = rand() % 2 != 0 ? next : -1;
+    for (unsigned int i = 0; i < mLinks.size(); i++) {
+        mLinks[i]->fn_80176ACC();
+        mLinks[i]->mStatus.fn_8012D8B8();
+        mLinks[i]->mStatus.m04 = mStatus.m04;
+        mLinks[i]->mPos = mPos;
+        mLinks[i]->mRot = mRot;
+        mLinks[i]->m14C0 = m14C0;
+        mLinks[i]->fn_8024FFE8();
+        mLinks[i]->mWarpDest = pts[i + 1];
+        mLinks[i]->m1610 = dests[i + 1];
+        mLinks[i]->m1654 = 11;
+        mLinks[i]->m1658 = rand() % 2 != 0 ? next : -1;
     }
     SetFlagOnce_unk(0xFA);
 }
 
 void Em003LesserDaemon::fn_802506AC() {
-    if (mPoints.mSize == 0) {
+    if (mPoints.size() == 0) {
         m58C = 0;
         fn_8016E970(3);
         m14B8 = 0;
@@ -1415,7 +1415,7 @@ void Em003LesserDaemon::fn_802506AC() {
     m14BC = 0;
     int best = FarthestPoint_unk();
     WarpLinks_unk(this);
-    mWarpDest = mPoints.mData[best];
+    mWarpDest = mPoints[best];
     m58C = 6;
     fn_8016E970(3);
     m14B8 = 0;

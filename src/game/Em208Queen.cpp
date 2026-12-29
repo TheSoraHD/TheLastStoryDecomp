@@ -350,10 +350,10 @@ void Em208Queen::vf50() {
 }
 
 void Em208Queen::vf54() {
-    if (m624.mSize != 0) {
-        m624.mData[0].m04.mCenter = mColli.m3C;
-        m624.mData[0].m04.mRadius = mColli.m54;
-        m624.mData[1].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
+    if (m624.size() != 0) {
+        m624[0].m04.mCenter = mColli.m3C;
+        m624[0].m04.mRadius = mColli.m54;
+        m624[1].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     }
 }
 
@@ -984,10 +984,10 @@ int Em208Queen::fn_802CCA0C() {
 atn::Vector3 Em208Queen::vf64(int center) {
     atn::Vector3 result = mPos;
     if (center == 0) {
-        result = m624.mData[0].m04.mCenter;
+        result = m624[0].m04.mCenter;
         result.y = mPos.y;
     } else {
-        result = m624.mData[0].m04.mCenter;
+        result = m624[0].m04.mCenter;
     }
     return result;
 }

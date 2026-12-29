@@ -527,10 +527,10 @@ void Em301LShade::vf3C(HitMsg_unk* msg, int) {
     // game/Em101ElderZesya.cpp, to keep the shared header CharaTask.h unchanged)
     int index = *(int*)&msg->m3C[4];
     atn::Vector3 saved = msg->m1C;
-    msg->m1C = m624.mData[index].m04.mCenter;
-    atn::Vector3 d = msg->m28 * m624.mData[index].m04.mRadius;
+    msg->m1C = m624[index].m04.mCenter;
+    atn::Vector3 d = msg->m28 * m624[index].m04.mRadius;
     msg->m1C += d;
-    msg->m1C.y += m624.mData[index].m04.mRadius;
+    msg->m1C.y += m624[index].m04.mRadius;
     msg->m50 |= 0x10;
     msg->m10 *= 0.0f;
     fn_80151448(msg);
@@ -559,13 +559,13 @@ void Em301LShade::vf50() {
 }
 
 void Em301LShade::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         Item14_unk* item = m624.mData;
         item->m04.mCenter = mPos + m5A4;
-        m624.mData[0].m04.mCenter.y += 13.0f * m540.x + m624.mData[0].m04.mRadius;
+        m624[0].m04.mCenter.y += 13.0f * m540.x + m624[0].m04.mRadius;
         MtxPtr head = mMotion.GetNodeMtx_unk("head");
-        m624.mData[1].m04.mCenter = GetNodePos_unk(head) + m5A4;
-        m624.mData[1].m04.mCenter.y += 3.0f;
+        m624[1].m04.mCenter = GetNodePos_unk(head) + m5A4;
+        m624[1].m04.mCenter.y += 3.0f;
     }
 }
 

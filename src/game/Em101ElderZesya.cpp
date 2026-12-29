@@ -527,7 +527,7 @@ atn::Vector3 Em101ElderZesya::vf64(int center) {
         result.y += 0.8f * sChantOffset_unk.y;
 
     } else {
-        result = m624.mData[0].m04.mCenter;
+        result = m624[0].m04.mCenter;
     }
     return result;
 }
@@ -563,7 +563,7 @@ void Em101ElderZesya::vf50() {
 
 // inferred: damage sphere of the body; while a barrier is up a second sphere covers it
 void Em101ElderZesya::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         Barrier_unk* barrier = &m151C[m1680];
         m624[0].m04.mRadius = m5B0;
         m624[0].m04.mCenter = mPos + m5A4;
@@ -936,7 +936,7 @@ void Em101ElderZesya::fn_802598DC() {
     center *= 1.0f / (float)PartyCount_unk();
     int best = -1;
     float dist = 1e16f;
-    for (unsigned int i = 0; i < m14BC.mSize; i++) {
+    for (unsigned int i = 0; i < m14BC.size(); i++) {
         atn::Vector3 d = center - m14BC[i];
         float len = sqrt(d.x * d.x + d.z * d.z);
         if (dist > len) {
@@ -944,7 +944,7 @@ void Em101ElderZesya::fn_802598DC() {
             best = i;
         }
     }
-    atn::VecAssign_unk(m1694, m14BC.mData[best]);
+    atn::VecAssign_unk(m1694, m14BC[best]);
 }
 
 // inferred: plays a barrier effect with the color of its kind (name invented)

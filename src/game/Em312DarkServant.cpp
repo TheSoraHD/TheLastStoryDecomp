@@ -227,7 +227,7 @@ void Em312DarkServant::fn_8030E5C8() {
         m14DC = 0;
         if (m14D4 != 0) {
             FixedArray_unk<EnemyTask*, 8>& list = ServantsOf_unk((Em006DarkMaster*)m14D4);
-            for (unsigned int i = 0; i < list.mSize; i++) {
+            for (unsigned int i = 0; i < list.size(); i++) {
                 ((Em312DarkServant*)list.mData[i])->fn_8030E5C8();
             }
         }

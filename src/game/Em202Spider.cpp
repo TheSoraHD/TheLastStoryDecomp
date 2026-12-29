@@ -453,7 +453,7 @@ void Em202Spider::vf40(HitMsg_unk* msg) {
 }
 
 void Em202Spider::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         if (m58C == 5) {
             atn::Vector3 off = FrontDir_unk(this) * 20.0f;
             m624[0].m04.mRadius = 1.5f * m5B0;

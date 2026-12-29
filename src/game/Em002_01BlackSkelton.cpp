@@ -48,8 +48,8 @@ int Em002_01BlackSkelton::vf0C() {
         m14CC = 60;
         SkeltonWord_unk flags = (SkeltonWord_unk)m14A8;
         m14A8 = flags & ~0x04000000;
-        SkeltonWord_unk count = (SkeltonWord_unk)m14BC.mSize;
-        m14BC.mSize = m14BC.mSize - count;
+        SkeltonWord_unk count = (SkeltonWord_unk)m14BC.size();
+        m14BC.mSize = m14BC.size() - count;
         mStatus.m18 |= 0x40;
         mStatus.m18 |= 0x80;
         mStatus.m18 |= 0x100;

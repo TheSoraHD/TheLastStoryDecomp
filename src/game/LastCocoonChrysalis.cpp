@@ -114,7 +114,7 @@ void LastCocoonChrysalis::vf10() {
         }
     } else if (lbl_8087F430->fn_80370A78(231) == 3) {
         m14DC->fn_80178668(fn_80219E6C(0x1395), 0, 2, m14DC, 0);
-        if ((lbl_8087F8A0->mHead)->fn_80158BB4()) {
+        if (lbl_8087F8A0->mHead->fn_80158BB4()) {
             lbl_8087F430->fn_80370AE4(91, 1);
         }
     }

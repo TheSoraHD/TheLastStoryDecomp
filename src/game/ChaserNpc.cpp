@@ -254,15 +254,15 @@ void ChaserNpc::fn_8018161C(int state) {
 // copied to the local (one more node before the position is read, 0x80181C38: the add goes before the mr of
 // the argument); name invented
 static inline int NextPoint_unk(const GameScene* table, int point, int dest) {
-    return table->mA0.mData[point - 1].fn_803CD958(dest - 1);
+    return table->mA0[point - 1].fn_803CD958(dest - 1);
 }
 
 void ChaserNpc::fn_80181A64() {
     GameScene* table = TableOf_unk(lbl_8087F430);
     CharaTask* player = lbl_8087F8A0->mHead;
     int found = -1;
-    int playerPoint = (table)->fn_803C1560(&player->mPos, player->fn_80179D44(), 0, 0, 1, -1.0f);
-    int point = (table)->fn_803C1560(&mPos, fn_80179D44(), 0, 0, 1, -1.0f);
+    int playerPoint = table->fn_803C1560(&player->mPos, player->fn_80179D44(), 0, 0, 1, -1.0f);
+    int point = table->fn_803C1560(&mPos, fn_80179D44(), 0, 0, 1, -1.0f);
     atn::Vector3 away = (player->mPos - mPos).GetNormalize();
     int count = 0;
     int best = -1;
@@ -271,11 +271,11 @@ void ChaserNpc::fn_80181A64() {
     while (found == -1) {
         int id = m14B4[i];
         gs::WarpPoint* place = table->FindPlace_unk(id);
-        int dest = (table)->fn_803C1560(&place->mPos, fn_80179D44(), 0, 0, 1, -1.0f);
+        int dest = table->fn_803C1560(&place->mPos, fn_80179D44(), 0, 0, 1, -1.0f);
         bool ok = true;
         count++;
         int next = NextPoint_unk(table, point, dest);
-        atn::Vector3 to = table->m98.mData[next - 1].mPos - mPos;
+        atn::Vector3 to = table->m98[next - 1].mPos - mPos;
         float angle = acos(PSVECDotProduct(&to.GetNormalize(), &away));
         while (next != 0 && next != dest) {
             if (next == playerPoint) {
@@ -312,9 +312,9 @@ void ChaserNpc::fn_80181D94() {
     RouteWalker_unk& route = mC58.m0C;
     if (route.fn_80125474() == 0) {
         GameScene* table = TableOf_unk(lbl_8087F430);
-        int point = (table)->fn_803C1560(&mPos, 0, 0, 0, 1, -1.0f);
+        int point = table->fn_803C1560(&mPos, 0, 0, 0, 1, -1.0f);
         if (point != 0) {
-            mPos = table->m98.mData[point - 1].mPos;
+            mPos = table->m98[point - 1].mPos;
         } else {
             int idx = m14C0;
             mPos = table->FindPlace_unk(m14B4[idx])->mPos;
