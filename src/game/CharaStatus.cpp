@@ -173,22 +173,6 @@ CharaStatus::CharaStatus()
 
 CharaStatus::~CharaStatus() {}
 
-// codegen: level of the character (base, or the part added by m1A8) in a value type of one field (the original
-// computes the arguments of fn_8012C6D4 one by one, the last one first; names invented)
-struct StatusLevel_unk {
-    int mValue;
-};
-static inline StatusLevel_unk AddedLevel_unk(float level) {
-    StatusLevel_unk r;
-    r.mValue = (int)level;
-    return r;
-}
-static inline StatusLevel_unk BaseLevel_unk(const CharaStatus* status) {
-    StatusLevel_unk r;
-    r.mValue = status->mParamA.m78;
-    return r;
-}
-
 void CharaStatus::fn_8012B3E8() {
     if (mChara == 0 || mChara->m5C == 0) {
         return;
@@ -214,7 +198,7 @@ void CharaStatus::fn_8012B3E8() {
         bonus += lbl_8087F430->fn_80375B78(1);
     }
     int no = mChara->m5C->mC8;
-    int level = (bonus + BaseLevel_unk(this).mValue) + AddedLevel_unk(m1A8.m08).mValue;
+    int level = bonus + (mParamA.m78 + (int)m1A8.m08);
     int add = m1C - ((m0C & 0x400) ? 3 : 0);
     fn_8012C6D4(&mParamA, level, add, no);
     mParamA.m84 += (int)m1A8.m0C;
