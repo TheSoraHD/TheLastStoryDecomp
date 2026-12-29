@@ -1308,6 +1308,49 @@ static inline int ItemWhenFar_unk() {
     return -1;
 }
 
+// inferred: attacks the target after a random delay when it is closer than in.m30
+static inline int AttackCloseLater_unk() {
+    if (lbl_807C68C0.mTargetDist < lbl_807C68C0.m30[0]) {
+        CommandR_unk(4, (int)lbl_807C68C0.mTarget, RandRange_unk(lbl_807C68C0.m48[2], lbl_807C68C0.m48[3]), 0, 0);
+        lbl_807C6A40.mValid = 1;
+        return 5;
+    }
+    return -1;
+}
+
+// inferred: command 5; the count in mLocal[10] starts again from mLocal[5]
+static inline int SpecialAgain_unk() {
+    CommandR_unk(5, 1, 0, 0, 0);
+    lbl_807C6A40.mValid = 1;
+    lbl_807C6A40.mLocal[10] = lbl_807C6A40.mLocal[5];
+    return 8;
+}
+
+// inferred: changes the part of the script and stops
+static inline int SetPart_unk(int part) {
+    lbl_807C6A40.mLocal[1] = part;
+    lbl_807C6A40.mPart = part;
+    lbl_807C6A40.mValid = 1;
+    CommandR_unk(0, 0, 0, 0, 0);
+    return 0;
+}
+
+// inferred: uses an item if there is one
+static inline int TryItem_unk() {
+    if (CanUseItem_unk()) {
+        CommandR_unk(2, lbl_807C68C0.m60[1], 0, 0, 0);
+        lbl_807C6A40.mValid = 1;
+        return 4;
+    }
+    return -1;
+}
+
+// inferred: first state of a script: 7 if fn_8001BEB0 tells so, else 1
+static inline int FirstState_unk() {
+    lbl_807C6A40.mValid = 1;
+    return fn_8001BEB0(lbl_807C68C0.mChara) ? 7 : 1;
+}
+
 // inferred: approaches the target when it is farther than in.m44, otherwise casts (command 7)
 static inline int ApproachOrCast_unk() {
     if (lbl_807C68C0.mDone != 0) {
@@ -1953,14 +1996,9 @@ int AI::Script::CharaAi::vf3C() { return -1; }
 int AI::Script::CharaAi::vf40() { return -1; }
 
 int AI::Script::AI_archer_attack01::vf08() {
-    int result = 1;
     lbl_807C6A40.mLocal[2] = lbl_807C68C0.m30[0];
     lbl_807C6A40.mLocal[3] = 0x5A;
-    lbl_807C6A40.mValid = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mChara)) {
-        result = 7;
-    }
-    return result;
+    return FirstState_unk();
 }
 
 int AI::Script::AI_archer_attack01::vf20() {
@@ -1984,12 +2022,7 @@ int AI::Script::AI_archer_attack01::vf20() {
         if (lbl_807C68C0.mFrame < lbl_807C6A40.mLocal[3]) {
             return -1;
         }
-        if (CanUseItem_unk()) {
-            UseItem_unk();
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return TryItem_unk();
     }
     return AttackClose_unk();
 }
@@ -2157,35 +2190,22 @@ static inline int Combo_unk() {
 __declspec(noinline) int AI::Script::AI_archer_attack01::fn_8001FB08() {
     if (lbl_807C6A40.mLocal[1] == 0) {
         if (lbl_807C68C0.mTargetDist < lbl_807C6A40.mLocal[2]) {
-            lbl_807C6A40.mLocal[1] = 1;
-            lbl_807C6A40.mPart = 1;
-            lbl_807C6A40.mValid = 1;
-            Halt_unk();
-            return 0;
+            return SetPart_unk(1);
         }
         return -1;
     }
     if (lbl_807C68C0.mTargetDist >= lbl_807C6A40.mLocal[2]) {
-        lbl_807C6A40.mLocal[1] = 0;
-        lbl_807C6A40.mPart = 0;
-        lbl_807C6A40.mValid = 1;
-        Halt_unk();
-        return 0;
+        return SetPart_unk(0);
     }
     return -1;
 }
 
 int AI::Script::AI_archer_guard01::vf08() {
-    int result = 1;
     lbl_807C6A40.mLocal[2] = lbl_807C68C0.m30[0];
     lbl_807C6A40.mLocal[3] = 0x5A;
     lbl_807C6A40.mLocal[4] = 0x3C;
     lbl_807C6A40.mLocal[5] = 0x64;
-    lbl_807C6A40.mValid = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mChara)) {
-        result = 7;
-    }
-    return result;
+    return FirstState_unk();
 }
 
 int AI::Script::AI_archer_guard01::vf20() {
@@ -2230,12 +2250,7 @@ int AI::Script::AI_archer_guard01::vf20() {
         if (lbl_807C68C0.mFrame < lbl_807C6A40.mLocal[3]) {
             return -1;
         }
-        if (CanUseItem_unk()) {
-            UseItem_unk();
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return TryItem_unk();
     }
     return AttackClose_unk();
 }
@@ -2340,32 +2355,19 @@ int AI::Script::AI_archer_guard01::vf2C() {
 __declspec(noinline) int AI::Script::AI_archer_guard01::fn_800209F0() {
     if (lbl_807C6A40.mLocal[1] == 0) {
         if (lbl_807C68C0.mTargetDist < lbl_807C6A40.mLocal[2]) {
-            lbl_807C6A40.mLocal[1] = 1;
-            lbl_807C6A40.mPart = 1;
-            lbl_807C6A40.mValid = 1;
-            Halt_unk();
-            return 0;
+            return SetPart_unk(1);
         }
         return -1;
     }
     if (lbl_807C68C0.mTargetDist >= lbl_807C6A40.mLocal[2]) {
-        lbl_807C6A40.mLocal[1] = 0;
-        lbl_807C6A40.mPart = 0;
-        lbl_807C6A40.mValid = 1;
-        Halt_unk();
-        return 0;
+        return SetPart_unk(0);
     }
     return -1;
 }
 
 int AI::Script::AI_arganan01::vf08() {
-    int result = 1;
     lbl_807C6A40.mLocal[4] = 0x50;
-    lbl_807C6A40.mValid = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mChara)) {
-        result = 7;
-    }
-    return result;
+    return FirstState_unk();
 }
 
 int AI::Script::AI_arganan01::vf0C() {
@@ -2902,12 +2904,7 @@ int AI::Script::AI_em_archer_attack02::vf20() {
         if (lbl_807C68C0.mFrame < lbl_807C6A40.mLocal[3]) {
             return -1;
         }
-        if (CanUseItem_unk()) {
-            UseItem_unk();
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return TryItem_unk();
     }
     return AttackClose_unk();
 }
@@ -2989,20 +2986,12 @@ int AI::Script::AI_em_archer_attack02::vf14() {
 __declspec(noinline) int AI::Script::AI_em_archer_attack02::fn_80023C84() {
     if (lbl_807C6A40.mLocal[1] == 0) {
         if (lbl_807C68C0.mTargetDist < lbl_807C6A40.mLocal[2]) {
-            lbl_807C6A40.mLocal[1] = 1;
-            lbl_807C6A40.mPart = 1;
-            lbl_807C6A40.mValid = 1;
-            Halt_unk();
-            return 0;
+            return SetPart_unk(1);
         }
         return -1;
     }
     if (lbl_807C68C0.mTargetDist >= lbl_807C6A40.mLocal[2]) {
-        lbl_807C6A40.mLocal[1] = 0;
-        lbl_807C6A40.mPart = 0;
-        lbl_807C6A40.mValid = 1;
-        Halt_unk();
-        return 0;
+        return SetPart_unk(0);
     }
     return -1;
 }
@@ -3244,14 +3233,9 @@ int AI::Script::AI_em_scout::fn_80024BC0() {
 }
 
 int AI::Script::AI_em_sword_attack01::vf08() {
-    int result = 1;
     lbl_807C6A40.mLocal[1] = 0x5A;
     lbl_807C6A40.mLocal[2] = 0xF;
-    lbl_807C6A40.mValid = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mChara)) {
-        result = 7;
-    }
-    return result;
+    return FirstState_unk();
 }
 
 int AI::Script::AI_em_sword_attack01::vf24() {
@@ -3329,14 +3313,9 @@ int AI::Script::AI_em_sword_attack01::vf0C() {
 }
 
 int AI::Script::AI_em_sword_attack02::vf08() {
-    int result = 1;
     lbl_807C6A40.mLocal[1] = 0x5A;
     lbl_807C6A40.mLocal[2] = 0xF;
-    lbl_807C6A40.mValid = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mChara)) {
-        result = 7;
-    }
-    return result;
+    return FirstState_unk();
 }
 
 int AI::Script::AI_em_sword_attack02::vf24() {
@@ -3464,16 +3443,10 @@ int AI::Script::AI_em_sword_pointguard01::vf1C() {
             return 1;
         }
         if (Distance_unk(lbl_807C68C0.mTarget, lbl_807C68C0.mChara) < 0.5f * lbl_807C68C0.m30[0]) {
-            Command_unk(5, 1, 0, 0, 0);
-            lbl_807C6A40.mValid = 1;
-            lbl_807C6A40.mLocal[10] = lbl_807C6A40.mLocal[5];
-            return 8;
+            return SpecialAgain_unk();
         }
         if (lbl_807C6A40.mLocal[10] <= 0) {
-            Command_unk(5, 1, 0, 0, 0);
-            lbl_807C6A40.mValid = 1;
-            lbl_807C6A40.mLocal[10] = lbl_807C6A40.mLocal[5];
-            return 8;
+            return SpecialAgain_unk();
         }
         lbl_807C6A40.mLocal[10] -= 1;
         lbl_807C6A40.mValid = 1;
@@ -3503,12 +3476,7 @@ int AI::Script::AI_em_sword_pointguard01::vf20() {
         lbl_807C6A40.mValid = 1;
         return 1;
     }
-    if (lbl_807C68C0.mTargetDist < lbl_807C68C0.m30[0]) {
-        Command_unk(4, (int)lbl_807C68C0.mTarget, AttackDelay_unk(), 0, 0);
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return AttackCloseLater_unk();
 }
 
 int AI::Script::AI_em_sword_pointguard01::vf40() {
@@ -3877,20 +3845,12 @@ int AI::Script::AI_em_type103::vf08() {
 __declspec(noinline) int AI::Script::AI_em_type103::fn_800281A0() {
     if (lbl_807C6A40.mLocal[1] == 0) {
         if (lbl_807C68C0.mTargetDist < lbl_807C6A40.mLocal[2]) {
-            lbl_807C6A40.mLocal[1] = 1;
-            lbl_807C6A40.mPart = 1;
-            lbl_807C6A40.mValid = 1;
-            Halt_unk();
-            return 0;
+            return SetPart_unk(1);
         }
         return -1;
     }
     if (lbl_807C68C0.mTargetDist > lbl_807C6A40.mLocal[2]) {
-        lbl_807C6A40.mLocal[1] = 0;
-        lbl_807C6A40.mPart = 0;
-        lbl_807C6A40.mValid = 1;
-        Halt_unk();
-        return 0;
+        return SetPart_unk(0);
     }
     return -1;
 }
@@ -4007,20 +3967,12 @@ int AI::Script::AI_em_type104::vf08() {
 __declspec(noinline) int AI::Script::AI_em_type104::fn_80028D00() {
     if (lbl_807C6A40.mLocal[1] == 0) {
         if (lbl_807C68C0.mTargetDist < lbl_807C6A40.mLocal[2]) {
-            lbl_807C6A40.mLocal[1] = 1;
-            lbl_807C6A40.mPart = 1;
-            lbl_807C6A40.mValid = 1;
-            Halt_unk();
-            return 0;
+            return SetPart_unk(1);
         }
         return -1;
     }
     if (lbl_807C68C0.mTargetDist > lbl_807C6A40.mLocal[2]) {
-        lbl_807C6A40.mLocal[1] = 0;
-        lbl_807C6A40.mPart = 0;
-        lbl_807C6A40.mValid = 1;
-        Halt_unk();
-        return 0;
+        return SetPart_unk(0);
     }
     return -1;
 }
@@ -4221,14 +4173,9 @@ int AI::Script::AI_em_type106::fn_80029B68() {
 }
 
 int AI::Script::AI_fr_archer_pick01::vf08() {
-    int result = 1;
     lbl_807C6A40.mLocal[2] = lbl_807C68C0.m30[0];
     lbl_807C6A40.mLocal[3] = 0x5A;
-    lbl_807C6A40.mValid = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mChara)) {
-        result = 7;
-    }
-    return result;
+    return FirstState_unk();
 }
 
 int AI::Script::AI_fr_archer_pick01::vf20() {
@@ -4273,12 +4220,7 @@ int AI::Script::AI_fr_archer_pick01::vf20() {
         if (lbl_807C68C0.mFrame < lbl_807C6A40.mLocal[3]) {
             return -1;
         }
-        if (CanUseItem_unk()) {
-            UseItem_unk();
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return TryItem_unk();
     }
     return AttackClose_unk();
 }
@@ -4383,20 +4325,12 @@ int AI::Script::AI_fr_archer_pick01::vf2C() {
 __declspec(noinline) int AI::Script::AI_fr_archer_pick01::fn_8002AD40() {
     if (lbl_807C6A40.mLocal[1] == 0) {
         if (lbl_807C68C0.mTargetDist < lbl_807C6A40.mLocal[2]) {
-            lbl_807C6A40.mLocal[1] = 1;
-            lbl_807C6A40.mPart = 1;
-            lbl_807C6A40.mValid = 1;
-            Halt_unk();
-            return 0;
+            return SetPart_unk(1);
         }
         return -1;
     }
     if (lbl_807C68C0.mTargetDist >= lbl_807C6A40.mLocal[2]) {
-        lbl_807C6A40.mLocal[1] = 0;
-        lbl_807C6A40.mPart = 0;
-        lbl_807C6A40.mValid = 1;
-        Halt_unk();
-        return 0;
+        return SetPart_unk(0);
     }
     return -1;
 }
@@ -4650,15 +4584,10 @@ int AI::Script::AI_fr_magic_pick01::vf40() {
 }
 
 int AI::Script::AI_fr_magic_pick02::vf08() {
-    int result = 1;
     lbl_807C6A40.mLocal[1] = 0;
     lbl_807C6A40.mLocal[2] = 0x46;
     lbl_807C6A40.mWork[1] = 0;
-    lbl_807C6A40.mValid = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mChara)) {
-        result = 7;
-    }
-    return result;
+    return FirstState_unk();
 }
 
 int AI::Script::AI_fr_magic_pick02::vf0C() {
@@ -4900,13 +4829,8 @@ int AI::Script::AI_fr_runaway::vf18() {
 }
 
 int AI::Script::AI_fr_sword_attack01::vf08() {
-    int result = 1;
     lbl_807C6A40.mLocal[1] = 0x5A;
-    lbl_807C6A40.mValid = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mChara)) {
-        result = 7;
-    }
-    return result;
+    return FirstState_unk();
 }
 
 int AI::Script::AI_fr_sword_attack01::vf24() {
@@ -4963,13 +4887,8 @@ int AI::Script::AI_fr_sword_attack01::vf0C() {
 }
 
 int AI::Script::AI_fr_sword_pick01::vf08() {
-    int result = 1;
     lbl_807C6A40.mLocal[1] = 0x5A;
-    lbl_807C6A40.mValid = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mChara)) {
-        result = 7;
-    }
-    return result;
+    return FirstState_unk();
 }
 
 int AI::Script::AI_fr_sword_pick01::vf24() {
@@ -5149,16 +5068,10 @@ int AI::Script::AI_fr_sword_pointguard01::vf1C() {
             return 1;
         }
         if (Distance_unk(lbl_807C68C0.mTarget, lbl_807C68C0.mChara) < 0.5f * lbl_807C68C0.m30[0]) {
-            Command_unk(5, 1, 0, 0, 0);
-            lbl_807C6A40.mValid = 1;
-            lbl_807C6A40.mLocal[10] = lbl_807C6A40.mLocal[5];
-            return 8;
+            return SpecialAgain_unk();
         }
         if (lbl_807C6A40.mLocal[10] <= 0) {
-            Command_unk(5, 1, 0, 0, 0);
-            lbl_807C6A40.mValid = 1;
-            lbl_807C6A40.mLocal[10] = lbl_807C6A40.mLocal[5];
-            return 8;
+            return SpecialAgain_unk();
         }
         lbl_807C6A40.mLocal[10] -= 1;
         lbl_807C6A40.mValid = 1;
@@ -5188,12 +5101,7 @@ int AI::Script::AI_fr_sword_pointguard01::vf20() {
         lbl_807C6A40.mValid = 1;
         return 1;
     }
-    if (lbl_807C68C0.mTargetDist < lbl_807C68C0.m30[0]) {
-        Command_unk(4, (int)lbl_807C68C0.mTarget, AttackDelay_unk(), 0, 0);
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return AttackCloseLater_unk();
 }
 
 int AI::Script::AI_fr_sword_pointguard01::vf40() {
@@ -5458,16 +5366,11 @@ int AI::Script::AI_fr_warppointescape::fn_80030494() {
 }
 
 int AI::Script::AI_jackal01::vf08() {
-    int result = 1;
     lbl_807C6A40.mLocal[2] = lbl_807C68C0.m30[0];
     lbl_807C6A40.mLocal[3] = 0x5A;
     lbl_807C6A40.mLocal[4] = 0x3C;
     lbl_807C6A40.mLocal[5] = 0x64;
-    lbl_807C6A40.mValid = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mChara)) {
-        result = 7;
-    }
-    return result;
+    return FirstState_unk();
 }
 
 int AI::Script::AI_jackal01::vf20() {
@@ -5500,12 +5403,7 @@ int AI::Script::AI_jackal01::vf20() {
         if (lbl_807C68C0.mFrame < lbl_807C6A40.mLocal[3]) {
             return -1;
         }
-        if (CanUseItem_unk()) {
-            UseItem_unk();
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return TryItem_unk();
     }
     return AttackClose_unk();
 }
@@ -5769,12 +5667,7 @@ int AI::Script::AI_magic_attack01_2::vf18() {
 }
 
 int AI::Script::AI_magic_attack02::vf08() {
-    int result = 1;
-    lbl_807C6A40.mValid = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mChara)) {
-        result = 7;
-    }
-    return result;
+    return FirstState_unk();
 }
 
 int AI::Script::AI_magic_attack02::vf0C() {
@@ -6013,14 +5906,9 @@ int AI::Script::AI_magic_cure01::vf40() {
 }
 
 int AI::Script::AI_magic_guard01::vf08() {
-    int result = 1;
     lbl_807C6A40.mLocal[4] = 0x3C;
     lbl_807C6A40.mLocal[5] = 0x64;
-    lbl_807C6A40.mValid = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mChara)) {
-        result = 7;
-    }
-    return result;
+    return FirstState_unk();
 }
 
 int AI::Script::AI_magic_guard01::vf0C() {
@@ -6096,14 +5984,9 @@ int AI::Script::AI_magic_guard01::vf40() {
 }
 
 int AI::Script::AI_magic_guard01_2::vf08() {
-    int result = 1;
     lbl_807C6A40.mLocal[4] = 0x3C;
     lbl_807C6A40.mLocal[5] = 0x64;
-    lbl_807C6A40.mValid = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mChara)) {
-        result = 7;
-    }
-    return result;
+    return FirstState_unk();
 }
 
 int AI::Script::AI_magic_guard01_2::vf0C() {
@@ -6207,14 +6090,9 @@ int AI::Script::AI_magic_guard01_2::vf40() {
 }
 
 int AI::Script::AI_magic_guard02::vf08() {
-    int result = 1;
     lbl_807C6A40.mLocal[4] = 0x3C;
     lbl_807C6A40.mLocal[5] = 0x64;
-    lbl_807C6A40.mValid = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mChara)) {
-        result = 7;
-    }
-    return result;
+    return FirstState_unk();
 }
 
 int AI::Script::AI_magic_guard02::vf0C() {
@@ -6932,16 +6810,11 @@ int AI::Script::AI_np_wait_reaction_plus::vf34() {
 }
 
 int AI::Script::AI_quark01::vf08() {
-    int result = 1;
     lbl_807C6A40.mLocal[1] = 240;
     lbl_807C6A40.mLocal[2] = 1.5f * lbl_807C68C0.m30[0];
     lbl_807C6A40.mLocal[4] = lbl_807C68C0.m7C[0];
     lbl_807C6A40.mLocal[5] = 100;
-    lbl_807C6A40.mValid = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mChara)) {
-        result = 7;
-    }
-    return result;
+    return FirstState_unk();
 }
 
 int AI::Script::AI_quark01::vf24() {
@@ -7165,14 +7038,9 @@ int AI::Script::AI_quark02::vf0C() {
 }
 
 int AI::Script::AI_silence_guard01::vf08() {
-    int result = 1;
     lbl_807C6A40.mLocal[4] = 0x3C;
     lbl_807C6A40.mLocal[5] = 0x64;
-    lbl_807C6A40.mValid = 1;
-    if (fn_8001BEB0(lbl_807C68C0.mChara)) {
-        result = 7;
-    }
-    return result;
+    return FirstState_unk();
 }
 
 int AI::Script::AI_silence_guard01::vf0C() {
@@ -7441,12 +7309,7 @@ int AI::Script::AI_sword_leaderguard01::vf20() {
         lbl_807C6A40.mValid = 1;
         return 1;
     }
-    if (lbl_807C68C0.mTargetDist < lbl_807C68C0.m30[0]) {
-        Command_unk(4, (int)lbl_807C68C0.mTarget, AttackDelay_unk(), 0, 0);
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return AttackCloseLater_unk();
 }
 
 int AI::Script::AI_sword_leaderguard01::vf40() {
@@ -7601,12 +7464,7 @@ int AI::Script::AI_sword_leaderguard02::vf20() {
         lbl_807C6A40.mValid = 1;
         return 1;
     }
-    if (lbl_807C68C0.mTargetDist < lbl_807C68C0.m30[0]) {
-        Command_unk(4, (int)lbl_807C68C0.mTarget, AttackDelay_unk(), 0, 0);
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return AttackCloseLater_unk();
 }
 
 int AI::Script::AI_sword_leaderguard02::vf40() {
@@ -7771,12 +7629,7 @@ int AI::Script::AI_sword_leaderguard03::vf20() {
         lbl_807C6A40.mValid = 1;
         return 1;
     }
-    if (lbl_807C68C0.mTargetDist < lbl_807C68C0.m30[0]) {
-        Command_unk(4, (int)lbl_807C68C0.mTarget, AttackDelay_unk(), 0, 0);
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return AttackCloseLater_unk();
 }
 
 int AI::Script::AI_sword_leaderguard03::vf40() {
@@ -7911,16 +7764,10 @@ int AI::Script::AI_sword_pointguard01::vf1C() {
             return 1;
         }
         if (Distance_unk(lbl_807C68C0.mTarget, lbl_807C68C0.mChara) < 0.5f * lbl_807C68C0.m30[0]) {
-            Command_unk(5, 1, 0, 0, 0);
-            lbl_807C6A40.mValid = 1;
-            lbl_807C6A40.mLocal[10] = lbl_807C6A40.mLocal[5];
-            return 8;
+            return SpecialAgain_unk();
         }
         if (lbl_807C6A40.mLocal[10] <= 0) {
-            Command_unk(5, 1, 0, 0, 0);
-            lbl_807C6A40.mValid = 1;
-            lbl_807C6A40.mLocal[10] = lbl_807C6A40.mLocal[5];
-            return 8;
+            return SpecialAgain_unk();
         }
         lbl_807C6A40.mLocal[10] -= 1;
         lbl_807C6A40.mValid = 1;
@@ -7950,12 +7797,7 @@ int AI::Script::AI_sword_pointguard01::vf20() {
         lbl_807C6A40.mValid = 1;
         return 1;
     }
-    if (lbl_807C68C0.mTargetDist < lbl_807C68C0.m30[0]) {
-        Command_unk(4, (int)lbl_807C68C0.mTarget, AttackDelay_unk(), 0, 0);
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return AttackCloseLater_unk();
 }
 
 int AI::Script::AI_sword_pointguard01::vf40() {
