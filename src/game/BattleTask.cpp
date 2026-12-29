@@ -3729,23 +3729,8 @@ CharaTask* BattleTask::fn_801002DC(CharaTask* chara, const atn::Vector3* pos, co
 }
 
 
-// codegen: the session is a multiplayer battle in mode 0 or 1, without the arena pointer (as in CharaStatus: the
-// registers of the original need the two inline levels; names invented)
-static inline int IsFreeMode_unk(const MP::Manager2* arena) {
-    int result = 1;
-    if (arena->mMode != 0 && arena->mMode != 1) {
-        result = 0;
-    }
-    return result;
-}
-static inline int IsFreeArena_unk() {
-    int result = 0;
-    if (lbl_8087F610 != 0 && IsFreeMode_unk(lbl_8087F610)) {
-        result = 1;
-    }
-    return result;
-}
-static inline int IsFlatAim_unk() { return IsFreeArena_unk(); }
+// codegen: IsArenaSession_unk through one more inline level (registers of the original); name invented
+static inline int IsFlatAim_unk() { return IsArenaSession_unk(); }
 
 // inferred: flag of the character and state of the arena read through inlines (names invented)
 static inline bool IsFlagB9_unk(const CharaTask* chara) { return chara->mFlagB9 != 0; }

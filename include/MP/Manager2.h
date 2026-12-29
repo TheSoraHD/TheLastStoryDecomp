@@ -917,4 +917,13 @@ static inline bool IsArenaMode_unk(const MP::Manager2* session) {
     return result;
 }
 
+// inferred: there is a session and it is in mode 0 or 1 (name invented)
+static inline bool IsArenaSession_unk() {
+    bool result = false;
+    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610)) {
+        result = true;
+    }
+    return result;
+}
+
 #endif

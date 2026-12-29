@@ -8287,10 +8287,10 @@ inline atn::Vector3 ScaledDir_unk(const atn::Vector3& dir, float length) { retur
 // configuration getter is fn_800F52F8); names invented
 static inline int DebugModeOf_unk(const GameConfig_unk* config) { return config->m098; }
 static inline GameTask* FieldTask_unk() { return lbl_8087F430; }
-static inline bool IsDebugModeType_unk(int type) { return type == 3 && DebugModeOf_unk(Config_unk()) != 0; }
 static inline bool IsDebugFieldResult_unk(int type) {
     bool result = false;
-    if (IsDebugModeType_unk(type) && FieldTask_unk() != 0) {
+    bool isDebugModeType = type == 3 && DebugModeOf_unk(Config_unk()) != 0;
+    if (isDebugModeType && FieldTask_unk() != 0) {
         result = true;
     }
     return result;
@@ -10811,16 +10811,9 @@ void CharaTask::fn_80178208(chr::ControlBase* control) {
 }
 
 
-// codegen: arena modes 0 and 1; the registers of the original need the two inline levels; names invented
-inline bool IsArenaBattle_unk() {
-    bool result = false;
-    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610)) {
-        result = true;
-    }
-    return result;
-}
+// codegen: IsArenaSession_unk through one more inline level (registers of the original); name invented
 inline bool IsArena01_unk() {
-    return IsArenaBattle_unk();
+    return IsArenaSession_unk();
 }
 
 // inferred: records the hit of `bullet` (and of its second bullet) on the character

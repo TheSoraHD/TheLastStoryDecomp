@@ -124,18 +124,9 @@ static inline void AddPercent_unk(int& value, int percent) {
     value += (int)((float)(value * percent) / 100.0f);
 }
 
-// codegen: the session is a multiplayer battle (mode 0 or 1), and the same question without the arena pointer;
-// the registers of the original need the two inline levels; names invented
-static inline int IsArenaBattle_unk() {
-    int result = 0;
-    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610)) {
-        result = 1;
-    }
-    return result;
-}
-
+// codegen: IsArenaSession_unk through one more inline level (registers of the original); name invented
 static inline int NoEquipParam_unk() {
-    return IsArenaBattle_unk();
+    return IsArenaSession_unk();
 }
 
 inline bool CharaStatus::IsWeak_unk() {
