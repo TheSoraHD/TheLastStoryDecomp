@@ -22,12 +22,11 @@
 #include "atn/FileList.h"
 #include <stdlib.h>
 #include "game/PlayerManager.h"
+#include "sdk/cstdio_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: creates the gimmick of an item (kind 10) as a child of parent
 extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index);
 typedef ItemParamEntry_unk MerchantItem_unk; // inferred: item definition (db/ItemParam_unk.h)
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" void itow(int value, wchar_t* buf, int radix);
 
 

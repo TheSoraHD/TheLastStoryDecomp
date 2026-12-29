@@ -6,8 +6,8 @@
 #include "gmk/SeTable.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "sdk/cstdio_unk.h"
 
-extern "C" int sprintf(char* dst, const char* fmt, ...);
 
 
 // inferred: MIN/MAX macros (the clamped value is computed twice)

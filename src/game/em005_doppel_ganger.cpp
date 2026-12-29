@@ -396,7 +396,7 @@ void Em005DoppelGanger::vf10() {
                         }
                         fn_80232B7C(&m1530, 0);
                         float scale = m153C / 15.0f;
-                        lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, m1530, chr::lbl_807C7030,
+                        lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, m1530, lbl_807C7030,
                             Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
                         lbl_8087F3C0->fn_8023A02C(&m1530, 0, 16);
                         lbl_8087F3C0->fn_8023A02C(&m1530, 0, 8);

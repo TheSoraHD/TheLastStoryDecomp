@@ -6,6 +6,7 @@
 #include "std/string.h"
 #include "std/vector_object_unk.h"
 #include "db/HairBackControl_unk.h"
+#include "sdk/cstdio_unk.h"
 
 namespace Event {
 
@@ -167,7 +168,6 @@ inline void __vec_storage_unk<Event::DebugInfoColumn_unk>::__shrink_unk(unsigned
 #include "atn/Model_unk.h"
 #include "game/MapTask.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" std::string fn_800DC980(const char* format, ...); // inferred: formatted string
 
 // inferred: accessors (inline: weak copies, some of other files)

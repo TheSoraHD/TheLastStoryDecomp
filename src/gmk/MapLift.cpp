@@ -16,11 +16,11 @@
 #include "game/MapInstance_unk.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "math/Constants_unk.h"
 
 extern "C" int fn_802180A8(const char* s);   // inferred: motion id from its name
 // inferred: motion length (m08->m10)
 // inferred: pose of the node `node` of the motion at `frame`
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 
 // inferred: places the gimmicks of a part (pointers in gmk/ArenaFloor.cpp; references here, the

@@ -11,8 +11,8 @@
 #include "MP/D2AMpMenuLobby.h"
 #include "MP/D2AMpMenu.h"
 #include "MP/D2AMpMenuMessageList.h"
+#include "sdk/cstdio_unk.h"
 
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 
 
 namespace MP {

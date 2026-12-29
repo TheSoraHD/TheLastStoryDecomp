@@ -9,13 +9,13 @@
 #include "game/MapManager.h"
 #include "atn/Util_unk.h"
 #include "game/PlayerManager.h"
+#include "sdk/cstdio_unk.h"
 // inferred: the file includes boost/lambda (its placeholders are in .sbss), no lambda left in the code
 #include <boost/lambda/lambda.hpp>
 #include "macros.h"
 #include "atn/RenderManager.h"
 #include <math.h>
 
-extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: name invented (the id is loaded before the manager)
 inline PlayerTask* FindPlayer_unk(int id) {
     return lbl_8087F8A0->Find_unk(id);

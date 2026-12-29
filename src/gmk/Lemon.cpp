@@ -10,8 +10,8 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include "gmk/WindyItem.h"
+#include "sdk/cstdio_unk.h"
 
-extern "C" int sprintf(char* buf, const char* format, ...);
 // inferred: name buffer (.bss of this unit)
 extern "C" {
 char lbl_807C88A0[0x40];

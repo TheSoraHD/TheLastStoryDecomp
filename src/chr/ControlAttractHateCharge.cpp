@@ -12,8 +12,8 @@
 #include "game/BattleTask.h"
 #include "game/StartMotion_unk.h"
 #include "MP/Manager2.h"
+#include "sdk/cstdio_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // inferred: RGBA colour (names invented)
 typedef EffectColor_unk Color4f_unk;

@@ -6,8 +6,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include "db/MapIdTable_unk.h"
+#include "sdk/cstdio_unk.h"
 
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 #include "db/MapLink_unk.h"
 

@@ -4,6 +4,7 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include "atn/Font_unk.h"
+#include "sdk/cstdio_unk.h"
 
 namespace Event {
 struct Actor;
@@ -184,7 +185,6 @@ inline void __vec_event_buf_unk<Event::Path>::__push_front_loop_unk(Event::Path*
 #include "MP/D2AMpMenu_unk.h"
 
 
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" void fn_800C3094(const char* name);   // inferred: loads a message group
 extern "C" void fn_800C3124(const char* name);   // inferred: releases a message group
 extern "C" int fn_800C310C(const char* name);    // inferred: nonzero while the message group loads
@@ -193,7 +193,6 @@ extern "C" int fn_800C310C(const char* name);    // inferred: nonzero while the 
 namespace atn {
 class Font_unk;
 }
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" wchar_t* fn_800DC3C8(wchar_t* s, const wchar_t* delim, wchar_t** context); // inferred: wcstok
 
 namespace std {

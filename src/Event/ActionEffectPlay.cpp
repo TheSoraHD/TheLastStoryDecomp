@@ -5,6 +5,7 @@
 #include "Event/ActionHelpers_unk.h"
 #include "atn/D2A_LayoutValue_unk.h"
 #include "atn/EffectApi_unk.h"
+#include "sdk/cstdio_unk.h"
 namespace std {
 // codegen: the length through an unsigned int local: strlen of the literal in r27, behind the literal (r25)
 // (ActionSoundPlay::vf0C, 0x8055F81C-0x8055F82C)
@@ -171,7 +172,6 @@ inline AudioEntry_unk* FindAudio_unk(EventManager_unk* manager, int id) {
 
 // inferred: text of the dialog balloons (atn, lbl_8087F008); the type is the one of Event/Dialog.cpp
 extern "C" wchar_t* fn_800DC3C8(wchar_t* s, const wchar_t* delim, wchar_t** context); // inferred: wcstok
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 namespace Event {
 

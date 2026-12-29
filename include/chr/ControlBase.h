@@ -4,6 +4,7 @@
 #include "math/Vec.h"
 #include "game/CharaTask.h"
 #include <boost/function.hpp>
+#include "math/Constants_unk.h"
 
 namespace atn {
 struct Model;
@@ -17,7 +18,6 @@ namespace chr {
 typedef ::CharaTask Chara_unk;
 
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector returned by ControlBase::vf4C
 
 // inferred from __vt__Q23chr11ControlBase (0x8077DC90). vf44, vf48, vf4C and vf5C are inline
 // (weak copies first emitted in chr/ControlBreakOpen.cpp at 0x80188060).

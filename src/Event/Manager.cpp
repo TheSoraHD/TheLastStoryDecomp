@@ -10,6 +10,7 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include "db/ReverbPresetParam_unk.h"
+#include "math/Constants_unk.h"
 
 namespace std {
 // codegen: resize of the points of a curve (weak copy 0x8048A584, called by EffectLists_unk::Set_unk): the pieces of

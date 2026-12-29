@@ -19,6 +19,7 @@
 #include "MP/D2AMpMenuSetMessage.h"
 
 #include "atn/TextTable_unk.h"
+#include "sdk/cstdio_unk.h"
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 // inferred: cursor
 

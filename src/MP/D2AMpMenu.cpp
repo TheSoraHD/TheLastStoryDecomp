@@ -26,10 +26,10 @@
 #include "game/GameConfig_unk.h"
 #include "atn/net/NetRanking.h"
 #include <stdlib.h>
+#include "sdk/cstdio_unk.h"
 
 
 // inferred: setters of the session rules (the last argument: 1 = default)
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 // inferred: changes the state of the session (as atn/PacketPack.cpp)
 
 namespace MP {

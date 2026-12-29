@@ -5,8 +5,8 @@
 #include "atn/Util_unk.h"
 #include <math.h>
 #include "gmk/GimmickMath_unk.h"
+#include "sdk/cstdio_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 
 // inferred: the ocean being shown (read by the characters)
 static gmk::Ocean* sInstance;

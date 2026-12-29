@@ -19,6 +19,7 @@
 #include "MP/Manager2.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "sdk/cstdio_unk.h"
 
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");
 
@@ -34,7 +35,6 @@ struct MpLobbyAids_unk {
 extern "C" unsigned int fn_804FAB40(MP::Manager2* s, int face, PPPlayer_unk* player, int* id, int arg);
 extern "C" int fn_8050BA68(MpLobbyAids_unk* aids); // inferred: number of aids
 extern "C" int DWCi_IsMatchingSuspended();
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 // inferred: debug command              // inferred: nonzero once the game starts
 
 // inferred: float values of panes given as integers (converted after the hash of the name)

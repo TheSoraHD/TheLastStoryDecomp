@@ -28,6 +28,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/StartMotion_unk.h"
+#include "sdk/cstdio_unk.h"
 
 // inferred: the session is in mode 0 or 1, and there is a session in one of them (as in game/CharaStatus.cpp;
 // names invented)
@@ -50,7 +51,6 @@ static inline bool IsInArena_unk() {
 }
 
 #include "game/TacView.h"
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 #include "game/VoiceEntry_unk.h"
 
 

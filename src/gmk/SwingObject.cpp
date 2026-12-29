@@ -15,8 +15,9 @@
 #include "atn/Util_unk.h"
 #include <math.h>
 #include "atn/EffectApi_unk.h"
+#include "sdk/cstdio_unk.h"
+#include "math/Constants_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
 
 // inferred: node callback of a model (as in game/CharaTask.cpp)
@@ -27,7 +28,6 @@ extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 
 #include "math/Color4f_unk.h"
 #include "gmk/CameraDist_unk.h"
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: node chunk passed to the node callback (only the hash is read)
 
 

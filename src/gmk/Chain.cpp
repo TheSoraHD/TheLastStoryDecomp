@@ -11,8 +11,8 @@
 #include "sdk/mtx.h"
 #include <math.h>
 #include "game/PlayerManager.h"
+#include "sdk/cstdio_unk.h"
 
-extern "C" int sprintf(char* buf, const char* format, ...);
 
 // inferred: node names of the characters the chain hangs from (indexed by mDesc->m28)
 static const char* sNodes[] = {"const_foot_l", "const_foot_r", "left_chainpoint", "right_chainpoint",

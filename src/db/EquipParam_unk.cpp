@@ -8,8 +8,8 @@
 #include "std/string_members.h"
 #include <boost/tokenizer.hpp>
 #include "atn/Util_unk.h"
+#include "sdk/cstdio_unk.h"
 
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 // inferred: loads a whole file / releases it
 

@@ -7,8 +7,8 @@
 #include "std/vector.h"
 #include "Event/PathSpline.h"
 #include "macros.h"
+#include "math/Constants_unk.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 struct Xsca_unk; // inferred: camera animation (xsca)
 
 namespace Event {

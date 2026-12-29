@@ -23,9 +23,9 @@
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
 #include <stdlib.h>
+#include "sdk/cstdio_unk.h"
 
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // inferred: db/OptionParts_unk.cpp
 

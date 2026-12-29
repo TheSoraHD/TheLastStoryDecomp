@@ -16,8 +16,8 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "math/Constants_unk.h"
 
-extern "C" atn::Vector3 lbl_807C7030;              // inferred: zero vector
 
 #include "atn/AABB_unk.h"
 #include "gmk/GimmickMath_unk.h"

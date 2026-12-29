@@ -41,8 +41,8 @@
 #include "db/PlayerPriority_unk.h"
 #include "db/ReverbPresetParam_unk.h"
 #include "db/VoiceLengthTable_unk.h"
+#include "sdk/cstdio_unk.h"
 
-extern "C" int sprintf(char* dst, const char* fmt, ...);
 
 
 // inferred: loaders of the other /boot tables (db/*_unk.cpp)

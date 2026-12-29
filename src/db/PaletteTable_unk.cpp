@@ -4,9 +4,8 @@
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
 #include <string.h>
+#include "sdk/cstdio_unk.h"
 
-extern "C" int sprintf(char* dst, const char* fmt, ...);
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 
 

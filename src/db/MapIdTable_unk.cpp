@@ -7,9 +7,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include "db/CharaIdTable_unk.h"
+#include "sdk/cstdio_unk.h"
 
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" wchar_t* wcsncpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 
 // inferred: weak getter of the font (a `lwz r3, lbl_8087EEC8; blr` copy in the DOL)
 static inline atn::Font_unk* GetFont_unk() { return lbl_8087EEC8; }

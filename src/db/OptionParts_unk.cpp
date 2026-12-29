@@ -13,8 +13,8 @@
 #include <stdlib.h>
 #include "db/ParseUtil_unk.h"
 #include "db/EquipParam_unk.h"
+#include "sdk/cstdio_unk.h"
 
-extern "C" int sprintf(char* buf, const char* format, ...);
 
 // inferred: helpers of the path names (directory, name without extension, joined path)
 std::string fn_8006B0C8(const std::string& path);

@@ -8,10 +8,8 @@
 #include "atn/Util_unk.h"
 #include <string.h>
 #include "db/ReverbPresetParam_unk.h"
+#include "sdk/cstdio_unk.h"
 
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" wchar_t* wcsncpy(wchar_t* dst, const wchar_t* src, unsigned long n);
-extern "C" int sprintf(char* dst, const char* fmt, ...);
 extern "C" int fn_805A52F4(const char* s);    // inferred: value of a name (hash or id)
 extern "C" int fn_8006BA30();                 // inferred: language check (the short name is the long one)
 

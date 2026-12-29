@@ -38,6 +38,7 @@
 #include "game/InputOf_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/DamageCalc_unk.h"
+#include "sdk/cstdio_unk.h"
 
 // inferred: starts a shake of the field camera (GameCamera::mShake, name invented); the frame keeps its parity
 static inline void Shake_unk(GameTask* task, int time, float a, float b) {
@@ -54,7 +55,6 @@ struct DamageParam_unk;
 extern "C" int fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* target,
                            unsigned int flags, const DamageParam_unk* param, const atn::Vector3* pos,
                            const atn::Vector3* rot);
-extern "C" int swprintf(wchar_t* buf, unsigned long size, const wchar_t* format, ...);
 // codegen: start yaw of the climb (a zero float in .sdata in the original, only read here); MWCC only keeps
 // it in .sdata with explicit_zero_data (approved exception, only around the zero definition; without it the
 // variable goes to .sbss)

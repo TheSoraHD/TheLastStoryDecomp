@@ -8,5 +8,6 @@ extern "C" const char* fn_8021823C(int id);
 extern "C" void fn_80218268(int map, int a, int b);
 extern "C" bool* fn_802185F4();
 extern "C" int fn_802185FC(const char* name);
+extern "C" int fn_802180A8(const char* name); // inferred: motion id from its name
 
 #endif

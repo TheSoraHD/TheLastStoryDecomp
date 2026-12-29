@@ -5,8 +5,8 @@
 #include "game/MapManager.h"
 #include "atn/RenderManager.h"
 #include "atn/Util_unk.h"
+#include "math/Constants_unk.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 typedef atn::Camera Camera_unk;
 
