@@ -8,6 +8,7 @@
 #include "game/CharaTask.h"
 #include "atn/Memory.h"
 #include <boost/bind.hpp>
+#include "chr/ControlMath_unk.h"
 
 extern "C" int rand();
 extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
@@ -252,12 +253,6 @@ static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECDotProduct(&a, &b);
 }
 
-// inferred: a x b by value (name invented, as in chr/ControlChant.cpp)
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
 
 int ControlCliffhang::fn_801AB9E4(int route) {
     atn::Vector3 normal;

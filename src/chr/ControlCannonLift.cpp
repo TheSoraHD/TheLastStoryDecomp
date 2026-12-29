@@ -34,23 +34,8 @@ extern "C" GameTask* lbl_8087F430;
 
 // inferred: offset of the point of the queen hit by the shots
 static atn::Vector3 sQueenOffset_unk(3.882f, 98.679f, 10.846f);
-
-// inferred: inlined here (the local static is shared with the out-of-line copy in CharaTask.cpp)
-inline CharaListeners_unk* fn_8014F8F4() {
-    static CharaListeners_unk sListeners;
-    return &sListeners;
-}
-// inferred: inlined copy of CharaListeners_unk::fn_8014F860 (name invented)
-static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
-    if (listeners->mEnabled != 0) {
-        for (int i = 0; i < (int)listeners->mList.size(); i++) {
-            CharaListener_unk& listener = listeners->mList[i];
-            if (listener.mId == -1 || id == listener.mId) {
-                listener.mFunc(id, (CharaTask*)chara, arg);
-            }
-        }
-    }
-}
+// inferred: after sQueenOffset_unk, which goes before the local static of the listeners in .bss
+#include "game/CharaListeners_unk.h"
 
 // inferred: names invented
 inline int GetEnabled_unk() {

@@ -10,27 +10,12 @@
 #include "game/EnemyTask.h"
 #include "game/PlayerTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "game/CharaListeners_unk.h"
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
-// inferred: inlined here (the local static is shared with the out-of-line copy in CharaTask.cpp)
-inline CharaListeners_unk* fn_8014F8F4() {
-    static CharaListeners_unk sListeners;
-    return &sListeners;
-}
-// inferred: inlined copy of CharaListeners_unk::fn_8014F860 (name invented)
-static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
-    if (listeners->mEnabled != 0) {
-        for (int i = 0; i < (int)listeners->mList.size(); i++) {
-            CharaListener_unk& listener = listeners->mList[i];
-            if (listener.mId == -1 || id == listener.mId) {
-                listener.mFunc(id, (CharaTask*)chara, arg);
-            }
-        }
-    }
-}
 
 // codegen: flag test through an accessor (the flag word is loaded again before it is changed);
 // name invented

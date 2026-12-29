@@ -27,6 +27,8 @@ extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 #include "math/Color4f_unk.h"
+#include "game/CharaListeners_unk.h"
+#include "gmk/GimmickEffect_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
@@ -49,42 +51,9 @@ inline PPPlayer_unk* GetArenaEntry_unk(int i) {
     }
     return 0;
 }
-// inferred: listeners (see gmk/Item.cpp)
-inline CharaListeners_unk* fn_8014F8F4() {
-    static CharaListeners_unk sListeners;
-    return &sListeners;
-}
-// inferred: inlined copy of CharaListeners_unk::fn_8014F860 (as in gmk/SparkCube; name invented)
-static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
-    if (listeners->mEnabled != 0) {
-        for (int i = 0; i < (int)listeners->mList.size(); i++) {
-            CharaListener_unk& listener = listeners->mList[i];
-            if (listener.mId == -1 || id == listener.mId) {
-                listener.mFunc(id, (CharaTask*)chara, arg);
-            }
-        }
-    }
-}
 
 static const char* const sSe[] = {"SE_DGCOM_004", "SE_DGCOM_005"};
 
-// inferred: plays an effect at the model (name invented)
-static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 // inferred: the position is too near the character (name invented)
 inline bool IsNear_unk(const atn::Vector3& pos, const CharaTask* chara, float r) {
     atn::Vector3 d = pos - chara->mPos;

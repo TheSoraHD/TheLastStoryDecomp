@@ -18,6 +18,7 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: length
 extern "C" int fn_800DD3FC(wchar_t* dst, const wchar_t* fmt, ...);
 #include "atn/TextTable_unk.h"
+#include "chr/ControlMath_unk.h"
 extern "C" const wchar_t lbl_808813D0; // inferred: empty text (shared by the text tables, as in MP/Text.cpp)
 extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: nonzero in the arena (the betrayal of an enemy has no time limit)
 
@@ -33,14 +34,6 @@ inline atn::Vector3 atn::Vector3::operator-() const {
     return atn::Vector3(-x, -y, -z);
 }
 
-// inferred: facing direction of the rotation `rot` (name invented)
-static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx mtx;
-    PSMTXRotRad(mtx, 'y', rot.y);
-    PSMTXMultVec(mtx, &v, &v);
-    return v;
-}
 
 namespace chr {
 

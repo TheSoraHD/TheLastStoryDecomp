@@ -24,6 +24,7 @@
 #include "atn/EffectSystem_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/DamageResult_unk.h"
+#include "chr/ControlMath_unk.h"
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: arena mode object (lbl_8087F610, as in chr/ControlCharge.cpp)
@@ -72,14 +73,6 @@ extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, 
 extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length (PSVECSquareMag)
 
-// inferred: facing direction of the rotation `rot` (name invented, as in chr/ControlCdnStone.cpp)
-static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx mtx;
-    PSMTXRotRad(mtx, 'y', rot.y);
-    PSMTXMultVec(mtx, &v, &v);
-    return v;
-}
 
 // inferred: homing parameters of the magic bullets (defaults as in game/Em203GreaterDaemon.cpp)
 struct MagicHoming_unk : public HomingParam_unk {
@@ -147,12 +140,6 @@ inline float CastFrame_unk(int motion) {
     return 0.0f;
 }
 
-// inferred: a x b by value (name invented, as in chr/ControlChaseCaught.cpp)
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
 
 // inferred: chant sound
 static const char* const sChantSe = "SE_BTCOM_031";
