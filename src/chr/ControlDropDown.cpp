@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include "math/SafeNormalize_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/StartMotion_unk.h"
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;    // inferred: player manager
 namespace MP {
@@ -53,10 +54,7 @@ ControlDropDown::ControlDropDown(Chara_unk* chara, const atn::Vector3& vel)
       mSlowFrames(0) {
     chara->m560 = 0x5A;
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->mTracks[0].m0C = 1.0f;
-    motion->fn_80097C08(0, 0x68, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(*motion, 0x68, 0, 0);
     m08 = SpeedOf_unk(mChara);
     mVel.y = 0.0f;
     mStart = chara->mPos - vel * 5.0f - mChara->m574 * 3.0f;
@@ -190,7 +188,7 @@ int ControlDropDown::vf0C() {
                             }
                         }
                     }
-                    GameScene* routes = lbl_8087F430 != 0 ? (GameScene*)lbl_8087F430->m10D8 : 0;
+                    GameScene* routes = lbl_8087F430 != 0 ? lbl_8087F430->m10D8 : 0;
                     if (routes != 0) {
                         int point = routes->fn_803C1560(&mChara->mPos, 0, 0, 0, 0, -1.0f);
                         if (point > 0) {

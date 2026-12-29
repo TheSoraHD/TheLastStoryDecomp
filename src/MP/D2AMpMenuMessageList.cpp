@@ -210,22 +210,22 @@ int D2AMpMenuMessageList::fn_804C4150(int count) {
         if (--mAC < 0) {
             mAC += 10;
         }
-        (&lbl_8087F0A8->mInput)->fn_80124BFC(0, 1);
+        lbl_8087F0A8->mInput.fn_80124BFC(0, 1);
     } else if (IsMenuDir_unk(1, 0x19)) {
         if (++mAC >= 10) {
             mAC -= 10;
         }
-        (&lbl_8087F0A8->mInput)->fn_80124BFC(1, 1);
+        lbl_8087F0A8->mInput.fn_80124BFC(1, 1);
     } else if (IsMenuDir_unk(2, 0x17)) {
         if (--sPage < 0) {
             sPage += 4;
         }
-        (&lbl_8087F0A8->mInput)->fn_80124BFC(2, 1);
+        lbl_8087F0A8->mInput.fn_80124BFC(2, 1);
     } else if (IsMenuDir_unk(3, 0x18)) {
         if (++sPage >= 4) {
             sPage -= 4;
         }
-        (&lbl_8087F0A8->mInput)->fn_80124BFC(3, 1);
+        lbl_8087F0A8->mInput.fn_80124BFC(3, 1);
     }
     if (cursor != mAC || page != sPage) {
         fn_80117228(3);
@@ -233,11 +233,11 @@ int D2AMpMenuMessageList::fn_804C4150(int count) {
     }
     if (IsTriggered_unk(4) != 0) {
         fn_80117228(1);
-        (&lbl_8087F0A8->mInput)->fn_80124BFC(4, 1);
+        lbl_8087F0A8->mInput.fn_80124BFC(4, 1);
         result = 1;
     } else if (IsTriggered_unk(5) != 0) {
         fn_80117228(2);
-        (&lbl_8087F0A8->mInput)->fn_80124BFC(5, 1);
+        lbl_8087F0A8->mInput.fn_80124BFC(5, 1);
         result = 2;
     }
     return result;
@@ -270,7 +270,7 @@ void D2AMpMenuMessageList::fn_804C4530() {
             ChangeState_unk(this, 3);
         }
     }
-    if ((&lbl_8087F0A8->mInput)->fn_801231D0(0x34) != 0) {
+    if (lbl_8087F0A8->mInput.fn_801231D0(0x34) != 0) {
         fn_80117228(2);
         ChangeState_unk(this, 3);
     }

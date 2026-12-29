@@ -19,7 +19,6 @@
 #include "MP/D2AMpMenuSetMessage.h"
 
 #include "atn/TextTable_unk.h"
-extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 // inferred: cursor
 
@@ -471,7 +470,7 @@ void D2AMpMenuSetMessage::fn_804C9EF8() {
     if (next != page) {
         m170 = 0.0f;
     }
-    if ((&lbl_8087F0A8->mInput)->fn_801231D0(0x34) != 0) {
+    if (lbl_8087F0A8->mInput.fn_801231D0(0x34) != 0) {
         MpMessageRef_unk* ref = &lbl_8087F628->mFriendList.mSave.mMessages[mE4 + D2AMpMenuMessageList::sPage * 10];
         MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(ref->mCategory, ref->mIndex);
         if (msg != 0) {
@@ -503,7 +502,7 @@ void D2AMpMenuSetMessage::fn_804CA250() {
         return;
     }
     if (mE8 != 0) {
-        if ((&lbl_8087F0A8->mInput)->fn_801231D0(0x34) != 0) {
+        if (lbl_8087F0A8->mInput.fn_801231D0(0x34) != 0) {
             PlayVoice_unk(m164, mF0[mE4]);
         } else if (fn_800A55AC(pad, 0, 0x1A) != 0 || fn_800A55AC(pad, 0, 0) != 0) {
             if (--mE4 < 0) {
@@ -585,20 +584,20 @@ void D2AMpMenuSetMessage::fn_804CAAE8() {
     for (int i = 0; i < 3; i++) {
         sprintf(name, "online_message_select1_%02d", i + 1);
         rect = GetPaneRect_unk(m50, name);
-        (m58[i])->fn_801F4728("pos0114(1)", &rect);
+        m58[i]->fn_801F4728("pos0114(1)", &rect);
     }
     for (int i = 0; i < 24; i++) {
         int page = (int)(i / 8.0f);
         sprintf(name, "message_list%02d", i % 8 + 1);
         rect = GetPaneRect_unk(m58[page], name);
-        (m74[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
+        m74[i]->fn_801F4728("pos0030(1)(1)(1)", &rect);
     }
     for (int i = 0; i < 2; i++) {
         sprintf(name, "online_message_select2_%02d", i + 1);
         rect = GetPaneRect_unk(m50, name);
-        (m64[i])->fn_801F4728("pos0114(1)", &rect);
+        m64[i]->fn_801F4728("pos0114(1)", &rect);
         rect = GetPaneRect_unk(m64[i], "message_list01");
-        (m6C[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
+        m6C[i]->fn_801F4728("pos0030(1)(1)(1)", &rect);
     }
 }
 
@@ -608,9 +607,9 @@ void D2AMpMenuSetMessage::fn_804CAD90() {
     for (int i = 0; i < 2; i++) {
         sprintf(name, "online_message_select2_%02d", i + 1);
         rect = GetPaneRect_unk(m50, name);
-        (m64[i])->fn_801F4728("pos0114(1)", &rect);
+        m64[i]->fn_801F4728("pos0114(1)", &rect);
         rect = GetPaneRect_unk(m64[i], "message_list01");
-        (m6C[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
+        m6C[i]->fn_801F4728("pos0030(1)(1)(1)", &rect);
     }
     rect = GetPaneRect_unk(m50, "online_message_select1_01");
     m54->fn_801F4728("pos0114(1)", &rect);
@@ -1011,8 +1010,5 @@ void D2AMpMenuSetMessage::fn_804CD2F8(int move) {
         }
     }
 }
-
-
-
 
 } // namespace MP

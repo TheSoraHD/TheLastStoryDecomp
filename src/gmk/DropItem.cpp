@@ -517,7 +517,7 @@ int DropItem::vf1C() {
 }
 
 void DropItem::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     atn::EfpFile* efp = mEfp;
     do {
         const char* field = csv.fn_8005B9CC();
@@ -577,15 +577,15 @@ int DropItem::vf40(GimmickMsg_unk* msg) {
                     m17C = 1;
                 }
             } else if (fn_8020EF04(mItem) == 0 && mItem == 10004) {
-                mCount = fn_80444EFC((CharaTask*)msg->m10);
+                mCount = fn_80444EFC(msg->m10);
             }
             ok = 1;
         }
         if (msg->m0C == 0) {
             if (msg->m10 != 0) {
-                m6C = ((CharaTask*)msg->m10)->mPos;
+                m6C = msg->m10->mPos;
                 m6C.y += 0.5f;
-                m78 = ((CharaTask*)msg->m10)->mRot;
+                m78 = msg->m10->mRot;
             }
         } else {
             m6C = msg->mVec;

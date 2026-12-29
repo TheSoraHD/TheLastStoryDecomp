@@ -121,7 +121,7 @@ int CryptMP::vf18(unsigned char* data, int maxLen) {
     while (true) {
         atn::net::PacketPack* pack = fn_804AE3BC();
         unsigned char end = pack->vf0C();
-        unsigned char c = (fn_804AE3BC())->fn_8050E410(&p, 0);
+        unsigned char c = fn_804AE3BC()->fn_8050E410(&p, 0);
         if (c == end) {
             break;
         }

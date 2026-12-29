@@ -46,7 +46,7 @@ extern "C" inline MP::Manager2* fn_800F7F90() {
 // inferred: name invented (weak copy 0x803FAEB4)
 inline int IsArenaBattle_unk() {
     int ret = 0;
-    if (fn_800F7F90() != 0 && (fn_800F7F90())->fn_804EB1AC() != 0) {
+    if (fn_800F7F90() != 0 && fn_800F7F90()->fn_804EB1AC() != 0) {
         ret = 1;
     }
     return ret;
@@ -197,7 +197,7 @@ int Cannonball::vf1C() {
 
 void Cannonball::vf20() {
     char lod[256];
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -222,7 +222,7 @@ void Cannonball::vf20() {
 }
 
 void Cannonball::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -261,7 +261,7 @@ void Cannonball::vf10() {
     }
     if (m54 == 8 && m9C == 0 && mDrop == 0) {
         mTimer--;
-        if (fn_800F7F90() != 0 && (fn_800F7F90())->fn_804EB1AC() == 0) {
+        if (fn_800F7F90() != 0 && fn_800F7F90()->fn_804EB1AC() == 0) {
             mTimer = mTimer > 2 ? mTimer : 2;
         }
         if (mTimer <= 0) {
@@ -308,19 +308,19 @@ void Cannonball::vf10() {
         m6C = mModel.fn_80266154()->GetTrans_unk();
     } else {
         if (m54 == 3) {
-            mFallSpeed += (fn_800F52F8())->fn_802F0998();
+            mFallSpeed += fn_800F52F8()->fn_802F0998();
             m6C.y += mFallSpeed;
             atn::Vector3 from(m6C);
             from.y += 10.0f;
             atn::Vector3 hit;
-            if ((fn_801404F8())->fn_8004ECC0(&hit, &from, &m6C, 0x80000020, 0, 0) != 0) {
+            if (fn_801404F8()->fn_8004ECC0(&hit, &from, &m6C, 0x80000020, 0, 0) != 0) {
                 m54 = 4;
                 SetM520_unk(0xFF);
                 m6C = hit;
             }
         } else if (m54 == 5) {
             atn::Vector3 from(m6C);
-            mVel.y += (fn_800F52F8())->fn_802F0998();
+            mVel.y += fn_800F52F8()->fn_802F0998();
             from -= mVel;
             m6C += mVel;
             atn::Vector3 unused;
@@ -329,7 +329,7 @@ void Cannonball::vf10() {
                 mask |= 0x80000000;
             }
             atn::ColliResult_unk res;
-            if ((fn_801404F8())->fn_8004ED34(&res, &from, &m6C, mask, mIgnore, 0) != 0) {
+            if (fn_801404F8()->fn_8004ED34(&res, &from, &m6C, mask, mIgnore, 0) != 0) {
                 if (mDesc->m20 == 1) {
                     if (fn_801A03E8(res.m28, atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.70710677f) {
                         atn::Vector3 n = fn_801A03E8(res.m28, mVel) * res.m28;
@@ -355,7 +355,7 @@ void Cannonball::vf10() {
         } else if (m54 == 6) {
             atn::Vector3 prev(m6C);
             m6C += mVel;
-            mVel.y += 1.5f * (fn_800F52F8())->fn_802F0998();
+            mVel.y += 1.5f * fn_800F52F8()->fn_802F0998();
             m78 = mVel.GetNormalize().ToRotation_unk();
             m78.x += 1.5707964f;
         } else if (m54 == 7) {
@@ -363,17 +363,17 @@ void Cannonball::vf10() {
                 for (CharaTask* chara = fn_802A36B0(fn_8000D9E8()); chara != 0; chara = fn_802A4094(chara)) {
                     if (chara->CanAct_unk()) {
                         atn::Vector3 d = *chara->fn_8013C38C() - m6C;
-                        float r = (chara->GetColli_unk())->fn_80315644()->mRadius;
+                        float r = chara->GetColli_unk()->fn_80315644()->mRadius;
                         r += 1.0f;
                         if (d.LengthSq_unk() < r * r) {
                             fn_803FB870(&m6C, 0, 0);
                         }
                     }
                 }
-                for (CharaTask* chara = (fn_801A03E0())->fn_801A0408(); chara != 0; chara = fn_801A03EC(chara)) {
+                for (CharaTask* chara = fn_801A03E0()->fn_801A0408(); chara != 0; chara = fn_801A03EC(chara)) {
                     if (chara->CanAct_unk()) {
                         atn::Vector3 d = *chara->fn_8013C38C() - m6C;
-                        float r = (chara->GetColli_unk())->fn_80315644()->mRadius;
+                        float r = chara->GetColli_unk()->fn_80315644()->mRadius;
                         r += 8.0f;
                         if (d.LengthSq_unk() < r * r) {
                             fn_803FB870(&m6C, 0, 0);
@@ -410,11 +410,11 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
     if (msg->m0C == 1 && msg->mType == 5 && msg->mType == m54) {
         return 0;
     }
-    if (fn_800F7F90() != 0 && (fn_800F7F90())->fn_804EB1AC() == 0 && msg->mType == 1) {
+    if (fn_800F7F90() != 0 && fn_800F7F90()->fn_804EB1AC() == 0 && msg->mType == 1) {
         m9C = 1;
     }
     m54 = msg->mType;
-    mHolder = (CharaTask*)msg->m10;
+    mHolder = msg->m10;
     switch (m54) {
     case 1:
         m9C = 1;
@@ -462,7 +462,7 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
         mHolder = 0;
         if (msg->m0C == 1) {
             if (msg->m10 != 0) {
-                ((CharaTask*)msg->m10)->fn_801750FC();
+                msg->m10->fn_801750FC();
             }
             m6C = msg->mVec;
         }
@@ -483,7 +483,7 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
         float speed = 5.0f;
         float t = mag / speed;
         float dy = m6C.y - mTarget.y;
-        float vy = t * (-0.5f * (fn_800F52F8())->fn_802F0998()) - dy / t;
+        float vy = t * (-0.5f * fn_800F52F8()->fn_802F0998()) - dy / t;
         d.Normalize_unk();
         d.x *= speed;
         d.y = vy;
@@ -501,7 +501,7 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
         mTarget = msg->mVec;
         float frames = (float)mTimer;
         mVel = VelTo_unk(mTarget - m6C, frames);
-        float g = (fn_800F52F8())->fn_802F0998();
+        float g = fn_800F52F8()->fn_802F0998();
         mVel.y -= 0.5f * (frames * (1.5f * g));
         fn_800C344C(sSe[2], &m6C, 0, -1, 1.0f);
         break;

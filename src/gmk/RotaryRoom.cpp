@@ -425,7 +425,7 @@ int RotaryRoom::vf1C() {
 
 // As gmk::ArenaFloor::vf20: the owner is tested in the condition of the field name.
 void RotaryRoom::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     atn::Task* owner;
     do {
         const char* field = csv.fn_8005B9CC();

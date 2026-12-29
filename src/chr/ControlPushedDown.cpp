@@ -14,6 +14,7 @@
 #include "macros.h"
 #include "sdk/mtx.h"
 #include <stdlib.h>
+#include "game/StartMotion_unk.h"
 
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
@@ -243,10 +244,7 @@ int ControlPushedDown::vf0C() {
             if (AbsF_unk(a) < lim) {
                 m08 = mChara->mRot;
                 m38 = 2;
-                motion->m34C = 1;
-                motion->mTracks[0].m20 = 1.0f;
-                motion->mTracks[0].m0C = 1.0f;
-                motion->fn_80097C08(0, 0x95, 0.0f, 0, 1, 1, 0.1f);
+                StartMotion_unk(*motion, 0x95, 0, 1);
             }
         } else {
             m38 = 3;
@@ -508,7 +506,7 @@ void ControlPushedAvoid::vf1C() {
 boost::function<void()> ControlPushedAvoid::vf10() const {
     if (m38) {
         ControlChaseFollow* next = new ((MemoryTag)0, "", "", 0) ControlChaseFollow(mChara);
-        return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+        return boost::bind(&CharaTask::fn_80178208, mChara, next);
     }
     return ControlBase::vf10();
 }

@@ -68,7 +68,6 @@ typedef atn::Camera Camera_unk;
 #include "Event/MessageLayoutPos_unk.h"
 // inferred: owner of the next effects (the event manager; the group is the action)
 extern "C" void fn_80232B7C(const void* owner, int group);
-struct Pad_unk;
 // inferred: point light (index, position, radius, color)
 // inferred: spot light (position, direction, two angles, color)
 

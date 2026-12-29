@@ -2,7 +2,6 @@
 #include "Event/Behavior.h"
 #include "atn/Pad_unk.h"
 
-struct Pad_unk;
 
 namespace Event {
 

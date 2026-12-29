@@ -28,6 +28,7 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "game/StartMotion_unk.h"
 
 // inferred: arena mode object (lbl_8087F610, as in chr/ControlCharge.cpp)
 namespace MP {
@@ -139,10 +140,7 @@ ControlChant::ControlChant(Chara_unk* chara, CharaTask* target, const atn::Vecto
     if (mChara->mFlag6) {
         mChara->fn_80155DAC(0);
     }
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->fn_80097C08(0, 0x66, 0.0f, 1, 0, 1, 0.1f);
-    model->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*model, 0x66, 1, 0);
     m3C = mChara->m638;
     if (lbl_8087F048) {
         lbl_8087F048->fn_80105AB0(mChara, model, ElementColor_unk(mChara));
@@ -186,11 +184,11 @@ int ControlChant::vf0C() {
     HitInfo_unk* hit;
     int done = 0;
     float rate = lbl_8087F048->fn_8010CB2C(mChara, m40);
-    if (lbl_8087F9F8 && ((TacView*)lbl_8087F9F8)->fn_805ADCC0(mChara, mChara->m638, 0)) {
+    if (lbl_8087F9F8 && lbl_8087F9F8->fn_805ADCC0(mChara, mChara->m638, 0)) {
         if ((mChara->m638->mAC & 0x40000) != 0x40000) {
             m2C = m38 - 90.0f > m2C ? m38 - 90.0f : m2C;
         }
-        ((TacView*)lbl_8087F9F8)->fn_805ADD80(mChara, mChara->m638);
+        lbl_8087F9F8->fn_805ADD80(mChara, mChara->m638);
     }
     if (mChara->mType == 0) {
         bullet = m3C;
@@ -360,10 +358,10 @@ int ControlChant::vf0C() {
 
 boost::function<void()> ControlChant::vf10() const {
     if (m44) {
-        return boost::bind(&CharaTask::fn_801603CC, (CharaTask*)mChara, m47, m48);
+        return boost::bind(&CharaTask::fn_801603CC, mChara, m47, m48);
     }
     ControlMagicEnd* next = new ((MemoryTag)1, "", "", 0) ControlMagicEnd(mChara);
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+    return boost::bind(&CharaTask::fn_80178208, mChara, next);
 }
 
 ControlMagic::ControlMagic(Chara_unk* chara, CharaTask* target, float f, const atn::Vector3& pos, int b)
@@ -433,9 +431,9 @@ ControlMagic::ControlMagic(Chara_unk* chara, CharaTask* target, float f, const a
         if (hit && (hit->mId == 0x179A || hit->mId == 0x6C2)) {
             voice = 0x25;
         }
-        if (mChara->m7C != 0 && ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(voice) != 0) {
+        if (mChara->m7C != 0 && mChara->m7C->fn_8021FD7C(voice) != 0) {
             char buf[0x100];
-            sprintf(buf, "%s", ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(voice));
+            sprintf(buf, "%s", mChara->m7C->fn_8021FD7C(voice));
             buf[strlen(buf) - 1] = 0;
             fn_800C31F4(buf, 0, -1, 1.0f);
         }
@@ -759,7 +757,7 @@ int ControlMagic::vf0C() {
 boost::function<void()> ControlMagic::vf10() const {
     if (m1C) {
         ControlMagicEnd* next = new ((MemoryTag)1, "", "", 0) ControlMagicEnd(mChara);
-        return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+        return boost::bind(&CharaTask::fn_80178208, mChara, next);
     }
     return ControlBase::vf10();
 }

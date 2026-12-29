@@ -851,7 +851,7 @@ void D2AMpMenuLobby::fn_804BEDB8() {
     if (lbl_8087F610->m508 == 0) {
         decide = 1;
     }
-    if ((SessionRef_unk())->fn_804FC010() != 0 && decide == 1) {
+    if (SessionRef_unk()->fn_804FC010() != 0 && decide == 1) {
         decide = 0;
     }
     if (lbl_8087F610->fn_804EB1AC() == 0) {
@@ -981,16 +981,16 @@ void D2AMpMenuLobby::fn_804BF9AC() {
 inline void D2AMpMenuLobby::Player_unk::SetPos_unk(const MpRect_unk& base) {
     MpRect_unk rect = base;
     if (m18 != 0) {
-        (mTasks[2])->fn_801F4728("pos0111(1)", &rect);
+        mTasks[2]->fn_801F4728("pos0111(1)", &rect);
     } else {
-        (mTasks[0])->fn_801F4728("pos0001(1)(1)", &rect);
+        mTasks[0]->fn_801F4728("pos0001(1)(1)", &rect);
         rect = GetPaneRect_unk(mTasks[0], "rank_null");
-        (mTasks[1])->fn_801F4728("pos0026(1)", &rect);
+        mTasks[1]->fn_801F4728("pos0026(1)", &rect);
         rect = GetPaneRect_unk(mTasks[0], "fukidasi_null");
-        (mTasks[3])->fn_801F4728("basePos", &rect);
-        (mTasks[4])->fn_801F4728("basePos", &rect);
+        mTasks[3]->fn_801F4728("basePos", &rect);
+        mTasks[4]->fn_801F4728("basePos", &rect);
         rect = base;
-        (mTasks[5])->fn_801F4728("pos0001(1)(1)", &rect);
+        mTasks[5]->fn_801F4728("pos0001(1)(1)", &rect);
     }
 }
 

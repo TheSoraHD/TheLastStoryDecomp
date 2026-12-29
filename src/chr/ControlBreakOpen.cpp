@@ -3,6 +3,7 @@
 #include "game/Input_unk.h"
 #include "game/GameUI.h"
 #include "game/GameTask.h"
+#include "game/StartMotion_unk.h"
 
 // inferred: settings of the fixed mode of the field camera (GameCamera::m4FC position, m508 target,
 // m514 fovy, m518 follow the character); built on the stack and copied into the camera
@@ -35,10 +36,7 @@ ControlBreakOpen::ControlBreakOpen(Chara_unk* chara, BreakTarget_unk* target)
     : ControlBase(chara), mState(0), mTarget(target), mWait(20) {
     chara->m560 = 0x81;
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x237, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x237, 0, 0);
     SetFixedParam_unk(lbl_8087F430, CameraParam_unk(-20.0f, 3.0f, -15.0f, 0.0f, 10.0f, 5.0f, 0.7853982f, 1));
     lbl_8087F430->mCamera.fn_80389838(0x12);
 }

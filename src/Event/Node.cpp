@@ -254,7 +254,7 @@ static inline const ActionParam_unk* GetConstParam_unk(const Action* action, int
 }
 
 atn::Vector3 Action::fn_805382BC(int n) const {
-    EventManager_unk* manager = (EventManager_unk*)mChannel->mSection->mCut->mSequence;
+    EventManager_unk* manager = mChannel->mSection->mCut->mSequence;
     Actor* actor = manager->FindActor_unk(GetConstParam_unk(this, n)->m04.i);
     atn::Vector3 v;
     v.x = GetConstParam_unk(this, n + 1)->m04.f;
@@ -273,7 +273,7 @@ atn::Vector3 Action::fn_805382BC(int n) const {
 // inferred: position of the parameters n+2..n+4 relative to the node n+1 of the actor n (turned by the yaw
 // of the node), or to the actor itself when it has no model or no node
 atn::Vector3 Action::fn_805384CC(int n) {
-    EventManager_unk* manager = (EventManager_unk*)mChannel->mSection->mCut->mSequence;
+    EventManager_unk* manager = mChannel->mSection->mCut->mSequence;
     Actor* actor = manager->FindActor_unk(GetParamAt_unk(n)->m04.i);
     atn::Vector3 v;
     v.x = GetParamAt_unk(n + 2)->m04.f;

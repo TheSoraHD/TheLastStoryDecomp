@@ -327,8 +327,6 @@ inline void __vec_split_unk<Event::Curve_unk>::__append_copies_unk(unsigned int 
 }
 } // namespace std
 
-
-
 // inferred: zoom of the damage effect at the start and at the end of the event flash (fn_80481A20)
 float lbl_8087E088 = 0.05f;
 float lbl_8087E08C = -0.6f;
@@ -351,7 +349,6 @@ extern "C" atn::Vector3 fn_80383728(Camera_unk* camera); // inferred: position l
 extern "C" atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t);
 extern "C" float fn_802A7964(float rad);
 extern "C" atn::RenderConfig* fn_802F0990();         // inferred: returns lbl_8087EFA8
-struct Pad_unk;
 // inferred: weak copies, as in Event/Path.cpp and game/GameUI.cpp
 inline Pad_unk* GetPad_unk() {
     return lbl_8087EF70;
@@ -385,7 +382,7 @@ namespace Event {
 // or the frame of the label in the cut itself (written out three times in fn_8047B768)
 #define JUMP_TARGET_UNK(param)                                                                       \
     {                                                                                                \
-        int value = (param)->m04.i;                                                                  \
+        int value = param->m04.i;                                                                  \
         if (value & 0x8000) {                                                                        \
             int index = value & ~0x8000;                                                             \
             if (seq->FindCutByIndex_unk(index) != cut) {                                             \
@@ -449,7 +446,7 @@ Cut* fn_8047B768(Sequence* seq, Cut* cut) {
 // the cut at the action, a jump to a label of the cut itself skips the frames up to the label
 #define JUMP_LENGTH_UNK(param)                                                                       \
     {                                                                                                \
-        int value = (param)->m04.i;                                                                  \
+        int value = param->m04.i;                                                                  \
         if (value & 0x8000) {                                                                        \
             int index = value & ~0x8000;                                                             \
             if (seq->FindCutByIndex_unk(index) != cut) {                                             \
@@ -2285,7 +2282,7 @@ void Manager::vf10() {
         }
     }
     if (m1F6C > 0.0f) {
-        m1F6C -= (fn_802F0990())->fn_802F0988();
+        m1F6C -= fn_802F0990()->fn_802F0988();
         if (m1F6C <= 0.0f) {
             m1F6C = 0.0f;
         }

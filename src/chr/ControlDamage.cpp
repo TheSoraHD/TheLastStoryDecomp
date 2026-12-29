@@ -27,6 +27,7 @@
 #include <math.h>
 #include "math/VecNegate_unk.h"
 #include "atn/ColliManagerRef_unk.h"
+#include "game/StartMotion_unk.h"
 
 // inferred: RGBA colour (names invented)
 typedef EffectColor_unk Color4f_unk;
@@ -155,10 +156,7 @@ ControlAvoid::ControlAvoid(Chara_unk* chara, const atn::Vector3& dir) : ControlB
     } else {
         m08 = FrontDir_unk(mChara->mRot);
     }
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
-    model->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*model, 0x1EA, 0, 0);
     if (lbl_8087F498 && rand() % 2 == 0) {
         lbl_8087F498->fn_803EA77C(mChara, 0xC, 0, 1.0f, 10.0f);
     }
@@ -298,8 +296,8 @@ int ControlKnockdown::vf0C() {
             PSMTXMultVec(mtx, &to, &to);
             to += from;
             atn::ColliResult_unk res;
-            if ((fn_801404F8())->fn_8004ED34(&res, start, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
-                atn::ColliBase* colli = (atn::ColliBase*)res.m38;
+            if (fn_801404F8()->fn_8004ED34(&res, start, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+                atn::ColliBase* colli = res.m38;
                 if ((colli->mFlags & 8) == 8 && m20) {
                     GimmickCommon* gimmick = (GimmickCommon*)colli->m0C;
                     if (gimmick->m50 == 1 && gimmick->vf5C()) {
@@ -340,7 +338,7 @@ int ControlKnockdown::vf0C() {
             atn::Vector3 to = mChara->mPos;
             from.y += 3.0f;
             to.y -= 3.0f;
-            if ((fn_801404F8())->fn_8004ED34(0, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+            if (fn_801404F8()->fn_8004ED34(0, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
                 model->fn_80097C08(0, 0x3D, 0.0f, 1, 0, 1, 0.1f);
                 m14 = 0;
                 m18 = 3;
@@ -385,7 +383,7 @@ int ControlKnockdown::vf0C() {
                 to.y -= 3.0f;
             }
             atn::ColliResult_unk res;
-            if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0) && res.m34) {
+            if (fn_801404F8()->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0) && res.m34) {
                 int attr = res.m34->mId;
                 if ((attr >= 0x14 && attr <= 0x15) || (attr >= 0x1C && attr <= 0x1D)) {
                     atn::Vector3 pos = HitPos_unk(res);
@@ -427,7 +425,7 @@ boost::function<void()> ControlKnockdown::vf10() const {
     if (m24) {
         return m24;
     }
-    return boost::bind(&CharaTask::fn_8015ECC4, (CharaTask*)mChara);
+    return boost::bind(&CharaTask::fn_8015ECC4, mChara);
 }
 
 void ControlKnockdown::vf1C() {
@@ -486,7 +484,7 @@ boost::function<void()> ControlRevival::vf10() const {
     CharaTask* chara = mChara;
     if (chara->mType != 0 && chara->m564 != 7) {
         return DoubleFunction(boost::bind(&CharaTask::fn_8016EB48, chara, false, false, false),
-                            boost::bind(&CharaTask::fn_8015ECC4, (CharaTask*)mChara));
+                            boost::bind(&CharaTask::fn_8015ECC4, mChara));
     }
     return boost::bind(&CharaTask::fn_8015ECC4, chara);
 }
@@ -524,7 +522,7 @@ int ControlRevivalSkelton::vf0C() {
 }
 
 boost::function<void()> ControlRevivalSkelton::vf10() const {
-    return boost::bind(&CharaTask::fn_8016EB48, (CharaTask*)mChara, false, false, false);
+    return boost::bind(&CharaTask::fn_8016EB48, mChara, false, false, false);
 }
 
 void ControlRevivalSkelton::vf1C() {
@@ -568,7 +566,7 @@ int ControlFallDead::vf0C() {
         to.y -= mChara->mColli.m54;
         to.y += mChara->m574.y;
         atn::ColliResult_unk res;
-        if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0) &&
+        if (fn_801404F8()->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0) &&
             mChara->IsFlag54C_unk(0x400) && res.m34 && res.m34->mId == 0x1A) {
             mChara->fn_8015495C(0, 1, 1, 1);
             return 1;
@@ -647,10 +645,7 @@ ControlGuarded::ControlGuarded(Chara_unk* chara, int a) : ControlBase(chara), m0
     chara->m560 = id;
     Motion_unk* model = &mChara->mMotion;
     mChara->fn_801446F0();
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->fn_80097C08(0, a ? kGuardMotion1DD_unk : kGuardMotion1DE_unk, 0.0f, 0, 0, 1, 0.1f);
-    model->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*model, a ? kGuardMotion1DD_unk : kGuardMotion1DE_unk, 0, 0);
     if (mChara->mType != 2) {
         fn_800C344C(sSe[0], &mChara->mPos, 0, -1, 1.0f);
     }
@@ -774,7 +769,7 @@ bool ControlDamageLastOne::fn_801B0260() const {
 }
 
 boost::function<void()> ControlDamageLastOne::vf10() const {
-    return boost::bind(&CharaTask::fn_8015ECC4, (CharaTask*)mChara);
+    return boost::bind(&CharaTask::fn_8015ECC4, mChara);
 }
 
 } // namespace chr

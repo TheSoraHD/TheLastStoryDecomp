@@ -1,5 +1,6 @@
 #include "chr/ControlOneMotion.h"
 #include "macros.h"
+#include "game/StartMotion_unk.h"
 
 
 namespace chr {
@@ -24,10 +25,7 @@ ControlOneMotion::ControlOneMotion(Chara_unk* chara, int motion, int a, int b, f
     : ControlBase(chara), mLoop(a), mCount(0), mFrames(0) {
     chara->m560 = 0x27;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, motion, 0.0f, a, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*m, motion, a, 0);
     if (start >= 0.0f) {
         m->mTracks[0].m08 = start;
     }
@@ -56,10 +54,7 @@ ControlOneMotionTarget::ControlOneMotionTarget(Chara_unk* chara, int motion, int
     : ControlBase(chara), mTarget((MtxPtr)target) {
     chara->m560 = 0x27;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, motion, 0.0f, a, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*m, motion, a, 0);
     m->fn_80097CCC(3, 0.0f);
     ResetMove_unk(this, lbl_807C7030);
 }
@@ -104,10 +99,7 @@ ControlOneMotionTransition::ControlOneMotionTransition(Chara_unk* chara, int mot
     : ControlBase(chara), mOfs(ofs) {
     chara->m560 = 0x27;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, motion, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*m, motion, 0, 0);
     m->fn_80097CCC(3, 0.0f);
     ResetMove_unk(this, lbl_807C7030);
     mStart = mChara->mPos;

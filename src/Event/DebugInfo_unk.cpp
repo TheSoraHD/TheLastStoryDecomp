@@ -653,7 +653,7 @@ void fn_80221FA4(DebugInfo_unk* info) {
     int ma = fn_8000DB1C()->m1E78;
     text = "MA          : ";
     if (ma != 0) {
-        text += (fn_8000DB1C())->fn_80222A38();
+        text += fn_8000DB1C()->fn_80222A38();
     } else {
         text += "\n";
     }
@@ -871,7 +871,7 @@ void fn_8022354C(DebugInfo_unk* info) {
 // inferred: the action has a column in the table (name invented)
 static inline bool IsListed_unk(DebugInfoTable_unk& table, Action* other) {
     for (int i = 0; i < (int)table.mColumns.size(); i++) {
-        if (other == (Action*)table.mColumns[i].m00) {
+        if (other == table.mColumns[i].m00) {
             return true;
         }
     }

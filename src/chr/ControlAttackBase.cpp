@@ -13,6 +13,7 @@
 #include "sdk/mtx.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/StartMotion_unk.h"
 
 
 // inferred: attack table of a motion (by the path of its resource)
@@ -543,10 +544,7 @@ ControlAttackSetup::ControlAttackSetup(Chara_unk* chara, int wait) : ControlBase
     if (((unsigned int)mChara->mStatus.m14 & 0x2000) == 0x2000) {
         rate *= lbl_8087F048->fn_8010CA34();
     }
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->mTracks[0].m0C = rate;
-    motion->fn_80097C08(0, 0x173, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(*motion, 0x173, 0, 0, rate);
 }
 
 int ControlAttackSetup::vf0C() {
@@ -654,10 +652,7 @@ ControlJumpAttack2::ControlJumpAttack2(Chara_unk* chara, const atn::Vector3& pos
     : ControlAttackBase(chara, GetFront_unk(chara->mRot)), mTarget(pos), mOffset(offset) {
     chara->m560 = 7;
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->mTracks[0].m0C = 1.0f;
-    motion->fn_80097C08(0, 0x15C, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(*motion, 0x15C, 0, 0);
     mStart = mChara->mPos;
     mDir = (pos - mStart).GetNormalize();
     LoadTable_unk();
@@ -926,10 +921,7 @@ ControlSwapAttack::ControlSwapAttack(Chara_unk* chara, Chara_unk* target)
     Motion_unk* motion = &mChara->mMotion;
     motion->fn_80097C08(0, 0x1D2, 0.0f, 0, 0, 1, 0.1f);
     LoadTable_unk();
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x62, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x62, 0, 0);
     mChara->fn_801446F0();
     Chara_unk* self = mChara;
     Chara_unk* t = mTarget;

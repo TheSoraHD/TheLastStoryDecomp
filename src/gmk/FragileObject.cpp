@@ -280,7 +280,7 @@ int FragileObject::vf1C() {
 }
 
 void FragileObject::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     unsigned int fades = 0;
     unsigned int switches = 0;
@@ -368,7 +368,7 @@ inline void FragileGlow_unk::Read_unk(atn::CsvTab* csv, atn::Model* model) {
 }
 
 void FragileObject::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     const char* flag = csv.mField;
     unsigned int fade = 0;
     unsigned int sw = 0;

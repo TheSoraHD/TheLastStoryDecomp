@@ -59,7 +59,7 @@ void MeetingSpot::Start() {
     if (mDesc->m2C == 1 || mDesc->m2C == 4) {
         m78.y = atn::WrapAngle_unk(3.1415927f + m78.y);
     }
-    m10C = ((GameScene*)lbl_8087F430->m10D8)->fn_803C1560(&m6C, 0, 0, 0, 1, -1.0f);
+    m10C = lbl_8087F430->m10D8->fn_803C1560(&m6C, 0, 0, 0, 1, -1.0f);
     fn_803FD328(0);
 }
 

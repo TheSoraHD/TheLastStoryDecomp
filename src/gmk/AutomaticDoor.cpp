@@ -63,7 +63,7 @@ AutomaticDoor::~AutomaticDoor() {
 static inline int IsTextureReady_unk(atn::Texture_unk& tex) {
     int ready = 0;
     if (tex.mImage != 0 ||
-        (tex.fn_800D59B8() == 0 && ((atn::LoadHandle*)&tex.m20)->fn_80473EFC() == 3)) {
+        (tex.fn_800D59B8() == 0 && tex.m20.fn_80473EFC() == 3)) {
         ready = 1;
     }
     return ready;
@@ -341,7 +341,7 @@ int AutomaticDoor::vf1C() {
 }
 
 void AutomaticDoor::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     do {
         const char* field = csv.fn_8005B9CC();
@@ -413,7 +413,7 @@ void AutomaticDoor::vf20() {
 }
 
 void AutomaticDoor::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {

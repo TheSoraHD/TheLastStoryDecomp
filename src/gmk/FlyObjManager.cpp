@@ -136,7 +136,7 @@ int FlyObjManager::vf0C() {
         if (fn_803EC91C() == 0) {
             for (unsigned int i = 0; i < mCount; i++) {
                 mObjs[i].mOwner = this;
-                (&mObjs[i].mModel)->fn_8008AD4C(mModelName, 0);
+                mObjs[i].mModel.fn_8008AD4C(mModelName, 0);
                 for (int j = 0; j < 2; j++) {
                     mObjs[i].LoadMotion_unk(mMotionName[j], mMotionPath[j]);
                 }
@@ -180,7 +180,7 @@ void FlyObjManager::vf14() {
 }
 
 void FlyObjManager::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char* path = mMotionPath[0];
     char* name = mMotionName[0];
     do {

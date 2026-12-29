@@ -612,7 +612,7 @@ void ItemSlotAnime::fn_8044EA34(int shown) {
 
 // inferred: the layout animation of `task` reached its last frame (name invented)
 static inline bool IsAnimeEnd_unk(D2A_TaskInstance32_unk* task) {
-    return task->mFrame >= ((D2A_TaskInstance32_unk*)task)->GetEndFrame();
+    return task->mFrame >= task->GetEndFrame();
 }
 
 // inferred: states 5-6 (item shown), as ItemSlotAnime::IsState56_unk but on a non-const object (the original
@@ -796,21 +796,21 @@ void ItemSlotAnime::fn_8044F96C() {
         atn::FixedArray_unk<D2A_TaskInstance32_unk*, 16>& t1 = m00->mTasks;
         for (D2A_TaskInstance32_unk** it = t1.begin(); it != t1.end(); it++) {
             if (*it != 0) {
-                ((D2A_TaskInstance32_unk*)*it)->SetValue1_unk(sPosPane, 1, y);
+                (*it)->SetValue1_unk(sPosPane, 1, y);
             }
         }
         float sx = mScale;
         atn::FixedArray_unk<D2A_TaskInstance32_unk*, 16>& t2 = m00->mTasks;
         for (D2A_TaskInstance32_unk** it = t2.begin(); it != t2.end(); it++) {
             if (*it != 0) {
-                ((D2A_TaskInstance32_unk*)*it)->SetValue1_unk(sPosPane, 2, sx);
+                (*it)->SetValue1_unk(sPosPane, 2, sx);
             }
         }
         float sy = mScale;
         atn::FixedArray_unk<D2A_TaskInstance32_unk*, 16>& t3 = m00->mTasks;
         for (D2A_TaskInstance32_unk** it = t3.begin(); it != t3.end(); it++) {
             if (*it != 0) {
-                ((D2A_TaskInstance32_unk*)*it)->SetValue1_unk(sPosPane, 3, sy);
+                (*it)->SetValue1_unk(sPosPane, 3, sy);
             }
         }
     }
@@ -836,7 +836,7 @@ void ItemSlotAnime::fn_8044F96C() {
             if (m00->m00->mFrame >= 10.0f) {
                 slot->MeltTask();
                 for (int j = 0; j < 7; j++) {
-                    ((D2A_TaskInstance32_unk*)slot)->SetText_unk(sSlotTextPanes[j], mTexts[i].mStr);
+                    slot->SetText_unk(sSlotTextPanes[j], mTexts[i].mStr);
                 }
             }
         }
@@ -850,7 +850,7 @@ void ItemSlotAnime::fn_8044F96C() {
                 D2A_TaskInstance32_unk* arrow = m00->m14[(unsigned int)i];
                 arrow->MeltTask();
                 if (mState == 4 || i != 1) {
-                    ((D2A_TaskInstance32_unk*)arrow)->SetText_unk(sArrowPane, mTexts[i].mStr);
+                    arrow->SetText_unk(sArrowPane, mTexts[i].mStr);
                 } else {
                     ClearText_unk(arrow, sArrowPane);
                 }
@@ -867,9 +867,9 @@ void ItemSlotAnime::fn_8044F96C() {
                     m00->m14[(unsigned int)i]->SetValue3_unk(sColorPane, alpha, 0);
                 }
                 for (int i = 0; i < 3; i++) {
-                    ((D2A_TaskInstance32_unk*)ok)->SetValue3_unk(sOkColorPanes[i], alpha, 0);
+                    ok->SetValue3_unk(sOkColorPanes[i], alpha, 0);
                     if (mFlag29 || i != 0) {
-                ((D2A_TaskInstance32_unk*)ok)->SetText_unk(sOkTextPanes[i], mTexts[1].mStr);
+                ok->SetText_unk(sOkTextPanes[i], mTexts[1].mStr);
             } else {
                 ClearText_unk(ok, sOkTextPanes[i]);
             }
@@ -890,9 +890,9 @@ void ItemSlotAnime::fn_8044F96C() {
             m00->m14[(unsigned int)i]->SetValue3_unk(sColorPane, alpha, 0);
         }
         for (int i = 0; i < 3; i++) {
-            ((D2A_TaskInstance32_unk*)ok)->SetValue3_unk(sOkColorPanes[i], 200.0f, 0);
+            ok->SetValue3_unk(sOkColorPanes[i], 200.0f, 0);
             if (mFlag29 || i != 0) {
-                ((D2A_TaskInstance32_unk*)ok)->SetText_unk(sOkTextPanes[i], mTexts[1].mStr);
+                ok->SetText_unk(sOkTextPanes[i], mTexts[1].mStr);
             } else {
                 ClearText_unk(ok, sOkTextPanes[i]);
             }
@@ -901,7 +901,7 @@ void ItemSlotAnime::fn_8044F96C() {
         D2A_TaskInstance32_unk* pop = PopTask_unk();
         pop->MeltTask();
         for (int i = 0; i < 3; i++) {
-            ((D2A_TaskInstance32_unk*)pop)->SetText_unk(sPopTextPanes[i], mTexts[0].mStr);
+            pop->SetText_unk(sPopTextPanes[i], mTexts[0].mStr);
         }
     }
 }

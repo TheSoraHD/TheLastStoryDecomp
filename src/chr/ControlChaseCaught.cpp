@@ -15,6 +15,7 @@
 #include <math.h>
 #include "game/CharaPos_unk.h"
 #include "math/VecNegate_unk.h"
+#include "game/StartMotion_unk.h"
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
@@ -57,10 +58,7 @@ ControlChaseCaught::ControlChaseCaught(Chara_unk* chara, CharaTask* catcher, int
         mChara->fn_80155DAC(0);
     }
     Motion_unk* motion = mChara->GetModel_unk();
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x84, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x84, 0, 0);
 }
 
 // The position and the rotations are read through the accessors 0x8013C38C and 0x8012A1B8.
@@ -82,7 +80,7 @@ int ControlChaseCaught::vf0C() {
 
 boost::function<void()> ControlChaseCaught::vf10() const {
     ControlChaseHeld* next = new ((MemoryTag)0, "", "", 0) ControlChaseHeld(mChara, m08, m0C, m10);
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+    return boost::bind(&CharaTask::fn_80178208, mChara, next);
 }
 
 ControlChaseHeld::ControlChaseHeld(Chara_unk* chara, CharaTask* catcher, int presses, int time)
@@ -127,15 +125,12 @@ inline ControlChaseRelease::ControlChaseRelease(Chara_unk* chara) : ControlBase(
     chara->m560 = 0x66;
     mChara->mF1C = 0;
     Motion_unk* motion = mChara->GetModel_unk();
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x86, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x86, 0, 0);
 }
 
 boost::function<void()> ControlChaseHeld::vf10() const {
     ControlChaseRelease* next = new ((MemoryTag)0, "", "", 0) ControlChaseRelease(mChara);
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+    return boost::bind(&CharaTask::fn_80178208, mChara, next);
 }
 
 int ControlChaseRelease::vf0C() {
@@ -151,7 +146,7 @@ int ControlChaseRelease::vf0C() {
 boost::function<void()> ControlChaseRelease::vf10() const {
     if (mChara->mType != 0) {
         ControlChaseFollow* next = new ((MemoryTag)0, "", "", 0) ControlChaseFollow(mChara);
-        return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+        return boost::bind(&CharaTask::fn_80178208, mChara, next);
     }
     return ControlBase::vf10();
 }
@@ -178,10 +173,7 @@ int ControlChaseAssist::vf0C() {
         Motion_unk* motion = mChara->GetModel_unk();
         if (dist <= 25.0f || m0C > 30) {
             m08 = true;
-            motion->m34C = 1;
-            motion->mTracks[0].m20 = 1.0f;
-            motion->fn_80097C08(0, 0x8A, 0.0f, 1, 0, 1, 0.1f);
-            motion->mTracks[0].m0C = 1.0f;
+            StartMotionB_unk(*motion, 0x8A, 1, 0);
             Chara_unk* c1 = mChara;
             atn::VecAssign_unk(d, leader->mPos - c1->mPos);
             d.y = 0.0f;
@@ -200,7 +192,7 @@ int ControlChaseAssist::vf0C() {
 
 boost::function<void()> ControlChaseAssist::vf10() const {
     ControlChaseRelease* next = new ((MemoryTag)0, "", "", 0) ControlChaseRelease(mChara);
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+    return boost::bind(&CharaTask::fn_80178208, mChara, next);
 }
 
 ControlChaseFollow::ControlChaseFollow(Chara_unk* chara) : ControlBase(chara) {
@@ -265,10 +257,7 @@ int ControlChaseFollow::vf0C() {
 ControlChaseCatch::ControlChaseCatch(Chara_unk* chara, CharaTask* target) : ControlBase(chara), m08(target) {
     chara->m560 = 0x69;
     Motion_unk* motion = mChara->GetModel_unk();
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x87, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x87, 0, 0);
     mChara->mPos = chara->mPos + atn::Vector3(0.0f, -0.5f, 0.0f);
 }
 
@@ -306,15 +295,12 @@ int ControlChaseCatch::vf0C() {
 inline ControlChaseHold::ControlChaseHold(Chara_unk* chara, CharaTask* target) : ControlBase(chara), m08(target) {
     chara->m560 = 0x69;
     Motion_unk* motion = mChara->GetModel_unk();
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x88, 0.0f, 1, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x88, 1, 0);
 }
 
 boost::function<void()> ControlChaseCatch::vf10() const {
     ControlChaseHold* next = new ((MemoryTag)0, "", "", 0) ControlChaseHold(mChara, m08);
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+    return boost::bind(&CharaTask::fn_80178208, mChara, next);
 }
 
 // inferred: holds m08 while it is caught (0x64) or held (0x65); written as ControlChaseCatch::vf0C
@@ -349,15 +335,12 @@ inline ControlChaseReleased::ControlChaseReleased(Chara_unk* chara, CharaTask* t
     : ControlBase(chara), m08(target) {
     chara->m560 = 0x69;
     Motion_unk* motion = mChara->GetModel_unk();
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x89, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x89, 0, 0);
 }
 
 boost::function<void()> ControlChaseHold::vf10() const {
     ControlChaseReleased* next = new ((MemoryTag)0, "", "", 0) ControlChaseReleased(mChara, m08);
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+    return boost::bind(&CharaTask::fn_80178208, mChara, next);
 }
 
 int ControlChaseReleased::vf0C() {

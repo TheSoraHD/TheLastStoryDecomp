@@ -7,7 +7,6 @@
 #include "gmk/GimmickMath_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" double modf(double x, double* ip);
 
 // inferred: the ocean being shown (read by the characters)
 static gmk::Ocean* sInstance;
@@ -73,7 +72,7 @@ int Ocean::vf1C() {
 // The wave members are written through mWaves[state][index] each time (no reference): that gives the
 // order of the address computation of the original (same in gmk::FallingTower::vf20)
 void Ocean::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {

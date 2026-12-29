@@ -179,7 +179,7 @@ int LottaSummon::vf1C() {
 }
 
 void LottaSummon::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     int count = 1;
     do {
         const char* field = csv.fn_8005B9CC();

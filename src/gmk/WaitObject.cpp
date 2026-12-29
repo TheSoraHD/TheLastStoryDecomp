@@ -204,7 +204,7 @@ int WaitObject::vf1C() {
 // position and sphere) and the TRIGGER values are an array of the trigger (addressed from +8).
 void WaitObject::vf20() {
     char path[0x100];
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -516,7 +516,7 @@ int WaitObject::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag)
         for (unsigned int i = 0; i < mTriggers.size(); i++) {
             WaitTrigger_unk& t = mTriggers.mData[i];
             if (t.mState == m54 && t.mType == 4) {
-                float radius = *(float*)t.m08;
+                float radius = *t.m08;
                 if (dist < radius * radius) {
                     return PSVECDotProduct(&d, dir) > 0.5f;
                 }

@@ -29,9 +29,6 @@
 
 // Everything below is inferred from Event::Dialog (0x802280B4..0x80229DF0); names are invented.
 
-
-
-
 #include "atn/TextAnimation.h"
 
 // inferred: parameters of a text (fn_800DAB68)
@@ -80,15 +77,11 @@ extern "C" float lbl_8087DBD4 = 0.3f;
 extern "C" wchar_t lbl_8087DBD8[2] = L"\x3000"; // inferred: one ideographic space
 
 // inferred: pad and font, as declared by the menus of MP/D2AMpMenu_unk.h
-struct Pad_unk;
 namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
-
-
-
 
 namespace Event {
 

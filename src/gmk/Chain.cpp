@@ -82,7 +82,7 @@ static inline atn::Matrix3x4* NodeMtx_unk(atn::Model* model, int node) {
     if (node < 0) {
         m = 0;
     } else {
-        m = (atn::Matrix3x4*)model->mMtx.mNodes.mData;
+        m = model->mMtx.mNodes.mData;
         m += node;
     }
     return m;
@@ -291,12 +291,12 @@ static inline atn::Quaternion_unk QuatOf_unk(const atn::Matrix3x4& m) {
 }
 static inline atn::Quaternion_unk AxisQuat_unk(const atn::Vector3& axis, float a) {
     atn::Quaternion_unk q;
-    C_QUATRotAxisRad(&q, (atn::Vector3*)&axis, a);
+    C_QUATRotAxisRad(&q, &axis, a);
     return q;
 }
 static inline atn::Quaternion_unk QuatMul_unk(const atn::Quaternion_unk& a, const atn::Quaternion_unk& b) {
     atn::Quaternion_unk q;
-    PSQUATMultiply((atn::Quaternion_unk*)&a, (atn::Quaternion_unk*)&b, &q);
+    PSQUATMultiply(&a, &b, &q);
     return q;
 }
 static inline void QuatAssign_unk(atn::Quaternion_unk& dst, const atn::Quaternion_unk& src) {

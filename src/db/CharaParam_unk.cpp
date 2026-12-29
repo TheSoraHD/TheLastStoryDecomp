@@ -52,7 +52,7 @@ extern "C" void fn_80209960() {
     unsigned long size = 0;
     atn::Csv csv;
     if (sEntries == 0) {
-        void* data = (ResMgr_unk())->fn_8046DC5C(sFileName, &size, 0x20);
+        void* data = ResMgr_unk()->fn_8046DC5C(sFileName, &size, 0x20);
         csv.SetData((const char*)data, size);
         while (csv.fn_8005BBF8() != 0) {
             if (strlen(csv.fn_8005B9CC()) != 0) {
@@ -160,7 +160,7 @@ extern "C" void fn_80209960() {
             sEntries[i].mC4 = atoi(csv.fn_8005B9CC());
             i++;
         }
-        (ResMgr_unk())->fn_8046DD20(data);
+        ResMgr_unk()->fn_8046DD20(data);
     }
 }
 

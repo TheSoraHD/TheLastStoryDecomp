@@ -387,7 +387,7 @@ extern "C" void fn_8001B508(const char* motion, CharaTask* target) {
 }
 
 extern "C" int fn_8001B5B4(const atn::Vector3* a, int b) {
-    return ((GameScene*)lbl_8087F430->m10D8)->fn_803C1560(a, 0, b, 0, 1, -1.0f);
+    return lbl_8087F430->m10D8->fn_803C1560(a, 0, b, 0, 1, -1.0f);
 }
 
 extern "C" int fn_8001B5DC(CharaTask* chara) {

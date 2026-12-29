@@ -195,7 +195,7 @@ int ArenaFloor::vf1C() {
 // The owner is tested in the same condition as the field name (an absent owner falls through to the
 // next field name), kept in a register across the call that reads the map name.
 void ArenaFloor::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     atn::Task* owner;
     do {
         const char* field = csv.fn_8005B9CC();

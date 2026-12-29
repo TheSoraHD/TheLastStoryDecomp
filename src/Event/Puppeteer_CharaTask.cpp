@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include "math/VecNegate_unk.h"
 #include "math/RotationMtx_unk.h"
+#include "game/StartMotion_unk.h"
 
 // inferred: the material colors saved by an actor (m158 and m170 of Event::Actor). Not used by name: it completes
 // std::vector<ColorF_unk> before std::vector<int> (game/IntVector_unk.h, read by Event/Actor.h), and the "Memory allocation
@@ -1246,10 +1247,7 @@ void Actor::fn_800119C0(int kind, int motion, int arg3, int frames, void* seqp, 
         }
         atn::Model* model = fn_8001296C();
         model->fn_80097A9C(motion - 229, &seq->mC4.Find_unk(motion)->m18->mMotion);
-        model->m34C = 1;
-        model->mTracks[0].m20 = 1.0f;
-        model->fn_80097C08(0, motion - 229, 0.0f, arg3, 1, 1, 0.1f);
-        model->mTracks[0].m0C = speed;
+        StartMotionB_unk(*model, motion - 229, arg3, 1, speed);
         model->mTracks[0].m14 = 1.0f / frames;
         model->mTracks[0].m08 = frame;
     } else if (m20 == 3) {
@@ -1311,10 +1309,7 @@ void Actor::fn_80012054(int slot, int arg2, int frames, float speed, float frame
         int motion = MotionOf_unk(GetChara_unk(), slot);
         atn::Model* model = fn_8001296C();
         m58 = model->mTracks[0].m00;
-        model->m34C = 1;
-        model->mTracks[0].m20 = 1.0f;
-        model->fn_80097C08(0, motion, 0.0f, arg2, 1, 1, 0.1f);
-        model->mTracks[0].m0C = speed;
+        StartMotionB_unk(*model, motion, arg2, 1, speed);
         model->mTracks[0].m14 = frames == 0 ? 1.0f : 1.0f / frames;
         model->mTracks[0].m08 = frame;
     }
@@ -1334,7 +1329,7 @@ void Actor::fn_800121F0(int motion, float distance) {
 inline int GetTrackMode_unk(atn::Model* model, int track, int motion) {
     switch (track) {
     case 0: {
-        atn::LH_Motion* handle = (atn::LH_Motion*)model->fn_80097D40(motion);
+        atn::LH_Motion* handle = model->fn_80097D40(motion);
         if (handle != 0) {
             if (handle->fn_804768D0() == 4) {
                 return 4;

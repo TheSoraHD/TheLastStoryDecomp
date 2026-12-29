@@ -256,7 +256,7 @@ int MotionObject::vf1C() {
 }
 
 void MotionObject::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     int model = 0;
     unsigned int fades = 0;
@@ -354,7 +354,7 @@ void MotionObject::vf20() {
 }
 
 void MotionObject::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     int model = 0;
     int fade = 0;
     int sw = 0;

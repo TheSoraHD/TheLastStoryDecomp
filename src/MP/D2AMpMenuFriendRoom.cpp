@@ -12,10 +12,6 @@
 #include "MP/D2AMpMenu.h"
 #include "MP/D2AMpMenuMessageList.h"
 
-
-
-
-extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 
 
@@ -402,7 +398,7 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
         unsigned int index = i + m94;
         sprintf(name, "null_00%02d(1)", nulls[i]);
         rect = GetPaneRect_unk(m4C, name);
-        (m50[i])->fn_801F4728("pos0030(1)(1)", &rect);
+        m50[i]->fn_801F4728("pos0030(1)(1)", &rect);
         if (index < mFC.size()) {
             int state = lbl_8087F610->fn_804DC114(mFC[index]);
             float frame = 10.0f;

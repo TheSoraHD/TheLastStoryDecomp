@@ -211,7 +211,7 @@ void Leaf::fn_80400D08() {
 void Leaf::vf20() {
     int i;
     char name[256];
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     memset(name, 0, sizeof(name));
     do {
         const char* field = csv.fn_8005B9CC();

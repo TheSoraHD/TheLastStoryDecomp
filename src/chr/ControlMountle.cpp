@@ -17,6 +17,7 @@
 #include "game/CharaPos_unk.h"
 #include "math/VecNegate_unk.h"
 #include "atn/ColliManagerRef_unk.h"
+#include "game/StartMotion_unk.h"
 
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 
@@ -82,10 +83,7 @@ ControlMountle::ControlMountle(Chara_unk* chara, const atn::Vector3& dir, float 
     if (mChara->mFlag31) {
         mChara->fn_801539E0();
     }
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x60, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*m, 0x60, 0, 0);
     if (lbl_8087F498 != 0 && rand() % 2 == 0) {
         lbl_8087F498->fn_803EA77C(mChara, 0xE, 0, 1.0f, 10.0f);
     }
@@ -218,7 +216,7 @@ int ControlGuardMountle::vf0C() {
             atn::Vector3 to = mChara->mPos;
             from.y = to.y += 10.0f;
             to += m08 * reach;
-            if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+            if (fn_801404F8()->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
                 Chara_unk* c = mChara;
                 pos = res.m04 - m08 * reach;
                 pos.y = c->mPos.y;
@@ -295,7 +293,7 @@ ControlWallMountle::ControlWallMountle(Chara_unk* chara, const atn::Vector3& nor
     atn::Vector3 to = pos + normal;
     from.y = to.y;
     atn::Vector3 dir = -normal;
-    if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+    if (fn_801404F8()->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
         __VecCopy(&dir.x, &res.m28.x);
     }
     dir.y = 0.0f;
@@ -314,7 +312,7 @@ ControlWallMountle::ControlWallMountle(Chara_unk* chara, const atn::Vector3& nor
     from = m2C;
     to = m2C;
     from.y += 35.0f;
-    if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+    if (fn_801404F8()->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
         m2C = res.m04;
     } else {
         m2C = m20;
@@ -413,7 +411,7 @@ bool ControlJump::fn_801C2198(atn::Vector3& out, const atn::Vector3& dir) {
     to = from + dir * reach;
     from.y -= 3.0f;
     to.y -= 3.0f;
-    if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+    if (fn_801404F8()->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
         if ((res.m3C & 0x400) == 0x400 || lbl_8087F0A8->mPlayer.mWallMountleTest != 0) {
             atn::VecAssign_unk(to, res.m04 - res.m28 * 5.0f);
             float dist = (to - from).Length_unk();
@@ -435,7 +433,7 @@ bool ControlJump::fn_801C2198(atn::Vector3& out, const atn::Vector3& dir) {
     to = from + dir * reach;
     from.y += 3.0f;
     to.y += 3.0f;
-    if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+    if (fn_801404F8()->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
         if ((res.m3C & 0x400) == 0x400 || lbl_8087F0A8->mPlayer.mWallMountleTest != 0) {
             float dist = (res.m04 - from).Length_unk();
             out.y = LerpJ_unk(sUpHeight0, sUpHeight1, MIN(1.0f, MAX(0.0f, (dist - 20.0f) / 40.0f)));
@@ -496,10 +494,10 @@ atn::Vector3 ControlJump::vf14() const {
 boost::function<void()> ControlJump::vf10() const {
     if (m31) {
         if (mChara->mPos.y >= 90.0f) {
-            return boost::bind(&CharaTask::fn_801591E8, (CharaTask*)mChara, Front_unk(mChara->mRot));
+            return boost::bind(&CharaTask::fn_801591E8, mChara, Front_unk(mChara->mRot));
         }
         ControlWallMountle* next = new ((MemoryTag)0, "", "", 0) ControlWallMountle(mChara, m08, m20, 1);
-        return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+        return boost::bind(&CharaTask::fn_80178208, mChara, next);
     }
     return ControlBase::vf10();
 }

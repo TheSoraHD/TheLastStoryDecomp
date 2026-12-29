@@ -14,7 +14,6 @@
 #include "MP/D2AMpMenuFriend.h"
 
 
-extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
 extern "C" void itow(int value, wchar_t* buf, int radix);
 
 
@@ -343,7 +342,7 @@ void D2AMpMenuFriend::fn_804B79F4() {
     } else if (decide == 2) {
         fn_804B6F08(5);
     }
-    if ((&lbl_8087F0A8->mInput)->fn_801231D0(0x34) != 0 && m2E0 != 0 && lbl_8087F628->mState < 8) {
+    if (lbl_8087F0A8->mInput.fn_801231D0(0x34) != 0 && m2E0 != 0 && lbl_8087F628->mState < 8) {
         fn_80117228(1);
         fn_804B6F08(3);
     }
@@ -620,7 +619,7 @@ void D2AMpMenuFriend::fn_804B9014() {
         unsigned int index = i + m2C8;
         sprintf(name, "null_00%02d(1)", nulls[i]);
         rect = GetPaneRect_unk(m250, name);
-        (m258[i])->fn_801F4728("pos0030(1)", &rect);
+        m258[i]->fn_801F4728("pos0030(1)", &rect);
         if (index < mIds.size()) {
             unsigned long long fc = list->fn_8050F764(mIds[index]);
             if (list->fn_8050F868(mIds[index]) == 0) {
@@ -703,7 +702,7 @@ void D2AMpMenuFriend::fn_804B9960() {
     for (int i = 0; i < 12; i++) {
         sprintf(name, "null_00%02d(1)", nulls[i]);
         rect = GetPaneRect_unk(m280, name);
-        (m288[i])->fn_801F4728("pos0003(1)", &rect);
+        m288[i]->fn_801F4728("pos0003(1)", &rect);
         itow(m2E8[i], text, 10);
         SetPaneText_unk(&m288[i]->mData.m10, "num", text);
         if (i == m2E4) {

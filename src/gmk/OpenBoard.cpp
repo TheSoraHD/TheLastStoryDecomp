@@ -86,7 +86,7 @@ void OpenBoard::Start() {
     m.m[2][3] = m6C.z;
     mColli.SetMtx_unk(m);
     mColli.mFlags |= 1;
-    ((chr::Motion_unk*)&mModel)->fn_80097C08(0, 0, 0.0f, 0, 1, 1, 0.1f);
+    mModel.fn_80097C08(0, 0, 0.0f, 0, 1, 1, 0.1f);
     mModel.mTracks[0].m0C = 0.0f;
     mModel.mTracks[0].m08 = 0.0f;
     m55C = 0.0f;
@@ -180,7 +180,7 @@ int OpenBoard::vf1C() {
 
 void OpenBoard::vf20() {
     char path[256];
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {

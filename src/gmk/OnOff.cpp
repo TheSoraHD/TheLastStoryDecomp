@@ -273,7 +273,7 @@ int OnOff::vf1C() {
 
 void OnOff::vf20() {
     char path[256];
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -448,7 +448,7 @@ void OnOff::fn_803F8F30(int on) {
             lbl_8087F3C0->mSystem.mLayer = 7;
         }
         atn::EffectManager* mgr = lbl_8087F3C0;
-        mgr->fn_8023A680(&mEff, -1, 5, (atn::Model*)&mMtx, 0, 0, 0, 0, -1, 1, 1.0f);
+        mgr->fn_8023A680(&mEff, -1, 5, &mMtx, 0, 0, 0, 0, -1, 1, 1.0f);
         CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
         if ((mFlags & 0x10) == 0x10 && player != 0) {
             PlayEfp_unk(lbl_8087F3C0, &mEfp, player->GetModel_unk());

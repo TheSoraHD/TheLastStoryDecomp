@@ -267,7 +267,7 @@ int MapLift::vf1C() {
 }
 
 void MapLift::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     int n = 0;
     do {
         const char* field = csv.fn_8005B9CC();
@@ -295,7 +295,7 @@ void MapLift::vf20() {
 }
 
 void MapLift::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {

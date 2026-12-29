@@ -70,7 +70,6 @@ extern "C" Event::Manager* fn_8000DB1C(); // inferred: returns lbl_8087F540 (wea
 
 
 // inferred: pad (lbl_8087EF70)
-struct Pad_unk;
 
 // inferred: weak copy 0x801156BC (GetSetConfig_unk and GetCameraConfig_unk: game/CameraConfig_unk.h)
 inline Pad_unk* GetPad_unk() {

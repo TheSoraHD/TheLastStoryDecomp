@@ -79,7 +79,7 @@ int RandomMerchant::vf0C() {
                 NewMerchant_unk(this, entry);
                 entry->mMotionBase = 0xEF;
                 for (int j = 0; j < 3; j++) {
-                    (&entry->mChara->mMotion)->fn_80097A88(entry->mMotionBase + j, entry->mMotions[j].mStr);
+                    entry->mChara->mMotion.fn_80097A88(entry->mMotionBase + j, entry->mMotions[j].mStr);
                 }
                 if (entry->mItem / 1000 == 10) {
                     entry->mItemGimmick = fn_803EC16C(this, entry->mItem, i);
@@ -310,7 +310,7 @@ int RandomMerchant::vf1C() {
 }
 
 void RandomMerchant::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     int count = 0;
     int posCount = 0;
     do {

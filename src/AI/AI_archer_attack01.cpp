@@ -10297,7 +10297,7 @@ void AIScriptMap_unk::Destroy_unk(AIScriptMapNode_unk* node) {
         Destroy_unk(node->mRight);
     }
     // inferred: allocator destroy and deallocate (no null test of the node)
-    (&node->mValue)->~AIScriptMapValue_unk();
+    node->mValue.~AIScriptMapValue_unk();
     operator delete(node);
 }
 

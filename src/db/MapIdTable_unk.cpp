@@ -99,7 +99,7 @@ extern "C" void fn_80216CD0() {
         if (wcscmp(wcsv.fn_8005B9CC(), L"") != 0) {
             continue;
         }
-        (GetFont_unk())->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
+        GetFont_unk()->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
         if (strcmp(id, "") == 0) {
             continue;
         }
@@ -110,16 +110,16 @@ extern "C" void fn_80216CD0() {
         wcsv.fn_8005B9CC();
         wcsv.fn_8005B9CC();
         wcsv.fn_8005B9CC();
-        (GetFont_unk())->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
+        GetFont_unk()->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
         textSize += strlen(id) + 2;
-        (GetFont_unk())->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
+        GetFont_unk()->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
         textSize += strlen(id) + 2;
         wcsv.fn_8005B9CC();
-        (GetFont_unk())->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
+        GetFont_unk()->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
         textSize += strlen(id) + 2;
-        (GetFont_unk())->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
+        GetFont_unk()->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
         textSize += strlen(id) + 2;
-        (GetFont_unk())->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x40);
+        GetFont_unk()->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x40);
         textSize += strlen(id) + 2;
         sCount++;
     }
@@ -132,7 +132,7 @@ extern "C" void fn_80216CD0() {
         if (wcscmp(wcsv.fn_8005B9CC(), L"") != 0) {
             continue;
         }
-        (GetFont_unk())->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
+        GetFont_unk()->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
         if (strcmp(id, "") == 0) {
             continue;
         }

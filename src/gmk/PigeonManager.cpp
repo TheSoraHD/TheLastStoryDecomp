@@ -336,9 +336,9 @@ int PigeonManager::vf0C() {
         if (!mLoaded) {
             for (int i = 0; i < mCount; i++) {
                 mPigeons[i].mOwner = this;
-                (&mPigeons[i].mModel)->fn_8008AD4C(mModelName, 0);
+                mPigeons[i].mModel.fn_8008AD4C(mModelName, 0);
                 for (int j = 0; j < 4; j++) {
-                    (&mPigeons[i].mModel)->fn_80097A88(mMotionId[j], mMotionName[j]);
+                    mPigeons[i].mModel.fn_80097A88(mMotionId[j], mMotionName[j]);
                 }
                 mPigeons[i].SetArea_unk(mCenter, mRadius);
             }
@@ -427,7 +427,7 @@ void PigeonManager::vf14() {
 }
 
 void PigeonManager::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     int n = 0;
     do {
         const char* field = csv.fn_8005B9CC();

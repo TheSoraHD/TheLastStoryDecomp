@@ -367,7 +367,7 @@ void SwingObject::vf14() {
 }
 
 void SwingObject::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] != ';' && strcmp(field, "MODEL") == 0) {
@@ -439,7 +439,7 @@ void SwingObject::fn_803FFC50() {
 
 // inferred: model of the building data (MapModelCache_unk is an entry of the map model cache)
 inline atn::Model* GetInstModel_unk(MapModelCache_unk* data) {
-    return ((MapModelCache_unk*)data)->mModel.GetModel_unk();
+    return data->mModel.GetModel_unk();
 }
 
 static char sSwingPath_unk[0x100]; // inferred: path buffer of the swinging map parts (0x807C8770)

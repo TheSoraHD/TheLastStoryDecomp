@@ -202,7 +202,7 @@ int LemonBucket::vf1C() {
 }
 
 void LemonBucket::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     unsigned int fades = 0;
     unsigned int switches = 0;
@@ -239,7 +239,7 @@ void LemonBucket::vf20() {
 }
 
 void LemonBucket::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     unsigned int fade = 0;
     unsigned int sw = 0;
     do {

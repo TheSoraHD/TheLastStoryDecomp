@@ -8,9 +8,6 @@
 #include "atn/Pad_unk.h"
 #include <math.h>
 
-
-struct Pad_unk;
-
 // inferred: weak copies of small inlines (getters of the pad, the camera and its rotation, cosine,
 // dot product, horizontal length, rotation setter); the original calls them out of line in
 // fn_801C346C (inline budget exceeded)

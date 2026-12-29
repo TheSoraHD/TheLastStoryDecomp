@@ -47,7 +47,7 @@ atn::Vector3 ControlBase::vf18() const {
 }
 
 boost::function<void()> ControlBase::vf10() const {
-    return boost::bind(&CharaTask::fn_8016E970, (CharaTask*)mChara, mChara->m564);
+    return boost::bind(&CharaTask::fn_8016E970, mChara, mChara->m564);
 }
 
 } // namespace chr

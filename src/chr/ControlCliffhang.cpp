@@ -16,7 +16,6 @@
 
 
 // inferred: pad (lbl_8087EF70); fn_800A55D4 tests a button of a player
-struct Pad_unk;
 
 
 // inferred: linear interpolation with the product first (name invented)
@@ -175,9 +174,9 @@ int ControlCliffhang::vf0C() {
 
 boost::function<void()> ControlCliffhang::vf10() const {
     if (m94 != 0) {
-        return boost::bind(&CharaTask::vf8C, (CharaTask*)mChara, lbl_807C7030);
+        return boost::bind(&CharaTask::vf8C, mChara, lbl_807C7030);
     }
-    return boost::bind(&CharaTask::fn_801696E0, (CharaTask*)mChara);
+    return boost::bind(&CharaTask::fn_801696E0, mChara);
 }
 
 void ControlCliffhang::fn_801AB6B8(int route, int first, float angle) {

@@ -107,7 +107,7 @@ int FlamingArrow::vf0C() {
 }
 
 void FlamingArrow::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -118,14 +118,14 @@ void FlamingArrow::vf20() {
         } else if (strcmp(field, "MODEL_ARROW") == 0) {
             const char* path = csv.fn_8005B9CC();
             for (unsigned int i = 0; i < 8; i++) {
-                (&mArrows[i].mModel)->fn_8008AD4C(path, 0);
+                mArrows[i].mModel.fn_8008AD4C(path, 0);
             }
         } else if (strcmp(field, "MOTION_BASE") == 0) {
             mModel.fn_80097A88(0, csv.fn_8005B9CC());
         } else if (strcmp(field, "MOTION_ARROW") == 0) {
             const char* path = csv.fn_8005B9CC();
             for (unsigned int i = 0; i < 8; i++) {
-                (&mArrows[i].mModel)->fn_80097A88(0, path);
+                mArrows[i].mModel.fn_80097A88(0, path);
             }
         } else if (strcmp(field, "EFP_SHOOT") == 0) {
             mEfpShoot.LoadRequest(csv.fn_8005B9CC());
@@ -192,11 +192,11 @@ void FlamingArrow::vf10() {
     }
     for (unsigned int i = 0; i < 8; i++) {
         if (mArrows[i].mState == 1) {
-            mArrows[i].mVel.y += (fn_800F52F8())->fn_802F0998();
+            mArrows[i].mVel.y += fn_800F52F8()->fn_802F0998();
             atn::Vector3 from(mArrows[i].mPos);
             atn::Vector3 to = mArrows[i].mPos + mArrows[i].mVel;
             atn::ColliResult_unk result;
-            if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000004, 0, 0) != 0) {
+            if (fn_801404F8()->fn_8004ED34(&result, &from, &to, 0x80000004, 0, 0) != 0) {
                 mArrows[i].mPos = result.m04;
                 mArrows[i].mState = 2;
                 mArrows[i].mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
@@ -211,7 +211,7 @@ void FlamingArrow::vf10() {
                         kind = 0;
                     }
                 }
-                (fn_800F7FA0())->fn_80239DAC(&mArrows[i].mModel, 0, 1);
+                fn_800F7FA0()->fn_80239DAC(&mArrows[i].mModel, 0, 1);
                 fn_800F7FA8(fn_800F7FA0(), &mArrows[i].mModel, 1);
                 fn_8026607C(fn_800F7FA0(), &mEfpBurnout[kind], &mArrows[i].mModel, 1);
                 fn_800F7FA8(fn_800F7FA0(), &mArrows[i].mModel, 2);
@@ -234,7 +234,7 @@ void FlamingArrow::vf10() {
             mArrows[i].mModel.CalcMatrixStack(atn::ModelNodeCallback_unk(0));
             float length = mArrows[i].mModel.fn_80097D7C(0);
             if (mArrows[i].mModel.GetMotionFrame(0) >= length) {
-                (fn_800F7FA0())->fn_80239DAC(&mArrows[i].mModel, 1, 1);
+                fn_800F7FA0()->fn_80239DAC(&mArrows[i].mModel, 1, 1);
                 mArrows[i].mState = 3;
             }
         } else if (mArrows[i].mState == 3) {
@@ -284,7 +284,7 @@ void FlamingArrow::vf10() {
         dir.y = 0.0f;
         float time = dir.Length_unk() / speed;
         float height = mDesc->mPos.y - target.y;
-        float vy = time * (-0.5f * (fn_800F52F8())->fn_802F0998()) - height / time;
+        float vy = time * (-0.5f * fn_800F52F8()->fn_802F0998()) - height / time;
         dir.Normalize_unk();
         dir *= speed;
         dir.y = vy;

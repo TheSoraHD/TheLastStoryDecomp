@@ -140,7 +140,7 @@ int CharaLight::vf1C() {
 // `5 > index` (constant first) keeps the two signed compares of the original instead of one
 // unsigned compare
 void CharaLight::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
