@@ -108,27 +108,7 @@ Lee el sintoma en `estdiff.py`/`odiff2.py` y prueba la forma. Cada linea: sintom
 - Hueco de 4 bytes sobre dos Vector3 -> `Vector3 p[2] = {a, b};`. Marco de pila mayor -> tamano de un struct mal. `stw` a un temporal adelantada en una rama -> el metodo copia tambien ese campo (muerto).
 - Parametros nuevos en plantilla de cabecera sin renumerar -> cuerpos en el `.cpp` y parametros sin nombre.
 
-## Nuevas de causas2 (L2, K1, N, G)
-- Local que guarda `a->b` para leer varios campos, cruzado -> referencia al miembro: `T& k = a->b->m;`. Local que sale de un miembro y va DETRAS de casi todo -> accesor (`DataOf_unk(this)`).
-- Local que debe ir detras de los `@N` -> struct de un campo SIN constructor, asignado despues (con constructor va delante).
-- Puntero releido en cada vuelta que gana a todo -> `T* x; T*& e = x;` FUERA del bucle y `e = ...` dentro.
-- Variable en la vuelta equivocada del reparto -> `tools/decomp/mwregs/simp.py` (vecinos vivos); anadir un vecino (`int n = size()` en local) o quitarlo (partir en sentencias sobre el mismo local, `float x = v.x;` para una componente). Umbral FPR visto: 26.
-- Argumentos en orden `r4, r5, r3` -> la llamada por una inline con los mismos parametros.
-- `lhz`/`lwz` del parametro antes de los `stw` del prologo -> `const T&`/`const T*`. Firma comprobable en las cadenas RTTI de boost (`strings main.dol | grep mfi`).
-- Valor de un miembro de un objeto local que sobrevive a una llamada -> objeto local `const`. `x * 2` no compartido -> `(unsigned short)x * 2` en el segundo.
-- Entero cargado tras los floats -> va el ultimo en la firma; `li` que sobra -> la funcion no lo recibe.
-- `li 0` repetido en lecturas seguidas y un array de una entrada -> bucle de N vueltas tambien con N = 1.
-- `int b = x == y;` en registro alto -> `bool b`. `mfcr r0; extrwi` -> `flag &= (a > b)`.
-- Seno/coseno en el primer FPR -> `(float)cos(x)` dentro de una inline `float`.
-- `addi rX, r1, off` guardado de un struct local -> alias `const T& s = local;`; de una matriz local -> puntero declarado junto a ella, o la rotacion la devuelve por referencia.
-- `SimpleVector` asignado con origen/destino cruzados -> su `operator=` ya tiene cuerpo propio en `Array_unk.h`.
-- `rlwimi` al reves -> orden de los operandos del `|`. Escala de matriz con cargas intercaladas -> doble bucle `m[r][c] *= k`. Copia de `Camera_unk` r4-r7 -> `SetCamera_unk(view, const Camera_unk&)`.
-- Cuenta que gana al contador en una inline -> `for (unsigned int i = 0, n = cuenta; ...)`. Bucle de inline con registros al reves -> escrito en la funcion.
-- Modelo demasiado alto -> `chara->GetModel_unk()` en vez de `&chara->mMotion`. `lwz` antes del `stw` de otro campo -> calcular el local antes.
-- Busqueda en un gestor (contador r3, gestor r5) -> gestor en un local de la inline Y cast contrario al contador, las dos a la vez. Relee el global entre dos inlines -> una lectura directa y otra por accesor de referencia, o local del llamador.
-- `num` en registro de otra variable -> quitar el local y repetir `list.size()`. `clear()` que recalcula el nodo final -> `erase(begin(), end())`.
-- DIFF_REPLACE con el mismo texto -> el global es `extern` en nuestro `.o`: definirlo. `bl` a "constructor" de 0xC bytes sobre un miembro ya construido -> es un metodo que pone los valores.
-- PacketPack: `tools/decomp/fastvar.py` (variantes en 2 s); menus: `laysweep.py`.
+## Nuevas de causas2 (L2, K1, N, G): trasladadas al final de `docs/formas-causas12.md`
 
 ## causas2 (K2, I, E): al final de `docs/formas-causas3.md`
 
@@ -293,3 +273,17 @@ Lee el sintoma en `estdiff.py`/`odiff2.py` y prueba la forma. Cada linea: sintom
 - (enlace) Copia `nonnull` de boost::function con funciones detras, dos `@wstringBase0`, o cuatro bytes a cero delante de una constante alineada a 8 en `.sdata2` -> son dos ficheros: corte nuevo (Model, ModelDraw_unk, GameChoiceWindow).
 - (enlace) Copia debil delante de su primera usuaria, o constante de un bloque repetido delante de las de su funcion -> ayudante NORMAL (ni `static` ni `inline`) ahi, usada en linea (Model, MiniMapTask).
 - (enlace) RTTI de `boost::bind` que «falta» y vtables corridas 8 -> sobra delante el RTTI de otra clase: su cabecera, la primera (ControlDamage).
+
+## causas12-20261228 (con esto se cerro lo que quedaba; todas, por cola, en `docs/formas-causas12.md`: grep ahi)
+- (metodo, LO PRIMERO si falla el orden) `tools/decomp/mwregs/planif.py`: el planificador de MWCC en Python, exacto; con los registros del original dice si falta orden o solo reparto, y `orden.cpp` busca que sentencias, copias y nombres lo dan. Cerro sin barridos lo que resistia 60000 formas (DrawHelper, KPADMplsMath, NETAES, WindyItem, Ocean).
+- (metodo, funcion que no mete nada en linea) `mwregs/presupuesto.py`: el presupuesto exacto (S <= 4*O). El relleno sobra: accesores de una linea, `v[i].x = ..` en vez de `Vector3(a, b, c)`, copias campo a campo (MapTask, LayerShadow).
+- (orden) Cargas corridas respecto a stores en la pila -> `const`: en el metodo o en el puntero de origen; quitarlo o ponerlo (WindyItem, Ocean).
+- (orden) Instruccion adelantada sin motivo -> falta una copia: `len = a*a + b*b; len = sqrt(len);`. Carga detras de un store -> `int v = m; int a[2] = {v};` (KPADMplsMath, NewCampPartsMapSelect).
+- (orden) Constante de un argumento planificada muy pronto -> el otro argumento por su operador de conversion: separa los bloques (LayerShadow 0x800B8964).
+- (registros) Puntero o direccion que se reparte al reves de como sale -> local `enum`; fin de lista -> local de una inline DENTRO de la condicion; indice en registro alto -> sumar en el PARAMETRO de una inline (OptionParts, PPDATAU, Ocean).
+- (registros) Dos vidas en el mismo registro alto -> una sola variable reutilizada y, entre las dos, `int last[2] = {v};` (NewCampPartsMapSelect 0x80520B04).
+- (registros) Base de las cadenas contra `data` -> cada valor por una inline con el campo por referencia: cambia el numero de los punteros del global (ChaseParam_unk).
+- (registros) `push_back` en linea con grupos cruzados -> cada grupo tiene su paridad de niveles de inline: anadir o quitar UN nivel solo a ese grupo (Chain, AreaEffConfig).
+- (registros) `frsp` de un valor recien copiado, solo en el ultimo uso -> operandos y constantes por `const float&` (Scene).
+- (enlace) Copias debiles o cadenas de `__allocate` al reves -> una inline de CABECERA que toca antes un miembro: buscarla incluyendo las cabeceras una a una (Puppeteer_CharaTask).
+- (enlace) Tramos `auto_` de datos -> `@STRING@` de una inline comun, `stored_vtable` de la primera unidad que lo define, `align:32` en `splits.txt` si nuestro `.o` la tiene.

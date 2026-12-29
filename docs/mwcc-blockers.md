@@ -1074,3 +1074,9 @@ en variable antes de la llamada. Pista sin probar del todo: en `fn_804C23E4` el 
 - (causas11-20261226) `std::vector::clear` con el fin antes que la cuenta (natural de Event/Sequence 0x8053E588): con el arbol entero pierde ~FileList, TextAnimation 0x800DAA3C, D2A_Message vf18 y el constructor de NewTitleTask. No repetir.
 - (causas11-20261226) DrawHelper 0x80061E2C: unas 40000 formas mas sin bajar de 11/39; falta el orden de la carga de 0.0 y de `left + cw` antes del reparto. WindyItem 0x8043A530: unas 6650 mas sin bajar de 9/11.
 - (causas11-20261226) NewCampPartsMapSelect 0x80520634: el `lis`/`addi` de la base de cadenas en un solo registro lo da el optimizador IRO solo si saca del bucle una direccion con desplazamiento; diagnostico en `docs/causas11-20261226-qC.md`.
+
+## causas12-20261228: bloqueos que ya no lo son
+
+- «Orden que ningun barrido mueve» (DrawHelper 0x80061E2C, WindyItem 0x8043A530, KPADMplsMath, NETAES): se resuelve con el modelo del planificador, `tools/decomp/mwregs/planif.py`.
+- «Faltan sentencias que no se ven» (MapTask 0x804A0F80, LayerShadow 0x800B79E4): no faltaba ninguna; era el presupuesto de inlining (`presupuesto.py`).
+- Sigue abierto: el numero de `@enum$24281` de ControlAppear, y los `""` de `D2A_Buffer_unk::Alloc` (0x8087D820, 0x8087DAD0, 0x8087DAF8), que solo saldrian con funciones muertas inventadas.
