@@ -345,7 +345,7 @@ void SelectMember::fn_80572450() {
         char name[64];
         sprintf(name, "member%02d", i);
         pos = __GetPos_unk(mAnims[0], name);
-        ((D2A_TaskInstance32_unk*)mAnims[1 + i])->SetValues1_unk("base_pos", *(atn::D2A_DrawRect*)&pos);
+        ((D2A_TaskInstance32_unk*)mAnims[1 + i])->SetValues1_unk("base_pos", pos);
         Member_unk* member = &mMembers.mData[(unsigned int)i];
         CharaIdEntry_unk* info = fn_8020924C(fn_80219544(member->mId));
         mAnims[1 + i]->mFlags &= ~4;

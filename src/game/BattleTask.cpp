@@ -394,12 +394,12 @@ void BattleTask::fn_800F2C9C() {
     }
     for (int i = 0; i < 5; i++) {
         sprintf(path, "/effect/hit/ef_hs000_%02d.eff\0", i);
-        (&mEff3651C[i])->LoadRequest(path);
+        mEff3651C[i].LoadRequest(path);
         sprintf(path, "/effect/hit/ef_hs001_%02d.eff\0", i);
-        (&mEff36558[i])->LoadRequest(path);
+        mEff36558[i].LoadRequest(path);
     }
     for (int i = 0; i < 3; i++) {
-        (&mEff36594[i])->LoadRequest(lbl_80735A94[i]);
+        mEff36594[i].LoadRequest(lbl_80735A94[i]);
     }
     mEfp365B8.LoadRequest(lbl_80881474);
     mEfp365C4.LoadRequest("ef_bs072h.efp");
@@ -469,11 +469,11 @@ void BattleTask::fn_800F3170() {
         }
     }
     for (int i = 0; i < 5; i++) {
-        (&mEff3651C[i])->Destroy();
-        (&mEff36558[i])->Destroy();
+        mEff3651C[i].Destroy();
+        mEff36558[i].Destroy();
     }
     for (int i = 0; i < 3; i++) {
-        (&mEff36594[i])->Destroy();
+        mEff36594[i].Destroy();
     }
     mEfp365B8.Destroy();
     mEfp365C4.Destroy();
@@ -542,15 +542,15 @@ int BattleTask::fn_800F3490() {
         }
     }
     for (int i = 0; i < 5; i++) {
-        if ((&mEff3651C[i])->IsLoading()) {
+        if (mEff3651C[i].IsLoading()) {
             loading = 1;
         }
-        if ((&mEff36558[i])->IsLoading()) {
+        if (mEff36558[i].IsLoading()) {
             loading = 1;
         }
     }
     for (int i = 0; i < 3; i++) {
-        if ((&mEff36594[i])->IsLoading()) {
+        if (mEff36594[i].IsLoading()) {
             loading = 1;
         }
     }
@@ -2851,15 +2851,15 @@ void BattleTask::fn_800FC410(CharaTask* attacker, CharaTask* chara, int index, H
     m38A5C.m5C = attacker->m5A0;
     float scale = fn_8010B250(level, &m38A5C);
     m38A5C.m10 = chara->mPos - attacker->mPos;
-    if (!((float)__fabs((m38A5C.m10).LengthSq_unk()) < 1.1920929e-7f)) {
+    if (!((float)__fabs(m38A5C.m10.LengthSq_unk()) < 1.1920929e-7f)) {
         m38A5C.m10.Normalize_unk();
     } else {
         atn::VecAssign_unk(m38A5C.m10, Neg_unk(FrontDirM_unk(chara->mRot.y)));
     }
     m38A5C.m10 *= scale;
-    if (chara->mFlag10 && (m38A5C.m10).LengthSq_unk() > 0.01f) {
+    if (chara->mFlag10 && m38A5C.m10.LengthSq_unk() > 0.01f) {
         m38A5C.m10 *= lbl_8087F0A8->mSurround.mForceRatio;
-        if ((m38A5C.m10).Length_unk() < 0.11f) {
+        if (m38A5C.m10.Length_unk() < 0.11f) {
             m38A5C.m10.Normalize_unk();
             m38A5C.m10 *= 0.11f;
         }
@@ -2920,7 +2920,7 @@ void BattleTask::fn_800FCD24(CharaTask* attacker, CharaTask* chara, int index, H
     }
     float scale = fn_8010B250(level, &m38A5C);
     m38A5C.m10 = chara->mPos - *pos;
-    if (!((float)__fabs((m38A5C.m10).LengthSq_unk()) < 1.1920929e-7f)) {
+    if (!((float)__fabs(m38A5C.m10.LengthSq_unk()) < 1.1920929e-7f)) {
         m38A5C.m10.Normalize_unk();
     } else {
         m38A5C.m10 = Neg_unk(FrontDirM_unk(chara->mRot.y));

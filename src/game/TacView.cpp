@@ -556,7 +556,7 @@ void TacView::vf10() {
             state.m0C = pos;
             if (mAim.mA == 0) {
                 PlayerManager* mgr = lbl_8087F8A0;
-                BattleCharaTask* player = (BattleCharaTask*)mgr->mHead;
+                BattleCharaTask* player = mgr->mHead;
                 state.m0C.y = player->mPos.y;
                 player->SetState_unk(state);
                 TacViewClose_unk(this);
@@ -847,7 +847,7 @@ void TacView::fn_805A96D4(CharaTask* chara, int dir) {
         for (EnemyTask* e = EnemyManager::sInstance != 0 ? EnemyManager::sInstance->mHead : 0; e != 0;
              e = e->mNext) {
             if (e->CanAct_unk() && !e->IsFlag54C_unk(0x2000) && e->mC58.mC0 != 0 &&
-                static_cast<BattleCharaTask*>((CharaTask*)e)->m146C != 0x29) {
+                static_cast<BattleCharaTask*>(e)->m146C != 0x29) {
                 count++;
             }
         }
@@ -1140,7 +1140,7 @@ void TacView::fn_805AA94C(const atn::Vector3* pos, atn::Vector3* move, int free,
             }
             for (EnemyTask* c = EnemyManager::sInstance->mHead; c != 0; c = c->mNext) {
                 if (!c->IsFlag_unk(4) && !c->mStatus.IsState_unk(0x20) && !c->IsFlag54C_unk(0x2000) &&
-                    static_cast<BattleCharaTask*>((CharaTask*)c)->m146C != 0x29) {
+                    static_cast<BattleCharaTask*>(c)->m146C != 0x29) {
                     atn::Vector3 cpos = c->mPos;
                     float dist = (*pos - cpos).LengthSqXZ_unk();
                     float r = 2.2f * BodyRadius_unk(c);
@@ -1152,7 +1152,7 @@ void TacView::fn_805AA94C(const atn::Vector3* pos, atn::Vector3* move, int free,
                 }
             }
             if (sel.mState != 2 && sel.mState != 0) {
-                SkillEffect* e = (SkillEffect*)sel.mTarget;
+                SkillEffect* e = sel.mTarget;
                 HitInfo_unk* hit = e->GetHit_unk();
                 TacViewInfoHit_unk(hit, sel);
                 if (hit != 0) {
@@ -1608,7 +1608,7 @@ class Font_unk;
 static inline void ShowFace_unk(TacViewLayouts_unk& layouts, CharaIdEntry_unk* info) {
     if (info != 0) {
         layouts.mFace->MeltTask();
-        SetPaneText_unk(&layouts.mFace->mData.m10, "chara_name", (const wchar_t*)info->mShortName);
+        SetPaneText_unk(&layouts.mFace->mData.m10, "chara_name", info->mShortName);
         fn_804A4AEC(layouts.mFace, info, 4, 2);
     }
 }
@@ -1707,9 +1707,9 @@ void TacView::fn_805AC758() {
                 mLayouts.mDirs[i]->MeltTask();
                 atn::D2A_DrawRect text = mLayouts.mDirs[i]->GetRect_unk("TextMain");
                 mLayouts.mDirs[i]->SetValue0_unk("msgLen", fn_8006EF48(lbl_8087EEC8, text.w,
-                    (const wchar_t*)((HitInfo_unk*)m54.m54[i])->mName, 1, 1, 0.0f));
-                mLayouts.mDirs[i]->SetText_unk("text", (const wchar_t*)((HitInfo_unk*)m54.m54[i])->mName);
-                mLayouts.mDirs[i]->SetText_unk("textSub", (const wchar_t*)((HitInfo_unk*)m54.m54[i])->mName);
+                    ((HitInfo_unk*)m54.m54[i])->mName, 1, 1, 0.0f));
+                mLayouts.mDirs[i]->SetText_unk("text", ((HitInfo_unk*)m54.m54[i])->mName);
+                mLayouts.mDirs[i]->SetText_unk("textSub", ((HitInfo_unk*)m54.m54[i])->mName);
                 if (i == (int)m54.mObj) {
                     mLayouts.mDirs[i]->SetValue0_unk("skipSelect", 1.0f);
                 } else {

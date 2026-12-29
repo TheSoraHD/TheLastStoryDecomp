@@ -79,7 +79,7 @@ static const int sItems1[1] = {1};
 
 // inferred: value of a pane track at frame 0 (as D2A_Task::GetTrack_unk of game/GameUI.cpp)
 inline float GetTrackValue_unk(atn::D2A_Task* layout, const char* name) {
-    return (((atn::D2A_Track_unk*)layout->mData.m10.fn_801FEB9C(name))->mTables)->fn_801F0544(0);
+    return (layout->mData.m10.fn_801FEB9C(name)->mTables)->fn_801F0544(0);
 }
 
 NewTitleTask* fn_80531ED0(atn::Task* parent, int arg) {

@@ -72,6 +72,8 @@ struct NewCampScene_unk {
 
 #include "atn/ArrayPtr_unk.h"
 
+class NewCampTask;
+
 // inferred: entry of the model tables of the parts (0x40 bytes, array NewCampPartsBase::m50); the
 // constructor is a weak copy at 0x801D082C (game/CosEditProtector.cpp), same body as
 // NewCampGmkInfo_unk (game/NewCampPartsGmk.cpp); names invented
@@ -191,7 +193,7 @@ public:
     void fn_80512474(NewCampPartsEntry_unk* entry, atn::D3Anime* anime, atn::Vector3 pos,
                      atn::Vector3 scale, const char* node);
 
-    atn::Task* m48;                      // inferred: the parent given to the constructor
+    NewCampTask* m48;                    // inferred: the parent given to the constructor
     int m4C;                             // inferred: number of entries of the derived tables
     ArrayPtr_unk<NewCampPartsEntry_unk> m50; // inferred: entries (m4C)
     ArrayPtr_unk<NewCampPartsMotion_unk> m54; // inferred: motions

@@ -520,14 +520,14 @@ void ShopBase::fn_805807A4() {
     Inventory* inv = Inventory::instance_;
     mA8->MeltTask();
     mD4->MeltTask();
-    ((atn::D2A_Task*)mD4)->SetNumber_unk("myMoney", Inventory::instance_->mMoney, 0);
+    mD4->SetNumber_unk("myMoney", Inventory::instance_->mMoney, 0);
     int num = m32FC;
     if (mDC < num) {
         ShopEntry5C_unk* entry = &mEntries5C.mData[mDC];
         if (entry->m48 != 0) {
-            ((atn::D2A_Task*)mD4)->SetNumber_unk("itemNum", inv->fn_804444E8(entry->m00), 0);
+            mD4->SetNumber_unk("itemNum", inv->fn_804444E8(entry->m00), 0);
         } else {
-            ((atn::D2A_Task*)mD4)->SetNumber_unk("itemNum", 1, 0);
+            mD4->SetNumber_unk("itemNum", 1, 0);
         }
     }
     fn_80584750(mA8, mScroll.mTop, m32FC, 10);
@@ -536,7 +536,7 @@ void ShopBase::fn_805807A4() {
         char name[0x40];
         sprintf(name, "list_point%d", i + 1);
         point = GetPaneRect_unk(mA8, name);
-        mAC[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&point);
+        mAC[i]->SetValues1_unk("basePos", *&point);
         int index = i + mScroll.mTop;
         if (index < m32FC) {
             ShopEntry5C_unk* entry = &mEntries5C.mData[index];
@@ -664,8 +664,8 @@ void ShopBase::fn_80581008(int id) {
         } else {
             SetPaneFloat_unk(&m90->mData.m10, "minus", 0.0f);
         }
-        ((atn::D2A_Task*)m90)->SetNumber_unk("average", average, 0);
-        ((atn::D2A_Task*)m90)->SetNumber_unk("profit", profit, 0);
+        m90->SetNumber_unk("average", average, 0);
+        m90->SetNumber_unk("profit", profit, 0);
     }
 }
 
@@ -685,7 +685,7 @@ void ShopBase::fn_805811DC(int id) {
     for (int i = 0; i < 2; i++) {
         sprintf(name, "skill_point%d", i + 1);
         pos = GetPaneRect_unk(m94, name);
-        m98[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+        m98[i]->SetValues1_unk("basePos", *&pos);
     }
     armor = fn_8020EFEC(id);
     weapon = fn_80206C50(id);
@@ -734,7 +734,7 @@ void ShopBase::fn_805811DC(int id) {
         sprintf(name, "param%02d", i);
         SetPaneText_unk(LayoutOf_unk(m94), name, fn_80116FC0(0, sParamMessages[row]));
         sprintf(name, "param%02d_before", i);
-        ((atn::D2A_Task*)m94)->SetNumber_unk(name, values[row], 0);
+        m94->SetNumber_unk(name, values[row], 0);
     }
 }
 
@@ -776,7 +776,7 @@ void ShopBase::fn_80581674() {
         ShopPoint_unk pos = GetPaneRect_unk(mA8, name);
         SetPaneValue_unk(&m25B2C->mData.m10, "basePos", 0, pos.x);
         SetPaneValue_unk(&m25B2C->mData.m10, "basePos", 1, pos.y);
-        ((atn::D2A_Task*)m25B2C)->SetNumber_unk("num", m25B24, 0);
+        m25B2C->SetNumber_unk("num", m25B24, 0);
         if (m25B1C > 0) {
             m25B1C--;
             m25B2C->mFrame = m25B20 + 5;
@@ -982,7 +982,7 @@ void ShopBase::fn_805846C0(ShopD2A_unk* anime, ShopLayout_unk* layout, int curso
 void ShopBase::fn_80584750(ShopD2A_unk* anime, int top, int count, int page) {
     m6C = 1;
     ShopPoint_unk pos = GetPaneRect_unk(anime, "scroll_point");
-    m68->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+    m68->SetValues1_unk("basePos", *&pos);
     m68->SetValue0_unk("s_hightMax", 250.0f);
     fn_804A4930(m68, top, count, page);
 }

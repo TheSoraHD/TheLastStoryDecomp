@@ -146,11 +146,11 @@ CosEditProtector::CosEditProtector(atn::Task* parent)
     (mEffectPalette = atn::D3Anime::Create(this, "data/d2anime/equip_effect_palette.d2a", 1))->fn_800D246C(1);
     (mEquipStatus = atn::D3Anime::Create(this, "data/d2anime/equip_status.d2a", 1))->fn_800D246C(1);
     (mCampStatus = atn::D3Anime::Create(this, "data/d2anime/camp_status.d2a", 1))->fn_800D246C(1);
-    (mSort = (atn::D2A_Task*)fn_801F3FF8(this, "/data/d2anime/camp_sort.d2a", 0))->fn_800D246C(1);
+    (mSort = fn_801F3FF8(this, "/data/d2anime/camp_sort.d2a", 0))->fn_800D246C(1);
     (mSortBase = atn::D3Anime::Create(this, "/data/d2anime/camp_sort.d2a", 1))->fn_800D246C(1);
-    (mCharaSelect = (atn::D2A_Task*)fn_801F3FF8(this, "/data/d2anime/camp_chara_select.d2a", 0))
+    (mCharaSelect = fn_801F3FF8(this, "/data/d2anime/camp_chara_select.d2a", 0))
         ->fn_800D246C(1);
-    (mCharaSelect2 = (atn::D2A_Task*)fn_801F3FF8(this, "/data/d2anime/camp_chara_select2.d2a", 0))
+    (mCharaSelect2 = fn_801F3FF8(this, "/data/d2anime/camp_chara_select2.d2a", 0))
         ->fn_800D246C(1);
     (mIconCursor = atn::D3Anime::Create(this, "data/d2anime/equip_color_icon_cursor.d2a", 1))->fn_800D246C(1);
     for (int i = 0; i < 9; i++) {
@@ -209,8 +209,8 @@ CosEditProtector::CosEditProtector(atn::Task* parent)
     }
     (mBest = atn::D3Anime::Create(this, "/data/d2anime/equip_best.d2a", 1))->fn_800D246C(1);
     mB28 = 0.0f;
-    (mBestTask = (atn::D2A_Task*)fn_801F3FF8(this, "/data/d2anime/equip_best.d2a", 0))->fn_800D246C(1);
-    (mNaked = (atn::D2A_Task*)fn_801F3FF8(this, "/data/d2anime/equip_naked.d2a", 0))->fn_800D246C(1);
+    (mBestTask = fn_801F3FF8(this, "/data/d2anime/equip_best.d2a", 0))->fn_800D246C(1);
+    (mNaked = fn_801F3FF8(this, "/data/d2anime/equip_naked.d2a", 0))->fn_800D246C(1);
     m7C = 0;
     m46C = atn::Vector3(10.0f, 15.0f, -30.0f);
     m5C.vf0C("camera/ui/weapon_board_camera.xsca");
@@ -410,8 +410,8 @@ void CosEditProtector::vf24() {
         mSetCount++;
     }
     if (mBestTask != 0) {
-        ((atn::D2A_Task*)mBestTask)->mFrame = 0.0f;
-        ((atn::D2A_Task*)mBestTask)->mSpeed = -3.0f;
+        mBestTask->mFrame = 0.0f;
+        mBestTask->mSpeed = -3.0f;
     }
     if (mB88 != 0) {
         fn_800D2338(mB88);
@@ -443,9 +443,9 @@ void CosEditProtector::vf28() {
 void CosEditProtector::vf30() {
     m100 = 0;
     if (m1E0 == 0) {
-        m104 = &((NewCampTask*)m48)->m1224.mData[0];
+        m104 = &m48->m1224.mData[0];
     } else {
-        m104 = &((NewCampTask*)m48)->m1268.mData[0];
+        m104 = &m48->m1268.mData[0];
     }
     fn_801CE518();
     mE0 = 0.0f;
@@ -523,7 +523,7 @@ inline void SetTaskColor_unk(void* task, const char* name, int index, float valu
 }
 // inferred: text of the layout of a d2anime task (the layout address is taken after the hash)
 inline void SetText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
-    (&((atn::D2A_Task*)task)->mData.m10)->fn_801FEE08(fn_800DC6B4(name), text);
+    (&task->mData.m10)->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: number of dye items of a kind (as in game/CosEditPalette_unk.cpp)
 static inline int GetDyeCount_unk(int kind) {
@@ -667,7 +667,7 @@ void CosEditProtector::vf64() {
                 fn_801D463C(&entry->mAnime, mLists, m1E8, 9, 12);
                 motion = mEC;
             }
-        } else if (sBoardAnimes[i].m0C != 0 && fn_8050FD20() != 0 && ((NewCampTask*)m48)->m458 >= 25.0f) {
+        } else if (sBoardAnimes[i].m0C != 0 && fn_8050FD20() != 0 && m48->m458 >= 25.0f) {
             step = 1.0f;
         }
         vf60(entry, motion, 7, step);
@@ -685,30 +685,30 @@ void CosEditProtector::vf64() {
     }
 
     mBestTask->mFlags |= 4;
-    SetPaneValue_unk(&((atn::D2A_Task*)mBestTask)->mData.m10, "pos0002(1)", 0, 180.0f);
-    SetPaneValue_unk(&((atn::D2A_Task*)mBestTask)->mData.m10, "pos0002(1)", 1, 340.0f);
+    SetPaneValue_unk(&mBestTask->mData.m10, "pos0002(1)", 0, 180.0f);
+    SetPaneValue_unk(&mBestTask->mData.m10, "pos0002(1)", 1, 340.0f);
     if (m7C == 11) {
-        ((atn::D2A_Task*)mBestTask)->mSpeed = 3.0f;
+        mBestTask->mSpeed = 3.0f;
         mBestTask->mFlags &= ~4;
     } else {
-        ((atn::D2A_Task*)mBestTask)->mSpeed = -3.0f;
-        if (((atn::D2A_Task*)mBestTask)->mFrame > 0.0f) {
+        mBestTask->mSpeed = -3.0f;
+        if (mBestTask->mFrame > 0.0f) {
             mBestTask->mFlags &= ~4;
         }
     }
     mNaked->mFlags |= 4;
-    SetPaneValue_unk(&((atn::D2A_Task*)mNaked)->mData.m10, "basePos", 0, 180.0f);
-    SetPaneValue_unk(&((atn::D2A_Task*)mNaked)->mData.m10, "basePos", 1, 300.0f);
+    SetPaneValue_unk(&mNaked->mData.m10, "basePos", 0, 180.0f);
+    SetPaneValue_unk(&mNaked->mData.m10, "basePos", 1, 300.0f);
     int upper = HasDye_unk(0);
     int lower = HasDye_unk(1);
-    SetPaneFloat_unk(&((atn::D2A_Task*)mNaked)->mData.m10, "invUpper", upper ? 1.0f : 0.0f);
-    SetPaneFloat_unk(&((atn::D2A_Task*)mNaked)->mData.m10, "invLower", lower ? 1.0f : 0.0f);
+    SetPaneFloat_unk(&mNaked->mData.m10, "invUpper", upper ? 1.0f : 0.0f);
+    SetPaneFloat_unk(&mNaked->mData.m10, "invLower", lower ? 1.0f : 0.0f);
     if (m7C == 14) {
-        ((atn::D2A_Task*)mNaked)->mSpeed = 3.0f;
+        mNaked->mSpeed = 3.0f;
         mNaked->mFlags &= ~4;
     } else {
-        ((atn::D2A_Task*)mNaked)->mSpeed = -3.0f;
-        if (((atn::D2A_Task*)mNaked)->mFrame > 0.0f) {
+        mNaked->mSpeed = -3.0f;
+        if (mNaked->mFrame > 0.0f) {
             mNaked->mFlags &= ~4;
         }
     }
@@ -825,12 +825,12 @@ void CosEditProtector::vf64() {
         if (task != 0) {
             atn::D2A_DrawRect pos;
             pos = GetPaneRect_unk(task, "null_status");
-            ((atn::D2A_Task*)mCampStatus->GetTask())->fn_801F4728("basePos", &pos);
+            mCampStatus->GetTask()->fn_801F4728("basePos", &pos);
         }
         if (mLoadCount == 0 && mA88 <= 0 && fn_801CE4CC() == 0) {
             int full = !IsGuest_unk(chara) ? true : false;
-            fn_80511ADC((atn::D2A_Task*)mCampStatus->GetTask(), status, member, full);
-            fn_801E714C(member, (atn::D2A_Task*)mSelect->GetTask());
+            fn_80511ADC(mCampStatus->GetTask(), status, member, full);
+            fn_801E714C(member, mSelect->GetTask());
             CharaIdEntry_unk* info = fn_802091E8(member);
             if (info != 0 && mEquipStatus != 0 && mEquipStatus->GetTask() != 0) {
                 SetText_unk(mEquipStatus->GetTask(), "nowName", info->mShortName);
@@ -893,7 +893,7 @@ void CosEditProtector::vf64() {
         char name[0x20];
         sprintf(name, "sort_null");
         atn::D2A_DrawRect rect = GetPaneRect_unk(mLists[1].mBase->GetTask(), name);
-        ((atn::D2A_Task*)mSortBase->GetTask())->fn_801F4728("basePos", &rect);
+        mSortBase->GetTask()->fn_801F4728("basePos", &rect);
         SetTaskFloat_unk(mSortBase->GetTask(), "titleType", 4.0f);
         SetText_unk(mSortBase->GetTask(), "string0001(1)(1)", lbl_8087F1E4->Get_unk(0x345));
         SetText_unk(mSortBase->GetTask(), "sortMainName", lbl_8087F1E4->Get_unk(0x347));
@@ -903,14 +903,14 @@ void CosEditProtector::vf64() {
             SetTaskFloat_unk(mSortBase->GetTask(), "sortSub", 0.0f);
             for (int i = 0; i < 10; i++) {
                 fn_801D77A0(EquipSetAt_unk(Inventory::instance_, i)->mIds, mBB8[i], &m50[mB8C],
-                            (atn::D3AnimeInstance*)mLists[1].mItems[i], -1);
+                            mLists[1].mItems[i], -1);
             }
         } else {
             SetTaskFloat_unk(mSortBase->GetTask(), "sortID", 0.0f);
             SetTaskFloat_unk(mSortBase->GetTask(), "sortSub", 1.0f);
             for (unsigned int i = 0; i < mSetCount; i++) {
                 fn_801D77A0(Inventory::instance_->mEquipSetB[mSets[i].mId].mIds, mBB8[i], &m50[mB8C],
-                            (atn::D3AnimeInstance*)mLists[1].mItems[i], mSets[i].m04);
+                            mLists[1].mItems[i], mSets[i].m04);
             }
         }
     }
@@ -931,19 +931,19 @@ void CosEditProtector::vf64() {
     mCharaSelect2->mFlags |= 4;
     int count;
     if (m1E0 == 0) {
-        count = ((NewCampTask*)m48)->m1224.size();
+        count = m48->m1224.size();
     } else {
-        count = ((NewCampTask*)m48)->m1268.size();
+        count = m48->m1268.size();
     }
-    if (((NewCampTask*)m48)->m11F0 == this && ((NewCampTask*)m48)->m11F8 != 1 && count > 1) {
+    if (m48->m11F0 == this && m48->m11F8 != 1 && count > 1) {
         if (m1E0 == 0) {
             mCharaSelect->mFlags &= ~4;
         } else {
             mCharaSelect2->mFlags &= ~4;
         }
         if (mChara[0] != 0 && (m7C == 0 || m7C == 4)) {
-            ((atn::D2A_Task*)mCharaSelect)->mSpeed = 1.0f;
-            ((atn::D2A_Task*)mCharaSelect2)->mSpeed = 1.0f;
+            mCharaSelect->mSpeed = 1.0f;
+            mCharaSelect2->mSpeed = 1.0f;
             if (mF4 == 0) {
                 atn::Vector3 pos = atn::RenderManager::instance_->GetScreenPosition(mChara[0]->mTarget +
                                                                                   mChara[0]->mOffsetTarget);
@@ -953,31 +953,31 @@ void CosEditProtector::vf64() {
                 } else {
                     pos.y = 250.0f;
                 }
-                SetPaneValue_unk(&((atn::D2A_Task*)mCharaSelect)->mData.m10, "base_point", 0, pos.x);
-                SetPaneValue_unk(&((atn::D2A_Task*)mCharaSelect)->mData.m10, "base_point", 1, pos.y);
-                SetPaneValue_unk(&((atn::D2A_Task*)mCharaSelect2)->mData.m10, "base_point", 0, pos.x);
-                SetPaneValue_unk(&((atn::D2A_Task*)mCharaSelect2)->mData.m10, "base_point", 1, pos.y);
+                SetPaneValue_unk(&mCharaSelect->mData.m10, "base_point", 0, pos.x);
+                SetPaneValue_unk(&mCharaSelect->mData.m10, "base_point", 1, pos.y);
+                SetPaneValue_unk(&mCharaSelect2->mData.m10, "base_point", 0, pos.x);
+                SetPaneValue_unk(&mCharaSelect2->mData.m10, "base_point", 1, pos.y);
             }
         } else {
-            ((atn::D2A_Task*)mCharaSelect)->mSpeed = -1.0f;
-            ((atn::D2A_Task*)mCharaSelect2)->mSpeed = -1.0f;
+            mCharaSelect->mSpeed = -1.0f;
+            mCharaSelect2->mSpeed = -1.0f;
         }
-        SetPaneFloat_unk(&((atn::D2A_Task*)mCharaSelect)->mData.m10, "arrowL", 0.0f);
-        SetPaneFloat_unk(&((atn::D2A_Task*)mCharaSelect)->mData.m10, "arrowR", 0.0f);
-        SetPaneFloat_unk(&((atn::D2A_Task*)mCharaSelect2)->mData.m10, "arrowL", 0.0f);
-        SetPaneFloat_unk(&((atn::D2A_Task*)mCharaSelect2)->mData.m10, "arrowR", 0.0f);
+        SetPaneFloat_unk(&mCharaSelect->mData.m10, "arrowL", 0.0f);
+        SetPaneFloat_unk(&mCharaSelect->mData.m10, "arrowR", 0.0f);
+        SetPaneFloat_unk(&mCharaSelect2->mData.m10, "arrowL", 0.0f);
+        SetPaneFloat_unk(&mCharaSelect2->mData.m10, "arrowR", 0.0f);
         if (mF8 > 0.0f) {
-            SetPaneFloat_unk(&((atn::D2A_Task*)mCharaSelect)->mData.m10, "arrowR", mF8);
-            SetPaneFloat_unk(&((atn::D2A_Task*)mCharaSelect2)->mData.m10, "arrowR", mF8);
+            SetPaneFloat_unk(&mCharaSelect->mData.m10, "arrowR", mF8);
+            SetPaneFloat_unk(&mCharaSelect2->mData.m10, "arrowR", mF8);
         } else if (mF8 < 0.0f) {
-            SetPaneFloat_unk(&((atn::D2A_Task*)mCharaSelect)->mData.m10, "arrowL", -mF8);
-            SetPaneFloat_unk(&((atn::D2A_Task*)mCharaSelect2)->mData.m10, "arrowL", -mF8);
+            SetPaneFloat_unk(&mCharaSelect->mData.m10, "arrowL", -mF8);
+            SetPaneFloat_unk(&mCharaSelect2->mData.m10, "arrowL", -mF8);
         }
     } else {
-        ((atn::D2A_Task*)mCharaSelect)->mFrame = 0.0f;
-        ((atn::D2A_Task*)mCharaSelect)->mSpeed = 1.0f;
-        ((atn::D2A_Task*)mCharaSelect2)->mFrame = 0.0f;
-        ((atn::D2A_Task*)mCharaSelect2)->mSpeed = 1.0f;
+        mCharaSelect->mFrame = 0.0f;
+        mCharaSelect->mSpeed = 1.0f;
+        mCharaSelect2->mFrame = 0.0f;
+        mCharaSelect2->mSpeed = 1.0f;
     }
 
     if (mSort != 0) {
@@ -989,7 +989,7 @@ void CosEditProtector::vf64() {
             pos.x = 515.0f;
             pos.y = 360.0f;
             pos.w = pos.h = 1.0f;
-            ((atn::D2A_Task*)mSort)->fn_801F4728("basePos", &pos);
+            mSort->fn_801F4728("basePos", &pos);
             if (m7C == 3) {
                 if (mB4C.size() != 0 && m80 < (int)mB4C.size()) {
                     if (MenuCommonTask::sInstance->fn_804A4264() >= -5.0f) {
@@ -1000,21 +1000,21 @@ void CosEditProtector::vf64() {
                     case 2:
                     case 3:
                     case 6:
-                        SetPaneTextRef_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortMainName", fn_80116FC0(0, 0x191));
+                        SetPaneTextRef_unk(&mSort->mData.m10, "sortMainName", fn_80116FC0(0, 0x191));
                         break;
                     case 1:
                     case 4:
                     case 5:
-                        SetPaneTextRef_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortMainName", fn_80116FC0(0, 0x193));
+                        SetPaneTextRef_unk(&mSort->mData.m10, "sortMainName", fn_80116FC0(0, 0x193));
                         break;
                     }
-                    SetPaneTextRef_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortSubName", fn_80116FC0(0, 0x196));
+                    SetPaneTextRef_unk(&mSort->mData.m10, "sortSubName", fn_80116FC0(0, 0x196));
                     if (mB80 == 1) {
-                        SetPaneFloat_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortID", 0.0f);
-                        SetPaneFloat_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortSub", 1.0f);
+                        SetPaneFloat_unk(&mSort->mData.m10, "sortID", 0.0f);
+                        SetPaneFloat_unk(&mSort->mData.m10, "sortSub", 1.0f);
                     } else if (mB80 == 0) {
-                        SetPaneFloat_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortID", 1.0f);
-                        SetPaneFloat_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortSub", 0.0f);
+                        SetPaneFloat_unk(&mSort->mData.m10, "sortID", 1.0f);
+                        SetPaneFloat_unk(&mSort->mData.m10, "sortSub", 0.0f);
                     }
                 }
             } else if (m7C == 2) {
@@ -1027,21 +1027,21 @@ void CosEditProtector::vf64() {
                     case 2:
                     case 3:
                     case 6:
-                        SetPaneTextRef_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortMainName", fn_80116FC0(0, 0x192));
+                        SetPaneTextRef_unk(&mSort->mData.m10, "sortMainName", fn_80116FC0(0, 0x192));
                         break;
                     case 1:
                     case 4:
                     case 5:
-                        SetPaneTextRef_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortMainName", fn_80116FC0(0, 0x194));
+                        SetPaneTextRef_unk(&mSort->mData.m10, "sortMainName", fn_80116FC0(0, 0x194));
                         break;
                     }
-                    SetPaneTextRef_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortSubName", fn_80116FC0(0, 0x196));
+                    SetPaneTextRef_unk(&mSort->mData.m10, "sortSubName", fn_80116FC0(0, 0x196));
                     if (mB7C == 1) {
-                        SetPaneFloat_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortID", 0.0f);
-                        SetPaneFloat_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortSub", 1.0f);
+                        SetPaneFloat_unk(&mSort->mData.m10, "sortID", 0.0f);
+                        SetPaneFloat_unk(&mSort->mData.m10, "sortSub", 1.0f);
                     } else if (mB7C == 0) {
-                        SetPaneFloat_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortID", 1.0f);
-                        SetPaneFloat_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortSub", 0.0f);
+                        SetPaneFloat_unk(&mSort->mData.m10, "sortID", 1.0f);
+                        SetPaneFloat_unk(&mSort->mData.m10, "sortSub", 0.0f);
                     }
                 }
             }
@@ -1057,7 +1057,7 @@ void CosEditProtector::vf64() {
     if (busy != 0) {
         MenuCommonTask::sInstance->fn_804A65A0(lbl_8087F1E4->Get_unk(0x21B));
     }
-    if (fn_8050FD20() != 0 && ((NewCampTask*)m48)->m458 >= 25.0f && fn_801CF334() != 0 &&
+    if (fn_8050FD20() != 0 && m48->m458 >= 25.0f && fn_801CF334() != 0 &&
         fn_801CF334()->mChara != 0) {
         (MenuCommonTask::sInstance)
             ->fn_804A5E40(0x10, atn::Vector3(0.0f, -(60.0f * MenuCommonTask::sInstance->fn_804A4280()), 0.0f), 0);
@@ -1068,7 +1068,7 @@ void CosEditProtector::vf64() {
 // cursor of the palettes
 void CosEditProtector::fn_801D3DF4() {
     mIconCursor->mVisible = 0;
-    if (((NewCampTask*)m48)->m11F0 != this) {
+    if (m48->m11F0 != this) {
         return;
     }
     // codegen: matrix that nobody reads. The original keeps its twelve stores split by component (0.0f at 0x10C,
@@ -1179,7 +1179,7 @@ void CosEditProtector::fn_801D3DF4() {
         fn_80511258(entry, mIconCursor, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
         if (palette != 0 && palette->GetTask() != 0) {
             atn::D2A_DrawRect base = GetPaneRect_unk(palette->GetTask(), name);
-            ((atn::D2A_Task*)mIconCursor->GetTask())->fn_801F4728("base_pos", &base);
+            mIconCursor->GetTask()->fn_801F4728("base_pos", &base);
         }
     }
 }
@@ -1305,7 +1305,7 @@ void CosEditProtector::vf34(int state) {
     case 1:
         fn_801CE5B0(0, 0);
         mFC = 1;
-        ((NewCampTask*)m48)->fn_8052DEEC(0);
+        m48->fn_8052DEEC(0);
         fn_80117228(8);
         m58 = -1.0f;
         break;
@@ -1455,9 +1455,9 @@ void CosEditProtector::fn_801D4E74(int member, atn::D2A_Task* task, int mode) {
             }
         } else if ((unsigned int)(mode - 2) <= 1) {
             int slot = mode - 2;
-            EquipParamEntry_unk* entry = (EquipParamEntry_unk*)fn_801CFAA8(member, slot);
-            if (slot == 1 && ((EquipParamEntry_unk*)fn_801CFAA8(member, 0))->fn_8020EF4C()) {
-                entry = (EquipParamEntry_unk*)fn_801CFAA8(member, 0);
+            EquipParamEntry_unk* entry = fn_801CFAA8(member, slot);
+            if (slot == 1 && fn_801CFAA8(member, 0)->fn_8020EF4C()) {
+                entry = fn_801CFAA8(member, 0);
             }
             int id = entry->fn_8020EF80();
             ItemParamEntry_unk* data = fn_80211480(id);
@@ -1469,7 +1469,7 @@ void CosEditProtector::fn_801D4E74(int member, atn::D2A_Task* task, int mode) {
             UVAssign_unk(uv, CosEditUV_unk(0.0f, 0.0f, 0.0f, 0.0f));
             name = L"\x2015\x2015\x2015\x2015";
         } else {
-            int id = ((EquipParamEntry_unk*)fn_801CFAA8(member, 2))->fn_8020EF80();
+            int id = fn_801CFAA8(member, 2)->fn_8020EF80();
             ItemParamEntry_unk* data = fn_80211480(id);
             uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444B64(id));
             if (data != 0) {

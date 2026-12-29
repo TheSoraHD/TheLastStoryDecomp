@@ -422,9 +422,9 @@ void ShopBuySell::fn_8058621C() {
     Inventory* party = Inventory::instance_;
     mA8->mFlags &= ~4;
     mD4->mFlags &= ~4;
-    ((atn::D2A_Task*)mD4)->SetNumber_unk("myMoney", Inventory::instance_->mMoney, 0);
+    mD4->SetNumber_unk("myMoney", Inventory::instance_->mMoney, 0);
     if (mCursor < mF8) {
-        ((atn::D2A_Task*)mD4)->SetNumber_unk("itemNum", party->fn_80444564(mEntries64.mData[mCursor].m00), 0);
+        mD4->SetNumber_unk("itemNum", party->fn_80444564(mEntries64.mData[mCursor].m00), 0);
     }
     int count = mF8;
     fn_80584750(mA8, mScroll.mTop, count, 10);
@@ -433,7 +433,7 @@ void ShopBuySell::fn_8058621C() {
         char name[0x40];
         sprintf(name, "list_point%d", i + 1);
         pos = GetPaneRect_unk(mA8, name);
-        mAC[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+        mAC[i]->SetValues1_unk("basePos", pos);
         int index = i + mScroll.mTop;
         if (index < mF8) {
             entry = Entry_unk(this, index);
@@ -506,8 +506,8 @@ void ShopBuySell::fn_805866F4(int id, int member, int slot) {
         int x = index % 4;
         int y = index / 4;
         ShopUV_unk uv(0.25f * x, 0.5f * y, 0.25f * (x + 1), 0.5f * (y + 1));
-        SetUV_unk((atn::D2A_Task*)anime, "uv0001", uv);
-        SetUV_unk((atn::D2A_Task*)anime, "mask_uv0001", uv);
+        SetUV_unk(anime, "uv0001", uv);
+        SetUV_unk(anime, "mask_uv0001", uv);
     }
     int diff[3];
     void* now = 0;
@@ -587,7 +587,7 @@ void ShopBuySell::fn_805866F4(int id, int member, int slot) {
                 sprintf(name, "param%02d_updw", i);
                 ShopPoint_unk point = GetPaneRect_unk(anime, name);
                 layout->mFlags &= ~4;
-                layout->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&point);
+                layout->SetValues1_unk("basePos", point);
                 layout->SetNumber_unk("paramDif", value, 0);
             }
         }

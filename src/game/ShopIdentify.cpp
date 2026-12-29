@@ -448,7 +448,7 @@ void ShopIdentify::fn_80589AF4() {
         char name[0x40];
         sprintf(name, "list_point%d", i + 1);
         pos = GetPaneRect_unk(mListBase, name);
-        mList[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+        mList[i]->SetValues1_unk("basePos", pos);
         mList[i]->SetColor_unk("itemCol", 255.0f, 255.0f, 255.0f);
         int index = i + mScroll.mTop;
         if (index < (int)mItems.size()) {
@@ -495,13 +495,13 @@ static inline atn::D2A_TextParam_unk* PaneText_unk(ShopD2A_unk* d2a, const char*
 void ShopIdentify::fn_80589DE0(ShopIdentifyEntry_unk* entry, int help) {
     MenuCommonTask* menu;
     mContent->mFlags &= ~4;
-    ((atn::D2A_Task*)mContent)->SetNumber_unk("myMoney", Inventory::instance_->mMoney, 0);
+    mContent->SetNumber_unk("myMoney", Inventory::instance_->mMoney, 0);
     ItemParamEntry_unk* item = fn_80211480(entry->mItem);
     if (entry->mDone == 0 || (item != 0 && item->fn_80211648() == 0)) {
         SetPaneFloat_unk(&mContent->mData.m10, "showSell", 0.0f);
     } else {
         SetPaneFloat_unk(&mContent->mData.m10, "showSell", 1.0f);
-        ((atn::D2A_Task*)mContent)->SetNumber_unk("price", fn_80584DD8(item, 1, 1.0f, 1.0f, 1.0f), 0);
+        mContent->SetNumber_unk("price", fn_80584DD8(item, 1, 1.0f, 1.0f, 1.0f), 0);
     }
     float width;
     {
@@ -549,7 +549,7 @@ void ShopIdentify::fn_8058A0F0(ShopIdentifyEntry_unk* entry) {
     SetPaneText_unk(LayoutOf_unk(mResult), "before", fn_801170C8(0, 0x2760, name.data()));
     SetPaneText_unk(LayoutOf_unk(mResult), "after", item->mName);
     ShopUV_unk uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444BE8(item));
-    ((atn::D2A_Task*)mResult)->SetParam2_unk("iconUv01", uv);
+    mResult->SetParam2_unk("iconUv01", uv);
     float width = fn_8006EF48(lbl_8087EEC8, 14.0f, fn_800A4450(mResult->mData.m10.fn_801FEC74("string0012(1)(1)"), 0, 0).data(), 1, 1,
         0.0f);
     SetPaneValue_unk(LayoutOf_unk(mResult), "pos0011", 0, 155.0f - width - 16.0f);

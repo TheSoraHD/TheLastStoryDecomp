@@ -37,10 +37,10 @@ class EffectManager;
 }
 // inferred: weapons 406-412 and 883-886 (of each thousand) carry their effects higher (name invented)
 inline bool IsHighArms_unk(CharaTask* chara) {
-    if (chara->m648 == 0 || ((Arms*)chara->m648)->m274 == 0 || ((Arms*)chara->m648)->m274->mKind != 0) {
+    if (chara->m648 == 0 || chara->m648->m274 == 0 || chara->m648->m274->mKind != 0) {
         return false;
     }
-    int n = ((Arms*)chara->m648)->m274->mId % 1000;
+    int n = chara->m648->m274->mId % 1000;
     if ((406 <= n && n <= 412) || (883 <= n && n <= 886)) {
         return true;
     }
@@ -362,7 +362,7 @@ void SkillEffectManager::fn_8059B8A8(const HitInfo_unk* skill, CharaTask* user, 
         }
     }
     for (int i = 0; i < heals.size(); i++) {
-        if (!user->mFlag2 || (heals[i].first)->fn_8021A9CC()) {
+        if (!user->mFlag2 || heals[i].first->fn_8021A9CC()) {
             BattleTask* mgr = lbl_8087F048;
             mgr->fn_800FB4B0(heals[i].second, heals[i].first, mgr->fn_800F8548(), pos, 1, 30, -1, 0);
             if (heals[i].first != 0 && user != 0) {
@@ -617,13 +617,13 @@ static inline void VecAssign_unk(atn::Vector3& dst, const atn::Vector3& src) {
     dst = src;
 }
 static inline void Play_unk(atn::EffectManager* mgr, atn::EffFile* eff, chr::CharaPart_unk* arms, const atn::Vector3& pos, float scale) {
-    mgr->fn_8023A680(eff, -1, 3, (atn::Model*)&arms->mModel, &pos, 0, 0, 0, -1, 1, scale);
+    mgr->fn_8023A680(eff, -1, 3, &arms->mModel, &pos, 0, 0, 0, -1, 1, scale);
 }
 void SkillEffectManager::fn_8059CCAC(CharaTask* chara, int id, atn::EffFile* eff, const atn::Vector3* offset) {
     if (chara->m648 == 0) {
         return;
     }
-    WeaponParamEntry_unk* data = ((Arms*)chara->m648)->m274;
+    WeaponParamEntry_unk* data = chara->m648->m274;
     if (strlen(data->mModel.c_str()) == 0) {
         return;
     }
@@ -635,7 +635,7 @@ void SkillEffectManager::fn_8059CCAC(CharaTask* chara, int id, atn::EffFile* eff
     fn_80232B7C(chara, id);
     Play_unk(lbl_8087F3C0, eff, chara->m648, pos, scale);
     if (chara->m64C != 0) {
-        float scale2 = ((Arms*)chara->m64C)->m274->mType == 1 ? 0.5f : 1.0f;
+        float scale2 = chara->m64C->m274->mType == 1 ? 0.5f : 1.0f;
         VecAssign_unk(pos, *offset * scale2);
         if (IsHighArms_unk(chara)) {
             pos.y += -9.0f * scale2;

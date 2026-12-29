@@ -35,7 +35,7 @@ ChaseManager* lbl_8087F098;
 // inferred: player of the player manager (name invented)
 inline CharaTask* GetPlayer_unk() {
     if (lbl_8087F8A0 != 0) {
-        return (CharaTask*)lbl_8087F8A0->mHead;
+        return lbl_8087F8A0->mHead;
     }
     return 0;
 }
@@ -44,7 +44,7 @@ inline CharaTask* GetPlayer_unk() {
 // inferred: TownTask::m258 is the MiniMapTask (fn_804AABA8, fn_804AAD54 are its methods)
 inline MiniMapTask* GetMiniMap_unk() {
     if (lbl_8087FA20 != 0) {
-        return (MiniMapTask*)lbl_8087FA20->m258;
+        return lbl_8087FA20->m258;
     }
     return 0;
 }
@@ -89,7 +89,7 @@ ChaseManager::ChaseManager(atn::Task* parent)
 ChaseManager::~ChaseManager() {
     lbl_8087F098 = 0;
     if (lbl_8087F8A0 != 0 && lbl_8087F8A0->mHead != 0) {
-        ((CharaTask*)lbl_8087F8A0->mHead)->fn_8014C228();
+        lbl_8087F8A0->mHead->fn_8014C228();
     }
     if (lbl_8087F418 != 0) {
         lbl_8087F418->fn_80360780(1, 8, 0x3C);
@@ -100,7 +100,7 @@ void ChaseManager::fn_801826E0() {
     fn_80182874();
     mFrames = 0;
     for (unsigned int i = 0; i < mCharas.mSize; i++) {
-        if (mCharas.mData[i] != (CharaTask*)lbl_8087F8A0->mHead) {
+        if (mCharas.mData[i] != lbl_8087F8A0->mHead) {
             mCharas.mData[i]->fn_8015A184();
         }
     }
@@ -147,7 +147,7 @@ void ChaseManager::fn_80182890() {
     mFrames = 0;
     mCharas.mSize = 0;
     if (lbl_8087F8A0 != 0 && lbl_8087F8A0->mHead != 0) {
-        ((CharaTask*)lbl_8087F8A0->mHead)->fn_8014C228();
+        lbl_8087F8A0->mHead->fn_8014C228();
     }
     if (lbl_8087F418 != 0) {
         lbl_8087F418->fn_80360780(1, 8, 0x3C);
@@ -308,10 +308,10 @@ void ChaseManager::vf14() {}
 
 void ChaseManager::fn_80183588(int id) {
     if (id == 0) {
-        CharaTask* player = (CharaTask*)lbl_8087F8A0->mHead;
+        CharaTask* player = lbl_8087F8A0->mHead;
         mCharas.push_back(player);
     } else {
-        CharaTask* chara = (CharaTask*)lbl_8087F8A0->Find_unk(id);
+        CharaTask* chara = lbl_8087F8A0->Find_unk(id);
         mCharas.push_back(chara);
         chara->fn_8015A184();
     }
@@ -384,7 +384,7 @@ void ChaseManager::fn_80183930() {
 static inline void StopCharas_unk(ChaseManager* self) {
     self->mFrames = 0;
     for (unsigned int i = 0; i < self->mCharas.mSize; i++) {
-        if (self->mCharas.mData[i] != (CharaTask*)lbl_8087F8A0->mHead) {
+        if (self->mCharas.mData[i] != lbl_8087F8A0->mHead) {
             self->mCharas.mData[i]->fn_8015A184();
         }
     }

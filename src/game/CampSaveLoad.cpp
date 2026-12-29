@@ -66,7 +66,7 @@ MenuSaveTask* MenuSaveTask::fn_8011770C(atn::Task* parent) {
 MenuSaveTask::MenuSaveTask(atn::Task* parent) : CampSaveLoad(parent) {
     mMode = 0;
     (m70 = fn_801F3FF8(this, "/data/d2anime/save_select.d2a", 0))->fn_800D246C(1);
-    m4C = GameSaveTask::fn_803B7944(this, lbl_8087F430 != 0 ? (GameSaveBackground*)lbl_8087F430->m5634 : 0);
+    m4C = GameSaveTask::fn_803B7944(this, lbl_8087F430 != 0 ? lbl_8087F430->m5634 : 0);
     m4C->mD64 = 0;
 }
 
@@ -171,7 +171,7 @@ inline void SetPane_unk(atn::D2A_Task* anime, const char* name, float value) {
 
 // inferred: save of the slot `i`; name invented
 static inline GameSaveSlot_unk* SaveSlotOf_unk(CampSaveLoad* self, int i) {
-    return (GameSaveSlot_unk*)&self->GetData_unk()->mSlots[i];
+    return &self->GetData_unk()->mSlots[i];
 }
 int CampSaveLoad::vf0C() {
     if (m54 == 0) {
@@ -489,7 +489,7 @@ static inline void SetWarningText_unk(CampSaveLoad* menu, const wchar_t* text) {
 void CampSaveLoad::fn_801191A8() {
     if (IsTriggered_unk(4)) {
         if (mMode == 1) {
-            if ((&m50->mSlots[m128])->fn_803BEAB4() == 0) {
+            if (m50->mSlots[m128].fn_803BEAB4() == 0) {
                 fn_80117228(11);
             } else {
                 m16C = 0;
@@ -633,7 +633,7 @@ void CampSaveLoad::fn_8011999C() {
     m14C++;
     if (m16C == 0) {
         if (mMode == 0) {
-            GameSaveLoadBackgroundCommon* bg = (GameSaveLoadBackgroundCommon*)m4C->mD70;
+            GameSaveLoadBackgroundCommon* bg = m4C->mD70;
             if (bg->m154 != 0) {
                 return;
             }
@@ -650,7 +650,7 @@ void CampSaveLoad::fn_8011999C() {
                 m170 = 1;
             }
         } else {
-            GameSaveLoadBackgroundCommon* bg = (GameSaveLoadBackgroundCommon*)m50->m14F60;
+            GameSaveLoadBackgroundCommon* bg = m50->m14F60;
             if (bg->m154 != 0) {
                 return;
             }
@@ -683,7 +683,7 @@ void CampSaveLoad::fn_8011999C() {
             }
         }
     } else if (mMode == 0) {
-        GameSaveLoadBackgroundCommon* bg = (GameSaveLoadBackgroundCommon*)m4C->mD70;
+        GameSaveLoadBackgroundCommon* bg = m4C->mD70;
         if (bg->m154 != 0) {
             return;
         }
@@ -700,7 +700,7 @@ void CampSaveLoad::fn_8011999C() {
             m170 = 1;
         }
     } else {
-        GameSaveLoadBackgroundCommon* bg = (GameSaveLoadBackgroundCommon*)m50->m14F60;
+        GameSaveLoadBackgroundCommon* bg = m50->m14F60;
         if (bg->m154 != 0) {
             return;
         }
@@ -919,8 +919,8 @@ void CampSaveLoad::fn_8011AD38() {
         atn::D2A_DrawRect pos = layout->fn_801F4E8C(fn_800DC6B4(name));
         pos.w = 1.0f;
         pos.h = 1.0f;
-        (m74[i])->fn_801F4728("basePoint", &pos);
-        mF4[i]->SetValues1_unk("basePoint", *(atn::D2A_DrawRect*)&pos);
+        m74[i]->fn_801F4728("basePoint", &pos);
+        mF4[i]->SetValues1_unk("basePoint", *&pos);
         atn::D2A_Task* frame = IconOf_unk(this, i);
         float cur = FrameOf_unk(frame);
         float end = EndOf_unk(frame);

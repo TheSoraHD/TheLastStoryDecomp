@@ -81,7 +81,7 @@ int CrossbowMenuTask::vf0C() {
 }
 
 void CrossbowMenuTask::fn_801E9544() {
-    m158 = ((GameTask*)lbl_8087F430)->fn_80370174(0x6D);
+    m158 = lbl_8087F430->fn_80370174(0x6D);
     if (m158 == 0) {
         m158 = 0x65;
     } else if (m160 != 0) {
@@ -89,7 +89,7 @@ void CrossbowMenuTask::fn_801E9544() {
     }
     m4C.mSize = 0;
     m160 = 1;
-    ArrowSetEntry_unk* list = fn_8020787C(((GameTask*)lbl_8087F430)->fn_80370174(100));
+    ArrowSetEntry_unk* list = fn_8020787C(lbl_8087F430->fn_80370174(100));
     if (list == 0 || list->mValues.mSize == 0) {
         m4C.push_back(m158);
         for (int i = 0; i < fn_80219EBC(); i++) {
@@ -218,13 +218,13 @@ void CrossbowMenuTask::fn_801E9B84(int index, int slot) {
         }
         SetPaneFloat_unk(&m48->mData.m10, show, visible);
         SetPaneFloat_unk(&m48->mData.m10, icon, (float)info.mIndex);
-        ((atn::D2A_Task*)m48)->SetColor_unk(color, 255.0f * info.mColor.r, 255.0f * info.mColor.g, 255.0f * info.mColor.b);
+        m48->SetColor_unk(color, 255.0f * info.mColor.r, 255.0f * info.mColor.g, 255.0f * info.mColor.b);
         char text[0x20];
         sprintf(text, "%d", count);
         if (item->fn_80211734() != 0) {
             strcpy(text, "--");
         }
-        int level = ((GameTask*)lbl_8087F430)->fn_80370174(0xDA);
+        int level = lbl_8087F430->fn_80370174(0xDA);
         if (level > 0 && item->mId == 0x65) {
             fn_800DD3FC(label, L"%s + %d", item->mName, level / 10);
         } else {

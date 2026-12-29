@@ -218,7 +218,7 @@ void LibraryTask::fn_80469AB8() {
             (MenuCommonTask::sInstance)->fn_804A55FC(m58[mCursor - mTop], 0, &rect, 0);
         }
         atn::D2A_DrawRect pos = GetPaneRect_unk(m54, "sb_null");
-        m80->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+        m80->SetValues1_unk("basePos", pos);
         m80->SetValue0_unk("s_hightMax", 250.0f);
         m80->mFlags &= ~4;
         fn_804A4930(m80, mTop, mBooks.size(), 10);
@@ -344,7 +344,7 @@ void LibraryTask::fn_8046A20C() {
         char name[0x40];
         sprintf(name, "list_point%d", i + 1);
         pos = GetPaneRect_unk(m54, name);
-        m58[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+        m58[i]->SetValues1_unk("basePos", pos);
         int index = i + mTop;
         if (index < (int)mBooks.size()) {
             LibraryBook_unk* book = &mBooks[index];
@@ -408,10 +408,10 @@ int BookTask::vf0C() {
         }
         LibraryPage_unk* page = &mPages[0];
         if (page->mLeft == 2) {
-            m54[2]->fn_801F4E30("picture", ((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
+            m54[2]->fn_801F4E30("picture", page->mPicture.m20.fn_80473F18());
         }
         if (page->mRight == 2) {
-            m60[2]->fn_801F4E30("picture", ((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
+            m60[2]->fn_801F4E30("picture", page->mPicture.m20.fn_80473F18());
         }
         mLoad = 2;
         return 1;
@@ -518,10 +518,10 @@ void BookTask::fn_8046A9D0() {
             }
             LibraryPage_unk* page = &mPages[mPage];
             if (page->mLeft == 2) {
-                m54[2]->fn_801F4E30("picture", ((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
+                m54[2]->fn_801F4E30("picture", page->mPicture.m20.fn_80473F18());
             }
             if (page->mRight == 2) {
-                m60[2]->fn_801F4E30("picture", ((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
+                m60[2]->fn_801F4E30("picture", page->mPicture.m20.fn_80473F18());
             }
         } else if (frame > m50->mData.mEndFrame - 6.0f) {
             mTextFade = 1.0f - (m50->mData.mEndFrame - frame) / 6.0f;
@@ -571,9 +571,9 @@ void BookTask::fn_8046AE7C() {
     right = GetPaneRect_unk(m50, "page_r");
     for (int i = 0; i < 3; i++) {
         SetPaneFloat_unk(LayoutOf_unk(m54[i]), "fade", mTextFade);
-        (m54[i])->fn_801F4728("basePos", &left);
+        m54[i]->fn_801F4728("basePos", &left);
         SetPaneFloat_unk(LayoutOf_unk(m60[i]), "fade", mTextFade);
-        (m60[i])->fn_801F4728("basePos", &right);
+        m60[i]->fn_801F4728("basePos", &right);
     }
     LibraryPage_unk* page = &mPages[mPage];
     m54[page->mLeft]->mFlags &= ~4;

@@ -215,7 +215,7 @@ void MotionCommand_unk::fn_8012111C() {
         lbl_8087EFE8->m34C8 = 0;
     }
     if (model->mTracks[m08].m04 != 0) {
-        unsigned int res = ((atn::LH_Motion*)model->mTracks[m08].m04)->fn_804768B4();
+        unsigned int res = model->mTracks[m08].m04->fn_804768B4();
         if (m30 != res || m04 == 0x58 || m12 != 0) {
             int found = 0;
             int ran = fn_8012133C(m20, &found);
@@ -273,7 +273,7 @@ int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
     if (model->mTracks[m08].m04 == 0) {
         return 0;
     }
-    unsigned int res = ((atn::LH_Motion*)model->mTracks[m08].m04)->fn_804768B4();
+    unsigned int res = model->mTracks[m08].m04->fn_804768B4();
     unsigned int hash = fn_800DC6B4(fn_80218218(m04));
     float frame = model->GetMotionFrame(m08);
     float length = model->fn_80097D7C(m08);

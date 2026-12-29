@@ -223,7 +223,7 @@ void CosEditBase::vf20() {
     if (m96) {
         int ready = 1;
         for (int i = 0; i < m4C; i++) {
-            if (m50[i].mAnime && ((atn::D3Anime*)m50[i].mAnime)->mState == 1) {
+            if (m50[i].mAnime && m50[i].mAnime->mState == 1) {
                 ready = 0;
                 break;
             }
@@ -282,7 +282,7 @@ void CosEditBase::fn_801CD648() {
         }
     } else {
         if (mChara[0]) {
-            if (fn_8050FD20() && ((NewCampTask*)m48)->m458 >= 25.0f) {
+            if (fn_8050FD20() && m48->m458 >= 25.0f) {
                 mChara[0]->mVisible = 1;
             } else {
                 mChara[0]->mVisible = 0;
@@ -358,7 +358,7 @@ void CosEditBase::fn_801CDA00(CosEditList_unk* list) {
                     sprintf(name, "scroll_point");
                     task = AnimeTask_unk(base);
                     pos = task->fn_801F4E8C(fn_800DC6B4(name));
-                    scroll->GetTask()->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+                    scroll->GetTask()->SetValues1_unk("basePos", *&pos);
                 }
             }
             for (int i = 0; i < 13; i++) {
@@ -372,7 +372,7 @@ void CosEditBase::fn_801CDA00(CosEditList_unk* list) {
                     sprintf(name, "camp_list%d", i + 1);
                     task = AnimeTask_unk(base);
                     pos = task->fn_801F4E8C(fn_800DC6B4(name));
-                    item->GetTask()->SetValues1_unk("base_point", *(atn::D2A_DrawRect*)&pos);
+                    item->GetTask()->SetValues1_unk("base_point", *&pos);
                 }
             }
         }
@@ -395,9 +395,9 @@ __declspec(noinline) NewCampPair_unk* CosEditBase::fn_801CDD9C(int step) {
     }
     int count;
     if (m1E0 == 0) {
-        count = ((NewCampTask*)m48)->m1224.mSize;
+        count = m48->m1224.mSize;
     } else {
-        count = ((NewCampTask*)m48)->m1268.mSize;
+        count = m48->m1268.mSize;
     }
     int index = m100 + step;
     if (index < 0) {
@@ -407,9 +407,9 @@ __declspec(noinline) NewCampPair_unk* CosEditBase::fn_801CDD9C(int step) {
         index = 0;
     }
     if (m1E0 == 0) {
-        return &((NewCampTask*)m48)->m1224.mData[index];
+        return &m48->m1224.mData[index];
     }
-    return &((NewCampTask*)m48)->m1268.mData[index];
+    return &m48->m1268.mData[index];
 }
 
 // inferred: face id of a costume chara (name invented)
@@ -455,9 +455,9 @@ void CosEditBase::fn_801CDE14(NewCampPair_unk* member, int dir) {
     }
     int count;
     if (m1E0 == 0) {
-        count = ((NewCampTask*)m48)->m1224.mSize;
+        count = m48->m1224.mSize;
     } else {
-        count = ((NewCampTask*)m48)->m1268.mSize;
+        count = m48->m1268.mSize;
     }
     if ((m100 += mF4) < 0) {
         m100 = count - 1;
@@ -519,7 +519,7 @@ void CosEditBase::fn_801CE148(NewCampPair_unk* member) {
         Shift_unk(mChara[1], mChara[0], mChara[2]);
         NewCampPair_unk* next = fn_801CDD9C(1);
         if (!next) {
-            next = ((NewCampTask*)m48)->m1268.mData;
+            next = m48->m1268.mData;
         }
         if (IsPair_unk(mChara[2], next->mId)) {
             mChara[1] = 0;

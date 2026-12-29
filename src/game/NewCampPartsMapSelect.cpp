@@ -373,7 +373,7 @@ void NewCampPartsMapSelect::vf10() {
     }
     vf20();
     int shown = 0;
-    if (((NewCampTask*)m48)->m458 >= 30.0f && ((NewCampTask*)m48)->m11F0 == this) {
+    if (m48->m458 >= 30.0f && m48->m11F0 == this) {
         shown = 1;
     }
     for (int i = 0; i < m4C; i++) {
@@ -565,10 +565,10 @@ void NewCampPartsMapSelect::vf14() {
     mLogo->FreezeTask();
     mBattle->mVisible = 0;
     mGo->mVisible = 0;
-    if (((NewCampTask*)m48)->m458 >= 30.0f) {
+    if (m48->m458 >= 30.0f) {
         moving = 1;
     }
-    if (fn_8050FD20() && ((NewCampTask*)m48)->m11F8 != 1) {
+    if (fn_8050FD20() && m48->m11F8 != 1) {
         mLogo->MeltTask();
     }
     if (fn_80521010()) {
@@ -653,7 +653,7 @@ void NewCampPartsMapSelect::vf14() {
                 }
                 if (point->m18->mAnime != 0 && point->m18->mAnime->GetTask() != 0) {
                     mBattleBoard->MeltTask();
-                    atn::D2A_DrawRect p = GetPaneRect_unk((atn::D2A_Task*)point->m18->mAnime->GetTask(), "new_point");
+                    atn::D2A_DrawRect p = GetPaneRect_unk(point->m18->mAnime->GetTask(), "new_point");
                     atn::Vector3 pos(p.x, p.y, 0.0f);
                     PSMTXMultVec(point->m18->mAnime->mMtx.m, &pos, &pos);
                     pos = atn::RenderManager::instance_->GetScreenPosition(pos);
@@ -727,7 +727,7 @@ void NewCampPartsMapSelect::vf14() {
             if (mDC == 0 && m19A8 == 0) {
                 if (lbl_8087F430->m10D0 >= 401000) {
                     ofs += atn::Vector3(0.0f, 60.0f, 0.0f);
-                    if (((NewCampTask*)m48)->m136C == 0) {
+                    if (m48->m136C == 0) {
                         ofs += atn::Vector3(0.0f, 0.0f, 60.0f);
                     }
                 }
@@ -737,17 +737,17 @@ void NewCampPartsMapSelect::vf14() {
                 SetSum_unk(ofs, m480C, m4864);
                 ofs += atn::Vector3(5.0f, 0.0f, 8.0f * -m19C0);
             }
-            SetCampPos_unk((NewCampTask*)m48, ofs);
-            SetCampTarget_unk((NewCampTask*)m48, ofs);
+            SetCampPos_unk(m48, ofs);
+            SetCampTarget_unk(m48, ofs);
         } else {
             atn::Vector3 zero(0.0f, 0.0f, 0.0f);
-            SetCampPos_unk((NewCampTask*)m48, zero);
-            SetCampTarget_unk((NewCampTask*)m48, zero);
+            SetCampPos_unk(m48, zero);
+            SetCampTarget_unk(m48, zero);
         }
     } else {
         atn::Vector3 zero(0.0f, 0.0f, 0.0f);
-        SetCampPos_unk((NewCampTask*)m48, zero);
-        SetCampTarget_unk((NewCampTask*)m48, zero);
+        SetCampPos_unk(m48, zero);
+        SetCampTarget_unk(m48, zero);
     }
     if (m48A8 != 0) {
         atn::Vector3 size(0.5f * (m48B4 - m48AC), 0.5f * (m48B8 - m48B0), 10.0f);
@@ -778,11 +778,11 @@ void NewCampPartsMapSelect::vf20() {
                 if (strncmp(point.mThumbnail, "\0", 1) != 0) {
                     char path[0x80];
                     sprintf(path, "data/texture/%s.texture", point.mThumbnail);
-                    ((atn::D2A_Task*)m50[i].mAnime->GetTask())->fn_801F4D80(pane, path);
+                    m50[i].mAnime->GetTask()->fn_801F4D80(pane, path);
                 }
             }
         }
-        if (((NewCampTask*)m48)->m11F0 != this) {
+        if (m48->m11F0 != this) {
             vf3C(0);
         }
         vf48();
@@ -842,7 +842,7 @@ static inline void ClearTexture_unk(NewCampPartsBase* parts, int i, const char* 
     if (strncmp(name, "\0", 1) != 0) {
         char path[0x80];
         sprintf(path, "data/texture/sys_white.texture");
-        ((atn::D2A_Task*)parts->m50[i].mAnime->GetTask())->fn_801F4D80(pane, path);
+        parts->m50[i].mAnime->GetTask()->fn_801F4D80(pane, path);
     }
 }
 // inferred: resets the map (cursor, routes, marks, thumbnails and boards of the points)
@@ -861,7 +861,7 @@ void NewCampPartsMapSelect::vf28() {
     m19A8 = 0;
     m19B0 = 0;
     m19C0 = 0.0f;
-    ((NewCampTask*)m48)->fn_8053032C(lbl_807C7030, lbl_807C7030);
+    m48->fn_8053032C(lbl_807C7030, lbl_807C7030);
     m19B4 = 0;
     fn_80521908(1);
     lbl_8087F3C0->fn_80239DAC(this, 1, 0);
@@ -964,7 +964,7 @@ void NewCampPartsMapSelect::vf2C() {
     case 3:
         m19C0 += 1.0f;
         if (15.0f <= m19C0 && m19C0 < 16.0f) {
-            ((NewCampTask*)m48)->fn_80530CD0(15);
+            m48->fn_80530CD0(15);
         } else if (30.0f <= m19C0 && lbl_8087F430 != 0) {
             lbl_8087F430->m5624->m78 = 0x12;
             lbl_8087F430->m5624->Capture();
@@ -1032,12 +1032,12 @@ void NewCampPartsMapSelect::fn_8051FD20() {
     Pad_unk* pad = lbl_8087EF70;
     fn_805212BC();
     if (fn_800A555C(pad, 0, 5)) {
-        if (((NewCampTask*)m48)->mOpen.mMenu == 2) {
-            ((NewCampTask*)m48)->fn_80530174();
-            ((NewCampTask*)m48)->fn_8052C9C4();
+        if (m48->mOpen.mMenu == 2) {
+            m48->fn_80530174();
+            m48->fn_8052C9C4();
         } else {
-            ((NewCampTask*)m48)->fn_8052DEEC(0);
-            ((NewCampTask*)m48)->fn_8053032C(lbl_807C7030, lbl_807C7030);
+            m48->fn_8052DEEC(0);
+            m48->fn_8053032C(lbl_807C7030, lbl_807C7030);
             fn_80117228(8);
             mDC = 0;
             fn_8051FB7C(5);
@@ -1092,11 +1092,11 @@ void NewCampPartsMapSelect::fn_80520098() {
     if (lbl_8087F430 == 0) {
         return;
     }
-    ((NewCampTask*)m48)->fn_80530D30(0);
-    ((NewCampTask*)m48)->fn_8052DEEC(0);
+    m48->fn_80530D30(0);
+    m48->fn_8052DEEC(0);
     MapSelectRoute_unk* route = FindRoute_unk(m19A4);
-    ((NewCampTask*)m48)->fn_80530174();
-    ((NewCampTask*)m48)->fn_8052CA6C();
+    m48->fn_80530174();
+    m48->fn_8052CA6C();
     lbl_8087F430->m563C = 0x12;
     if (lbl_8087F430->GetCurrentMap()->mType == 1 && route->mMapType == 1) {
         lbl_8087F430->fn_8036FB4C(route->mEntry);
@@ -1275,7 +1275,7 @@ void NewCampPartsMapSelect::fn_80520B04() {
                 mapId = data->mMap;
                 mapSubId = data->mPoint;
                 entry = data->mEntry;
-                if (((NewCampTask*)m48)->m1350 == 0 && lbl_8087F430 != 0 && point != 0 && point->m04 > 0 &&
+                if (m48->m1350 == 0 && lbl_8087F430 != 0 && point != 0 && point->m04 > 0 &&
                     lbl_8087F430->fn_80370174(point->m04) == 0) {
                     open = 0;
                 }
@@ -1566,7 +1566,7 @@ void NewCampPartsMapSelect::fn_80521A00(int dir) {
 void NewCampPartsMapSelect::vf44() {
     for (int i = 0; i < m4C; i++) {
         if (GetModelData_unk(m50[i].mModel) != 0) {
-            ((NewCampTask*)m48)->fn_80530D88(0, GetModelData_unk(m50[i].mModel));
+            m48->fn_80530D88(0, GetModelData_unk(m50[i].mModel));
         }
     }
 }

@@ -33,7 +33,7 @@ class GameTask;
 #include "db/ArrowSet_unk.h"
 
 int fn_8013539C() {
-    ArrowSetEntry_unk* list = fn_8020787C(((GameTask*)lbl_8087F430)->fn_80370174(100));
+    ArrowSetEntry_unk* list = fn_8020787C(lbl_8087F430->fn_80370174(100));
     if (list == 0 || list->mValues.mSize == 0) {
         HitInfo_unk* def = fn_80219EB4();
         int num = fn_80219EBC();

@@ -32,7 +32,7 @@ inline SetConfig* GetSetConfig_unk() {
 // inferred: the leader is controlled by the game (field and tactics view idle)
 inline int IsLocked_unk() {
     if (lbl_8087F430 && !lbl_8087F430->m54E4 && lbl_8087F9F8 && !lbl_8087F9F8->mA70) {
-        CharaTask* leader = lbl_8087F8A0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
+        CharaTask* leader = lbl_8087F8A0 ? lbl_8087F8A0->mHead : 0;
         if (leader) {
             return leader->fn_8017C974() == 1;
         }

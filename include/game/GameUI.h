@@ -422,8 +422,8 @@ public:
     GameUIInst_unk* mA90[10];
     atn::Task* mAB8[10]; // inferred: D2A_TaskInstanceBase<8, 2> (fn_803D0B20)
     atn::Task* mAE0[10]; // inferred: D2A_TaskInstanceBase<8, 2>
-    atn::Task* mB08[6]; // inferred: d2anime tasks (fn_803D0B20); kept as atn::Task* (game/GameTask casts them)
-    atn::Task* mB20[6];
+    atn::D2A_Task* mB08[6]; // inferred: d2anime tasks (fn_803D0B20)
+    atn::D2A_Task* mB20[6];
     struct {
         atn::D3AnimeInstance* m00;
         atn::D3AnimeInstance* m04;

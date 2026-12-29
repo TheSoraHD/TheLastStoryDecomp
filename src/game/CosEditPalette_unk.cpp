@@ -105,8 +105,8 @@ void CosEditProtector::fn_801D54C0() {
                 fn_80117228(0xB);
                 return;
             }
-            if (!((GameTask*)lbl_8087F430)->fn_80370174(0x147)) {
-                ((GameTask*)lbl_8087F430)->fn_80370320(0x147, 1, 0);
+            if (!lbl_8087F430->fn_80370174(0x147)) {
+                lbl_8087F430->fn_80370320(0x147, 1, 0);
             }
             if (GetDyeCount_unk(0) > 0 || GetDyeCount_unk(1) > 0) {
                 vf34(0xE);
@@ -647,7 +647,7 @@ void CosEditProtector::fn_801D6C1C(int cursor) {
             } else if (slot == 3) {
                 slot = 1;
             }
-            int icon = (Inventory::instance_)->fn_80444B64(((EquipParamEntry_unk*)fn_801CFAA8(member, slot))->fn_8020EF80());
+            int icon = (Inventory::instance_)->fn_80444B64(fn_801CFAA8(member, slot)->fn_8020EF80());
             CosEditUV_unk uv;
             uv = (Inventory::instance_)->fn_80444C50(icon);
             SetUV_unk("iconUv01", item, uv);
@@ -685,7 +685,7 @@ void CosEditProtector::fn_801D70EC(atn::D3Anime* base) {
     if (!base || !base->GetTask()) {
         return;
     }
-    atn::D2A_Task* task = (atn::D2A_Task*)base->GetTask();
+    atn::D2A_Task* task = base->GetTask();
     atn::D2A_DrawRect pos;
     task->ApplyFrame();
     for (int y = 0; y < 8; y++) {
@@ -720,7 +720,7 @@ void CosEditProtector::fn_801D7354(atn::D3Anime* base) {
     if (!base || !base->GetTask()) {
         return;
     }
-    atn::D2A_Task* task = (atn::D2A_Task*)base->GetTask();
+    atn::D2A_Task* task = base->GetTask();
     atn::D2A_DrawRect pos;
     task->ApplyFrame();
     for (int y = 0; y < 8; y++) {
@@ -757,7 +757,7 @@ void CosEditProtector::fn_801D7560(int member, CharaStatus* status, NewCampParts
     mPalettes[8]->mVisible = 0;
     char name[0x40];
     sprintf(name, "palette%02d", 8);
-    atn::D2A_Task* task = (atn::D2A_Task*)base->GetTask();
+    atn::D2A_Task* task = base->GetTask();
     int mark = status->m231 - 1;
     atn::D3AnimeInstance* inst = mark >= 0 ? mColorMarks[mark] : 0;
     if (inst && inst->GetTask()) {
@@ -836,15 +836,15 @@ void CosEditProtector::fn_801D7AC0(int* ids, atn::D3AnimeInstance** items, NewCa
             uv = CosEditUV_unk(0.25f * x, 0.5f * y, 0.25f * (x + 1), 0.5f * (y + 1));
         }
     }
-    ((atn::D2A_Task*)base->GetTask())->SetParam2_unk("uv0001", uv);
-    ((atn::D2A_Task*)base->GetTask())->SetParam2_unk("mask_uv0001", uv);
+    base->GetTask()->SetParam2_unk("uv0001", uv);
+    base->GetTask()->SetParam2_unk("mask_uv0001", uv);
     for (int i = 0; i < 8; i++) {
         atn::D3AnimeInstance* mark = items[i];
         mark->mVisible = 1;
         fn_805112A8(entry, mark, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
         char name[0x40];
         sprintf(name, "palette%02d", i);
-        atn::D2A_DrawRect rect = GetPaneRect_unk((atn::D2A_Task*)base->GetTask(), name);
+        atn::D2A_DrawRect rect = GetPaneRect_unk(base->GetTask(), name);
         mark->GetTask()->SetValues1_unk("base_pos", rect);
         Palette_unk* palette = fn_8020BCEC(ids[fn_80117214(i)]);
         if (palette) {

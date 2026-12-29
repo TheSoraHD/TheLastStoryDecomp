@@ -161,7 +161,7 @@ void NewCampPartsGmk::fn_80513020(int color, int i) {
         if (model != 0) {
             model->mFlags &= ~0x80000000;
         }
-        NewCampView_unk state = ((NewCampTask*)m48)->GetState_unk();
+        NewCampView_unk state = m48->GetState_unk();
         lbl_8087EFA8->m03C = state.mColor;
     } else {
         NewCampGmkInfo_unk* info = mInfo.mData;
@@ -175,7 +175,7 @@ void NewCampPartsGmk::fn_80513020(int color, int i) {
         }
         lbl_8087EFA8->m03C = sColors[color];
     }
-    if ((unsigned int)((NewCampTask*)m48)->m1354 <= 1) {
+    if ((unsigned int)m48->m1354 <= 1) {
         fn_80512C90(i);
     } else {
         lbl_8087F3C0->fn_80239DAC(this, 1, 0);

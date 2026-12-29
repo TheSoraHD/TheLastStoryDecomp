@@ -84,7 +84,7 @@ static atn::Vector3 sOffset(500.0f, 0.0f, 0.0f);
 // expression in both setters MWCC keeps task + 0x58 in a register across the calls (fn_80528310/454/574)
 inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value) {
     unsigned int hash = fn_800DC6B4(name);
-    (&task->mData.m10)->fn_801FECE0(hash, value);
+    task->mData.m10.fn_801FECE0(hash, value);
 }
 
 NewCampPartsStatus* NewCampPartsStatus::fn_805268C8(atn::Task* parent) {
@@ -153,7 +153,7 @@ void NewCampPartsStatus::vf10() {
 
 // inferred: the camp task that owns the status page (the parent of the parts; name invented)
 static inline NewCampTask* CampOf_unk(const NewCampPartsStatus* parts) {
-    return (NewCampTask*)parts->m48;
+    return parts->m48;
 }
 
 void NewCampPartsStatus::vf14() {
@@ -267,7 +267,7 @@ void NewCampPartsStatus::vf20() {
         fn_805114D4(mPages[i].mParam, 1, 0, 0.0f, 0.0f);
     }
     fn_805115D0(mSelect, 1, 0, 0.0f, 1.0f);
-    if (((NewCampTask*)m48)->m11F0 != this) {
+    if (m48->m11F0 != this) {
         vf3C(0);
     }
     vf48();
@@ -283,9 +283,9 @@ void NewCampPartsStatus::vf24() {
     mOffset = lbl_807C7030;
     mSets.mSize = 0;
     NewCampStatusSet_unk set;
-    for (int i = 0; i < (int)((NewCampTask*)m48)->m1224.size(); i++) {
+    for (int i = 0; i < (int)m48->m1224.size(); i++) {
         set.mIndex = i;
-        set.mChara = ((NewCampTask*)m48)->m1224.mData[set.mIndex].mId;
+        set.mChara = m48->m1224.mData[set.mIndex].mId;
         mSets.push_back(set);
     }
     if (mTutorial != 0) {
@@ -319,7 +319,7 @@ void NewCampPartsStatus::vf2C() {
     switch (m7C) {
     case 0:
         fn_805289A8();
-        if (fn_8050FD20() && ((NewCampTask*)m48)->m11F8 != 1 && mPage >= 0 &&
+        if (fn_8050FD20() && m48->m11F8 != 1 && mPage >= 0 &&
             mPage < (unsigned int)mSets.mSize && mSets[mPage].mSkills.mSize != 0) {
             (MenuCommonTask::sInstance)->fn_804A5E40(0xF, atn::Vector3(lbl_807C7030), 0);
         }
@@ -333,7 +333,7 @@ void NewCampPartsStatus::vf2C() {
                 fn_805288BC(1);
             }
         } else if (mTutorial->IsFlag_unk(2) && mTutorial->mState == 0) {
-            mTutorial->fn_805BA354((const Camera_unk*)&((NewCampTask*)m48)->mCamera);
+            mTutorial->fn_805BA354(&m48->mCamera);
         } else if (mTutorial->mState == 4) {
             fn_800D2338(mTutorial);
             mTutorial = 0;
@@ -378,8 +378,8 @@ void NewCampPartsStatus::fn_80527938() {
         CharaIdEntry_unk* info = fn_8020924C(fn_80219544(set.mChara));
         Inventory::Order()->GetEquip_unk(set.mChara);
         fn_803DD160(base, fn_8020A81C(info->m14));
-        ((atn::D2A_Task*)base)->SetLayoutText_unk("name", info->mShortName);
-        ((atn::D2A_Task*)base)->SetLayoutText_unk("nameSub", info->mShortName);
+        base->SetLayoutText_unk("name", info->mShortName);
+        base->SetLayoutText_unk("nameSub", info->mShortName);
         fn_804A4AEC(base, info, 4, 2);
         fn_80511D9C(param, status, set.mChara, task == 0);
         CharaParam_unk p = fn_80134800(status, set.mChara, 0, 0, 0, 0, 0, 0);
@@ -396,7 +396,7 @@ void NewCampPartsStatus::fn_80527938() {
         char name[0x20];
         for (int j = 0; j < 9; j++) {
             sprintf(name, "skillOn%02d", j);
-            ((atn::D2A_Task*)base)->SetLayoutValue_unk(name, 0.0f);
+            base->SetLayoutValue_unk(name, 0.0f);
         }
         int count = 0;
         int tension = 0;
@@ -494,8 +494,8 @@ void NewCampPartsStatus::fn_80527938() {
         }
         if (status->fn_801346C8(tension)) {
             NewCampStatusSkillInfo_unk* skill = fn_8021AF50(tension);
-            ((atn::D2A_Task*)base)->SetLayoutText_unk("skill_tension", skill->mName.Get_unk());
-            ((atn::D2A_Task*)base)->SetLayoutValue_unk("tensionSkillOn", 1.0f);
+            base->SetLayoutText_unk("skill_tension", skill->mName.Get_unk());
+            base->SetLayoutValue_unk("tensionSkillOn", 1.0f);
             NewCampStatusSkill_unk entry;
             entry.mIndex = count;
             entry.mText = skill->mHelp.Get_unk();
@@ -503,8 +503,8 @@ void NewCampPartsStatus::fn_80527938() {
             entry.mHelp = tensionHelp;
             set.mSkills.push_back(entry);
         } else {
-            ((atn::D2A_Task*)base)->SetLayoutText_unk("skill_tension", L"-");
-            ((atn::D2A_Task*)base)->SetLayoutValue_unk("tensionSkillOn", 0.0f);
+            base->SetLayoutText_unk("skill_tension", L"-");
+            base->SetLayoutValue_unk("tensionSkillOn", 0.0f);
         }
     }
 }
@@ -633,7 +633,7 @@ void NewCampPartsStatus::fn_805289A8() {
     fn_80528694();
     Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 5)) {
-        ((NewCampTask*)m48)->fn_8052DEEC(0);
+        m48->fn_8052DEEC(0);
         fn_80117228(8);
     } else if (fn_800A555C(pad, 0, 4)) {
         if (mSets[mPage].mSkills.mSize == 0) {
@@ -704,7 +704,7 @@ void NewCampPartsStatus::fn_80528BF0() {
             pos = GetPaneRect_unk(mPages[i].mBase->GetTask(), "status_point");
         }
         if (mPages[i].mParam->GetTask() != 0) {
-            mPages[i].mParam->GetTask()->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+            mPages[i].mParam->GetTask()->SetValues1_unk("basePos", pos);
         }
         fn_80511258(entry, mPages[i].mBase, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
         fn_805112A8(entry, mPages[i].mParam, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");

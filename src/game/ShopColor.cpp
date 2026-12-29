@@ -344,7 +344,7 @@ void ShopColor::fn_805880F0() {
         char name[0x40];
         sprintf(name, "list_point%d", i + 1);
         pos = GetPaneRect_unk(mListBase, name);
-        mList[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+        mList[i]->SetValues1_unk("basePos", pos);
         int index = i + mScroll.mTop;
         if (index < (int)mColors.size()) {
             ItemParamEntry_unk* item = fn_80211480(mColors[index].mId);
@@ -387,7 +387,7 @@ void ShopColor::fn_805883D8(ShopColorEntry_unk* entry) {
         char name[0x40];
         sprintf(name, "NeedItem%d", i + 1);
         pos = GetPaneRect_unk(mContent, name);
-        mNeed[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+        mNeed[i]->SetValues1_unk("basePos", pos);
         if (entry->mMat[i] != 0) {
             mNeed[i]->mFlags &= ~4;
             ItemParamEntry_unk* mat = fn_80211480(entry->mMat[i]);

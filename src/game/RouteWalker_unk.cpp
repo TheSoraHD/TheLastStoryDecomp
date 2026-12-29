@@ -113,9 +113,9 @@ static inline atn::Vector3 GetPointPosAt_unk(RouteWalker_unk* walker, int point)
         } else {
             side = side.GetNormalize();
         }
-        return ((GameScene*)table)->fn_803C1338(point, &side);
+        return table->fn_803C1338(point, &side);
     }
-    return ((GameScene*)table)->fn_803C11A4(point);
+    return table->fn_803C11A4(point);
 }
 
 // inferred: test of the flags m48 (name invented)
@@ -253,9 +253,9 @@ void RouteWalker_unk::fn_80126214() {
     case 0:
         if (m44 == 4) {
             const atn::Vector3* pos = &PosOf_unk(mTarget);
-            mPointB = ((GameScene*)table)->fn_803C1560(pos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f);
+            mPointB = table->fn_803C1560(pos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f);
         } else if (m44 == 5) {
-            mPointB = ((GameScene*)table)->fn_803C1560(&m30, mChara->fn_80179D44(), 0, mA0, 1, -1.0f);
+            mPointB = table->fn_803C1560(&m30, mChara->fn_80179D44(), 0, mA0, 1, -1.0f);
         } else if (m44 == 7) {
             atn::Vector3 pos = PosOf_unk(mTarget);
             atn::Vector3 dir(0.0f, 0.0f, 1.0f);
@@ -264,7 +264,7 @@ void RouteWalker_unk::fn_80126214() {
             PSMTXRotRad(rot2, 'y', m9C);
             PSMTXMultVec(rot2, &dir, &dir);
             pos += dir * 15.0f;
-            mPointB = ((GameScene*)table)->fn_803C1560(&pos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f);
+            mPointB = table->fn_803C1560(&pos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f);
         }
         if (m58.LengthSq_unk() < 100.0f) {
             m90 = 0;
@@ -377,7 +377,7 @@ void RouteWalker_unk::fn_80126214() {
         m58 = lbl_807C7030;
         if ((PosOf_unk(mChara) - PosOf_unk(mTarget)).LengthSq_unk() >= 1.2f * (1.2f * (mRadius * mRadius))) {
             const atn::Vector3* pos = &PosOf_unk(mTarget);
-            int point = ((GameScene*)table)->fn_803C1560(pos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f);
+            int point = table->fn_803C1560(pos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f);
             if (point != mPointB) {
                 fn_80128090();
             }
@@ -455,7 +455,7 @@ void RouteWalker_unk::fn_80127D8C(int a, int b, int c) {
     m4C = mChara->mPos;
     m58 = lbl_807C7030;
     if (mChara->CanAct_unk()) {
-        ((CharaTask*)mChara)->fn_8016EB48(a, b, c);
+        mChara->fn_8016EB48(a, b, c);
     }
     m2C = 1;
     if (mChara->mFlag31 == 0 && m44 == 1 && mLink > 0) {
@@ -515,7 +515,7 @@ void RouteWalker_unk::fn_80128508(int start, const atn::Vector3* dest, int arg) 
     GameScene* table = GetGameScene();
     if (table != 0 && start > 0) {
         fn_8012539C();
-        int end = ((GameScene*)table)->fn_803C1560(dest, mChara->fn_80179D44(), 0, mA0, 1, -1.0f);
+        int end = table->fn_803C1560(dest, mChara->fn_80179D44(), 0, mA0, 1, -1.0f);
         if (end > 0) {
             mMode = 0;
             m48 = arg;
@@ -546,7 +546,7 @@ __declspec(noinline) void RouteWalker_unk::fn_801286F0(int link, const atn::Vect
         atn::Vector3 pos;
         int point;
         if (lbl_8087EE68->fn_80019E88(&pos, &point, link, 0) != 0) {
-            fn_80128508(((GameScene*)table)->fn_803C1560(&table->GetLink_unk(link)->mPos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f),
+            fn_80128508(table->fn_803C1560(&table->GetLink_unk(link)->mPos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f),
                         b, c);
             table->GetLink_unk(link)->m3C = 1;
             mLink = link;
@@ -568,7 +568,7 @@ void RouteWalker_unk::fn_80128818(int id, const atn::Vector3* b, int c) {
         return;
     }
     fn_8012539C();
-    fn_80128508(((GameScene*)table)->fn_803C1560(&place->mPos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f), b, c);
+    fn_80128508(table->fn_803C1560(&place->mPos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f), b, c);
     mMode = 3;
     m48 = c;
     mPlace = id;
@@ -582,7 +582,7 @@ void RouteWalker_unk::fn_80128930(chr::Chara_unk* target, const atn::Vector3* de
         return;
     }
     fn_8012539C();
-    fn_80128508(((GameScene*)table)->fn_803C1560(&target->mPos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f), dest, arg);
+    fn_80128508(table->fn_803C1560(&target->mPos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f), dest, arg);
     mMode = 4;
     m48 = arg;
     mTarget = target;
@@ -594,7 +594,7 @@ void RouteWalker_unk::fn_80128A30(const atn::Vector3* pos, const atn::Vector3* d
     GameScene* table = GetGameScene();
     if (table != 0) {
         fn_8012539C();
-        fn_80128508(((GameScene*)table)->fn_803C1560(pos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f), dest, arg);
+        fn_80128508(table->fn_803C1560(pos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f), dest, arg);
         mMode = 5;
         m48 = arg;
         m30 = *pos;
@@ -610,7 +610,7 @@ void RouteWalker_unk::fn_80128B20(chr::Chara_unk* target, const atn::Vector3* de
         return;
     }
     fn_8012539C();
-    fn_80128508(((GameScene*)table)->fn_803C1560(&target->mPos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f), dest, arg);
+    fn_80128508(table->fn_803C1560(&target->mPos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f), dest, arg);
     mMode = 6;
     m48 = arg;
     mTarget = target;
@@ -623,7 +623,7 @@ void RouteWalker_unk::fn_80128C08(chr::Chara_unk* target, const atn::Vector3* de
         return;
     }
     fn_8012539C();
-    fn_80128508(((GameScene*)table)->fn_803C1560(&target->mPos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f), dest, arg);
+    fn_80128508(table->fn_803C1560(&target->mPos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f), dest, arg);
     mMode = 7;
     m48 = arg;
     mTarget = target;

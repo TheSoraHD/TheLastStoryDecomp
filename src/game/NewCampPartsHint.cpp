@@ -180,7 +180,7 @@ void NewCampPartsHint::vf14() {
             if (mItems[i]->GetTask() != 0) {
                 sprintf(name, "item_list%d", i + 1);
                 pos = GetPaneRect_unk(mBase->GetTask(), name);
-                mItems[i]->GetTask()->SetValues1_unk("base_point", *(atn::D2A_DrawRect*)&pos);
+                mItems[i]->GetTask()->SetValues1_unk("base_point", pos);
                 fn_805112A8(base, mItems[i], atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
             }
         }
@@ -194,7 +194,7 @@ void NewCampPartsHint::vf14() {
         if (mScroll->GetTask() != 0) {
             sprintf(name, "scroll_point");
             pos = GetPaneRect_unk(mBase->GetTask(), name);
-            mScroll->GetTask()->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+            mScroll->GetTask()->SetValues1_unk("basePos", pos);
             mScroll->GetTask()->SetValue0_unk("s_hightMax", 245.0f);
             fn_804A4930(mScroll->GetTask(), mTop, mList.size(), 10);
         }
@@ -365,7 +365,7 @@ void NewCampPartsHint::vf2C() {
                 fn_80515F28(1);
             }
         } else if (mTutorial->IsFlag_unk(2) && mTutorial->mState == 0) {
-            mTutorial->fn_805BA354((const Camera_unk*)&static_cast<NewCampTask*>(m48)->mCamera);
+            mTutorial->fn_805BA354(&static_cast<NewCampTask*>(m48)->mCamera);
         } else if (mTutorial->mState == 4) {
             fn_800D2338(mTutorial);
             mTutorial = 0;
@@ -412,7 +412,7 @@ void NewCampPartsHint::fn_80516004() {
     Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 5)) {
         fn_80117228(8);
-        ((NewCampTask*)m48)->fn_8052DEEC(0);
+        m48->fn_8052DEEC(0);
         m58 = -1.0f;
     } else if (fn_800A555C(pad, 0, 4)) {
         if (mList.size() == 0) {

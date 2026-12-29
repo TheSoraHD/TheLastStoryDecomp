@@ -604,7 +604,7 @@ static inline void SetFace_unk(atn::D2A_Task* anime, CharaIdEntry_unk* item, int
 
 // inferred: sets the face icon of an item on a d2anime
 extern "C" void fn_804A4AEC(MenuD2A_unk* menuAnime, CharaIdEntry_unk* item, int cols, int rows) {
-    SetFace_unk((atn::D2A_Task*)menuAnime, item, cols, rows);
+    SetFace_unk(menuAnime, item, cols, rows);
 }
 
 // inferred: sets the face icon of an item on a layout anime
@@ -878,16 +878,16 @@ void MenuCommonTask::fn_804A5E40(int type, atn::Vector3 ofs, int id) {
     SetPaneValue_unk(&this->m1D8[this->m1CC]->mData.m10, "basePos", 1, y + ofs.y);
     SetPaneValue_unk(&this->m1D8[this->m1CC]->mData.m10, "basePos", 4, info->mZ);
     SetPaneFloat_unk(&this->m1D8[this->m1CC]->mData.m10, "crossOn", info->mCross);
-    ((atn::D2A_Task*)this->m1D8[this->m1CC])->SetParam2_unk("btnUv", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
-    ((atn::D2A_Task*)this->m1D8[this->m1CC])->SetParam2_unk("btnUvMask", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
+    this->m1D8[this->m1CC]->SetParam2_unk("btnUv", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
+    this->m1D8[this->m1CC]->SetParam2_unk("btnUvMask", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
     SetMenuText_unk(this->m1D8[this->m1CC], "buttonStr", info->mButton);
     SetMenuText_unk(this->m1D8[this->m1CC], "action_name", fn_80116FC0(0, info->mMsg));
     SetPaneValue_unk(&this->m1E0[this->m1CC]->mData.m10, "basePos", 0, x + ofs.x);
     SetPaneValue_unk(&this->m1E0[this->m1CC]->mData.m10, "basePos", 1, y + ofs.y);
     SetPaneValue_unk(&this->m1E0[this->m1CC]->mData.m10, "basePos", 4, info->mZ);
     SetPaneFloat_unk(&this->m1E0[this->m1CC]->mData.m10, "crossOn", info->mCross);
-    ((atn::D2A_Task*)this->m1E0[this->m1CC])->SetParam2_unk("btnUv", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
-    ((atn::D2A_Task*)this->m1E0[this->m1CC])->SetParam2_unk("btnUvMask", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
+    this->m1E0[this->m1CC]->SetParam2_unk("btnUv", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
+    this->m1E0[this->m1CC]->SetParam2_unk("btnUvMask", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
     SetMenuText_unk(this->m1E0[this->m1CC], "buttonStr", info->mButton);
     SetMenuText_unk(this->m1E0[this->m1CC], "action_name", fn_80116FC0(0, info->mMsg));
     if (type == 6 || type == 7) {

@@ -105,11 +105,11 @@ void NewCampPartsItem::vf10() {
 
 void NewCampPartsItem::vf14() {
     int show = 0;
-    if (fn_8050FD20() && ((NewCampTask*)m48)->m11F8 != 1) {
+    if (fn_8050FD20() && m48->m11F8 != 1) {
         show = 1;
     }
     vf3C(show);
-    NewCampTask* camp = (NewCampTask*)m48;
+    NewCampTask* camp = m48;
     atn::Vector3 target = camp->m464 == 8 ? sOffset : lbl_807C7030;
     mMove = atn::Lerp_unk<atn::Vector3>(mMove, target, 0.2f);
     for (int i = 0; i < m4C; i++) {
@@ -160,7 +160,7 @@ void NewCampPartsItem::vf14() {
             if (mItems[i]->GetTask() != 0) {
                 sprintf(name, "item_list%d", i + 1);
                 pos = GetPaneRect_unk(mBase->GetTask(), name);
-                mItems[i]->GetTask()->SetValues1_unk("base_point", *(atn::D2A_DrawRect*)&pos);
+                mItems[i]->GetTask()->SetValues1_unk("base_point", pos);
                 fn_805112A8(&m50[1], mItems[i], atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
                             "reference");
             }
@@ -174,7 +174,7 @@ void NewCampPartsItem::vf14() {
         if (mScroll->GetTask() != 0) {
             sprintf(name, "scroll_point");
             pos = GetPaneRect_unk(mBase->GetTask(), name);
-            mScroll->GetTask()->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+            mScroll->GetTask()->SetValues1_unk("basePos", pos);
             mScroll->GetTask()->SetValue0_unk("s_hightMax", 245.0f);
             fn_804A4930(mScroll->GetTask(), mE8, mList.size(), 10);
         }
@@ -613,7 +613,7 @@ void NewCampPartsItem::fn_8051B43C() {
             fn_80117228(1);
         }
     } else if (fn_800A555C(pad, 0, 5) != 0) {
-        ((NewCampTask*)m48)->fn_8052DEEC(0);
+        m48->fn_8052DEEC(0);
         fn_80117228(8);
     }
 }

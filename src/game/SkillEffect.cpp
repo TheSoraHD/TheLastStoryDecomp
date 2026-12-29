@@ -82,9 +82,9 @@ void SkillEffect::fn_805989A4(HitInfo_unk* skill, CharaTask* user, CharaTask* ta
     mtx->SetIdentity();
     RotateEffectMtx_unk(*mtx, m1C);
     m2C.fn_801479E4(m10);
-    m80 = *(BulletParam_unk*)skill;
+    m80 = *skill;
     if (m04->fn_8021A960() || m04->fn_8021A984()) {
-        m80.m5C = ((BulletParam_unk*)m04)->m5C;
+        m80.m5C = m04->m5C;
         for (int i = 0; i < 4; i++) {
             int v = m80.m98[i];
             if (v > 0) {
@@ -95,7 +95,7 @@ void SkillEffect::fn_805989A4(HitInfo_unk* skill, CharaTask* user, CharaTask* ta
         }
         if (m80.mKind == 5) {
             m80.mKind = 4;
-            BulletParam_unk* data = (BulletParam_unk*)fn_80219E6C(0x694);
+            BulletParam_unk* data = fn_80219E6C(0x694);
             if (data != 0) {
                 m80.mId = data->mId;
                 m80.mName = data->mName;
@@ -111,8 +111,8 @@ void SkillEffect::fn_805989A4(HitInfo_unk* skill, CharaTask* user, CharaTask* ta
             }
         } else if (m80.mKind == 4) {
             m80.mKind = 5;
-            BulletParam_unk* data = (BulletParam_unk*)fn_80219E6C(0x7EC);
-            BulletParam_unk* name = (BulletParam_unk*)fn_80219E6C(0x4EF8);
+            BulletParam_unk* data = fn_80219E6C(0x7EC);
+            BulletParam_unk* name = fn_80219E6C(0x4EF8);
             if (data != 0 && name != 0) {
                 m80.mId = name->mId;
                 m80.mName = name->mName;
@@ -381,7 +381,7 @@ void SkillEffect::fn_8059A0B4(atn::EffFile* eff) {
         sphere.mRadius = 2.0f;
         MapColor_unk light = MapManager::instance_->fn_80491DF8(sphere);
         fn_80232B7C(&m2C, 1);
-        lbl_8087F3C0->fn_8023A680(eff, -1, 5, (atn::Model*)&m2C, &offset, 0, &light, 0, -1, 1, (1.0f + m5C) / 15.0f * m28);
+        lbl_8087F3C0->fn_8023A680(eff, -1, 5, &m2C, &offset, 0, &light, 0, -1, 1, (1.0f + m5C) / 15.0f * m28);
     }
     lbl_8087F3C0->mSystem.mLayer = 0;
     lbl_8087F3C0->mSystem.mReplaying = 0;

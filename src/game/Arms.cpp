@@ -366,7 +366,7 @@ int Arms::fn_80044FBC(ArmsCond_unk* cond, int a, int b, unsigned int flags, Char
                     return 1;
                 }
                 if (last != 0 && last->fn_8014FCC4() &&
-                    cond->m0C == ((Arms*)last->m648)->m274->mId - 300) {
+                    cond->m0C == last->m648->m274->mId - 300) {
                     return 1;
                 }
             }

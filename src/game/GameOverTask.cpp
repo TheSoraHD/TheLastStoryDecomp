@@ -208,7 +208,7 @@ int GameOverTask::vf0C() {
 
 // inferred: the event flag is set (name invented)
 inline bool IsFlagSet_unk(GameTask* field, int id) {
-    return ((GameTask*)field)->fn_80370174(id) == 1;
+    return field->fn_80370174(id) == 1;
 }
 
 void GameOverTask::fn_80377298() {
@@ -239,7 +239,7 @@ void GameOverTask::fn_80377298() {
             mChoices.push_back((opts = sOptRetry)[0]);
             mChoices.push_back(opts[1]);
         }
-    } else if (((GameTask*)field)->fn_80370174(0x122) == 0) {
+    } else if (field->fn_80370174(0x122) == 0) {
         mMode = 2;
         mChoices.push_back((opts = sOptTitle)[0]);
         mChoices.push_back(opts[1]);

@@ -419,7 +419,7 @@ static inline NewCampOptionInst_unk* InstOf_unk(atn::D3AnimeInstance* anime) {
     return inst;
 }
 static inline atn::D2A_Task* TaskOf_unk(atn::D3Anime* anime) {
-    atn::D2A_Task* task = (atn::D2A_Task*)anime->GetTask();
+    atn::D2A_Task* task = anime->GetTask();
     return task;
 }
 static inline atn::D3Anime* CurrentAnime_unk(NewCampPartsOption* parts) {
@@ -514,7 +514,7 @@ void NewCampPartsOption::vf14() {
             }
         }
     }
-    atn::D2A_Task* layout = (atn::D2A_Task*)mPages[1].mAnime->GetTask();
+    atn::D2A_Task* layout = mPages[1].mAnime->GetTask();
     int dive = GetBoard_unk(7 - mE8);
     NewCampOptionItem_unk* guard = ItemAt_unk(mPages[1], 0);
     for (int i = 0; i < 2; i++) {
@@ -598,9 +598,9 @@ void NewCampPartsOption::vf14() {
                 sprintf(name, "arrow_select%02d", mE4 + 1);
                 atn::D2A_Task* task;
                 if (fn_800A58D0(lbl_8087EF70, 0) != 0) {
-                    task = (atn::D2A_Task*)mController[1]->GetTask();
+                    task = mController[1]->GetTask();
                 } else {
-                    task = (atn::D2A_Task*)mController[0]->GetTask();
+                    task = mController[0]->GetTask();
                 }
                 NewCampPartsPoint_unk p = GetPaneRect_unk(task, name);
                 (GetD2A_unk(m138))->fn_801F4728("basePoint", &p);
@@ -1110,7 +1110,7 @@ void NewCampPartsOption::fn_80525800() {
         }
     }
     if (fn_800A555C(pad, 0, 5) != 0) {
-        ((NewCampTask*)m48)->fn_8052DEEC(0);
+        m48->fn_8052DEEC(0);
         fn_80117228(8);
         m58 = -1.0f;
     } else if (fn_800A555C(pad, 0, 4) != 0) {
@@ -1321,7 +1321,7 @@ void NewCampOptionItem_unk::fn_80526358(int cursor, atn::D3Anime* page) {
     char name[0x20];
     sprintf(name, "list_point%02d", mIndex);
     NewCampPartsPoint_unk pos = GetPaneRect_unk(GetD2A_unk(page), name);
-    inst->SetValues1_unk("base_pos", *(atn::D2A_DrawRect*)&pos);
+    inst->SetValues1_unk("base_pos", *&pos);
     if (IsBar_unk()) {
         inst->mSpeed = 0.0f;
         if (cursor != 0) {

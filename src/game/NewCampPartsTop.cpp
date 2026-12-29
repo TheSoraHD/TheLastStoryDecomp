@@ -159,12 +159,12 @@ void NewCampPartsTop::vf14() {
             sprintf(name, "ListPoint%02d", i);
         }
         NewCampPartsPoint_unk pos = GetPaneRect_unk(m50[0].mAnime->GetTask(), name);
-        entry->mList->GetTask()->SetValues1_unk("basePoint", *(atn::D2A_DrawRect*)&pos);
+        entry->mList->GetTask()->SetValues1_unk("basePoint", pos);
         entry->mList->GetTask()->SetValue0_unk("index", entry->mInfo.mIndex);
         entry->mList->GetTask()->SetText_unk("title", fn_80116FC0(0, entry->mInfo.mTitle));
         entry->mList->GetTask()->SetText_unk("titleSub", fn_80116FC0(0, entry->mInfo.mTitle));
         entry->mList->GetTask()->SetText_unk("titleLang", fn_80116FC0(0, entry->mInfo.mTitleLang));
-        entry->mShine->GetTask()->SetValues1_unk("basePoint", *(atn::D2A_DrawRect*)&pos);
+        entry->mShine->GetTask()->SetValues1_unk("basePoint", pos);
         entry->mShine->GetTask()->SetText_unk("title", fn_80116FC0(0, entry->mInfo.mTitle));
         entry->mShine->GetTask()->SetValue0_unk("index", entry->mInfo.mIndex);
         if (i == m80) {
@@ -176,7 +176,7 @@ void NewCampPartsTop::vf14() {
         }
     }
     if (m50[0].mAnime != 0 && m50[0].mAnime->GetTask() != 0) {
-        atn::D2A_Task* task = (atn::D2A_Task*)m50[0].mAnime->GetTask();
+        atn::D2A_Task* task = m50[0].mAnime->GetTask();
         wchar_t time[0x100];
         unsigned int sec = lbl_8087F430->m5744 / 30;
         unsigned int min = sec / 60;
@@ -266,7 +266,7 @@ void NewCampPartsTop::vf2C() {
             switch (actions[mCursor]) {
             case 0:
             case 1:
-                ((NewCampTask*)m48)->fn_8052CA6C();
+                m48->fn_8052CA6C();
                 lbl_8087F430->fn_80370F8C(0, lbl_8087F460, 0);
                 if (lbl_8087F430->m10D8 != 0) {
                     lbl_8087F430->m10D8->mFlags |= 4;
@@ -277,10 +277,10 @@ void NewCampPartsTop::vf2C() {
                 sSequenceBoot_unk->SetNext_unk("Title");
                 break;
             case 3:
-                ((NewCampTask*)m48)->fn_8052CA6C();
+                m48->fn_8052CA6C();
                 lbl_8087F430->fn_80370320(0x1B, 1, 0);
                 if (lbl_8087F430->m10D8 != 0) {
-                    ((GameScene*)lbl_8087F430->m10D8)->fn_803CCC70(999999);
+                    lbl_8087F430->m10D8->fn_803CCC70(999999);
                 }
                 lbl_8087F490->m263C->fn_803B57B0(1);
                 lbl_8087F490->m2640->fn_803B6C88(1);
@@ -427,7 +427,7 @@ void NewCampPartsTop::vf2C() {
         }
     } else if (m7C == 0) {
         fn_80510D64(1, 3);
-        atn::D2A_Task* task = (atn::D2A_Task*)m50[0].mAnime->GetTask();
+        atn::D2A_Task* task = m50[0].mAnime->GetTask();
         float width;
         {
             std::basic_string<wchar_t> text = fn_800A4450(task->mData.m10.fn_801FEC74("string0004(1)(1)"), 0, 0);
@@ -438,33 +438,33 @@ void NewCampPartsTop::vf2C() {
         if (fn_800A555C(pad, 0, 4)) {
             switch (mList[m80]->mId) {
             case 4:
-                ((NewCampTask*)m48)->fn_8052DEEC(4);
+                m48->fn_8052DEEC(4);
                 break;
             case 0:
-                ((NewCampTask*)m48)->fn_8052DEEC(5);
+                m48->fn_8052DEEC(5);
                 if (lbl_8087EFE8 != 0) {
                     lbl_8087EFE8->fn_800CFBA0(1, 1, 0x20, 30);
                     lbl_8087EFE8->fn_800CFBA0(2, 1, 0x20, 15);
                 }
                 break;
             case 1:
-                ((NewCampTask*)m48)->fn_8052DEEC(7);
+                m48->fn_8052DEEC(7);
                 if (lbl_8087EFE8 != 0) {
                     lbl_8087EFE8->fn_800CFBA0(1, 1, 0x20, 30);
                     lbl_8087EFE8->fn_800CFBA0(2, 1, 0x20, 15);
                 }
                 break;
             case 2:
-                ((NewCampTask*)m48)->fn_8052DEEC(2);
+                m48->fn_8052DEEC(2);
                 break;
             case 3:
-                ((NewCampTask*)m48)->fn_8052DEEC(1);
+                m48->fn_8052DEEC(1);
                 break;
             case 6:
-                ((NewCampTask*)m48)->fn_8052DEEC(6);
+                m48->fn_8052DEEC(6);
                 break;
             case 5:
-                ((NewCampTask*)m48)->fn_8052DEEC(8);
+                m48->fn_8052DEEC(8);
                 break;
             case 7:
                 m7C = 1;
@@ -477,7 +477,7 @@ void NewCampPartsTop::vf2C() {
             }
             fn_80117228(6);
         } else if (fn_800A555C(pad, 0, 5)) {
-            ((NewCampTask*)m48)->fn_8052C9C4();
+            m48->fn_8052C9C4();
         }
     }
 }

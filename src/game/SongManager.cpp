@@ -300,7 +300,7 @@ extern "C" int fn_805A38F0(const char* name, int type, int arg) {
     if (lbl_8087EE90 == 0 || lbl_8087EFE8 == 0) {
         return 1;
     }
-    if (!(lbl_8087F430 != 0 && ((GameTask*)lbl_8087F430)->GetCurrentMap() != 0) && !(lbl_8087F540 != 0 && lbl_8087F540->m70 != 0)) {
+    if (!(lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0) && !(lbl_8087F540 != 0 && lbl_8087F540->m70 != 0)) {
         return 1;
     }
     unsigned int id = lbl_8087EE90->fn_80049B74(name);
