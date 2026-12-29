@@ -1,4 +1,5 @@
 #include "game/Em204Mulue.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/ColliTest_unk.h"
@@ -395,9 +396,7 @@ void Em204BigMulue::vf20() {
     atn::VecAssign_unk(a, GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1")));
     b = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
     b.y -= 1.0f;
-    mColli.mCapsule.mStart = a;
-    mColli.mCapsule.mEnd = b;
-    mColli.mCapsule.mRadius = radius;
+    SetCapsule_unk(mColli, a, b, radius);
     for (unsigned int i = 0; i < m1558.size(); i++) {
         radius = m5B0 * m1558[i].mRadius;
         a = GetNodePos_unk(mMotion.GetNodeMtx_unk(m1558[i].mFrom.data()));

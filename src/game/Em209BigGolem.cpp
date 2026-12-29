@@ -1,4 +1,5 @@
 #include "game/Em209BigGolem.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/EffectManager.h"
 #include "game/Em209SmallGolem.h"
 #include "math/Vec.h"
@@ -53,9 +54,7 @@ void Em209BigGolem::vf20() {
     m614.mCenter.y += m614.mRadius;
     (a = mPos + m5A4).y += 0.8f * radius;
     atn::VecAssign_unk(b, GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1")));
-    mColli.mCapsule.mStart = a;
-    mColli.mCapsule.mEnd = b;
-    mColli.mCapsule.mRadius = radius;
+    SetCapsule_unk(mColli, a, b, radius);
 }
 
 void Em209BigGolem::vfEC() {

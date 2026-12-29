@@ -1,4 +1,5 @@
 #include "atn/EffectManager.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/ColliTest_unk.h"
 #include "atn/ReleaseAssert_unk.h"
 #include "math/VecAssign_unk.h"
@@ -709,9 +710,7 @@ void LastCocoonEgg::fn_804560A4() {
     atn::Vector3 b = a;
     float h = m14D0 * m5B4 - 2.0f * radius;
     b.y += h > 1.0f ? h : 1.0f;
-    mColli.mCapsule.mStart = a;
-    mColli.mCapsule.mEnd = b;
-    mColli.mCapsule.mRadius = radius;
+    SetCapsule_unk(mColli, a, b, radius);
 }
 
 void LastCocoonEgg::fn_8045617C() {

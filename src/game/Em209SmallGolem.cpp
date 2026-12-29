@@ -1,4 +1,5 @@
 #include "atn/Material_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "game/PlayerManager.h"
 #include "game/Em209SmallGolem.h"
 #include "game/BattleTask.h"
@@ -427,9 +428,7 @@ void Em209SmallGolem::vf20() {
     b = a = mPos + m5A4;
     float h = m5B4 - 2.0f * radius;
     b.y += h > 1.0f ? h : 1.0f;
-    mColli.mCapsule.mStart = a;
-    mColli.mCapsule.mEnd = b;
-    mColli.mCapsule.mRadius = radius;
+    SetCapsule_unk(mColli, a, b, radius);
 }
 
 void Em209SmallGolem::fn_802CF054() {

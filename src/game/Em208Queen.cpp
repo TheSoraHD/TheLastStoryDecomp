@@ -1,4 +1,5 @@
 #include "atn/D2A_Task.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/NumberFormat_unk.h"
 #include "atn/D2A_Data.h"
 #include "atn/ColliManager_unk.h"
@@ -364,9 +365,7 @@ void Em208Queen::vf20() {
     atn::VecAssign_unk(mid, (GetNodePos_unk(left) + GetNodePos_unk(right)) * 0.5f);
     atn::Vector3 head;
     atn::VecAssign_unk(head, GetNodePos_unk(mMotion.GetNodeMtx_unk("neck")));
-    mColli.mCapsule.mStart = mid;
-    mColli.mCapsule.mEnd = head;
-    mColli.mCapsule.mRadius = 2.0f * m614.mRadius;
+    SetCapsule_unk(mColli, mid, head, 2.0f * m614.mRadius);
     mColli.mFlags &= ~0x80000000;
 }
 

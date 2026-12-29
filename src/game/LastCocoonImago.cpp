@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/ColliTest_unk.h"
 #include "atn/XsfCurveSet_unk.h"
@@ -707,9 +708,7 @@ void LastCocoonImago::vf20() {
     atn::Vector3 a = m614.mCenter;
     atn::Vector3 b = a;
     b.y += m5B4 - 2.0f * m614.mRadius;
-    mColli.mCapsule.mStart = a;
-    mColli.mCapsule.mEnd = b;
-    mColli.mCapsule.mRadius = m614.mRadius;
+    SetCapsule_unk(mColli, a, b, m614.mRadius);
     for (int i = 0; i < 11; i++) {
         float r = sImagoCapsules_unk[i].mRadius;
         a = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk(sImagoCapsules_unk[i].mFrom))->GetTrans_unk();

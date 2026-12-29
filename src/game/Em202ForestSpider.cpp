@@ -1,4 +1,5 @@
 #include "math/VecAssign_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/ReleaseAssert_unk.h"
 #include "atn/NumberFormat_unk.h"
 #include "db/CharaIdTable_unk.h"
@@ -319,9 +320,7 @@ void Em202ForestSpider::vf10() {
     atn::Vector3 bottom = mPos;
     atn::Vector3 top = bottom;
     top.y = mPos.y + m5B0;
-    mColli.mCapsule.mStart = bottom;
-    mColli.mCapsule.mEnd = top;
-    mColli.mCapsule.mRadius = m5B0;
+    SetCapsule_unk(mColli, bottom, top, m5B0);
     m1500++;
     if (m1500 > 10 && (m58C == 6 || m58C == 16)) {
         fn_80277BC0();

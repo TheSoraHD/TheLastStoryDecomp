@@ -1,4 +1,5 @@
 #include "game/EnemyManager.h"
+#include "game/VecHelpers_unk.h"
 #include "game/WeakAccessors_unk.h"
 #include "atn/ReleaseAssert_unk.h"
 #include "atn/RenderSetting_unk.h"
@@ -469,10 +470,7 @@ void Em203GreaterDaemonRedMp::vf11C() {
                                    0.5f);
     atn::Vector3 head;
     atn::VecAssign_unk(head, GetNodePos_unk(mMotion.GetNodeMtx_unk("head")));
-    float radius = m614.mRadius;
-    mColli.mCapsule.mStart = center;
-    mColli.mCapsule.mEnd = head;
-    mColli.mCapsule.mRadius = radius;
+    SetCapsule_unk(mColli, center, head, m614.mRadius);
 }
 
 void Em203GreaterDaemonRedMp::vf50() {

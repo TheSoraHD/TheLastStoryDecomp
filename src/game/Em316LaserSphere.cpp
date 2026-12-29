@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/ReleaseAssert_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -639,9 +640,7 @@ void Em316LaserSphere::fn_80318594() {
     atn::Vector3 top(mPos);
     bottom = top;
     top.y += 0.1f;
-    mColli.mCapsule.mStart = bottom;
-    mColli.mCapsule.mEnd = top;
-    mColli.mCapsule.mRadius = m614.mRadius;
+    SetCapsule_unk(mColli, bottom, top, m614.mRadius);
 }
 
 atn::Vector3 Em316LaserSphere::fn_80318648(CharaTask* chara) {

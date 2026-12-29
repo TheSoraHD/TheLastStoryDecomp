@@ -1,4 +1,5 @@
 #include "game/EnemyManager.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/NumberFormat_unk.h"
 #include "db/CharaIdTable_unk.h"
@@ -498,10 +499,7 @@ void Em302Kraken::vf20() {
     atn::Vector3 a = m614.mCenter;
     atn::Vector3 b = a;
     b.y += m5B4;
-    float r = m614.mRadius;
-    mColli.mCapsule.mStart = a;
-    mColli.mCapsule.mEnd = b;
-    mColli.mCapsule.mRadius = r;
+    SetCapsule_unk(mColli, a, b, m614.mRadius);
 }
 
 // inferred: point to aim at while the head is up (state kind 1): the first collision sphere raised

@@ -1,4 +1,5 @@
 #include "game/Em002_02SkeltonKing.h"
+#include "game/VecHelpers_unk.h"
 #include "game/EnemyManager.h"
 #include "chr/ControlStickByQuark.h"
 #include "game/GameTask.h"
@@ -205,9 +206,7 @@ void Em002_02SkeltonKing::vf20() {
     MtxPtr neck = mMotion.GetNodeMtx_unk("neck");
     b = ((atn::Matrix3x4*)neck)->GetTrans_unk();
     b.y -= 10.0f;
-    mColli.mCapsule.mStart = a;
-    mColli.mCapsule.mEnd = b;
-    mColli.mCapsule.mRadius = m614.mRadius;
+    SetCapsule_unk(mColli, a, b, m614.mRadius);
     mColli.mFlags &= ~0x80000000;
     c = neck != 0 ? ((atn::Matrix3x4*)neck)->GetTrans_unk() : b;
     mHead.mSphere.mCenter = c;

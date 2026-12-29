@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/NumberFormat_unk.h"
 #include "atn/ColliManager_unk.h"
@@ -530,10 +531,7 @@ void Em309Ghoul::vf20() {
     atn::Vector3 head;
     atn::VecAssign_unk(head, base);
     head.y += 1.5f * m614.mRadius;
-    float r = m614.mRadius;
-    mColli.mCapsule.mStart = base;
-    mColli.mCapsule.mEnd = head;
-    mColli.mCapsule.mRadius = r;
+    SetCapsule_unk(mColli, base, head, m614.mRadius);
 }
 
 void Em309Ghoul::fn_802FF6C4() {

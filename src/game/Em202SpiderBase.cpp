@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -258,9 +259,7 @@ void Em202SpiderBase::vf10() {
     atn::Vector3 top;
     atn::VecAssign_unk(top, pos);
     top.y = mPos.y + m5B0;
-    mColli.mCapsule.mStart = pos;
-    mColli.mCapsule.mEnd = top;
-    mColli.mCapsule.mRadius = m5B0;
+    SetCapsule_unk(mColli, pos, top, m5B0);
 }
 
 void Em202SpiderBase::vf14() {

@@ -1,4 +1,5 @@
 #include "game/GameTask.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/EffectManager.h"
 #include "game/Em303KrakenFootMp.h"
 #include "math/VecAssign_unk.h"
@@ -139,9 +140,7 @@ void Em303KrakenFootMp::UpdateColli_unk() {
     atn::Vector3 a = m614.mCenter;
     atn::Vector3 top = a;
     top.y += m5B4 - 2.0f * m614.mRadius;
-    mColli.mCapsule.mStart = a;
-    mColli.mCapsule.mEnd = top;
-    mColli.mCapsule.mRadius = m614.mRadius;
+    SetCapsule_unk(mColli, a, top, m614.mRadius);
 }
 
 void Em303KrakenFootMp::vf10() {

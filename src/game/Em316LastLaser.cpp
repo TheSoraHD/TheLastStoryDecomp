@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/ReleaseAssert_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
@@ -278,9 +279,7 @@ inline void Em316LastLaser::UpdateColli_unk() {
     atn::Vector3 b(mPos);
     a = b;
     b.y += 0.1f;
-    mColli.mCapsule.mStart = a;
-    mColli.mCapsule.mEnd = b;
-    mColli.mCapsule.mRadius = m5B0;
+    SetCapsule_unk(mColli, a, b, m5B0);
 }
 
 // inferred: update: picks the nearest free player, runs the state and casts the laser forward

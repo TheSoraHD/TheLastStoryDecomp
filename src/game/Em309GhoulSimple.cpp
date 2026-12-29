@@ -1,4 +1,5 @@
 #include "game/GameTask.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/ReleaseAssert_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -717,10 +718,7 @@ void Em309GhoulSimple::vf20() {
         head = top;
         head.y += m5B4 - 2.0f * m614.mRadius;
     }
-    float r = m614.mRadius;
-    mColli.mCapsule.mStart = top;
-    mColli.mCapsule.mEnd = head;
-    mColli.mCapsule.mRadius = r;
+    SetCapsule_unk(mColli, top, head, m614.mRadius);
 
 }
 

@@ -1,4 +1,5 @@
 #include "game/PlayerManager.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -362,9 +363,7 @@ void Em308ParmCrab::vf20() {
     bottom = pos;
     m614.mCenter.y += 0.7f * m5B0;
     bottom.y = mPos.y + 0.7f * m5B0;
-    mColli.mCapsule.mStart = pos;
-    mColli.mCapsule.mEnd = bottom;
-    mColli.mCapsule.mRadius = m614.mRadius;
+    SetCapsule_unk(mColli, pos, bottom, m614.mRadius);
 }
 
 // inferred: as Em308InvertCrab::vf3C: knockback only while down or from behind (guard angle m1534); in

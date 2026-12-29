@@ -1,4 +1,5 @@
 #include "game/EnemyManager.h"
+#include "game/VecHelpers_unk.h"
 #include "db/CharaIdTable_unk.h"
 #include "db/BulletParam_unk.h"
 #include "atn/EffectManager.h"
@@ -575,9 +576,7 @@ void Em301LShade::vf20() {
     atn::Vector3 a = m614.mCenter;
     atn::Vector3 b = a;
     b.y += m5B4 - 2.0f * m614.mRadius;
-    mColli.mCapsule.mStart = a;
-    mColli.mCapsule.mEnd = b;
-    mColli.mCapsule.mRadius = m614.mRadius;
+    SetCapsule_unk(mColli, a, b, m614.mRadius);
 }
 
 atn::Vector3 Em301LShade::vf64(int center) {

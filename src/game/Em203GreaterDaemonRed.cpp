@@ -1,4 +1,5 @@
 #include "atn/Mindows_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/NumberFormat_unk.h"
 #include "db/CharaIdTable_unk.h"
 #include "atn/EffectManager.h"
@@ -624,10 +625,7 @@ void Em203GreaterDaemonRed::vfF8() {
                                    0.5f);
     atn::Vector3 head;
     atn::VecAssign_unk(head, ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"))->GetTrans_unk());
-    float radius = m614.mRadius;
-    mColli.mCapsule.mStart = center;
-    mColli.mCapsule.mEnd = head;
-    mColli.mCapsule.mRadius = radius;
+    SetCapsule_unk(mColli, center, head, m614.mRadius);
 }
 
 // inferred: damage spheres on the body

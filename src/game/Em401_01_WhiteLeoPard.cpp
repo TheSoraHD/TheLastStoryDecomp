@@ -1,4 +1,5 @@
 #include "atn/MotionBuffer.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/LH_Motion.h"
 #include "atn/ColliManager_unk.h"
 #include "game/GameConfig_unk.h"
@@ -736,10 +737,7 @@ void Em401_01_WhiteLeoPard::vf20() {
         atn::VecAssign_unk(b, a);
         b.y += m5B4 - 2.0f * m614.mRadius;
     }
-    float radius = m614.mRadius;
-    mColli.mCapsule.mStart = a;
-    mColli.mCapsule.mEnd = b;
-    mColli.mCapsule.mRadius = radius;
+    SetCapsule_unk(mColli, a, b, m614.mRadius);
     atn::VecAssign_unk(m148C, GetNodePos_unk(mMotion.GetNodeMtx_unk("neck")));
     m1498 = 3.0f;
 }
