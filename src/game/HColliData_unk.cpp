@@ -20,22 +20,8 @@ inline u32_unk Swap32_unk(u32_unk v) {
     return (v << 24) | (v >> 24) | ((v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000);
 }
 
-inline void SwapU32_unk(void* p) {
-    __stwbrx(*(u32_unk*)p, p, 0);
-}
-
-inline void SwapF32_unk(void* p) {
-    float f = *(float*)p;
-    __stwbrx(f, p, 0);
-}
-
 inline void SwapU32x_unk(void* p) {
     *(u32_unk*)p = Swap32_unk(*(u32_unk*)p);
-}
-
-inline void SwapF32x_unk(void* p) {
-    float f = *(float*)p;
-    *(u32_unk*)p = Swap32_unk(f);
 }
 
 // inferred: the swap on its own parameter and the swap in place of a float, in two levels (the pointers of the loops
@@ -195,12 +181,6 @@ void ColliObjectData_unk::fn_8043F694() {
     }
 }
 
-// inferred: float swap through a reference (the load and the stwbrx address are separate inductions)
-inline void SwapF32r_unk(float& v) {
-    float f = v;
-    __stwbrx(f, &v, 0);
-}
-
 // inferred: the swap expression in another order (gives the dead slwi + rlwimi rotation of fn_8043F908)
 inline void SwapU32y_unk(u32_unk* p) {
     u32_unk v = *p;
@@ -285,20 +265,6 @@ inline void ColliTreeData_unk::SwapEntries_unk(void* data, u32_unk n) {
         p += 0x20;
     }
 }
-inline void ColliTreeData_unk::RelocTop_unk(ColliTreeRoot_unk* root) {
-    if (root->mTop != 0) {
-        root->mTop = (int)RelTo_unk(&root->mTop, root->mTop);
-        fn_80440360((ColliTreeNode_unk*)root->mTop);
-    }
-}
-inline void ColliTreeData_unk::RelocRoot_unk(ColliTreeRoot_unk* root) {
-    if (root != 0) {
-        if (m30) {
-            SwapRoot_unk(root);
-        }
-        RelocTop_unk(root);
-    }
-}
 // inferred: byte swaps the entries of chunk 0x204 (name invented)
 inline void ColliTreeData_unk::Swap204_unk(void* data, u32_unk n) {
     char* p = (char*)data;
@@ -309,19 +275,6 @@ inline void ColliTreeData_unk::Swap204_unk(void* data, u32_unk n) {
             SwapU32x_unk(p + 8);
             SwapU32x_unk(p + 4);
             p += 0x20;
-        }
-    }
-}
-inline void ColliTreeData_unk::SetEntries_unk(char* p, u32_unk n) {
-    if (p != 0) {
-        if (m30) {
-            fn_80440280(p, n);
-        }
-        for (u32_unk k = 0; k < n; k++) {
-            if (*p != 1) {
-                *(int*)p = (int)Rel_unk(p);
-            }
-            p += 0x48;
         }
     }
 }
