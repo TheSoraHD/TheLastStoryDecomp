@@ -3692,8 +3692,8 @@ void GameUI::fn_803DBD44() {
         if (rings) {
             int n = 0;
             for (EnemyTask* c = EnemyManager::sInstance->mHead; c != 0; c = c->mNext) {
-                if ((c->mFlags & 4) != 4 && (c->m54C & 0x2000) != 0x2000 && (c->mStatus.m0C & 0x20) != 0x20 &&
-                    (c->m54C & 8) != 8 && c->mC54 != 0 && n < 32) {
+                if (!c->IsFlag_unk(4) && !c->IsFlag54C_unk(0x2000) && !c->mStatus.IsState_unk(0x20) &&
+                    !c->IsFlag54C_unk(8) && c->mC54 != 0 && n < 32) {
                     fn_803DCA84(c, &mE94[n++]);
                 }
             }
@@ -3704,8 +3704,8 @@ void GameUI::fn_803DBD44() {
         if (count >= 32) {
             break;
         }
-        if ((c->mFlags & 4) != 4 && (c->m54C & 0x2000) != 0x2000 && (c->mStatus.m0C & 0x20) != 0x20 &&
-            (c->m54C & 8) != 8) {
+        if (!c->IsFlag_unk(4) && !c->IsFlag54C_unk(0x2000) && !c->mStatus.IsState_unk(0x20) &&
+            !c->IsFlag54C_unk(8)) {
             mF94[count++] = c;
         }
     }
@@ -5216,7 +5216,7 @@ void GameUI::fn_803E2410(CharaTask* chara) {
                 }
             }
         }
-    } else if ((chara->mStatus.m0C & 1) == 1) {
+    } else if (chara->mStatus.IsState_unk(1)) {
         atn::Vector3 pos = chara->mPos + atn::Vector3(0.0f, 20.0f, 0.0f);
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
         bool show = true;
@@ -5230,7 +5230,7 @@ void GameUI::fn_803E2410(CharaTask* chara) {
             }
             fn_803E2A30(4, frames, screen, 1, 0);
         }
-    } else if ((chara->mStatus.m0C & 0x80000000) == 0x80000000) {
+    } else if (chara->mStatus.IsState_unk(0x80000000)) {
         atn::Vector3 pos = chara->mPos + atn::Vector3(0.0f, 15.0f, 0.0f);
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
         if (0.0f < screen.z && screen.z < 1.0f) {
@@ -5914,7 +5914,7 @@ void GameUI::fn_803E4A5C(GameUIDistList_unk* list, bool (*filter)(CharaTask*)) {
     }
     list->mCount = 0;
     for (EnemyTask* e = EnemyManager::sInstance->mHead; e != 0; e = e->mNext) {
-        if (e->CanAct_unk() && (e->m54C & 0x2000) != 0x2000 && e->mC58.mC0 != 0 && e->mFlag26 == 1) {
+        if (e->CanAct_unk() && !e->IsFlag54C_unk(0x2000) && e->mC58.mC0 != 0 && e->mFlag26 == 1) {
             float dist = (pos - e->mPos).LengthSq_unk();
             bool ok = false;
             if (filter != 0 && filter(e)) {

@@ -3617,7 +3617,7 @@ void GameEventScript::fn_803A064C(ScriptResult_unk& result, const ScriptCmd_unk*
         CharaTask* third = 0;
         CharaTask* fourth = 0;
         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-            if (p->mType == 0 || p->IsFlag_unk(4) || (p->m54C & 0x2000) == 0x2000) {
+            if (p->mType == 0 || p->IsFlag_unk(4) || p->IsFlag54C_unk(0x2000)) {
                 continue;
             }
             switch (fn_80219558(p->m50)) {
@@ -4050,7 +4050,7 @@ void GameEventScript::fn_803A1DB0(ScriptResult_unk& result, const ScriptCmd_unk*
                 lbl_8087F430->fn_80373118();
             } else if (args->m08 == 0x324 || args->m08 == 0x4E0) {
                 for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-                    if (p->fn_8016E484() != 0 && (p->mStatus.m0C & 0x20) == 0x20) {
+                    if (p->fn_8016E484() != 0 && p->mStatus.IsState_unk(0x20)) {
                         p->mStatus.fn_8012D8B8();
                         p->m58C = 0;
                     }
@@ -4348,8 +4348,8 @@ void GameEventScript::fn_803A2E20(ScriptResult_unk& result, const ScriptCmd_unk*
         wait = 1;
         if ((unsigned int)args->m10 <= 7) {
             if (chara->m570 > 0.1f && (chara->m13B8[1] - chara->m13B8[0]).LengthSq_unk() < 1.0f) {
-                if (++mBC > 45 && (chara->m54C & 0x200) != 0x200) {
-                    mB8 = (chara->m54C & 0x200) == 0x200;
+                if (++mBC > 45 && !chara->IsFlag54C_unk(0x200)) {
+                    mB8 = chara->IsFlag54C_unk(0x200);
                     chara->m54C |= 0x200;
                 }
                 if (mBC > 90) {
@@ -4364,7 +4364,7 @@ void GameEventScript::fn_803A2E20(ScriptResult_unk& result, const ScriptCmd_unk*
                         float dist = args->m20 > min ? args->m20 : min;
                         atn::Vector3 dir = chara->mPos - target->mPos;
                         if (!((float)__fabs(dir.LengthSq_unk()) < 1.1920929e-07f)) {
-                            PSVECNormalize(&dir, &dir);
+                            dir.Normalize_unk();
                         }
                         dir *= dist;
                         chara->mPos = target->mPos + dir;
@@ -5074,7 +5074,7 @@ void GameEventScript::fn_803A5650(ScriptResult_unk& result, const ScriptCmd_unk*
         for (int i = 0; i < team->mNumMembers; i++) {
             CharaTask* member = (CharaTask*)team->mMembers[i];
             if (member->mType != 0 && member != target && (member->mFlags & 4) != 4 &&
-                !(member->mType == 2 && (member->mStatus.m0C & 0x20) == 0x20)) {
+                !(member->mType == 2 && member->mStatus.IsState_unk(0x20))) {
                 if (args->m20 == 0) {
                     member->fn_80171420(target, 0, args->m1C);
                 } else {
@@ -6031,8 +6031,8 @@ void GameEventScript::fn_803A8470(ScriptResult_unk& result, const ScriptCmd_unk*
                 PSMTXMultVec(m2, &side, &side);
                 atn::Vector3 dir = chara->mPos - gimmick->m6C;
                 dir.y = 0.0f;
-                if (!((float)__fabs(PSVECSquareMag(&dir)) < 1.1920929e-07f)) {
-                    PSVECNormalize(&dir, &dir);
+                if (!((float)__fabs(dir.LengthSq_unk()) < 1.1920929e-07f)) {
+                    dir.Normalize_unk();
                 }
                 bool facing = PSVECDotProduct(&front, &dir) >= 0.0f;
                 if (!facing) {
@@ -6087,7 +6087,7 @@ void GameEventScript::fn_803A8470(ScriptResult_unk& result, const ScriptCmd_unk*
             chara->mRoute.m2C == 0) {
             mBC++;
             atn::Vector3 d = chara->mRoute.m30 - chara->mPos;
-            if (0.0f < PSVECSquareMag(&d) && PSVECSquareMag(&d) < 25.0f) {
+            if (0.0f < d.LengthSq_unk() && d.LengthSq_unk() < 25.0f) {
                 chara->mPos = chara->mPos + d.GetNormalize() * (chara->m570 < 0.5f ? chara->m570 : 0.5f);
             }
             if (mBC < 90) {
@@ -7041,7 +7041,7 @@ int GameEventScript::CountCharas_unk(atn::SimpleArray<Point>& points,
                 if (chara != 0 && chara->CanAct_unk()) {
                     atn::Vector3 target = chara->mColli.m48;
                     atn::Vector3 d = target - pos;
-                    if (PSVECSquareMag(&d) < range * range) {
+                    if (d.LengthSq_unk() < range * range) {
                         if (lbl_8087EE98->fn_8004ECC0(0, &pos, &target, 0x80000010, 0, 0) != 0 &&
                             (lbl_8087F430 == 0 || lbl_8087F430->fn_80370174(206) == 0)) {
                             continue;
@@ -7093,9 +7093,9 @@ int GameEventScript::CountSpheres_unk(atn::SimpleArray<Sphere>& spheres,
             const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEventAt_unk(this, spheres[group].m18[script], found);
             if (e != 0 && e->m0C == 4 && (e->mB8 & mask) == 0) {
                 atn::Vector3 d = sphere.mPos - pos;
-                float sq = PSVECSquareMag(&d);
+                float sq = d.LengthSq_unk();
                 if (sq > 0.0f) {
-                    PSVECNormalize(&d, &d);
+                    d.Normalize_unk();
                 }
                 if (sq < range * range) {
                     float margin = 5.0f;

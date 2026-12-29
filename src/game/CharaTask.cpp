@@ -533,7 +533,7 @@ int CharaTask::fn_8013655C() {
             break;
         }
         m8C.fn_804776F4(&mMotion);
-        if ((m54C & 0x4000) != 0x4000) {
+        if (!IsFlag54C_unk(0x4000)) {
             m98.fn_804776F4(&mMotion);
         }
         if (mType == 0 || lbl_8087FA20 == 0) {
@@ -2215,7 +2215,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
     if (m55C == 6 && m560 == 2) {
         m54C &= ~0x180;
     }
-    if ((m54C & 0x80) == 0x80) {
+    if (IsFlag54C_unk(0x80)) {
         rate *= 0.3f;
     }
     atn::Vector3 pos(mPos);
@@ -2228,7 +2228,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
     float cur = rot.y;
     float turn = m56C;
     rate *= dt;
-    if (mFlag3 && (m54C & 0x200000) == 0x200000) {
+    if (mFlag3 && IsFlag54C_unk(0x200000)) {
         turn *= 0.1f;
     }
     float k = atn::Abs_unk(diff / 3.1415927f);
@@ -2281,7 +2281,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
     if (mStatus.mParamB.fn_801404E0(0x40)) {
         int fps = lbl_8087F0A8->m030;
         m574.y -= -98.1f / (float)(fps * fps);
-    } else if (!mStatus.mParamB.fn_801404E0(1) && (m54C & 0x200000) != 0x200000 &&
+    } else if (!mStatus.mParamB.fn_801404E0(1) && !IsFlag54C_unk(0x200000) &&
                !(mFlag2 && m55C == 6 &&
                  ((m560 >= 13 && m560 <= 15) || (m560 >= 29 && m560 <= 30) || m560 == 11 || m560 == 50))) {
         int fps = lbl_8087F0A8->m030;
@@ -2354,7 +2354,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
             mask |= 0x2000000;
         }
         int hitResult = fn_801404F8()->fn_8004D388(&result, &sphere.mCenter, &move, mask, &mColli, 0, sphere.mRadius);
-        if ((m54C & 0x200) == 0x200) {
+        if (IsFlag54C_unk(0x200)) {
             move.y = 0.0f;
             pos += move;
         } else {
@@ -2513,7 +2513,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
         }
         int falling = 0;
         if ((hitResult == 0 || (result.m3C & 1) != 1) && !mStatus.mParamB.fn_801404E0(0x20) &&
-            (m54C & 0x200000) != 0x200000 && !IsPartyMember_unk() && m55C != 6) {
+            !IsFlag54C_unk(0x200000) && !IsPartyMember_unk() && m55C != 6) {
             atn::Vector3 from(pos);
             atn::Vector3 to(pos);
             from.y += 3.0f;
@@ -2521,7 +2521,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
             if (lbl_8087EE98->fn_8004ED34(0, &from, &to, 0x80000000, &mColli, 0) == 0) {
                 falling = 1;
             }
-            if ((m54C & 2) == 2 && to.y < 0.0f) {
+            if (IsFlag54C_unk(2) && to.y < 0.0f) {
                 falling = 0;
             }
         }
@@ -2556,7 +2556,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
                 if (fn_801720AC(&pos, &move) != 0) {
                     keepRot = 0;
                 } else if (mStatus.IsState_unk(0x2000000) && m55C >= 1 && m55C <= 2 &&
-                           (m54C & 0x1000000) != 0x1000000 && !mFlag3 &&
+                           !IsFlag54C_unk(0x1000000) && !mFlag3 &&
                            (m574.LengthSq_unk() > 1.0f || m570 > 0.5f)) {
                     fn_8016D0A0(0);
                     return;
@@ -2589,7 +2589,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
         move.y = 0.0f;
         m610++;
     }
-    if ((m54C & 2) == 2 && pos.y < 0.0f) {
+    if (IsFlag54C_unk(2) && pos.y < 0.0f) {
         pos.y = 0.0f;
         move.y = 0.0f;
     }
@@ -2731,7 +2731,7 @@ void CharaTask::fn_80140588(const atn::Vector3* target, float a, float b) {
             if ((flags & 1) == 1) {
                 vel.y = 0.0f;
             }
-            if ((flags & 4) == 4 && (flags & 8) == 8 && (flags & 1) == 1 && PSVECSquareMag(&vel) > 0.1f &&
+            if ((flags & 4) == 4 && (flags & 8) == 8 && (flags & 1) == 1 && vel.LengthSq_unk() > 0.1f &&
                 !mStatus.mParamB.fn_801404E0(8)) {
                 m54C |= 0x100;
             }
@@ -2786,7 +2786,7 @@ void CharaTask::fn_80140588(const atn::Vector3* target, float a, float b) {
         if (fn_801720AC(&pos, &vel)) {
             updateRot = false;
         } else if (mStatus.IsState_unk(0x2000000) && (m55C == 1 || m55C == 2) && !fn_8013C404(0x1000000) && !mFlag3 &&
-                   (PSVECSquareMag(&m574) > 1.0f || m570 > 0.5f)) {
+                   (m574.LengthSq_unk() > 1.0f || m570 > 0.5f)) {
             fn_8016D0A0(0);
             return;
         }
@@ -2808,7 +2808,7 @@ void CharaTask::fn_80140588(const atn::Vector3* target, float a, float b) {
     }
     atn::Vector3 dir = mFC0->mPos - pos;
     dir.y = 0.0f;
-    if (atn::Abs_unk(PSVECSquareMag(&dir)) < 1.1920929e-7f) {
+    if (atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f) {
         dir.x = 0.0f;
         dir.y = 0.0f;
         dir.z = 0.1f;
@@ -3047,7 +3047,7 @@ void CharaTask::fn_801426A4(const atn::Vector3* target, float a, float b) {
         }
     } else {
         a = 0.0f;
-        if (!(atn::Abs_unk(PSVECSquareMag(&m574)) < 1.1920929e-7f)) {
+        if (!(atn::Abs_unk(m574.LengthSq_unk()) < 1.1920929e-7f)) {
             rot.y = m574.GetNormalize().ToRotation_unk().y;
         }
     }
@@ -3081,7 +3081,7 @@ void CharaTask::fn_801426A4(const atn::Vector3* target, float a, float b) {
     if (vel.y < -6.0f) {
         vel.y = -6.0f;
     }
-    if (PSVECSquareMag(&(atn::RenderManager::instance_->mCamera.mPos - mPos)) < 202500.0f) {
+    if ((atn::RenderManager::instance_->mCamera.mPos - mPos).LengthSq_unk() < 202500.0f) {
         if (m610 > 4) {
             atn::Vector3 to;
             atn::VecAssign_unk(to, pos);
