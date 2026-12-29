@@ -423,14 +423,6 @@ int D2A_Texture::vf1C() {
     return 0;
 }
 
-// inferred: packed pointer-array view used by the D2A_Layout_unk helpers.
-struct D2A_PointerArray_unk {
-    unsigned int mSize;
-    unsigned int mCapacity;
-    void** mData;
-};
-static void SetLayoutFloat_unk(D2A_PointerArray_unk* array, unsigned int hash, int index, float value);
-
 int atn::D2A_Texture::fn_801FD5A0(const char* path, int arg) {
     char fullPath[0x100];
     char dirPath[0x100];
@@ -585,16 +577,15 @@ void atn::D2A_Layout_unk::fn_801FEB1C(atn::D2A_IntAnim_unk* value) { this->mIntA
 
 atn::D2A_Anim_unk<1>* atn::D2A_Layout_unk::fn_801FEB9C(const char* name) {
     unsigned int hash = fn_800DC6B4(name);
-    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)&this->mAnims1;
-    void** end;
-    void* value;
-    void** it;
-    end = array->mData + array->mSize;
-    it = array->mData;
+    atn::D2A_Anim_unk<1>** end;
+    atn::D2A_Anim_unk<1>* value;
+    atn::D2A_Anim_unk<1>** it;
+    end = mAnims1.mData + mAnims1.mSize;
+    it = mAnims1.mData;
     while (it != end) {
         value = *it;
-        if (hash == *(unsigned int*)value) {
-            return static_cast<atn::D2A_Anim_unk<1>*>(value);
+        if (hash == value->mName) {
+            return value;
         }
         it++;
     }
@@ -603,16 +594,15 @@ atn::D2A_Anim_unk<1>* atn::D2A_Layout_unk::fn_801FEB9C(const char* name) {
 
 atn::D2A_Anim_unk<5>* atn::D2A_Layout_unk::fn_801FEC08(const char* name) {
     unsigned int hash = fn_800DC6B4(name);
-    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)&this->mAnims5;
-    void** end;
-    void* value;
-    void** it;
-    end = array->mData + array->mSize;
-    it = array->mData;
+    atn::D2A_Anim_unk<5>** end;
+    atn::D2A_Anim_unk<5>* value;
+    atn::D2A_Anim_unk<5>** it;
+    end = mAnims5.mData + mAnims5.mSize;
+    it = mAnims5.mData;
     while (it != end) {
         value = *it;
-        if (hash == *(unsigned int*)value) {
-            return static_cast<atn::D2A_Anim_unk<5>*>(value);
+        if (hash == value->mName) {
+            return value;
         }
         it++;
     }
@@ -621,30 +611,31 @@ atn::D2A_Anim_unk<5>* atn::D2A_Layout_unk::fn_801FEC08(const char* name) {
 
 atn::D2A_TextParam_unk* atn::D2A_Layout_unk::fn_801FEC74(const char* name) {
     unsigned int hash = fn_800DC6B4(name);
-    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)&this->mTexts;
-    void** end;
-    void* value;
-    void** it;
-    end = array->mData + array->mSize;
-    it = array->mData;
+    atn::D2A_TextParam_unk** end;
+    atn::D2A_TextParam_unk* value;
+    atn::D2A_TextParam_unk** it;
+    end = mTexts.mData + mTexts.mSize;
+    it = mTexts.mData;
     while (it != end) {
         value = *it;
-        if (hash == *(unsigned int*)value) {
-            return static_cast<atn::D2A_TextParam_unk*>(value);
+        if (hash == value->mId) {
+            return value;
         }
         it++;
     }
     return 0;
 }
 
-static void SetLayoutFloat_unk(D2A_PointerArray_unk* array, unsigned int hash, int index, float value) {
-    void** it;
-    atn::D2A_Anim_unk<1>* anim;
-    void** end;
-    it = array->mData;
-    end = it + array->mSize;
+// inferred: sets the value `index` of the animations with the name `hash` (name invented)
+template <class T>
+static inline void SetLayoutFloat_unk(atn::D2A_PtrArray_unk<T*>& array, unsigned int hash, int index, float value) {
+    T** it;
+    T* anim;
+    T** end;
+    it = array.mData;
+    end = it + array.mSize;
     while (it != end) {
-        anim = (atn::D2A_Anim_unk<1>*)*it;
+        anim = *it;
         if (hash == anim->mName) {
             anim->mTables[index].fn_801F04FC(0, 1, value);
             return;
@@ -654,25 +645,24 @@ static void SetLayoutFloat_unk(D2A_PointerArray_unk* array, unsigned int hash, i
 }
 
 void atn::D2A_Layout_unk::fn_801FECE0(unsigned int hash, float value) {
-    SetLayoutFloat_unk((D2A_PointerArray_unk*)&this->mAnims1, hash, 0, value);
+    SetLayoutFloat_unk(mAnims1, hash, 0, value);
 }
 
 void atn::D2A_Layout_unk::fn_801FED24(unsigned int hash, int index, float value) {
-    SetLayoutFloat_unk((D2A_PointerArray_unk*)&this->mAnims5, hash, index, value);
+    SetLayoutFloat_unk(mAnims5, hash, index, value);
 }
 
 void atn::D2A_Layout_unk::fn_801FED70(unsigned int hash, int index, float value) {
-    SetLayoutFloat_unk((D2A_PointerArray_unk*)&this->mTextureAnims, hash, index, value);
+    SetLayoutFloat_unk(mTextureAnims, hash, index, value);
 }
 
 void atn::D2A_Layout_unk::fn_801FEDBC(unsigned int hash, int index, float value) {
-    SetLayoutFloat_unk((D2A_PointerArray_unk*)&this->mAnims4, hash, index, value);
+    SetLayoutFloat_unk(mAnims4, hash, index, value);
 }
 
 void atn::D2A_Layout_unk::fn_801FEE08(unsigned int hash, const wchar_t* value) {
-    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)&this->mTexts;
-    atn::D2A_TextParam_unk** end = (atn::D2A_TextParam_unk**)array->mData + array->mSize;
-    atn::D2A_TextParam_unk** it = (atn::D2A_TextParam_unk**)array->mData;
+    atn::D2A_TextParam_unk** end = mTexts.mData + mTexts.mSize;
+    atn::D2A_TextParam_unk** it = mTexts.mData;
     while (it != end) {
         if (hash == (*it)->mId) {
             (*it)->fn_801F25E0(0, value, 0, 1);
@@ -683,12 +673,11 @@ void atn::D2A_Layout_unk::fn_801FEE08(unsigned int hash, const wchar_t* value) {
 }
 
 void atn::D2A_Layout_unk::fn_801FEEFC(unsigned int hash, int value) {
-    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)&this->mIntAnims;
     atn::D2A_IntAnim_unk** end;
     atn::D2A_IntAnim_unk* anim;
     atn::D2A_IntAnim_unk** it;
-    end = (atn::D2A_IntAnim_unk**)array->mData + array->mSize;
-    it = (atn::D2A_IntAnim_unk**)array->mData;
+    end = mIntAnims.mData + mIntAnims.mSize;
+    it = mIntAnims.mData;
     while (it != end) {
         anim = *it;
         if (hash == anim->mName) {
