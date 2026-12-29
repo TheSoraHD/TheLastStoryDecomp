@@ -1,7 +1,8 @@
 #ifndef GMK_GIMMICKHELPERS_UNK_H
 #define GMK_GIMMICKHELPERS_UNK_H
 
-// inferred: helpers of the gimmicks: node switches and debug menu (file and names invented)
+// inferred: helpers of the gimmicks: node switches, debug menu, main model and effects (file and names invented)
+#include "atn/EffectManager.h"
 #include "atn/Mindows_unk.h"
 #include "game/GimmickCommon.h"
 

@@ -34,7 +34,7 @@ static inline atn::Vector3 Approach_unk(const atn::Vector3& from, const atn::Vec
     return (to - from) * t + from;
 }
 
-// inferred: end what CharaTask::mFlag6 and mFlag31 mark, if they are on (names invented)
+// inferred: end what CharaTask::mFlag6, mFlag31 and mC48 mark, if they are on (names invented)
 static inline void LeaveFlag6_unk(chr::ControlBase* control) {
     if (control->mChara->mFlag6) {
         control->mChara->fn_80155DAC(0);
@@ -45,17 +45,16 @@ static inline void LeaveFlag31_unk(chr::ControlBase* control) {
         control->mChara->fn_801539E0();
     }
 }
+static inline void LeaveC48_unk(chr::ControlBase* control) {
+    if (control->mChara->HasC48_unk()) {
+        control->mChara->fn_80154344();
+    }
+}
 
 // inferred: makes the character speak `kind`, one time out of two (name invented)
 static inline void MaybeSpeak_unk(chr::ControlBase* control, int kind) {
     if (lbl_8087F498 != 0 && rand() % 2 == 0) {
         lbl_8087F498->fn_803EA77C(control->mChara, kind, 0, 1.0f, 10.0f);
-    }
-}
-
-static inline void LeaveC48_unk(chr::ControlBase* control) {
-    if (control->mChara->HasC48_unk()) {
-        control->mChara->fn_80154344();
     }
 }
 
