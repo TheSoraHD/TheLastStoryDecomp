@@ -2347,3 +2347,10 @@ Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre p
 - El enlazador coloca por simbolos: si el ultimo de una seccion mide menos que en el original, el tamano de la seccion sale corto en `_rom_copy_info`/`_bss_init_info`; `pad_symbol` (`tools/decomp/padsym.py`) lo alarga (causas11-20261226).
 - El contador de un enum anonimo (`@enum$N`) suma las declaraciones de TODAS las cabeceras anteriores; en ControlAppear, 8147 frente a 24281, sin combinacion natural (causas11-20261226).
 - MWCC reparte por vecinos vivos: con 29 o mas (GPR) una variable sale en la primera vuelta y con 28 o menos en la segunda; `tools/decomp/mwregs/mwx.py` lo ensena por variante (causas11-20261226).
+- MWCC planifica dos veces (registros virtuales y fisicos); con los fisicos no hay desempate por tipo de instruccion. `tools/decomp/mwregs/planif.py` lo repite exacto (causas12-20261228).
+- Las cargas a traves de un puntero a `const` no dependen de los stores a los locales cuya direccion sale; sin `const`, si (WindyItem, Ocean; causas12-20261228).
+- Presupuesto de inlining exacto: no se mete nada si S > 2000 y S > 4*O, o si S > 10000 y S > 1,25*O; `tools/decomp/mwregs/presupuesto.py`, `docs/inlining.md` (causas12-20261228).
+- Un store muerto en un array local de DOS elementos se quita despues de planificar y une o alarga la vida de la variable; en uno de un elemento se propaga (causas12-20261228).
+- Con shifts, MWCC reagrupa una cadena de cuatro `^`; con `__rlwinm` no (NETAES; causas12-20261228).
+- `odiff2.py` da 0 lineas tambien si la funcion no esta en nuestro `.o`: confirmar con `pct.sh` (causas12-20261228).
+- El contador de `@enum$N` suma un punto por parametro con nombre y tres o cuatro por cuerpo inline (mas sus locales); prototipos sin nombre, constantes, enumeradores, structs y plantillas sin usar, cero (medido en chr/control_appear; causas12-20261228).

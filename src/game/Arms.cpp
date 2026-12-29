@@ -16,7 +16,6 @@ extern "C" char* strcpy(char* dst, const char* src);
 extern "C" unsigned long strlen(const char* s);
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" char lbl_8087D710[2]; // inferred: field separators of the tab CSV
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" atn::Matrix3x4 lbl_807C7060;
 
@@ -84,7 +83,6 @@ void Arms::fn_8004439C() {
     atn::CsvTab csv((const char*)m27C.fn_80470580(), m27C.fn_8047059C());
     char path[0x100];
     char node[0x100];
-    csv.fn_8005BCE8(lbl_8087D710);
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {

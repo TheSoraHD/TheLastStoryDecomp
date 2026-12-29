@@ -106,6 +106,7 @@ struct Actor : public CommonData {
     void fn_80012638(int on);
     void fn_8001271C(int on);
     void fn_80012774(int on);
+    void Offset_unk(const atn::Vector3& v);
     void fn_80012CBC(const atn::Vector3& pos, float speed);
     void fn_80012CE4(const atn::Vector3& pos, float speed);
     void fn_80012D0C(float speed);

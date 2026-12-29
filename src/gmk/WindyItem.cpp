@@ -18,7 +18,6 @@
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
-extern "C" char lbl_8087D710[2]; // inferred: field separators of the tab CSV
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
 extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
@@ -450,7 +449,6 @@ int WindyItem::vf1C() {
 // vf10/vf14, which are not decompiled, come before it)
 void WindyItem::vf20() {
     atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
-    csv.fn_8005BCE8(lbl_8087D710);
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -647,6 +645,12 @@ void gmk::WindyItem::fn_80439574(WindySlot_unk* slot) {
     mActive++;
 }
 
+// inferred: sets the pitch of a sound, 2 at most. A normal function inlined in fn_8043A08C (the linker drops its own
+// copy): its 2.0f (0x8088694C) comes in front of the 1.122462f of the loop (0x80886950)
+void SetPitch_unk(atn::SoundRef& sound, float pitch) {
+    sound.fn_800CB688(pitch < 2.0f ? pitch : 2.0f, 0);
+}
+
 // inferred: update of a blown item (name unknown)
 void gmk::WindyItem::fn_8043A08C(WindySlot_unk* slot) {
     switch (slot->mState) {
@@ -683,7 +687,7 @@ void gmk::WindyItem::fn_8043A08C(WindySlot_unk* slot) {
             for (int i = mEE4 - 1; i > 0; i--) {
                 pitch *= 1.122462f;
             }
-            sound.fn_800CB688(pitch < 2.0f ? pitch : 2.0f, 0);
+            SetPitch_unk(sound, pitch);
             slot->mAnime.fn_80450778();
             slot->mState = 4;
         }
@@ -704,7 +708,7 @@ void gmk::WindyItem::fn_8043A08C(WindySlot_unk* slot) {
 // inferred: a ray from `eye` to the near side of a sphere hits nothing (name invented)
 inline int SeeFrom_unk(const atn::Vector3& eye, const atn::Vector3& center, float radius) {
     atn::Vector3 line[2];
-    line[0] = eye;
+    gmk::VecPut_unk(line[0], eye);
     line[1] = center;
     atn::Vector3 d = line[1] - line[0];
     float len = PSVECMag(&d);
@@ -719,10 +723,9 @@ inline int SeeFrom_unk(const atn::Vector3& eye, const atn::Vector3& center, floa
 
 // inferred: number of blown items the player can see during a gust (called by GameScene; name
 // unknown)
-// NONMATCHING: 93.62% - the copy of eye.z is scheduled before the loads of the position and two
-// registers of the stack addresses are swapped (the ray through the SeeFrom_unk inline).
+// inferred: const: the loads of the position and of mEF4 do not depend on the stores to the ray (order at 0x8043A5F8)
 // logica revisada 2026-12-23
-int gmk::WindyItem::fn_8043A530() {
+int gmk::WindyItem::fn_8043A530() const {
     if (this->mActive <= 0 || this->mGust <= 0) {
         return 0;
     }
@@ -733,7 +736,7 @@ int gmk::WindyItem::fn_8043A530() {
     atn::Vector3 eye = player->fn_801781B0();
     int count = 0;
     for (int i = 0; i < 8; i++) {
-        gmk::WindySlot_unk& slot = this->mSlots[i];
+        const gmk::WindySlot_unk& slot = this->mSlots[i];
         if ((slot.mState == 1 && slot.mPath.m58 < 90) || slot.mState == 2) {
             atn::Vector3 pos(slot.mMtx.m[0][3], slot.mMtx.m[1][3], slot.mMtx.m[2][3]);
             if (SeeFrom_unk(eye, pos, this->mEF4)) {

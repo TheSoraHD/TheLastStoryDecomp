@@ -13,6 +13,7 @@ fail=""
 rm -f build/SLSP01/main.dol
 timeout 590 ninja > ${TMPDIR:-/tmp}/precommit_ninja.log 2>&1
 grep -q "main.dol: OK" ${TMPDIR:-/tmp}/precommit_ninja.log && echo "main.dol: OK" || { grep -E "FAILED|error" ${TMPDIR:-/tmp}/precommit_ninja.log | head -5; fail="$fail ninja"; }
+e=$(python3 tools/decomp/enumcount.py) || { echo "chr/control_appear: $e -> tools/decomp/enumcount.py --ajusta"; fail="$fail enumcount"; }
 r=$(python3 tools/decomp/regress.py build/SLSP01/report.json $REF/report.json | tail -2); echo "$r"
 echo "$r" | grep -q "lost: 0" || fail="$fail regress"
 f=$(python3 tools/decomp/fuzzdrop.py build/SLSP01/report.json $REF/report.json | tail -1); echo "$f"

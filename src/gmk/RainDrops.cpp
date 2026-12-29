@@ -3,7 +3,6 @@
 #include "atn/Memory.h"
 
 extern "C" int strcmp(const char* a, const char* b);
-extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab CSV)
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
@@ -75,7 +74,6 @@ int RainDrops::vf1C() {
 
 void RainDrops::vf20() {
     atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
-    csv.fn_8005BCE8(lbl_8087D710);
     int n = 0;
     do {
         const char* field = csv.fn_8005B9CC();

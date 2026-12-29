@@ -51,6 +51,15 @@ candidates: either all of them are inlined or none is.
 - The pragmas `inline_max_size`, `inline_max_total_size`, `inline_depth` and `always_inline`, as well
   as `__inline`, are accepted but change nothing under IPA. Neither do the `-inline` or `-O` variants.
 
+**Exact rule (read from MWCC Wii/1.3, 0x55da60-0x55dc60; causas12, 2026-12-29).** O = size of the caller before inlining, S = size
+with every candidate inlined. All the inlining is undone if `(S > 2000 and S > 4*O) or (S > 10000 and S > 1.25*O)`. So D = S - 4*O
+must be <= 0 (or S <= 2000). The figures of the tables above are older measurements of the same thing.
+`python3 tools/decomp/mwregs/presupuesto.py <unit> <part of the name> [source.cpp]` prints O, S and D (2 s).
+What each statement adds (O, S) in MapTask::fn_804A0F80: int copy (6, 6); whole-struct copy (5, 32 to 94); `Lerp_unk` of a float (9, 18),
+the same written out (15, 15), written out with `float t = m110;` in a block still less (D -46 against the call); Vector2 (9, 83), Vector3 (9, 122),
+Vector4 (9, 155), Color (9, 179; 192 with free `-` and `+`). To lower D without touching the code generated: write out the small
+inlines, copy field by field, `mData[i]`/`mSize` instead of `operator[]`/`size()`, one-line accessors that take the object by reference.
+
 ## R4. Empty destructors are elided
 
 An inline empty destructor, or an empty destructor defined in the same file, disappears even when

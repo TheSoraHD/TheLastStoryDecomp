@@ -18,8 +18,8 @@ class static_string {
 public:
     static_string();
     ~static_string();
-    // inferred: weak copy 0x80043130 (game/AreaEffConfig.cpp)
-    static_string(const C* str) { *this = str; }
+    // inferred: weak copy 0x80043130 (game/AreaEffConfig.cpp); defined in atn/static_string_ctor.h
+    static_string(const C* str);
     static_string& operator=(const C* str) {
         if (str != mStr) {
             memcpy(mStr, str, strlen(str) + 1);

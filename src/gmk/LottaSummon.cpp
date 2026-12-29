@@ -12,7 +12,6 @@
 #include "math/VecAssign_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
-extern "C" char lbl_8087D710[2]; // inferred: field separators of the tab CSV
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
@@ -197,7 +196,6 @@ int LottaSummon::vf1C() {
 
 void LottaSummon::vf20() {
     atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
-    csv.fn_8005BCE8(lbl_8087D710);
     int count = 1;
     do {
         const char* field = csv.fn_8005B9CC();

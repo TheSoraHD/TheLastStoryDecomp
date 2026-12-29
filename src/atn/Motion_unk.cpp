@@ -141,7 +141,6 @@ int MapModelCache_unk::fn_8009FFCC() {
 // inferred: the csv field is read into a local before each sprintf (the original reads it before c_str())
 void MapModelCache_unk::fn_800A005C() {
     atn::CsvTab csv((const char*)this->mFile.fn_80470580(), this->mFile.fn_8047059C());
-    csv.fn_8005BCE8(atn::lbl_8087D710);
     std::basic_string<char> folder = fn_8006B0C8(std::basic_string<char>(this->mFile.fn_80473F18()));
     float scale = 0.6f;
     do {

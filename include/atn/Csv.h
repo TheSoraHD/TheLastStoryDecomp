@@ -2,6 +2,10 @@
 #define ATN_CSV_H
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
+// inferred: used by the readers on the fields (three parameter names: the @N labels of the units that include this
+// header stay the same)
+extern "C" int strcmp(const char* a, const char* b);
+extern "C" double atof(const char* s);
 
 namespace atn {
 
@@ -49,7 +53,7 @@ public:
     // inferred: current field (weak copy 0x800422CC in game/AreaEffConfig.cpp; name invented)
     const T* GetField_unk() { return mField; }
     int fn_8005BBF8(); // inferred: moves to the next line, 0 at the end (comma 0x8005B5F8)
-    void fn_8005BCE8(const T*); // inferred: separators (tab 0x8005BCE8, comma 0x8005B6E8)
+    void fn_8005BCE8(const T* separators); // inferred: separators (tab 0x8005BCE8, comma 0x8005B6E8)
 
     const T* m04; // inferred: text being read
     int m08;
@@ -64,31 +68,29 @@ public:
 
 // inferred: the classes below only fix the template arguments (vtables 0x807772B0, 0x807774B8,
 // 0x80782FB0, 0x8077A070, 0x8078B5E8)
-extern "C" char lbl_8087D708[3]; // inferred: " \t"
-extern "C" char lbl_8087D720[3]; // inferred: " \t"
-extern "C" char lbl_8087D710[2]; // inferred: field separators of the tab CSV
 // inferred: the constructor also sets the field separators (weak copy at 0x8004203C)
 class Csv : public CsvBase<char, ',', '\r', '"'> {
 public:
     // inferred: three empty asserts: LoadSeTableTask::vf0C (0x803EEEDC) calls this constructor out
     // of line from an over-budget inline helper, so it counts as more than 4 statements (R5)
     Csv(const char* text, int length) : CsvBase<char, ',', '\r', '"'>(text, length) {
-        fn_8005BCE8(lbl_8087D708);
+        fn_8005BCE8(" \t");
         ((void)0);
         ((void)0);
         ((void)0);
     }
-    // inferred: inlined at 0x8021F47C (another copy of " \t": lbl_8087D720)
-    Csv() { fn_8005BCE8(lbl_8087D720); }
+    // inferred: inlined at 0x8021F47C (another copy of " \t": 0x8087D720, first in atn/AudioDevice)
+    Csv() { fn_8005BCE8(" \t"); }
 };
 class CsvTab : public CsvBase<char, '\t', '\r', '"'> {
 public:
-    CsvTab(const char* text, int length) : CsvBase<char, '\t', '\r', '"'>(text, length) {}
     // inferred: weak copy 0x803EFCA8 (game/GimmickStateCommand.cpp): also sets the field separators
-    CsvTab(const void* text, int length) : CsvBase<char, '\t', '\r', '"'>((const char*)text, length) {
-        fn_8005BCE8(lbl_8087D710);
-    }
+    CsvTab(const void* text, int length);
 };
+inline CsvTab::CsvTab(const void* text, int length)
+    : CsvBase<char, '\t', '\r', '"'>((const char*)text, length) {
+    fn_8005BCE8(" ");
+}
 extern "C" char lbl_8087DB20[3]; // inferred: " \t" (field separators of the pipe CSV)
 // inferred: the constructor also sets the field separators (inlined at 0x802078C4)
 class CsvPipe : public CsvBase<char, '|', '\r', '"'> {
@@ -97,7 +99,6 @@ public:
         fn_8005BCE8(lbl_8087DB20);
     }
 };
-extern "C" wchar_t lbl_807830B8[3]; // inferred: L" \t"
 // inferred: the text starts with a byte order mark, which is skipped (constructor inlined at
 // 0x8011B8D4, SetData weak copy at 0x8011BB90)
 class CsvU : public CsvBase<wchar_t, ',', '\r', '"'> {
@@ -107,8 +108,8 @@ public:
         fn_8005BCE8(L" \t"); // weak string 0x8077A0A8 (first copy: game/CampSaveLoad)
     }
     // inferred: without text (inlined at 0x8021AAB8, db/SkillGrowth_unk; another copy of L" \t":
-    // lbl_807830B8, also used by MP/Text, MapLink_unk, SpText_unk)
-    CsvU() { fn_8005BCE8(lbl_807830B8); }
+    // 0x807830B8, first in db/MapLink_unk)
+    CsvU() { fn_8005BCE8(L" \t"); }
     virtual void SetData(const wchar_t* text, unsigned int length) {
         m04 = length != 0 ? text + 1 : text;
         if (length != 0) {

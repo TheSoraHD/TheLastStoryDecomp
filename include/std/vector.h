@@ -111,7 +111,8 @@ inline void __vec_storage_unk<float>::clear() {
 // referenced by 48 files); other elements use vector<T>::__allocate (one literal per type)
 template <class T>
 struct __vec_alloc_sel_unk;
-struct __vec_word_alloc_unk {
+template <class U>
+struct __vec_word_storage_unk {
     static void* __allocate(unsigned int n) {
         void* p = ::operator new(n * sizeof(void*));
         if (p == 0) {
@@ -120,19 +121,13 @@ struct __vec_word_alloc_unk {
         return p;
     }
 };
+typedef __vec_word_storage_unk<void*> __vec_word_alloc_unk;
+template <class T, int W>
+struct __vec_word_sel_unk;
 template <class T>
-struct __vec_alloc_sel_unk<T*> {
-    static T** alloc(unsigned int n) { return (T**)__vec_word_alloc_unk::__allocate(n); }
+struct __vec_word_sel_unk<T, 1> {
+    static T* alloc(unsigned int n) { return (T*)__vec_word_alloc_unk::__allocate(n); }
 };
-template <>
-struct __vec_alloc_sel_unk<int> {
-    static int* alloc(unsigned int n) { return (int*)__vec_word_alloc_unk::__allocate(n); }
-};
-template <>
-struct __vec_alloc_sel_unk<float> {
-    static float* alloc(unsigned int n) { return (float*)__vec_word_alloc_unk::__allocate(n); }
-};
-
 // inferred: pointer, int and float elements (the word types of __vec_word_alloc_unk) are copied with
 // memmove (vector<int> member of Event::Path, 0x8057E244)
 template <class T>
@@ -794,17 +789,19 @@ public:
 };
 
 template <class T>
-struct __vec_alloc_sel_unk {
+struct __vec_word_sel_unk<T, 0> {
     static T* alloc(unsigned int n) { return vector<T>::__allocate(n); }
 };
+template <class T>
+struct __vec_alloc_sel_unk : public __vec_word_sel_unk<T, __vec_word_unk<T>::value> {};
 
 // inferred: each inline level reverses the stack slots of the callee (docs/trucos-mwcc.md): the slots of
 // __grow_cap_unk (n, then the two max temporaries) come out as in the original with one more level for
 // generic elements (ColorF_unk push_back 0x8000DE44: n at 0x8; KrakenCommand_unk 0x802D8854) and one level
 // less for pointer, int and float elements (vector<int>::push_back, n at 0x10): an even number of levels
 // (two) for those
-template <class T>
-struct __vec_grow_sel_unk {
+template <class T, int W>
+struct __vec_grow_word_unk {
     static void __alloc_split_unk(vector<T>& v, __vec_split_unk<T>& buf, unsigned int n) {
         unsigned int cap = v.__grow_cap_unk(v.mSize + n - v.mCap);
         buf.mData = __vec_alloc_sel_unk<T>::alloc(cap);
@@ -813,23 +810,13 @@ struct __vec_grow_sel_unk {
     }
 };
 template <class T>
-struct __vec_grow_sel_unk<T*> {
-    static void __alloc_split_unk(vector<T*>& v, __vec_split_unk<T*>& buf, unsigned int n) {
+struct __vec_grow_word_unk<T, 1> {
+    static void __alloc_split_unk(vector<T>& v, __vec_split_unk<T>& buf, unsigned int n) {
         v.__alloc_split_unk(buf, n);
     }
 };
-template <>
-struct __vec_grow_sel_unk<int> {
-    static void __alloc_split_unk(vector<int>& v, __vec_split_unk<int>& buf, unsigned int n) {
-        v.__alloc_split_unk(buf, n);
-    }
-};
-template <>
-struct __vec_grow_sel_unk<float> {
-    static void __alloc_split_unk(vector<float>& v, __vec_split_unk<float>& buf, unsigned int n) {
-        v.__alloc_split_unk(buf, n);
-    }
-};
+template <class T>
+struct __vec_grow_sel_unk : public __vec_grow_word_unk<T, __vec_word_unk<T>::value> {};
 
 // inferred: expand_by with the capacity already read by push_back (its growth is dead code; n is taken by
 // reference, so it keeps a stack slot in some copies, MapPartsBase push_back<atn::AABB_unk>)
@@ -1050,19 +1037,6 @@ bool vector<T>::__expand_by_unk(size_type n) {
     }
     __recommend_ref_unk(n);
     return false;
-}
-
-// inferred: resize of float elements (weak copy 0x8032BE88)
-template <>
-inline void vector<float>::__append_unk(size_type n) {
-    if (n > this->mCap || this->mSize > this->mCap - n) {
-        __check_grow_unk(__vec_sum_unk(this, n) - this->mCap);
-        __recommend_cap_unk(size() + n);
-    } else {
-        this->__append_n_unk(n);
-        return;
-    }
-    __append_realloc_unk(n);
 }
 
 } // namespace std

@@ -655,9 +655,6 @@ static inline atn::Vector3 LerpV_unk(const atn::Vector3& a, const atn::Vector3& 
 
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 // inferred: math helpers (weak copies; as in game/Em309Ghoul.cpp, game/BattleTask.cpp, gmk/Cannonball.cpp)
-extern "C" inline float fn_80011220(float x) {
-    return __fabs(x);
-}
 extern "C" inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }

@@ -37,7 +37,7 @@ public:
     virtual void vf0C() {}
     virtual int vf10() const { return 1; }
     // inferred: inlined by the reader of "PANA" (Event/EventParser_unk.cpp); name invented
-    void SetName2_unk(const char* name) { m1C = name; }
+    inline void SetName2_unk(const char* name); // inferred: defined in Event/EventParser_unk.cpp
 
     int m18;
     std::string m1C;

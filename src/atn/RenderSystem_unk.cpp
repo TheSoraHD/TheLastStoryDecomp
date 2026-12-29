@@ -20,6 +20,7 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 #include "algorithm"
 #include <boost/function.hpp>
 #include <new>
+#include "atn/DrawBuffer_unk.h"
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
@@ -97,8 +98,6 @@ void Sort_unk(T* first, T* last, Compare comp);
 
 void fn_800C5644();
 extern "C" void fn_8007A100();
-extern "C" int lbl_8087D72C;
-extern "C" int lbl_8087D728;
 extern "C" void* memcpy(void* dst, const void* src, unsigned long size);
 
 namespace atn {
@@ -360,9 +359,7 @@ void atn::RenderManager::fn_800BD9C0(int queueCapacity, const std::string& name)
     {
         MemoryMode_unk mode(0, 0x20);
         mQueueCapacity = queueCapacity;
-        mQueueBuffer = (unsigned char*)::operator new[](queueCapacity, (MemoryTag)6,
-                                                         (const char*)&lbl_8087D72C,
-                                                         (const char*)&lbl_8087D728, 0);
+        mQueueBuffer = atn::NewDrawBuffer_unk(queueCapacity);
     }
     fn_800C5644();
     fn_8007A100();

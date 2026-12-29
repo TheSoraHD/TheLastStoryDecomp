@@ -3,6 +3,7 @@
 #include "game/CharaTask.h"
 #include <boost/bind.hpp>
 #include "game/BattleTask.h"
+#include "chr/control_appear_headers_unk.h"
 
 // inferred: collision object behind lbl_8087EE98 (class unknown)
 struct ColliManager_unk; // inferred: the collision world (atn/ColliManager_unk.h)

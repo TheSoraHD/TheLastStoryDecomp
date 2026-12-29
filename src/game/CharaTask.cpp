@@ -431,7 +431,6 @@ inline void CreateCamera_unk(atn::Model* model) {
     model->m208.reset(new ((MemoryTag)6, "", "", 0) ModelCamera_unk());
 }
 
-extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab CSV)
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" char* strstr(const char* s, const char* find);
 extern "C" char* strcpy(char* dst, const char* src);
@@ -687,7 +686,6 @@ static inline void FixModelName_unk(char* path, const ModelName_unk* names) {
 
 void CharaTask::fn_801371AC() {
     atn::CsvTab csv((const char*)m84.fn_80470580(), m84.fn_8047059C());
-    csv.fn_8005BCE8(lbl_8087D710);
     char node[0x100] = "";
     do {
         const char* key = csv.fn_8005B9CC();
@@ -776,7 +774,6 @@ void CharaTask::fn_80137B78() {
     mMotion.fn_80092F90();
     mMotion.fn_80093014(1);
     atn::CsvTab csv((const char*)m84.fn_80470580(), m84.fn_8047059C());
-    csv.fn_8005BCE8(lbl_8087D710);
     do {
         const char* key = csv.fn_8005B9CC();
         if (key[0] == ';') {
@@ -825,7 +822,6 @@ static int GetNodeIndex_unk(atn::Model* model, const char* name) {
 
 void CharaTask::fn_80137FC0() {
     atn::CsvTab csv((const char*)m84.fn_80470580(), m84.fn_8047059C());
-    csv.fn_8005BCE8(lbl_8087D710);
     do {
         const char* key = csv.fn_8005B9CC();
         if (strcmp(key, "OPTION_PARTS") == 0) {
@@ -899,7 +895,6 @@ void CharaTask::fn_80138528() {
     }
     if (mA4.fn_80470580() != 0) {
         atn::CsvTab csv((const char*)mA4.fn_80470580(), mA4.fn_8047059C());
-        csv.fn_8005BCE8(lbl_8087D710);
         do {
             const char* key = csv.fn_8005B9CC();
             if (key[0] == ';' || key[0] == '\0') {
@@ -1256,7 +1251,6 @@ void CharaTask::fn_8013A258() {
     }
 }
 
-extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
 extern "C" float fn_80122560(float x); // inferred: fabs (weak copy of another helper)
 extern "C" int fn_8003F440(CharaTask* chara, SkillRef_unk* data);
 

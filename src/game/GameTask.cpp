@@ -110,6 +110,9 @@ extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 
 // inferred: variables of the file in .sdata (names unknown): a counter set to -4 (fn_8036B44C) and the near end
 // of the depth of field scaled by the camera distance (fn_8036CC90)
+// inferred: which save slots are used, set by game/GameSaveLoadCommon.cpp and read by the title of the camp and the game over screen
+extern "C" int lbl_8087DCC8 = 1; // some slot after the first one
+extern "C" int lbl_8087DCCC = 1; // the first slot
 int lbl_8087DCD0 = -4;
 float lbl_8087DCD4 = 1.0f;
 

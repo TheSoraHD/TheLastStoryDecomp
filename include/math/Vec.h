@@ -509,19 +509,28 @@ struct Matrix44_unk {
     float m[4][4];
 };
 
-// inferred: in-place version of ToRotation_unk (weak copy 0x80139F60, inlined in ToRotation_unk
-// 0x80011034).
+} // namespace atn
+
+// inferred: fabs of a float (weak copy 0x80011220, behind ToRotation_unk; Abs_unk is another function, 0x80013404)
+extern "C" inline float fn_80011220(float x) {
+    return atn::AbsD_unk(x);
+}
+namespace atn {
+
+// inferred: in-place version of ToRotation_unk (weak copy 0x80139F60, inlined in ToRotation_unk 0x80011034). z is
+// rounded into a local for atan2 (frsp f4, f2; fmr f2, f4 at 0x80010C50 and 0x80010CA0, Actor::fn_80010B68)
 inline void Vector3::fn_80139F60() {
     Vector3 r;
-    if (Abs_unk(z) < 1.1920929e-7f) {
+    if (fn_80011220(z) < 1.1920929e-7f) {
         r.y = x > 0.0f ? 1.5707964f : -1.5707964f;
     } else {
-        r.y = atan2(x, z);
+        float fz = z;
+        r.y = atan2(x, fz);
     }
     Matrix44_unk m44(Matrix3x4::fn_8013A13C(-r.y));
     Vector3 v(*this);
     PSMTX44MultVec(m44.m, &v, &v);
-    if (Abs_unk(v.z) < 1.1920929e-7f) {
+    if (fn_80011220(v.z) < 1.1920929e-7f) {
         r.x = -(v.y > 0.0f ? 1.5707964f : -1.5707964f);
     } else {
         r.x = -(float)atan2(v.y, v.z);

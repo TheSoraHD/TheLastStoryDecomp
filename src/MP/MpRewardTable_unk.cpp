@@ -13,6 +13,7 @@
 #include "atn/Task.h"
 #include "MP/Text.h"
 #include "MP/MpReward_unk.h"
+#include "MP/MpMessage_unk.h"
 #include "game/GameSaveData.h"
 
 extern "C" int atoi(const char* s);
@@ -240,24 +241,29 @@ int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
 
 // inferred: shuffles the values of the 16 rows of `pairs` (fields +4/+8, stopping at the first one
 // that is not positive) into `out`; returns 0 if there were none.
-// NONMATCHING: 94.47% (logica revisada 2026-12-23) - the original loads each value once into r5 before the size check and keeps
-// an unused counter in r7; registers of the erase loop (tried value locals, index/pointer loops,
-// pair struct forms: 10 attempts)
 extern "C" int fn_80506C10(atn::FixedArray_unk<int, 16>* out, MpRewardPair_unk* pairs) {
     atn::FixedArray_unk<int, 16> values;
-    for (int i = 0; i < 16; ++i, pairs = (MpRewardPair_unk*)((char*)pairs + 8)) {
-        if (pairs->m04 <= 0) {
+    // inferred: nobody reads `last` (name invented): the original keeps a counter that it never reads (r7: li at
+    // 0x80506C1C, addi at 0x80506CB4) in a loop that runs on the count register and is not unrolled
+    int last[2] = {0};
+    for (int i = 0; i < 16; ++i) {
+        const int& first = pairs->m04;
+        if (first <= 0) {
             break;
         }
         if (values.size() < 16) {
-            values.push_back(pairs->m04);
+            values.push_back(first);
         }
-        if (pairs->m08 <= 0) {
+        const int& second = pairs->m08;
+        if (second <= 0) {
             break;
         }
         if (values.size() < 16) {
-            values.push_back(pairs->m08);
+            values.push_back(second);
         }
+        pairs = (MpRewardPair_unk*)((char*)pairs + 8);
+        last[0] = i;
+        last[0]++;
     }
     if (values.size() == 0) {
         return 0;
@@ -269,42 +275,12 @@ extern "C" int fn_80506C10(atn::FixedArray_unk<int, 16>* out, MpRewardPair_unk* 
         if (out->size() < 16) {
             out->push_back(values[k]);
         }
-        int* it = &values[k];
-        for (unsigned int j = (it - &values[0]); j < values.size() - 1; j++) {
-            values.mData[j] = values.mData[j + 1];
-        }
-        values.mSize = values.size() - 1;
+        values.erase(&values[k]);
     }
     return 1;
 }
 
 // ---------------------------------------------------------------------------------------------
-// inferred: message of the online lobby (0x1C bytes; constructor 0x805072C4, which clears the whole
-// object after constructing the string member). Same object as MpMessage_unk (MP/MpMessage_unk.h),
-// with the bit fields written by the reader.
-// inferred: the two bit field words are copied as a pair (their own struct)
-struct MpTextBits_unk {
-    unsigned int mLists : 24;  // 0x04: inferred: lists of the lobby where the message appears
-    unsigned int m04 : 8;
-    unsigned int mCategory : 8; // 0x08
-    unsigned int m08 : 24;
-};
-struct MpTextEntry_unk {
-    MpTextEntry_unk();
-    unsigned int mVoice;       // 0x00: inferred: sound id of the name
-    MpTextBits_unk mBits;
-    short m0C;                 // inferred: id of the name (fn_8021F3E8)
-    int m10;                   // inferred: character id of the speaker
-    atn::ptr_string_base<wchar_t, 0> mText; // 0x14
-};
-
-// inferred: message table of the online session (lbl_8087F610 + 0x2A50, MpMessageTable_unk of
-// MP/MpMessage_unk.h): 21 categories and the text buffer
-struct MpTextTable_unk {
-    atn::SimpleVector<MpTextEntry_unk> mCategories[21];
-    wchar_t* mText; // 0xFC
-};
-
 namespace atn {
 class Font_unk;
 }
@@ -313,11 +289,35 @@ extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 extern "C" int fn_80209184(const wchar_t* id); // inferred: character id
 extern "C" int fn_8021F3E8(const char* name);
 
-// NONMATCHING: 97% (logica revisada 2026-12-23) - second address of the list in the inlined push_back, register
-// allocation, and the "" of new[] (the original has it after "RAID")
+// inferred: the list of a category by its offset in bytes. An enum local is not propagated by the optimizer: with four of
+// them the address is not shared by the whole push_back in the loop of fn_80506D94, as in the original (add r27 at
+// 0x80507064, add r28 at 0x80507080, lwzx/stwx of the size at 0x805070CC, 0x80507248 and behind). Names invented.
+enum ListOffset_unk { LIST_OFFSET_ZERO };
+static inline MpMessageCategory_unk& ListAt_unk(MpMessageTable_unk* table, ListOffset_unk offset) {
+    return *(MpMessageCategory_unk*)((char*)table + offset);
+}
+// inferred: SimpleVector::reserve with its fields by reference (a template, as the original: its two empty strings are weak
+// objects, 0x8087E460 and 0x8087E464); `cur` is the capacity already read
+template <class T>
+inline void ListReserve_unk(T*& data, unsigned int& size, unsigned int cur, unsigned int& cap, unsigned int n) {
+    if (cur > n) {
+        return;
+    }
+    T* copy = new ((MemoryTag)0, "", "", 0) T[n];
+    if (data != 0) {
+        unsigned int count = (n > size) ? size : n;
+        for (unsigned int i = 0; i < count; i++) {
+            copy[i] = data[i];
+        }
+        delete[] data;
+    }
+    data = copy;
+    cap = n;
+}
+
 // inferred: reads the message table of the lobby (message_table_xx.u16: an empty first field, the
 // sound name, the category (1-21), the text, 20 list flags, a value and the speaker)
-extern "C" void fn_80506D94(MpTextTable_unk* table, const wchar_t* data, unsigned long size) {
+extern "C" void fn_80506D94(MpMessageTable_unk* table, const wchar_t* data, unsigned long size) {
     atn::CsvU csv(data, size / 2);
     unsigned long total = 0;
     while (csv.fn_8005BBF8()) {
@@ -331,26 +331,26 @@ extern "C" void fn_80506D94(MpTextTable_unk* table, const wchar_t* data, unsigne
         }
         total += wcslen(csv.fn_8005B9CC()) + 1;
     }
-    table->mText = new ((MemoryTag)1, "", "", 0) wchar_t[total];
+    table->mFC = new ((MemoryTag)1, "", "", 0) wchar_t[total];
     csv.SetData(data, size / 2);
     unsigned long pos = 0;
     while (csv.fn_8005BBF8()) {
         if (*csv.fn_8005B9CC() != 0) {
             continue;
         }
-        MpTextEntry_unk e;
+        MpMessage_unk e;
         char name[0x100];
         atn::Font_unk* font = lbl_8087EEC8;
         font->fn_8006F420(name, csv.fn_8005B9CC(), 0x100);
         e.mVoice = lbl_8087EE90->fn_80049B74(name);
-        int category = fn_800DC1DC(csv.fn_8005B9CC());
-        e.mBits.mCategory = category - 1;
-        if (--category < 0 || category >= 21) {
+        int category = fn_800DC1DC(csv.fn_8005B9CC()) - 1;
+        e.mBits.mCategory = category;
+        if (category < 0 || 21 <= category) {
             continue;
         }
         const wchar_t* text = csv.fn_8005B9CC();
-        fn_800DD3FC(table->mText + pos, L"%s", text);
-        e.mText.mPtr = table->mText + pos;
+        fn_800DD3FC(table->mFC + pos, L"%s", text);
+        e.mText.mPtr = table->mFC + pos;
         pos += wcslen(text) + 1;
         e.mBits.mLists = 0;
         for (int i = 0; i < 20; i++) {
@@ -361,11 +361,28 @@ extern "C" void fn_80506D94(MpTextTable_unk* table, const wchar_t* data, unsigne
         e.mBits.m04 = fn_800DC1DC(csv.fn_8005B9CC());
         e.m10 = fn_80209184(csv.fn_8005B9CC());
         e.m0C = fn_8021F3E8(name);
-        table->mCategories[category].push_back(e);
+        // inferred: table->mCategories[category].push_back(e) written out (see ListOffset_unk): o1 for the tests, o2 for the
+        // capacity and the size at the end, o3 for the size copied, o4 for the data. `first` and `cur` are enum locals too:
+        // their loads come before the addresses that the rest of the function keeps (r27, r28)
+        ListOffset_unk o1 = (ListOffset_unk)(category * sizeof(MpMessageCategory_unk));
+        ListOffset_unk o2 = (ListOffset_unk)(category * sizeof(MpMessageCategory_unk));
+        ListOffset_unk o3 = (ListOffset_unk)(category * sizeof(MpMessageCategory_unk));
+        ListOffset_unk o4 = (ListOffset_unk)(category * sizeof(MpMessageCategory_unk));
+        ListOffset_unk first = (ListOffset_unk)(unsigned long)table->mCategories[category].mData;
+        MpMessage_unk*& messages = ListAt_unk(table, o4).mData;
+        if (first == 0 || ListAt_unk(table, o1).mCapacity == 0) {
+            ListOffset_unk cur = (ListOffset_unk)ListAt_unk(table, o1).mCapacity;
+            ListReserve_unk(messages, ((MpMessageCategory_unk*)((char*)table + o3))->mSize, cur, ListAt_unk(table, o2).mCapacity, 8);
+        } else if (ListAt_unk(table, o1).mSize >= ListAt_unk(table, o1).mCapacity) {
+            ListReserve_unk(ListAt_unk(table, o1).mData, ListAt_unk(table, o1).mSize, ListAt_unk(table, o1).mCapacity, ListAt_unk(table, o1).mCapacity,
+                            ListAt_unk(table, o1).mSize * 2);
+        }
+        messages[ListAt_unk(table, o2).mSize] = e;
+        ListAt_unk(table, o2).mSize++;
     }
 }
 
-MpTextEntry_unk::MpTextEntry_unk() {
+MpMessage_unk::MpMessage_unk() {
     memset(this, 0, sizeof(*this));
 }
 

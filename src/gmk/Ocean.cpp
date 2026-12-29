@@ -8,7 +8,6 @@ extern "C" double sin(double x);
 extern "C" double modf(double x, double* ip);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
-extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab CSV)
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 
@@ -83,7 +82,6 @@ int Ocean::vf1C() {
 // order of the address computation of the original (same in gmk::FallingTower::vf20)
 void Ocean::vf20() {
     atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
-    csv.fn_8005BCE8(lbl_8087D710);
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -131,16 +129,21 @@ void Ocean::fn_804186D8() {
 
 } // namespace gmk
 
-// inferred: point of the sea surface under `pos` (the start of a segment)
-// NONMATCHING: 81.15% - scheduling/registers of the index arithmetic, the table copy and the bilinear
-// weights. Found: joints in a 2-iteration loop (one shared temporary), modf results kept as double,
-// z offset uses origin.x, ints converted to locals before the modulo, bilinear weights in an inline.
 // inferred: bilinear interpolation of the four corners (name invented)
 inline float Bilinear_unk(const float* c, float u, float w) {
     return c[0] * ((1.0f - u) * (1.0f - w)) + c[1] * (u * (1.0f - w)) + c[2] * ((1.0f - u) * w) + c[3] * (u * w);
 }
+// inferred: index of the table of the wave, wrapped every four cells (name invented): the sum in the parameter gives the
+// registers r10 and r9 (0x80418A40, 0x80418A70)
+inline int WrapCell_unk(int i, int n) {
+    i += n;
+    return i % 4;
+}
+
+// inferred: point of the sea surface under `pos` (the start of a segment)
+// `pos` is not const: its loads wait for the stores to the locals (0x80418924, 0x80418B80)
 // logica revisada 2026-12-23
-atn::Vector3 gmk::Ocean::fn_804188A0(const atn::Vector3* pos) {
+atn::Vector3 gmk::Ocean::fn_804188A0(atn::Vector3* pos) {
     atn::Vector3 origin(-1000.0f, 0.0f, -1000.0f);
     atn::Matrix3x4 inv(*(atn::Matrix3x4*)this->mModel.mMtx.m);
     PSMTXInverse(inv.m, inv.m);
@@ -158,8 +161,8 @@ atn::Vector3 gmk::Ocean::fn_804188A0(const atn::Vector3* pos) {
     float corners[4];
     corners[0] = table[base % 4];
     corners[1] = table[(base + 1) % 4];
-    corners[2] = table[(base + 3) % 4];
-    corners[3] = table[(base + 4) % 4];
+    corners[2] = table[WrapCell_unk(base, 3)];
+    corners[3] = table[WrapCell_unk(base, 4)];
     float v = Bilinear_unk(corners, fx, fz);
     float t = 1.0f <= v ? 1.0f : v;
     t = 0.0f >= t ? 0.0f : t;

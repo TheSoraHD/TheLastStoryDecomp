@@ -62,7 +62,7 @@ inline Event::PathPoint_unk* vector<Event::PathPoint_unk>::__allocate(size_type 
     return (Event::PathPoint_unk*)n;
 }
 template <>
-inline Event::PathPoint_unk* __vec_alloc_sel_unk<Event::PathPoint_unk>::alloc(unsigned int n) {
+inline Event::PathPoint_unk* __vec_word_sel_unk<Event::PathPoint_unk, 0>::alloc(unsigned int n) {
     void* p = ::operator new(n * sizeof(Event::PathPoint_unk));
     return vector<Event::PathPoint_unk>::__allocate((unsigned int)p);
 }
@@ -150,10 +150,6 @@ extern "C" int fn_800A58D0(void* pad, int port);                     // inferred
 // inferred: weak copy 0x801156BC (GetSetConfig_unk and GetCameraConfig_unk: game/CameraConfig_unk.h)
 inline void* GetPad_unk() {
     return lbl_8087EF70;
-}
-// inferred: fabs (weak copy of another file)
-extern "C" inline float fn_80011220(float x) {
-    return __fabs(x);
 }
 
 // inferred: weak copy 0x80116BAC

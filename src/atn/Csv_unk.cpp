@@ -170,6 +170,10 @@ struct BitWords_unk {
     unsigned int mWords[1]; // 0x08
 };
 
+// inferred: bit set tested by atn/PacketPack.cpp (fn_804D0140). Defined here because its .sbss is between those of atn/ColliCalc_unk and
+// atn/DrawHelper, and this is the only file of that range with the class
+extern "C" void* lbl_8087EEA8 = 0;
+
 extern "C" int fn_8005C220(const BitWords_unk* bits, int word, int bit) {
     unsigned int mask = 1 << bit;
     return (bits->mWords[word] & mask) == mask;

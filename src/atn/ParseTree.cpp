@@ -1,5 +1,6 @@
 #include "atn/ParseTree.h"
 #include "atn/Memory.h"
+#include "atn/D2A_Data.h"
 #include "std/new.h"
 #include "std/msl_common.h"
 
@@ -547,6 +548,22 @@ int ParseCode_unk::fn_800A6FF0(ParseTree* tree) {
     if (pos % 2 == 1) {
         pos++;
     }
+    return 1;
+}
+
+// inferred: function of this file removed by the linker (nothing calls it; name invented): compiles a tree into the
+// buffer that fn_800A6E8C takes. Trace in the original: the two "" of D2A_Buffer_unk<unsigned char>::Alloc are at
+// 0x8087D820, between the .sdata of atn/ModelDraw_unk and of atn/PostFxColorMatrix, much before the loader that calls
+// Alloc (atn/D2Anime_unk); only a function that is not inline makes a unit emit them.
+int fn_CompileBuffer_unk(D2A_Buffer_unk<unsigned char>* code, ParseTree* tree) {
+    if (tree == 0 || tree->m04 == 0) {
+        return 0;
+    }
+    int size = tree->m14 + (tree->m14 + 1) * 5 + 1;
+    code->Alloc(size);
+    int pos = 0;
+    fn_800A693C(code->mData, tree->m04, &pos);
+    code->mData[pos++] = 0xFF;
     return 1;
 }
 

@@ -7,7 +7,10 @@
 
 namespace atn {
 
-// inferred: memory pool where the elements are constructed (name invented)
+// inferred: memory pool where the elements are constructed (name invented). A template: its two "" are emitted
+// before the ones of D2A_PtrArray_unk::Reserve, first used in the same function (the literals of a unit come out in
+// the reverse order; 0x8087DAD8 and 0x8087DAE0, atn/D2A_Data)
+template <class T>
 class D2A_Pool_unk {
 public:
     D2A_Pool_unk() : mSize(0), mData(0), mUsed(0) {}
@@ -25,7 +28,7 @@ public:
         }
         mSize = size;
         if (size != 0) {
-            mData = new ((MemoryTag)8, "", "", 0) unsigned char[size];
+            mData = new ((MemoryTag)8, "", "", 0) T[size];
         } else {
             mData = 0;
         }
@@ -33,7 +36,7 @@ public:
     }
 
     unsigned int mSize;   // 0x00
-    unsigned char* mData; // 0x04
+    T* mData;             // 0x04
     unsigned int mUsed;   // 0x08
 };
 
@@ -242,6 +245,7 @@ public:
 
     void fn_801EF15C(unsigned int textures, unsigned int messages, unsigned int frames, unsigned int lines,
                      unsigned int references, unsigned int windows); // inferred: reserves the elements
+    void AllocTracks_unk(unsigned int count); // inferred: no address (see the .cpp)
     D2A_Common* fn_801EF36C(int type, unsigned short id);            // inferred: creates an element
     int fn_801EF9B4();                        // inferred: nonzero while textures are loading
     D2A_Common* fn_801EFA38(unsigned int id); // inferred: element by id
@@ -259,7 +263,7 @@ public:
     D2A_Buffer_unk<D2A_Name_unk> m78;
     D2A_Buffer_unk<unsigned char> m80; // inferred: byte code of the expressions (see fn_800A6E8C)
     D2A_Buffer_unk<D2A_Track_unk> mTracks; // 0x88
-    D2A_Pool_unk mPool;                    // 0x90
+    D2A_Pool_unk<unsigned char> mPool;     // 0x90
     void (*m9C)(D2A_Common* element, D2A_DrawColor* color, void* outlineColor); // inferred: message draw callback
     void* mA0; // inferred: draw callback (see D2A_Window)
     int mA4;

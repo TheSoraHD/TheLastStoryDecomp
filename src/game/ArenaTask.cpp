@@ -297,3 +297,9 @@ void ArenaTask::fn_80043D58(int side) {
         }
     }
 }
+
+// inferred: function of this file removed by the linker (nothing calls it; name invented). Trace in the original: 8 zero
+// bytes after @wstringBase0 (0x80777390, 0x10 bytes) that no unit reads: a L"" at the end of the pool, aligned to 8.
+const wchar_t* fn_EmptyText_unk() {
+    return L"";
+}

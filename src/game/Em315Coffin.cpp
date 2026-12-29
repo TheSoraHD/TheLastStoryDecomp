@@ -32,7 +32,6 @@ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared len
 #include "game/GameConfig_unk.h"
 extern "C" GameConfig_unk* fn_800F52F8();
 BattleTask* fn_8013A194();
-extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
 extern "C" int fn_80267B20(CharaTask* chara); // inferred: returns m55C
 extern "C" int fn_80267B28(CharaTask* chara); // inferred: returns m560
 extern "C" atn::RenderConfig* fn_802F0990(); // inferred: returns lbl_8087EFA8

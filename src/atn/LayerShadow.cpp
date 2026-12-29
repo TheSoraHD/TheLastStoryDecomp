@@ -72,6 +72,7 @@ struct ShadowColorF_unk {
         c.a = a * 255.0f;
         return c;
     }
+    operator GXColor() const { return ToGX_unk(); }
     float r, g, b, a;
 };
 
@@ -243,32 +244,71 @@ Camera_unk LayerShadow::fn_800B7090(const AABB_unk& box, const Vector3& dir) {
     return cam;
 }
 
-// NONMATCHING: 22.90% (logica comparada con audit/emu.py 2026-12-23; est 67, raw 371 with 200 empty asserts of its own,
-// causas9) - over the inline budget: the camera copies, the frustum copy and the vector
-// helpers are called out of line (weak copies), while the original inlines all of them
+// inferred: camera written through an accessor (names invented)
+static inline void SetCam_unk(Camera_unk& d, const Camera_unk& s) { d = s; }
+static inline Camera_unk& ShadowCam_unk(atn::RenderManager* view) { return view->mShadowCamera; }
+static inline Camera_unk& LightCam_unk(LayerShadow* layer) { return layer->mLightCamera; }
+
+// inferred: one-line accessors used by vf10 (names invented). With the fields read and written directly the function goes over the
+// inline budget (docs/inlining.md, R3) and everything the original has inline is called
+static inline float& VecX_unk(Vector3& v) { return v.x; }
+static inline float& VecY_unk(Vector3& v) { return v.y; }
+static inline float& VecZ_unk(Vector3& v) { return v.z; }
+static inline const float& VecX_unk(const Vector3& v) { return v.x; }
+static inline const float& VecY_unk(const Vector3& v) { return v.y; }
+static inline const float& VecZ_unk(const Vector3& v) { return v.z; }
+static inline const Vector3& CamPos_unk(const Camera_unk& c) { return c.mPos; }
+static inline const Vector3& CamTarget_unk(const Camera_unk& c) { return c.mTarget; }
+static inline const float& CamTop_unk(const Camera_unk& c) { return c.mTop; }
+static inline const float& CamBottom_unk(const Camera_unk& c) { return c.mBottom; }
+static inline const float& CamLeft_unk(const Camera_unk& c) { return c.mLeft; }
+static inline const float& CamRight_unk(const Camera_unk& c) { return c.mRight; }
+static inline const Matrix3x4& CamInvView_unk(const Camera_unk& c) { return c.mInvView; }
+static inline const Vector3& ShadowDir_unk(const atn::Scene* scene) { return scene->mShadow.mDir; }
+static inline Vector3& Corner_unk(Vector3* corners, int i) { return corners[i]; }
+static inline void SetMin_unk(AABB_unk& box, const Vector3& v) { box.mMin = v; }
+static inline void SetMax_unk(AABB_unk& box, const Vector3& v) { box.mMax = v; }
+static inline void Transform_unk(const Matrix3x4& m, Vector3& v) { PSMTXMultVec(m.m, &v, &v); }
+// inferred: the world bounds of the frustum as a box (same layout, see atn/Camera_unk.h)
+static inline const AABB_unk& BoxOf_unk(const Frustum_unk& f) { return *(const AABB_unk*)&f.mBounds; }
+
 void LayerShadow::vf10(void* arg) {
     if (arg == 0) {
         atn::RenderManager::instance_->AddRender(0, 3, 0.0f);
     }
-    mCamera = atn::RenderManager::instance_->mCamera;
+    mCamera = CameraOf_unk(View_unk());
     atn::RenderConfig* s = lbl_8087EFA8;
-    Vector3 dir(-s->m104.mDir.x, -s->m104.mDir.y, -s->m104.mDir.z);
+    float dirZ = -VecZ_unk(s->m104.mDir);
+    float dirY = -VecY_unk(s->m104.mDir);
+    float dirX = -VecX_unk(s->m104.mDir);
+    Vector3 dir(dirX, dirY, dirZ);
     atn::Scene* light = atn::RenderManager::instance_->fn_800C1424();
     if (light->mShadowSet != 0) {
-        dir = Vector3(-light->mShadow.mDir.x, -light->mShadow.mDir.y, -light->mShadow.mDir.z);
+        float dz = -ShadowDir_unk(light).z;
+        float dy = -ShadowDir_unk(light).y;
+        float dx = -ShadowDir_unk(light).x;
+        VecAssign_unk(dir, Vector3(dx, dy, dz));
     }
-    if (dir.IsZero_unk()) {
-        dir = Vector3(1.0f, -1.0f, 1.0f).GetNormalize();
+    int zero = dir.IsZero_unk();
+    if (zero) {
+        float one = 1.0f;
+        float minus = -1.0f;
+        dir = Vector3(one, minus, one).GetNormalize();
     }
     dir.Normalize_unk();
-    AABB_unk total(Vector3(1e16f, 1e16f, 1e16f), Vector3(-1e16f, -1e16f, -1e16f));
+    AABB_unk total;
+    VecAssign_unk(total.mMin, Vector3(1e16f, 1e16f, 1e16f));
+    VecAssign_unk(total.mMax, Vector3(-1e16f, -1e16f, -1e16f));
     Frustum_unk frustum(mCamera.mFrustum);
     Matrix3x4 view(mCamera.mView);
     Vector3 pos(mCamera.mPos);
     for (ShadowNode_unk* node = (ShadowNode_unk*)arg; node != 0; node = node->mNext) {
-        AABB_unk b(Vector3(1e16f, 1e16f, 1e16f), Vector3(-1e16f, -1e16f, -1e16f));
+        AABB_unk b;
+        SetMin_unk(b, Vector3(1e16f, 1e16f, 1e16f));
+        SetMax_unk(b, Vector3(-1e16f, -1e16f, -1e16f));
         if (node->mObj != 0 && node->mObj->vf14(&view, &pos, &frustum, &b)) {
-            if (lbl_8087EFA8->m12C != 0) {
+            int debug = lbl_8087EFA8->m12C;
+            if (debug != 0) {
                 b.fn_8006FE08(0xFF0000FF);
             }
             total = total.Merge_unk(b);
@@ -276,66 +316,106 @@ void LayerShadow::vf10(void* arg) {
             node->mObj = 0;
         }
     }
-    AABB_unk fbox(frustum.mBounds.mMin, frustum.mBounds.mMax);
+    AABB_unk fbox(BoxOf_unk(frustum));
     s = lbl_8087EFA8;
-    if (s->m140 != 0) {
-        if (s->m138 != 0) {
-            if (total.fn_8006FDD8() > 1.0f) {
+    int fixed = s->m140;
+    if (fixed != 0) {
+        int fit = s->m138;
+        if (fit != 0) {
+            float size = total.fn_8006FDD8();
+            if (size > 1.0f) {
                 mBox = total;
             } else {
                 mBox = fbox;
             }
         } else {
-            mBox.mMin = Vector3(s->m174, s->m16C, s->m164);
-            mBox.mMax = Vector3(lbl_8087EFA8->m170, lbl_8087EFA8->m168, lbl_8087EFA8->m160);
+            const atn::RenderConfig* cf = s;
+            float z = s->m164;
+            float y = s->m16C;
+            float x = s->m174;
+            mBox.mMin = Vector3(x, y, z);
+            float maxZ = lbl_8087EFA8->m160;
+            float maxY = lbl_8087EFA8->m168;
+            float maxX = lbl_8087EFA8->m170;
+            mBox.mMax = Vector3(maxX, maxY, maxZ);
         }
     }
     if (lbl_8087EFA8->m17C != 0) {
         mBox = fn_800B6C70((int)lbl_8087EFA8->m180, mBox);
     }
     float margin = lbl_8087EFA8->m190;
-    Vector3 m(margin, margin, margin);
-    mBox.mMin -= m;
-    mBox.mMax += m;
-    mLightCamera = fn_800B7090(mBox, dir);
-    atn::RenderManager::instance_->mShadowCamera = mLightCamera;
+    Vector3 m;
+    VecX_unk(m) = margin;
+    VecY_unk(m) = margin;
+    VecZ_unk(m) = margin;
+    VecX_unk(mBox.mMin) -= VecX_unk(m);
+    VecY_unk(mBox.mMin) -= VecY_unk(m);
+    VecZ_unk(mBox.mMin) -= VecZ_unk(m);
+    VecX_unk(mBox.mMax) += VecX_unk(m);
+    VecY_unk(mBox.mMax) += VecY_unk(m);
+    VecZ_unk(mBox.mMax) += VecZ_unk(m);
+    LightCam_unk(this) = fn_800B7090(mBox, dir);
+    SetCam_unk(ShadowCam_unk(View_unk()), mLightCamera);
     if (lbl_8087EFA8->m12C != 0) {
-        mBox.fn_8006FE08(0xFFFFFF00);
-        lbl_8087EEB0->fn_80063764(mLightCamera.mPos, mLightCamera.mTarget, 0.0f, 0xFFFF0000);
-        Vector3 to = mLightCamera.mPos + (mLightCamera.mTarget - mLightCamera.mPos) * 0.25f;
-        lbl_8087EEB0->fn_800638B0(0.0f, 2.0f, mLightCamera.mPos, to, 0xFFFF0000);
-        float scale = 1.0f;
-        float n = -mLightCamera.mNear;
-        float f = -mLightCamera.mFar;
-        float top = mLightCamera.mTop;
-        float bottom = mLightCamera.mBottom;
-        float left = mLightCamera.mLeft;
-        float right = mLightCamera.mRight;
-        Vector3 corners[8] = {
-            Vector3(left, top, n),
-            Vector3(right, top, n),
-            Vector3(right, bottom, n),
-            Vector3(left, bottom, n),
-            Vector3(scale * left, scale * top, f),
-            Vector3(scale * right, scale * top, f),
-            Vector3(scale * right, scale * bottom, f),
-            Vector3(scale * left, scale * bottom, f),
-        };
+        unsigned int yellow = 0xFFFFFF00;
+        mBox.fn_8006FE08(yellow);
+        unsigned int red = 0xFFFF0000;
+        lbl_8087EEB0->fn_80063764(CamPos_unk(mLightCamera), CamTarget_unk(mLightCamera), 0.0f, red);
+        lbl_8087EEB0->fn_800638B0(0.0f, 2.0f, CamPos_unk(mLightCamera), CamPos_unk(mLightCamera) + (CamTarget_unk(mLightCamera) - CamPos_unk(mLightCamera)) * 0.25f, red);
+        float top = CamTop_unk(mLightCamera);
+        float bottom = CamBottom_unk(mLightCamera);
+        float left = CamLeft_unk(mLightCamera);
+        float right = CamRight_unk(mLightCamera);
+        const float& scale = 1.0f;
+        const float& farRight = scale * right;
+        float far = mLightCamera.mFar;
+        const float& farZ = -far;
+        const float& farTop = scale * top;
+        const float& farLeft = scale * left;
+        float near = mLightCamera.mNear;
+        const float& nearZ = -near;
+        const float& farBottom = scale * bottom;
+        Vector3 corners[8];
+        VecX_unk(Corner_unk(corners, 0)) = left;
+        VecY_unk(Corner_unk(corners, 0)) = top;
+        VecZ_unk(Corner_unk(corners, 0)) = nearZ;
+        VecX_unk(Corner_unk(corners, 1)) = right;
+        VecY_unk(Corner_unk(corners, 1)) = top;
+        VecZ_unk(Corner_unk(corners, 1)) = nearZ;
+        VecX_unk(Corner_unk(corners, 2)) = right;
+        VecY_unk(Corner_unk(corners, 2)) = bottom;
+        VecZ_unk(Corner_unk(corners, 2)) = nearZ;
+        VecX_unk(Corner_unk(corners, 3)) = left;
+        VecY_unk(Corner_unk(corners, 3)) = bottom;
+        VecZ_unk(Corner_unk(corners, 3)) = nearZ;
+        VecX_unk(Corner_unk(corners, 4)) = farLeft;
+        VecY_unk(Corner_unk(corners, 4)) = farTop;
+        VecZ_unk(Corner_unk(corners, 4)) = farZ;
+        VecX_unk(Corner_unk(corners, 5)) = farRight;
+        VecY_unk(Corner_unk(corners, 5)) = farTop;
+        VecZ_unk(Corner_unk(corners, 5)) = farZ;
+        VecX_unk(Corner_unk(corners, 6)) = farRight;
+        VecY_unk(Corner_unk(corners, 6)) = farBottom;
+        VecZ_unk(Corner_unk(corners, 6)) = farZ;
+        VecX_unk(Corner_unk(corners, 7)) = farLeft;
+        VecY_unk(Corner_unk(corners, 7)) = farBottom;
+        VecZ_unk(Corner_unk(corners, 7)) = farZ;
         for (int i = 0; i < 8; i++) {
-            PSMTXMultVec(mLightCamera.mInvView.m, &corners[i], &corners[i]);
+            Transform_unk(CamInvView_unk(mLightCamera), corners[i]);
         }
-        lbl_8087EEB0->fn_80063764(corners[0], corners[1], 0.0f, 0xFF00FF00);
-        lbl_8087EEB0->fn_80063764(corners[1], corners[2], 0.0f, 0xFF00FF00);
-        lbl_8087EEB0->fn_80063764(corners[2], corners[3], 0.0f, 0xFF00FF00);
-        lbl_8087EEB0->fn_80063764(corners[3], corners[0], 0.0f, 0xFF00FF00);
-        lbl_8087EEB0->fn_80063764(corners[4], corners[5], 0.0f, 0xFF00FF00);
-        lbl_8087EEB0->fn_80063764(corners[5], corners[6], 0.0f, 0xFF00FF00);
-        lbl_8087EEB0->fn_80063764(corners[6], corners[7], 0.0f, 0xFF00FF00);
-        lbl_8087EEB0->fn_80063764(corners[7], corners[4], 0.0f, 0xFF00FF00);
-        lbl_8087EEB0->fn_80063764(corners[0], corners[4], 0.0f, 0xFF00FF00);
-        lbl_8087EEB0->fn_80063764(corners[1], corners[5], 0.0f, 0xFF00FF00);
-        lbl_8087EEB0->fn_80063764(corners[2], corners[6], 0.0f, 0xFF00FF00);
-        lbl_8087EEB0->fn_80063764(corners[3], corners[7], 0.0f, 0xFF00FF00);
+        unsigned int green = 0xFF00FF00;
+        lbl_8087EEB0->fn_80063764(Corner_unk(corners, 0), Corner_unk(corners, 1), 0.0f, green);
+        lbl_8087EEB0->fn_80063764(Corner_unk(corners, 1), Corner_unk(corners, 2), 0.0f, green);
+        lbl_8087EEB0->fn_80063764(Corner_unk(corners, 2), Corner_unk(corners, 3), 0.0f, green);
+        lbl_8087EEB0->fn_80063764(Corner_unk(corners, 3), Corner_unk(corners, 0), 0.0f, green);
+        lbl_8087EEB0->fn_80063764(Corner_unk(corners, 4), Corner_unk(corners, 5), 0.0f, green);
+        lbl_8087EEB0->fn_80063764(Corner_unk(corners, 5), Corner_unk(corners, 6), 0.0f, green);
+        lbl_8087EEB0->fn_80063764(Corner_unk(corners, 6), Corner_unk(corners, 7), 0.0f, green);
+        lbl_8087EEB0->fn_80063764(Corner_unk(corners, 7), Corner_unk(corners, 4), 0.0f, green);
+        lbl_8087EEB0->fn_80063764(Corner_unk(corners, 0), Corner_unk(corners, 4), 0.0f, green);
+        lbl_8087EEB0->fn_80063764(Corner_unk(corners, 1), Corner_unk(corners, 5), 0.0f, green);
+        lbl_8087EEB0->fn_80063764(Corner_unk(corners, 2), Corner_unk(corners, 6), 0.0f, green);
+        lbl_8087EEB0->fn_80063764(Corner_unk(corners, 3), Corner_unk(corners, 7), 0.0f, green);
     }
 }
 
@@ -344,8 +424,6 @@ static inline void SetCamera_unk(atn::RenderManager* view, const Camera_unk& c) 
     CameraRef_unk(view) = c;
 }
 
-// NONMATCHING: 98% (logica comparada con audit/emu.py 2026-12-23) - order of the constant 0xFFFFFF and of the conversion
-// of the clear color (est 11, raw 22; causas6 K2)
 void LayerShadow::vf1C() {
     atn::RenderConfig* s = lbl_8087EFA8;
     int w = s->m158;
@@ -366,9 +444,9 @@ void LayerShadow::vf1C() {
     rs->fn_80076760(10, 1);
     GXSetViewport(0.0f, 0.0f, lbl_8087EFA8->m158, lbl_8087EFA8->m15C, 0.0f, 1.0f);
     ShadowColorF_unk clear(lbl_8087EEE0->mClearColor);
-    GXColor clear8 = clear.ToGX_unk();
+    GXColor clear8 = clear;
     ShadowColorF_unk black(0.0f, 0.0f, 0.0f, 1.0f);
-    GXSetCopyClear(black.ToGX_unk(), 0xFFFFFF);
+    GXSetCopyClear(black, 0xFFFFFF);
     CopyHalf_unk(w, h);
     GXSetCopyClear(clear8, 0xFFFFFF);
 }

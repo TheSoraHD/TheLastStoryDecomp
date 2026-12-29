@@ -301,7 +301,7 @@ static const wchar_t* GetCharaName_unk(int idx) {
 // inferred: name shown with a message (the speaker, or the character of the message)
 static const wchar_t* GetMsgName_unk(MpMessage_unk* msg) {
     if (GetMsgSpeaker_unk(msg) == 0) {
-        int kind = msg->m08 >> 24;
+        int kind = msg->mBits.mCategory;
         if (kind == 19) {
             return lbl_8087F86C->Get_unk(0x44);
         }
@@ -572,7 +572,7 @@ void D2AMpMenuSetMessage::fn_804CA250() {
         }
     }
     MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(m164, mF0[mE4]);
-    if (msg != 0 && (msg->m08 >> 24) < 20) {
+    if (msg != 0 && msg->mBits.mCategory < 20) {
         SetPaneValue2_unk(&m50->mData.m10, "col0035", 1, 255.0f);
         SetPaneValue2_unk(&m50->mData.m10, "col0035", 2, 255.0f);
         SetPaneValue2_unk(&m50->mData.m10, "col0035", 3, 255.0f);
@@ -722,7 +722,7 @@ void D2AMpMenuSetMessage::fn_804CB2F0() {
     for (int i = 0; i < 10; i++) {
         MpMessageRef_unk* ref = &save->mMessages[i + D2AMpMenuMessageList::sPage * 10];
         MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(ref->mCategory, ref->mIndex);
-        const wchar_t* text = msg == 0 ? 0 : (msg->mText != 0 ? msg->mText : &lbl_808813D0);
+        const wchar_t* text = msg == 0 ? 0 : (msg->mText.c_str());
         sprintf(name, "message_list%02d", i + 1);
         pos = GetPaneRect_unk(m4C, name);
         pos.x += 4.0f;
@@ -844,7 +844,7 @@ void D2AMpMenuSetMessage::fn_804CBCD0() {
         pos = GetPaneRect_unk(m54, name);
         pos.x += 15.0f;
         pos.y += 4.0f;
-        const wchar_t* text = msg->mText != 0 ? msg->mText : &lbl_808813D0;
+        const wchar_t* text = msg->mText.c_str();
         if (text != 0) {
             float off = i == mE4 ? scroll : 0.0f;
             lbl_8087EEB0->fn_80061AE4(pos.x - off, pos.y, -10.0f, 17.0f, 17.0f, text, -1, 1, 1, 0, 1, 0xFF000000, 0.0f, 0.0f, 0.0f, pos.x - width * scale, width, scale);
@@ -861,7 +861,7 @@ void D2AMpMenuSetMessage::fn_804CBCD0() {
         pos.y += 4.0f;
         const wchar_t* who;
         if (GetSpeaker_unk(m164, index) == 0) {
-            int kind = msg->m08 >> 24;
+            int kind = msg->mBits.mCategory;
             if (kind == 19) {
                 who = lbl_8087F86C->Get_unk(0x44);
             } else {
@@ -953,14 +953,14 @@ void D2AMpMenuSetMessage::fn_804CCB54() {
         }
         MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(m164, index);
         index++;
-        if (msg != 0 && ((msg->m04 >> 8) & (1 << m168)) != 0) {
+        if (msg != 0 && (msg->mBits.mLists & (1 << m168)) != 0) {
             i++;
         }
     }
     empty = L"";
     for (; index < count; index++) {
         MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(m164, index);
-        if (msg != 0 && ((msg->m04 >> 8) & (1 << m168)) != 0 && (int)n < 8) {
+        if (msg != 0 && (msg->mBits.mLists & (1 << m168)) != 0 && (int)n < 8) {
             mF0[n] = index;
             SetPaneText_unk(LayoutOf_unk(m74[n]), "string0029(1)", empty);
             n++;
@@ -992,7 +992,7 @@ void D2AMpMenuSetMessage::fn_804CD2F8(int move) {
             mF0[7] = -1;
             for (int index = last + 1; index < count; index++) {
                 MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(m164, index);
-                if (msg != 0 && ((msg->m04 >> 8) & (1 << m168)) != 0) {
+                if (msg != 0 && (msg->mBits.mLists & (1 << m168)) != 0) {
                     GetMsgName_unk(msg);
                     mF0[7] = index;
                     last = index;
@@ -1008,7 +1008,7 @@ void D2AMpMenuSetMessage::fn_804CD2F8(int move) {
             mF0[0] = -1;
             for (int index = last - 1; index >= 0; index--) {
                 MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(m164, index);
-                if (msg != 0 && ((msg->m04 >> 8) & (1 << m168)) != 0) {
+                if (msg != 0 && (msg->mBits.mLists & (1 << m168)) != 0) {
                     GetMsgName_unk(msg);
                     mF0[0] = index;
                     last = index;
