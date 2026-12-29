@@ -14,6 +14,8 @@
 #include "Event/Manager.h"
 #include "Event/ActionProcessors_unk.h"
 #include "atn/Memory.h"
+#include "Event/ActionHelpers_unk.h"
+#include "Event/SequenceFind_unk.h"
 
 
 
@@ -506,10 +508,6 @@ inline int IsStepFrame_unk(const Sequence* seq, float t) {
     return t >= seq->m19C - 0.00001f && t < seq->m198;
 }
 
-// inferred: time of a frame of the event manager
-static inline float FrameTime_unk() {
-    return lbl_8087F540->mB4;
-}
 
 // inferred: the holding action still holds the sequence (else it is released)
 inline bool IsHeld_unk(Sequence* seq) {
@@ -701,15 +699,6 @@ void Sequence::fn_80550A78() {
 
 namespace Event {
 
-// inferred: same body as in Event/Sequence.cpp (declared inline in Event/Sequence.h)
-inline Cut* Sequence::FindCutByIndex_unk(int index) {
-    for (int i = 0; i < (int)mB8.size(); i++) {
-        if (index == mB8[i]->mIndex) {
-            return mB8[i].get();
-        }
-    }
-    return 0;
-}
 
 // inferred: plays the rest of the event at once: phase 5 of the actions met up to the end of each
 // cut, following the cuts and the jumps; then the state 13

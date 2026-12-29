@@ -17,6 +17,7 @@
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
 #include <stdlib.h>
+#include "Event/ActionHelpers_unk.h"
 
 // Actor actions of the events: processors with vf08 (per frame) and vf0C (phase), as in
 // Event/ActionCameraMode. Class names from the RTTI; vtables in the order Material, Wind, Setting,
@@ -138,17 +139,11 @@ inline MtxPtr GetNodeMtxByHash_unk(atn::Model* model, unsigned int hash) {
 
 } // namespace Event
 
-
 // inferred: scales a displacement to the part covered in one step of the event (`frames` left)
-// inferred: time of a frame of the event manager (as in ActionActorBehavior)
-static inline float FrameTime_unk() {
-    return lbl_8087F540->mB4;
-}
-
 void ScaleStep_unk(atn::Vector3& v, float frames) {
     float len = PSVECMag(&v);
     if (len > 0.0f) {
-        float scale = (len / frames) * FrameTime_unk();
+        float scale = (len / frames) * Event::FrameTime_unk();
         PSVECNormalize(&v, &v);
         v.x *= scale;
         v.y *= scale;
@@ -564,8 +559,6 @@ inline void Actor::SetPath_unk(Path* path) {
     BuildSpline_unk(mPath, pts);
 }
 
-// inferred: integer parameter `n` of an action. Name invented.
-static inline int ParamInt_unk(Action* arg, int n) { return arg->GetParam_unk(n)->m04.i; }
 
 // inferred: frames that the action takes to reach its goal. Name invented.
 static inline int GetLength_unk(const Action* arg) { return arg->m18; }

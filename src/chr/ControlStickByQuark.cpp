@@ -35,12 +35,9 @@
 #include "game/CharaPos_unk.h"
 #include "math/RotationMtx_unk.h"
 #include "atn/ColliManagerRef_unk.h"
+#include "game/InputOf_unk.h"
 
 
-// inferred: weak copy 0x80116BAC
-inline Input_unk* GameConfig_unk::fn_80116BAC() {
-    return &mInput;
-}
 
 // inferred: starts a shake of the field camera (GameCamera::mShake, name invented); the frame keeps its parity
 static inline void Shake_unk(GameTask* task, int time, float a, float b) {

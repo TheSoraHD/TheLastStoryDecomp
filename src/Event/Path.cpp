@@ -14,6 +14,7 @@
 #include "Event/CopyRange_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/InputOf_unk.h"
 namespace std {
 // codegen: copies of the vectors of Event::Path (0x80113128), with the ranges of Event/CopyRange_unk.h
 template <>
@@ -76,10 +77,6 @@ inline Pad_unk* GetPad_unk() {
     return lbl_8087EF70;
 }
 
-// inferred: weak copy 0x80116BAC
-inline Input_unk* GameConfig_unk::fn_80116BAC() {
-    return &mInput;
-}
 extern "C" GameConfig_unk* fn_800F52F8(); // inferred: returns lbl_8087F0A8 (weak copy of another file)
 
 // inferred: lerp of two floats
@@ -234,11 +231,6 @@ atn::Vector3 EventCamera_unk::fn_80112A00(const CameraTarget_unk& target, float 
     return base + offset;
 }
 
-// inferred: adds a point and rebuilds the curve (name invented)
-static inline void AddPoint_unk(Path* path, const PathPoint_unk& point) {
-    path->mPoints.push_back(point);
-    path->fn_8054875C();
-}
 void EventCamera_unk::fn_80112B64(atn::Vector3 pos, Path path, int keep) {
     Sequence* owner = lbl_8087F540->fn_80112F54();
     if (owner == 0) {

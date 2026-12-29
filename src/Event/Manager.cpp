@@ -219,6 +219,8 @@ inline void __vec_storage_unk<Event::PathCubic_unk>::__shrink_unk(unsigned int n
 #include "atn/Lerp_unk.h"
 #include "nw4r/math/triangular.h"
 #include "Event/EffectListsSet_unk.h"
+#include "Event/SequenceFind_unk.h"
+#include "atn/D2A_LayoutValue_unk.h"
 #include "std/vector_object_cap_unk.h"
 #include "Event/DebugInfoColumnInl_unk.h"
 
@@ -374,22 +376,10 @@ inline atn::Matrix3x4 Inverse_unk(const atn::Matrix3x4& m) {
 inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
 // inferred: items of the debug menu (atn/MindowsCommon.h)
 
 namespace Event {
 
-// inferred: same body as in Event/Sequence.cpp (declared inline in Event/Sequence.h)
-inline Cut* Sequence::FindCutByIndex_unk(int index) {
-    for (int i = 0; i < (int)mB8.size(); i++) {
-        if (index == mB8[i]->mIndex) {
-            return mB8[i].get();
-        }
-    }
-    return 0;
-}
 
 // inferred: target of a jump parameter (0x8000: start of the cut, otherwise a label); sets the cut
 // or the frame of the label in the cut itself (written out three times in fn_8047B768)

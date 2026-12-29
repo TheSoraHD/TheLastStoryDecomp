@@ -2,6 +2,8 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include "atn/SoundRef.h"
+#include "Event/ActionHelpers_unk.h"
+#include "atn/D2A_LayoutValue_unk.h"
 namespace std {
 // codegen: the length through an unsigned int local: strlen of the literal in r27, behind the literal (r25)
 // (ActionSoundPlay::vf0C, 0x8055F81C-0x8055F82C)
@@ -185,10 +187,6 @@ static inline int IntL_unk(const ActionParam_unk* param) {
     return value;
 }
 
-// inferred: integer value of the parameter `n` of an action. Name invented.
-static inline int ParamInt_unk(Action* arg, int n) {
-    return arg->GetParam_unk(n)->m04.i;
-}
 
 // inferred: the file of an effect: efp (m1C 2) or model effect. Names invented.
 static inline atn::EffFile* EffOf_unk(const EffectEntry_unk* entry) {
@@ -288,11 +286,6 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-// inferred: sets the layout value called `name` (as atn::D2A_Task::SetLayoutValue_unk of game/GameUI.cpp,
-// with the layout taken first)
-static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
 
 // inferred: integer value of a parameter (as ActionParam_unk::GetIndex_unk of Event/ActionActorPosition.cpp); name
 // codegen: accessors of the parameters of an action (order of the loads and of the registers)
