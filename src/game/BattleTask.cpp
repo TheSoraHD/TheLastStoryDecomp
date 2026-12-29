@@ -1763,7 +1763,7 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         to = atn::Lerp_unk<atn::Vector3>(to, marker->m60, size);
         dir = to - from;
         scale = (dir.Length_unk() - 4.0f) / 50.0f;
-        scale = fn_800F8524(&scale, &marker->m6C, size);
+        scale = fn_800F8524(scale, marker->m6C, size);
         dir.Normalize_unk();
         rot = dir.ToRotation_unk();
         LineEnds_unk seg;
@@ -1846,8 +1846,8 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
 extern "C" inline atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t) {
     return (b - a) * t + a;
 }
-extern "C" inline float fn_800F8524(const float* a, const float* b, float t) {
-    return t * (*b - *a) + *a;
+extern "C" inline float fn_800F8524(const float& a, const float& b, float t) {
+    return t * (b - a) + a;
 }
 // inferred: weak copy 0x800F8538; name invented
 inline BattleMarker_unk* BattleMarkers_unk::fn_800F8538(int i) {

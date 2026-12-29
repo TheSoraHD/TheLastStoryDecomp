@@ -5,6 +5,7 @@
 #include "atn/RenderSetting_unk.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "game/Em309Ghoul.h"
+#include "game/WeakAccessors_unk.h"
 #include "game/GameTask.h"
 #include "atn/Keyboard.h"
 #include "atn/Camera_unk.h"
@@ -57,10 +58,10 @@ inline unsigned int ColorU32_unk(const Color4f_unk& c) {
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
-extern "C" inline CharaManager<PlayerTask>* fn_8000D9E8() {
+extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
-extern "C" inline CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr) {
+extern "C" inline CharaTask* fn_802A36B0(PlayerManager* mgr) {
     return mgr->mHead;
 }
 // inferred: length in the xz plane (weak copy 0x801C3910)

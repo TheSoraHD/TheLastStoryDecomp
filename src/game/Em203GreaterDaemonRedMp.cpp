@@ -1,4 +1,5 @@
 #include "game/EnemyManager.h"
+#include "game/WeakAccessors_unk.h"
 #include "atn/ReleaseAssert_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/EffectManager.h"
@@ -73,7 +74,6 @@ struct RedBlur_unk {
 };
 // codegen: weak copies of other files, called out of line
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v);
-extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 // inferred: length in the xz plane (weak copy 0x801C3910, as in chr/ControlMoveCursor.cpp)
 static inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
@@ -110,8 +110,6 @@ inline void Em203GreaterDaemonRedMp::ToIdle_unk() {
     lbl_8087F3C0->fn_80239DAC(this, -2, 1);
 }
 
-// inferred: enemy manager (not inlined here)
-extern "C" EnemyManager* fn_801A03E0();
 
 Em203GreaterDaemonRedMp::Em203GreaterDaemonRedMp(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14D8(0), m14DC(0), m14E0(0), m14E4(2), m14E8(0), m14EC(0),
@@ -1310,7 +1308,7 @@ void Em203GreaterDaemonRedMp::fn_802A35B0(int kind) {
 }
 
 // inferred: first player of the manager (0x802A36B0, as in gmk/Cannonball.cpp)
-extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr) {
+extern "C" CharaTask* fn_802A36B0(PlayerManager* mgr) {
     return mgr->mHead;
 }
 
@@ -1389,14 +1387,11 @@ int Em203GreaterDaemonRedMp::fn_802A3D6C(HitInfo_unk* skill) {
 }
 
 // codegen: weak copies called out of line here (the function is over the inline budget)
-extern "C" CharaManager<PlayerTask>* fn_8000D9E8();
-extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr);
-extern "C" EnemyTask* fn_801A03EC(EnemyTask* enemy);            // inferred: next enemy
 BattleTask* fn_8013A194(); // inferred: bullet manager (lbl_8087F048)
 
 // inferred: next EnemyTask link used by the daemon's homing target search.
-extern "C" inline EnemyTask* fn_802A4094(EnemyTask* enemy) {
-    return enemy->mNext;
+extern "C" inline CharaTask* fn_802A4094(CharaTask* enemy) {
+    return static_cast<PlayerTask*>(enemy)->mNext;
 }
 
 // inferred: random value between min and max (used by fn_802A3D80)
@@ -1439,9 +1434,9 @@ void Em203GreaterDaemonRedMp::fn_802A3D80(int single) {
     GetCount_unk((CharaManager<EnemyTask>*)fn_8000D9E8());
     std::vector<EnemyTask*> targets;
     if (single != 0) {
-        targets.push_back((EnemyTask*)((PlayerManager*)fn_8000D9E8())->GetHead_unk());
+        targets.push_back((EnemyTask*)fn_8000D9E8()->GetHead_unk());
     } else {
-        for (EnemyTask* p = (EnemyTask*)fn_802A36B0(fn_8000D9E8()); p != 0; p = fn_802A4094(p)) {
+        for (EnemyTask* p = (EnemyTask*)fn_802A36B0(fn_8000D9E8()); p != 0; p = (EnemyTask*)fn_802A4094(p)) {
             if (p->CanAct_unk()) {
                 targets.push_back(p);
             }
@@ -1570,7 +1565,7 @@ void Em203GreaterDaemonRedMp::vfFC() {
 void Em203GreaterDaemonRedMp::vf100(int state) {}
 
 // inferred: player manager accessors (weak copies 0x8000D9E8 and 0x802A36B0, as in gmk/Cannonball.cpp)
-extern "C" inline CharaManager<PlayerTask>* fn_8000D9E8() {
+extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
 

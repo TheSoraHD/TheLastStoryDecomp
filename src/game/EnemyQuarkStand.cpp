@@ -65,7 +65,6 @@ extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* mo
 // the inline budget (names kept)
 // codegen: more weak copies of small inline helpers called out of line by vf10 (names kept)
 extern "C" float fn_8029F3AC(CharaStatus* status);               // inferred: hit point ratio
-extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr); // inferred: first player
 
 // inferred: inline constructors of the helper members (weak copies 0x8034585C-0x803458E0)
 inline QuarkStandState_unk::QuarkStandState_unk()
@@ -840,7 +839,7 @@ void EnemyQuarkStand::fn_80348FF4() {
                 bullet->fn_8010EE78(&shot, &pos, &m1654, this, m590, 0, -1.0f);
             }
             float t = QS_MAX_unk(0.0f, QS_MIN_unk(1.0f, (mMotion.GetMotionFrame(0) - 60.0f) / 20.0f));
-            float dist = fn_800F8524(&sBurstNear_unk, &sBurstFar_unk, t);
+            float dist = fn_800F8524(sBurstNear_unk, sBurstFar_unk, t);
             atn::Vector3 at = mPos + fn_8014052C() * dist;
             if (!m181C.full()) {
                 QuarkShot_unk item;

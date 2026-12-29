@@ -18,6 +18,7 @@
 #include <stdlib.h>
 #include "game/WeakAccessors_unk.h"
 #include "game/AimResult_unk.h"
+#include "game/BattleEfp_unk.h"
 
 namespace std {
 // inferred: the destroy loop of the strings with the size and the data in locals (same form as game/MapPartsArea.cpp;
@@ -4864,8 +4865,6 @@ void GameEventScript::fn_803A49F4(ScriptResult_unk& result, const ScriptCmd_unk*
 }
 
 extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id` (game/BattleTask.cpp)
-extern "C" atn::EfpFile* fn_800EFC64(int id); // inferred: effect of a skill
-extern "C" atn::EfpFile* fn_800EFDA0(int id); // inferred: skill effect of row `id`
 
 // inferred: the member can be hit by a script skill (name invented)
 static inline bool IsTargetable_unk(CharaTask* chara) {

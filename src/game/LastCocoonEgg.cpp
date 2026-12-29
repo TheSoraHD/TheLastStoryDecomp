@@ -3,6 +3,7 @@
 #include "atn/ReleaseAssert_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/LastCocoonEgg.h"
+#include "game/WeakAccessors_unk.h"
 #include "atn/RenderReset_unk.h"
 #include "game/PopupTask.h"
 #include "game/CharaManager.h"
@@ -87,18 +88,16 @@ LastCocoonEgg::LastCocoonEgg(atn::Task* parent, EnemyInfo_unk* info)
 
 LastCocoonEgg::~LastCocoonEgg() {}
 
-extern "C" GameTask* fn_80121F00();
 // inferred: weak copies of other files (as in game/TacView.cpp and game/EnemyQuarkSecond.cpp)
-extern "C" inline CharaManager<PlayerTask>* fn_8000D9E8() {
+extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
-extern "C" inline CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr) {
+extern "C" inline CharaTask* fn_802A36B0(PlayerManager* mgr) {
     return mgr->mHead;
 }
 extern "C" inline CharaTask* fn_802A4094(CharaTask* chara) {
     return ((PlayerTask*)chara)->mNext;
 }
-extern "C" atn::RenderConfig* fn_802F0990();                // inferred: returns lbl_8087EFA8
 // inferred: as in game/GameTask.cpp
 inline ColorMatrixParam_unk* atn::RenderConfig::GetColorMatrix_unk() {
     return &m324;

@@ -37,7 +37,6 @@
 #include "game/EnemySteps_unk.h"
 #include "game/CharaFlags_unk.h"
 #include "game/SpecialEnemyBase.h"
-// inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 
 // inferred: sounds of the spider
 static const char* const sSe_unk[3] = {"SE_EM202_008", "SE_EM202_002", "SE_DG001_014"};

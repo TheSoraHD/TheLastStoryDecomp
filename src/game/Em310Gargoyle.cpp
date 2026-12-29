@@ -21,6 +21,7 @@
 #include "game/FieldHelpers_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "math/VecAssign_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 // inferred: per type data, indexed by type - 0x385
 // inferred: data of each type (.data of this unit; the offsets mOfs are zero in the original, so they are left out)
@@ -155,7 +156,6 @@ extern "C" inline atn::Vector3 fn_8028AC70(const atn::Vector3& p0, const atn::Ve
     return (p0 * (-t3 + 2.0f * t2 - t) + p1 * (3.0f * t3 - 5.0f * t2 + 2.0f) + p2 * (-3.0f * t3 + 4.0f * t2 + t) +
             p3 * (t3 - t2)) * 0.5f;
 }
-extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
 #include "game/U16Table_unk.h"
 // inferred: fn_8010A308 moves a hit capsule (as in game/EnemySeaLizerd.cpp)
 // inferred: wraps an angle to [-180, 180] (0x802A7910 of game/Em204Mulue.cpp; constants not in this pool)
@@ -167,8 +167,8 @@ BattleTask* fn_8013A194();
 extern "C" inline EnemyManager* fn_801A03E0() {
     return EnemyManager::sInstance;
 }
-extern "C" inline CharaTask* fn_801A03EC(CharaTask* chara) {
-    return ((EnemyTask*)chara)->mNext;
+extern "C" inline EnemyTask* fn_801A03EC(EnemyTask* chara) {
+    return chara->mNext;
 }
 // inferred: accessor of the control data (weak copy 0x800F530C)
 // inferred: length in the xz plane (weak copy 0x801C3910, as in game/Em203GreaterDaemon.cpp)
@@ -446,7 +446,7 @@ void Em310Gargoyle::fn_8030B74C(const atn::Vector3* points, float t) {
     float rc = c.ToRotation_unk().y;
     float d1 = atn::WrapAngle_unk(rb - ra);
     float d2 = atn::WrapAngle_unk(rc - rb);
-    float bank = -fn_800F8524(&d1, &d2, t);
+    float bank = -fn_800F8524(d1, d2, t);
     bank *= 0.8f;
     bank += m15D0;
     m15D0 *= 0.8f;
@@ -595,7 +595,7 @@ void Em310Gargoyle::fn_8030C490() {
             atn::Vector3 rot(mRot.x, mRot.y + 45.0f, mRot.z);
             atn::Matrix3x4 m = fn_8030CA38(mRot);
             int count = -3;
-            for (CharaTask* chara = fn_801A03E0()->fn_801A0408(); chara != 0; chara = fn_801A03EC(chara)) {
+            for (EnemyTask* chara = fn_801A03E0()->fn_801A0408(); chara != 0; chara = fn_801A03EC(chara)) {
                 if (chara->CanAct_unk() && chara->fn_800F530C()->mC0 != 0) {
                     count++;
                 }

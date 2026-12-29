@@ -615,7 +615,7 @@ void NewCampTask::fn_8052D468() {
         m1208 = *mCamera.GetTarget_unk();
     } else {
         if (m12AC == 1) {
-            m12D0 = fn_800F8524(&m12D0, &sCamPathEnd_unk, 0.3f);
+            m12D0 = fn_800F8524(m12D0, sCamPathEnd_unk, 0.3f);
             m12EC = m12B0.GetPos_unk(m12D0);
             m12F8 = m12B0.GetPos_unk(m12D0);
         } else {

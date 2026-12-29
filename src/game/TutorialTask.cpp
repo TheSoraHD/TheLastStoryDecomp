@@ -303,12 +303,12 @@ void TutorialTask::vf10() {
             float lenA;
             float lenB = dir.Length_unk();
             lenA = camDir.Length_unk();
-            atn::Vector3 back(0.0f, 0.0f, fn_800F8524(&lenA, &lenB, rate));
+            atn::Vector3 back(0.0f, 0.0f, fn_800F8524(lenA, lenB, rate));
             back.fn_80011410(atn::Matrix3x4::fn_80147A08(qd));
             target = atn::Lerp_unk<atn::Vector3>(*mCamera.GetTarget_unk(), base + target, rate);
             pos = target - back;
             float fovy = mCamera.GetFovy_unk();
-            float f = fn_800F8524(&fovy, &page->mFovy, rate);
+            float f = fn_800F8524(fovy, page->mFovy, rate);
             mCamera2.SetPosition(pos);
             mCamera2.SetTarget_unk(target);
             mCamera2.fn_8037F688(f);

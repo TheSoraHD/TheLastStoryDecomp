@@ -4,6 +4,7 @@
 #include "atn/D2A_Data.h"
 #include "db/BulletParam_unk.h"
 #include "game/ChaseManager.h"
+#include "game/WeakAccessors_unk.h"
 #include "db/ItemParam_unk.h"
 #include "atn/EffectManager.h"
 #include "Event/Manager.h"
@@ -1372,7 +1373,6 @@ inline atn::Camera* GameCamera::GetCamera_unk() {
 inline int GameCamera::GetMode_unk() const {
     return m7FC;
 }
-extern "C" GameTask* fn_80121F00();                               // inferred: returns lbl_8087F430
 
 extern "C" MP::Manager2* fn_800F7F90();                                 // inferred: returns lbl_8087F610
 
@@ -1380,7 +1380,6 @@ extern "C" MP::Manager2* fn_800F7F90();                                 // infer
 inline GameConfigUI_unk* GameConfig_unk::GetFlags_unk() {
     return &mUI;
 }
-extern "C" GameConfig_unk* fn_800F52F8();        // inferred: returns lbl_8087F0A8
 inline SetConfig* GetSetConfig_unk() {
     return SetConfig::sInstance;
 }
@@ -1390,19 +1389,11 @@ inline Pad_unk* GetPad_unk() {
 
 // inferred: other managers
 extern "C" Event::Manager* fn_8000DB1C();                   // inferred: returns lbl_8087F540
-extern "C" CharaManager<PlayerTask>* fn_8000D9E8();         // inferred: returns lbl_8087F8A0
-extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr); // inferred: first character
-extern "C" CharaTask* fn_802A4094(CharaTask* chara);        // inferred: next character (+0x14AC)
-extern "C" EnemyManager* fn_801A03E0();                     // inferred: EnemyManager::sInstance
-extern "C" CharaTask* fn_801A03EC(CharaTask* chara);        // inferred: next enemy (+0x14AC)
-extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 extern "C" FriendManager* fn_80323C2C();                    // inferred: FriendManager::sInstance
 extern "C" int fn_80267B20(CharaTask* chara);               // inferred: returns m55C
-extern "C" int fn_80267B28(CharaTask* chara);               // inferred: returns m560
 #include "chr/ControlWallUp.h"
 // inferred: control of the leader (chara + 0xF80; the aim of the bow is chr::ControlWallUp)
 extern "C" chr::ControlBase* fn_80318F90(CharaTask* chara);
-extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
 // inferred: ends of the lerp of the aim step (fn_800F8524; .sdata of this unit, values of the original)
 extern "C" float lbl_8087DEE8 = -0.25f;
 extern "C" float lbl_8087DEEC = -1.0f;
@@ -1612,7 +1603,7 @@ void GameUI::fn_803D2A6C() {
         float enemyDist;
         float playerDist;
         bool changed2;
-        CharaTask* leader = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
+        CharaTask* leader = fn_8000D9E8()->GetHead_unk();
         GameCamera* input = fn_80121F00()->fn_80122550();
         if (resultShown) {
             fn_803E4100();
@@ -1639,7 +1630,7 @@ void GameUI::fn_803D2A6C() {
                 if (fn_80267B20(leader) == 6 && fn_80267B28(leader) == 0x1C) {
                     rate = 0.0f;
                 }
-                float step = fn_800F8524(&lbl_8087DEE8, &lbl_8087DEEC, 0.5f * (rate * rate + rate)) - m4C;
+                float step = fn_800F8524(lbl_8087DEE8, lbl_8087DEEC, 0.5f * (rate * rate + rate)) - m4C;
                 if (step > 0.0f) {
                     step = step < 0.05f * (fn_802F0990())->fn_802F0988() ? step : 0.05f * (fn_802F0990())->fn_802F0988();
                     m4C += step;
@@ -1666,7 +1657,7 @@ void GameUI::fn_803D2A6C() {
             float nearest = 1e16f;
             unsigned int nearestIndex = 0;
             if (leader->fn_80179FA8()) {
-                for (CharaTask* c = (fn_801A03E0())->fn_801A0408(); c != 0; c = fn_801A03EC(c)) {
+                for (EnemyTask* c = fn_801A03E0()->fn_801A0408(); c != 0; c = fn_801A03EC(c)) {
                     if (m85C.full()) {
                         break;
                     }
@@ -1721,7 +1712,7 @@ void GameUI::fn_803D2A6C() {
                         float rot = fn_80121F00()->fn_80122550()->GetCamera_unk()->GetRot_unk()->y - dir.y;
                         rot = fn_802A7910(fn_802A7964(rot));
                         float cur = ((atn::D2A_Anim_unk<1>*)m870->GetTrack_unk("stickRot"))->GetValue_unk(0, 0);
-                        rot = fn_800F8524(&cur, &rot, 0.25f);
+                        rot = fn_800F8524(cur, rot, 0.25f);
                         m870->SetLayoutValue_unk("stickRot", rot);
                     }
                     break;
@@ -1835,11 +1826,11 @@ void GameUI::fn_803D2A6C() {
                     aim->SetTarget_unk(0);
                     atn::Vector3 base(leader->GetF60_unk()[1]);
                     FixedArray_unk<GameUITarget_unk, 5> targets;
-                    for (CharaTask* c = (fn_801A03E0())->fn_801A0408(); c != 0; c = fn_801A03EC(c)) {
+                    for (EnemyTask* c = fn_801A03E0()->fn_801A0408(); c != 0; c = fn_801A03EC(c)) {
                         if (c->CanAct_unk()) {
                             atn::Vector3 pos;
                             if (c->vfB0(&pos)) {
-                                targets.PushBack_unk(MakeTarget_unk(pos, c));
+                                targets.PushBack_unk(MakeTarget_unk<CharaTask>(pos, c));
                             }
                             if (targets.full()) {
                                 break;
@@ -1929,7 +1920,7 @@ void GameUI::fn_803D2A6C() {
             // inferred: gauge over the leader
             atn::Vector3 head;
             atn::Vector3 headScreen;
-            CharaTask* player = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
+            CharaTask* player = fn_8000D9E8()->GetHead_unk();
             MtxPtr mtx = player->GetModel_unk()->GetNodeMtx_unk("head");
             head = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : (player->GetColli_unk())->fn_80315644()->mEnd;
             head.y += 5.0f;
@@ -2038,7 +2029,7 @@ void GameUI::fn_803D2A6C() {
             // inferred: gauges of the bosses
             if (input->GetMode_unk() != 6) {
                 int n = 0;
-                for (CharaTask* c = (fn_801A03E0())->fn_801A0408(); c != 0; c = fn_801A03EC(c)) {
+                for (EnemyTask* c = fn_801A03E0()->fn_801A0408(); c != 0; c = fn_801A03EC(c)) {
                     CharaStatus* st = c->GetStatus_unk();
                     float hp = st->m04;
                     float rate = hp / (float)st->mParamB.m84;
@@ -2434,8 +2425,8 @@ void GameUI::fn_803D2A6C() {
             // inferred: gauges over the nearest characters
             if (GetSetConfig_unk() == 0 || GetSetConfig_unk()->GetBattleDraw_unk()[1] != 0) {
                 atn::Vector3 base;
-                if (((PlayerManager*)fn_8000D9E8())->GetHead_unk() != 0) {
-                    base = *((PlayerManager*)fn_8000D9E8())->GetHead_unk()->fn_8013C38C();
+                if (fn_8000D9E8()->GetHead_unk() != 0) {
+                    base = *fn_8000D9E8()->GetHead_unk()->fn_8013C38C();
                 }
                 float dist[8];
                 CharaTask* nearChara[8];
@@ -2445,7 +2436,7 @@ void GameUI::fn_803D2A6C() {
                     dist[i] = limit;
                     nearChara[i] = 0;
                 }
-                for (CharaTask* c = (fn_801A03E0())->fn_801A0408(); c != 0; c = fn_801A03EC(c)) {
+                for (EnemyTask* c = fn_801A03E0()->fn_801A0408(); c != 0; c = fn_801A03EC(c)) {
                     if (!c->GetStatus_unk()->fn_80139F4C() && c->CanAct_unk() && !c->GetFlag54C13_unk() &&
                         c->fn_800F530C()->mC0 != 0 && c->GetFlag26_unk() && !c->GetFlag22_unk() &&
                         (fn_800F7F90() == 0 || !(fn_800F7F90())->fn_804EB010(c))) {
@@ -2584,7 +2575,7 @@ void GameUI::fn_803D2A6C() {
                     }
                 }
                 if (fn_800F7F90() != 0) {
-                    for (CharaTask* c = (fn_801A03E0())->fn_801A0408(); c != 0; c = fn_801A03EC(c)) {
+                    for (EnemyTask* c = fn_801A03E0()->fn_801A0408(); c != 0; c = fn_801A03EC(c)) {
                         if ((fn_800F7F90())->fn_804EB7C4(c) && (fn_800F7F90())->fn_804EB010(c) && !c->GetFlag54C13_unk() &&
                             c->fn_80139EFC() && !c->IsFrozen_unk()) {
                             hips = ((atn::Matrix3x4*)c->GetModel_unk()->GetNodeMtx_unk("hips"))->GetTrans_unk();
@@ -2680,7 +2671,7 @@ void GameUI::fn_803D2A6C() {
             // inferred: item notices over the leader
             if (mDB8 != 0 && !mDB8->IsEnd_unk()) {
                 mDB8->MeltTask();
-                CharaTask* p = fn_8000D9E8() != 0 ? ((PlayerManager*)fn_8000D9E8())->GetHead_unk() : 0;
+                CharaTask* p = fn_8000D9E8() != 0 ? fn_8000D9E8()->GetHead_unk() : 0;
                 if (p != 0) {
                     atn::Vector3 pos = *p->fn_8013C38C() + atn::Vector3(0.0f, 20.0f, 0.0f);
                     if (p->GetPart648_unk() != 0 && p->fn_801479D8()) {
@@ -2695,7 +2686,7 @@ void GameUI::fn_803D2A6C() {
             }
             if (mDBC != 0 && !mDBC->IsEnd_unk()) {
                 mDBC->MeltTask();
-                CharaTask* p = fn_8000D9E8() != 0 ? ((PlayerManager*)fn_8000D9E8())->GetHead_unk() : 0;
+                CharaTask* p = fn_8000D9E8() != 0 ? fn_8000D9E8()->GetHead_unk() : 0;
                 if (p != 0) {
                     atn::Vector3 screen =
                         fn_8008B964()->GetScreenPosition(*p->fn_8013C38C() + atn::Vector3(0.0f, 20.0f, 0.0f));

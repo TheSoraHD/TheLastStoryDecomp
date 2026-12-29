@@ -45,6 +45,7 @@
 #include "game/ShowMessage_unk.h"
 #include "game/EnemyCsv_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 // inferred: default command of fn_802DC8B0 (first object of .data)
 static KrakenCommand_unk sDefaultCommand_unk = {8, 0};
@@ -73,8 +74,6 @@ static int fn_802D73E4(const char* name) {
     return -1;
 }
 
-extern "C" GameTask* fn_80121F00();
-extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 // inferred: element `i` of a vector (weak copy 0x802D8B6C, emitted after its definition below vf0C); name invented
 template <class T>
 T* At_unk(std::vector<T>* v, unsigned int i);

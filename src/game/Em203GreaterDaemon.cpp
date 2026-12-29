@@ -679,7 +679,7 @@ void Em203GreaterDaemon::fn_8028AA38(const atn::Vector3* points, float t) {
     float rc = c.ToRotation_unk().y;
     float d1 = atn::WrapAngle_unk(rb - ra);
     float d2 = atn::WrapAngle_unk(rc - rb);
-    float bank = fn_800F8524(&d1, &d2, t) * 0.8f; // inferred: not used here (Em310Gargoyle::fn_8030B74C turns with it)
+    float bank = fn_800F8524(d1, d2, t) * 0.8f; // inferred: not used here (Em310Gargoyle::fn_8030B74C turns with it)
     if (m58C == 7) {
         mRot.y = atn::WrapAngle_unk((m1978 - mPos).ToRotation_unk().y) - 1.5707964f;
     } else {
@@ -1057,7 +1057,7 @@ void Em203GreaterDaemon::fn_8028CB38() {
         if (m154C != 0) {
             float t = (mMotion.GetMotionFrame(0) - 75.0f) / 75.0f;
             atn::Vector3 dir(0.0f, -1.0f, 0.0f);
-            dir.fn_80011410(fn_8028CFB0(atn::DegToRad_unk(fn_800F8524(&lbl_8087DC38, &lbl_8087DC3C, t))));
+            dir.fn_80011410(fn_8028CFB0(atn::DegToRad_unk(fn_800F8524(lbl_8087DC38, lbl_8087DC3C, t))));
             dir.fn_80011410(fn_800109E0(mRot));
             m1580 = fn_800109E0(dir.ToRotation_unk());
             MtxPtr neck = mMotion.GetNodeMtx_unk("chin");

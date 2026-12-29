@@ -872,7 +872,7 @@ void EventCamera_unk::fn_801162A4(int arg) {
     if (padControl) {
         atn::Vector2_unk ang;
         float k = MAX(0.0f, MIN(1.0f, (GetFovy_unk() - atn::DegToRad_unk(15.0f)) / atn::DegToRad_unk(25.0f)));
-        float scale = fn_800F8524(&sZoomMin, &sZoomMax, k);
+        float scale = fn_800F8524(sZoomMin, sZoomMax, k);
         ang.x = scale * (m648 * atn::DegToRad_unk(8.0f));
         ang.y = scale * (m644 * atn::DegToRad_unk(8.0f));
         atn::Vector3 pos(*GetPosition_unk());
@@ -897,7 +897,7 @@ void EventCamera_unk::fn_801162A4(int arg) {
         float fovy2;
         float fovy = GetFovy_unk();
         fovy2 = m444.GetFovy_unk();
-        SetFovy_unk(fn_800F8524(&fovy2, &fovy, t));
+        SetFovy_unk(fn_800F8524(fovy2, fovy, t));
     }
     fn_8004B378();
     if (arg && !IsFlag1_unk()) {

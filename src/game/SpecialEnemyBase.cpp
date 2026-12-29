@@ -84,7 +84,6 @@
 namespace atn {
 }
 typedef atn::Camera Camera_unk;
-// inferred: segment against sphere test; the segment is the camera eye and its point at 800 (contiguous in the original)
 
 // inferred: reference to a flag of the data files ("G" = global flag, else event flag); names invented
 // inferred: half size of the mark (passed to GameUI::fn_803E3050) and its screen center

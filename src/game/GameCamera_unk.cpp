@@ -37,6 +37,7 @@
 #include "std/stdio_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/WeakAccessors_unk.h"
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 struct ColliManager_unk;
@@ -3589,8 +3590,6 @@ extern "C" inline ChaseManager* fn_803903C4() {
     return lbl_8087F098;
 }
 // inferred: settings (lbl_8087F0A8) and field (lbl_8087F430) accessors of other files
-extern "C" GameConfig_unk* fn_800F52F8(); // inferred: returns lbl_8087F0A8
-extern "C" GameTask* fn_80121F00(); // inferred: returns lbl_8087F430
 
 inline void GameCamera::fn_80390374() {
     fn_80389838(m804);

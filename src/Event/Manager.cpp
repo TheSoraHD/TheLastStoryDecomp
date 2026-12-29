@@ -631,7 +631,7 @@ void SceneSetting_unk::fn_8047CB74(atn::Scene* scene, float t) {
     *scene->fn_8047C778() = atn::Lerp_unk(m3C, *scene->fn_8047C778(), t);
     scene->fn_8047C780()->mColor = atn::Lerp_unk(mGodRay.mColor, scene->fn_8047C780()->mColor, t);
     scene->fn_8047C780()->mPos = atn::Lerp_unk<atn::Vector3>(mGodRay.mPos, scene->fn_8047C780()->mPos, t);
-    scene->fn_8047C780()->mRadialScale = fn_800F8524(&mGodRay.mRadialScale, &scene->fn_8047C780()->mRadialScale, t);
+    scene->fn_8047C780()->mRadialScale = fn_800F8524(mGodRay.mRadialScale, scene->fn_8047C780()->mRadialScale, t);
     *scene->fn_8047C7D4() = mShadow;
     for (unsigned int i = 0; i < 4; i++) {
         scene->fn_8047C7DC()->mRows[i] = atn::Lerp_unk(mColorMatrix.mRows[i], scene->fn_8047C7DC()->mRows[i], t);

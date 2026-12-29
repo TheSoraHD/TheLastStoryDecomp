@@ -1023,7 +1023,6 @@ void Em206EggMonster::vf54() {
     }
 }
 
-// inferred: segment against sphere test; the segment is the camera eye and its point at 800 (contiguous in the original)
 
 #include "game/AimResult_unk.h"
 

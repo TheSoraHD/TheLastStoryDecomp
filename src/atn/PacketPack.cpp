@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include "atn/SoundRef.h"
 #include "atn/Pad_unk.h"
+#include "game/BattleEfp_unk.h"
 
 // inferred: reallocation of the push_back of the listeners of the characters (constructor of MP::Manager2). Declared before
 // MP/Manager2.h and defined at the end of the file: the "Memory allocation failure" literal of the listeners (0x80791748) is then
@@ -48,6 +49,7 @@ public:
 #include "atn/Model_unk.h"
 #include "atn/Keyboard.h"
 #include "game/CharaTask.h"
+#include "game/WeakAccessors_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/GameTask.h"
 
@@ -696,11 +698,8 @@ static inline bool PPAddRequestM_unk(unsigned char a, int b, unsigned char c) {
 static inline MpFriendList_unk* PPFriendList_unk() {
     return &lbl_8087F628->mFriendList;
 }
-extern "C" void fn_8026607C(void* mgr, void* efp, void* owner, int arg);
-extern "C" void fn_800F7FA8(void* mgr, void* owner, int id);
-extern "C" atn::RenderConfig* fn_802F0990();
 extern "C" atn::Task* fn_8036635C();
-extern "C" inline void* fn_8000D9E8() {
+extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
 #include "db/WeaponParam_unk.h"
@@ -2290,7 +2289,7 @@ void MP::Manager2::vf10() {
         if (mgr->fn_804DF404() == 0) {
             PPPlayer_unk* own = mgr->fn_804EB870();
             if (own != 0) {
-                own->mRef.mChara = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
+                own->mRef.mChara = fn_8000D9E8()->GetHead_unk();
                 own->mRef.mChara->fn_804D63A8(1);
                 own->mFlags.m27 = 1;
             }
@@ -2568,7 +2567,7 @@ void MP::Manager2::vf10() {
                 mgr->fn_804DA48C(6);
                 mgr->m9768 = 1;
             }
-            if (((PlayerManager*)fn_8000D9E8()) != 0 && mgr->fn_804FB968(((PlayerManager*)fn_8000D9E8())->GetHead_unk()) != 0) {
+            if (fn_8000D9E8() != 0 && mgr->fn_804FB968(fn_8000D9E8()->GetHead_unk()) != 0) {
                 mgr->m99F0[3] = 1;
             }
             break;
@@ -5604,7 +5603,7 @@ struct PPPlayerInfo_unk {
 
 // inferred: the main character
 static inline CharaTask* PPHead_unk() {
-    return ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
+    return fn_8000D9E8()->GetHead_unk();
 }
 // inferred: sends the state of the own player (message 0x1015), of the team players of this machine and of the
 // characters of the list (message 0x101C)
@@ -5694,7 +5693,7 @@ struct PPMsgSpecialFull_unk {
 // machine (0x101A) and of the character list (0x101A, or 0x101B with the state of the special enemies)
 void PPManager2_unk::fn_804E7628() {
     fn_804EB870();
-    CharaTask* own = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
+    CharaTask* own = fn_8000D9E8()->GetHead_unk();
     {
         NetMsgI_unk<PPMsgCharaFull_unk> msg(0x1014);
         PPMsgCharaFull_unk* data = &msg.mData;
@@ -5771,7 +5770,7 @@ void PPManager2_unk::fn_804E7628() {
 // Over the inline budget as in the original (the padded fn_804E80C8): every accessor is called with bl.
 void PPManager2_unk::fn_804E7AC0() {
     fn_804EB870();
-    CharaTask* own = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
+    CharaTask* own = fn_8000D9E8()->GetHead_unk();
     const int slot = fn_804CF424(own->GetModel_unk());
     if (own->GetModel_unk()->fn_80139F2C(slot) >= 0) {
         PPNetMsg_unk<PPCharaState_unk, 0x35> msg(0x1017);
@@ -7573,7 +7572,6 @@ static inline CharaTask* GetHitChara_unk(PPManager2_unk* mgr, const PPMsgCharaRe
 }
 
 #include "game/Bullet.h"
-extern "C" atn::EffFile* fn_800EFD04(int id); // inferred: effect resources of a bullet (as gmk/BulletPoint.cpp)
 
 // inferred: half float of the messages (inverse of PackHalf_unk; 0 stays 0; as FromHalf_unk of game/ReplayBuffer)
 inline float UnpackHalf_unk(short h) {

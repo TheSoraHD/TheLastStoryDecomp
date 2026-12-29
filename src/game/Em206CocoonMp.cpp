@@ -296,7 +296,6 @@ void Em206CocoonMp::vf100(int state) {
 
 // codegen: helpers of the target lists, weak copies of game/Em203GreaterDaemonRedMp.cpp (called out of line
 // here: the function is over the inline budget)
-extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr);   // inferred: first player
 // inferred: the list of candidates is a std::vector<EnemyTask*>; its constructor is the weak copy 0x802A4170 and
 // its destructor the one named __dt__18NecroPlaceList_unkFv in symbols.txt (names of the relocations differ)
 extern "C" unsigned int fn_800E0AA8(const std::vector<EnemyTask*>* list); // inferred: size
@@ -313,7 +312,7 @@ extern "C" inline bool fn_800E0AB0(const std::vector<EnemyTask*>* list) {
 void Em206CocoonMp::vf104() {
     m14E0++;
     if (mC58.mC4 == 0) {
-        mC58.mC4 = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
+        mC58.mC4 = fn_8000D9E8()->GetHead_unk();
     }
     if (mC58.mC0 == 0 || mC58.mC4 == 0) {
         if (m58C == 2) {

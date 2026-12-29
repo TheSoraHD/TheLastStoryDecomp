@@ -3,6 +3,7 @@
 
 #include "atn/EfpHandle_unk.h"
 #include "atn/LH_Xsca.h"
+#include "atn/ResLoader_unk.h"
 
 #include "db/BattleEffSeTable_unk.h"
 // inferred: loaded resources of one row (0x48 bytes)

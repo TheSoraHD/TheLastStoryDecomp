@@ -1,4 +1,6 @@
 #include "game/GameConfig_unk.h"
+#include "game/PlayerManager.h"
+#include "game/WeakAccessors_unk.h"
 #include "game/EnemyManager.h"
 #include "atn/SoundManager.h"
 #include "atn/EffectManager.h"
@@ -24,11 +26,7 @@
 extern "C" GameConfig_unk* fn_800F52F8();
 ColliManager_unk* fn_801404F8();
 extern "C" int fn_801A03F4(atn::ColliBase* obj); // inferred: the hit object is a character (chr/ControlStickByQuark.cpp)
-extern "C" float fn_801A03E8(const atn::Vector3* a, const atn::Vector3* b); // inferred: dot product
 // inferred: effect manager (class unknown)
-extern "C" atn::EffectManager* fn_800F7FA0();
-extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int id);
-extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, void* owner, int arg);
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int arg5, int arg6, int arg7, float scale);
 // inferred: random pitch (weak copy 0x80417E88)
@@ -74,7 +72,6 @@ inline void Collect_unk(ArrowTargets_unk& list, CharaManager<T>* manager) {
         }
     }
 }
-extern "C" CharaManager<PlayerTask>* fn_8000D9E8(); // inferred: player manager
 extern "C" EnemyManager* fn_801A03E0();  // inferred: enemy manager
 extern "C" GameTask* fn_80121F00();
 
@@ -207,7 +204,7 @@ void FlamingArrow::vf10() {
                 if (result.m38 != 0 && fn_801A03F4(result.m38) != 0) {
                     kind = 2;
                 } else {
-                    if (fn_801A03E8(&result.m28, &atn::Vector3(0.0f, 1.0f, 0.0f)) > 0.8660254f) {
+                    if (fn_801A03E8(result.m28, atn::Vector3(0.0f, 1.0f, 0.0f)) > 0.8660254f) {
                         kind = 0;
                     }
                 }
@@ -307,7 +304,7 @@ void FlamingArrow::vf10() {
     arrow->mModel.CalcMatrixStack(atn::ModelNodeCallback_unk(0));
     fn_80417F1C(&arrow->mModel, &atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
     fn_800F7FA8(fn_800F7FA0(), arrow, 0);
-    fn_8026607C(fn_800F7FA0(), &mEfpArrow, arrow, 1);
+    fn_8026607C(fn_800F7FA0(), &mEfpArrow, &arrow->mModel, 1);
 }
 
 void FlamingArrow::vf14() {
