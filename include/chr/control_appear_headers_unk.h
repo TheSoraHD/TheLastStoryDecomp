@@ -66,15 +66,7 @@
 #include "chr/ControlCharge.h"
 #include "MP/D2AMpMenuFriend.h"
 #include "game/LibraryTask.h"
-#include "MP/D2AMpMenuSetRule.h"
-#include "game/LastCocoonImago.h"
-#include "game/Em305VampireMp.h"
-#include "game/Em202Spider.h"
-#include "chr/ControlAttackBase.h"
-#include "game/MapManager.h"
-#include "gmk/AutomaticDoor.h"
-#include "gmk/CharaPathMove.h"
-#include "gmk/RandomItem.h"
-#include "atn/Layer2DBlur.h"
+#include "Event/PostSequence.h"
+#include "MP/D2AMpMenuCockpit.h"
 
 #endif
