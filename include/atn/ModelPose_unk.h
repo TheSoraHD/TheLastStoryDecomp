@@ -33,11 +33,11 @@ struct ModelJoint_unk {
     atn::Vector3 m58; // inferred: bounding box of the meshes of the joint (min, max; fn_8008EEDC)
     atn::Vector3 m64;
     int m70; // inferred: > 0 for the joints kept by atn::LoadModel (atn/LH_Model.cpp)
-    // inferred: bind pose by value (defined in atn/Model.cpp and atn/BoneCalc_unk.cpp, used by fn_80099010 and
+    // inferred: bind pose by value (used by fn_80099010 and
     // the joint walks); names invented
-    inline atn::Vector3 GetScale_unk() const;
-    inline atn::Vector3 GetRot_unk() const;
-    inline atn::Vector3 GetTrans_unk() const;
+    atn::Vector3 GetScale_unk() const { return m34; }
+    atn::Vector3 GetRot_unk() const { return m40; }
+    atn::Vector3 GetTrans_unk() const { return m4C; }
 };
 
 // inferred: node matrices block of the loaded model data (count at 0x10)

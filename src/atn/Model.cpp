@@ -60,19 +60,6 @@ inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& 
 #include "atn/ColliBase.h"
 #include "math/VecOps_unk.h"
 
-// inferred: members of the global struct ModelJoint_unk, outside namespace atn (standard C++)
-inline atn::Vector3 ModelJoint_unk::GetScale_unk() const {
-    return m34;
-}
-
-inline atn::Vector3 ModelJoint_unk::GetRot_unk() const {
-    return m40;
-}
-
-inline atn::Vector3 ModelJoint_unk::GetTrans_unk() const {
-    return m4C;
-}
-
 namespace atn {
 
 inline int RenderManager::GetPass_unk() const {
