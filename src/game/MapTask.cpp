@@ -26,6 +26,7 @@
 #include "game/MapPartsFactory.h"
 #include "atn/Plane_unk.h"
 #include "atn/Lerp_unk.h"
+#include "std/string_members.h"
 #include "atn/RenderReset_unk.h"
 
 // inferred: by-value operators of the 2D vector of the haze, used by Lerp_unk (as the ones of Vector2_unk in math/Vec.h)
@@ -1033,16 +1034,9 @@ void MapTask::fn_804A1D2C() {
     }
 }
 
-#include "std/string_members.h"
-
 // inferred: dead function (no caller; the linker drops it): "vector length error" of push_back is in the string pool
-// of the original right after the keys of the area file; name and body invented
+// of the original between "CMD_DELETE" and the errors of std::string, and no function of this file left in the .dol
+// calls a vector member; name and body invented
 void AddMapArea_unk(MapPartsArea* list, MapArea* area) {
     list->mAreas.push_back(area);
 }
-
-// inferred: weak copies of the original file (the linker keeps those of other units): only their error strings
-// are left, at the end of @stringBase0, in this order
-template void std::string::reserve(std::string::size_type);
-template std::string& std::string::do_replace(std::string::size_type pos, std::string::size_type n1, const char* j1,
-                                              const char* j2, std::random_access_iterator_tag tag);
