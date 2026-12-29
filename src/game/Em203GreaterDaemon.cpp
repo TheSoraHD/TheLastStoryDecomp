@@ -1,4 +1,6 @@
 #include "atn/Mindows_unk.h"
+#include "atn/ReleaseAssert_unk.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "db/CharaIdTable_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/EffectManager.h"
@@ -22,9 +24,6 @@
 #include "atn/TextTable_unk.h"
 
 // codegen: empty release assert (some state functions of the original are not auto-inlined)
-#define ASSERT_UNK(x) ((void)0)
-#define ASSERT10_UNK(x) ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x)
-#define ASSERT100_UNK(x) ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x)
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" int strcmp(const char* a, const char* b);
@@ -44,28 +43,8 @@ inline void SetCameraLookPos_unk(GameCamera& camera, const atn::Vector3& pos) {
 // it and calls every inline out of line, as the original (about 130-150 are needed; the original had
 // statements of its own somewhere in its inline candidates, docs/inlining.md R3)
 extern "C" inline void fn_8028CFB8(GameCamera* input, int frames, float a, float b) {
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0);
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
     input->mShake.mLength = frames;
     input->mShake.mWidth = a;
     input->mShake.mFrame = input->mShake.mFrame % 2;
@@ -111,9 +90,9 @@ extern "C" inline unsigned int fn_800E0AA8(const IntVector_unk* v) {
 // codegen: the empty asserts only count for the inline budget of fn_8028B47C (the original calls all its inline
 // functions out of line, docs/inlining.md R3)
 extern "C" inline bool fn_800E0AB0(const IntVector_unk* v) {
-    ASSERT100_UNK(v != 0); ASSERT100_UNK(v != 0); ASSERT100_UNK(v != 0); ASSERT100_UNK(v != 0); ASSERT100_UNK(v != 0);
-    ASSERT100_UNK(v != 0); ASSERT100_UNK(v != 0); ASSERT100_UNK(v != 0); ASSERT100_UNK(v != 0); ASSERT100_UNK(v != 0);
-    ASSERT100_UNK(v != 0); ASSERT100_UNK(v != 0);
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
     return v->mSize == 0;
 }
 // std::vector<int>::operator[] is emitted out of line here (weak copy 0x8028B74C, also called by
@@ -1613,12 +1592,12 @@ void Em203GreaterDaemon::fn_8028F1D0() {
 }
 // inferred: back to state 6 (idle in the air)
 void Em203GreaterDaemon::fn_8028F4AC() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
     ResetState_unk();
     m58C = 6;
     fn_8016E970(3);

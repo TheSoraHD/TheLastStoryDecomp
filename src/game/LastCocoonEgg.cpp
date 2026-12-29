@@ -1,4 +1,6 @@
 #include "atn/EffectManager.h"
+#include "atn/ReleaseAssert_unk.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/LastCocoonEgg.h"
 #include "atn/RenderReset_unk.h"
@@ -108,37 +110,10 @@ inline ColorMatrixParam_unk* atn::RenderConfig::GetColorMatrix_unk() {
 }
 // The original calls every inline helper of vf0C and vf10 out of line (over the inline budget, their weak
 // copies follow each function); these empty asserts in an accessor that each of them calls carry the missing cost.
-#define EGG_ASSERT_UNK(x) ((void)0)
 // inferred: bloom settings of the render settings (weak copy 0x80453DB4; name of the original unknown)
 extern "C" inline BloomParam_unk* fn_80453DB4(atn::RenderConfig* rs) {
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
-    EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
     return &rs->m054;
 }
 // inferred: the colours come from the constructor atn::Color(unsigned int) (0x800F8014)

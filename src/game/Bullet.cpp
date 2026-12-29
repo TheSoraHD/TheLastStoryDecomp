@@ -1,6 +1,8 @@
 // inferred file name: from the RTTI of Bullet (vtable 0x80779F10). The boot sequence task before it is
 // game/BootTask.cpp.
 #include "game/GameConfig_unk.h"
+#include "atn/ReleaseAssert_unk.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "db/BulletParam_unk.h"
 #include "math/VecAssign_unk.h"
 #include "atn/Segment_unk.h"
@@ -247,27 +249,15 @@ inline void atn::Matrix3x4::fn_8010F668() {
 
 // codegen: asserts of the debug build, empty in release: they only count for the inline budget (with them
 // Bullet::fn_8010F4BC goes over it and calls its helpers out of line, as the original)
-#define BULLET_ASSERT_UNK(x) ((void)0)
 inline void atn::Matrix3x4::Translate_unk(const Vector3& v) {
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     Mtx r;
     Mtx t;
     PSMTXTrans(t, v.x, v.y, v.z);

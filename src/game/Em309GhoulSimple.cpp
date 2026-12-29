@@ -1,4 +1,6 @@
 #include "game/GameTask.h"
+#include "atn/ReleaseAssert_unk.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "game/Em309GhoulSimple.h"
@@ -499,7 +501,6 @@ inline bool GhoulSlowed_unk(const unsigned int& flags) {
 
 // codegen: empty release asserts (rule of the autoinline threshold, as in game/Em309Ghoul.cpp): without them
 // vf108 is over the inlining budget and every helper is called
-#define GHOUL_ASSERT_UNK(x) ((void)0)
 
 // inferred: effect on a model at its origin (as in game/Em309Ghoul.cpp; name invented)
 static inline void GhoulEffect2_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
@@ -533,17 +534,12 @@ static inline void Turn_unk(atn::Vector3& d, const Mtx m, const atn::Vector3& v)
 // inferred: runs the current state (6 wait, 7 rest, 8 chase, 9-10 normal/long attack, 11 rolling attack, 12
 // knocked back, 13 thrust, 14 summon) and moves towards the rotation `rot`
 void Em309GhoulSimple::vf108() {
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     float frame;
     float dist = 0.0f;
     float speed = !GhoulSlowed_unk(mStatus.m0C) ? m153C : 0.8f;

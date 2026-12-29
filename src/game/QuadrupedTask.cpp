@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/LH_Motion.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
@@ -354,19 +355,11 @@ int QuadrupedTask::fn_80567424(CharaTask* target) {
 
 // codegen: release-mode assertions of fn_805675FC: the original calls every inline helper and AI state out of line (over
 // the inline budget) and these empty asserts carry the missing cost.
-#define QUAD_ASSERT_UNK(x) ((void)0)
-#define QUAD_ASSERT10_UNK                                                                                       \
-    QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0);         \
-    QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0)
 
 // inferred: moves the character with the AI state (mC58) or along the route
 void QuadrupedTask::fn_805675FC() {
-    QUAD_ASSERT10_UNK;
-    QUAD_ASSERT10_UNK;
-    QUAD_ASSERT10_UNK;
-    QUAD_ASSERT10_UNK;
-    QUAD_ASSERT10_UNK;
-    QUAD_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     atn::Vector3 rot(mRot);
     float speed = 0.0f;
     float scale = 1.0f;

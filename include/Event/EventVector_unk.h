@@ -9,6 +9,7 @@
 // Event/Sequence.cpp and Event/EventParser_unk.cpp (the only users of these two push_back): a template body
 // in std/vector.h takes @N labels in every unit that includes it. Names invented.
 
+#include "atn/ReleaseAssert_unk.h"
 #include "Event/Path.h"
 #include "Event/Actor.h"
 #include "Event/Sequence.h"
@@ -80,10 +81,10 @@ unsigned int __vec_event_grow_unk<T>::__grow_by_unk(vector<T>& v, unsigned int n
 // function is small enough to be inlined into the slow path)
 template <class T>
 void __vec_event_reserve_unk<T>::__reserve_unk(__vec_split_gbase_unk<T>& buf, unsigned int, unsigned int cap) {
-    MSL_VEC_ASSERT_UNK(0);
-    MSL_VEC_ASSERT_UNK(0);
-    MSL_VEC_ASSERT_UNK(0);
-    MSL_VEC_ASSERT_UNK(0);
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
     if (cap > (unsigned int)-1 / sizeof(T)) {
         __msl_error("vector length error");
     }
@@ -114,11 +115,11 @@ void __vec_event_buf_unk<T>::__push_front_loop_unk(T* first, T* last) {
 // move are called, as in __realloc_unk)
 template <class T>
 void __vec_event_unk<T>::__reserve_more_unk(vector<T>& v, unsigned int n) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     __vec_event_buf_unk<T> buf(&v.mCap);
     unsigned int cap = __vec_event_grow_unk<T>::__grow_by_unk(v, v.mSize + n - v.mCap);
     __vec_event_reserve_unk<T>::__reserve_unk(buf, v.mSize + n, cap);

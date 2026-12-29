@@ -1,4 +1,5 @@
 #include "atn/Task.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/Model_unk.h"
 #include "atn/Memory.h"
 #include "atn/Array_unk.h"
@@ -36,7 +37,7 @@ EffectManager* EffectManager::fn_80239798(Task* parent, int a, int b, int c, uns
 
 EffectManager::EffectManager(Task* parent, int a, int b, int c, unsigned int max)
     : Task(parent), mSerial(1), mPaused(0), mFlags(0), mCheckTrace(0), mDrawArg(0) {
-    ((void)0); // inferred: keeps the constructor out of fn_80239798, as in the original
+    RELEASE_ASSERT_UNK; // codegen: keeps the constructor out of fn_80239798, as in the original
     mSystem.fn_8022B850(a, b, c);
     mMax = max;
     mEntries.reserve(max, 7);

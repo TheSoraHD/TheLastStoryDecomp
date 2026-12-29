@@ -2,6 +2,7 @@
 // original instantiates the basic_string members here (their messages are in @stringBase0 before the column
 // names; the linker drops the copies): std/string_members.h. The original pool also ends with 5 unreferenced
 // NUL bytes after "Face" (not reproduced).
+#include "atn/ReleaseAssert_unk.h"
 #include "std/string.h"
 #include "std/vector_object_unk.h"
 
@@ -330,8 +331,6 @@ inline vector<string>& vector<string>::operator=(const vector<string>& x) {
 // stored through a reference (registers of its inlined copies in 0x80220168 and 0x80220AE4)
 template <>
 inline vector<string>::vector(const vector<string>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
     const string* first = __strings_begin_unk(x);
     const string* last = __strings_end_unk(x);
     size_type n = last - first;
@@ -1032,9 +1031,9 @@ void DebugInfo_unk::fn_80223F50(Action* action, int motion, int start, int loop,
 // codegen: attribute of the action by name (weak copy 0x802245C0; C name: the method name is unknown). The
 // empty assertions put fn_80224184 over the inlining budget (R3: the original calls every inline there)
 inline ActionParam_unk* Action::fn_802245C0(const char* name) {
-    SEQ_ASSERT10_UNK;
-    SEQ_ASSERT10_UNK;
-    SEQ_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     return this->fn_805392BC(fn_800DC880(name));
 }
 // inferred: value of an attribute read as int, float, motion and flag (four weak copies with the

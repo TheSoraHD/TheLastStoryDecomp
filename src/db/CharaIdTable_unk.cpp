@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/Font_unk.h"
 #include "atn/Csv.h"
 #include "atn/FileList.h"
@@ -70,7 +71,7 @@ extern "C" int fn_802088A4(char* dst, const wchar_t* src, int size) {
 // codegen: rounds a length up to an even number
 // codegen: an empty assert, which only counts for the inlining budget
 static inline int Align2_unk(int len) {
-    ((void)0);
+    RELEASE_ASSERT_UNK;
     if (len % 2 == 1) {
         len++;
     }

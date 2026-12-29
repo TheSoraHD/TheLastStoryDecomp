@@ -397,19 +397,8 @@ extern "C" unsigned int fn_800E0AA8(const std::vector<EnemyTask*>* list); // inf
 BattleTask* fn_8013A194(); // inferred: battle task (lbl_8087F048)
 // codegen: asserts of the debug build, empty in release: with them vf104 goes over the inline budget as the
 // original (docs/inlining.md R3)
-#define COCOON_ASSERT_UNK(x) ((void)0)
-#define COCOON_ASSERT10_UNK(x)                                                                                 \
-    COCOON_ASSERT_UNK(x); COCOON_ASSERT_UNK(x); COCOON_ASSERT_UNK(x); COCOON_ASSERT_UNK(x); COCOON_ASSERT_UNK(x); \
-    COCOON_ASSERT_UNK(x); COCOON_ASSERT_UNK(x); COCOON_ASSERT_UNK(x); COCOON_ASSERT_UNK(x); COCOON_ASSERT_UNK(x)
-#define COCOON_ASSERT100_UNK(x)                                                                                \
-    COCOON_ASSERT10_UNK(x); COCOON_ASSERT10_UNK(x); COCOON_ASSERT10_UNK(x); COCOON_ASSERT10_UNK(x);              \
-    COCOON_ASSERT10_UNK(x); COCOON_ASSERT10_UNK(x); COCOON_ASSERT10_UNK(x); COCOON_ASSERT10_UNK(x);              \
-    COCOON_ASSERT10_UNK(x); COCOON_ASSERT10_UNK(x)
 // inferred: the list is empty (weak copy 0x800E0AB0 of atn/WordWrap_unk.cpp)
 extern "C" inline bool fn_800E0AB0(const std::vector<EnemyTask*>* list) {
-    COCOON_ASSERT100_UNK(list != 0);
-    COCOON_ASSERT100_UNK(list != 0);
-    COCOON_ASSERT100_UNK(list != 0);
     return list->mSize == 0;
 }
 

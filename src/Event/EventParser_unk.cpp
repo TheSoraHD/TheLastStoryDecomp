@@ -2,6 +2,7 @@
 // The data is a list of chunks (tag, size, data); each tag has a handler in a table (.rodata 0x80760DE8)
 // that fills the Event::Sequence being loaded. Handler names are built from the tags; the other names are
 // invented.
+#include "atn/ReleaseAssert_unk.h"
 #include "std/string.h"
 #include "Event/EventSpVector_unk.h"
 #include "Event/PathCubic.h"
@@ -47,8 +48,8 @@ inline void vector<Event::PathCubic_unk>::__init_unk(const Event::PathCubic_unk*
 }
 template <>
 inline vector<Event::PathCubic_unk>::vector(const vector<Event::PathCubic_unk>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     __init_unk(__copy_begin_unk(x), __copy_end_unk(x));
 }
 // codegen: the sum goes through an inline function (0x8057E800: the size in r3 and the count in r0)
@@ -71,8 +72,6 @@ inline void vector<float>::__init_unk(const float* first, const float* last) {
 }
 template <>
 inline vector<float>::vector(const vector<float>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
     __init_unk(__copy_begin_unk(x), __copy_end_unk(x));
 }
 }
@@ -120,8 +119,6 @@ inline void __copy_from_unk(vector<T>& v, const vector<T>& x) {
 }
 template <>
 inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
     __copy_from_unk(*this, x);
 }
 } // namespace std

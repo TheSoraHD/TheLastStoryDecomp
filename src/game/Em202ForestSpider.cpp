@@ -1,4 +1,5 @@
 #include "math/VecAssign_unk.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "db/CharaIdTable_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -1483,25 +1484,12 @@ extern "C" inline GimmickManager* fn_80279790() {
 }
 // codegen: asserts of the debug build, empty in release: with them fn_80279280 goes over the inline budget as the
 // original (docs/inlining.md R3)
-#define SPIDER_ASSERT_UNK(x) ((void)0)
-#define SPIDER_ASSERT10_UNK(x)                                                                                 \
-    SPIDER_ASSERT_UNK(x); SPIDER_ASSERT_UNK(x); SPIDER_ASSERT_UNK(x); SPIDER_ASSERT_UNK(x); SPIDER_ASSERT_UNK(x); \
-    SPIDER_ASSERT_UNK(x); SPIDER_ASSERT_UNK(x); SPIDER_ASSERT_UNK(x); SPIDER_ASSERT_UNK(x); SPIDER_ASSERT_UNK(x)
-#define SPIDER_ASSERT100_UNK(x)                                                                                \
-    SPIDER_ASSERT10_UNK(x); SPIDER_ASSERT10_UNK(x); SPIDER_ASSERT10_UNK(x); SPIDER_ASSERT10_UNK(x);              \
-    SPIDER_ASSERT10_UNK(x); SPIDER_ASSERT10_UNK(x); SPIDER_ASSERT10_UNK(x); SPIDER_ASSERT10_UNK(x);              \
-    SPIDER_ASSERT10_UNK(x); SPIDER_ASSERT10_UNK(x)
 // inferred: state and sub-state of a character (weak copies 0x80267B20/0x80267B28 of another file)
 extern "C" inline int fn_80267B20(CharaTask* chara) {
-    SPIDER_ASSERT100_UNK(chara != 0);
-    SPIDER_ASSERT100_UNK(chara != 0);
-    SPIDER_ASSERT100_UNK(chara != 0);
-    SPIDER_ASSERT100_UNK(chara != 0);
-    SPIDER_ASSERT100_UNK(chara != 0);
-    SPIDER_ASSERT100_UNK(chara != 0);
-    SPIDER_ASSERT100_UNK(chara != 0);
-    SPIDER_ASSERT100_UNK(chara != 0);
-    SPIDER_ASSERT100_UNK(chara != 0);
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
     return chara->m55C;
 }
 extern "C" inline int fn_80267B28(CharaTask* chara) {

@@ -1,4 +1,5 @@
 #include "game/EnemyManager.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -52,9 +53,6 @@ extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" double sqrt(double x);
 extern "C" double sin(double x);
 // codegen: empty release assert (some functions of the original are not auto-inlined)
-#define ASSERT_UNK(x) ((void)0)
-#define ASSERT10_UNK(x) ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x)
-#define ASSERT100_UNK(x) ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x)
 
 extern "C" int rand();
 
@@ -1513,7 +1511,8 @@ extern "C" inline float fn_802A40A8(float min, float max) {
 // codegen: the empty asserts only count for the inline budget of fn_802A3D80 (the original calls every
 // inline function out of line there, docs/inlining.md R3)
 extern "C" inline void fn_802A4120(HomingParam_unk* param) {
-    ASSERT100_UNK(param != 0); ASSERT100_UNK(param != 0); ASSERT100_UNK(param != 0);
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
     param->mTarget = 0;
     param->mAccel = 0.0f;
     param->m08 = -1.0f;

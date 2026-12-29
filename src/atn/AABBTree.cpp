@@ -1,4 +1,5 @@
 #include "atn/AABBTree.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/Camera_unk.h"
 #include "atn/AABB_unk.h"
 #include "atn/Memory.h"
@@ -47,7 +48,7 @@ AABBTree::Node::~Node() {
 }
 
 void AABBTree::Node::fn_80045C88(void* frustum, int* visible) {
-    ((void)0); // inferred: keeps the recursive inlining to one level, as in the original
+    RELEASE_ASSERT_UNK; // codegen: keeps the recursive inlining to one level, as in the original
     int vis = ((const Frustum_unk*)frustum)->fn_800502A8(&mBounds.mMin);
     visible[mIndex] = vis;
     if (vis != 0) {

@@ -5,6 +5,7 @@
 // Order of the classes: Task, SoftKeyboardU, SoftKeyboard and then ptr_string_base<wchar_t, 0> (the vtables and the
 // RTTI of the original go in the reverse order of their definitions)
 #include "MP/SoftKeyboard.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/D2A_Task.h"
 #include "game/MenuCommonTask.h"
 #include "MP/D2AMpMenu_unk.h"
@@ -61,10 +62,16 @@ static const wchar_t sKeyCharsDe_unk[4][11] = {
 // inferred: character of a key for the current language
 // inferred: sets a 2D vector (weak copy at 0x805030FC, called by the constructor of SoftKeyboard). A free
 // function here: a new member in math/Vec.h would renumber the labels of every unit.
-#define SOFTKB_ASSERT_UNK(x) ((void)0)
 namespace atn {
 inline void SetVector2_unk(Vector2_unk& v, float x, float y) {
-    SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0); SOFTKB_ASSERT_UNK(&v != 0);
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
     v.x = x;
     v.y = y;
 }

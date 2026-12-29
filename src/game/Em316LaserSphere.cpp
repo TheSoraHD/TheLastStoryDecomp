@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
@@ -180,12 +181,9 @@ inline void Em316LaserSphere::SetState_unk(int state) {
 // vf10 goes over it and calls fn_80316E38, fn_80316F74, fn_80316F9C... out of line, as the original)
 #define SPHERE_ASSERT_UNK(x) ((void)0)
 extern "C" inline int fn_80316F74(CharaStatus* status) {
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     return (status->m0C & 8) == 8 || (status->m0C & 0x200) == 0x200;
 }
 
@@ -900,17 +898,7 @@ void Em316LaserSphere::fn_80319578() {
 // game/GameUI.cpp)
 // codegen: asserts of the debug build, empty in release: with them fn_8031958C goes over the inline budget
 // and calls everything out of line as the original (see SPHERE_ASSERT_UNK)
-#define SPHERE_ASSERT10_UNK(x)                                                                                 \
-    SPHERE_ASSERT_UNK(x); SPHERE_ASSERT_UNK(x); SPHERE_ASSERT_UNK(x); SPHERE_ASSERT_UNK(x); SPHERE_ASSERT_UNK(x); \
-    SPHERE_ASSERT_UNK(x); SPHERE_ASSERT_UNK(x); SPHERE_ASSERT_UNK(x); SPHERE_ASSERT_UNK(x); SPHERE_ASSERT_UNK(x)
-#define SPHERE_ASSERT100_UNK(x)                                                                                \
-    SPHERE_ASSERT10_UNK(x); SPHERE_ASSERT10_UNK(x); SPHERE_ASSERT10_UNK(x); SPHERE_ASSERT10_UNK(x);              \
-    SPHERE_ASSERT10_UNK(x); SPHERE_ASSERT10_UNK(x); SPHERE_ASSERT10_UNK(x); SPHERE_ASSERT10_UNK(x);              \
-    SPHERE_ASSERT10_UNK(x); SPHERE_ASSERT10_UNK(x)
 extern "C" inline int fn_80267B20(CharaTask* chara) {
-    SPHERE_ASSERT100_UNK(chara != 0);
-    SPHERE_ASSERT100_UNK(chara != 0);
-    SPHERE_ASSERT100_UNK(chara != 0);
     return chara->m55C;
 }
 extern "C" inline int fn_80267B28(CharaTask* chara) {
@@ -1101,8 +1089,8 @@ void Em316LaserSphere::fn_8031A484() {
 // DodgeSide_unk is over it, so it calls fn_80318648 and ToRotation_unk while fn_8031A670 inlines fn_80318648)
 #define DODGE_ASSERT_UNK DodgeAssert_unk(); DodgeAssert_unk(); DodgeAssert_unk(); DodgeAssert_unk(); DodgeAssert_unk(); DodgeAssert_unk()
 static inline void DodgeAssert_unk() {
-    ((void)0);
-    ((void)0);
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
 }
 // inferred: side of the dodge: away from the aim of the character that attacks (m1524); name invented
 static inline int DodgeSide_unk(Em316LaserSphere* self) {

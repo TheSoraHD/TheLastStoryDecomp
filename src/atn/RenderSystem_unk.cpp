@@ -1,4 +1,6 @@
 #include "atn/GXDecl.h"
+#include "atn/ReleaseAssert_unk.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/MemoryManager.h"
 #include "atn/Camera_unk.h"
 #include "atn/Light_unk.h"
@@ -276,18 +278,8 @@ atn::RenderManager::RenderManager()
     memset(mLayers, 0, sizeof(mLayers));
     // codegen: empty asserts (the original has all its candidates inlined: it needs about 12 more statements of its
     // own to fit in the inlining budget)
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     atn::Scene* scene = new ((MemoryTag)6, "", "", 0) atn::Scene();
     lbl_8087EFB8 = scene;
     mScene = scene;

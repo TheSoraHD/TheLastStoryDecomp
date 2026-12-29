@@ -53,24 +53,10 @@ extern "C" ShaderManager_unk* lbl_8087EFE0; // inferred: shader manager
 
 // codegen: empty asserts of the release build (they keep fn_80091684 and fn_80095300 over the inline
 // budget, as in the original); name invented
-#define MTX_ASSERT_UNK(x) ((void)0)
 // inferred: ten of them (about 400 are needed)
-#define MTX_ASSERT10_UNK(x) \
-    MTX_ASSERT_UNK(x); MTX_ASSERT_UNK(x); MTX_ASSERT_UNK(x); MTX_ASSERT_UNK(x); MTX_ASSERT_UNK(x); \
-    MTX_ASSERT_UNK(x); MTX_ASSERT_UNK(x); MTX_ASSERT_UNK(x); MTX_ASSERT_UNK(x); MTX_ASSERT_UNK(x)
 
 // inferred: b * a by value (weak copy 0x8008CD50); name invented
 inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0);
-    MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0);
-    MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0);
-    MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0);
-    MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0);
-    MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0);
-    MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0);
-    MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0);
-    MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0);
-    MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0); MTX_ASSERT10_UNK(&a != 0);
     atn::Matrix3x4 r;
     PSMTXConcat(b.m, a.m, r.m);
     return r;

@@ -1,3 +1,4 @@
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/Task.h"
 #include "atn/RenderSetting_unk.h"
 #include "std/string.h"
@@ -28,8 +29,6 @@ template <class T>
 const T* __copy_end_unk(const vector<T>& v) { return v.mData + v.mSize; }
 template <>
 inline vector<float>::vector(const vector<float>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
     const float* first = x.mData;
     const float* last = __copy_end_unk(x);
     size_type n = last - first;

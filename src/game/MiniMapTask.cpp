@@ -1,4 +1,5 @@
 #include "game/MiniMapTask.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/D2A_Data.h"
 #include "game/CharaTask.h"
 
@@ -532,15 +533,12 @@ void MiniMapTask::vf18(atn::RenderManager* view) {
 // inlining budget in the original: the accessors are weak copies) ----
 // inferred: flag 4 of the model (the model has transparent parts)
 // codegen: empty release assert
-#define MM_ASSERT_UNK(x) ((void)0)
-#define MM_ASSERT10_UNK(x) MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x)
-#define MM_ASSERT100_UNK(x) MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x)
 // codegen: the release build keeps the cost of the empty asserts of this accessor, which puts vf10 over the
 // inlining budget (the original calls every inline of vf10 out of line); about 280 are needed
 extern "C" inline unsigned int fn_804ABF08(atn::Model* model) {
-    MM_ASSERT100_UNK(model != 0);
-    MM_ASSERT100_UNK(model != 0);
-    MM_ASSERT100_UNK(model != 0);
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
     return (model->mFlags >> 4) & 1;
 }
 #include "atn/PostFxManager.h"

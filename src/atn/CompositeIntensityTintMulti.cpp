@@ -1,4 +1,5 @@
 #include "atn/Texture_unk.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/Color.h"
 #include "atn/CompositeCache_unk.h"
 #include "atn/Memory.h"
@@ -22,11 +23,16 @@ inline int fn_800D884C(atn::Texture_unk* tex) {
 }
 // codegen: asserts of the debug build, empty in release: they only count for the inline budget (with them
 // vf14 goes over it and calls every inline out of line, as the original; about 80 are needed)
-#define TEX_ASSERT_UNK(x) ((void)0)
 inline int fn_800D8870(atn::Texture_unk* tex) {
-    TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
-    TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
-    TEX_ASSERT_UNK(tex != 0);
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
     if (tex->mImage != 0) {
         return (signed char)tex->m2F;
     }

@@ -1,4 +1,6 @@
 #include "game/Em310Gargoyle.h"
+#include "atn/ReleaseAssert_unk.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/Color.h"
 #include "game/GameScene.h"
@@ -133,18 +135,13 @@ inline atn::Vector3 GargoyleFront3_unk(const atn::Vector3& rot) {
 // codegen: empty release asserts (rule of the autoinline threshold, as WARLION_ASSERT_UNK in
 // game/Em403WarLion.cpp). The original calls every inline helper of fn_8030C490 out of line, so it is over
 // the inline budget; this accessor carries the missing cost (fewer than 50 keeps everything inlined).
-#define GARGOYLE_ASSERT_UNK(x) ((void)0)
 // inferred: field accessor (weak copy 0x80121F00 of another file, as in game/Em203GreaterDaemon.cpp)
 extern "C" inline GameTask* fn_80121F00() {
-    GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0);
-    GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0);
-    GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0);
-    GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0);
-    GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0);
-    GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0);
-    GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0);
-    GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0);
-    GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0);
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     return lbl_8087F430;
 }
 // inferred: debug drawing (lbl_8087EEB0, as in game/ChaserNpc.cpp) and its accessor (weak copy 0x800F7250)

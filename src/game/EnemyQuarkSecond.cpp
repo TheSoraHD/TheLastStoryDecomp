@@ -301,18 +301,7 @@ extern "C" ColliManager_unk* lbl_8087EE98;
 // 0x8028B74C of game/Em203GreaterDaemon.cpp)
 // codegen: asserts of the debug build, empty in release: with them fn_8033A7A0 goes over the inline budget and
 // calls everything out of line as the original (docs/inlining.md R3)
-#define QUARK_ASSERT_UNK(x) ((void)0)
-#define QUARK_ASSERT10_UNK(x)                                                                                  \
-    QUARK_ASSERT_UNK(x); QUARK_ASSERT_UNK(x); QUARK_ASSERT_UNK(x); QUARK_ASSERT_UNK(x); QUARK_ASSERT_UNK(x);      \
-    QUARK_ASSERT_UNK(x); QUARK_ASSERT_UNK(x); QUARK_ASSERT_UNK(x); QUARK_ASSERT_UNK(x); QUARK_ASSERT_UNK(x)
-#define QUARK_ASSERT100_UNK(x)                                                                                 \
-    QUARK_ASSERT10_UNK(x); QUARK_ASSERT10_UNK(x); QUARK_ASSERT10_UNK(x); QUARK_ASSERT10_UNK(x);                  \
-    QUARK_ASSERT10_UNK(x); QUARK_ASSERT10_UNK(x); QUARK_ASSERT10_UNK(x); QUARK_ASSERT10_UNK(x);                  \
-    QUARK_ASSERT10_UNK(x); QUARK_ASSERT10_UNK(x)
 extern "C" inline unsigned int fn_800E0AA8(const IntVector_unk* v) {
-    QUARK_ASSERT100_UNK(v != 0);
-    QUARK_ASSERT100_UNK(v != 0);
-    QUARK_ASSERT100_UNK(v != 0);
     return v->mSize;
 }
 // inferred: length in the xz plane (weak copy 0x801C3910, as in chr/ControlMoveCursor.cpp)

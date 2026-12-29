@@ -1,6 +1,7 @@
 // MP::Manager2 / MP::ManagerMP (multiplayer manager) and the static helpers around them; the
 // atn::net::PacketPack methods themselves are in atn/PPDATAU.cpp. One translation unit: a single
 // string pool and a single .sdata2 pool for the whole range.
+#include "atn/ReleaseAssert_unk.h"
 #include "std/vector.h"
 
 // inferred: reallocation of the push_back of the listeners of the characters (constructor of MP::Manager2). Declared before
@@ -5113,11 +5114,6 @@ inline float CharaTask::fn_804E80C0() {
 // codegen: 25 empty asserts: fn_804E7AC0 calls every accessor with bl (over the inline budget,
 // docs/inlining.md R3); this helper is the candidate that tips it over
 extern "C" inline void fn_804E80C8(PPHalfVec_unk* dst, const atn::Vector3* v) {
-    MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v);
-    MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v);
-    MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v);
-    MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v);
-    MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v);
     dst->x = PackHalf_unk(v->x);
     dst->y = PackHalf_unk(v->y);
     dst->z = PackHalf_unk(v->z);

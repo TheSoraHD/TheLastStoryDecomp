@@ -1,5 +1,6 @@
 // Event/Puppeteer_CharaTask.cpp (0x8000CBD0-0x800142C4): Event::Puppeteer<CharaTask>, Event::Puppeteer<atn::Model>
 // and Event::Actor, the actors of an event sequence.
+#include "atn/ReleaseAssert_unk.h"
 #include "std/vector.h"
 #include "atn/ColorF_unk.h"
 
@@ -93,18 +94,10 @@ T* DataList_unk<T>::Find_unk(int id) {
 // The empty asserts put the callers that keep it out of line over the inline budget, as in the
 // original (Event::Actor::fn_8000DB24 and fn_8000E474 call all their inlines).
 inline atn::Model::Res_unk* atn::Model::fn_8000DD04() {
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
     return GetRes_unk();
 }
 

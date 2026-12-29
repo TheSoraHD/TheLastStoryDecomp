@@ -2,6 +2,8 @@
 // 0x8077DE00-0x8077ED00, RTTI names in .data). The classes are declared in .dol order in
 // chr/ControlStickByQuark.h (their implicit destructors are emitted at the end of the file).
 #include "db/CharaIdTable_unk.h"
+#include "atn/ReleaseAssert_unk.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -2087,14 +2089,11 @@ extern "C" inline EnemyTask* fn_801A03EC(EnemyTask* chara) {
 }
 // codegen: asserts of the debug build, empty in release: they only count for the inline budget (with them
 // ControlReflectLaser::vf0C goes over it and calls every inline out of line, as the original)
-#define LASER_ASSERT_UNK(x) ((void)0)
 // inferred: the object hit by a ray (atn::ColliResult_unk::m38): bit 1 of its flags = a character
 extern "C" inline int fn_801A03F4(atn::ColliBase* obj) {
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     return (obj->mFlags >> 1) & 1;
 }
 // inferred: the character owning the shape

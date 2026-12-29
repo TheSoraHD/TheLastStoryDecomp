@@ -1,4 +1,5 @@
 #include "game/CosEditProtector.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/D2A_Data.h"
 #include "game/GameTask.h"
 #include "game/NewCampTask.h"
@@ -447,18 +448,6 @@ typedef MslIter_unk<CosEditItem_unk> CosEditItemIter_unk;
 // predicates in the anonymous namespace below and in fn_801E07A4 (their iterator operators, vector accessors,
 // selection sort and predicate are called out of line): the predicates and the begin()/end() of the weapon
 // lists are larger than their code; names invented
-#define COSEDIT_ASSERT_UNK(x) ((void)0)
-#define COSEDIT_ASSERT10_UNK(x)                                                                              \
-    COSEDIT_ASSERT_UNK(x);                                                                                   \
-    COSEDIT_ASSERT_UNK(x);                                                                                   \
-    COSEDIT_ASSERT_UNK(x);                                                                                   \
-    COSEDIT_ASSERT_UNK(x);                                                                                   \
-    COSEDIT_ASSERT_UNK(x);                                                                                   \
-    COSEDIT_ASSERT_UNK(x);                                                                                   \
-    COSEDIT_ASSERT_UNK(x);                                                                                   \
-    COSEDIT_ASSERT_UNK(x);                                                                                   \
-    COSEDIT_ASSERT_UNK(x);                                                                                   \
-    COSEDIT_ASSERT_UNK(x)
 
 inline CosEditItemIter_unk CosEditBegin_unk(std::vector<CosEditItem_unk>& list);
 inline CosEditItemIter_unk CosEditEnd_unk(std::vector<CosEditItem_unk>& list);
@@ -476,13 +465,12 @@ namespace {
 // inferred: in an anonymous namespace (its L"%s" goes to the @wstringBase0 pool of the file, as ShopBase)
 struct CosEditEquipLess_unk {
     bool operator()(const CosEditItem_unk& a, const CosEditItem_unk& b) const {
-        COSEDIT_ASSERT_UNK(&a != 0);
-        COSEDIT_ASSERT_UNK(&b != 0);
-        COSEDIT_ASSERT_UNK(a.mItem != 0);
-        COSEDIT_ASSERT_UNK(b.mItem != 0);
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
         if (a.mIndex == b.mIndex) {
-            COSEDIT_ASSERT_UNK(a.mOwner >= -1);
-            COSEDIT_ASSERT_UNK(b.mOwner >= -1);
             if (a.mOwner >= 0 && b.mOwner >= 0) {
                 return a.mOwner < b.mOwner;
             }
@@ -492,40 +480,26 @@ struct CosEditEquipLess_unk {
             return false;
         }
         ItemParamEntry_unk* na = fn_80211480(a.mItem->fn_8020EF80());
-        COSEDIT_ASSERT_UNK(na != 0);
-        COSEDIT_ASSERT_UNK(na->mName != 0);
         ItemParamEntry_unk* nb = fn_80211480(b.mItem->fn_8020EF80());
-        COSEDIT_ASSERT_UNK(nb != 0);
-        COSEDIT_ASSERT_UNK(nb->mName != 0);
         wchar_t sa[64];
-        COSEDIT_ASSERT_UNK(wcslen(na->mName) < 64);
         fn_800DD3FC(sa, L"%s\0", na->mName);
         wchar_t* plus = wcschr(sa, L'+');
         if (plus != 0) {
-            COSEDIT_ASSERT_UNK(plus > sa);
             *plus = 0;
         }
         wchar_t sb[64];
-        COSEDIT_ASSERT_UNK(wcslen(nb->mName) < 64);
         fn_800DD3FC(sb, L"%s\0", nb->mName);
         plus = wcschr(sb, L'+');
         if (plus != 0) {
-            COSEDIT_ASSERT_UNK(plus > sb);
             *plus = 0;
         }
         if (wcscmp(sa, sb) == 0) {
             int la = wcslen(na->mName);
             int lb = wcslen(nb->mName);
-            COSEDIT_ASSERT_UNK(la > 0);
-            COSEDIT_ASSERT_UNK(lb > 0);
             if (la != lb) {
-                COSEDIT_ASSERT_UNK(la < 64);
-                COSEDIT_ASSERT_UNK(lb < 64);
                 return la < lb;
             }
         }
-        COSEDIT_ASSERT_UNK(na != nb);
-        COSEDIT_ASSERT_UNK(&a != &b);
         return wcscmp(na->mName, nb->mName) < 0;
     }
 };
@@ -1367,13 +1341,15 @@ namespace {
 // CosEditEquipLess_unk (in the anonymous namespace too)
 struct CosEditArmorLess_unk {
     bool operator()(const CosEditWeaponItem_unk& a, const CosEditWeaponItem_unk& b) const {
-        COSEDIT_ASSERT_UNK(&a != 0);
-        COSEDIT_ASSERT_UNK(&b != 0);
-        COSEDIT_ASSERT_UNK(a.mItem != 0);
-        COSEDIT_ASSERT_UNK(b.mItem != 0);
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
+        RELEASE_ASSERT_UNK;
         if (a.mId == b.mId) {
-            COSEDIT_ASSERT_UNK(a.mOwner >= -1);
-            COSEDIT_ASSERT_UNK(b.mOwner >= -1);
             if (a.mOwner >= 0 && b.mOwner >= 0) {
                 if (a.mOwner == b.mOwner) {
                     return a.m14 < b.m14;
@@ -1386,40 +1362,26 @@ struct CosEditArmorLess_unk {
             return false;
         }
         ItemParamEntry_unk* na = fn_80211480(a.mItem->fn_80206BE4());
-        COSEDIT_ASSERT_UNK(na != 0);
-        COSEDIT_ASSERT_UNK(na->mName != 0);
         ItemParamEntry_unk* nb = fn_80211480(b.mItem->fn_80206BE4());
-        COSEDIT_ASSERT_UNK(nb != 0);
-        COSEDIT_ASSERT_UNK(nb->mName != 0);
         wchar_t sa[64];
-        COSEDIT_ASSERT_UNK(wcslen(na->mName) < 64);
         fn_800DD3FC(sa, L"%s\0", na->mName);
         wchar_t* plus = wcschr(sa, L'+');
         if (plus != 0) {
-            COSEDIT_ASSERT_UNK(plus > sa);
             *plus = 0;
         }
         wchar_t sb[64];
-        COSEDIT_ASSERT_UNK(wcslen(nb->mName) < 64);
         fn_800DD3FC(sb, L"%s\0", nb->mName);
         plus = wcschr(sb, L'+');
         if (plus != 0) {
-            COSEDIT_ASSERT_UNK(plus > sb);
             *plus = 0;
         }
         if (wcscmp(sa, sb) == 0) {
             int la = wcslen(na->mName);
             int lb = wcslen(nb->mName);
-            COSEDIT_ASSERT_UNK(la > 0);
-            COSEDIT_ASSERT_UNK(lb > 0);
             if (la != lb) {
-                COSEDIT_ASSERT_UNK(la < 64);
-                COSEDIT_ASSERT_UNK(lb < 64);
                 return la < lb;
             }
         }
-        COSEDIT_ASSERT_UNK(na != nb);
-        COSEDIT_ASSERT_UNK(&a != &b);
         return wcscmp(na->mName, nb->mName) < 0;
     }
 };
@@ -1550,21 +1512,21 @@ void CosEditProtector::fn_801E07A4(int member, int slot) {
     }
 }
 inline CosEditWeaponIter_unk CosEditBegin_unk(std::vector<CosEditWeaponItem_unk>& list) {
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     return CosEditWeaponIter_unk(list.begin());
 }
 inline CosEditWeaponIter_unk CosEditEnd_unk(std::vector<CosEditWeaponItem_unk>& list) {
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     return CosEditWeaponIter_unk(list.end());
 }
 

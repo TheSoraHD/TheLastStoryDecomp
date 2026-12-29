@@ -3,6 +3,7 @@
 // atn::MemoryManager::Instance and the constructor are outside the split); names invented except
 // atn::MemoryManager::Instance/Free (RSO).
 #include "IAllocator.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/DLAllocator.h"
 #include "atn/MemoryManager.h"
 
@@ -75,9 +76,9 @@ atn::MemoryManager::MemoryManager()
     // inferred: three asserts compiled out in the release build. With exactly three statements more the constructor
     // still fits in MemoryManager::Instance and stops fitting where Instance comes inside operator delete, which
     // calls it (0x800846B0, and 0x80082B04, 0x80082B90, 0x80082C5C and 0x800842CC in the destructors)
-    ((void)0);
-    ((void)0);
-    ((void)0);
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
+    RELEASE_ASSERT_UNK;
     fn_80082CAC();
 }
 

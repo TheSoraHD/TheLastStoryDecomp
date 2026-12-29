@@ -2,6 +2,7 @@
 // event looks from an eye target to a look target (actors, nodes, offsets or paths), moves
 // towards them over the time curve of the event manager, can be turned and zoomed with the pad,
 // shaken, and driven by a camera animation (Xsca).
+#include "atn/ReleaseAssert_unk.h"
 #include "std/string.h"
 #include "std/vector.h"
 #include "Event/EventSpVector_unk.h"
@@ -34,8 +35,6 @@ template <class T>
 const T* __copy_end_unk(const vector<T>& v) { return v.mData + v.mSize; }
 template <>
 inline vector<Event::PathCubic_unk>::vector(const vector<Event::PathCubic_unk>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
     __copy_init_unk(__copy_begin_unk(x), __copy_end_unk(x));
 }
 } // namespace std
@@ -72,8 +71,6 @@ inline T* __copy_alloc_unk(unsigned int n) {
 // r30; with one read it takes r25)
 template <>
 inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
     const Event::PathPoint_unk* first = __copy_begin_unk(x);
     const Event::PathPoint_unk* last = __copy_end_unk(x);
     size_type n = __copy_count_unk(__copy_begin_unk(x), __copy_end_unk(x));

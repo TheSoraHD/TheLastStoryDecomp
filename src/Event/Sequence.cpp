@@ -1,3 +1,4 @@
+#include "atn/ReleaseAssert_unk.h"
 #include "Event/EventSpVector_unk.h"
 
 namespace Event {
@@ -65,8 +66,8 @@ inline void vector<float>::__init_unk(const float* first, const float* last) {
 }
 template <>
 inline vector<float>::vector(const vector<float>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     __init_unk(__copy_begin_unk(x), __copy_end_unk(x));
 }
 // codegen: the end of the range goes through an inline function, as end() of MSL, and is read again for the count: in
@@ -74,8 +75,6 @@ inline vector<float>::vector(const vector<float>& x) {
 // first vector (r30, 0x80543C6C), and in the copy of IntVector_unk (0x805444C0) behind the count
 template <>
 inline vector<int>::vector(const vector<int>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
     const int* first = __copy_begin_unk(x);
     const int* last = __copy_end_unk(x);
     size_type n = __copy_count_unk(first, __copy_end_unk(x));
@@ -111,8 +110,8 @@ inline T* __copy_alloc_unk(unsigned int n) {
 }
 template <>
 inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     const Event::PathPoint_unk* first = __copy_begin_unk(x);
     const Event::PathPoint_unk* last = __copy_end_unk(x);
     size_type n = __copy_count2_unk(__copy_begin_unk(x), __copy_end_unk(x));
@@ -132,8 +131,8 @@ namespace std {
 // end() of MSL, and the start is read again for the count: it takes its register (r30, 0x805426B0) in front of the end (r29)
 template <>
 inline vector<atn::Vector3>::vector(const vector<atn::Vector3>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     const atn::Vector3* first = __copy_begin_unk(x);
     const atn::Vector3* last = __copy_end_unk(x);
     size_type n = __copy_dist_unk(__copy_begin_unk(x), last);
@@ -378,8 +377,8 @@ inline void __push_entry_slow_unk(vector<__entry_unk>& v, const __entry_unk& x) 
 template <>
 inline void vector<__entry_unk>::__push_back_slow_unk(const __entry_unk& x) {
     // codegen: the assertions only count for the inlining budget: Sequence::fn_8054204C calls this function
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     __push_entry_slow_unk(*this, x);
 }
 } // namespace std
@@ -475,18 +474,6 @@ static const ParamDef_unk sSequenceParams_unk[27] = {
 
 // codegen: the assertions put the constructor over the inlining budget, as in the original
 inline void Sequence::SetFlag3_unk(int on) {
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
-    SEQ_ASSERT100_UNK;
     m98_3 = on != 0;
 }
 

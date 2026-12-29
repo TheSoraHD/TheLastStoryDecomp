@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -595,36 +596,16 @@ void Em316LastLaser::fn_8031D2BC() {
 // game/Em316LaserSphere.cpp and game/Em201ZanGurgFinal.cpp)
 // codegen: asserts of the debug build, empty in release: with them fn_8031D350 and LaserTrace::fn_8031E8BC go over
 // the inline budget as the original (docs/inlining.md R3)
-#define LASER_ASSERT_UNK(x) ((void)0)
-#define LASER_ASSERT10_UNK(x)                                                                                  \
-    LASER_ASSERT_UNK(x); LASER_ASSERT_UNK(x); LASER_ASSERT_UNK(x); LASER_ASSERT_UNK(x); LASER_ASSERT_UNK(x);      \
-    LASER_ASSERT_UNK(x); LASER_ASSERT_UNK(x); LASER_ASSERT_UNK(x); LASER_ASSERT_UNK(x); LASER_ASSERT_UNK(x)
-#define LASER_ASSERT100_UNK(x)                                                                                 \
-    LASER_ASSERT10_UNK(x); LASER_ASSERT10_UNK(x); LASER_ASSERT10_UNK(x); LASER_ASSERT10_UNK(x);                  \
-    LASER_ASSERT10_UNK(x); LASER_ASSERT10_UNK(x); LASER_ASSERT10_UNK(x); LASER_ASSERT10_UNK(x);                  \
-    LASER_ASSERT10_UNK(x); LASER_ASSERT10_UNK(x)
 extern "C" inline void fn_802657FC(CharaTask* chara, int state) {
-    LASER_ASSERT100_UNK(chara != 0);
-    LASER_ASSERT100_UNK(chara != 0);
-    LASER_ASSERT100_UNK(chara != 0);
-    LASER_ASSERT100_UNK(chara != 0);
-    LASER_ASSERT100_UNK(chara != 0);
-    LASER_ASSERT100_UNK(chara != 0);
-    LASER_ASSERT100_UNK(chara != 0);
-    LASER_ASSERT100_UNK(chara != 0);
-    LASER_ASSERT100_UNK(chara != 0);
     chara->m58C = state;
 }
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
 extern "C" inline void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg) {
-    LASER_ASSERT100_UNK(mgr != 0);
-    LASER_ASSERT100_UNK(mgr != 0);
-    LASER_ASSERT100_UNK(mgr != 0);
-    LASER_ASSERT100_UNK(mgr != 0);
-    LASER_ASSERT100_UNK(mgr != 0);
-    LASER_ASSERT100_UNK(mgr != 0);
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
+    RELEASE_ASSERT10_UNK;
     fn_80232B7C(owner, arg);
 }
 // inferred: plays an effect on the model (as in game/Em201ZanGurgFinal.cpp)

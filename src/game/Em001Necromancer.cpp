@@ -1,4 +1,6 @@
 #include "game/EnemyManager.h"
+#include "atn/ReleaseAssert_unk.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "atn/EffectManager.h"
@@ -70,39 +72,11 @@ extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int l
 
 // codegen: small task flag helpers (weak copies 0x80244CA0, 0x80244CBC first used by vf0C). The empty
 // asserts (debug build only) count against the inline budget of vf0C.
-#define NECRO_ASSERT_UNK(x) ((void)0)
 extern "C" inline void fn_80244CBC(atn::D2A_Task* task, int repeat) {
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
-    NECRO_ASSERT_UNK(task != 0);
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
+    RELEASE_ASSERT100_UNK;
     task->mRepeat = repeat;
 }
 
