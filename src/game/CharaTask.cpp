@@ -11060,17 +11060,11 @@ int CharaTask::fn_801784BC(SkillEffect* bullet, int flag) {
     return result;
 }
 
-// codegen: attacker of a recorded hit, and a flag as a value type of one field (names invented)
 static inline CharaTask* HitAttacker_unk(const CharaHit_unk* hit) {
     return hit->m10;
 }
-struct HitFlag_unk {
-    bool mOn;
-};
-static inline HitFlag_unk HitFlagOf_unk(int flag) {
-    HitFlag_unk r;
-    r.mOn = flag != 0;
-    return r;
+static inline bool HitFlagOf_unk(int flag) {
+    return flag != 0;
 }
 
 // inferred: adds a hit (or refreshes the one of the same bullet); returns 1 when recorded
@@ -11088,8 +11082,7 @@ int CharaTask::fn_80178668(HitInfo_unk* hit, HitInfo_unk* parent, int time, Char
     }
     if (!m12D0.full()) {
         int flags = fn_80179730(hit, flag);
-        bool on = HitFlagOf_unk(flag).mOn;
-        m12D0.PushBack_unk(CharaHit_unk(hit, (int)parent, time, flags, on, attacker));
+        m12D0.PushBack_unk(CharaHit_unk(hit, (int)parent, time, flags, HitFlagOf_unk(flag), attacker));
         return 1;
     }
     return 0;
