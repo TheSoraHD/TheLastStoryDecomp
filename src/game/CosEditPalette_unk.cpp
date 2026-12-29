@@ -535,12 +535,8 @@ int CosEditProtector::fn_801D6A88() {
     return 0;
 }
 
-// codegen: values in structs of one field: the original of 0x801D6AB0 loads the zero of the two counts first (li r8, 0 at
-// 0x801D6AC4, stored at 0x801D6AF8) and gives r31, r30 and r29 to the slot, the list data and the level in that order; with
-// plain locals the data loses to the level and the zero takes r0. About 170 forms tried
-struct ListCount_unk {
-    unsigned int n;
-};
+// codegen: the slot and the list data in structs of one field: the original of 0x801D6AB0 gives r31, r30 and r29 to the slot,
+// the list data and the level in that order; with plain locals the data loses to the level (14 instructions)
 struct SlotIter_unk {
     int* p;
 };
@@ -548,12 +544,11 @@ struct PartData_unk {
     CosEditPart_unk* p;
 };
 void CosEditProtector::fn_801D6AB0() {
-    ListCount_unk count = {0};
+    mPartLists[0].clear();
+    mPartLists[1].clear();
     int slots[4] = {0, 2, 3, 1};
     SlotIter_unk it = {slots};
     PartData_unk data = {mPartLists[0].mData};
-    mPartLists[0].mSize = count.n;
-    mPartLists[1].mSize = count.n;
     for (int i = 0; i < 4; i++, it.p++) {
         int slot = *it.p;
         chr::CharaEquip_unk* equip = fn_801CE648(slot);
