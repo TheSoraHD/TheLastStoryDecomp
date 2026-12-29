@@ -1,3 +1,4 @@
+#include "db/SpText_unk.h"
 #include "atn/Array_unk.h"
 #include "atn/NumberFormat_unk.h"
 #include "atn/LoadManager.h"
@@ -20,15 +21,6 @@ typedef atn::ptr_string_base<wchar_t, 0> SpString_unk;
 struct SpTextEntry_unk {
     int mId;
     SpString_unk mText;
-};
-
-// inferred: special effect of an item: type (sp_types), value, condition (sp_conds) and its value
-struct SpEffect_unk {
-    int mType;
-    int mValue;
-    int mCond;
-    int mCondValue;
-    int m10; // inferred: percentage
 };
 
 // inferred: one row of /boot/sp_text_xx.u16 (0x14 bytes)

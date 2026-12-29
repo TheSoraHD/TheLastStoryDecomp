@@ -1,3 +1,4 @@
+#include "db/MapEnvSeTable_unk.h"
 #include "atn/Array_unk.h"
 #include "atn/LoadManager.h"
 #include "atn/AudioDevice.h"
@@ -45,16 +46,6 @@ struct MapEnvSe_unk {
     int m04;
     int m08;
     atn::SimpleVector<EnvSe_unk> mList;
-};
-
-// inferred: one row of /boot/loading_envse_table.csv (0x14 bytes); inline constructor and empty
-// destructor emitted out of line (fn_80214E14, fn_80214E94)
-struct LoadingEnvSe_unk {
-    LoadingEnvSe_unk() : mSe(0) {}
-    ~LoadingEnvSe_unk();
-
-    unsigned int mSe;
-    atn::FixedString_unk<0x10> mName;
 };
 
 static const char sFileNameStr[] = "/boot/map_envse_table.csv";

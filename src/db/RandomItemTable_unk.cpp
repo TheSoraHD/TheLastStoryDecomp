@@ -1,3 +1,4 @@
+#include "db/RandomItemTable_unk.h"
 #include "atn/Csv.h"
 #include "atn/LoadManager.h"
 #include "atn/FixedArray.h"
@@ -13,55 +14,7 @@ extern "C" int sprintf(char* dst, const char* fmt, ...);
 #define RI_MAX(a, b) ((a) > (b) ? (a) : (b))
 #define RI_MIN(a, b) ((a) < (b) ? (a) : (b))
 
-// inferred: one item of a random slot (0x18 bytes); the destructor is not inline (it is the first
-// function of the file), the constructor is emitted out of line (fn_8021D574)
-struct RandomItem_unk {
-    RandomItem_unk() : mItem(0), mRate(10) {}
-    ~RandomItem_unk();
-
-    int mItem;
-    atn::FixedString_unk<0x10> mName;
-    int mRate; // inferred: relative chance
-};
-
 RandomItem_unk::~RandomItem_unk() {}
-
-// inferred: one slot of up to eight items. Its destructor (0x8021D58C) inlines the one of the
-// atn::FixedArray_unk (second null test before __destroy_arr)
-struct RandomSlot_unk : public atn::FixedArray_unk<RandomItem_unk, 8> {};
-
-// inferred: a "begin,Random" block of /boot/random_item_table.csv (0x3E0 bytes): id, level range
-// and five slots of up to eight items
-struct RandomTable_unk {
-    RandomTable_unk() : mId(0), mMin(0), mMax(0) {}
-
-    int mId;
-    int mMin;
-    int mMax;
-    RandomSlot_unk mSlots[5];
-};
-
-// inferred: a "begin,Wind" block of /boot/random_item_table.csv (0x3DC bytes)
-struct WindTable_unk {
-    WindTable_unk() : mMin(0), mMax(0) {}
-
-    int mMin;
-    int mMax;
-    RandomSlot_unk mSlots[5];
-};
-
-// inferred: a "begin" block of /boot/marchant_item_table.csv (0x108 bytes, up to 16 items); the
-// constructor is emitted out of line (fn_8021DE50)
-struct MerchantTable_unk {
-    MerchantTable_unk() { memset(this, 0, sizeof(MerchantTable_unk)); }
-
-    int mMin;
-    int mMax;
-    int mItems[16];
-    int mNums[16];
-    int m88[16];
-    float mRates[16];
-};
 
 static const char sFileNameStr[] = "/boot/random_item_table.csv";
 static const char sMerchantFileNameStr[] = "/boot/marchant_item_table.csv";

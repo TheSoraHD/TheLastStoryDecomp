@@ -19,14 +19,6 @@ extern "C" int sprintf(char* buf, const char* format, ...);
 // inferred: helpers of the path names (directory, name without extension, joined path)
 std::string fn_8006B0C8(const std::string& path);
 
-// inferred: colour chosen for a "color" row (0x14 bytes)
-struct OptionColorOut_unk {
-    int m00;
-    short mPalette; // inferred: palette index, < 0 if none
-    short mId;
-    float mColor[3];
-};
-
 // inferred: unused tables (as in db/WeaponParam_unk.cpp and db/EquipParam_unk.cpp); the linker
 // strips them, but their literals shared with the tables below come first in .sdata2
 static const char* const sRanks[5] = {"\x81\x7C", "S", "A", "B", "C"};

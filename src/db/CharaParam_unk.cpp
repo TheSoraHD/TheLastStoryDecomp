@@ -1,3 +1,4 @@
+#include "db/CharaParam_unk.h"
 #include "db/CharaIdTable_unk.h"
 #include "atn/LoadManager.h"
 #include "game/CharaStatus.h"

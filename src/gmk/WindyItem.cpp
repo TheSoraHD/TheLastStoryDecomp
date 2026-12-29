@@ -1,3 +1,4 @@
+#include "db/RandomItemTable_unk.h"
 #include "std/msl_size.h"
 #include "gmk/WindyItem.h"
 #include "atn/SoundRef.h"
@@ -26,9 +27,6 @@
 
 extern "C" int fn_80450B60(int item);
 extern "C" bool fn_80216AFC(const char* name, int* type, int* map, int* point); // inferred: parses a map id
-struct WindTable_unk; // db/RandomItemTable_unk.cpp: a "begin,Wind" block of random_item_table.csv
-extern "C" WindTable_unk* fn_8021D990(int level); // inferred: random table of the wind items
-extern "C" bool fn_8021D9D4(WindTable_unk* table, int* item, char* name, int index); // inferred: random item
 
 extern "C" {
 // inferred: names of the sound effects of the wind (.rodata of this unit)

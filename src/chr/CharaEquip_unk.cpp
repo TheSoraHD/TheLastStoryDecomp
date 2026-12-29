@@ -28,9 +28,6 @@
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // inferred: db/OptionParts_unk.cpp
-struct OptionColorOut_unk;
-extern "C" void fn_8020C4C8(int* palettes, OptionParts_unk* parts, OptionColorOut_unk* out);
-extern "C" void fn_8020CC64(atn::Model* model, OptionParts_unk* parts, OptionColorOut_unk* out);
 
 // inferred: model of the parts every character wears under the item (slots 0 and 1 of a costume)
 static const char* const sBaseModels[4] = {"pc101_up_z.chr", "pc101_lo_z.chr", "", ""};

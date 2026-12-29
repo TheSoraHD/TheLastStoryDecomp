@@ -73,4 +73,9 @@ public:
 
 } // namespace gmk
 
+extern "C" void fn_80450B28();
+extern "C" void fn_80450B44();
+extern "C" int fn_80450B60(int value);
+extern "C" int fn_80450B84(int table, int item, int arg);
+
 #endif

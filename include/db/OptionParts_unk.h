@@ -1,6 +1,10 @@
 #ifndef DB_OPTIONPARTS_UNK_H
 #define DB_OPTIONPARTS_UNK_H
 
+namespace atn {
+class Model;
+}
+
 #include "gmk/SeTable.h"
 #include "std/msl_common.h"
 #include "atn/Color.h"
@@ -95,5 +99,16 @@ extern "C" OptionLevelList_unk* fn_8020DB18(int letter, int slot);
 
 extern "C" void fn_8020D688();
 extern "C" void fn_8020DB58();
+
+// inferred: colour chosen for a "color" row (0x14 bytes)
+struct OptionColorOut_unk {
+    int m00;
+    short mPalette; // inferred: palette index, < 0 if none
+    short mId;
+    float mColor[3];
+};
+
+extern "C" void fn_8020C4C8(int* palettes, OptionParts_unk* parts, OptionColorOut_unk* out);
+extern "C" void fn_8020CC64(atn::Model* model, OptionParts_unk* parts, OptionColorOut_unk* out);
 
 #endif

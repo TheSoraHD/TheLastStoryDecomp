@@ -5081,7 +5081,6 @@ void GameTask::fn_80374964(int kind) {
     lbl_8087F490->fn_803E0D84();
 }
 
-extern "C" PlayerParam_unk* fn_80219074(PlayerTask* player); // inferred: skill parameters of a player
 
 // inferred: sets the global flags of the skills learnt by the party (tutorials of the skills)
 void GameTask::fn_80374D64() {

@@ -1,3 +1,4 @@
+#include "db/RandomItemTable_unk.h"
 #include "gmk/RandomItem.h"
 #include "atn/SoundRef.h"
 #include "atn/ColliManager_unk.h"
@@ -23,9 +24,6 @@
 #include "db/ItemParam_unk.h"
 #include "game/BattleTask.h"
 
-struct RandomTable_unk;
-extern "C" RandomTable_unk* fn_8021D720(int level, int id); // inferred: random table of a level and id
-extern "C" bool fn_8021D770(RandomTable_unk* table, int* item, char* name, int index); // inferred: random item
 // inferred: sphere and oriented box of the collision tests
 #include "atn/Sphere.h"
 #include "gmk/ItemPickup_unk.h"

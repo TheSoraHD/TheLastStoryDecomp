@@ -1,3 +1,4 @@
+#include "db/RandomItemTable_unk.h"
 #include "game/GameMessageList.h"
 #include "atn/SoundRef.h"
 #include "atn/NumberFormat_unk.h"
@@ -25,8 +26,6 @@
 extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: creates the gimmick of an item (kind 10) as a child of parent
 extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index);
-extern "C" void* fn_8021DE88(int level);                                  // inferred: next lot (null when none is left)
-extern "C" bool fn_8021DECC(void* lot, int* item, int* num, int* price);  // inferred: item of the lot
 typedef ItemParamEntry_unk MerchantItem_unk; // inferred: item definition (db/ItemParam_unk.h)
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" void itow(int value, wchar_t* buf, int radix);
@@ -178,7 +177,7 @@ void RandomMerchant::vf10() {
             }
         }
         if (mTimer <= 0) {
-            void* lot = fn_8021DE88(lbl_8087F430->m10D0);
+            MerchantTable_unk* lot = fn_8021DE88(lbl_8087F430->m10D0);
             if (lot != 0) {
                 int item;
                 int num;

@@ -1,21 +1,10 @@
+#include "db/PlayerPriority_unk.h"
 #include "atn/Csv.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
 #include <string.h>
 
-
-// inferred: one priority of a player: kind 1-5 = ATK/DEF/MATK/MDEF/AGI, 6 = a number in mValue
-struct PlayerPriorityItem_unk {
-    int mKind;
-    int mValue;
-};
-
-// inferred: one row of /boot/player_*_priority.csv (0xF4 bytes, 7 rows per table)
-struct PlayerPriority_unk {
-    int mId;
-    PlayerPriorityItem_unk mItems[30];
-};
 
 static const char sProtectorFileNameStr[] = "/boot/player_protector_priority.csv";
 static const char sWeaponFileNameStr[] = "/boot/player_weapon_priority.csv";

@@ -1,0 +1,12 @@
+#ifndef DB_HAIRBACKCONTROL_UNK_H
+#define DB_HAIRBACKCONTROL_UNK_H
+
+// inferred: functions of db/HairBackControl_unk that other units call
+extern "C" void fn_80217E18();
+extern "C" const char* fn_80218218(int id);
+extern "C" const char* fn_8021823C(int id);
+extern "C" void fn_80218268(int map, int a, int b);
+extern "C" bool* fn_802185F4();
+extern "C" int fn_802185FC(const char* name);
+
+#endif
