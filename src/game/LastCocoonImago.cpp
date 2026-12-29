@@ -41,30 +41,15 @@
 #include "game/StartMotion_unk.h"
 #include "game/EnemySteps_unk.h"
 
-// inferred: the three attacks of the imago: nodes, two values, a radius and the wait before the first one
-// (names invented)
-struct ImagoAttack_unk {
-    const char* mNode0;
-    const char* mNode1;
-    const char* mNode2;
-    int m0C;
-    int m10;
-    float mRadius;
-    int mWait;
-};
-static const ImagoAttack_unk sImagoAttacks_unk[3] = {
+// inferred: damage spheres of the body, which are the three attacks of the imago
+static const CocoonSphere_unk sImagoAttacks_unk[3] = {
     {"reference", "", "", -1, -1, 25.0f, 0},
     {"head", "", "em206_body_l", 100, 200, 12.0f, 1000},
     {"spine1", "", "", -1, -1, 30.0f, 1000},
 };
 
-// inferred: hit capsules of the body: two nodes and a radius (vf20; names invented)
-struct ImagoCapsule_unk {
-    const char* mFrom;
-    const char* mTo;
-    float mRadius;
-};
-static const ImagoCapsule_unk sImagoCapsules_unk[11] = {
+// inferred: hit capsules of the body (vf20)
+static const CocoonCapsule_unk sImagoCapsules_unk[11] = {
     {"neck", "ef_eye", 8.0f},
     {"spine", "neck", 20.0f},
     {"rightleg", "rightfoot", 10.0f},
@@ -560,8 +545,8 @@ static inline atn::Vector3 ImagoLerpV_unk(atn::Vector3 pa, atn::Vector3 pb, floa
 void LastCocoonImago::vf50() {
     Item14_unk item;
     for (int i = 0; i < 3; i++) {
-        MtxPtr a = mMotion.GetNodeMtx_unk(sImagoAttacks_unk[i].mNode0);
-        MtxPtr b = mMotion.GetNodeMtx_unk(sImagoAttacks_unk[i].mNode1);
+        MtxPtr a = mMotion.GetNodeMtx_unk(sImagoAttacks_unk[i].mFrom);
+        MtxPtr b = mMotion.GetNodeMtx_unk(sImagoAttacks_unk[i].mTo);
         if (a != 0) {
             if (b != 0) {
                 item.m04.mCenter = ImagoLerpV_unk(GetNodePos_unk(a),
@@ -587,8 +572,8 @@ void LastCocoonImago::vf54() {
                 m624[i].m04.mCenter = mPos - FrontDir_unk(mRot) * 3.0f;
                 m624[i].m04.mCenter.y += 0.5f * sImagoAttacks_unk[i].mRadius;
             } else {
-                MtxPtr a = mMotion.GetNodeMtx_unk(sImagoAttacks_unk[i].mNode0);
-                MtxPtr b = mMotion.GetNodeMtx_unk(sImagoAttacks_unk[i].mNode1);
+                MtxPtr a = mMotion.GetNodeMtx_unk(sImagoAttacks_unk[i].mFrom);
+                MtxPtr b = mMotion.GetNodeMtx_unk(sImagoAttacks_unk[i].mTo);
                 if (a != 0) {
                     if (b != 0) {
                         m624[i].m04.mCenter = LerpTo_unk(GetNodePos_unk(a), GetNodePos_unk(b), 0.6f);

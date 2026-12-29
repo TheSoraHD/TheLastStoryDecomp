@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "game/CocoonHelpers_unk.h"
 #include "math/Vec.h"
 #include "atn/LH_Motion.h"
 #include "atn/ColliManager_unk.h"
@@ -44,13 +45,8 @@
 // inferred: nodes of the hit spheres (vf50, vf54)
 static const char* const sSphereNodes_unk[3] = {"head", "waist", "spine"};
 
-// inferred: hit capsules of the legs and the neck: two nodes and a radius (vf20; names invented)
-struct QuadCapsule_unk {
-    const char* mFrom;
-    const char* mTo;
-    float mRadius;
-};
-static const QuadCapsule_unk sQuadCapsules_unk[5] = {
+// inferred: hit capsules of the legs and the neck (vf20)
+static const CocoonCapsule_unk sQuadCapsules_unk[5] = {
     {"neck", "ef_eye", 8.0f},
     {"rightleg", "rightfoot", 8.0f},
     {"leftleg", "leftfoot", 8.0f},

@@ -7,6 +7,23 @@
 
 // Helpers that the last cocoons and their arena share (names invented).
 
+// inferred: sphere of a cocoon: at the node `mFrom`, or between the two nodes
+struct CocoonSphere_unk {
+    const char* mFrom;
+    const char* mTo; // "": only mFrom
+    const char* mMaterial;
+    int m0C;
+    int m10;
+    float mRadius;
+    int mWait; // inferred: frames before the first attack
+};
+// inferred: capsule between two nodes of a cocoon
+struct CocoonCapsule_unk {
+    const char* mFrom;
+    const char* mTo;
+    float mRadius;
+};
+
 // inferred: time of the frame
 static inline float FrameTime_unk() {
     return lbl_8087EFA8->m3A4;
