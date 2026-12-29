@@ -10,7 +10,7 @@
 namespace Event {
 
 // inferred: lengths of the segments: a class derived from std::vector<float> (its destructor has one more
-// level than those of the other vectors, as WarLionPathList_unk of game/Em403WarLion.h)
+// level than those of the other vectors)
 struct PathLengths_unk : public std::vector<float> {
     PathLengths_unk() {}
     ~PathLengths_unk() {
@@ -25,8 +25,8 @@ struct PathLengths_unk : public std::vector<float> {
     PathLengths_unk(unsigned int n) : std::vector<float>(n) {}
 };
 
-// inferred: natural cubic spline through the points (names invented; see game/PathData_unk.cpp; same
-// class as WarLionPath_unk of game/Em403WarLion.h). Also embedded in the event actors (Actor at 0x5C).
+// inferred: natural cubic spline through the points (names invented). Members of the paths of game/PathData_unk.cpp,
+// of the event actors (Actor at 0x5C), of Em403WarLion and of LastCocoonQuadruped.
 struct PathSpline_unk {
     PathSpline_unk() : mNumSegments(0), mLength(0.0f) {}
     // inferred: defined in Event/ActionActorPosition.cpp (their literals in a shared header would renumber

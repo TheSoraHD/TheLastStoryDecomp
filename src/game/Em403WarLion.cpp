@@ -8,7 +8,6 @@
 #include "game/GameConfig_unk.h"
 #include "game/SkillEffectManager.h"
 #include "game/Em403WarLion.h"
-#include "Event/PathSpline.h"
 #include "atn/LoadHandle.h"
 #include "chr/ControlBase.h"
 #include "chr/ControlStickByQuark.h"
@@ -80,7 +79,7 @@ Em403WarLion::Em403WarLion(atn::Task* parent, void* data)
       m15F4(0), m160C(0) {
     mFlag22 = 1;
     mStatus.mParamB.m9C |= 0x10;
-    m1524.Reset_unk();
+    ResetPath_unk(m1524);
     m15FC.LoadRequest("/effect/ef_bs001a.efp");
     m14A8 |= 0x80000000;
 }
@@ -1472,8 +1471,8 @@ atn::Vector3 Em403WarLion::fn_8032A894(int id, int* next) {
 // inline code (C names because gmk/CharaPathMove.cpp, game/PathData_unk.cpp, Event/Manager.cpp,
 // Event/ActionActorPosition.cpp, gmk/WindyItem.cpp and game/LastCocoonQuadruped.cpp call them); defined
 // at the end of this file in the order of the DOL.
-extern "C" void fn_8032B7F0(WarLionPath_unk* path, const float* y, WarLionCubic_unk* out); // inferred: solve
-extern "C" float fn_8032C1EC(WarLionPath_unk* path, int i);                 // inferred: segment length
+extern "C" void fn_8032B7F0(Event::PathSpline_unk* path, const float* y, WarLionCubic_unk* out); // inferred: solve
+extern "C" float fn_8032C1EC(Event::PathSpline_unk* path, int i);                 // inferred: segment length
 
 // inferred: instantiated here (weak copies 0x8032AB90 and 0x8032ABA4, right after their first use)
 template std::vector<atn::Vector3>::vector();
@@ -1525,13 +1524,13 @@ inline void vector<float>::resize(size_type n) {
 
 // inferred: builds the spline through the points (one cubic per segment and axis, then the lengths)
 // inferred: same code as PathSpline_unk::Build_unk of game/PathData_unk.cpp
-inline void WarLionBuild_unk(WarLionPath_unk* path, std::vector<atn::Vector3>& list) {
+inline void WarLionBuild_unk(Event::PathSpline_unk* path, std::vector<atn::Vector3>& list) {
     int n = list.size();
-    path->m00 = n;
+    path->mNumSegments = n;
     const atn::Vector3* pts = &list[0];
-    path->m20.resize(n - 1);
-    path->m2C.resize(n - 1);
-    path->m38.resize(n - 1);
+    path->mX.resize(n - 1);
+    path->mY.resize(n - 1);
+    path->mZ.resize(n - 1);
     Event::PathLengths_unk xs(n);
     Event::PathLengths_unk ys(n);
     Event::PathLengths_unk zs(n);
@@ -1540,26 +1539,26 @@ inline void WarLionBuild_unk(WarLionPath_unk* path, std::vector<atn::Vector3>& l
         ys.begin()[(unsigned long)i] = pts[i].y;
         zs.begin()[(unsigned long)i] = pts[i].z;
     }
-    fn_8032B7F0(path, xs.begin(), path->m20.begin());
-    fn_8032B7F0(path, ys.begin(), path->m2C.begin());
-    fn_8032B7F0(path, zs.begin(), path->m38.begin());
-    path->m08 = pts[0];
-    path->m14 = pts[n - 1];
-    path->m04 = 0.0f;
-    path->m44.resize(n - 1);
+    fn_8032B7F0(path, xs.begin(), path->mX.begin());
+    fn_8032B7F0(path, ys.begin(), path->mY.begin());
+    fn_8032B7F0(path, zs.begin(), path->mZ.begin());
+    path->mStart = pts[0];
+    path->mEnd = pts[n - 1];
+    path->mLength = 0.0f;
+    path->mLengths.resize(n - 1);
     for (int i = 0; i < n - 1; i++) {
-        path->m44[i] = fn_8032C1EC(path, i);
-        path->m04 += path->m44[i];
+        path->mLengths[i] = fn_8032C1EC(path, i);
+        path->mLength += path->mLengths[i];
     }
 }
 
-extern "C" inline void fn_8032AF90(WarLionPath_unk* path, std::vector<atn::Vector3>* list) {
+extern "C" inline void fn_8032AF90(Event::PathSpline_unk* path, std::vector<atn::Vector3>* list) {
     WarLionBuild_unk(path, *list);
 }
 
 // inferred: number of points of the path, and the coefficients of a segment set at once (names invented)
-static inline unsigned int PathCount_unk(const WarLionPath_unk* path) {
-    return path->m00;
+static inline unsigned int PathCount_unk(const Event::PathSpline_unk* path) {
+    return path->mNumSegments;
 }
 static inline void SetCubic_unk(WarLionCubic_unk* cubic, float a, float b, float c, float d) {
     cubic->m0 = a;
@@ -1570,26 +1569,26 @@ static inline void SetCubic_unk(WarLionCubic_unk* cubic, float a, float b, float
 
 // inferred: natural cubic spline with unit spacing: tridiagonal system for the first derivatives `c`, then
 // the coefficients of each segment (a + b u + c u^2 + d u^3)
-extern "C" inline void fn_8032B7F0(WarLionPath_unk* path, const float* y, WarLionCubic_unk* out) {
+extern "C" inline void fn_8032B7F0(Event::PathSpline_unk* path, const float* y, WarLionCubic_unk* out) {
     Event::PathLengths_unk mu(PathCount_unk(path));
     Event::PathLengths_unk z(PathCount_unk(path));
     Event::PathLengths_unk c(PathCount_unk(path));
     mu[0] = 0.5f;
-    for (int i = 1; i < path->m00 - 1; i++) {
+    for (int i = 1; i < path->mNumSegments - 1; i++) {
         mu[i] = 1.0f / (4.0f - mu[i - 1]);
     }
-    mu[path->m00 - 1] = 1.0f / (2.0f - mu[path->m00 - 2]);
+    mu[path->mNumSegments - 1] = 1.0f / (2.0f - mu[path->mNumSegments - 2]);
     z[0] = 3.0f * (y[1] - y[0]) * mu[0];
-    for (int i = 1; i < path->m00 - 1; i++) {
+    for (int i = 1; i < path->mNumSegments - 1; i++) {
         z[i] = (3.0f * (y[i + 1] - y[i - 1]) - z[i - 1]) * mu[i];
     }
-    z[path->m00 - 1] = (3.0f * (y[path->m00 - 1] - y[path->m00 - 2]) - z[path->m00 - 2]) * mu[path->m00 - 1];
-    c[path->m00 - 1] = z[path->m00 - 1];
-    for (int i = path->m00 - 2; i >= 0; i--) {
+    z[path->mNumSegments - 1] = (3.0f * (y[path->mNumSegments - 1] - y[path->mNumSegments - 2]) - z[path->mNumSegments - 2]) * mu[path->mNumSegments - 1];
+    c[path->mNumSegments - 1] = z[path->mNumSegments - 1];
+    for (int i = path->mNumSegments - 2; i >= 0; i--) {
         c.begin()[(unsigned long)i] =
             z.begin()[(unsigned long)i] - mu.begin()[(unsigned long)i] * c[i + 1];
     }
-    for (int i = 0; i < path->m00 - 1; i++) {
+    for (int i = 0; i < path->mNumSegments - 1; i++) {
         SetCubic_unk(out, y[0], c[i], 3.0f * (y[1] - y[0]) - 2.0f * c[i] - c[i + 1],
                      2.0f * (y[0] - y[1]) + c[i] + c[i + 1]);
         y++;
@@ -1597,13 +1596,22 @@ extern "C" inline void fn_8032B7F0(WarLionPath_unk* path, const float* y, WarLio
     }
 }
 
+// inferred: point of segment `i` at `u` without range checks
+static inline atn::Vector3 EvalPath_unk(Event::PathSpline_unk* path, int i, float u) {
+    atn::Vector3 r;
+    r.x = path->mX[i].Eval_unk(u);
+    r.y = path->mY[i].Eval_unk(u);
+    r.z = path->mZ[i].Eval_unk(u);
+    return r;
+}
+
 // inferred: length of segment `i` as the sum of 64 chords
-extern "C" inline float fn_8032C1EC(WarLionPath_unk* path, int i) {
+extern "C" inline float fn_8032C1EC(Event::PathSpline_unk* path, int i) {
     float len = 0.0f;
-    atn::Vector3 prev = path->Eval_unk(i, 0.0f);
+    atn::Vector3 prev = EvalPath_unk(path, i, 0.0f);
     for (int k = 0; k < 64; k++) {
         float u = (float)(k + 1) / 64.0f;
-        atn::Vector3 cur = path->Eval_unk(i, u);
+        atn::Vector3 cur = EvalPath_unk(path, i, u);
         len += (cur - prev).Length_unk();
         atn::VecAssign_unk(prev, cur);
     }
@@ -1611,7 +1619,7 @@ extern "C" inline float fn_8032C1EC(WarLionPath_unk* path, int i) {
 }
 
 // inferred: builds the path m1524 through the place `id` and the two next places of the circuit
-int Em403WarLion::fn_8032A9F4(WarLionPath_unk* path, int id, int* next) {
+int Em403WarLion::fn_8032A9F4(Event::PathSpline_unk* path, int id, int* next) {
     int second = 0;
     int first = 0;
     atn::Vector3 b(lbl_807C7030);

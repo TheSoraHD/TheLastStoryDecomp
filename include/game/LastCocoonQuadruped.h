@@ -8,72 +8,9 @@
 #include "atn/ResLoader_unk.h"
 #include "game/ResHandle.h"
 #include "std/vector.h"
+#include "Event/PathSplinePos_unk.h"
 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-
-// inferred: a vector inside a struct (one more null test in the destructor; name invented)
-struct QuadList_unk {
-    std::vector<float> mItems;
-};
-// inferred: cubic of one segment and axis: a0 + a1 u + a2 u^2 + a3 u^3 (as PathCubic_unk of
-// game/PathData_unk.cpp)
-struct QuadCubic_unk {
-    float Eval_unk(float u) const { return u * (u * (m3 * u + m2) + m1) + m0; }
-    float m0;
-    float m1;
-    float m2;
-    float m3;
-};
-// inferred: 0x50 bytes at 0x1504: spline through the places of the route, built by fn_8032AF90 (same
-// layout as PathSpline_unk of game/PathData_unk.cpp; names invented)
-struct QuadRoutes_unk {
-    // inferred: outlined by the constructor of LastCocoonQuadruped (0x8045FE2C)
-    QuadRoutes_unk() : mNumSegments(0), mLength(0.0f) {}
-    // inferred: point of segment `i` at `u`
-    atn::Vector3 GetPoint_unk(int i, float u) const {
-        if (i < 0) {
-            return mStart;
-        }
-        if (i >= mNumSegments - 1) {
-            return mEnd;
-        }
-        if (mNumSegments < 2) {
-            return lbl_807C7030;
-        }
-        atn::Vector3 p;
-        p.x = mX[i].Eval_unk(u);
-        p.y = mY[i].Eval_unk(u);
-        p.z = mZ[i].Eval_unk(u);
-        return p;
-    }
-    // inferred: position at `t` (0..1) along the spline
-    atn::Vector3 GetPos_unk(float t) const {
-        if (t <= 0.0f) {
-            return mStart;
-        }
-        if (t >= 1.0f) {
-            return mEnd;
-        }
-        float d = mLength * t;
-        for (int i = 0; i < mNumSegments - 1; i++) {
-            float len = mLengths.mItems[i];
-            if (d <= len) {
-                float u = 0.0f == d ? 0.0f : d / len;
-                return GetPoint_unk(i, u);
-            }
-            d -= len;
-        }
-        return mStart;
-    }
-    int mNumSegments;
-    float mLength;
-    atn::Vector3 mStart;
-    atn::Vector3 mEnd;
-    std::vector<QuadCubic_unk> mX;
-    std::vector<QuadCubic_unk> mY;
-    std::vector<QuadCubic_unk> mZ;
-    QuadList_unk mLengths;
-};
 
 // inferred from __vt__19LastCocoonQuadruped (0x8078FBC0): quadruped form of the last cocoon; the enemy
 // factory (fn_805A5374) allocates 0x18F8 bytes. Members keep their offsets (names unknown).
@@ -130,7 +67,7 @@ public:
     atn::Vector3 fn_80468A08(int id, int* next); // inferred: position of the place after id
     void fn_80467F50(); // inferred: mode 19 (motion 0x14A, stops the effect 1000, SE_EM206_001)
     // inferred: builds the path through the place id and the next two (to 600 when last is set)
-    int fn_80468B68(QuadRoutes_unk* path, int id, int* next, int last);
+    int fn_80468B68(Event::PathSpline_unk* path, int id, int* next, int last);
     void fn_80466A04(); // inferred: mode 6 (motion 0x14A and SE_EM206_001)
     void fn_80466AE4(); // inferred: mode 7 (motion 0x156)
     void fn_80466B8C(); // inferred: mode 8 (motion 0x13F and the effect m1790)
@@ -152,7 +89,7 @@ public:
     int m14F4; // inferred: id of the current place
 
     atn::Vector3 m14F8;
-    QuadRoutes_unk m1504;
+    Event::PathSpline_unk m1504;
     CharaTask* m1554; // inferred: target of modes 11 and 12
     int m1558;
     atn::Vector3 m155C; // inferred: position of the target (mode 12)

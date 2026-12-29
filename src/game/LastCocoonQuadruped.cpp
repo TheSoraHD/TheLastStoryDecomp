@@ -1476,11 +1476,11 @@ atn::Vector3 LastCocoonQuadruped::fn_80468A08(int id, int* next) {
 
 #include "std/vector_vec3_unk.h"
 #include "game/GameSceneFind_unk.h"
-extern "C" void fn_8032AF90(QuadRoutes_unk* path, std::vector<atn::Vector3>* pts); // inferred: builds the path
+extern "C" void fn_8032AF90(Event::PathSpline_unk* path, std::vector<atn::Vector3>* pts); // inferred: builds the path
 
 // codegen: over the inlining budget (docs/inlining.md R3, push_back of std/vector_vec3_unk.h): the Vector3
 // copies, GameScene::FindPlace_unk and the vector members (weak copies of game/Em403WarLion.cpp) are calls
-int LastCocoonQuadruped::fn_80468B68(QuadRoutes_unk* path, int id, int* next, int last) {
+int LastCocoonQuadruped::fn_80468B68(Event::PathSpline_unk* path, int id, int* next, int last) {
     int id2 = 0;
     int id1 = 0;
     atn::Vector3 pos1 = lbl_807C7030;

@@ -64,9 +64,7 @@
 #include "game/LogMessageTask.h"
 #include "game/MapPartsFlare.h"
 #include "chr/ControlCharge.h"
-#include "MP/D2AMpMenuFriend.h"
-#include "game/LibraryTask.h"
 #include "Event/PostSequence.h"
-#include "MP/D2AMpMenuCockpit.h"
+#include "MP/SoftKeyboard.h"
 
 #endif
