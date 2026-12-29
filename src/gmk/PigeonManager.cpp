@@ -163,13 +163,7 @@ void Pigeon_unk::fn_804052EC() {
     next.z = m3EC.z * m414 + next.z;
     m3F8 = mPos;
     if (Dist_unk(next, mCenter) > mRadius) {
-        if (m41C == 1) {
-            float d = atn::DegToRad_unk(-1.0f * (float)(rand() % 5));
-            m3E0.y += d;
-        } else {
-            float d = atn::DegToRad_unk(rand() % 5);
-            m3E0.y += d;
-        }
+        TurnSide_unk(m3E0, m41C, 5);
         m3EC.x = (float)sin(m3E0.y);
         m3EC.z = (float)cos(-m3E0.y);
     } else {
@@ -183,13 +177,7 @@ void Pigeon_unk::fn_804052EC() {
         n.Normalize_unk();
         float dot = m3EC.x * n.x + m3EC.z * n.z;
         if (dot > (float)cos(sAngle_unk)) {
-            if (m41C == 1) {
-                float d = atn::DegToRad_unk(-1.0f * (float)(rand() % 5));
-            m3E0.y += d;
-            } else {
-                float d = atn::DegToRad_unk(rand() % 5);
-            m3E0.y += d;
-            }
+            TurnSide_unk(m3E0, m41C, 5);
             mPos = m3F8;
         }
     }

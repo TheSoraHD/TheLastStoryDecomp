@@ -88,4 +88,15 @@ static inline float Rand_unk() {
     return rand() % 1001 / 1000.0f;
 }
 
+// inferred: turns a yaw to a side by up to `range` degrees (birds; names invented)
+static inline void TurnSide_unk(atn::Vector3& rot, int side, int range) {
+    if (side == 1) {
+        float d = atn::DegToRad_unk(-1.0f * (float)(rand() % range));
+        rot.y += d;
+    } else {
+        float d = atn::DegToRad_unk(rand() % range);
+        rot.y += d;
+    }
+}
+
 #endif
