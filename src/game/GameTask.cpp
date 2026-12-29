@@ -1223,9 +1223,6 @@ static inline atn::AudioDevice* AudioDevice_unk() {
 static inline int PauseOf_unk(const atn::RenderConfig* c) {
     return c->m414;
 }
-static inline int TypeOfTable_unk(const GameTaskTable_unk& t) {
-    return t.mType;
-}
 static inline PlayerTask* PartyLeader_unk() {
     return lbl_8087F8A0->mHead;
 }
@@ -1328,9 +1325,6 @@ static inline int CountC48_unk(const PlayerTask* p) {
         count++;
     }
     return count;
-}
-static inline GameSaveData_unk* SavedData_unk() {
-    return (GameSaveData_unk*)lbl_8087F460;
 }
 static inline void DeleteSavedData_unk(GameSaveData_unk* data) {
     if (data != 0) {
@@ -1595,7 +1589,7 @@ void GameTask::vf10() {
             break;
         case 6:
             lbl_8087EF8C
-                ->mMotionBlur.fn_800AFEBC(IsSpecialField_unk(TypeOfTable_unk(m550C), m550C.mId, m550C.mSub) ? 4 : 2);
+                ->mMotionBlur.fn_800AFEBC(IsSpecialField_unk(m550C.mType, m550C.mId, m550C.mSub) ? 4 : 2);
             fn_800EFA18(m550C.mType, m550C.mId);
             if (!fn_8036555C(m550C.mType, m550C.mId, m550C.mSub)) {
                 lbl_8087F048->fn_800F2C9C();
@@ -1705,7 +1699,7 @@ void GameTask::vf10() {
             m550C.m30 = 0;
             m550C.m14 = 0;
             m550C.m34 = 0;
-            DeleteSavedData_unk(SavedData_unk());
+            DeleteSavedData_unk((GameSaveData_unk*)lbl_8087F460);
             m5624->mFrame = 0;
             m5624->mWait = 0;
             m5624->mDelay = 2;
@@ -2495,14 +2489,6 @@ void GameTask::fn_8036CA60(int warp) {
     }
 }
 
-// codegen: stores the depth of field through a reference (the reload of lbl_8087EFA8 in fn_8036CC90); name
-// invented
-inline void SetDof_unk(atn::RenderConfig* r, const DofParam_unk& d) {
-    r->mDof = d;
-}
-// codegen: typed reference to the render settings (the original reloads the global for the setter)
-static inline atn::RenderConfig*& RenderSettingRef_unk() { return *(atn::RenderConfig**)&lbl_8087EFA8; }
-
 // inferred: update of the field in state 0 (camera, leader input, depth of field, skip of the tutorial)
 void GameTask::fn_8036CC90() {
     PlayerTask* leader = lbl_8087F8A0->mHead;
@@ -2522,7 +2508,8 @@ void GameTask::fn_8036CC90() {
             dist /= 25.0f;
             dof.mNearEnd = dist * (GetCurrentMap()->mF0 - lbl_8087DCD4) + lbl_8087DCD4;
         }
-        SetDof_unk(RenderSettingRef_unk(), dof);
+        // codegen: typed reference to the render settings (the original reloads the global here)
+        (*(atn::RenderConfig**)&lbl_8087EFA8)->mDof = dof;
     }
     if (lbl_8087F610 != 0) {
         lbl_8087EFA8->mDof.mEnabled = 0;
@@ -3213,11 +3200,6 @@ void GameTask::fn_8036EA6C(int state) {
     }
 }
 
-// inferred: menu states that keep the menu tasks running when fn_8036EE0C leaves them; name invented
-inline bool KeepMenu_unk(int s) {
-    return s == 1 || s == 3 || s == 4 || s == 5 || s == 14;
-}
-
 // inferred: leaves the menu state entered by fn_8036EA6C and goes back to the previous state
 void GameTask::fn_8036EE0C() {
     switch (m54E4) {
@@ -3279,7 +3261,8 @@ void GameTask::fn_8036EE0C() {
         lbl_8087F8A0->mHead->m54C &= ~0x10;
         break;
     }
-    int keep = KeepMenu_unk(m5680);
+    // inferred: menu states that keep the menu tasks running
+    int keep = m5680 == 1 || m5680 == 3 || m5680 == 4 || m5680 == 5 || m5680 == 14;
     if (!keep) {
         MenuCommonTask::sInstance->fn_804A2FBC();
         GameTimer::sInstance->MeltTask();
