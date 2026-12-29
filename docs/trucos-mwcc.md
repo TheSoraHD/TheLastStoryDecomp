@@ -2353,3 +2353,4 @@ Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre p
 - Un store muerto en un array local de DOS elementos se quita despues de planificar y une o alarga la vida de la variable; en uno de un elemento se propaga (causas12-20261228).
 - Con shifts, MWCC reagrupa una cadena de cuatro `^`; con `__rlwinm` no (NETAES; causas12-20261228).
 - `odiff2.py` da 0 lineas tambien si la funcion no esta en nuestro `.o`: confirmar con `pct.sh` (causas12-20261228).
+- El contador de `@enum$N` suma un punto por parametro con nombre y tres o cuatro por cuerpo inline (mas sus locales); prototipos sin nombre, constantes, enumeradores, structs y plantillas sin usar, cero (medido en chr/control_appear; causas12-20261228).

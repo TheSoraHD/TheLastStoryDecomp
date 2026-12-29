@@ -1079,4 +1079,5 @@ en variable antes de la llamada. Pista sin probar del todo: en `fn_804C23E4` el 
 
 - «Orden que ningun barrido mueve» (DrawHelper 0x80061E2C, WindyItem 0x8043A530, KPADMplsMath, NETAES): se resuelve con el modelo del planificador, `tools/decomp/mwregs/planif.py`.
 - «Faltan sentencias que no se ven» (MapTask 0x804A0F80, LayerShadow 0x800B79E4): no faltaba ninguna; era el presupuesto de inlining (`presupuesto.py`).
-- Sigue abierto: el numero de `@enum$24281` de ControlAppear, y los `""` de `D2A_Buffer_unk::Alloc` (0x8087D820, 0x8087DAD0, 0x8087DAF8), que solo saldrian con funciones muertas inventadas.
+- `@enum$24281` de ControlAppear: enlaza con una lista de cabeceras elegida por el numero (`enumcount.py`); cuales leia el original no se sabe.
+- Sigue abierto: los `""` de `D2A_Buffer_unk::Alloc` (0x8087D820, 0x8087DAD0, 0x8087DAF8), que solo saldrian con funciones muertas inventadas.
