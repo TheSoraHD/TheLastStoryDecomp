@@ -12,6 +12,7 @@
 #include "game/GameTask.h"
 #include "sdk/mtx.h"
 #include "gmk/GimmickMath_unk.h"
+#include "game/VecHelpers_unk.h"
 
 // inferred: accessor of the control data (weak copy 0x800F530C, as in game/Em310Gargoyle.cpp)
 
@@ -81,9 +82,6 @@ inline float RadiusOf_unk(const CharaTask* c) {
     return c->m5B0;
 }
 // codegen: small helpers of vf10 (levels of inline from the stack of the original; names invented)
-inline float DistSq_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return (a - b).LengthSq_unk();
-}
 inline void Lift1_unk(atn::Matrix3x4& m, const atn::Vector3& p, float y) {
     __SetTrans_unk(m, p + atn::Vector3(0.0f, y, 0.0f));
 }

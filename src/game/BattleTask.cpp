@@ -81,6 +81,8 @@
 #include <math.h>
 #include "game/MtxHelpers_unk.h"
 #include "gmk/GimmickMath_unk.h"
+#include "game/MenuHelpers_unk.h"
+#include "game/VecHelpers_unk.h"
 
 BattleTask* lbl_8087F048; // .sbss of this unit
 #include "db/HateParam_unk.h" // fn_80210220: row of the hate parameters
@@ -946,15 +948,8 @@ inline BattleShots_unk::iterator BattleShots_unk::erase(iterator it) {
 }
 
 
-// inferred: values of the panes of a d2anime layout (names invented, as game/BattleResult.cpp)
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
 // inferred: text of a pane (as MP::SetPaneText_unk; the layout is evaluated before the hash, 0x800FEC3C)
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
@@ -1295,7 +1290,6 @@ inline CharaTask* BattleTask::CharaAt_unk(int i) {
 // inferred: the character can not be aimed at (the 0x2000 flag of m54C; name invented)
 static inline bool IsUntargetable_unk(const CharaTask* chara) { return chara->IsFlag54C_unk(0x2000); }
 // inferred: layout of a d2anime task, and the game task by reference (names invented)
-static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) { return &task->mData.m10; }
 static inline GameTask* const& GameTaskRef_unk() { return lbl_8087F430; }
 // inferred: sends a d2anime task to its first frame, and stops it there (names invented)
 static inline void Rewind_unk(atn::D2A_Task* task) { task->mFrame = 0.0f; }
@@ -1367,7 +1361,7 @@ void BattleTask::vf14() {
             mCB5C = 0.0f > t ? 0.0f : t;
             atn::VecAssign_unk(aim, atn::Vector3(0.0f, 0.0f, 1.0f));
         }
-        SetPaneValue_unk(LayoutOf_unk(mCB60), "arrowA", mCB5C);
+        SetPaneFloat_unk(LayoutOf_unk(mCB60), "arrowA", mCB5C);
     } else {
         StopAtStart_unk(mCB30);
         mCB38.x = 0.0f;
@@ -1388,8 +1382,8 @@ void BattleTask::vf14() {
     if (!mCB64.IsZero_unk()) {
         rot = ToDegrees_unk(mCB64.ToRotation_unk().y);
     }
-    SetPaneValue_unk(&mCB30->mData.m10, "arrowRot", rot);
-    SetPaneValue_unk(&mCB60->mData.m10, "arrowRot", rot);
+    SetPaneFloat_unk(&mCB30->mData.m10, "arrowRot", rot);
+    SetPaneFloat_unk(&mCB60->mData.m10, "arrowRot", rot);
     mCB34 = 0;
     mCB58 = 0;
 
@@ -1972,13 +1966,6 @@ static inline bool CanActF_unk(CharaTask* chara) {
 }
 // inferred: positions of the effects of the hit (their vectors and matrices are under the named locals of the
 // function in the original); names invented
-static inline atn::Vector3 FrontDir_unk(const float& yaw) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    PSMTXRotRad(m.m, 'y', yaw);
-    PSMTXMultVec(m.m, &v, &v);
-    return v;
-}
 static inline atn::Vector3 UnitOrUp1_unk(const atn::Vector3& d) {
     return !d.IsZero_unk() ? d.GetNormalize() : atn::Vector3(0.0f, 1.0f, 0.0f);
 }
@@ -2574,11 +2561,6 @@ inline bool IsSkipped_unk(const HitInfo_unk* data, const CharaTask::Item14_unk* 
     return skip;
 }
 
-// inferred: squared distance (name invented)
-inline float SquareDist_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 d = a - b;
-    return d.LengthSq_unk();
-}
 // inferred: squared length on the ground plane (name invented)
 inline float SquareMagXZ_unk(const atn::Vector3& v) {
     atn::Vector3 flat(v.x, 0.0f, v.z);
@@ -2644,7 +2626,7 @@ int BattleTask::fn_800FBA9C(CharaTask* attacker, CharaTask* chara, HitInfo_unk* 
                 }
             }
         }
-        float dist = SquareDist_unk(item->m04.mCenter, attacker->mPos);
+        float dist = DistSq_unk(item->m04.mCenter, attacker->mPos);
         if (dist < best) {
             found = i;
             best = dist;
@@ -2785,18 +2767,6 @@ inline atn::Vector3 HitCenterAt_unk(CharaTask* chara, int index) {
     return center;
 }
 
-// inferred: -v component by component, and front direction of a yaw (names invented)
-inline atn::Vector3 HitNeg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
-static inline atn::Vector3 HitFront_unk(const float& yaw) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', yaw);
-    PSMTXMultVec(m, &v, &v);
-    return v;
-}
-
 // inferred: direct hit of `attacker` with `hit` (id `id`, `frames`) on the sphere `index` of `chara`: the attack
 // parameters m38A5C (point on the surface of the sphere toward `attacker`; level of the attacker plus the hit
 // against `chara`, raised by the critical and combo states and the count of the control, lowered by some states
@@ -2824,7 +2794,7 @@ void BattleTask::fn_800FC410(CharaTask* attacker, CharaTask* chara, int index, H
         PSMTXMultVec(m.m, &dir, &dir);
         m38A5C.m1C = dir + HitCenterAt_unk(chara, index);
     }
-    m38A5C.m28 = HitNeg_unk(dir.GetNormalize());
+    m38A5C.m28 = Neg_unk(dir.GetNormalize());
     m38A5C.m34 = id;
     m38A5C.m38 = frames;
     if (attacker != 0 && attacker->m648 != 0) {
@@ -2889,7 +2859,7 @@ void BattleTask::fn_800FC410(CharaTask* attacker, CharaTask* chara, int index, H
     if (!((float)__fabs((m38A5C.m10).LengthSq_unk()) < 1.1920929e-7f)) {
         m38A5C.m10.Normalize_unk();
     } else {
-        atn::VecAssign_unk(m38A5C.m10, HitNeg_unk(HitFront_unk(chara->mRot.y)));
+        atn::VecAssign_unk(m38A5C.m10, Neg_unk(FrontDirM_unk(chara->mRot.y)));
     }
     m38A5C.m10 *= scale;
     if (chara->mFlag10 && (m38A5C.m10).LengthSq_unk() > 0.01f) {
@@ -2937,7 +2907,7 @@ void BattleTask::fn_800FCD24(CharaTask* attacker, CharaTask* chara, int index, H
         PSMTXMultVec(m.m, &dir, &dir);
         m38A5C.m1C = dir + HitCenterAt_unk(chara, index);
     }
-    m38A5C.m28 = HitNeg_unk(dir.GetNormalize());
+    m38A5C.m28 = Neg_unk(dir.GetNormalize());
     m38A5C.m34 = id;
     m38A5C.m38 = time;
     if (attacker != 0 && attacker->m648 != 0) {
@@ -2958,7 +2928,7 @@ void BattleTask::fn_800FCD24(CharaTask* attacker, CharaTask* chara, int index, H
     if (!((float)__fabs((m38A5C.m10).LengthSq_unk()) < 1.1920929e-7f)) {
         m38A5C.m10.Normalize_unk();
     } else {
-        m38A5C.m10 = HitNeg_unk(HitFront_unk(chara->mRot.y));
+        m38A5C.m10 = Neg_unk(FrontDirM_unk(chara->mRot.y));
     }
     m38A5C.m10 *= scale;
     if (attacker != 0 && chara->mFlag31 && m38A5C.m08->mId == 0x139) {
@@ -3006,7 +2976,7 @@ int BattleTask::fn_800FD658(CharaTask* attacker, CharaTask* chara, HitInfo_unk* 
             m38A5C.m1C = dir + HitCenter_unk(chara);
         }
     }
-    atn::VecAssign_unk(m38A5C.m28, HitNeg_unk(dir.GetNormalize()));
+    atn::VecAssign_unk(m38A5C.m28, Neg_unk(dir.GetNormalize()));
     m38A5C.m34 = a;
     m38A5C.m38 = b;
     m38A5C.m44 = 3;
@@ -3385,7 +3355,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
             fn_800DD3FC(num, L"%d", -heal);
             SetPaneText_unk(TaskLayout_unk(m3E2F4), "hpUpNum", num);
             SetPaneText_unk(TaskLayout_unk(m3E2F4), "hpUpSubNum", num);
-            SetPaneValue_unk(TaskLayout_unk(m3E2F4), "hpRate",
+            SetPaneFloat_unk(TaskLayout_unk(m3E2F4), "hpRate",
                              attacker->mStatus.m04 / (float)attacker->mStatus.mParamB.m84);
             m3E2F4->MeltTask();
         }
@@ -4334,21 +4304,21 @@ void BattleTask::fn_8010220C(int) {
         b = 166.0f;
     }
     mCB34 = 1;
-    SetPaneValue_unk(&mCB30->mData.m10, "colorR", r);
-    SetPaneValue_unk(&mCB30->mData.m10, "colorG", g);
-    SetPaneValue_unk(&mCB30->mData.m10, "colorB", b);
-    SetPaneValue_unk(&mCB30->mData.m10, "on", on);
+    SetPaneFloat_unk(&mCB30->mData.m10, "colorR", r);
+    SetPaneFloat_unk(&mCB30->mData.m10, "colorG", g);
+    SetPaneFloat_unk(&mCB30->mData.m10, "colorB", b);
+    SetPaneFloat_unk(&mCB30->mData.m10, "on", on);
     atn::Vector2_unk stick(0.0f, 0.0f);
     if (HomeButtonMenu::sInstance->m84 != 1) {
         stick.x = -fn_800A56A8(lbl_8087EF70, 0, 0, 0);
         stick.y = fn_800A56A8(lbl_8087EF70, 0, 1, 0);
     }
-    SetPaneValue_unk(LayoutOf_unk(mCB30), "posOuter2", 0,
+    SetPaneFloat_unk(LayoutOf_unk(mCB30), "posOuter2", 0,
                                    mCB40.x + (0.75f * (mCB38.x * m3E3A0) + (stick.x * m3E3A0 + cx)));
-    SetPaneValue_unk(&mCB30->mData.m10, "posOuter2", 1,
+    SetPaneFloat_unk(&mCB30->mData.m10, "posOuter2", 1,
                                    mCB40.y + (0.75f * (mCB38.y * m3E3A0) + (stick.y * m3E3A0 + cy)));
-    SetPaneValue_unk(&mCB30->mData.m10, "posOuter1", 0, mCB38.x + (0.75f * (stick.x * m3E3A0) + cx));
-    SetPaneValue_unk(&mCB30->mData.m10, "posOuter1", 1, mCB38.y + (0.75f * (stick.y * m3E3A0) + cy));
+    SetPaneFloat_unk(&mCB30->mData.m10, "posOuter1", 0, mCB38.x + (0.75f * (stick.x * m3E3A0) + cx));
+    SetPaneFloat_unk(&mCB30->mData.m10, "posOuter1", 1, mCB38.y + (0.75f * (stick.y * m3E3A0) + cy));
     mCB40 = mCB38;
     mCB38 = stick;
     if (m3E2E0 != 0 || m3E2E4 != 0) {
@@ -4357,10 +4327,10 @@ void BattleTask::fn_8010220C(int) {
         mCB50 = stick * -m3E3A8;
     }
     V2Assign_unk(mCB48, atn::Lerp2_unk(mCB48, mCB50, m3E3A4));
-    SetPaneValue_unk(&mCB30->mData.m10, "centerPos", 0, mCB48.x);
-    SetPaneValue_unk(&mCB30->mData.m10, "centerPos", 1, mCB48.y);
-    SetPaneValue_unk(&mCB60->mData.m10, "centerPos", 0, 320.0f + mCB48.x);
-    SetPaneValue_unk(&mCB60->mData.m10, "centerPos", 1, 224.0f + mCB48.y);
+    SetPaneFloat_unk(&mCB30->mData.m10, "centerPos", 0, mCB48.x);
+    SetPaneFloat_unk(&mCB30->mData.m10, "centerPos", 1, mCB48.y);
+    SetPaneFloat_unk(&mCB60->mData.m10, "centerPos", 0, 320.0f + mCB48.x);
+    SetPaneFloat_unk(&mCB60->mData.m10, "centerPos", 1, 224.0f + mCB48.y);
 }
 
 // codegen: hate left after a step, and scale of the effect of a stunned character. Normal functions always inlined

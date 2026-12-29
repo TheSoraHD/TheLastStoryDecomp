@@ -19,16 +19,14 @@
 #include "atn/D2A_Task.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "game/MenuHelpers_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 
 // inferred: pane setters of a page task (names invented)
 inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value);
-inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text);
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
-    return (atn::D2A_Task*)anime->GetTask();
-}
 // inferred: functions on the d2anime task of a page (names unknown)
 extern "C" void fn_803DD160(atn::D2A_Task* task, chr::CharaData_unk* data);
 
@@ -84,30 +82,11 @@ static const char* const sCursorNames[10] = {
 // inferred: offset of the pages in mode 6 of the camp
 static atn::Vector3 sOffset(500.0f, 0.0f, 0.0f);
 
-// inferred: (b - a) * t + a (name invented)
-static inline atn::Vector3 LerpFrom_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
-static inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
-    return layout->fn_801F4E8C(fn_800DC6B4(name));
-}
-// inferred: set a text/value of the pane `name` (names invented)
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
 // codegen: the layout (0x58) taken as a byte offset here and as the member in SetTaskText_unk: with the same
 // expression in both setters MWCC keeps task + 0x58 in a register across the calls (fn_80528310/454/574)
 inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value) {
     unsigned int hash = fn_800DC6B4(name);
     (&task->mData.m10)->fn_801FECE0(hash, value);
-}
-inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
-    unsigned int hash = fn_800DC6B4(name);
-    (&((atn::D2A_Task*)task)->mData.m10)->fn_801FEE08(hash, text);
 }
 
 NewCampPartsStatus* NewCampPartsStatus::fn_805268C8(atn::Task* parent) {
@@ -186,7 +165,7 @@ void NewCampPartsStatus::vf14() {
     }
     vf3C(show);
     atn::Vector3 target = CampOf_unk(this)->m464 == 6 ? sOffset : lbl_807C7030;
-    mOffset = LerpFrom_unk(mOffset, target, 0.2f);
+    mOffset = LerpTo_unk(mOffset, target, 0.2f);
     atn::Vector3 move = mMove * mScroll;
     for (int i = 0; i < m4C; i++) {
         NewCampPartsEntry_unk* entry = &m50[i];
@@ -223,7 +202,7 @@ void NewCampPartsStatus::vf14() {
         if (layout->mBase->GetTask() != 0) {
             char name[0x40];
             sprintf(name, "null_cursor");
-            NewCampPartsPoint_unk pos = GetPanePos_unk(layout->mBase->GetTask(), name);
+            NewCampPartsPoint_unk pos = GetPaneRect_unk(layout->mBase->GetTask(), name);
             fn_805118B4(0, 0, cursor, pos, m7C != 0);
             if (m7C != 0) {
                 int skill = mSkill;
@@ -231,7 +210,7 @@ void NewCampPartsStatus::vf14() {
                     skill = 9;
                 }
                 sprintf(name, "camp_cursor%d", skill + 1);
-                NewCampPartsPoint_unk pos2 = GetPanePos_unk(layout->mBase->GetTask(), name);
+                NewCampPartsPoint_unk pos2 = GetPaneRect_unk(layout->mBase->GetTask(), name);
                 fn_805118B4(layout->mBase->GetTask(), sCursorNames[skill], cursor, pos2, 0);
             }
         }
@@ -724,7 +703,7 @@ void NewCampPartsStatus::fn_80528BF0() {
         pos.h = 0.0f;
         pos.z = 0.0f;
         if (mPages[i].mBase->GetTask() != 0) {
-            pos = GetPanePos_unk(mPages[i].mBase->GetTask(), "status_point");
+            pos = GetPaneRect_unk(mPages[i].mBase->GetTask(), "status_point");
         }
         if (mPages[i].mParam->GetTask() != 0) {
             mPages[i].mParam->GetTask()->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);

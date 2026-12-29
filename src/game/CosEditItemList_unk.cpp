@@ -35,10 +35,6 @@
 static atn::Vector3 sHidePos(0.0f, -600.0f, 0.0f);
 
 
-// inferred: face (member id) of the selected member; name invented
-static inline int SelectedFace_unk(CosEditBase* menu) {
-    return menu->fn_801CF334()->mFace;
-}
 // codegen: equipment of a member; name invented
 // (not static: the original emits the copies of GetEquip_unk and Order at the start of the file, 0x801D80A0; the
 // linker drops this one)
@@ -49,10 +45,6 @@ Inventory::Equip_unk* EquipOf_unk(int member) {
 // inferred: the common menu task (read before the arguments of the call); name invented
 static inline MenuCommonTask* Menu_unk() {
     return MenuCommonTask::sInstance;
-}
-// inferred: character of the selected member; name invented
-static inline CharaTask* SelectedChara_unk(CosEditBase* menu) {
-    return menu->fn_801CF334()->mChara;
 }
 // inferred: state 0, the top page: four slots (two protectors, two equipments) and the costume
 // page; A opens the list of the slot, B closes the menu

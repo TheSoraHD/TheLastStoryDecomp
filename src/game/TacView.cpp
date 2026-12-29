@@ -1600,10 +1600,7 @@ void TacView::fn_805ABE74() {
 
 // ---- fn_805AC758: windows of the character under the cursor ----
 // inferred: layout parameters by name (as the free helpers of game/GameUI.cpp; names invented)
-static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 extern "C" void fn_804A4AEC(atn::D2A_Task* task, CharaIdEntry_unk* info, int cols, int rows); // inferred: name pane size
@@ -1625,7 +1622,7 @@ static inline void ShowFace_unk(TacViewLayouts_unk& layouts, CharaIdEntry_unk* i
 // inferred: hit points of the select window, with their colour by the rate, and the counters (name invented)
 static inline void ShowHp_unk(TacViewLayouts_unk& layouts, int hp, float rate, int count, int wait) {
     layouts.mSelect->SetNumber_unk("nowHP", hp, 0);
-    SetLayoutValue_unk(&layouts.mSelect->mData.m10, "hpRate", rate);
+    SetPaneFloat_unk(&layouts.mSelect->mData.m10, "hpRate", rate);
     if (rate < 0.3f) {
         layouts.mHpFlash->MeltTask();
         layouts.mSelect->SetColor_unk("barColor", 255.0f, 0.0f, 0.0f);
@@ -1639,10 +1636,10 @@ static inline void ShowHp_unk(TacViewLayouts_unk& layouts, int hp, float rate, i
         layouts.mHpFlash->SetColor_unk("flashColor", 255.0f, 255.0f, 255.0f);
     }
     if (wait <= 0) {
-        SetLayoutValue_unk(&layouts.mSelect->mData.m10, "colOn", 1.0f);
+        SetPaneFloat_unk(&layouts.mSelect->mData.m10, "colOn", 1.0f);
         layouts.mSelect->mFrame = 20.0f * (5 - count) + 30.0f;
     } else {
-        SetLayoutValue_unk(&layouts.mSelect->mData.m10, "colOn", 0.0f);
+        SetPaneFloat_unk(&layouts.mSelect->mData.m10, "colOn", 0.0f);
         atn::D2A_Task* select = layouts.mSelect;
         select->mFrame = 0.0f > 15.0f * (2 - wait) ? 0.0f : 15.0f * (2 - wait);
     }
@@ -1663,8 +1660,8 @@ void TacView::fn_805AC758() {
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(((const TacViewChara_unk*)&m48)->fn_805AE138());
         mLayouts.mSelect->MeltTask();
         mLayouts.mSelect->mFrame = 15.0f;
-        SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "basePoint", 0, 320.0f);
-        SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "basePoint", 1, 220.0f);
+        SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "basePoint", 0, 320.0f);
+        SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "basePoint", 1, 220.0f);
         atn::D2A_DrawRect rect;
         rect = GetPaneRect_unk(mLayouts.mSelect, "select_center");
         mLayouts.mHpFlash->SetParam1_unk("basePoint", &rect.x);
@@ -1685,12 +1682,12 @@ void TacView::fn_805AC758() {
                          ? 0.0f
                          : (1.0f < mLayouts.m20 / 12.0f ? 1.0f : mLayouts.m20 / 12.0f);
         if (mLayouts.m1C == 0) {
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "fade", fade);
-            SetLayoutValue_unk(&mLayouts.mHpFlash->mData.m10, "fade", fade);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "fade", fade);
+            SetPaneFloat_unk(&mLayouts.mHpFlash->mData.m10, "fade", fade);
         } else {
             fade = 1.0f - fade;
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "fade", fade);
-            SetLayoutValue_unk(&mLayouts.mHpFlash->mData.m10, "fade", fade);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "fade", fade);
+            SetPaneFloat_unk(&mLayouts.mHpFlash->mData.m10, "fade", fade);
         }
         ShowFace_unk(mLayouts, chara->m60);
         int hp = (int)chara->mStatus.m04;
@@ -1698,17 +1695,17 @@ void TacView::fn_805AC758() {
         int count = chara->mStatus.m224;
         ShowHp_unk(mLayouts, hp, rate, count, chara->mStatus.m300);
         if (count <= 1) {
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colR", 255.0f);
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colG", 0.0f);
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colB", 0.0f);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "colR", 255.0f);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "colG", 0.0f);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "colB", 0.0f);
         } else if (count <= 2) {
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colR", 255.0f);
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colG", 180.0f);
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colB", 0.0f);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "colR", 255.0f);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "colG", 180.0f);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "colB", 0.0f);
         } else {
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colR", 0.0f);
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colG", 255.0f);
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colB", 100.0f);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "colR", 0.0f);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "colG", 255.0f);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "colB", 100.0f);
         }
         for (int i = 0; i < 4; i++) {
             HitInfo_unk* skill = (HitInfo_unk*)m54.m54[i];

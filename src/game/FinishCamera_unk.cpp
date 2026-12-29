@@ -246,11 +246,6 @@ void FinishCamera_unk::fn_80378CCC() {
     }
 }
 
-// inferred: a + (b - a) * t (name invented)
-static inline atn::Vector3 FinishLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
 // inferred: moves the eye out of the walls: ray from the target to the eye, then four sphere sweeps (radius 3) from
 // the target towards the eye; when something was hit and `keep` is set, the eye only moves a quarter of the way
 // from `start` (the original also fills a zero vector `zero` it does not use)
@@ -284,7 +279,7 @@ void FinishCamera_unk::fn_80378D34(atn::Vector3* eye, const atn::Vector3* target
     *eye = cur;
     if (hits > 0 && keep != 0) {
         if ((*eye - *start).LengthSq_unk() > 0.00001f) {
-            *eye = FinishLerp_unk(*start, *eye, 0.25f);
+            *eye = LerpTo_unk(*start, *eye, 0.25f);
         }
     }
 }
@@ -409,8 +404,8 @@ void FinishCamera_unk::fn_803792F0() {
         target.y += mOffsetY;
         float t = 0.5f * (float)sin(0.5f * (3.1415927f * (2.0f * ((float)(m354 - m350) / (float)m354) - 1.0f))) +
                   0.5f;
-        atn::VecAssign_unk(eye, FinishLerp_unk(m320, m32C, t));
-        target = FinishLerp_unk(m338, target, t);
+        atn::VecAssign_unk(eye, LerpTo_unk(m320, m32C, t));
+        target = LerpTo_unk(m338, target, t);
         m368->fn_803903E0(&m368->m8A4, 0.62831855f * (1.0f - m3A0) + m39C, 1);
         m350--;
     } else {
@@ -422,7 +417,7 @@ void FinishCamera_unk::fn_803792F0() {
                 eye = mCamera.mPos;
                 m338 = target;
             } else if (m358 < 50) {
-                atn::VecAssign_unk(target, FinishLerp_unk(m338, mTarget, (float)(m358 - 20) / 30.0f));
+                atn::VecAssign_unk(target, LerpTo_unk(m338, mTarget, (float)(m358 - 20) / 30.0f));
                 eye = mCamera.mPos;
                 atn::Vector3 d = target - eye;
                 float len = d.Length_unk();

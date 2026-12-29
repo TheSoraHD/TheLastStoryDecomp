@@ -13,6 +13,7 @@
 #include "atn/ColliBase.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include "game/VecHelpers_unk.h"
 
 
 // inferred: debug drawing and camera
@@ -114,11 +115,6 @@ void EnvSeBase::fn_8036102C(int value) {
     mTimer = 30;
 }
 
-// inferred: squared distance of two points (name invented; its d is a local of the inline)
-static inline float SqDist_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 d = a - b;
-    return d.LengthSq_unk();
-}
 // inferred: the sound manager by reference: the distance reads the global again (name invented)
 static inline atn::SoundManager* const& Sm_unk() { return lbl_8087EFE8; }
 int EnvSeBase::vf20() {
@@ -126,7 +122,7 @@ int EnvSeBase::vf20() {
         if (mData->m40 == 1 && lbl_8087F540 != 0 && lbl_8087F540->m70 != 0) {
             return 0;
         }
-        if (SqDist_unk(lbl_8087EFE8->mListener.mPos, mData->mPos) <= mData->mDistance * mData->mDistance) {
+        if (DistSq_unk(lbl_8087EFE8->mListener.mPos, mData->mPos) <= mData->mDistance * mData->mDistance) {
             return 1;
         }
     }

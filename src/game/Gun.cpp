@@ -8,16 +8,11 @@
 
 #include "game/CharaTask.h"
 #include "game/MtxHelpers_unk.h"
+#include "gmk/GimmickMath_unk.h"
 
 // inferred: translation matrix (name invented)
 inline void Trans_unk(atn::Matrix3x4& m, atn::Vector3 v) {
     PSMTXTrans(m.m, v.x, v.y, v.z);
-}
-
-// inferred: largest scale axis of a matrix (name invented)
-static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
-    atn::Vector3 s(ColumnLength_unk(mtx, 0), ColumnLength_unk(mtx, 1), ColumnLength_unk(mtx, 2));
-    return Max3_unk(s);
 }
 
 // inferred: sets the world matrix of a model and its largest scale axis (name invented)

@@ -114,6 +114,9 @@
 #include <math.h>
 #include "atn/ColliManagerRef_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/MtxHelpers_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "gmk/GimmickMath_unk.h"
 // inferred: squared distance from a point to a segment; the closest point goes to `out` if given
 // (0x80050A1C)
 extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);
@@ -258,11 +261,6 @@ static inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
         return w[id];
     }
     return &lbl_808813D0;
-}
-
-// inferred: node position (name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
 CharaTask::CharaTask(atn::Task* parent, int type, void* data)
@@ -910,17 +908,12 @@ void CharaTask::vf2C(const char* params, int arg) {
     }
 }
 
-// inferred: (b - a) * t + a, the operands in the order of the original (atn::Lerp_unk adds a first)
-static inline atn::Vector3 LerpFrom_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
 atn::Vector3 CharaTask::vf64(int center) {
     atn::Vector3 result = mPos;
     if (center == 0) {
         result = mPos;
     } else {
-        result = LerpFrom_unk(mColli.m3C, mColli.m48, 0.2f);
+        result = LerpTo_unk(mColli.m3C, mColli.m48, 0.2f);
     }
     return result;
 }
@@ -2606,18 +2599,6 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
 }
 
 
-// inferred: name invented
-static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECDotProduct(&a, &b);
-}
-
-// inferred: name invented
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
-
 // inferred: looks for the floor under a character in the air (part of vf34; defined after fn_8013CB68: the copy of the
 // constructor of ColliResult_unk goes after it); name invented
 static inline void CheckLanding_unk(CharaTask* chara) {
@@ -3596,21 +3577,6 @@ static inline void MtxScale_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
     SetMtx_unk(t, m);
 }
 
-static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
-    atn::Vector3 s;
-    atn::Vector3 az;
-    atn::Vector3 ay;
-    atn::Vector3 ax;
-    GetCol_unk(mtx, 2, az);
-    float sz = PSVECMag(&az);
-    GetCol_unk(mtx, 1, ay);
-    float sy = PSVECMag(&ay);
-    GetCol_unk(mtx, 0, ax);
-    float sx = PSVECMag(&ax);
-    __Vec3Set_unk(s, sx, sy, sz);
-    return MAX(s.x, MAX(s.y, s.z));
-}
-
 // inferred: builds the model matrix (mMotion.mMtx) from the position, rotation and scale, or
 // takes it from the matrix the character is attached to (mF1C)
 void CharaTask::fn_80144710() {
@@ -3738,32 +3704,6 @@ inline void __SetFloat4_unk(atn::Model::Float4_unk& d, const atn::Model::Float4_
     d.m0C = v.m0C;
 }
 
-// inferred: rotation matrix z * y * x (same as __MakeRotation_unk in GimmickCommon.cpp)
-static inline void __MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-}
-
 // inferred: one-line helpers of fn_80145334 (names invented); the original compares the ids one by one and
 // reads mF94, mF50 and m48 again after the test
 static inline bool __IsValue_unk(int value, int id) {
@@ -3805,13 +3745,13 @@ static inline float __FadeHeight_unk(CharaTask* chara) {
     }
     return height;
 }
-static inline atn::Matrix3x4 __MakeRotationZYX_unk(const atn::Vector3& r) {
+static inline atn::Matrix3x4 __MakeRotation_unk(const atn::Vector3& r) {
     atn::Matrix3x4 m;
-    __MakeRotationZYX_unk(m, r);
+    __MakeRotation_unk(m, r);
     return m;
 }
 static inline atn::Matrix3x4 __RotationZYX_unk(const atn::Vector3& r) {
-    return __MakeRotationZYX_unk(r);
+    return __MakeRotation_unk(r);
 }
 static inline void __Turn_unk(atn::Vector3& v, const atn::Matrix3x4& m) {
     PSMTXMultVec(m.m, &v, &v);
@@ -4848,15 +4788,6 @@ void CharaTask::fn_80148CC4(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk,
             }
         }
     }
-}
-
-// inferred: *this = *this * rot(axis, rad) (name invented)
-static inline void Rotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {
-    Mtx r;
-    Mtx t;
-    PSMTXRotRad(r, axis, rad);
-    PSMTXConcat(mtx.m, r, t);
-    __MtxCopy(mtx.m, t);
 }
 
 // inferred: squared horizontal length (name invented)

@@ -12,6 +12,7 @@ struct EquipParamEntry_unk;
 #include "game/ResHandle.h"
 #include "std/new.h"
 #include "game/NewCampPair_unk.h"
+#include "game/CostumeEditChara.h"
 
 // inferred: the resource handle of ResHandle.h without its zeroing constructor (the constructor of
 // CosEditBase zeroes mAA0 in its body, 0x801CCE50)

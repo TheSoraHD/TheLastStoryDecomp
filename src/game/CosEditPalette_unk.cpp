@@ -20,6 +20,7 @@
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "game/MenuHelpers_unk.h"
 
 // Second file of CosEditProtector (game/CosEditProtector.cpp has the rest): the palette and part
 // pages of the costume menu.
@@ -46,11 +47,6 @@ inline void SetUV_unk(const char* name, atn::D2A_Task* task, const CosEditUV_unk
 // inferred: the rectangle is passed by reference (a returned rectangle binds to it); name invented
 inline void SetPos_unk(const char* name, D2A_TaskInstance32_unk* inst, const atn::D2A_DrawRect& r) {
     inst->SetValues1_unk(name, (atn::D2A_DrawRect&)r);
-}
-
-// inferred: rectangle of a pane by name (as in include/MP/D2AMpMenu_unk.h)
-inline atn::D2A_DrawRect GetRect_unk(atn::D2A_Task* task, const char* name) {
-    return task->fn_801F4E8C(fn_800DC6B4(name));
 }
 
 
@@ -319,14 +315,6 @@ void CosEditProtector::fn_801D5F04() {
             }
         }
     }
-}
-
-// inferred: face (member id) and character of the selected member (as game/CosEditItemList_unk.cpp); names invented
-static inline int SelectedFace_unk(CosEditBase* menu) {
-    return menu->fn_801CF334()->mFace;
-}
-static inline CharaTask* SelectedChara_unk(CosEditBase* menu) {
-    return menu->fn_801CF334()->mChara;
 }
 
 // codegen: palette of a cell through an inline (a temporary: r27, the first of 0x801D6188)
@@ -858,7 +846,7 @@ void CosEditProtector::fn_801D7AC0(int* ids, atn::D3AnimeInstance** items, NewCa
         fn_805112A8(entry, mark, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
         char name[0x40];
         sprintf(name, "palette%02d", i);
-        atn::D2A_DrawRect rect = GetRect_unk((atn::D2A_Task*)base->GetTask(), name);
+        atn::D2A_DrawRect rect = GetPaneRect_unk((atn::D2A_Task*)base->GetTask(), name);
         mark->GetTask()->SetValues1_unk("base_pos", rect);
         Palette_unk* palette = fn_8020BCEC(ids[fn_80117214(i)]);
         if (palette) {

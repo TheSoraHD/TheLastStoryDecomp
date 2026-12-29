@@ -12,17 +12,13 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/Util_unk.h"
 #include "game/MenuHelpers_unk.h"
+#include "game/ShopBase.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 
 // inferred: adds an item
 extern "C" void fn_80444CF8(char* text, int a, int b, int c); // inferred: item name
 #include "game/LogMessageTask.h"
-
-// inferred: wrapper of D2A_TaskInstanceBase<32, 8>::Create (the paths given to it are hoisted out of the loops); name invented
-static inline ResultLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
-    return D2A_TaskInstance32_unk::Create(parent, path);
-}
 
 // inferred: plays `anime`; at its end it shows `next` instead (name invented)
 inline void Play_unk(ResultLayout_unk* anime, ResultLayout_unk* next, float speed) {
