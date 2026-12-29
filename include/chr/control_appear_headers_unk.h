@@ -75,7 +75,6 @@
 #include "gmk/AutomaticDoor.h"
 #include "gmk/CharaPathMove.h"
 #include "gmk/RandomItem.h"
-#include "game/EnemyJill.h"
-#include "MP/Popup.h"
+#include "atn/Layer2DBlur.h"
 
 #endif
