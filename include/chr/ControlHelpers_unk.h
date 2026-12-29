@@ -59,4 +59,11 @@ static inline void LeaveC48_unk(chr::ControlBase* control) {
     }
 }
 
+// inferred: stops the movement of the character (CharaTask::m580 and m584; name invented)
+static inline void StopMove_unk(chr::ControlBase* control) {
+    CharaTask* chara = control->mChara;
+    chara->m580 = 0.0f;
+    chara->m584 = 0.0f;
+}
+
 #endif

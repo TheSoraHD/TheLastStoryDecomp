@@ -356,9 +356,7 @@ int ControlOttotto::vf0C() {
         return 1;
     }
     mChara->vf34(m08.ToRotation_unk(), 0, 0.0f, 1.0f);
-    Chara_unk* c = mChara;
-    c->m580 = 0.0f;
-    c->m584 = 0.0f;
+    StopMove_unk(this);
     return 0;
 }
 

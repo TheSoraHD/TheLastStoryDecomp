@@ -1,5 +1,6 @@
 #include "chr/ControlSitting.h"
 #include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 // inferred: linear interpolation with the product first (name invented)
 inline atn::Vector3 LerpSit_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
@@ -23,9 +24,7 @@ ControlSitting::ControlSitting(Chara_unk* chara, const atn::Vector3& start, cons
     atn::Vector3 zero(0.0f, 0.0f, 0.0f);
     mChara->m574 = zero;
     mChara->m570 = 0.0f;
-    Chara_unk* c = mChara;
-    c->m580 = 0.0f;
-    c->m584 = 0.0f;
+    StopMove_unk(this);
 }
 
 // inferred: check of the stick direction that the game never calls (the linker removes it). Its

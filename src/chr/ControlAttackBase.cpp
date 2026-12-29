@@ -374,9 +374,7 @@ int ControlAttack::vf0C() {
         mHit = 1;
     }
     mChara->vf34(mDir.ToRotation_unk(), 0, speed, 1.0f);
-    Chara_unk* c = mChara;
-    c->m580 = 0.0f;
-    c->m584 = 0.0f;
+    StopMove_unk(this);
     return 0;
 }
 
@@ -509,9 +507,7 @@ int ControlAttackNext::vf0C() {
         mHit = 1;
     }
     mChara->vf34(mDir.ToRotation_unk(), 0, speed, 1.0f);
-    Chara_unk* c = mChara;
-    c->m580 = 0.0f;
-    c->m584 = 0.0f;
+    StopMove_unk(this);
     return 0;
 }
 
@@ -573,9 +569,7 @@ int ControlDashAttack::vf0C() {
         mHit = 1;
     }
     mChara->vf34(mDir.ToRotation_unk(), 0, speed, rate);
-    Chara_unk* c = mChara;
-    c->m580 = 0.0f;
-    c->m584 = 0.0f;
+    StopMove_unk(this);
     return 0;
 }
 
@@ -613,9 +607,7 @@ int ControlJumpAttack::vf0C() {
         mHit = 1;
     }
     mChara->vf34(mDir.ToRotation_unk(), 0, speed, rate);
-    Chara_unk* c = mChara;
-    c->m580 = 0.0f;
-    c->m584 = 0.0f;
+    StopMove_unk(this);
     return 0;
 }
 
@@ -669,9 +661,7 @@ int ControlJumpAttack2::vf0C() {
         mHit = 1;
     }
     mChara->vf34(mDir.ToRotation_unk(), 0, speed, rate);
-    Chara_unk* c = mChara;
-    c->m580 = 0.0f;
-    c->m584 = 0.0f;
+    StopMove_unk(this);
     return 0;
 }
 
@@ -714,9 +704,7 @@ int ControlMultiAttack::vf0C() {
         }
     }
     mChara->vf34(mDir.ToRotation_unk(), 0, 0.0f, 1.0f);
-    Chara_unk* c = mChara;
-    c->m580 = 0.0f;
-    c->m584 = 0.0f;
+    StopMove_unk(this);
     return 0;
 }
 
@@ -745,9 +733,7 @@ int ControlSideWallAttack::vf0C() {
     Chara_unk* chara = mChara;
     float speed = (4.0f <= chara->mMotion.mTracks[0].m08 && chara->mMotion.mTracks[0].m08 < 13.0f) ? 1.0f : 0.0f;
     mChara->vf34(mDir.ToRotation_unk(), 0, speed, 0.6f);
-    Chara_unk* c = mChara;
-    c->m580 = 0.0f;
-    c->m584 = 0.0f;
+    StopMove_unk(this);
     return 0;
 }
 
@@ -1059,9 +1045,7 @@ int ControlAttackLastOne::vf0C() {
         dir.Normalize_unk();
     }
     mChara->vf34(dir.ToRotation_unk(), 0, speed, rate);
-    Chara_unk* c = mChara;
-    c->m580 = 0.0f;
-    c->m584 = 0.0f;
+    StopMove_unk(this);
     return result;
 }
 
