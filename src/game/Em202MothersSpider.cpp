@@ -517,7 +517,7 @@ void Em202MothersSpider::vf118() {
         m1908.push_back(m18EC);
         m18EC->fn_8016EB48(0, 0, 0);
         m18EC->mFlagB9 = 1;
-        m18EC->mF1C = (int)&m196C;
+        m18EC->mF1C = &m196C;
         m18EC->fn_8015495C(0, 1, 1, 1);
         m18EC = 0;
         fn_80279054();

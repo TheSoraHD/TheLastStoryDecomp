@@ -1173,7 +1173,7 @@ public:
     CharaC58_unk mC58;
     int mF14;
     int mF18;
-    int mF1C;  // inferred: cleared when chr::ControlRide ends; address of a matrix the character follows (fn_80144710; chr::ControlCaught stores an int)
+    atn::Matrix3x4* mF1C;  // inferred: cleared when chr::ControlRide ends; the matrix the character follows (fn_80144710; chr::ControlCaught stores an int)
     atn::Matrix3x4 mF20;
     int mF50; // inferred: set by chr::ControlDraggedStart
     CharaTask* mF54; // inferred: the dragged character, set by chr::ControlDraggingStart

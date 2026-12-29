@@ -113,9 +113,9 @@ ControlOverdrive::ControlOverdrive(Chara_unk* chara, int skill)
             lbl_8087F048->fn_801070C8(hit->mB0, 0, 0, &mChara->mMotion, &lbl_807C7030, &lbl_807C7030, &color, 1.0f);
         }
     }
-    if (mChara->m7C != 0 && ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(0x24) != 0) {
+    if (mChara->m7C != 0 && mChara->m7C->fn_8021FD7C(0x24) != 0) {
         char buf[0x100];
-        sprintf(buf, "%s", ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(0x24));
+        sprintf(buf, "%s", mChara->m7C->fn_8021FD7C(0x24));
         buf[strlen(buf) - 1] = 0;
         fn_800C31F4(buf, 0, -1, 1.0f);
     }

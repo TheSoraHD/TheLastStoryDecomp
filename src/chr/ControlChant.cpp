@@ -433,9 +433,9 @@ ControlMagic::ControlMagic(Chara_unk* chara, CharaTask* target, float f, const a
         if (hit && (hit->mId == 0x179A || hit->mId == 0x6C2)) {
             voice = 0x25;
         }
-        if (mChara->m7C != 0 && ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(voice) != 0) {
+        if (mChara->m7C != 0 && mChara->m7C->fn_8021FD7C(voice) != 0) {
             char buf[0x100];
-            sprintf(buf, "%s", ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(voice));
+            sprintf(buf, "%s", mChara->m7C->fn_8021FD7C(voice));
             buf[strlen(buf) - 1] = 0;
             fn_800C31F4(buf, 0, -1, 1.0f);
         }

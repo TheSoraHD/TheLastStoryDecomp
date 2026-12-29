@@ -592,7 +592,7 @@ void Em314Ivy::vf108() {
         fn_8013CB68(rot, 0, dist, m568 * speed);
     }
     if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 8 && m14E4 != 0) {
-        if ((unsigned int)m14E4->mF1C == (unsigned int)m14E8) {
+        if (m14E4->mF1C == m14E8) {
             m14E4->mF1C = 0;
         }
         m14E4 = 0;

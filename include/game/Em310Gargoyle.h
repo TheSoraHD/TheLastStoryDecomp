@@ -24,7 +24,7 @@ public:
     void fn_8030C1A4(EnemyTask* rider, const atn::Vector3* dir); // inferred: drops a rider
     void fn_8030C490();  // inferred: state 7 (flying)
     void fn_8030CBC0();  // inferred: state 8 (landing)
-    int SeatMtx_unk(const char* name); // inferred: seat node matrix as stored in mF1C; name invented
+    atn::Matrix3x4* SeatMtx_unk(const char* name); // inferred: seat node matrix; name invented
     void fn_8030D0D8(); // inferred: starts the landing (state 8) towards the seat pair m14E8
     void fn_8030CF84(int warp); // inferred: back to the flying state (7); warp to the start of the route
 

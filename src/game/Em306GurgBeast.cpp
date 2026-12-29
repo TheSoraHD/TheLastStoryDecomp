@@ -129,7 +129,7 @@ int Em306GurgBeast::vf0C() {
         if (m14E8 != 0) {
             MtxPtr seat = mMotion.GetNodeMtx_unk("seatpoint");
             if (seat != 0) {
-                m14E8->mF1C = (int)seat;
+                m14E8->mF1C = (atn::Matrix3x4*)seat;
             }
             if (m1524 != 0) {
                 m1548 = 1;
@@ -344,7 +344,7 @@ void Em306GurgBeast::vf100(int state) {
     case 16:
         m152C = lbl_8087F8A0->mHead;
         if (m152C != 0) {
-            m1530 = (int)mMotion.GetNodeMtx_unk("seatpoint");
+            m1530 = (atn::Matrix3x4*)mMotion.GetNodeMtx_unk("seatpoint");
             if (m1530 != 0) {
                 m152C->mF1C = m1530;
             }
@@ -878,7 +878,7 @@ void Em306GurgBeast::fn_802F1120() {
     m152C->mMotion.fn_80097C08(0, motion, 0.0f, 1, 0, 1, 0.1f);
     m152C->mF1C = m1530;
     CharaTask* rider = m152C;
-    rider->mPos = GetNodePos_unk((MtxPtr)m1530);
+    rider->mPos = m1530->GetTrans_unk();
     m152C->mRot = mRot;
     m152C->fn_80145334();
 }

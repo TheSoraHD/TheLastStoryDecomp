@@ -178,8 +178,8 @@ extern "C" inline atn::Matrix3x4 fn_8030CA38(const atn::Vector3& rot) {
 }
 
 // inferred: a rider sits on the seat node `name` and plays the riding motion
-inline int Em310Gargoyle::SeatMtx_unk(const char* name) {
-    return (int)mMotion.GetNodeMtx_unk(name);
+inline atn::Matrix3x4* Em310Gargoyle::SeatMtx_unk(const char* name) {
+    return (atn::Matrix3x4*)mMotion.GetNodeMtx_unk(name);
 }
 
 // inferred: GameScene::FindPlace_unk through operator[] (as in Em401_01_WhiteLeoPard.cpp; name invented)

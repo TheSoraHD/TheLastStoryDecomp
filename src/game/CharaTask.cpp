@@ -3606,7 +3606,7 @@ static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
 void CharaTask::fn_80144710() {
     atn::Matrix3x4 mtx;
     if (mF1C != 0) {
-        mtx = *(atn::Matrix3x4*)mF1C;
+        mtx = *mF1C;
         mPos = mtx.GetTrans_unk();
         mtx.m[0][3] = 0.0f;
         mtx.m[1][3] = 0.0f;
@@ -3616,7 +3616,7 @@ void CharaTask::fn_80144710() {
         PSMTXMultVec(mtx.m, &dir, &dir);
         dir.y = 0.0f;
         mRot = dir.ToRotation_unk();
-        mtx = *(atn::Matrix3x4*)mF1C;
+        mtx = *mF1C;
     } else {
         if (__IsInfNan_unk(mPos.y) || __IsInfNan_unk(mPos.x) || __IsInfNan_unk(mPos.z)) {
             mPos = m550;
@@ -11549,7 +11549,7 @@ void CharaTask::fn_8017A300(chr::CharaData_unk* data) {
 void CharaTask::fn_8017A33C(CharaTask* rider, int release) {
     if (rider != 0) {
         mMotion.fn_80097C08(3, 0x1F3, 1.0f, 1, 0, 1, 0.1f);
-        rider->mF1C = (int)mMotion.GetNodeMtx_unk("spine");
+        rider->mF1C = (atn::Matrix3x4*)mMotion.GetNodeMtx_unk("spine");
         rider->mColli.mFlags &= ~1;
         rider->mFlag11 = 1;
     } else if (m139C != 0) {

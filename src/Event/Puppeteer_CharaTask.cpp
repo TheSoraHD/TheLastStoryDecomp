@@ -196,7 +196,7 @@ void Puppeteer<CharaTask>::vf10() {
                 m58.fn_801479E4(t);
             }
             m88 = Concat_unk(mtx, m58);
-            m48->mF1C = (int)&m88;
+            m48->mF1C = &m88;
         }
         m48->fn_80145334();
         if (m54 != 0) {
@@ -918,7 +918,7 @@ void Actor::fn_8000FAE8() {
                 chara->m13FC->fn_80176ACC();
                 MtxPtr node = NodeMtx_unk(chara->m13FC->GetModel_unk(), "seatpoint");
                 if (node != 0) {
-                    chara->mF1C = (int)node;
+                    chara->mF1C = (atn::Matrix3x4*)node;
                 }
                 SetCameraOffsetY_unk(10.0f);
             }

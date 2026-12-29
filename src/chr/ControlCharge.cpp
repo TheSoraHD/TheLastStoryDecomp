@@ -688,10 +688,10 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(Chara_unk* chara, const atn::
         rot.y = mChara->mC58.mC4->vfE0(d);
     }
     mChara->mRot = rot;
-    if (mChara->m7C != 0 && ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(0x24) != 0) {
+    if (mChara->m7C != 0 && mChara->m7C->fn_8021FD7C(0x24) != 0) {
         char buf[0x100];
         // codegen: the string pool has an extra NUL after the format, written as an explicit "\0"
-        sprintf(buf, "%s\0", ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(0x24));
+        sprintf(buf, "%s\0", mChara->m7C->fn_8021FD7C(0x24));
         buf[strlen(buf) - 1] = 0;
         fn_800C31F4(buf, 0, -1, 1.0f);
     }
