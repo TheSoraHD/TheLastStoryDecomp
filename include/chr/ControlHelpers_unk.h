@@ -5,6 +5,8 @@
 #include "atn/RenderSetting_unk.h"
 #include "chr/ControlBase.h"
 #include "game/CharaTask.h"
+#include "game/GameVoice.h"
+#include <stdlib.h>
 
 // inferred: moves the character (name invented)
 static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }
@@ -41,6 +43,13 @@ static inline void LeaveFlag6_unk(chr::ControlBase* control) {
 static inline void LeaveFlag31_unk(chr::ControlBase* control) {
     if (control->mChara->mFlag31) {
         control->mChara->fn_801539E0();
+    }
+}
+
+// inferred: makes the character speak `kind`, one time out of two (name invented)
+static inline void MaybeSpeak_unk(chr::ControlBase* control, int kind) {
+    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
+        lbl_8087F498->fn_803EA77C(control->mChara, kind, 0, 1.0f, 10.0f);
     }
 }
 

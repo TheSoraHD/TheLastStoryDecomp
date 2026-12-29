@@ -330,9 +330,7 @@ ControlOttotto::ControlOttotto(Chara_unk* chara, const atn::Vector3* dir, int ti
     Chara_unk* c2 = mChara;
     c2->m570 = 0.0f;
     mChara->m574 = atn::Vector3(0.0f, 0.0f, 0.0f);
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x13, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0x13);
 }
 
 int ControlOttotto::vf0C() {

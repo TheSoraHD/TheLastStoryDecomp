@@ -476,9 +476,7 @@ ControlChargeAttack::ControlChargeAttack(Chara_unk* chara, const atn::Vector3& t
     }
     mChara->mPos = m14;
     motion->mTracks[0].m0C = 1.0f;
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0x20);
 }
 
 ControlChargeAttackBase::~ControlChargeAttackBase() {}

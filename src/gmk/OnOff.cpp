@@ -20,6 +20,7 @@
 #include "gmk/WindyItem.h"
 #include "game/PlayerManager.h"
 #include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 #include "math/Color4f_unk.h"
@@ -166,14 +167,10 @@ void OnOff::vf10() {
         vf40(&msg);
     }
     if (mOn != 0 || (mFlags & 0x80) == 0x80) {
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
     }
     if (mHasModel != 0) {
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        UpdateMainModel_unk(this);
     }
     fn_803F8324();
     if ((m54 == 1 && mOn != 0) || (m54 == 2 && mOn == 0)) {
@@ -231,9 +228,7 @@ void OnOff::vf14() {
         return;
     }
     if (lbl_8087F0A8->mDrawMap != 0 && mHasModel != 0 && (mOn != 0 || (mFlags & 1) == 1)) {
-        if (vf38() != 0) {
-            fn_803ED774(vf38());
-        }
+        DrawMainModel_unk(this);
     }
     if (lbl_8087F0A8->mDrawCollision != 0 && mHasBox == 0 && mHasSphere == 0 && mHasColli == 0) {
         lbl_8087EEB0->fn_80063D3C(m6C, 3.0f, 0.0f, 0xFFFFFF00);

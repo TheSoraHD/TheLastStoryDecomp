@@ -56,9 +56,7 @@ void Cannon::vf10() {
     }
     switch (m54) {
     case 3: {
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         float frame = mModel.mTracks[0].m08;
         if (frame >= mModel.fn_80097D7C(0)) {
             GimmickMsg_unk msg(4);
@@ -73,9 +71,7 @@ void Cannon::vf10() {
         }
         break;
     case 5: {
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         float frame = mModel.mTracks[0].m08;
         if (frame >= mModel.fn_80097D7C(0)) {
             GimmickMsg_unk msg(4);
@@ -92,9 +88,7 @@ void Cannon::vf10() {
 }
 
 void Cannon::vf14() {
-    if (vf38() != 0) {
-        fn_803ED774(vf38());
-    }
+    DrawMainModel_unk(this);
 }
 
 int Cannon::vf1C() {

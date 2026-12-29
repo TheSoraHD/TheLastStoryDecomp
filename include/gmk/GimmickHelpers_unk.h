@@ -30,4 +30,25 @@ static inline void AddBaseMenu_unk(GimmickCommon* gimmick, atn::MindowsFolder* g
     group->fn_80087994("isShow", &gimmick->m9C, 0, 0);
 }
 
+// inferred: the three steps that the gimmicks take with their main model, if they have one (names invented)
+// codegen: templates: through a GimmickCommon* the unit gets a weak copy of GimmickCommon::vf38 that the original has not
+template <class T>
+static inline void PlaceMainModel_unk(T* gimmick) {
+    if (gimmick->vf38() != 0) {
+        gimmick->fn_803ED5D0(gimmick->vf38());
+    }
+}
+template <class T>
+static inline void UpdateMainModel_unk(T* gimmick) {
+    if (gimmick->vf38() != 0) {
+        gimmick->fn_803ED0D4(gimmick->vf38(), 1);
+    }
+}
+template <class T>
+static inline void DrawMainModel_unk(T* gimmick) {
+    if (gimmick->vf38() != 0) {
+        gimmick->fn_803ED774(gimmick->vf38());
+    }
+}
+
 #endif

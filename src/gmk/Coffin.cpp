@@ -13,6 +13,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayerManager.h"
 #include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 #include "math/Color4f_unk.h"
@@ -129,9 +130,7 @@ void Coffin::Start() {
     m78.y = mDesc->mRotY;
     m78.x = 0.0f;
     m78.z = 0.0f;
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     GimmickMsg_unk msg(1);
     vf40(&msg);
 }
@@ -142,13 +141,9 @@ void Coffin::vf10() {
     } else if (m54 == 2) {
         GimmickMsg_unk msg(3);
         vf40(&msg);
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        UpdateMainModel_unk(this);
     }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     mColli.mFlags &= ~1;
     mColliAfter[0].mFlags &= ~1;
     mColliAfter[1].mFlags &= ~1;
@@ -167,15 +162,11 @@ void Coffin::vf10() {
             GimmickMsg_unk msg(4);
             vf40(&msg);
         }
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         break;
     }
     case 4:
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         if (mKind == 0 && mTimer > 0 && --mTimer == 0) {
             fn_80232B7C(0, 0);
             PlayEffect_unk(lbl_8087F3C0, &mEfp, &mModel);
@@ -223,9 +214,7 @@ int Coffin::vf40(GimmickMsg_unk* msg) {
         mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         mModel.mTracks[0].m08 = 0.0f;
         mModel.mTracks[0].m0C = 0.0f;
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         break;
     case 3: {
         CharaTask* chara = lbl_8087F8A0->mHead;
@@ -299,9 +288,7 @@ int Coffin::vf40(GimmickMsg_unk* msg) {
         mModel.fn_80097C08(0, 1, 1.0f, 0, 1, 1, 0.1f);
         mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
         mModel.mTracks[0].m0C = 1.0f;
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         break;
     case 6:
         if (m54 == 4) {
@@ -311,9 +298,7 @@ int Coffin::vf40(GimmickMsg_unk* msg) {
         mModel.fn_80097C08(0, 2, 1.0f, 0, 1, 1, 0.1f);
         mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
         mModel.mTracks[0].m0C = 1.0f;
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         break;
     }
     return m54 = msg->mType;

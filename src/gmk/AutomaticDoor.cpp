@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 #include "math/Color4f_unk.h"
@@ -82,9 +83,7 @@ int AutomaticDoor::vf0C() {
 
 void AutomaticDoor::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     mColliClose.SetMtx_unk(mModel.mMtx);
     mColliOpen.SetMtx_unk(mModel.mMtx);
     if (mHasClose != 0) {
@@ -129,9 +128,7 @@ void AutomaticDoor::vf10() {
             }
         }
     }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     mColliClose.SetMtx_unk(mModel.mMtx);
     mColliOpen.SetMtx_unk(mModel.mMtx);
     if (mPlaying != 0 && vf38() != 0) {
@@ -485,9 +482,7 @@ void AutomaticDoor::fn_803F6448(int from, int to, int loop, float speed, float f
                 mModel.fn_80097C08(0, motion, 1.0f, 0, 0, 1, 0.1f);
                 mModel.mTracks[0].m08 = 0.0f;
                 mModel.mTracks[0].m0C = 0.0f;
-                if (vf38() != 0) {
-                    fn_803ED5D0(vf38());
-                }
+                PlaceMainModel_unk(this);
                 mPlaying = 0;
             }
             mOpen = 0;
@@ -502,9 +497,7 @@ void AutomaticDoor::fn_803F6448(int from, int to, int loop, float speed, float f
                 mModel.fn_80097C08(0, motion, 1.0f, 0, 0, 1, 0.1f);
                 mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
                 mModel.mTracks[0].m0C = 1.0f;
-                if (vf38() != 0) {
-                    fn_803ED5D0(vf38());
-                }
+                PlaceMainModel_unk(this);
                 mPlaying = 0;
             }
             mOpen = 1;
@@ -516,9 +509,7 @@ void AutomaticDoor::fn_803F6448(int from, int to, int loop, float speed, float f
                 mModel.fn_80097C08(0, motion, 1.0f, 0, 0, 1, 0.1f);
                 mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
                 mModel.mTracks[0].m0C = 1.0f;
-                if (vf38() != 0) {
-                    fn_803ED5D0(vf38());
-                }
+                PlaceMainModel_unk(this);
                 mPlaying = 0;
             }
             mOpen = 0;

@@ -3,6 +3,7 @@
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 #include "math/Color4f_unk.h"
@@ -63,9 +64,7 @@ void SkeltonsMirror::Start() {
     m78.y = mDesc->mRotY;
     m78.x = 0.0f;
     m78.z = 0.0f;
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     m54 = 1;
     mColli.SetMtx_unk(mModel.mMtx);
     mColli.mFlags &= ~1;

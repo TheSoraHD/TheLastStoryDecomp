@@ -80,9 +80,7 @@ ControlMountle::ControlMountle(Chara_unk* chara, const atn::Vector3& dir, float 
     m14 = mChara->mPos;
     LeaveFlag31_unk(this);
     StartMotionB_unk(*m, 0x60, 0, 0);
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0xE, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0xE);
     m24 = 9.0f;
     m28 = 5.0f;
     m2C = 38.0f;

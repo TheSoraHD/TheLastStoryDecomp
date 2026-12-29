@@ -9,6 +9,7 @@
 #include "atn/Util_unk.h"
 #include "game/PlayerManager.h"
 #include "db/HairBackControl_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 namespace gmk {
 
@@ -58,9 +59,7 @@ void Trap::Start() {
     m78.x = 0.0f;
     m78.z = 0.0f;
     mDamage = 0.01f * mDesc->m40;
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     m54 = 1;
 }
 
@@ -77,14 +76,10 @@ void Trap::vf10() {
             m6C = ((atn::Matrix3x4*)mtx)->GetTrans_unk();
         }
     }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     switch (m54) {
     case 2:
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         float frame = mModel.mTracks[0].m08;
         if (frame >= mModel.fn_80097D7C(0)) {
             GimmickMsg_unk msg(3);
@@ -93,9 +88,7 @@ void Trap::vf10() {
         break;
     case 3:
         lbl_8087F490->m728 = 1;
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         if (lbl_8087F0A8->mInput.fn_8012476C(0x22)) {
             mCount--;
         }
@@ -109,9 +102,7 @@ void Trap::vf10() {
         break;
     case 4:
     case 5:
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         frame = mModel.mTracks[0].m08;
         if (frame >= mModel.fn_80097D7C(0)) {
             GimmickMsg_unk msg(6);
@@ -125,9 +116,7 @@ void Trap::vf14() {
     if (m54 == 0 || m54 == 1 || m54 == 6) {
         return;
     }
-    if (vf38() != 0) {
-        fn_803ED774(vf38());
-    }
+    DrawMainModel_unk(this);
 }
 
 int Trap::vf40(GimmickMsg_unk* msg) {

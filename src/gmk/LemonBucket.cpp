@@ -80,9 +80,7 @@ int LemonBucket::vf0C() {
 
 void LemonBucket::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     GimmickMsg_unk msg(1);
     vf40(&msg);
 }
@@ -110,9 +108,7 @@ void LemonBucket::vf10() {
         vf40(&msg);
     }
     if (m54 == 3) {
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         for (unsigned int i = 0; i < mFades.size(); i++) {
             mFades[i].fn_803EBE74(&mModel2);
         }
@@ -126,9 +122,7 @@ void LemonBucket::vf10() {
                 vf40(&msg);
             }
         }
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        UpdateMainModel_unk(this);
     }
 }
 
@@ -172,9 +166,7 @@ void LemonBucket::vf14() {
         if (CameraDistSq_unk(m6C) > 62500.0f) {
             return;
         }
-        if (vf38() != 0) {
-            fn_803ED774(vf38());
-        }
+        DrawMainModel_unk(this);
     }
 }
 
@@ -272,12 +264,8 @@ int LemonBucket::vf40(GimmickMsg_unk* msg) {
     case 4:
         mModel2.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         mModel2.mTracks[0].m08 = mModel2.fn_80097D7C(0);
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        PlaceMainModel_unk(this);
+        UpdateMainModel_unk(this);
         fn_8042FDBC();
         break;
     }

@@ -253,9 +253,7 @@ ControlThrust::ControlThrust(Chara_unk* chara, Chara_unk* other, atn::Vector3 of
     mStep = atn::Vector3(pos - mChara->mPos) * k;
     Motion_unk* mo = &mChara->mMotion;
     StartMotionB_unk(*mo, 0x20B, 0, 0);
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0x20);
 }
 
 // inferred: motion blur, slow motion and camera while the second thrust is possible (frames 42-75); names invented
@@ -379,9 +377,7 @@ ControlThrustForCrab::ControlThrustForCrab(Chara_unk* chara, Chara_unk* crab) : 
     mChara->SetRot_unk(rot);
     Motion_unk* m = &mChara->mMotion;
     StartMotionB_unk(*m, 0x20E, 0, 0, 1.5f);
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0x20);
 }
 
 // codegen: bullet of the thrust at the crab; through an inline the bullet manager gets r31 as in the

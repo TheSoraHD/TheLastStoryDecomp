@@ -149,9 +149,7 @@ ControlSlip::ControlSlip(Chara_unk* chara, int stop) : ControlBase(chara), mStop
     mChara->mFlag5 = 0;
     StartMotionB_unk(*motion, 0x8E, 0, 1);
     Front4_unk(&mDir, mChara);
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x11, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0x11);
     if (lbl_8087F498 != 0 && rand() % 2 == 0) {
         lbl_8087F498->fn_803EA77C(mChara, 0x12, 0x2D, 1.0f, 10.0f);
     }

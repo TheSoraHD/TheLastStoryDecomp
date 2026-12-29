@@ -59,9 +59,7 @@ int FloatingBox::vf0C() {
 
 void FloatingBox::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     mColli.mFlags |= 1;
     mModel.fn_80097C08(0, 0, 0.0f, 0, 1, 1, 0.1f);
     mModel.mTracks[0].m0C = 0.0f;
@@ -127,12 +125,8 @@ void FloatingBox::vf10() {
     m6C = mBasePos;
     m6C.y += mCurAmp * (float)sin(phase);
     mColli.fn_800575BC(&m6C, &m78, &size);
-    if (vf38() != 0) {
-        fn_803ED5D0(vf38());
-    }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    PlaceMainModel_unk(this);
+    UpdateMainModel_unk(this);
     if (m878) {
         for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
         }

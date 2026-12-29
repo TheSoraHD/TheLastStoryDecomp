@@ -17,6 +17,7 @@
 #include "game/PlayerManager.h"
 #include "gmk/WindyItem.h"
 #include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 #include "math/Color4f_unk.h"
@@ -76,9 +77,7 @@ void MotionObject::Start() {
     }
     vf40(&msg);
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     fn_804137F4();
 }
 
@@ -143,12 +142,8 @@ void MotionObject::vf10() {
         mPrevState = m54;
         mFrame = 0;
     }
-    if (vf38() != 0) {
-        fn_803ED5D0(vf38());
-    }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    PlaceMainModel_unk(this);
+    UpdateMainModel_unk(this);
     fn_804137F4();
     fn_804139D8();
     if (model != 0 && state->mNext >= 0 && colli->mTarget == 0) {
@@ -432,12 +427,8 @@ void MotionObject::vf70(int state) {
     atn::Model* model = vf38();
     if (model != 0 && model->mTracks[0].m18 == 0 && model->mTracks[0].m04 != 0) {
         model->mTracks[0].m08 = model->fn_80097D7C(0);
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        PlaceMainModel_unk(this);
+        UpdateMainModel_unk(this);
     }
     if (mE4 != 0) {
         mE4->m58 = 1;

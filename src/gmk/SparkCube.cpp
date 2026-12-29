@@ -70,9 +70,7 @@ int SparkCube::vf0C() {
 
 void SparkCube::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     mColli.SetMtx_unk(*(atn::Matrix3x4*)GetMtx_unk(&mModel, "model01"));
     mColli.mFlags |= 1;
     GimmickMsg_unk msg(m58 + 1);
@@ -106,12 +104,8 @@ void SparkCube::vf10() {
     if (state >= 0) {
         vf70(state);
     }
-    if (vf38() != 0) {
-        fn_803ED5D0(vf38());
-    }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    PlaceMainModel_unk(this);
+    UpdateMainModel_unk(this);
     mColli.SetMtx_unk(*(atn::Matrix3x4*)GetMtx_unk(&mModel, "model01"));
     if (m54 >= 3) {
         for (unsigned int i = 0; i < (unsigned int)mFades.size(); i++) {

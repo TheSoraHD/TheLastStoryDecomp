@@ -10,6 +10,7 @@
 #include "atn/EffectApi_unk.h"
 #include "db/TreasureBoxTable_unk.h"
 #include "gmk/ItemSlotAnime.h"
+#include "gmk/GimmickHelpers_unk.h"
 // inferred: file boundaries from the vtable/RTTI of gmk::DropItem, its own 0.0f in .sdata2 (0x808862C0) and
 // its creator 0x804093B4
 
@@ -406,9 +407,7 @@ void DropItem::vf14() {
         mSlot.mFlag26 = 0;
         mSlot.fn_8044F96C();
     }
-    if (vf38() != 0) {
-        fn_803ED774(vf38());
-    }
+    DrawMainModel_unk(this);
     for (DropLayout_unk** it = &mLayouts[0]; it != &mLayouts[mLayouts.size()]; it++) {
         if (*it != 0) {
             (*it)->mFlags |= 4;

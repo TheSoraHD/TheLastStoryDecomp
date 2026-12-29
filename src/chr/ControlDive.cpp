@@ -54,9 +54,7 @@ ControlDive::ControlDive(Chara_unk* chara, const atn::Vector3& dir) : ControlBas
     if (mChara->mType == 0 && mChara->m570 < 1.2f) {
         mChara->m570 = 1.2f;
     }
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0);
 }
 
 // inferred: kind of route point the character walks to (name invented; read through an inline)

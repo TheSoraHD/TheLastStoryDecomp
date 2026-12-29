@@ -12,6 +12,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayerManager.h"
 #include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 
@@ -58,9 +59,7 @@ int HealPoint::vf0C() {
 
 void HealPoint::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     mColli.SetMtx_unk(mModel.mMtx);
     mColli.mFlags |= 1;
     mWait = 0;
@@ -84,16 +83,12 @@ void HealPoint::vf10() {
     if (m54 == 1 && mEffect != 0) {
         StopEffect_unk();
     }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     mColli.SetMtx_unk(mModel.mMtx);
 }
 
 void HealPoint::vf14() {
-    if (vf38() != 0) {
-        fn_803ED774(vf38());
-    }
+    DrawMainModel_unk(this);
 }
 
 int HealPoint::vf1C() {

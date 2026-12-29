@@ -328,9 +328,7 @@ ControlAttack::ControlAttack(Chara_unk* chara, const atn::Vector3& dir) : Contro
     }
     lbl_8087F048->fn_80106878(mChara);
     LoadTable_unk();
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0);
 }
 
 // inferred: position of a character, as an address (name invented; the original keeps &mPos, not the
@@ -469,9 +467,7 @@ ControlAttackNext::ControlAttackNext(Chara_unk* chara, const atn::Vector3& dir) 
     }
     lbl_8087F048->fn_80106878(mChara);
     LoadTable_unk();
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0);
 }
 
 int ControlAttackNext::vf0C() {
@@ -561,9 +557,7 @@ ControlDashAttack::ControlDashAttack(Chara_unk* chara, const atn::Vector3& pos)
     mStart = mChara->mPos;
     mDir = (mTarget - mStart).GetNormalize();
     LoadTable_unk();
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0x20);
 }
 
 int ControlDashAttack::vf0C() {
@@ -596,9 +590,7 @@ ControlJumpAttack::ControlJumpAttack(Chara_unk* chara, const atn::Vector3& pos, 
     mStart = mChara->mPos;
     mDir = (pos - mStart).GetNormalize();
     LoadTable_unk();
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0x20);
 }
 
 int ControlJumpAttack::vf0C() {
@@ -647,9 +639,7 @@ ControlJumpAttack2::ControlJumpAttack2(Chara_unk* chara, const atn::Vector3& pos
     mStart = mChara->mPos;
     mDir = (pos - mStart).GetNormalize();
     LoadTable_unk();
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0x20);
 }
 
 int ControlJumpAttack2::vf0C() {
@@ -711,9 +701,7 @@ ControlMultiAttack::ControlMultiAttack(Chara_unk* chara, const atn::Vector3& dir
     motion->mTracks[0].m08 = frame * MIN(maxRate, speed);
     lbl_8087F048->fn_80106878(mChara);
     LoadTable_unk();
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 2, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 2);
 }
 
 int ControlMultiAttack::vf0C() {
@@ -750,9 +738,7 @@ ControlSideWallAttack::ControlSideWallAttack(Chara_unk* chara, const atn::Vector
     float maxRate = 1.0f;
     motion->mTracks[0].m08 = frame * MIN(maxRate, speed);
     LoadTable_unk();
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 2, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 2);
 }
 
 int ControlSideWallAttack::vf0C() {
@@ -780,9 +766,7 @@ ControlGuardCounter::ControlGuardCounter(Chara_unk* chara, const atn::Vector3& d
         mDir = GetFront_unk(mChara->mRot);
     }
     LoadTable_unk();
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 2, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 2);
     fn_800C344C(sSwingSe[3], &mChara->mPos, 0, -1, 1.0f);
 }
 
@@ -830,9 +814,7 @@ ControlHitBackBullet::ControlHitBackBullet(Chara_unk* chara, const atn::Vector3&
     mChara->mRot = atn::Vector3(0.0f, dir.ToRotation_unk().y, 0.0f);
     LoadTable_unk();
     mBullets.TryPushBack_unk(bullet);
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 2, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 2);
     fn_800C344C(sSwingSe[4], &mChara->mPos, 0, -1, 1.0f);
 }
 
@@ -923,9 +905,7 @@ ControlSwapAttack::ControlSwapAttack(Chara_unk* chara, Chara_unk* target)
     mStartPos = mChara->mPos;
     mStartRot = mChara->mRot;
     mChara->m574 = mDir * 2.0f;
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0);
 }
 
 

@@ -116,9 +116,7 @@ inline void SetColliMtx_unk(boost::scoped_ptr<atn::ColliObject>& colli, const at
 
 void WaitObject::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     SetColliMtx_unk(mColli, mModel.mMtx);
     if (mColli) {
         mColli->mFlags |= 1;
@@ -156,12 +154,8 @@ void WaitObject::vf10() {
     } else {
         m78 = m808;
     }
-    if (vf38() != 0) {
-        fn_803ED5D0(vf38());
-    }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    PlaceMainModel_unk(this);
+    UpdateMainModel_unk(this);
     if (mColli) {
         mColli->SetMtx_unk(mModel.mMtx);
     }

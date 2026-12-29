@@ -21,6 +21,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayerManager.h"
 #include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 #include "math/Color4f_unk.h"
@@ -123,9 +124,7 @@ void Brazier::vf10() {
     switch (m54) {
     case 3:
     case 4: {
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         if (mSound.mPtr != 0) {
             mSound.fn_800CB6E4(&m6C);
         }
@@ -144,9 +143,7 @@ void Brazier::vf10() {
         break;
     }
     case 5:
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         if (fn_80407E8C() != 0) {
             Start();
         }
@@ -159,9 +156,7 @@ void Brazier::vf14() {
     if (mDesc != 0 && mDesc->m7C == 0) {
         return;
     }
-    if (vf38() != 0) {
-        fn_803ED774(vf38());
-    }
+    DrawMainModel_unk(this);
     if (lbl_8087F0A8->mDrawCollision != 0) {
         atn::Vector3 pos(m6C);
         pos.y += mRadius;

@@ -24,6 +24,7 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 #include "math/Color4f_unk.h"
@@ -372,9 +373,7 @@ void Cannonball::vf14() {
     if (fn_80121F00() != 0 && (unsigned int)(fn_80121F00()->GetState_unk() - 8) <= 3) {
         return;
     }
-    if (vf38() != 0) {
-        fn_803ED774(vf38());
-    }
+    DrawMainModel_unk(this);
 }
 
 // The .sdata2 of this file also has the 1.1920929e-7f of the weak copy of Vector3::ToRotation_unk

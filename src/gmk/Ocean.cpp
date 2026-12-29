@@ -40,9 +40,7 @@ namespace gmk {
 int Ocean::vf0C() {
     if (fn_803EC91C() == 0) {
         fn_803EDB18(&mModel);
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        UpdateMainModel_unk(this);
         sInstance = this;
         return 1;
     }
@@ -50,16 +48,12 @@ int Ocean::vf0C() {
 }
 
 void Ocean::vf10() {
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     fn_804186D8();
 }
 
 void Ocean::vf14() {
-    if (vf38() != 0) {
-        fn_803ED774(vf38());
-    }
+    DrawMainModel_unk(this);
 }
 
 int Ocean::vf1C() {

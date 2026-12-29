@@ -81,9 +81,7 @@ int FragileObject::vf0C() {
 }
 
 inline void FragileObject::UpdateColli_unk() {
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     atn::Matrix3x4 mtx(mModelBefore.mMtx);
     mColliBefore.SetMtx_unk(mtx);
     mColliAfter.SetMtx_unk(mtx);
@@ -220,9 +218,7 @@ void FragileObject::vf10() {
                 mDrawOffWait = 150.0f;
             }
         }
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         UpdateFades_unk(mFades, &mModelAfter);
         UpdateSwitches_unk(mSwitches, &mModelAfter);
     } else if (m54 == 6) {
@@ -476,9 +472,7 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         m54 = type;
         mTarget.mHp = 0;
         mSphere.mFlags &= ~1;
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        UpdateMainModel_unk(this);
         mModelBefore.fn_80097C08(0, 1, 0.0f, 1, 0, 1, 0.1f);
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         if (mEfpBefore.mResource != 0) {
@@ -491,9 +485,7 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         mCrushFrame = 0;
         mTarget.mHp = 0;
         mSphere.mFlags &= ~1;
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        UpdateMainModel_unk(this);
         mModelAfter.fn_80097C08(0, 0, 1.0f, (mCrushFlags >> 2) & 1, 1, 1, 0.1f);
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         if (mEfp.mResource != 0) {
@@ -514,12 +506,8 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         }
         mModelAfter.fn_80097C08(0, 0, 1.0f, (mCrushFlags >> 2) & 1, 0, 1, 0.1f);
         mModelAfter.mTracks[0].m08 = mModelAfter.fn_80097D7C(0);
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        PlaceMainModel_unk(this);
+        UpdateMainModel_unk(this);
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         break;
     case 1000:

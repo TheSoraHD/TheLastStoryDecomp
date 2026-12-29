@@ -52,9 +52,7 @@ int WaterLevel::vf0C() {
 
 void WaterLevel::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     mBoxPos = m6C;
     GimmickMsg_unk msg(1);
     vf40(&msg);
@@ -64,12 +62,8 @@ void WaterLevel::vf10() {
     if (m54 == 0) {
         Start();
     }
-    if (vf38() != 0) {
-        fn_803ED5D0(vf38());
-    }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    PlaceMainModel_unk(this);
+    UpdateMainModel_unk(this);
     UpdateBox_unk(this);
     mColli.mFlags |= 1;
     if (mReflect != 0 && mNode != -1) {
