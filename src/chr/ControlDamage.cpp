@@ -673,9 +673,7 @@ ControlDamageLastOne::ControlDamageLastOne(Chara_unk* chara, const atn::Vector3*
     mChara->fn_80164DCC(1);
     LeaveFlag31_unk(this);
     LeaveFlag6_unk(this);
-    if (mChara->IsFlag5_unk()) {
-        mChara->mFlag5 = 0;
-    }
+    LeaveFlag5_unk(this);
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     switch (m20) {

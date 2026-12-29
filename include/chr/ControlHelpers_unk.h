@@ -72,4 +72,10 @@ static inline void Speak_unk(chr::ControlBase* control, int kind) {
     }
 }
 
+static inline void LeaveFlag5_unk(chr::ControlBase* control) {
+    if (control->mChara->IsFlag5_unk() != 0) {
+        control->mChara->mFlag5 = 0;
+    }
+}
+
 #endif

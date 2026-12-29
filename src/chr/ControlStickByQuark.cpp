@@ -1031,9 +1031,7 @@ ControlThrown::ControlThrown(Chara_unk* chara, const atn::Vector3& target, int f
     mChara->fn_8016DA4C();
     LeaveFlag6_unk(this);
     LeaveFlag31_unk(this);
-    if (mChara->IsFlag5_unk() != 0) {
-        mChara->mFlag5 = 0;
-    }
+    LeaveFlag5_unk(this);
     float inv;
     float n = (float)frames;
     inv = 1.0f / n;
@@ -1453,9 +1451,7 @@ ControlBoundShade::ControlBoundShade(Chara_unk* chara, int time, int b, int coun
     }
     LeaveFlag31_unk(this);
     LeaveFlag6_unk(this);
-    if (mChara->IsFlag5_unk()) {
-        mChara->mFlag5 = 0;
-    }
+    LeaveFlag5_unk(this);
     Motion_unk* m = &mChara->mMotion;
     StartMotionB_unk(*m, 0x84, 0, 0);
 }
@@ -1597,9 +1593,7 @@ ControlCliffhangZanGurg::ControlCliffhangZanGurg(Chara_unk* chara, const atn::Ve
     mChara->fn_8016DA4C();
     LeaveFlag6_unk(this);
     LeaveFlag31_unk(this);
-    if (mChara->IsFlag5_unk() != 0) {
-        mChara->mFlag5 = 0;
-    }
+    LeaveFlag5_unk(this);
     atn::Vector3 dir;
     dir = mTo - mFrom;
     dir.Normalize_unk();
@@ -1701,9 +1695,7 @@ ControlStickZanGurgStand::ControlStickZanGurgStand(Chara_unk* chara, const atn::
     mChara->fn_8016DA4C();
     LeaveFlag6_unk(this);
     LeaveFlag31_unk(this);
-    if (mChara->IsFlag5_unk() != 0) {
-        mChara->mFlag5 = 0;
-    }
+    LeaveFlag5_unk(this);
     mChara->mRot = mDir.ToRotation_unk();
     mChara->mPos = mPos;
     Motion_unk* m = &mChara->mMotion;
