@@ -878,7 +878,7 @@ void Em306GurgBeast::fn_802F1120() {
 }
 
 void Em306GurgBeast::fn_802F1240(CharaTask* rider) {
-    rider->fn_8017AC3C((int)this);
+    rider->fn_8017AC3C(this);
     vf100(15);
     m1550 = -1;
     m1554 = 3;

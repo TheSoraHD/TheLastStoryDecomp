@@ -6,6 +6,7 @@ class MindowsFolder;
 }
 
 struct CharaIdEntry_unk; // db/CharaIdTable_unk.h: the entry of the character table (CharaTask::m60)
+#include "game/DamageResult_unk.h"
 #include "atn/Task.h"
 #include "atn/LipSync_unk.h"
 #include "atn/Array_unk.h"
@@ -316,24 +317,13 @@ struct HitMsg_unk {
     int m40; // inferred: index of the sphere that was hit
     int m44;
     int m48;
-    int m4C; // inferred: cleared with m68 by Em203GreaterDaemon::vf3C
+    int m4C; // inferred: cleared with the damage by Em203GreaterDaemon::vf3C
     unsigned int m50; // inferred: flags
     int m54; // inferred: passed to fn_8015E4B0
     int m58; // inferred: passed to fn_8015E7A0
     float m5C;
     float m60;
-    int m64; // inferred: 1: the hit is applied by fn_8015076C
-    int m68;
-    int m6C;
-    int m70;
-    int m74; // inferred: combo count (CharaTask::mFE4)
-    int m78;
-    int m7C;
-    unsigned int mFlag31 : 1; // inferred: m28 is used as the knockback direction
-    unsigned int mFlag30 : 1;
-    unsigned int mFlag29 : 1;
-    unsigned int mFlag28 : 1;
-    unsigned int mFlag27_0 : 28;
+    DamageResult_unk mResult; // 0x64: inferred: filled by fn_8003EA3C (CharaTask::fn_80151448)
     int m84; // inferred: reaction (0, 1 knocked down, 2 guarded)
     int m88;
     int m8C;
@@ -504,7 +494,7 @@ public:
     void fn_8015BAF0(int a, int b);
     void fn_8015BDD8(int a, const atn::Vector3& dir);
     void fn_8015C0C0(int a, int b);
-    void fn_8015C3A8(int a);
+    void fn_8015C3A8(CharaTask* spider);
     void fn_8015C6A0();
     void fn_8015C988(CharaTask* other, HitInfo_unk* hit); // inferred: HP absorbed by other
     void fn_8015CC70(const atn::Vector3& a, const atn::Vector3& b, const atn::Vector3& c);
@@ -716,7 +706,7 @@ public:
     atn::Vector3 fn_801781B0();
     atn::Vector3 fn_80178018(); // inferred: returns a direction or target vector (y used as an angle)
     float fn_80178078();
-    void fn_8017AC3C(int arg);
+    void fn_8017AC3C(CharaTask* arg);
     void fn_80164DCC(int arg);
     void fn_8016E4C4(int show); // inferred: shows/hides the model, parts and equipment
     int fn_80179D44();

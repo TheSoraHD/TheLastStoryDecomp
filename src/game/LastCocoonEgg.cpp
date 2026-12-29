@@ -384,8 +384,8 @@ static inline void PlayEfp3_unk(atn::EfpFile* efp, void* model) {
 }
 // inferred: the hit is guarded (no damage, reaction 1)
 static inline void Guard_unk(HitMsg_unk* msg) {
-    msg->m68 = 0;
-    msg->m64 = 1;
+    msg->mResult.mDamage = 0;
+    msg->mResult.mType = 1;
     msg->m90 = 1;
     msg->m94 |= 8;
 }

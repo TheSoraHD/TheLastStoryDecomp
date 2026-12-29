@@ -495,7 +495,7 @@ void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
 void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
     if (m14C0 == 1) {
         if (m1634 == 0) {
-            m1658 -= msg->m68;
+            m1658 -= msg->mResult.mDamage;
             mStatus.m04 = (float)mStatus.mParamB.m84;
             if (mStatus.fn_80139F4C() != 0) {
                 mStatus.fn_8013322C(0x20);

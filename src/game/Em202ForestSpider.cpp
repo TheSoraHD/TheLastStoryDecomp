@@ -912,7 +912,7 @@ void Em202ForestSpider::vf14C() {
     CharaTask* c = m18EC;
     c->mPos = mPos + d * 45.0f;
     m18EC->mRot = d.ToRotation_unk();
-    m18EC->fn_8015C3A8((int)this);
+    m18EC->fn_8015C3A8(this);
     lbl_8087F430->fn_80370AE4(0x79, m18EC->mType == 0 ? 10 : m18EC->m58);
     if (m18EC->mType == 0) {
         lbl_8087F430->fn_80370C6C();

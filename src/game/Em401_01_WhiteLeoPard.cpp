@@ -203,7 +203,7 @@ void Em401_01_WhiteLeoPard::vf3C(HitMsg_unk* msg, int) {
             msg->m10 *= 2.0f;
         } else {
             if (m58C == 7) {
-                msg->m68 = 0;
+                msg->mResult.mDamage = 0;
                 msg->m90 = 1;
                 return;
             }

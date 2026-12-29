@@ -495,7 +495,7 @@ void Em302KrakenMp::vf108() {}
 
 void Em302KrakenMp::vf3C(HitMsg_unk* msg, int) {
     if (m14DC == 3) {
-        msg->m68 = 0;
+        msg->mResult.mDamage = 0;
         msg->m88 = msg->mData->mC4;
         msg->m84 = 1;
         msg->m90 = 0;

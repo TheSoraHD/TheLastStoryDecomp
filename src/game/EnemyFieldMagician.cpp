@@ -294,7 +294,7 @@ void EnemyFieldMagician::fn_8032D48C() {
 void EnemyFieldMagician::vf3C(HitMsg_unk* msg, int) {
     if ((unsigned int)(m58C - 8) <= 1) {
         msg->m88 = -1;
-        msg->m64 = 3;
+        msg->mResult.mType = 3;
         msg->m90 = 0;
         msg->m84 = 2;
         return;
@@ -318,7 +318,7 @@ void EnemyFieldMagician::vf3C(HitMsg_unk* msg, int) {
                     attacker->vf7C(0);
                 }
                 msg->m88 = -1;
-                msg->m64 = 3;
+                msg->mResult.mType = 3;
                 msg->m90 = 0;
                 msg->m84 = 2;
                 fn_80232B7C(0, 0);

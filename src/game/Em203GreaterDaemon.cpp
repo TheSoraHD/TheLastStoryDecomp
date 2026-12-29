@@ -444,7 +444,7 @@ void Em203GreaterDaemon::vf3C(HitMsg_unk* msg, int) {
     int down = (mStatus.m0C >> 2) & 1;
     msg->m10 *= 0.0f;
     if (m14C8 != 0 || msg->mData == m14D8) {
-        msg->m68 = 0;
+        msg->mResult.mDamage = 0;
         msg->m4C = 0;
         return;
     }

@@ -386,7 +386,7 @@ public:
     // inferred: place of the character in the ring around its leader (CharaTask::fn_80145334, Em315Coffin; does not
     // use this)
     atn::Vector3 fn_80109950(CharaTask*);
-    void fn_80109864(struct SpEffect_unk*, CharaTask*); // inferred: log message of a status effect
+    void fn_80109864(const struct ArmsCond_unk*, CharaTask*); // inferred: log message of a status effect
     void fn_8010AB34();
     void fn_8010AB94();
     int fn_8010B180(CharaTask* a, CharaTask* b); // inferred: the two characters can reach each other (AI areas)

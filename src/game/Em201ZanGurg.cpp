@@ -225,7 +225,7 @@ inline void Em201ZanGurg::StartKnockback_unk(const atn::Vector3& dir) {
 }
 
 void Em201ZanGurg::vf40(HitMsg_unk* msg) {
-    if (msg->m68 != 0 && m16CC == 1) {
+    if (msg->mResult.mDamage != 0 && m16CC == 1) {
         StartKnockback_unk(atn::Vector3(-msg->m28.x, -msg->m28.y, -msg->m28.z));
     }
     if (mStatus.IsState_unk(0x20)) {

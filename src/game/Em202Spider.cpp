@@ -388,7 +388,7 @@ void Em202Spider::vf3C(HitMsg_unk* msg, int) {
 }
 
 void Em202Spider::vf40(HitMsg_unk* msg) {
-    m14FC += msg->m68;
+    m14FC += msg->mResult.mDamage;
     if (m55C == 6 && m560 - 22U <= 1) {
         m58C = 0;
         m14D8 = 0;

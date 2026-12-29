@@ -305,7 +305,7 @@ void Em101ElderZesyaSecond::vf3C(HitMsg_unk* msg, int) {
     if (m58C - 10U <= 1) {
         msg->m90 = 1;
         msg->m84 = 2;
-        msg->m68 = 0;
+        msg->mResult.mDamage = 0;
         msg->m8C = 0;
         return;
     }
@@ -331,10 +331,10 @@ void Em101ElderZesyaSecond::vf3C(HitMsg_unk* msg, int) {
             lbl_8087F430->fn_80370AE4(0xE7, 1);
             m15CC = 0;
         }
-        msg->m64 = 1;
+        msg->mResult.mType = 1;
         msg->m90 = 1;
         msg->m84 = 1;
-        msg->m68 = 0;
+        msg->mResult.mDamage = 0;
         msg->m8C = 0;
         CharaTask* attacker = msg->mAttacker;
         if (attacker != 0 && msg->m44 == 0 && attacker->m55C == 6 && attacker->m560 - 4U <= 1) {

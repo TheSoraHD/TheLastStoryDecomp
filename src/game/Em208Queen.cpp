@@ -279,7 +279,7 @@ void Em208Queen::vf14() {
 
 void Em208Queen::vf3C(HitMsg_unk* msg, int) {
     if (msg->mAttacker == this) {
-        msg->m68 = 0;
+        msg->mResult.mDamage = 0;
         msg->m84 = 2;
         msg->m88 = -1;
         msg->m90 = 0;
@@ -299,7 +299,7 @@ void Em208Queen::vf3C(HitMsg_unk* msg, int) {
 
 void Em208Queen::vf40(HitMsg_unk* msg) {
     float limit;
-    float before = (mStatus.m04 + (float)msg->m68) / (float)mStatus.mParamB.m84;
+    float before = (mStatus.m04 + (float)msg->mResult.mDamage) / (float)mStatus.mParamB.m84;
     float now = mStatus.m04 / (float)mStatus.mParamB.m84;
     switch (m14C4) {
     case 0:

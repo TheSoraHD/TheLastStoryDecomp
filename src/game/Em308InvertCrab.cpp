@@ -352,7 +352,7 @@ __declspec(noinline) int Em308InvertCrab::fn_802F2C50() {
 // inferred: the crab only takes knockback while it is down or from behind (guard angle m152C)
 void Em308InvertCrab::vf3C(HitMsg_unk* msg, int) {
     if (msg->mData->mId != 0xD1 && m58C - 14U <= 4) {
-        msg->m68 = 0;
+        msg->mResult.mDamage = 0;
         msg->m8C = 0;
         msg->m84 = 1;
         msg->m90 = 0;

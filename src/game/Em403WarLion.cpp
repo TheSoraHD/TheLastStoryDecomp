@@ -319,7 +319,7 @@ void Em403WarLion::vf3C(HitMsg_unk* msg, int) {
     }
     msg->m10 *= 0.0f;
     if (m58C == 11 && ((unsigned int)msg->mData->m90.mFlags & 0x4000) == 0x4000) {
-        msg->m68 = 0;
+        msg->mResult.mDamage = 0;
         msg->m90 = 1;
         return;
     }

@@ -255,10 +255,10 @@ public:
 
 class ControlThreadDead : public ControlBase {
 public:
-    ControlThreadDead(Chara_unk* chara, int a); // 0x8019BD48
+    ControlThreadDead(Chara_unk* chara, CharaTask* spider); // 0x8019BD48
     virtual int vf0C();
     virtual void vf1C();
-    int m08;
+    CharaTask* m08;
 };
 
 class ControlThreadRelease : public ControlBase {

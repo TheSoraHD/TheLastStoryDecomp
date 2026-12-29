@@ -225,7 +225,7 @@ int Em314Ivy::vf10C(HitMsg_unk* msg) {
 }
 
 void Em314Ivy::vf40(HitMsg_unk* msg) {
-    if (m15AC == 0 || (m14E4 != 0 && m14E4->mType != 0) || msg->mFlag31 || mStatus.IsState_unk(0x20)) {
+    if (m15AC == 0 || (m14E4 != 0 && m14E4->mType != 0) || msg->mResult.mFlag31 || mStatus.IsState_unk(0x20)) {
         if (m58C == 11 || m58C == 13) {
             m15A4 = 1;
         } else {

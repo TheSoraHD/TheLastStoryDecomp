@@ -397,7 +397,7 @@ void Em001Necromancer::vf3C(HitMsg_unk* msg, int) {
     ignore:
         msg->m90 = 0;
         msg->m84 = 0;
-        msg->m68 = 0;
+        msg->mResult.mDamage = 0;
         msg->m8C = 0;
         return;
     case 0:

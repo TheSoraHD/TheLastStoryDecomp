@@ -543,8 +543,8 @@ void Em204Mulue::vf3C(HitMsg_unk* msg, int) {
 }
 
 void Em204Mulue::vf40(HitMsg_unk* msg) {
-    if (msg->m68 != 0) {
-        m14D0 += msg->m68;
+    if (msg->mResult.mDamage != 0) {
+        m14D0 += msg->mResult.mDamage;
         if (m58C == 21) {
             if (msg->mAttacker != 0 && msg->mAttacker->mType == 0) {
                 SetState_unk(22);
@@ -557,7 +557,7 @@ void Em204Mulue::vf40(HitMsg_unk* msg) {
                 m1648++;
             }
         } else if (m58C == 11 || m58C == 12) {
-            m14C8 += msg->m68;
+            m14C8 += msg->mResult.mDamage;
             if (m14C8 > m1650 && m1644 != 0) {
                 m1644->fn_8015AC48(-1);
                 m1644 = 0;

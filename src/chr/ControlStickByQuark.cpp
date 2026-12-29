@@ -1389,7 +1389,7 @@ boost::function<void()> ControlThreadCatch::vf10() const {
 }
 
 // inferred: killed by the thread (control id 0x76); the collision is turned off until the end
-ControlThreadDead::ControlThreadDead(Chara_unk* chara, int a) : ControlBase(chara), m08(a) {
+ControlThreadDead::ControlThreadDead(Chara_unk* chara, CharaTask* spider) : ControlBase(chara), m08(spider) {
     chara->SetControlId_unk(0x76);
     mChara->mColli.mFlags &= ~1;
     Motion_unk* m = &mChara->mMotion;

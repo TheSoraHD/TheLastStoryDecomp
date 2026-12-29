@@ -8060,7 +8060,7 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
         for (unsigned int i = 0; i < fn_804F1060(); i++) {
             if (data->mEntries[i].mId != 0) {
                 PPAddEntry_unk(attacker->GetStatus_unk(), data->mEntries[i]);
-                fn_8013A194()->fn_80109864((SpEffect_unk*)&data->mEntries[i], attacker);
+                fn_8013A194()->fn_80109864(&data->mEntries[i], attacker);
             }
         }
     }

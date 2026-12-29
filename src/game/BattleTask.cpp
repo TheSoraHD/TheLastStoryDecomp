@@ -87,7 +87,6 @@
 #include "db/PaletteTable_unk.h"
 #include "db/SpText_unk.h"
 #include "chr/ControlHelpers_unk.h"
-struct SpEffect_unk; // inferred: ArmsCond_unk under the name that the symbol of fn_80109864 has
 #include "db/TreasureBoxTable_unk.h"
 #include "game/BattleEfp_unk.h"
 #include "game/TownTask.h"
@@ -3188,7 +3187,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
                             ItemParamEntry_unk* data = fn_80211480(got > 0 ? got : -1);
                             if (IsPositive_unk(got) && IsPositive_unk(count) && data != 0) {
                                 entry->m92E = 1;
-                                fn_80109864((SpEffect_unk*)attacker->mStatus.fn_80133EE8(0x3C), attacker);
+                                fn_80109864(attacker->mStatus.fn_80133EE8(0x3C), attacker);
                                 wchar_t text[256];
                                 fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F), attacker->GetInfo_unk()->mName, data->mName, count);
                                 if (lbl_8087F0A8->m06C > 0 && LogMessageTask::sInstance != 0) {
@@ -3257,7 +3256,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
             ArmsCond_unk* entry = attacker->mStatus.mEntries.mData;
             for (; i < attacker->mStatus.mEntries.mSize; entry++, i++) {
                 if (entry->mSub == 0x13) {
-                    fn_80109864((SpEffect_unk*)entry, attacker);
+                    fn_80109864(entry, attacker);
                 }
             }
         }
@@ -6004,7 +6003,7 @@ void BattleTask::fn_80109828(const wchar_t* text) {
 
 
 // inferred: log message "<character> <effect>" (format 0x8B of the message table)
-void BattleTask::fn_80109864(SpEffect_unk* effect, CharaTask* chara) {
+void BattleTask::fn_80109864(const ArmsCond_unk* effect, CharaTask* chara) {
     if (!(lbl_8087F0A8->m06C > 0) || !(LogMessageTask::sInstance != 0)) {
         return;
     }
@@ -6013,7 +6012,7 @@ void BattleTask::fn_80109864(SpEffect_unk* effect, CharaTask* chara) {
     const wchar_t* format = lbl_8087F1E4->Get_unk(0x8B);
     wchar_t name[0x100];
     memset(name, 0, sizeof(name));
-    if (fn_8021BE98(name, (const ArmsCond_unk*)effect)) {
+    if (fn_8021BE98(name, effect)) {
         fn_800DD3FC(text, format, chara->GetInfo_unk()->mName, name);
     }
     if (text[0] != 0) {
@@ -6741,7 +6740,7 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
             result = 1;
         }
         if (entry->mId != 0x3C) {
-            fn_80109864((SpEffect_unk*)entry, attacker);
+            fn_80109864(entry, attacker);
         }
     }
     return result;

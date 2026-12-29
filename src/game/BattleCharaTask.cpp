@@ -2530,8 +2530,8 @@ void BattleCharaTask::vfE8(HitMsg_unk* msg) {
         vf44();
         return;
     }
-    if (mType == 3 && msg->m68 > 0) {
-        float before = (mStatus.m04 + (float)msg->m68) / (float)mStatus.mParamB.m84;
+    if (mType == 3 && msg->mResult.mDamage > 0) {
+        float before = (mStatus.m04 + (float)msg->mResult.mDamage) / (float)mStatus.mParamB.m84;
         float after = mStatus.m04 / (float)mStatus.mParamB.m84;
         if (before > 0.3f && after < 0.3f) {
             lbl_8087F490->fn_803E2110(3, this); // 3: low hit points
