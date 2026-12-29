@@ -586,6 +586,8 @@ atn::Vector3 fn_8047C1D8(const atn::Vector3& a, const atn::Vector3& b, float t) 
     return dir;
 }
 
+#include "Event/ActionHelpers_unk.h"
+
 namespace Event {
 
 // inferred: before fn_8047C88C: its accessors are the weak copies 0x8047C770-0x8047C88C
@@ -641,11 +643,11 @@ inline EventCameraCopy_unk::EventCameraCopy_unk() : mCamera(0), mIndex(0) {}
 
 // inferred: constructor of the event manager (0x8047CF7C)
 Manager::Manager(atn::Task* parent)
-    : atn::Task(parent), m70(0), mB4(1.0f), mC4(0), m1A38(0), m1A3C(0), m1A4C(1), m1A50(0x3E), m1A54(0), m1A58(8.0f), m1A6C(0), m1A9C(0),
-      m1DC0(), m1E74(0), m1E78(0), m1E88(0.0f), m1E8C(0.0f), m1E90(0), m1EA4(0), m1EA8(0), m1EAC(0), m1EB0(0), m1EB4(30.0f), m1F1C(0), m1F34(0),
-      m1F58(0), m1F5C(0), m1F60(0), m1F64(2), m1F68(0.0f), m1F6C(0.0f), m1F70(0),
-      m237C(0), m2380(0), m2384(0), m2388(1), m238C(0), m2390(0), m2400(0), m240C(0), m2410(0.5f), m2414(1.0f),
-      m2418(1.0f), m2448(0) {
+    : atn::Task(parent), m70(0), mB4(1.0f), mC4(0), m1A38(0), m1A3C(0), m1A4C(1), m1A50(0x3E), m1A54(0), m1A58(8.0f),
+      m1A6C(0), m1A9C(0), m1DC0(), m1E74(0), m1E78(0), m1E88(0.0f), m1E8C(0.0f), m1E90(0), m1EA4(0), m1EA8(0),
+      m1EAC(0), m1EB0(0), m1EB4(30.0f), m1F1C(0), m1F34(0), m1F58(0), m1F5C(0), m1F60(0), m1F64(2), m1F68(0.0f),
+      m1F6C(0.0f), m1F70(0), m237C(0), m2380(0), m2384(0), m2388(1), m238C(0), m2390(0), m2400(0), m240C(0),
+      m2410(0.5f), m2414(1.0f), m2418(1.0f), m2448(0) {
     fn_8054E574();
     fn_8010D98C();
     for (int i = 0; i < 16; i++) {
@@ -1680,11 +1682,6 @@ struct ColorMatrixBlend_unk {
     ColorMatrixParam_unk mTarget; // 0x10
     float mRate;                  // 0x60
 };
-
-// inferred: a at rate t, b at 1 - t
-static inline float Mix_unk(float a, float b, float t) {
-    return a * t + b * (1.0f - t);
-}
 
 // inferred: blends the next color matrix with the target and gives it to a map area (callback)
 void fn_80482B54(MapArea* area, void* arg) {

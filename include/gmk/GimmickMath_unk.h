@@ -72,10 +72,6 @@ static inline float Dist_unk(const atn::Vector3& a, const atn::Vector3& b) {
 static inline bool IsSame_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return a.x == b.x && a.y == b.y && a.z == b.z;
 }
-static inline float SqLength_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
-}
-
 // inferred: translation matrix by value (name invented)
 static inline atn::Matrix3x4 TransMtx_unk(const atn::Vector3& v) {
     atn::Matrix3x4 m;
