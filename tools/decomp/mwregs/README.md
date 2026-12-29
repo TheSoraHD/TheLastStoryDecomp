@@ -24,3 +24,24 @@ Simplificacion (repetida exacta en las funciones probadas): de numero menor a ma
 Dos clases de `@N`: los locales de inlines (numeros bajos, se reparten antes) y las subexpresiones comunes que saca el
 optimizador (`@N` altos, en orden de sentencia, se reparten despues). Una carga hecha en un local de la inline exterior y
 pasada como parametro es de la primera clase; la misma expresion repetida, de la segunda.
+
+# planif.py y orden.cpp: el planificador de MWCC, en modelo (causas12)
+
+`BR=0x5bc320,0x5bc418 python3 tools/decomp/mwregs/pases.py <unidad> <funcion corta> /tmp/pp [fuente]` da cuatro volcados: 000/001 entrada y
+salida de la primera pasada (registros virtuales) y 002/003 de la segunda (fisicos). `python3 tools/decomp/mwregs/planif.py <entrada> <salida> [B28]`
+compara el modelo con el volcado; con el bloque ensena cada eleccion (ciclo, sucesoras que libera, si ya no puede esperar, camino).
+Desde Python: `planif.sched(lineas, mem, why, fis)`; `mem(a, b)` dice si dos accesos a memoria dependen (sin ella no hay dependencias de memoria).
+- Primera prueba en una funcion atascada: pasar las instrucciones del ORIGINAL (un bloque) por la segunda pasada (`fis=True`). Si salen en el mismo orden no falta
+  ninguna instruccion: lo que falla es el orden de las sentencias o el reparto. Si no salen, hay algo de mas o de menos (ejemplo: `orden_ejemplo.py`).
+- SDK con Wii/1.0 o 1.1: `CC13=1` delante de `pases.py` y el `.c` como cuarto argumento (antes, comprobar que Wii/1.3 da el mismo `.o`).
+- GC/3.0a5.2: mismo algoritmo, otras direcciones (en `docs/causas12-20261228-qEST.md`, NETAES).
+
+`orden.cpp` (`g++ -O3 -o /tmp/orden tools/decomp/mwregs/orden.cpp`): las dos pasadas mas el reparto de FPR para UN bloque sin saltos, unas miles de formas por
+segundo. Lee `$DIRG/spec.txt` (sentencias) y `$DIRG/tgt.txt` (orden y registros del original); `orden_ejemplo.py` escribe los dos para KPADMplsMath 0x8065AFB0.
+`orden e` evalua un orden (`P="..."`), `orden f 1 20 8000` busca el orden de sentencias con los registros del original impuestos, `orden n 1 20 8000` busca que
+valores llevan nombre (`N="..."`). Es solo para coma flotante; los enteros estan en `planif.py` pero no en `orden.cpp`.
+
+# presupuesto.py: presupuesto de inlining exacto (causas12)
+
+`python3 tools/decomp/mwregs/presupuesto.py game/MapTask fn_804A0F80 [fuente.cpp]` da `O S D`: con D = S - 4*O > 0 y S > 2000 la funcion no mete
+en linea nada (regla en `docs/inlining.md`, R3). Con otro `.cpp` como tercer argumento mide un borrador sin tocar el arbol. Dos segundos por medida.

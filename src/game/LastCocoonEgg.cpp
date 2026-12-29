@@ -432,14 +432,8 @@ void LastCocoonEgg::vf10() {
 
 extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 // inferred: colour and colour matrix row arithmetic of the post effect blend of vf14 (names invented)
-inline atn::Color operator-(const atn::Color& a, const atn::Color& b) {
-    return atn::Color(a.r - b.r, a.g - b.g, a.b - b.b, a.a - b.a);
-}
 inline atn::Color operator*(const atn::Color& a, float s) {
     return atn::Color(a.r * s, a.g * s, a.b * s, a.a * s);
-}
-inline atn::Color operator+(const atn::Color& a, const atn::Color& b) {
-    return atn::Color(a.r + b.r, a.g + b.g, a.b + b.b, a.a + b.a);
 }
 inline atn::Vector4_unk EggSub4_unk(const atn::Vector4_unk& a, const atn::Vector4_unk& b) {
     return atn::Vector4_unk(a.x - b.x, a.y - b.y, a.z - b.z, a.w - b.w);

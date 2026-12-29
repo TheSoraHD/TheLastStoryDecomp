@@ -26,6 +26,7 @@
 #include "game/MapPartsFactory.h"
 #include "atn/Plane_unk.h"
 #include "atn/Lerp_unk.h"
+#include "std/string_members.h"
 #include "atn/RenderReset_unk.h"
 
 // inferred: by-value operators of the 2D vector of the haze, used by Lerp_unk (as the ones of Vector2_unk in math/Vec.h)
@@ -862,8 +863,24 @@ void MapTask::fn_804A0F58(int index, float t, float speed) {
     }
 }
 
-// NONMATCHING: 5.24% (logica revisada 2026-12-23) - over the inlining budget (docs/inlining.md R3): every Lerp_unk, operator and accessor
-// is called, while the original inlines them all (with the (b - a), * t and + a temporaries on the stack)
+// inferred: parameters of a scene of the area list (inlined in fn_804A0F80); names invented
+inline const ShadowParam_unk* SceneShadow_unk(const atn::Scene& scene) { return &scene.mShadow; }
+inline ShadowParam_unk* SceneShadow_unk(atn::Scene& scene) { return &scene.mShadow; }
+inline const GodRayParam_unk* SceneGodRay_unk(const atn::Scene& scene) { return &scene.mGodRay; }
+inline GodRayParam_unk* SceneGodRay_unk(atn::Scene& scene) { return &scene.mGodRay; }
+inline const atn::FogSettings* SceneFog_unk(const atn::Scene& scene) { return &scene.mFog; }
+inline atn::FogSettings* SceneFog_unk(atn::Scene& scene) { return &scene.mFog; }
+inline const RainParam_unk* SceneRain_unk(const atn::Scene& scene) { return &scene.mRain; }
+inline RainParam_unk* SceneRain_unk(atn::Scene& scene) { return &scene.mRain; }
+inline const HazeParam_unk* SceneHaze_unk(const atn::Scene& scene) { return &scene.mHaze; }
+inline HazeParam_unk* SceneHaze_unk(atn::Scene& scene) { return &scene.mHaze; }
+
+// inferred: a colour inside another struct: the original copies the colours of the shadow, god ray and fog
+// with lwz/stw (as part of a struct), not with the float members of atn::Color; name invented
+struct ColorCopy_unk {
+    atn::Color c;
+};
+
 // inferred: blends the scenes of the area list in use (mNextArea) from the previous list (m10C)
 // to the current one (mAreaIndex) by m110, then the rain of the areas
 void MapTask::fn_804A0F80() {
@@ -876,69 +893,122 @@ void MapTask::fn_804A0F80() {
             m110 = 1.0f;
             m10C = mAreaIndex;
         } else {
-            for (unsigned int i = 0; i < list->mAreas.size(); i++) {
-                const MapArea* from = mAreas.mData[m10C]->mAreas[i];
-                const MapArea* to = mAreas.mData[mAreaIndex]->mAreas[i];
-                MapArea* area = list->mAreas[i];
+            for (unsigned int i = 0; i < list->mAreas.mSize; i++) {
+                MapArea* area = list->mAreas.mData[i];
+                const MapArea* from = mAreas.mData[m10C]->mAreas.mData[i];
+                const MapArea* to = mAreas.mData[mAreaIndex]->mAreas.mData[i];
+
                 area->mScene.mAmbient = atn::Lerp_unk(from->mScene.mAmbient, to->mScene.mAmbient, m110);
                 area->mScene.mLS = atn::Lerp_unk(from->mScene.mLS, to->mScene.mLS, m110);
                 area->mScene.GetLight(0)->mDir =
-                    atn::Lerp_unk<atn::Vector3>(from->mScene.GetLight(0)->mDir, to->mScene.GetLight(0)->mDir, m110);
+                    atn::Lerp_unk<atn::Vector3>(from->mScene.GetLight(0)->mDir,
+                        to->mScene.GetLight(0)->mDir, m110);
                 area->mScene.GetLight(0)->SetColor(
                     atn::Lerp_unk(from->mScene.GetLight(0)->mColor, to->mScene.GetLight(0)->mColor, m110));
-                area->mScene.mShadow = to->mScene.mShadow;
-                area->mScene.mShadow.mDir =
-                    atn::Lerp_unk<atn::Vector3>(from->mScene.mShadow.mDir, to->mScene.mShadow.mDir, m110);
-                area->mScene.mShadow.mColor = atn::Lerp_unk(from->mScene.mShadow.mColor, to->mScene.mShadow.mColor, m110);
-                area->mScene.mGodRay = to->mScene.mGodRay;
-                area->mScene.mGodRay.mColor =
-                    atn::Lerp_unk(from->mScene.mGodRay.mColor, to->mScene.mGodRay.mColor, m110);
-                area->mScene.mGodRay.mPos =
-                    atn::Lerp_unk<atn::Vector3>(from->mScene.mGodRay.mPos, to->mScene.mGodRay.mPos, m110);
-                area->mScene.mGodRay.mRadius =
-                    atn::Lerp_unk(from->mScene.mGodRay.mRadius, to->mScene.mGodRay.mRadius, m110);
-                area->mScene.mFog = to->mScene.mFog;
-                area->mScene.mFog.mStart = atn::Lerp_unk(from->mScene.mFog.mStart, to->mScene.mFog.mStart, m110);
-                area->mScene.mFog.mEnd = atn::Lerp_unk(from->mScene.mFog.mEnd, to->mScene.mFog.mEnd, m110);
-                area->mScene.mFog.mColor = atn::Lerp_unk(from->mScene.mFog.mColor, to->mScene.mFog.mColor, m110);
+                ShadowParam_unk* areaShadow = SceneShadow_unk(area->mScene);
+                SceneShadow_unk(area->mScene)->mEnabled = SceneShadow_unk(to->mScene)->mEnabled;
+                SceneShadow_unk(area->mScene)->mMode = SceneShadow_unk(to->mScene)->mMode;
+                SceneShadow_unk(area->mScene)->mCullDist = SceneShadow_unk(to->mScene)->mCullDist;
+                (ColorCopy_unk&)SceneShadow_unk(area->mScene)->mColor =
+                    (const ColorCopy_unk&)SceneShadow_unk(to->mScene)->mColor;
+                SceneShadow_unk(area->mScene)->mDir = SceneShadow_unk(to->mScene)->mDir;
+                areaShadow->mDir =
+                    atn::Lerp_unk<atn::Vector3>(SceneShadow_unk(from->mScene)->mDir,
+                        SceneShadow_unk(to->mScene)->mDir, m110);
+                areaShadow->mColor =
+                    atn::Lerp_unk(SceneShadow_unk(from->mScene)->mColor,
+                        SceneShadow_unk(to->mScene)->mColor, m110);
+                GodRayParam_unk* areaGodRay = SceneGodRay_unk(area->mScene);
+                const GodRayParam_unk* toGodRay = SceneGodRay_unk(to->mScene);
+                areaGodRay->mEnabled = toGodRay->mEnabled;
+                areaGodRay->mDebug = toGodRay->mDebug;
+                areaGodRay->m08 = toGodRay->m08;
+                areaGodRay->mIterations = toGodRay->mIterations;
+                areaGodRay->mDirectional = toGodRay->mDirectional;
+                areaGodRay->mUseColor = toGodRay->mUseColor;
+                areaGodRay->mMode = toGodRay->mMode;
+                areaGodRay->mBlurWidth = toGodRay->mBlurWidth;
+                areaGodRay->mBlurHeight = toGodRay->mBlurHeight;
+                areaGodRay->mRadialScale = toGodRay->mRadialScale;
+                (ColorCopy_unk&)areaGodRay->mColor = (const ColorCopy_unk&)toGodRay->mColor;
+                areaGodRay->mPos = toGodRay->mPos;
+                areaGodRay->mRadius = toGodRay->mRadius;
+                SceneGodRay_unk(area->mScene)->mColor =
+                    atn::Lerp_unk(SceneGodRay_unk(from->mScene)->mColor,
+                        SceneGodRay_unk(to->mScene)->mColor, m110);
+                SceneGodRay_unk(area->mScene)->mPos =
+                    atn::Lerp_unk<atn::Vector3>(SceneGodRay_unk(from->mScene)->mPos,
+                        SceneGodRay_unk(to->mScene)->mPos, m110);
+                SceneGodRay_unk(area->mScene)->mRadius =
+                    atn::Lerp_unk(SceneGodRay_unk(from->mScene)->mRadius,
+                        SceneGodRay_unk(to->mScene)->mRadius, m110);
+                SceneFog_unk(area->mScene)->mMode = SceneFog_unk(to->mScene)->mMode;
+                SceneFog_unk(area->mScene)->mStart = SceneFog_unk(to->mScene)->mStart;
+                SceneFog_unk(area->mScene)->mEnd = SceneFog_unk(to->mScene)->mEnd;
+                (ColorCopy_unk&)SceneFog_unk(area->mScene)->mColor =
+                    (const ColorCopy_unk&)SceneFog_unk(to->mScene)->mColor;
+                SceneFog_unk(area->mScene)->mStart =
+                    atn::Lerp_unk(SceneFog_unk(from->mScene)->mStart, SceneFog_unk(to->mScene)->mStart, m110);
+                SceneFog_unk(area->mScene)->mEnd =
+                    atn::Lerp_unk(SceneFog_unk(from->mScene)->mEnd, SceneFog_unk(to->mScene)->mEnd, m110);
+                SceneFog_unk(area->mScene)->mColor =
+                    atn::Lerp_unk(SceneFog_unk(from->mScene)->mColor, SceneFog_unk(to->mScene)->mColor, m110);
                 for (int j = 0; j < 4; j++) {
                     area->mScene.fn_8047C7DC()->mRows[j] =
                         atn::Lerp_unk(((MapArea*)from)->mScene.fn_8047C7DC()->mRows[j],
                                       ((MapArea*)to)->mScene.fn_8047C7DC()->mRows[j], m110);
                 }
-                area->mScene.mRain.mEnabled =
-                    to->mScene.mRain.mEnabled != 0 || from->mScene.mRain.mEnabled != 0;
-                area->mScene.mRain.mRate =
-                    atn::Lerp_unk(from->mScene.mRain.mRate, to->mScene.mRain.mRate, m110);
-                area->mScene.mRain.mWarp =
-                    atn::Lerp_unk(from->mScene.mRain.mWarp, to->mScene.mRain.mWarp, m110);
-                area->mScene.mHaze.mEnabled =
-                    to->mScene.mHaze.mEnabled != 0 || from->mScene.mHaze.mEnabled != 0;
-                area->mScene.mHaze.mWarp =
-                    atn::Lerp_unk(from->mScene.mHaze.mWarp, to->mScene.mHaze.mWarp, m110);
-                area->mScene.mHaze.mScroll =
-                    atn::Lerp_unk(from->mScene.mHaze.mScroll, to->mScene.mHaze.mScroll, m110);
-                area->mScene.mHaze.mScale =
-                    atn::Lerp_unk(from->mScene.mHaze.mScale, to->mScene.mHaze.mScale, m110);
-                area->mScene.mHaze.mPos =
-                    atn::Lerp_unk(from->mScene.mHaze.mPos, to->mScene.mHaze.mPos, m110);
-                area->mScene.mHaze.mSize =
-                    atn::Lerp_unk(from->mScene.mHaze.mSize, to->mScene.mHaze.mSize, m110);
-                area->mScene.mHaze.mFade =
-                    atn::Lerp_unk(from->mScene.mHaze.mFade, to->mScene.mHaze.mFade, m110);
-                for (unsigned int k = 0; k < area->mMatColors.size(); k++) {
-                    area->mMatColors[k].mColor =
-                        atn::Lerp_unk(from->mMatColors[k].mColor, to->mMatColors[k].mColor, m110);
+                SceneRain_unk(area->mScene)->mEnabled =
+                    SceneRain_unk(to->mScene)->mEnabled != 0 || SceneRain_unk(from->mScene)->mEnabled != 0;
+                {
+                    float t = m110;
+                    SceneRain_unk(area->mScene)->mRate =
+                        (SceneRain_unk(to->mScene)->mRate - SceneRain_unk(from->mScene)->mRate) * t +
+                            SceneRain_unk(from->mScene)->mRate;
+                }
+                {
+                    float t = m110;
+                    SceneRain_unk(area->mScene)->mWarp =
+                        (SceneRain_unk(to->mScene)->mWarp - SceneRain_unk(from->mScene)->mWarp) * t +
+                            SceneRain_unk(from->mScene)->mWarp;
+                }
+                SceneHaze_unk(area->mScene)->mEnabled =
+                    SceneHaze_unk(to->mScene)->mEnabled != 0 || SceneHaze_unk(from->mScene)->mEnabled != 0;
+                {
+                    float t = m110;
+                    SceneHaze_unk(area->mScene)->mWarp =
+                        (SceneHaze_unk(to->mScene)->mWarp - SceneHaze_unk(from->mScene)->mWarp) * t +
+                            SceneHaze_unk(from->mScene)->mWarp;
+                }
+                SceneHaze_unk(area->mScene)->mScroll =
+                    atn::Lerp_unk(SceneHaze_unk(from->mScene)->mScroll,
+                        SceneHaze_unk(to->mScene)->mScroll, m110);
+                SceneHaze_unk(area->mScene)->mScale =
+                    atn::Lerp_unk(SceneHaze_unk(from->mScene)->mScale,
+                        SceneHaze_unk(to->mScene)->mScale, m110);
+                SceneHaze_unk(area->mScene)->mPos =
+                    atn::Lerp_unk(SceneHaze_unk(from->mScene)->mPos, SceneHaze_unk(to->mScene)->mPos, m110);
+                SceneHaze_unk(area->mScene)->mSize =
+                    atn::Lerp_unk(SceneHaze_unk(from->mScene)->mSize, SceneHaze_unk(to->mScene)->mSize, m110);
+                SceneHaze_unk(area->mScene)->mFade =
+                    atn::Lerp_unk(SceneHaze_unk(from->mScene)->mFade, SceneHaze_unk(to->mScene)->mFade, m110);
+                for (unsigned int k = 0; k < area->mMatColors.mSize; k++) {
+                    area->mMatColors.mData[k].mColor =
+                        atn::Lerp_unk(from->mMatColors.mData[k].mColor,
+                                      to->mMatColors.mData[k].mColor, m110);
                 }
             }
             m110 += m114;
         }
         fn_8049E480();
     }
-    for (unsigned int i = 0; i < mNextArea->mAreas.size(); i++) {
-        if (mNextArea->mAreas[i]->mRainPart != 0) {
-            mNextArea->mAreas[i]->mRainPart->fn_8049D1A4(mAreas.mData[m10C]->mAreas[i]->mRainPart,
-                                                         mAreas.mData[mAreaIndex]->mAreas[i]->mRainPart, m110);
+    const std::vector<MapArea*>& areas = mNextArea->mAreas;
+    for (unsigned int i = 0; i < areas.mSize; i++) {
+        MapArea* area = areas.mData[i];
+        const MapArea* from = mAreas.mData[m10C]->mAreas.mData[i];
+        const MapArea* to = mAreas.mData[mAreaIndex]->mAreas.mData[i];
+        if (area->mRainPart != 0) {
+            area->mRainPart->fn_8049D1A4(from->mRainPart, to->mRainPart, m110);
         }
     }
 }
@@ -962,4 +1032,11 @@ void MapTask::fn_804A1D2C() {
         lbl_8087F430->fn_80370320(0x388, blend, 0);
         lbl_8087F430->fn_80370320(0x38B, atn::RenderManager::instance_->mLayers[4]->m04, 0);
     }
+}
+
+// inferred: dead function (no caller; the linker drops it): "vector length error" of push_back is in the string pool
+// of the original between "CMD_DELETE" and the errors of std::string, and no function of this file left in the .dol
+// calls a vector member; name and body invented
+void AddMapArea_unk(MapPartsArea* list, MapArea* area) {
+    list->mAreas.push_back(area);
 }
