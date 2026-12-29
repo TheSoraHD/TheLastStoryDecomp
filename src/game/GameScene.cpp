@@ -2071,10 +2071,6 @@ void GameScene::fn_803CA530() {
     }
 }
 
-// codegen: facing of an event box through an inline (registers of the second rotation; name invented)
-static inline float BoxYaw_unk(const gs::EventBox& box) {
-    return box.m14;
-}
 
 // codegen: the counter n is reused for the gimmick index (registers of the original); scale as a
 // temporary and the boxes by reference give the stack slots of the original
@@ -2137,7 +2133,8 @@ void GameScene::fn_803CA604() {
         atn::Vector3 size(4.5f, 6.0f, 8.0f);
         atn::Vector3 center(0.0f, 0.0f, 1.0f + (size.z - 2.8f));
         Mtx m2;
-        PSMTXRotRad(m2, 'y', BoxYaw_unk(box));
+        float yaw = box.m14;
+        PSMTXRotRad(m2, 'y', yaw);
         PSMTXMultVec(m2, &center, &center);
         center += pos;
         box.mPos = center;

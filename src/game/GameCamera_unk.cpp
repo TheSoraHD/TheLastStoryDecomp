@@ -655,7 +655,7 @@ static inline bool StickTurned_unk(const atn::Vector2_unk& s, const atn::Vector2
 // codegen: accessors and small helpers of fn_8037F9AC (the scheduling windows and the slots of the temporaries only fall
 // where the original has them with these levels); names invented
 static inline void TurnBy_unk(atn::Vector3& v, const atn::Matrix3x4& m) {
-    PSMTXMultVec(((atn::Matrix3x4&)m).m, &v, &v);
+    PSMTXMultVec(m.m, &v, &v);
 }
 
 
@@ -688,12 +688,6 @@ static inline int Flag5_unk(const CharaTask* c) {
     return c->mFlag5;
 }
 
-// codegen: the original computes 1.0f - 1.0f at run time (fsubs f29, f0, f0): the parameter is written again inside the
-// inline (name invented)
-static inline float Inv_unk(float t) {
-    t = 1.0f - t;
-    return t;
-}
 
 // codegen: B-spline over the last positions of the camera, clamped at both ends (name and parameters invented; the
 // original keeps the last index in a register, li r4, 7 and cmpw r5, r4 at 0x80381FC8/0x80381FF8)
@@ -923,7 +917,9 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
             roll = 0.0f;
         }
         float turn = -atn::WrapAngle_unk(r.y - atn::WrapAngle_unk(3.1415927f + charaRot.y));
-        float dead = Inv_unk(1.0f);
+        // codegen: the original computes 1.0f - 1.0f at run time (fsubs f29, f0, f0)
+        float dead = 1.0f;
+        dead = 1.0f - dead;
         float limit = 30.0f;
         if ((unsigned int)m984 <= 20) {
             roll *= 0.25f;
@@ -3076,12 +3072,8 @@ void GameCamera::fn_8038C928(const CharaTask* chara) {
     fn_80392964(0, 1, 0, 0);
 }
 
-// codegen: event camera at m774.m0C from the head of the character (turned by m774.m28 degrees, facing it), looking
+// inferred: event camera at m774.m0C from the head of the character (turned by m774.m28 degrees, facing it), looking
 // m774.m00 away with the pitch m774.m08 and the fovy m774.m04; blended with an eased curve while the timer m424 runs
-// the pitch rotation goes through RotRad_unk (with the direct call the head + offset sum is scheduled against
-// the stores of the front vector)
-// inferred: PSMTXRotRad through an inline (the pitch is negated before the call); name invented
-static inline void RotRad_unk(Mtx m, char axis, float rad) { PSMTXRotRad(m, axis, rad); }
 void GameCamera::fn_8038CD94(const CharaTask* chara) {
     if (m808 == 0) {
         m80C = mCamera.mPos;
@@ -3096,7 +3088,9 @@ void GameCamera::fn_8038CD94(const CharaTask* chara) {
     atn::Vector3 target = const_cast<CharaTask*>(chara)->fn_80178088() + offset;
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
     Mtx m2;
-    RotRad_unk(m2, 'x', -m774.m08);
+    // codegen: the pitch in a local (written in the call, the sum of head and offset is scheduled later)
+    float pitch = -m774.m08;
+    PSMTXRotRad(m2, 'x', pitch);
     PSMTXMultVec(m2, &front, &front);
     Mtx m3;
     PSMTXRotRad(m3, 'y', 3.1415927f + yaw);
