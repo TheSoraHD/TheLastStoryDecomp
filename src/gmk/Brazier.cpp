@@ -152,7 +152,7 @@ void Brazier::vf10() {
         }
         break;
     }
-    mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+    mColli.SetMtx_unk(mModel.mMtx);
 }
 
 void Brazier::vf14() {
@@ -255,7 +255,7 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
         fn_803ED5D0(&mModelCrush);
         mModel.mTracks[0].m08 = 0.0f;
         mModelCrush.mTracks[0].m08 = 0.0f;
-        mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+        mColli.SetMtx_unk(mModel.mMtx);
         mColli.mFlags |= 1;
         lbl_8087F3C0->mSystem.mLayer = 1;
         lbl_8087F3C0->fn_80239DAC(this, 1, 0);

@@ -330,7 +330,7 @@ void MapLift::fn_8042AB58(atn::Vector3* pos, atn::Vector3* prev) {
         Entry_unk& e = mEntries[i];
         if (e.mType == 0) {
             atn::Model* const& model = (atn::Model*)e.mObject;
-            atn::Matrix3x4& mtx = *(atn::Matrix3x4*)model->mMtx.m;
+            atn::Matrix3x4& mtx = model->mMtx;
             atn::Matrix3x4 m(mtx);
             SetTrans_unk(m, e.mPos + *pos);
             mtx = m;

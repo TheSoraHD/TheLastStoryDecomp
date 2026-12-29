@@ -41,7 +41,7 @@ void DoorSeal::Start() {
     if (vf38() != 0) {
         fn_803ED0D4(vf38(), 1);
     }
-    mColli.SetMtx_unk(*(atn::Matrix3x4*)mBefore.mMtx.m);
+    mColli.SetMtx_unk(mBefore.mMtx);
     GimmickMsg_unk msg(1);
     if (m58 == 1) {
         msg.mType = 4;
@@ -60,7 +60,7 @@ void DoorSeal::vf10() {
     if (vf38() != 0) {
         fn_803ED0D4(vf38(), 1);
     }
-    mColli.SetMtx_unk(*(atn::Matrix3x4*)mBefore.mMtx.m);
+    mColli.SetMtx_unk(mBefore.mMtx);
     switch (m54) {
     case 3: {
         if (vf38() != 0) {

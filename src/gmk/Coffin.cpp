@@ -154,10 +154,10 @@ void Coffin::vf10() {
     mColliAfter[1].mFlags &= ~1;
     if ((unsigned int)(m54 - 3) <= 3) {
         mColliAfter[mSide].mFlags |= 1;
-        mColliAfter[mSide].SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+        mColliAfter[mSide].SetMtx_unk(mModel.mMtx);
     } else {
         mColli.mFlags |= 1;
-        mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+        mColli.SetMtx_unk(mModel.mMtx);
     }
     switch (m54) {
     case 3: {

@@ -154,7 +154,7 @@ void FallingTower::Start() {
     if (vf38() != 0) {
         fn_803ED0D4(vf38(), 1);
     }
-    mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+    mColli.SetMtx_unk(mModel.mMtx);
     GimmickMsg_unk msg(1);
     vf40(&msg);
 }
@@ -205,7 +205,7 @@ int FallingTower::vf40(GimmickMsg_unk* msg) {
         if (vf38() != 0) {
             fn_803ED0D4(vf38(), 1);
         }
-        mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+        mColli.SetMtx_unk(mModel.mMtx);
         if (vf38() != 0) {
             fn_803ED5D0(vf38());
         }

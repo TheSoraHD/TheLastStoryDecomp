@@ -103,7 +103,7 @@ void OpenBoard::vf10() {
     box.mMin = atn::Vector3(res->mMin);
     box.mMax = atn::Vector3(res->mMax);
     float half = BoardAbs_unk(box.mMax.x - box.mMin.x) / 2.0f;
-    atn::Matrix3x4 inv(*(atn::Matrix3x4*)mModel.mMtx.m);
+    atn::Matrix3x4 inv(mModel.mMtx);
     PSMTXInverse(inv.m, inv.m);
     float dist = mOpenDistance;
     if (lbl_8087F8A0 != 0) {

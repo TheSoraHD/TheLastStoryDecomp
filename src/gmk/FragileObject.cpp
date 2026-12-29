@@ -88,7 +88,7 @@ inline void FragileObject::UpdateColli_unk() {
     if (vf38() != 0) {
         fn_803ED0D4(vf38(), 1);
     }
-    atn::Matrix3x4 mtx(*(atn::Matrix3x4*)mModelBefore.mMtx.m);
+    atn::Matrix3x4 mtx(mModelBefore.mMtx);
     mColliBefore.SetMtx_unk(mtx);
     mColliAfter.SetMtx_unk(mtx);
     atn::ColliSphere::Sphere_unk sphere;

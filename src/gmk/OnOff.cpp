@@ -98,7 +98,7 @@ int OnOff::vf0C() {
             switch (part->mType) {
             case 0: {
                 atn::Model* model = &((MapPartsModel*)part)->mModel;
-                mtx = *(atn::Matrix3x4*)model->mMtx.m;
+                mtx = model->mMtx;
                 __MakeRotation_unk(rot, m78);
                 PSMTXConcat(rot.m, mtx.m, mtx.m);
                 __SetTrans_unk(mtx, mtx.GetTrans_unk() + m6C);
@@ -218,7 +218,7 @@ void OnOff::fn_803F8324() {
     }
     if (mHasColli != 0) {
         if (mHasModel != 0) {
-            mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+            mColli.SetMtx_unk(mModel.mMtx);
         } else {
             mColli.SetMtx_unk(mMtx);
         }

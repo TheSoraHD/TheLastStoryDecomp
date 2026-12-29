@@ -146,7 +146,7 @@ void ArenaFloor::fn_8041E480(float t) {
         switch (e->mType) {
         case 0: {
             model = (atn::Model*)e->mObject;
-            atn::Matrix3x4 mtx = *(atn::Matrix3x4*)model->mMtx.m;
+            atn::Matrix3x4 mtx = model->mMtx;
             __SetTrans_unk(mtx, e->mPos + mOffset * t);
             __MtxCopy(model->mMtx.m, mtx.m);
             model->m54 = MaxScale_unk(mtx);

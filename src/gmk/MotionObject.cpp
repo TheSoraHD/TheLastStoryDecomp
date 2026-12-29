@@ -205,7 +205,7 @@ void MotionObject::fn_804137F4() {
         if (colli->mNode != 0) {
             colli->mObject->SetMtx_unk(*(atn::Matrix3x4*)colli->mNode);
         } else {
-            colli->mObject->SetMtx_unk(*(atn::Matrix3x4*)model->mMtx.m);
+            colli->mObject->SetMtx_unk(model->mMtx);
         }
     }
     MotionTarget_unk* target = colli->mTarget;

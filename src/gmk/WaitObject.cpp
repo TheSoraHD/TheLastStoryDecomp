@@ -120,7 +120,7 @@ void WaitObject::Start() {
     if (vf38() != 0) {
         fn_803ED0D4(vf38(), 1);
     }
-    SetColliMtx_unk(mColli, *(atn::Matrix3x4*)mModel.mMtx.m);
+    SetColliMtx_unk(mColli, mModel.mMtx);
     if (mColli) {
         mColli->mFlags |= 1;
     }
@@ -164,7 +164,7 @@ void WaitObject::vf10() {
         fn_803ED0D4(vf38(), 1);
     }
     if (mColli) {
-        mColli->SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+        mColli->SetMtx_unk(mModel.mMtx);
     }
     m7F8++;
     int trigger = fn_8041AAC0();

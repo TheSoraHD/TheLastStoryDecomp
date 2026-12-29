@@ -135,7 +135,7 @@ inline int WrapCell_unk(int i, int n) {
 // `pos` is not const: its loads wait for the stores to the locals (0x80418924, 0x80418B80)
 atn::Vector3 gmk::Ocean::fn_804188A0(atn::Vector3* pos) {
     atn::Vector3 origin(-1000.0f, 0.0f, -1000.0f);
-    atn::Matrix3x4 inv(*(atn::Matrix3x4*)this->mModel.mMtx.m);
+    atn::Matrix3x4 inv(this->mModel.mMtx);
     PSMTXInverse(inv.m, inv.m);
     atn::Vector3 local(*pos);
     PSMTXMultVec(inv.m, &local, &local);
