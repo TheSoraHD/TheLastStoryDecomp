@@ -8,7 +8,6 @@
 extern "C" int rand();
 extern "C" double sqrt(double x);
 // inferred: plays the sound `name` (not positioned)
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 // inferred: starts a shake of the field camera (GameCamera::mShake, name invented); the frame keeps its parity
 static inline void Shake_unk(GameTask* task, int frame, float x, float y) {

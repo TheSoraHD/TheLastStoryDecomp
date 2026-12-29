@@ -7,12 +7,12 @@
 #include "atn/Memory.h"
 #include "gmk/GimmickMath_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
 extern "C" int sprintf(char* buf, const char* format, ...);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 // inferred: name buffer (.bss of this unit)
 extern "C" {

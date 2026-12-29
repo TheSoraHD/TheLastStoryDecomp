@@ -284,7 +284,7 @@ void D2ACommonDialog::vf10() {
         if (m4C == 3 && GetFrame_unk(m60) < 5.0f && m4C == 3 && GetFrame_unk(m64) < 5.0f) {
             break;
         }
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         fn_804A436C(&m48, m6C, m70, 1, 3);
         int done = 0;
         if (fn_800A555C(pad, 0, 4) != 0) {

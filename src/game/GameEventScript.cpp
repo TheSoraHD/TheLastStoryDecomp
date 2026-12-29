@@ -9,8 +9,10 @@
 #include "std/locale_facet_unk.h"
 #include "game/LexicalCast_unk.h"
 #include "sdk/mtx.h"
+#include "atn/SoundRef.h"
 #include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/FileList.h"
 
 namespace std {
 // inferred: the destroy loop of the strings with the size and the data in locals (same form as game/MapPartsArea.cpp;
@@ -39,7 +41,6 @@ inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
 #include "game/TacView.h"
 #include "game/GameCamera.h"
 #include "game/BattleTask.h"
-#include "atn/SoundRef.h"
 #include "atn/Segment_unk.h"
 #include "game/GameEventScript.h"
 #include "math/VecAssign_unk.h"
@@ -105,10 +106,10 @@ inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
 #include "std/num_put_float_unk.h"
 #include "std/locale_late_unk.h"
 
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
+
+
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes a task
 // inferred: adds an item (as in game/BattleResult.cpp)
 extern "C" int rand();
 extern "C" int atoi(const char* s);
@@ -368,8 +369,6 @@ extern "C" GameEventScript* fn_80393610(atn::Task* parent, const char* path, int
     return 0;
 }
 
-extern "C" int fn_8006AA20(const char* path);                     // inferred: the file exists
-extern "C" std::string fn_8006B2D8(const std::string& path);      // inferred: name without extension
 
 // inferred: loads the script of the scene (file 0) and its sub scripts (files 1-2): the town sub quest and
 // hint scripts when the config asks for them, else <path>_sub1.sc and <path>_sub2.sc

@@ -8,9 +8,10 @@
 #include "game/PlayerTask.h"
 #include "math/Vec.h"
 #include "game/BattleTask.h"
+#include "atn/Util_unk.h"
+#include "atn/SoundRef.h"
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
-#include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int atoi(const char* s);

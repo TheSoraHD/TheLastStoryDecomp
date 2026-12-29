@@ -9,8 +9,7 @@
 #include "game/GameVoice.h"
 #include "math/Vec.h"
 #include "atn/Model_unk.h"
-
-
+#include "atn/SoundRef.h"
 
 
 // inferred: the character of a player slot as this file sees it (PPPlayer_unk::mRef.mChara; with the
@@ -50,9 +49,6 @@ inline atn::net::NetPlayerInfo_unk* GetInfo_unk(atn::net::Manager* mgr, int i) {
 }
 
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 extern "C" GameUI* lbl_8087F490;
 
 namespace MP {

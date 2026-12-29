@@ -4,11 +4,10 @@
 #include "std/vector.h"
 #include "atn/WordWrap_unk.h"
 #include "macros.h"
+#include "sdk/sc.h"
 #include "atn/Pad_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned char SCGetLanguage();
-extern "C" void fn_800D2338(atn::Task* task);                              // inferred: deletes a task
 
 
 #include "atn/WPad_unk.h"
@@ -19,7 +18,6 @@ extern "C" WPad_unk* lbl_8087F018;
 #include "game/HomeButtonMenu.h"
 #include "atn/GraphicsDevice.h"
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 StrapTask* StrapTask::fn_805A6208(atn::Task* parent) {
     if (parent != 0) {

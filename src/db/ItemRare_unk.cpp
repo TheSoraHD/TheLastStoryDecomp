@@ -15,7 +15,6 @@ extern "C" int atoi(const char* s);
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
 
 extern "C" void fn_80216AFC(const char* id, int* a, int* b, int* c); // inferred: splits an id
 

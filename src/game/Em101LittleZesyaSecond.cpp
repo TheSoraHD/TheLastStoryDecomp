@@ -15,6 +15,7 @@
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include "atn/FileList.h"
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"

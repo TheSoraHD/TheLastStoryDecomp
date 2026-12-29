@@ -25,9 +25,10 @@
 #include "game/GameSceneFind_unk.h"
 #include "atn/TextTable_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
-#include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
@@ -50,7 +51,6 @@ extern "C" double sqrt(double x);
 // inferred: effect `efp` on the model (shared with gmk/FlamingArrow, Em315Coffin and the Quark enemies)
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
                             const atn::Vector3& rot, int a5, int a6, int a7, float scale);
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 // inferred: sounds of the spider (pointers kept in .sdata2)
 static const char* const sSe_unk = "SE_DG001_014";
 static const char* const sSeGroup_unk = "GROUP_DG001";

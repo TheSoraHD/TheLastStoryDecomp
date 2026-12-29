@@ -72,8 +72,9 @@
 #include "std/string_members.h"
 #include "atn/Lerp_unk.h"
 #include "sdk/mtx.h"
-#include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
+#include "atn/FileList.h"
 
 BattleTask* lbl_8087F048; // .sbss of this unit
 #include "db/HateParam_unk.h" // fn_80210220: row of the hate parameters
@@ -81,7 +82,6 @@ extern "C" int rand();
 extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
 extern "C" atn::EfpFile* fn_800EFDA0(int id); // inferred: skill effect of row `id`
 extern "C" const char* fn_800EFE3C(int id);   // inferred: sound of row `id`
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: node callback of a model (as game/CharaTask.cpp: the functor manager uses the default allocator of
 // boost::function3, std::allocator<function_base>)
@@ -779,7 +779,6 @@ extern "C" PlayerManager* fn_8000D9E8(); // inferred: player manager (weak copy 
 inline PlayerTask* PlayerManager::GetHead_unk() {
     return mHead;
 }
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 // codegen: weak copies of game/BattleTask.cpp (C names, called out of line by other files too)
 extern "C" inline void* fn_800F7F90() {
@@ -940,6 +939,7 @@ inline BattleShots_unk::iterator BattleShots_unk::erase(iterator it) {
     mCount = mCount - 1;
     return it;
 }
+
 
 // inferred: values of the panes of a d2anime layout (names invented, as game/BattleResult.cpp)
 static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
@@ -4301,7 +4301,6 @@ void BattleTask::fn_801021B4(atn::ColliBase* obj, int a, int b) {
     }
 }
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" atn::Vector2_unk lbl_807C7028; // inferred: zero 2D vector (atn/Math_unk.cpp)
 // inferred: playing with less than 5 ... (m50C) in multiplayer (inlined; name invented)
 static inline int StateOf_unk(const MP::Manager2* arena) { return arena->mStateVar.mValue; }
@@ -5300,7 +5299,6 @@ void BattleTask::fn_801067D0(CharaTask* chara, atn::Model* model) {
     PlayEfp_unk(lbl_8087F3C0, &mEfp365DC, model);
 }
 
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path (as game/CharaTask.cpp)
 
 // inferred: the weapon has a condition of the kinds (inlined; name invented)
 inline bool HasCond_unk(Arms* arms, int kind, int kind2) {

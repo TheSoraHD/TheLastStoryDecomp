@@ -12,6 +12,7 @@
 #include "game/GameTask.h"
 #include "game/GameScene.h"
 #include "game/CharaTask.h"
+#include "atn/Pad_unk.h"
 #include "game/PlayerManager.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
@@ -19,8 +20,6 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 // inferred: debug drawing (as in game/GameSaveTask.cpp)
 // inferred: line from `from` to `to`
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 
 
 // inferred: group of a point list of the scene by id (GameScene::m158/m160/m168; inlined); name invented

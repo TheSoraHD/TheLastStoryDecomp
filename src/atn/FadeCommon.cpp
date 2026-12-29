@@ -5,8 +5,6 @@
 #include "atn/Memory.h"
 #include "atn/DrawHelper.h"
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 
 namespace atn {
 

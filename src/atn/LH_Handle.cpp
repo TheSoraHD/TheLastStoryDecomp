@@ -2,8 +2,7 @@
 #include "atn/LoadCore.h"
 #include "atn/LoadManager.h"
 #include "atn/FrameCallbacks_unk.h"
-
-extern "C" void OSSleepTicks(long long ticks);
+#include "sdk/os.h"
 
 
 // inferred: calls every per-frame callback (same inline as game/main.cpp and atn/AudioDevice.cpp)

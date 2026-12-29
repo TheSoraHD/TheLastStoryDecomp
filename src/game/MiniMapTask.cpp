@@ -151,7 +151,6 @@ extern "C" void fn_804A893C(unsigned int* object, unsigned int flags) {
     object[1] |= flags;
 }
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 inline atn::GraphicsDevice_unk* GetGraphics_unk() {
     return lbl_8087EEE0;
 }
@@ -392,6 +391,7 @@ void MiniMapTask::fn_804A9EB4() {
     atn::RenderManager::instance_->AddRender(this, 2, 0.0f);
     atn::RenderManager::instance_->AddRender(this, 16, 0.0f);
 }
+
 
 // inferred: reads the csv of the minimap: markers ("LOCATION"), radar, point, arrow, off areas, lower layer
 void MiniMapTask::fn_804AA490() {

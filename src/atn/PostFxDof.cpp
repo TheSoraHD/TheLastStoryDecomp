@@ -6,12 +6,10 @@
 #include "atn/MemoryManager.h"
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
+#include "sdk/os.h"
 
-extern "C" void DCFlushRange(void* addr, unsigned int size);
 
 // inferred: engine memory manager (class of atn/SmallAllocator_8.cpp; opaque here)
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 extern "C" void fn_800C0D4C(void* image, int format, int width, int height); // inferred: converts to texture tiles

@@ -25,11 +25,10 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/EffectManager.h"
 #include "sdk/mtx.h"
-#include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes a task
 static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
     return (atn::D2A_Task*)anime->GetTask();
 }
@@ -1429,6 +1428,7 @@ int NewCampPartsMapSelect::fn_80521010() {
     }
     return ret;
 }
+
 
 // inferred: position of the model of a point (relative to m4800); two forms: the loop of fn_805212BC reads the
 // translation first, the block of the point found subtracts in place (and tests the model the other way round)

@@ -3,8 +3,8 @@
 #include "atn/Camera_unk.h"
 #include "atn/Segment_unk.h"
 #include "sdk/mtx.h"
+#include <math.h>
 
-extern "C" double tan(double x);
 
 using namespace atn;
 

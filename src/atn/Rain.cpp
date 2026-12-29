@@ -9,33 +9,15 @@
 #include "atn/Lerp_unk.h"
 #include "atn/Rain.h"
 #include "sdk/mtx.h"
-
-extern "C" int rand();
-
-// inferred: GX functions not in atn/GXDecl.h (enums as int)
-
-// inferred: write gather pipe of the GX FIFO
-union PPCWGPipe_unk {
-    float f;
-    unsigned int u;
-};
-#define GXWGFifo (*(volatile PPCWGPipe_unk*)0xCC008000)
-
-// inferred: GXPosition3f32 of the SDK (inline)
-inline void GXPosition3f32_unk(float x, float y, float z) {
-    GXWGFifo.f = x;
-    GXWGFifo.f = y;
-    GXWGFifo.f = z;
-}
+#include <stdlib.h>
+#include "sdk/gxvert.h"
 
 // inferred: render state and debug menu functions (automatic names)
 namespace atn {
 struct GraphicsDevice_unk;
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 // inferred: ray test against the map (start, end, hit), returns nonzero on hit
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
 // inferred: draws the drops as lines (1) or points (0)
 static int sRainLines = 1;
@@ -52,7 +34,7 @@ static inline float RandRange_unk(float min, float max) {
     return (max - min) * ((float)(rand() % 1001) / 1000.0f) + min;
 }
 
-inline GXColor ToGXColor_unk(const RainColor_unk& c) {
+inline GXColor ToGXColor_unk(const atn::Color& c) {
     GXColor gx;
     gx.r = (unsigned char)(255.0f * c.r);
     gx.g = (unsigned char)(255.0f * c.g);
@@ -110,7 +92,7 @@ void Rain::fn_800B1C44(RenderManager* camera) {
     GXSetNumChans(1);
     GXSetChanCtrl(4, 0, 0, 0, 1, 0, 2);
     GXSetChanMatColor(4, ToGXColor_unk(this->mColor));
-    GXSetChanAmbColor(4, ToGXColor_unk(RainColor_unk(1.0f, 1.0f, 1.0f, 1.0f)));
+    GXSetChanAmbColor(4, ToGXColor_unk(atn::Color(1.0f, 1.0f, 1.0f, 1.0f)));
     GXSetCurrentMtx(0);
     Matrix3x4 view(camera->mCamera.mView);
     GXLoadPosMtxImm(view.m, 0);
@@ -141,7 +123,7 @@ void Rain::fn_800B1C44(RenderManager* camera) {
     if (sRainLines == 0) {
         GXBegin(0xB8, 0, this->mCount);
         for (unsigned int i = 0; i < this->mCount; i++) {
-            GXPosition3f32_unk(this->mDrops[i].mPos.x, this->mDrops[i].mPos.y,
+            GXPosition3f32(this->mDrops[i].mPos.x, this->mDrops[i].mPos.y,
                                this->mDrops[i].mPos.z);
         }
     } else {
@@ -150,8 +132,8 @@ void Rain::fn_800B1C44(RenderManager* camera) {
             RainDrop_unk* drop = &this->mDrops[i];
             Vector3 pos(drop->mPos);
             Vector3 end = pos + this->mDirection * this->mLength;
-            GXPosition3f32_unk(pos.x, pos.y, pos.z);
-            GXPosition3f32_unk(end.x, end.y, end.z);
+            GXPosition3f32(pos.x, pos.y, pos.z);
+            GXPosition3f32(end.x, end.y, end.z);
         }
     }
 }

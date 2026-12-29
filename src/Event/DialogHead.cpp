@@ -14,6 +14,7 @@
 #include "chr/CharaEquip_unk.h"
 #include "math/VecAssign_unk.h"
 #include "sdk/mtx.h"
+#include "atn/FileList.h"
 
 // Everything below is inferred from Event::DialogHead (0x802251F8..0x802280B4); names are invented.
 
@@ -26,11 +27,8 @@ static inline GameConfig_unk* fn_800F52F8() {
 namespace atn {
 struct GraphicsDevice_unk;
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 extern "C" std::string fn_800DC980(const char* format, ...); // inferred: formatted string
 extern "C" int fn_802180A8(const char* name);                // inferred: motion id from its name
-extern "C" int fn_8006AA20(const char* path);                // inferred: nonzero if the file exists
 extern "C" int rand();
 extern "C" char* strstr(const char* s, const char* find);
 extern "C" int sprintf(char* s, const char* format, ...);

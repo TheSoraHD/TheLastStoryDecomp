@@ -19,8 +19,9 @@
 #include "game/GameUI.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
-#include "game/PlayerManager.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
+#include "game/PlayerManager.h"
 #include "game/VecHelpers_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
@@ -31,7 +32,6 @@ extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // i
 BattleTask* fn_8013A194();                   // inferred: effect/bullet manager (weak copy of another file)
 ColliManager_unk* fn_801404F8();                         // inferred: collision world (weak copy of another file)
 extern "C" GameConfig_unk* fn_800F52F8();
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" double sqrt(double x);
 // inferred: weak copies emitted after vf108 (fn_802F0964 is also called by game/Em312DarkServant.cpp,
 // fn_802F0998 by gmk/Cannonball.cpp and gmk/FlamingArrow.cpp)
@@ -47,10 +47,6 @@ inline float GameConfig_unk::fn_802F0998() const {
 }
 
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button);           // inferred: button triggered
-extern "C" int fn_800A55D4(void* pad, int port, int button);           // inferred: button held
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg);  // inferred: stick axis
 // inferred: tutorial message request (as DropTutorial_unk of gmk/DropItem.cpp); only set while none is shown
 // inferred: requests a tutorial message unless one is shown (name invented)
 inline void ShowTutorial_unk(int a, int b) {

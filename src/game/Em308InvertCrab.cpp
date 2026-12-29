@@ -17,9 +17,11 @@
 #include "atn/ColliBase.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "atn/Pad_unk.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
-#include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
@@ -46,8 +48,6 @@ extern "C" void fn_80040B40(CrabDamage_unk* result, HitInfo_unk* data, CharaStat
 // inferred: the tutorial request is the GameUIElem1C_unk of the HUD (GameUI::m764)
 #include "game/GameUI.h"
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 extern "C" double sqrt(double x);
 
 Em308InvertCrab::Em308InvertCrab(atn::Task* parent, EnemyInfo_unk* info)

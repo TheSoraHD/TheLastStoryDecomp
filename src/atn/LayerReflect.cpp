@@ -3,8 +3,6 @@
 #include "atn/LayerReflect.h"
 #include "atn/DrawHelper.h"
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 namespace atn {
 

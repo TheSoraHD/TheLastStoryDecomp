@@ -10,7 +10,8 @@
 #include "atn/Scene.h"
 #include "atn/RenderSetting_unk.h"
 #include "sdk/mtx.h"
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
+#include <stdlib.h>
+#include <math.h>
 #include "math/VecAssign_unk.h"
 #include "atn/EffectVertex_unk.h"
 #include "atn/EffectTexturePair_unk.h"
@@ -645,8 +646,6 @@ void EffectFileEntry_unk::fn_8022D754() {
     this->m10C = this->m108 * this->mUV.w;
 }
 
-extern "C" double cos(double x);
-extern "C" int rand();
 
 // inferred: moves the frame by the curve of the entry and the uv with it (name invented)
 static inline int Advance_unk(EffectUV_unk* uv, EffectFileEntry_unk* entry, int mode, float t, int index, int* last) {

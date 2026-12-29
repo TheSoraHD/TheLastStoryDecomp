@@ -15,15 +15,13 @@
 #include <boost/function.hpp>
 #include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
+#include "sdk/os.h"
+#include "sdk/sc.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned long strlen(const char* s);
-extern "C" void OSSleepTicks(long long ticks);
 
-
-
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: hash of a name
-extern "C" int fn_800DC12C(const char* s);          // inferred: atoi
 
 // inferred: per-frame callbacks (also run by atn::LoadHandle and main)
 #include "atn/FrameCallbacks_unk.h"
@@ -84,7 +82,6 @@ extern "C" void fn_800463A8() {
     }
 }
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
 
 // inferred: allocation of the device buffers (aligned to 32, heap 10)
 static inline void* AudioAlloc_unk(unsigned long size) {
@@ -113,11 +110,8 @@ extern "C" int fn_8006BA6C();                          // inferred: current lang
 extern "C" void fn_8006A9A4(std::string& path);        // inferred: path normalisation
 extern "C" std::string fn_8006B53C(const std::string& path);
 extern "C" std::string fn_8006B594(const std::string& path);
-extern "C" int fn_8006AA20(const char* path);          // inferred: the file exists
-extern "C" void fn_8006AD24(std::string& path, const std::string& name); // inferred: replaces the file name
 extern "C" void AIInit(void* stack);
 extern "C" void AXInit();
-extern "C" unsigned char SCGetSoundMode();
 
 // inferred: initializes the device with the sound archive `path`
 int AudioDevice::fn_80046EE0(const char* path) {
@@ -259,9 +253,6 @@ void AudioDevice::fn_80047D20() {
 extern "C" void fn_80047DBC(long result, DVDFileInfo* fileInfo) {
     ((AudioBank_unk*)fileInfo->block.userData)->mBusy = 0;
 }
-
-extern "C" int DVDReadAsyncPrio(DVDFileInfo* file, void* addr, long length, long offset,
-                                void (*callback)(long, DVDFileInfo*), int prio);
 
 
 // inferred: updates the device and the loads of the banks
@@ -780,7 +771,6 @@ void AudioDevice::fn_8004A388(int on) {
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
 
 // inferred: reads the sound id table (rsid.csv: label, id, bit, flag, bank)
 void AudioDevice::fn_8004A3FC(const char* path) {

@@ -9,8 +9,8 @@
 #include "atn/AABBTree.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include "atn/FileList.h"
 
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 

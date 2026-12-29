@@ -78,7 +78,7 @@ struct ModelNode_unk {
     int m28;                // inferred: color 1 stream
     int m2C[8];             // inferred: texture coordinate streams
     unsigned char m4C[0x54 - 0x4C];
-    DrawArray_unk* m54;     // inferred: vertex arrays of the file (version 2)
+    VtxArray_unk* m54;     // inferred: vertex arrays of the file (version 2)
 };
 
 // inferred: model data of the loaded file (the 'modl' chunk)

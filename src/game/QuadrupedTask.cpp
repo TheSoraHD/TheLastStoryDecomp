@@ -43,7 +43,6 @@ extern "C" int rand();
 extern "C" double sqrt(double x);
 extern "C" double sin(double x);
 extern "C" double cos(double x);
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 

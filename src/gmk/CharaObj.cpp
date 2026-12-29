@@ -5,10 +5,10 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "std/string_members.h"
+#include "atn/FileList.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
 // inferred: plays a face motion on CharaTask::m1188
 namespace gmk {
 // codegen: creates the character of the file `path` (name invented). Also defined in gmk/CharaPathMove.cpp:

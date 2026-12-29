@@ -30,21 +30,17 @@
 #include "atn/TextureCompositor_unk.h"
 #include "atn/AABBTransform_unk.h"
 #include "sdk/mtx.h"
+#include "sdk/os.h"
+#include <stdlib.h>
+#include <math.h>
+#include "atn/ColorF_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
 
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" float fn_800DC288(const char* s); // inferred: atof
-extern "C" int fn_800DC12C(const char* s);   // inferred: atoi
-extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
-extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext); // inferred: changes the extension
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (frame speed at 0x3A4)
 // inferred: base of the locked cache (scratch for the node matrices); name invented
 #define LOCKED_CACHE_UNK ((atn::Matrix3x4*)0xE0000000)
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int memcmp(const void* a, const void* b, unsigned long n);
-extern "C" int rand();
 namespace atn { struct ModelBase; }
 extern "C" void fn_8008BD10(atn::ModelBase* model); // inferred: creates the materials (a ModelBase member in the original)
 extern "C" ShaderManager_unk* lbl_8087EFE0; // inferred: shader manager
@@ -60,12 +56,10 @@ inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& 
     return r;
 }
 
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 
 // inferred: skin matrices of the weighted vertex blocks (the paired-single versions 0x8009A0F8/0x8009A2C0
 // work on the locked cache; 0x80090C58/0x800910D4 on main memory and advance the output pointer)
 extern "C" void fn_80098948(MotionPose_unk* out, unsigned int n, const MotionPose_unk* a, const MotionPose_unk* b, float t);
-extern "C" void DCZeroRange(void* addr, unsigned long size);
 extern "C" void fn_8009A490(Mtx* out, const Mtx* a, const Mtx* b, int n, const Mtx root);
 extern "C" void fn_8009A504(Mtx* out, const Mtx* a, const Mtx* mats, const int* index, int n, const Mtx root);
 extern "C" void fn_8009A0F8(atn::Matrix3x4* out, const atn::Matrix3x4* mats, const SkinWeight2_unk* w, int n);
@@ -1133,7 +1127,6 @@ void ModelBase::vf10(RenderManager* view) {
 namespace atn {
 struct GraphicsDevice_unk;
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (include/atn/GraphicsDevice.h)
 
 // inferred: blinking of the materials of m15C in the pass 10 (value in [0, 1] moved by sBlinkStep in the
 // direction sBlinkDir); names invented
@@ -1667,18 +1660,6 @@ inline void EraseEdit_unk(SimpleVector<Model::NodeEdit_unk>& v, Model::NodeEdit_
     }
 }
 
-// inferred: float colour written to a material as bytes (name invented)
-struct ModelColor_unk {
-    GXColor ToGX() const {
-        GXColor c;
-        c.r = (unsigned char)(255.0f * r);
-        c.g = (unsigned char)(255.0f * g);
-        c.b = (unsigned char)(255.0f * b);
-        c.a = (unsigned char)(255.0f * a);
-        return c;
-    }
-    float r, g, b, a;
-};
 
 // inferred: appends a bone to the fixed array (name invented)
 inline void PushBone_unk(Model* model, PBoneInterface* bone) {
@@ -1896,7 +1877,6 @@ void Model::fn_80092A00(float alpha) {
     }
 }
 
-extern "C" double tan(double x);
 
 int LodOf_unk(Model* model); // defined before fn_80095300
 
@@ -2226,9 +2206,9 @@ void Model::fn_80094958(const char* name, const void* a, const void* b, const vo
     for (unsigned int i = 0; i < m104.mMaterials.size(); i++) {
         Material_unk* m = m104.mMaterials.mData[i];
         if (m->m00 == hash) {
-            m->mColor = ((const ModelColor_unk*)a)->ToGX();
-            m->m20 = ((const ModelColor_unk*)b)->ToGX();
-            m->m1C = ((const ModelColor_unk*)c)->ToGX();
+            m->mColor = ((const ColorF_unk*)a)->ToGX();
+            m->m20 = ((const ColorF_unk*)b)->ToGX();
+            m->m1C = ((const ColorF_unk*)c)->ToGX();
         }
     }
 }

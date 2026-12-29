@@ -5,7 +5,7 @@
 
 // inferred: layout of the loaded collision data (LH_ColliObject / LH_ColliTree files), as read by
 // atn/atn_colli.cpp (debug drawing, bounds) and atn/ColliCalc_unk.cpp (queries). All names are
-// invented; the node layout matches ColliNode_unk of atn/LH_ColliObject.cpp.
+// invented.
 
 // inferred: plain vector of the data (copied member by member, not with the paired-single copy of
 // atn::Vector3)
@@ -46,7 +46,7 @@ struct ColliObjTriList_unk {
     float mRadius;                    // 0x18
 };
 
-// inferred: node of a collision object (as ColliNode_unk of atn/LH_ColliObject.cpp)
+// inferred: node of a collision object
 struct ColliObjNode_unk {
     unsigned char m00[0x08];
     unsigned int mFlags;        // 0x08: 1 translate, 4 rotate, 8 scale
@@ -55,8 +55,8 @@ struct ColliObjNode_unk {
     ColliVec_unk mRot;          // 0x1C
     unsigned char m28[0x04];
     ColliVec_unk mScale;        // 0x2C
-    ColliObjNode_unk* m38;      // inferred: first child
-    ColliObjNode_unk* m3C;      // inferred: next sibling
+    ColliObjNode_unk* mChild;   // 0x38
+    ColliObjNode_unk* mNext;    // 0x3C: next sibling
 };
 
 // inferred: loaded collision object (atn::ColliObject::mObject)
@@ -83,7 +83,7 @@ struct ColliTreeNode_unk {
 };
 
 // inferred: loaded collision tree (atn::ColliTree::mTree)
-struct ColliTreeData_unk {
+struct ColliTreeHeader_unk {
     unsigned char m00[0x08];
     ColliVec_unk mOffset;     // 0x08
     ColliTreeNode_unk* mRoot; // 0x14

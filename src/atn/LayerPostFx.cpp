@@ -17,7 +17,6 @@ struct RenderNode {
 };
 
 #include "atn/PostFxManager.h"
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 namespace atn {
 

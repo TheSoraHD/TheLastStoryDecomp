@@ -9,6 +9,7 @@
 #include "atn/Material_unk.h"
 #include "std/new.h"
 #include "atn/DebugMessages_unk.h"
+#include "atn/Util_unk.h"
 
 inline ShaderLODEntry_unk::ShaderLODEntry_unk() {}
 
@@ -20,8 +21,6 @@ ShaderLODEntry_unk* vector<ShaderLODEntry_unk>::__insert_one_unk(ShaderLODEntry_
 } // namespace std
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-
 
 
 extern "C" int fn_8007B078(const char* name);         // inferred: texture id by name, -1 if unknown

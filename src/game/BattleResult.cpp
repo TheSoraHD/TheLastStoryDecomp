@@ -13,7 +13,6 @@
 #include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 // inferred: sets the value `index` of the pane `name` (name invented, as in game/MenuCommonTask.cpp)
 static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);

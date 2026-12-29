@@ -12,32 +12,24 @@
 #include "std/string.h"
 #include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
+#include <math.h>
+#include "atn/Util_unk.h"
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
-extern "C" char* strchr(const char* s, int c);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 
-extern "C" char* strcat(char* dst, const char* src);
-extern "C" double fmod(double x, double y);
-extern "C" double sin(double x);
 extern "C" int fn_800D1C60(int mode); // inferred: converts a blend mode (atn/Shader_unk.cpp)
 extern "C" int fn_800D1CD4(int mode); // inferred: converts a blend factor
 extern "C" ShaderManager_unk* lbl_8087EFE0;
 
 // inferred: debug parameter menu (as in atn/Shader_unk.cpp)
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 
 extern "C" {
 
 void GXInitTexObjWrapMode(GXTexObj* obj, int wrapS, int wrapT);
 }
 
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path (atn/FileList)
 
 // inferred: loads the texture of `path` (atn/Texture_unk; the second one keeps the image)

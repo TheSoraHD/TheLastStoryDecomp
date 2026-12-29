@@ -79,7 +79,6 @@ void atn::AABB_unk::fn_8006FE08(unsigned int color) const {
     lbl_8087EEB0->fn_800629F0(center, half, 0.0f, color, 0);
 }
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 // inferred: 4x4 matrix from a 3x4 one (the column 3 is cleared first, unlike the constructor of
 // atn::Matrix44_unk; the rows go through temporaries in ascending order: inlined); name invented

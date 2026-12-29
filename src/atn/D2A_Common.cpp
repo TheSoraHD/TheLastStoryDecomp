@@ -1,12 +1,12 @@
 #include "atn/D2A_Data.h"
 #include "atn/D2A_Common.h"
 #include "math/Vec.h"
+#include "atn/Util_unk.h"
 
 // Base class of the elements of a d2anime layout: animated position, color, rotation, blend and
 // shadow, registered in the layout of the owner, and the draw parameters combined with the parent.
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: key tables (atn/D2A_ParamTable_unk.cpp)
 extern "C" void fn_801F0364(atn::D2A_IntParamTable* table, int key, int value, int arg);
 extern "C" int fn_801F03AC(atn::D2A_IntParamTable* table, int key);

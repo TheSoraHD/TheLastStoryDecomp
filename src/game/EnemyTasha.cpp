@@ -12,9 +12,9 @@
 #include "chr/ControlDamage.h"
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
+#include "atn/Util_unk.h"
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
-#include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
@@ -562,7 +562,6 @@ struct TashaStep_unk {
 // inferred: sets the frame of motion track `track` (weak copy of a atn::Model inline, also called by
 // game/GameTask and game/TutorialTask; defined after vf100 to keep its position)
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: nonzero when a wall stands between Tasha and the target
 inline int TashaHitWall_unk(EnemyTasha* e) {

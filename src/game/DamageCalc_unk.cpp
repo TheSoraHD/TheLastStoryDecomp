@@ -28,6 +28,9 @@ extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* us
                                     boost::function<void(SkillEffect*)> callback, float rate);
 
 
+
+
+
 #include "atn/net/Manager.h"
 
 #include "MP/Manager2.h"

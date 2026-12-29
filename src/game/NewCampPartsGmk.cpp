@@ -13,6 +13,8 @@
 #include "atn/CameraVector_unk.h"
 #include "atn/Util_unk.h"
 
+
+
 // inferred: name invented (an inline: the value is set after the manager is loaded, 0x80512CF4)
 inline void SetSystemM70_unk(atn::EffectManager* mgr, int v) {
     mgr->mSystem.m70 = v;
@@ -25,6 +27,7 @@ inline void PlayEfp_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::V
 }
 
 #include "atn/RenderSetting_unk.h"
+
 
 // inferred: model names searched in the "menu_back" nodes (0x8075B32C)
 struct NewCampGmkName_unk {

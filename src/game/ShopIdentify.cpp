@@ -13,8 +13,8 @@
 #include "game/MenuCommonTask.h"
 #include "db/ItemParam_unk.h"
 #include "db/WeaponParam_unk.h"
-#include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 namespace std {
 // inferred: own copy of the insert of one element, see its definition below

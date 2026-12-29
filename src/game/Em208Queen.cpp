@@ -21,15 +21,14 @@
 #include "game/GameScene.h"
 #include "atn/TextTable_unk.h"
 #include "sdk/mtx.h"
-#include "game/PlayerManager.h"
 #include "atn/Util_unk.h"
+#include "game/PlayerManager.h"
 #include "game/SkillEffectManager.h"
 #include "game/VecHelpers_unk.h"
 
 // inferred: debug menu entries (as in game/Em101LittleZesya.cpp)
 extern "C" int rand();
 extern "C" double acos(double x);
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 struct GameTask;
 // inferred: kind and value of a damage record (inline; name invented)
 inline void SetDamage_unk(DamageResult_unk& damage, int kind, int value) {

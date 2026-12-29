@@ -40,9 +40,10 @@
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/SoundRef.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
-#include "atn/Util_unk.h"
 #include "game/VecHelpers_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
@@ -61,7 +62,6 @@ extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
 extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg); // inferred: fn_80232B7C(owner, arg)
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int a, int b, int c, float scale);
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" double tan(double x);
 extern "C" double atan(double x);
 #include "atn/Xsca_unk.h"

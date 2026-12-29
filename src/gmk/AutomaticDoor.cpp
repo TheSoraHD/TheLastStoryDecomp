@@ -10,17 +10,15 @@
 #include "atn/Scene.h"
 #include "game/GameTask.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 

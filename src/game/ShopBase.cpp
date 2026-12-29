@@ -19,8 +19,8 @@
 #include "db/ItemParam_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "db/EquipParam_unk.h"
-#include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 // inferred: TextTable_unk::GetPair_unk written with an if (as the original allocates it here)
 inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {

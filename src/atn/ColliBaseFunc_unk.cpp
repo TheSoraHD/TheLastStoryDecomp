@@ -11,6 +11,7 @@
 #include "math/VecAssign_unk.h"
 #include "std/new.h"
 #include "sdk/mtx.h"
+#include <math.h>
 
 
 using atn::ColliBase;
@@ -297,9 +298,6 @@ struct ColliLinePoints_unk {
 };
 extern "C" float fn_80050900(const Vector3* p, const ColliLine_unk* line, Vector3* out); // inferred
 extern "C" void fn_80050C38(const ColliLine_unk* a, const ColliLine_unk* b, ColliLinePoints_unk* out); // inferred
-extern "C" double acos(double x);
-extern "C" double cos(double x);
-extern "C" double sqrt(double x);
 
 #define COLLI_MAX_UNK(a, b) ((a) < (b) ? (b) : (a))
 #define COLLI_MIN_UNK(a, b) ((b) < (a) ? (b) : (a))

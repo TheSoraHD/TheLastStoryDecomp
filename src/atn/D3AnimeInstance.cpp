@@ -6,15 +6,11 @@
 #include "atn/RenderManager.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "sdk/mtx.h"
+#include <math.h>
 
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" double sqrt(double x);
 
 // inferred: d2anime task functions (automatic names)
 
-
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 // inferred: sphere test (inlined; name invented)
 static inline bool IsCulled_unk(Frustum_unk* frustum, const atn::Sphere& sphere) {

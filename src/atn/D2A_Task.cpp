@@ -12,11 +12,10 @@
 #include "atn/DrawHelper.h"
 #include "atn/D2A_Manager.h"
 #include "atn/Color.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
 
 // inferred: string hash and file helpers (automatic names)
-extern "C" unsigned int fn_800DC6B4(const char* s);
-extern "C" void fn_8006AD24(std::string& path, const std::string& ext); // inferred: sets the extension
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);   // inferred: wide sprintf
 
 // inferred: functions of the d2anime layout at D2A_Data + 0x10 (automatic names)
 extern "C" void fn_801FFA04(void* data, int size, atn::D2A_Data* d2a, void* textures, int arg);
@@ -24,8 +23,6 @@ extern "C" void fn_801FFA04(void* data, int size, atn::D2A_Data* d2a, void* text
 namespace atn {
 class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;
-
 
 
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop) {

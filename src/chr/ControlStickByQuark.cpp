@@ -31,6 +31,7 @@
 #include "gmk/GimmickEffect_unk.h"
 #include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Pad_unk.h"
 
 
 
@@ -55,12 +56,8 @@ extern "C" int rand();
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 // inferred: the damage computation (game/DamageCalc_unk.h, with the record above)
 struct DamageParam_unk;
 extern "C" DamageParam_unk lbl_807C6B90;
@@ -76,7 +73,6 @@ extern "C" int swprintf(wchar_t* buf, unsigned long size, const wchar_t* format,
 float lbl_8087DA00 = 0.0f;
 #pragma pop
 
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button pressed
 
 // inferred: HUD hint request (as ZanUIHint_unk of game/Em201ZanGurgFinal.cpp)
 struct ThrustHint_unk : public GameUIElem1C_unk {
@@ -91,45 +87,11 @@ struct ThrustHint_unk : public GameUIElem1C_unk {
     }
 };
 
-// inferred: game state (lbl_8087F490 of chr/ControlAttackBase.cpp): m3A4 is the time scale
-// inferred: slow motion settings (names invented)
-struct SlowParam_unk {
-    SlowParam_unk() {}
-    int m00;
-    int m04;
-    float m08;
-    float m0C;
-    int m10;
-    int m14;
-    float m18;
-    float m1C;
-};
-struct Slow_unk {
-    Slow_unk(int on, const SlowParam_unk& param) : mParam(param) { mOn = on; }
-    int mOn;
-    SlowParam_unk mParam;
-};
-struct GameState_unk {
-    unsigned char m000[0x240];
-    // codegen: turns the slow motion on: flag and first parameter of `s` (the only caller passes the current
-    // value back, so MWCC drops that store; 0x80193DB0; name
-    // invented)
-    void Start_unk(const Slow_unk& s) { mSlow.mOn = s.mOn; mSlow.mParam.m00 = s.mParam.m00; }
-    void Set_unk(const Slow_unk& s) {
-        mSlow.mOn = s.mOn;
-        mSlow.mParam = s.mParam;
-    }
-    Slow_unk mSlow; // 0x240
-    unsigned char m264[0x3A4 - 0x264];
-    float m3A4;     // inferred: time scale
-};
-extern "C" GameState_unk* lbl_8087EFA8;
 
 namespace atn {
 class EffectManager;
 }
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
 
 
@@ -352,18 +314,24 @@ ControlThrust::ControlThrust(Chara_unk* chara, Chara_unk* other, atn::Vector3 of
     }
 }
 
-// inferred: slow motion and camera while the second thrust is possible (frames 42-75); names invented
-static inline void StartSlow_unk(GameState_unk* gs, int on) { gs->Start_unk(Slow_unk(on, gs->mSlow.mParam)); }
-static inline void SetTimeScale_unk(GameState_unk* gs, float s) { gs->m3A4 = s; }
+// inferred: motion blur, slow motion and camera while the second thrust is possible (frames 42-75); names invented
+static inline void SetMotionBlur_unk(atn::RenderConfig* gs, int on) {
+    MotionBlurParam_unk blur = gs->m240;
+    blur.mEnabled = on;
+    gs->m240 = blur;
+}
+static inline void SetTimeScale_unk(atn::RenderConfig* gs, float s) { gs->m3A4 = s; }
 static inline CharaTask* CharaOf_unk(const ControlBase* c) { return c->mChara; }
 static inline void ThrustSlow_unk(GameTask* cam, ControlBase* self, const Motion_unk* m) {
     if (m->mTracks[0].m08 > 42.0f && m->mTracks[0].m08 <= 75.0f) {
-        StartSlow_unk(lbl_8087EFA8, 1);
+        SetMotionBlur_unk(lbl_8087EFA8, 1);
         SetTimeScale_unk(lbl_8087EFA8, 0.4f);
         cam->mCamera.m834 = CharaOf_unk(self);
         cam->mCamera.m95C = 0.3f * ((m->mTracks[0].m08 - 42.0f) / 35.0f) + 1.0f;
     } else {
-        lbl_8087EFA8->Set_unk(Slow_unk(0, lbl_8087EFA8->mSlow.mParam));
+        MotionBlurParam_unk blur = lbl_8087EFA8->m240;
+        blur.mEnabled = 0;
+        lbl_8087EFA8->m240 = blur;
         SetTimeScale_unk(lbl_8087EFA8, 1.0f);
         cam->mCamera.m834 = 0;
         cam->mCamera.m95C = 1.0f;
@@ -623,9 +591,9 @@ int ControlThrustForQuarkStand::vf0C() {
             atn::Vector3 pos = mTarget;
             mChara->mPos = pos;
         }
-        lbl_8087EFA8->mSlow.mOn = 1;
+        lbl_8087EFA8->m240.mEnabled = 1;
     } else if (mKind == 2) {
-        lbl_8087EFA8->mSlow.mOn = !(frame >= 180.0f);
+        lbl_8087EFA8->m240.mEnabled = !(frame >= 180.0f);
         if (m->mTracks[0].m08 >= 120.0f && m->mTracks[0].m08 < 165.0f) {
             float scale = lbl_8087EFA8->m3A4 - 0.05f;
             lbl_8087EFA8->m3A4 = 0.3f > scale ? 0.3f : scale;
@@ -637,7 +605,7 @@ int ControlThrustForQuarkStand::vf0C() {
         }
     } else if (frame <= 26.0001f) {
     } else if (frame <= 60.0001f) {
-        lbl_8087EFA8->mSlow.mOn = 0;
+        lbl_8087EFA8->m240.mEnabled = 0;
         lbl_8087EFA8->m3A4 = 1.0f;
         if (m28 == 0 && m->mTracks[0].m08 > 55.0f) {
             m28 = 1;
@@ -664,7 +632,7 @@ int ControlThrustForQuarkStand::vf0C() {
 
 void ControlThrustForQuarkStand::vf1C() {
     lbl_8087EFA8->m3A4 = 1.0f;
-    lbl_8087EFA8->mSlow.mOn = 0;
+    lbl_8087EFA8->m240.mEnabled = 0;
 }
 
 // inferred: thrust at the neck of a ghoul (control id 0x51)
@@ -703,8 +671,8 @@ int ControlThrustForGhoul::vf0C() {
     if (frame <= 15.0001f) {
         float scale = lbl_8087EFA8->m3A4 - 0.05f;
         lbl_8087EFA8->m3A4 = 0.5f > scale ? 0.5f : scale;
-        GameState_unk* cfg = lbl_8087EFA8;
-        cfg->mSlow.mOn = 1;
+        atn::RenderConfig* cfg = lbl_8087EFA8;
+        cfg->m240.mEnabled = 1;
         float t = m->mTracks[0].m08 / 15.0f;
         atn::Vector3 target = mOther->mPos;
         atn::Vector3 pos = LerpTo_unk(mStart, target, t);
@@ -712,7 +680,7 @@ int ControlThrustForGhoul::vf0C() {
         m10 = pos;
         m10.y += 20.0f * t;
     } else if (frame <= 65.0001f) {
-        lbl_8087EFA8->mSlow.mOn = 0;
+        lbl_8087EFA8->m240.mEnabled = 0;
         lbl_8087EFA8->m3A4 = 1.0f;
         if (!m38 && m->mTracks[0].m08 > 30.0f) {
             m38 = true;
@@ -786,7 +754,7 @@ void ControlThrustForGhoul::vf40() {
 
 void ControlThrustForGhoul::vf1C() {
     lbl_8087EFA8->m3A4 = 1.0f;
-    lbl_8087EFA8->mSlow.mOn = 0;
+    lbl_8087EFA8->m240.mEnabled = 0;
 }
 
 // inferred: thrust at a cocoon (control id 0x4F), facing it

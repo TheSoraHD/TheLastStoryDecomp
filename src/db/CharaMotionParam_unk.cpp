@@ -3,16 +3,13 @@
 #include "atn/Memory.h"
 #include "std/string.h"
 #include "std/string_members.h"
+#include "atn/Util_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s);        // inferred: string to float
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: hash of a name
-extern "C" std::string fn_8006B174(const std::string& s); // inferred: normalised copy of a name
 extern "C" int fn_802180A8(const char* s);          // inferred: id of a name (another table)
 
 // inferred: loads a whole file / releases it
-extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int arg);
 
 #include "db/CharaMotionParam_unk.h"
 

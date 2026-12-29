@@ -36,7 +36,7 @@ class BattleTask;
 extern "C" int rand();
 extern "C" int atoi(const char* s);
 #include "math/Color4f_unk.h"
-extern "C" atn::RenderConfig* lbl_8087EFA8;
+
 
 inline void Em316LastLaser::SetAppear_unk(const atn::Vector3& pos, const atn::Vector3& offset) {
     m14D4 = pos;

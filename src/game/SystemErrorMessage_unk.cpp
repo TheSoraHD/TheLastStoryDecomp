@@ -21,8 +21,9 @@
 #include "game/GameTask.h"
 #include "game/HomeButtonMenu.h"
 #include "sdk/mtx.h"
-#include "atn/Pad_unk.h"
+#include "sdk/gxvert.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 extern "C" int fn_8006BA30();                       // inferred: language (0 Japanese)
 namespace atn {
@@ -31,7 +32,6 @@ class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 extern "C" void DVDSetAutoFatalMessaging(int enable);
 extern "C" int DVDGetDriveStatus();
 extern "C" atn::Task* lbl_8087F530; // inferred: root task
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 // inferred: view of HomeButtonMenu (game/HomeButtonMenu.cpp), only the members used here
 // HomeButtonMenu: game/HomeButtonMenu.h
 #include "atn/WPad_unk.h"
@@ -46,28 +46,10 @@ struct Manager2; // MP/Manager2.h
 #include "atn/NandManager.h"
 #include "sdk/OSFont.h"
 extern "C" atn::VideoTHP* lbl_8087F010;
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-// GX and OS
+// OS
 extern "C" unsigned short OSGetFontEncode();
 extern "C" int OSInitFont(OSFontHeader* font);
 extern "C" const char* OSGetFontTexture(const char* string, void** image, int* x, int* y, int* width);
-// inferred: write gather pipe of the GX FIFO (as in atn/LensFlare.cpp)
-union SysWGPipe_unk {
-    unsigned char u8;
-    short s16;
-    unsigned short u16;
-};
-#define GXWGFifo (*(volatile SysWGPipe_unk*)0xCC008000)
-// inferred: GX vertex helpers of the SDK (inline)
-inline void GXPosition3s16_unk(short x, short y, short z) {
-    GXWGFifo.s16 = x;
-    GXWGFifo.s16 = y;
-    GXWGFifo.s16 = z;
-}
-inline void GXTexCoord2s16_unk(short s, short t) {
-    GXWGFifo.s16 = s;
-    GXWGFifo.s16 = t;
-}
 // inferred: messages per language (6) and error (31), four lines each (generated from the data of the DOL;
 // the literals are in .rodata in this order, the empty one in .sdata2)
 static const char* const sMessages[6][31][4] = {
@@ -673,14 +655,14 @@ void ErrorManager::fn_80364DB4(int x, int y, int s, int t) {
     short t0 = t;
     short t1 = t + ((OSFontHeader*)mFont.get())->cellHeight;
     GXBegin(0x80, 0, 4);
-    GXPosition3s16_unk(x0, y0, 0);
-    GXTexCoord2s16_unk(s0, t0);
-    GXPosition3s16_unk(x1, y0, 0);
-    GXTexCoord2s16_unk(s1, t0);
-    GXPosition3s16_unk(x1, y1, 0);
-    GXTexCoord2s16_unk(s1, t1);
-    GXPosition3s16_unk(x0, y1, 0);
-    GXTexCoord2s16_unk(s0, t1);
+    GXPosition3s16(x0, y0, 0);
+    GXTexCoord2s16(s0, t0);
+    GXPosition3s16(x1, y0, 0);
+    GXTexCoord2s16(s1, t0);
+    GXPosition3s16(x1, y1, 0);
+    GXTexCoord2s16(s1, t1);
+    GXPosition3s16(x0, y1, 0);
+    GXTexCoord2s16(s0, t1);
 }
 
 void ErrorManager::fn_80364E7C(int message) {

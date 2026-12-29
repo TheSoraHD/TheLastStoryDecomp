@@ -17,8 +17,8 @@
 #include "game/GameUI.h"
 #include "game/GameChoiceWindow.h"
 #include "sdk/mtx.h"
-#include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
@@ -161,6 +161,7 @@ void EnemyJill::fn_8032E3DC() {
 
 
 #include "math/Color4f_unk.h"
+
 
 
 // codegen: accessors kept out of line (weak copies of other files; C names)

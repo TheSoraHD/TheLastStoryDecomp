@@ -13,7 +13,6 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 
-extern "C" void fn_800D2338(atn::Task* task);         // inferred: deletes a task
 
 extern "C" int rand();
 struct ColliManager_unk;

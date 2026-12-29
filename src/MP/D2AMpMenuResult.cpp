@@ -12,6 +12,7 @@
 #include "db/ItemParam_unk.h"
 #include "MP/Manager2.h"
 #include "game/CharaTask.h"
+#include "atn/SoundRef.h"
 
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
@@ -24,14 +25,9 @@ extern "C" ItemParamEntry_unk* fn_80211480(int id);
 extern "C" GameTask* lbl_8087F430;
 
 
-
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
-
 #include "MP/MpPoint_unk.h"
 
 namespace MP {
-
 
 
 // codegen: const (the store of the __sinit is scheduled after the reload of the return address)

@@ -11,11 +11,10 @@
 #include <boost/lambda/lambda.hpp>
 #include "macros.h"
 #include "atn/RenderManager.h"
+#include "atn/Util_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: name invented (the id is loaded before the manager)
 inline PlayerTask* FindPlayer_unk(int id) {

@@ -9,18 +9,14 @@
 #include "atn/Scene.h"
 #include "atn/LayerShadow.h"
 #include "sdk/mtx.h"
+#include <math.h>
 
-
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" double ceil(double x);
 
 // inferred: registers a debug toggle `name` bound to `flag` (see atn/Layer3D.h)
 
 // render settings (atn/RenderSetting_unk.cpp)
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" unsigned char lbl_8087EFB0; // inferred: z pre-pass active
 
 // inferred: debug drawing

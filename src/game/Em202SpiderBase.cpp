@@ -15,9 +15,10 @@
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
-#include "atn/Util_unk.h"
 #include "game/VecHelpers_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);

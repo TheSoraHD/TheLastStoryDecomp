@@ -24,6 +24,7 @@
 
 #include "game/GameCameraSetMode_unk.h"
 #include "sdk/mtx.h"
+#include "atn/SoundRef.h"
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"

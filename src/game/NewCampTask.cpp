@@ -45,6 +45,7 @@ class TownTask;
 extern "C" TownTask* lbl_8087FA20; // inferred: town task
 #include "atn/Xsca_unk.h"
 
+
 // inferred: 0x64-byte record of camp_font_conf.csv (list lbl_807C912C, read by vf0C): colours of a font;
 // names invented
 // inferred: the colours are small classes with a constructor of their own (the original copies them word by word when
@@ -147,7 +148,6 @@ inline void vector<NewCampElem_unk>::__push_unk(size_type n, const NewCampElem_u
 static std::vector<NewCampElem_unk> sElems_unk; // inferred: cleared by the constructor
 static NewCampPair_unk sNullPair; // inferred: returned by fn_80530384 for a missing id
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 inline atn::GraphicsDevice_unk* GetGraphics_unk() {
     return lbl_8087EEE0;
 }
@@ -580,7 +580,7 @@ void NewCampTask::fn_8052CA6C() {
 // ---- fn_8052D468: camera of the camp (over the inlining budget: the accessors are weak copies) ----
 extern "C" atn::Vector3 fn_80383728(const atn::Camera* camera); // inferred: direction the camera looks at
 extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
-void* GetPad_unk();
+Pad_unk* GetPad_unk();
 // inferred: end of the lerp of the camera path (passed by address to fn_800F8524); name invented
 static float sCamPathEnd_unk = 1.0f;
 // inferred: offsets of the camera of the parts (m64: 4:3 screen, m70: 16:9)
@@ -824,6 +824,7 @@ NewCampPair_unk& NewCampTask::fn_80530384(int id) {
     return sNullPair;
 }
 
+
 // inferred: reads camp_config.csv: the damage effect of the camp starts from the one of the render settings
 // ("angle", "color" r g b a, "scale", "zoom")
 // codegen: not static and before fn_805303D0, so that the message of the vector comes first in the pool;
@@ -852,6 +853,7 @@ void NewCampTask::fn_805303D0() {
     } while (csv.fn_8005BBF8());
     m1334.fn_80473F88();
 }
+
 
 // inferred: reads camp_font_conf.csv into sElems_unk (lines starting with ';' are comments): name, id and the
 // sixteen colour values

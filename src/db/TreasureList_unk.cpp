@@ -8,7 +8,6 @@ extern "C" int atoi(const char* s);
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
 
 #include "db/TreasureList_unk.h"
 

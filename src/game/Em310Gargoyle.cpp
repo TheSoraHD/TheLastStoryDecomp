@@ -13,8 +13,8 @@
 #include "game/GameTask.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
-#include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
 
 // inferred: per type data, indexed by type - 0x385
@@ -27,6 +27,7 @@ Em310Gargoyle::Data_unk lbl_80787F68[3] = {
 };
 }
 #include "math/Color4f_unk.h"
+
 
 // codegen: route table of the game task (getter; one more inline level for the registers of the ctor)
 static inline GameScene* GargoyleTable_unk() {

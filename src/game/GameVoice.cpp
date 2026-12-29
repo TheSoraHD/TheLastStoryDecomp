@@ -15,12 +15,10 @@
 #include "game/FriendManager.h"
 #include "game/GameConfig_unk.h"
 #include "atn/DebugMessages_unk.h"
+#include "atn/FileList.h"
 
 extern "C" int rand();
 
-extern "C" int fn_8006AA20(const char* path);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume); // inferred: 3D sound
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 
 #include "game/VoiceEntry_unk.h"
 

@@ -26,11 +26,10 @@
 #include "atn/FixedArray.h"
 #include "macros.h"
 
-#include "atn/LightSetFree_unk.h"
+#include "atn/Light_unk.h"
 #include "atn/DrawModel_unk.h"
 #include "atn/DrawEntry_unk.h"
 
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render options
 
 extern "C" {
 void fn_8009D58C(DrawEntry_unk* entry, DrawNode_unk* node, DrawPart_unk* part, int visible);

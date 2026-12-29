@@ -53,8 +53,8 @@
 #include "math/VecAssign_unk.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
-#include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 // inferred: effect manager (lbl_8087F048, as in game/CharaTask.cpp)
 // inferred: colour as four floats (as in game/CharaTask.cpp)
@@ -77,7 +77,6 @@ static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
     return v;
 }
 // inferred: target in front of the character within radius/theta
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 // inferred: target searches of the effect manager (in front / around)
 extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int arg);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
@@ -86,11 +85,9 @@ extern "C" void fn_804491F4(int* a, int* b, int level, int exp, int arg4, float 
 extern "C" void fn_80449448(int* a, int* b, int level, int cap);
 // inferred: popup texts (lbl_8087F8A8, as in gmk/FlyObjManager.cpp)
 extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 extern "C" int atoi(const char* s);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" bool* fn_802185F4(); // inferred: motions in use
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 // inferred: multiplayer session (lbl_8087F610)
 namespace MP {
 struct Manager2; // MP/Manager2.h

@@ -11,14 +11,13 @@
 #include "game/GameTask.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
-#include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" SelectMemberAnim_unk* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
 // inferred: plays a system sound effect
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 // inferred: pad input (lbl_8087EF70)
 extern "C" void fn_804A436C(int* cursor, int count, int wrap, int step, int arg); // inferred: moves a cursor
 // inferred: 2D point of a d2anime pane (0x14 bytes here); names invented

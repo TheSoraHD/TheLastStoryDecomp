@@ -3,15 +3,14 @@
 #include "atn/Memory.h"
 #include "atn/Array_unk.h"
 #include "std/vector.h"
+#include "atn/Util_unk.h"
 
 extern "C" int atoi(const char* s);
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 
 // inferred: resource manager (lbl_8087F518): loads a whole file / releases it
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
 
 #include "db/ArrowSet_unk.h"
 

@@ -13,7 +13,7 @@ struct DrawMesh_unk;
 namespace atn {
 class Scene;
 }
-struct DrawArray_unk;
+struct VtxArray_unk;
 
 #include "atn/DrawCallback_unk.h"
 
@@ -26,9 +26,9 @@ struct DrawCmd_unk {
     // inferred: its default arguments (added by the definition in atn/RenderSystem_unk.cpp) build the commands
     // of mCmds in the constructor 0x800BC874
     inline DrawCmd_unk(unsigned int flags, Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx, atn::Scene* lens,
-                       void* vtx, DrawArray_unk* arrays, DrawColor_unk color, void* m34, void* m38,
+                       void* vtx, VtxArray_unk* arrays, DrawColor_unk color, void* m34, void* m38,
                        DrawCallback_unk cb);
-    inline DrawCmd_unk(unsigned int, Material_unk*, DrawMesh_unk*, Mtx*, atn::Scene*, void*, DrawArray_unk*, DrawColor_unk,
+    inline DrawCmd_unk(unsigned int, Material_unk*, DrawMesh_unk*, Mtx*, atn::Scene*, void*, VtxArray_unk*, DrawColor_unk,
                        void*, void*, ModelCallback_unk); // inferred: the one of the default arguments
     inline void SetSortKey_unk(); // inferred: weak copy 0x800BC438 (atn/RenderSetting_unk)
 
@@ -39,7 +39,7 @@ struct DrawCmd_unk {
     atn::Scene* m10;
     Mtx* m14;
     void* m18;
-    DrawArray_unk* m1C;
+    VtxArray_unk* m1C;
     void* m20;
     DrawColor_unk m24;
     void* m34;

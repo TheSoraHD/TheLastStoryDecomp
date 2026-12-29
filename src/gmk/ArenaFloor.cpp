@@ -8,13 +8,11 @@
 #include "game/MapPartsGimmickLoc_unk.h"
 #include "game/MapPartsLocatorSet.h"
 #include "game/MapPartsModel.h"
+#include "atn/Util_unk.h"
 #include "gmk/GimmickMath_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 

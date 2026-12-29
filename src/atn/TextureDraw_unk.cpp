@@ -6,8 +6,8 @@
 #include "atn/Scene.h"
 #include "atn/Light_unk.h"
 #include <string.h>
+#include <math.h>
 
-extern "C" double tan(double x);
 
 // inferred: matrix product by value (as in atn/LayerShadow.cpp)
 static inline atn::Matrix3x4 MtxMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {

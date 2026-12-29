@@ -4,7 +4,7 @@
 #include "atn/Material_unk.h"
 #include "atn/ModelVtx_unk.h"
 
-// inferred: mesh of a model (DrawArray_unk: atn/ModelVtx_unk.h)
+// inferred: mesh of a model (VtxArray_unk: atn/ModelVtx_unk.h)
 struct DrawList_unk {
     unsigned char m00[0x10];
     unsigned int m10;
@@ -26,7 +26,7 @@ struct DrawMesh_unk {
     unsigned char m24[0x4C - 0x24];
     int m4C;
     DrawSubMesh_unk** m50;
-    DrawArray_unk* m54;
+    VtxArray_unk* m54;
 };
 
 // inferred: part of a node: material and mesh (12 bytes)

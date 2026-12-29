@@ -68,6 +68,7 @@
 #include "game/Np131LivingArmor.h"
 #include "atn/RenderManager.h"
 #include "sdk/mtx.h"
+#include "atn/SoundRef.h"
 #include "game/PlayerManager.h"
 
 extern "C" char* strstr(const char* s, const char* sub);

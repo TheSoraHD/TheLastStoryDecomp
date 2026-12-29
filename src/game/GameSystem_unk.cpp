@@ -9,6 +9,7 @@
 
 #include "game/HomeButtonMenu.h"
 #include "game/ResetShutdown.h"
+#include "sdk/vi.h"
 #include "atn/Pad_unk.h"
 
 extern "C" void OSSetResetCallback(void (*callback)());
@@ -18,11 +19,6 @@ extern "C" void OSShutdownSystem();
 extern "C" void OSRestart(int arg);   // inferred: OSRestart
 extern "C" void OSReturnToDataManager();          // inferred: restart to the disc channel
 extern "C" void HBMStartBlackOut();     // inferred: HBM library (stops the HOME button menu sound)
-extern "C" void* VISetPreRetraceCallback(void* callback);
-extern "C" void* VISetPostRetraceCallback(void* callback);
-extern "C" void VISetBlack(int black);
-extern "C" void VIFlush();
-extern "C" void VIWaitForRetrace();
 
 namespace atn {
 class NandManager;

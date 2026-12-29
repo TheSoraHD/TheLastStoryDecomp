@@ -12,11 +12,10 @@
 // buffers) and atn::FileList (files of a directory). Functions 0x8006A950-0x8006BBCC are free
 // functions called as extern "C" by the game; only some are reconstructed.
 
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 
 #include "atn/LoadManager.h"
 #include "std/vector_object_unk.h"
+#include <string.h>
 
 namespace std {
 
@@ -29,12 +28,7 @@ inline void vector<atn::FileList::Entry>::__push_unk(size_type, const atn::FileL
 } // namespace std
 
 // inferred: resource manager (lbl_8087F518, atn::Loader): releases a buffer of fn_8046DC5C
-extern "C" atn::Loader* lbl_8087F518;
-extern "C" char* strcpy(char* dst, const char* src);
 
-extern "C" int DVDOpen(const char* path, DVDFileInfo* info); // DVDOpen
-extern "C" int DVDReadPrio(DVDFileInfo* info, void* addr, long length, long offset, long prio);
-extern "C" int DVDClose(DVDFileInfo* info);
 
 // inferred: language suffixes of the localised files, indexed by the language (0 Japanese)
 static const char* const sLangSuffix[7] = {"_jp", "_en", "_de", "_fr", "_es", "_it", "_xx"};
@@ -80,7 +74,6 @@ extern "C" void fn_8006A9A4(std::string& path) {
 }
 
 extern "C" std::string fn_8006AB54(const char* path);
-extern "C" int DVDConvertPathToEntrynum(const char* path); // inferred: DVDConvertPathToEntrynum
 // inferred: DVDDir / DVDDirEntry of the RVL SDK
 struct DVDDir_unk {
     unsigned long mEntryNum;
@@ -95,9 +88,6 @@ struct DVDDirEntry_unk {
 extern "C" int DVDFastOpenDir(long entry, DVDDir_unk* dir);
 extern "C" int DVDReadDir(DVDDir_unk* dir, DVDDirEntry_unk* entry);
 extern "C" int vsprintf(char* buf, const char* format, va_list args);
-extern "C" char* strcat(char* dst, const char* src);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 
 // inferred: nonzero when the file exists (in a mounted archive or on the disc)
 extern "C" int fn_8006AA20(const char* name) {
@@ -134,6 +124,7 @@ extern "C" std::string fn_8006AC08(const std::string& path) {
 // codegen: instantiated here too (its weak copy is the one of atn/FileUtil_unk.cpp, 0x80069BF4): its
 // "basic_string: out_of_range" follows the strings of fn_8006AC08 in the pool
 template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;
+
 
 // inferred: sets the extension of `path` to `ext` (replaces the current one or adds ".ext")
 extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext) {

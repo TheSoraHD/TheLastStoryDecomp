@@ -16,9 +16,11 @@
 #include "std/string_members.h"
 #include "atn/DrawHelper.h"
 #include "std/vector_object_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/SoundRef.h"
+#include "atn/Pad_unk.h"
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
-#include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
@@ -73,8 +75,6 @@ inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 extern "C" bool fn_80051A88(const CharaTask::Sphere_unk* sphere, const atn::Vector3* point); // inferred: point in sphere
 
 static inline atn::Vector3 GetNodePos2_unk(MtxPtr m) {

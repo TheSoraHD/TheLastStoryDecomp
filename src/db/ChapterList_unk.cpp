@@ -15,7 +15,6 @@ extern "C" int sprintf(char* dst, const char* fmt, ...);
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
 
 // inferred: loaders of the other /boot tables (db/*_unk.cpp)
 extern "C" void fn_80204958();

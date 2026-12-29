@@ -35,15 +35,12 @@
 #include "atn/GraphicsDevice.h"
 #include "atn/DrawHelper.h"
 #include "atn/Csv.h"
-#include <string.h>
 #include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include <string.h>
+#include "atn/Pad_unk.h"
 
-extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a SE
 extern "C" int fn_800C310C(const char* name); // inferred: nonzero while the message group loads
-extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 namespace atn {
 class Font_unk;

@@ -16,8 +16,8 @@
 #include "atn/D2A_Manager.h"
 #include "math/VecAssign_unk.h"
 #include "sdk/mtx.h"
-#include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 extern "C" void* fn_8021946C(int chara, int a, int b);
 // debug menu (see game/CosEditBase.cpp)

@@ -20,8 +20,8 @@
 #include "atn/TextTable_unk.h"
 #include "game/GameConfig_unk.h"
 #include "atn/D2A_Manager.h"
-#include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 extern "C" MenuD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: creates a D2A anime
 extern "C" void fn_805115D0(MenuD2A_unk* anime, int arg1, int arg2, float a, float b);
@@ -38,7 +38,6 @@ static inline D2APoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* nam
 static inline void SetPaneValue2_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 MenuCommonTask* MenuCommonTask::sInstance;
 
@@ -1100,6 +1099,7 @@ void MenuCommonTask::fn_804A71F0(void* layout, atn::D2A_Common* element, atn::D2
     }
     ApplyColors_unk(color, color, color2);
 }
+
 
 // inferred: draws the name of an item at the top right
 void MenuCommonTask::fn_804A7DD4(int id) {

@@ -8,6 +8,7 @@
 #include "std/string_members.h"
 #include "game/GameTask.h"
 #include "game/BattleTask.h"
+#include "atn/FileList.h"
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"

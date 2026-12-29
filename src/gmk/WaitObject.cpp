@@ -15,6 +15,7 @@
 #include "game/MapTask.h"
 #include "game/BattleTask.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" GameConfig_unk* lbl_8087F0A8;
@@ -25,12 +26,10 @@ extern "C" int rand();
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 // inferred: field (lbl_8087F430); class unknown
 extern "C" GameTask* lbl_8087F430;
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager

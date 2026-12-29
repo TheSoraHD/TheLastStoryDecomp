@@ -23,8 +23,8 @@
 #include "game/BattleTask.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
-#include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 namespace std {
 // inferred: push_back of the entries (0x805969D4): the fast path goes through the base class, the reallocation through

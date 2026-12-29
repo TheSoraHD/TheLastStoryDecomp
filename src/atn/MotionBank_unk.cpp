@@ -8,7 +8,6 @@
 #include "atn/Memory.h"
 #include "std/tree.h"
 
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" void fn_800A09D0(short* out, atn::Model* model, atn::LH_Motion* motion); // atn/Motion_unk
 
 // inferred: the motion banks shared by the models: the node indices of a (model, motion) pair (map A, by
@@ -488,6 +487,5 @@ NodePtr RbBalanceErase_unk(NodePtr z, NodePtr root) {
     }
     return next;
 }
-
 
 

@@ -8,11 +8,8 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "atn/RenderSetting_unk.h"
-
-extern "C" double pow(double x, double y);
-
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
+#include <math.h>
+#include "atn/Color.h"
 
 
 extern "C" void fn_800C0D4C(void* image, int format, int width, int height); // inferred: converts to texture tiles
@@ -50,13 +47,8 @@ inline int Pow2Floor_unk(int v) {
     return 1 << Log2_unk(v);
 }
 
-// inferred: float color (names invented)
-struct GammaColor_unk {
-    GammaColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
 
-inline GXColor ToGXColor_unk(const GammaColor_unk& c) {
+inline GXColor ToGXColor_unk(const atn::Color& c) {
     GXColor r;
     r.r = 255.0f * c.r;
     r.g = 255.0f * c.g;
@@ -161,7 +153,7 @@ void PostFxGamma::fn_800AD648() {
     GXSetNumChans(0);
     GXSetNumTevStages(8);
     GXSetNumIndStages(0);
-    GammaColor_unk color(0.125f, 0.125f, 0.125f, 0.125f);
+    atn::Color color(0.125f, 0.125f, 0.125f, 0.125f);
     GXSetTevKColor(0, ToGXColor_unk(color));
     for (int i = 0; i < 8; i++) {
         lbl_8087EEE0->fn_800763FC(&mFrames[(i + mFrame) % 8].mObj, i);

@@ -11,6 +11,7 @@
 #include "game/HomeButtonMenu.h"
 
 #include "atn/NandManager.h"
+#include "atn/Pad_unk.h"
 #include "atn/WPad_unk.h"
 #include "atn/Pad_unk.h"
 extern "C" WPad_unk* lbl_8087F018;
@@ -18,7 +19,6 @@ extern "C" void KPADEnableDPD(int chan); // inferred: per controller channel (st
 #include "game/ResetShutdown.h"
 #include "atn/GraphicsDevice.h"
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 HomeButtonMenu* HomeButtonMenu::sInstance;
 

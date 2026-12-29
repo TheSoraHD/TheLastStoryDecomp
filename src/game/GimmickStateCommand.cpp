@@ -44,9 +44,6 @@ extern "C" inline GameTask* fn_80121F00() {
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: sets the owner of the next effects
 extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 // inferred: bullets
 struct HitInfo_unk;

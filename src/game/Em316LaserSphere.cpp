@@ -26,10 +26,11 @@
 #include "macros.h"
 #include "game/BattleTask.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/SoundRef.h"
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
-#include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
@@ -95,7 +96,6 @@ class BattleTask;
 extern "C" inline chr::ControlBase* fn_80318F90(CharaTask* chara) {
     return chara->mControl.get();
 }
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: sound effects of the sphere (laser, laser end, ?, death); name invented
 static const char* const sSounds_unk[] = {"SE_EM601_006", "SE_EM601_002", "SE_EM601_006", "SE_EM601_004"};
@@ -121,6 +121,8 @@ inline atn::Vector3 GetTrans_unk(const Mtx m) {
 }
 
 #include "math/Color4f_unk.h"
+
+
 
 inline void Em316LaserSphere::SetState_unk(int state) {
     m14BC = 0;

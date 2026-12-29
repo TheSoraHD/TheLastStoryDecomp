@@ -9,13 +9,12 @@
 #include "atn/GraphicsDevice.h"
 #include "sdk/mtx.h"
 #include "atn/GXDecl.h"
+#include "sdk/sc.h"
+#include "sdk/vi.h"
 
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" char* strcat(char* dst, const char* src);
-extern "C" unsigned char SCGetLanguage();
-extern "C" unsigned long VIGetTvFormat();
 
-extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int arg); // inferred: loads a file
 
 // inferred: HBM library (unnamed in symbols.txt)
 extern "C" void HBMCreate(HBMDataInfo* info);
@@ -30,7 +29,6 @@ extern "C" int HBMGetSelectBtnNum();
 extern "C" void HBMDraw();
 extern "C" int WPADProbe(int chan, unsigned long* type);
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 #include "atn/WPad_unk.h"
 extern "C" WPad_unk* lbl_8087F018; // inferred: input manager

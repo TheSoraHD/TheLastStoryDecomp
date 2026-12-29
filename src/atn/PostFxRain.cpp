@@ -10,10 +10,7 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "sdk/mtx.h"
-
-extern "C" int rand();
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
+#include <stdlib.h>
 
 
 #include "atn/GraphicsDevice.h" // inferred: the clear color (ARGB) of the graphics device

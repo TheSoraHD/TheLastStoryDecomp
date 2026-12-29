@@ -11,9 +11,7 @@
 // post effects and a linear allocator for their temporary textures.
 
 #include "atn/RenderSetting_unk.h"
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-// inferred: allocates from a memory manager
-extern "C" void DCInvalidateRange(void* addr, unsigned long size);
+#include "sdk/os.h"
 
 extern "C" {
 unsigned long lbl_8087EF88;       // inferred: largest use of the temporary buffer

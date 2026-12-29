@@ -4,11 +4,10 @@
 #include "atn/CompositeCache_unk.h"
 #include "atn/Memory.h"
 #include "std/list.h"
+#include "atn/Util_unk.h"
 
-extern "C" unsigned int fn_800DC6B4(const char* str); // inferred: hash of a string (atn/Util_unk)
 
 namespace atn {
-
 
 
 CompositeKey_unk::CompositeKey_unk(const char* base, const CompositeLayerDesc_unk* layers, int count) {

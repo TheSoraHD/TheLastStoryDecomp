@@ -8,6 +8,7 @@
 #include "game/GameTask.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include "atn/SoundRef.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
@@ -26,7 +27,6 @@ static inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 static inline float GetFrameTime_unk() {
     return lbl_8087EFA8->m3A4;
 }

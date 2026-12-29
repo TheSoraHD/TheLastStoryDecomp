@@ -12,7 +12,6 @@ extern "C" char* strstr(const char* s, const char* sub);
 extern "C" int atoi(const char* s);
 // inferred: bullets (as in gmk/LandMine.cpp)
 class BattleTask;
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: frame time (name invented)
 static inline float GetFrameTime_unk() {

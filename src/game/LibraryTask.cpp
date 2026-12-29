@@ -12,8 +12,8 @@
 #include "atn/SoundRef.h"
 #include "std/string_substr.h"
 #include "atn/D2A_TaskInstanceC.h"
-#include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strcat(char* dst, const char* src);
@@ -25,8 +25,6 @@ extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int arg4
 extern "C" void fn_804A4930(MenuLayout_unk* layout, int pos, int count, int page);
 extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group
 extern "C" void fn_800C3124(const char* group); // inferred: releases a sound group
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 namespace atn {
 class Font_unk;
 }

@@ -27,10 +27,12 @@
 #include "game/GameSceneFind_unk.h"
 #include "atn/TextTable_unk.h"
 #include "atn/RenderSetting_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "atn/SoundRef.h"
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
-#include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
@@ -52,10 +54,8 @@ inline void SetCamera_unk(GameTask* field, const ShadeCamera_unk& c) {
     field->mCamera.m514 = c.mFov;
     field->mCamera.m518 = c.mFlag;
 }
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" GameTask* fn_80121F00();
 extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 #include "math/Color4f_unk.h"
 
 // inferred: element of the reallocation buffer by index (names invented); in fn_802D67F8 the address of the
@@ -87,6 +87,10 @@ inline void std::__vec_split_unk<EnemyTask*>::__push_front_unk(EnemyTask** first
     memset(first, 0, bytes);
     this->mSize += n;
 }
+
+
+
+
 
 
 extern "C" int rand();

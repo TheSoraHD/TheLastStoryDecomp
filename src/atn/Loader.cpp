@@ -12,18 +12,14 @@
 #include "atn/FileList.h"
 #include "std/string_members.h"
 #include <string.h>
+#include "sdk/dvd.h"
+#include "atn/Pad_unk.h"
 
-extern "C" char* strstr(const char* s, const char* sub);
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strrchr(const char* s, int c); // inferred: strrchr
-extern "C" int DVDConvertPathToEntrynum(const char* path);      // inferred: DVDConvertPathToEntrynum
 extern "C" void fn_8006A9A4(std::string& path);    // inferred: path normalisation
 extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 
 // inferred: engine memory manager (see atn/DwcAllocator_unk.cpp)
 
@@ -41,14 +37,10 @@ class Font_unk;
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A55D4(void* pad, int player, int button);
-extern "C" int fn_800A5B38(void* pad); // inferred: battery level
 namespace atn {
 class NandManager;
 }
 extern "C" atn::NandManager* lbl_8087EF68;
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 extern "C" atn::Loader* lbl_8087F518 = 0;
 

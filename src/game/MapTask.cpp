@@ -29,6 +29,7 @@
 #include "std/string_members.h"
 #include "atn/RenderReset_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/FileList.h"
 
 // inferred: by-value operators of the 2D vector of the haze, used by Lerp_unk (as the ones of Vector2_unk in math/Vec.h)
 namespace atn {
@@ -45,7 +46,6 @@ inline Vec2_unk operator*(const Vec2_unk& a, float s) {
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" void fn_8009FE24(); // inferred: atn/Motion_unk.cpp
-extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
 
 // inferred: debug menu callback of "Enable" (atn::MindowsFunc_unk: the map and the address of the
 // pointer to the value): shows or hides all the parts
@@ -193,7 +193,6 @@ MapTask::MapTask(atn::Task* parent, const char* path)
     mFile.vf0C(path);
 }
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (screen size)
 
 // inferred: path of the map file of an id (inlined in the constructor; name invented)
 static inline int GetMapPath_unk(char* path, int type, int id, int subId) {
@@ -519,7 +518,6 @@ void MapTask::fn_8049ED90() {
     }
     CreateParts(csv, 0);
 }
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task (atn::Task::DeleteTask in the RSO?)
 
 // inferred: adds a part at the end of the list
 inline void MapTask::AddPart_unk(MapPartsBase* part) {

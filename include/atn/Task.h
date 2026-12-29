@@ -118,4 +118,6 @@ public:
 
 } // namespace atn
 
+extern "C" void fn_800D2338(atn::Task* task); // inferred: kills a task and its children
+
 #endif

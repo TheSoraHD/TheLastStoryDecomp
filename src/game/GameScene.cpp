@@ -43,6 +43,7 @@
 #include "game/AiTarget.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include "atn/FilePath_unk.h"
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
@@ -54,9 +55,6 @@ extern "C" int fn_80219544(int member); // inferred: character id of a party mem
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v); // inferred: size (weak copy)
 
 extern "C" int atoi(const char* s);
-extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
-extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
-extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext); // inferred: sets the extension
 // inferred: Boost 1.34 lexical_cast, defined (weak copy 0x80393BEC) in game/GameEventScript.cpp
 namespace boost {
 template <typename Target, typename Source>
@@ -70,7 +68,6 @@ extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group
 extern "C" int fn_800C3118(const char* group); // inferred: the sound group is loaded
 extern "C" void fn_800C317C();
 extern "C" void fn_800C31EC();
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes a task
 extern "C" void fn_803EC374(atn::Task* parent, gs::Gimmick* gimmick); // inferred: creates a gimmick of the scene
 extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index); // inferred: creates a gimmick
 #include "game/GameSaveData.h"

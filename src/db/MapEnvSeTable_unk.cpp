@@ -15,7 +15,6 @@ extern "C" void fn_80216AFC(const char* name, int* a, int* b, int* c);
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
 
 // codegen: one environment sound of a map: key and sound id (8 bytes); inline constructor emitted
 // out of line (fn_80214E04) for __construct_new_array

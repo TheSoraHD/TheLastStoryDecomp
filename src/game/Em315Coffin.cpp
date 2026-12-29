@@ -11,8 +11,9 @@
 #include "atn/Lerp_unk.h"
 #include "atn/EffectManager.h"
 #include "sdk/mtx.h"
-#include "atn/EffectApi_unk.h"
+#include "atn/SoundRef.h"
 #include "atn/Util_unk.h"
+#include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);

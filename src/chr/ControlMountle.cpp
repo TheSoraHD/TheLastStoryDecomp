@@ -17,7 +17,6 @@ extern "C" int rand();
 extern "C" double cos(double x);
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: gravity per frame (as in gmk/Cannonball.cpp)
@@ -26,7 +25,6 @@ static inline float Gravity_unk(GameConfig_unk* settings) {
 }
 
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 // inferred: collision world (accessor 0x801404F8, as in gmk/Cannonball.cpp)
 static inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;

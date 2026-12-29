@@ -23,8 +23,8 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "db/ItemParam_unk.h"
 #include "db/WeaponParam_unk.h"
-#include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 // Third file of CosEditProtector (inferred file name, game/CosEditProtector.cpp and
 // game/CosEditPalette_unk.cpp have the rest): the equipment lists of the costume menu (states 0, 2,

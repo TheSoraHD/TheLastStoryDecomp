@@ -27,26 +27,26 @@
 #include "game/BattleTask.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "db/WeaponParam_unk.h"
-#include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 namespace atn {
 struct GraphicsDevice_unk;
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 namespace atn {
 class Loader;
 }
 extern "C" atn::SoundRef fn_80117228(int id);      // inferred: plays a system sound effect
 class BattleTask;
-extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 extern "C" EquipParamEntry_unk* fn_8020ED84(int kind, int id);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 #include "atn/D2APoint_unk.h"
 
 #include "atn/RenderSetting_unk.h"
+
+
 
 // inferred: the eight statics of the .bss (0x807C7CB8-0x807C7D18; one label in the DOL, named after them in
 // symbols.txt)

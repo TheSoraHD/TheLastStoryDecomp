@@ -8,6 +8,7 @@
 #include "Event/EventSpVector_unk.h"
 #include "Event/PathCubic.h"
 #include "sdk/mtx.h"
+#include "atn/Pad_unk.h"
 namespace std {
 // codegen: the long bit read through an inline function returning bool (0x80113158: cntlzw/srwi twice, with the first
 // word in r6). Name invented.
@@ -108,9 +109,7 @@ extern "C" Event::Manager* fn_8000DB1C(); // inferred: returns lbl_8087F540 (wea
 namespace atn {
 struct GraphicsDevice_unk;
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 #include "atn/Xsca_unk.h"
 #include "std/vector_object_cap_unk.h"
@@ -130,12 +129,9 @@ extern "C" double sqrt(double x);
 
 // inferred: pad (lbl_8087EF70)
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
-extern "C" int fn_800A58D0(void* pad, int port);                     // inferred: second stick available
 
 // inferred: weak copy 0x801156BC (GetSetConfig_unk and GetCameraConfig_unk: game/CameraConfig_unk.h)
-inline void* GetPad_unk() {
+inline Pad_unk* GetPad_unk() {
     return lbl_8087EF70;
 }
 

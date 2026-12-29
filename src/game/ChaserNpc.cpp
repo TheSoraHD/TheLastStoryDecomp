@@ -13,8 +13,8 @@
 #include "atn/ColliBase.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
-#include "game/PlayerManager.h"
 #include "atn/Util_unk.h"
+#include "game/PlayerManager.h"
 #include "game/VecHelpers_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);

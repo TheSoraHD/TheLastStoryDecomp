@@ -15,14 +15,12 @@
 #include "sdk/mtx.h"
 
 extern "C" int rand();
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 
 extern "C" GameTask* lbl_8087F430;
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 float lbl_8087DA40 = 1.5f; // inferred: side step speed at the start (.sdata, global)
 float lbl_8087DA44 = 0.5f; // inferred: side step speed at the end (.sdata, global)
 

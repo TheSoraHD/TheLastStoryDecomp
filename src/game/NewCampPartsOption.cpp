@@ -14,8 +14,8 @@
 #include "game/GameTask.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "game/MenuCommonTask.h"
-#include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 namespace atn {
 // inferred: inline empty destructor (as in game/PopupTask.h): the swap temporary of fn_80522DD8 is not destroyed

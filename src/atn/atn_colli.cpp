@@ -10,12 +10,11 @@
 #include "math/Vec.h"
 #include "atn/DrawHelper.h"
 #include "sdk/mtx.h"
+#include "sdk/gxvert.h"
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
 
 // inferred: collision manager (atn/ColliBaseFunc_unk.cpp): lists of the shapes
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
 // inferred: debug drawing (atn::DrawHelper, lbl_8087EEB0)
 // inferred: queue the drawing of a collision object/tree (DrawHelper::ComDrawColliObject/Tree)
@@ -59,23 +58,6 @@ extern "C" int fn_8005AD74(atn::ColliResult_unk* r, int max, const atn::ColliCap
 extern "C" int fn_8005B05C(atn::ColliResult_unk* r, int max, const void* b, void* tree, unsigned int mask, int arg);
 
 // inferred: bounding sphere of a loaded collision object (LH_ColliObject)
-
-
-// inferred: write gather pipe of the GX FIFO (as in atn/LensFlare.cpp)
-union ColliWGPipe_unk {
-    float f;
-    unsigned int u;
-};
-#define GXWGFifo (*(volatile ColliWGPipe_unk*)0xCC008000)
-
-static inline void GXPosition3f32(float x, float y, float z) {
-    GXWGFifo.f = x;
-    GXWGFifo.f = y;
-    GXWGFifo.f = z;
-}
-static inline void GXColor1u32(unsigned int c) {
-    GXWGFifo.u = c;
-}
 
 namespace atn {
 
@@ -440,11 +422,11 @@ int ColliObject::fn_800584D8(int a, int b, int n, ColliObjNode_unk* node, int c,
             n += 3;
         }
     }
-    if (node->m3C != 0) {
-        n = fn_800584D8(a, b, n, node->m3C, c, d, e);
+    if (node->mNext != 0) {
+        n = fn_800584D8(a, b, n, node->mNext, c, d, e);
     }
-    if (node->m38 != 0) {
-        n = fn_800584D8(a, b, n, node->m38, c, d, e);
+    if (node->mChild != 0) {
+        n = fn_800584D8(a, b, n, node->mChild, c, d, e);
     }
     return n;
 }
@@ -531,14 +513,14 @@ int ColliTree::vf14(ColliResult_unk* results, int max, const void* box, unsigned
 void ColliTree::fn_80058EE4(ColliTreeBounds_unk* bounds) {
     if (bounds->m00 == 0) {
         bounds->m00 = this;
-        ColliTreeData_unk* tree = (ColliTreeData_unk*)mTree;
+        ColliTreeHeader_unk* tree = (ColliTreeHeader_unk*)mTree;
         bounds->mMin = __ToVec_unk(tree->mRoot->mBox[0]) + __ToVec_unk(tree->mOffset);
-        bounds->mMax = __ToVec_unk(((ColliTreeData_unk*)mTree)->mRoot->mBox[1]) +
-                       __ToVec_unk(((ColliTreeData_unk*)mTree)->mOffset);
+        bounds->mMax = __ToVec_unk(((ColliTreeHeader_unk*)mTree)->mRoot->mBox[1]) +
+                       __ToVec_unk(((ColliTreeHeader_unk*)mTree)->mOffset);
         bounds->mCellSize = 20.0f;
         bounds->mCells = (int)((bounds->mMax.x - bounds->mMin.x) / bounds->mCellSize) + 1;
     } else {
-        ColliTreeData_unk* tree = (ColliTreeData_unk*)mTree;
+        ColliTreeHeader_unk* tree = (ColliTreeHeader_unk*)mTree;
         Vector3 oldMin = bounds->mMin;
         Vector3 oldMax = bounds->mMax;
         Vector3 min = __ToVec_unk(tree->mRoot->mBox[0]) + __ToVec_unk(tree->mOffset);
@@ -551,13 +533,13 @@ void ColliTree::fn_80058EE4(ColliTreeBounds_unk* bounds) {
 }
 
 void ColliTree::vf18(int a, int b, int c, int d) {
-    if (mTree != 0 && ((ColliTreeData_unk*)mTree)->mRoot != 0) {
+    if (mTree != 0 && ((ColliTreeHeader_unk*)mTree)->mRoot != 0) {
         lbl_8087EEB0->fn_8006297C(this, a, b, c, d, 1500.0f);
     }
 }
 
 int ColliTree::fn_80059240(int a, int b, int c) {
-    return fn_80059264(0, 0x30, 0, ((ColliTreeData_unk*)mTree)->mRoot, a, b, c);
+    return fn_80059264(0, 0x30, 0, ((ColliTreeHeader_unk*)mTree)->mRoot, a, b, c);
 }
 
 int ColliTree::fn_80059264(int a, int b, int n, ColliTreeNode_unk* node, int c, int colored, int e) {

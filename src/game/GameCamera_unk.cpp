@@ -31,8 +31,8 @@
 #include "atn/Lerp_unk.h"
 #include "game/SkillEffectManager.h"
 #include "sdk/mtx.h"
-#include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" int sprintf(char* buf, const char* fmt, ...);
@@ -127,7 +127,6 @@ inline CameraShake_unk::CameraShake_unk() : mFrame(0), mLength(0), mWidth(0.0f),
 // inferred: zero offsets of the render camera (declared in game/GameCamera.h)
 inline GameCameraOffset_unk::GameCameraOffset_unk() : mPos(0.0f, 0.0f, 0.0f), mTarget(0.0f, 0.0f, 0.0f), mFovy(0.0f) {}
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 
 // inferred: builds the three cameras and the parameters, then resets the camera (fn_8037DD00) and registers its
 // debug menu
@@ -2223,6 +2222,7 @@ static inline void AddViewHeight_unk(atn::Vector3* p) {
         p->y += ViewHeight_unk();
     }
 }
+
 
 // inferred: attribute (id) of the floor under `pos` (ray of 5 up and down, else a sphere of 20), -1 without it
 static inline int FloorId_unk(const atn::Vector3& pos) {

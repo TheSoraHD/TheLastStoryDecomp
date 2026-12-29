@@ -23,10 +23,11 @@
 #include "game/GameSceneFind_unk.h"
 #include "atn/TextTable_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
-#include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
@@ -55,7 +56,6 @@ extern "C" CharaManager<PlayerTask>* fn_8000D9E8();
 extern "C" double sqrt(double x);
 extern "C" int rand();
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: skill effect manager (class unknown, as in gmk/HealPoint.cpp)
 class SkillEffect;
 class SkillEffectManager;
@@ -128,7 +128,6 @@ extern "C" inline void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg
 extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg);
 #include "math/Color4f_unk.h"
 struct HomingParam_unk;
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 // inferred: homing parameters with their defaults (the constants are pooled before the values set by
 // the callers); name invented
 struct DaemonHoming_unk : public HomingParam_unk {

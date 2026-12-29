@@ -3,15 +3,12 @@
 #include "atn/Layer2DBlur.h"
 #include "atn/GXDecl.h"
 #include "atn/RenderManager.h"
+#include <math.h>
 
-extern "C" double sin(double x);
-extern "C" double cos(double x);
 // codegen: float wrappers of sin/cos (inlined: the target reloads lbl_8087EFA8 after each call)
 static inline float SinF_unk(float x) { return sin(x); }
 static inline float CosF_unk(float x) { return cos(x); }
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: blur size (read after the sin/cos call of each argument, as in the target); names invented
 static inline float BlurWidth_unk(const atn::RenderConfig* r) { return r->m418; }
 static inline float BlurHeight_unk(const atn::RenderConfig* r) { return r->m41C; }

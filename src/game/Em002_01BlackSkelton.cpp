@@ -10,6 +10,8 @@
 #include "math/Color4f_unk.h"
 #include "game/PlayEffect_unk.h"
 
+
+
 // inferred: event flags set for each character carried to a mirror ({flag, character id}, one table
 // per value of the flag 206)
 static const int sCharaFlags[3][6][2] = {

@@ -17,8 +17,8 @@
 #include "macros.h"
 #include "chr/CharaEquip_unk.h"
 #include "atn/TextTable_unk.h"
-#include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 // Second file of CosEditProtector (game/CosEditProtector.cpp has the rest): the palette and part
 // pages of the costume menu.

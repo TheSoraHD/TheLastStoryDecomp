@@ -10,11 +10,7 @@
 #include "math/Vec.h"
 #include "sdk/mtx.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" char* strcat(char* dst, const char* src);
 #include "atn/GraphicsDevice.h"
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 
 // ModelNode_unk, ModelJoint_unk, ModelData_unk, ModelPose_unk: atn/ModelPose_unk.h
 
@@ -41,7 +37,7 @@ public:
     }
     // inferred: vertex arrays of a mesh of version 1 (fn_8047614C; 0x144 bytes)
     struct MeshArrays_unk {
-        DrawArray_unk mList[27];
+        VtxArray_unk mList[27];
     };
     void fn_80474F0C(ModelData_unk* model);
 
@@ -166,9 +162,9 @@ void LoadModel::fn_80474F0C(ModelData_unk* model) {
             if (i == 0) {
                 m84.Resize_unk(model->m3C, 6);
             }
-            DrawArray_unk* arrays = m84[i].mList;
+            VtxArray_unk* arrays = m84[i].mList;
             for (int k = 0; k < 27; k++) {
-                DrawArray_unk a = {0xFF, 0, 0};
+                VtxArray_unk a = {0xFF, 0, 0};
                 arrays[k] = a;
             }
             int n = 0;
@@ -177,7 +173,7 @@ void LoadModel::fn_80474F0C(ModelData_unk* model) {
                 LoadVtxAttr_unk* attr = stream->mDesc->mAttrs;
                 int size = sTypeSize_unk[attr->mType] * 3;
                 fmt.mList[n] = (GXVtxAttrFmtList){9, 1, sTypeGX_unk[attr->mType], attr->mFrac};
-                arrays[n] = (DrawArray_unk){9, stream->mData, size};
+                arrays[n] = (VtxArray_unk){9, stream->mData, size};
                 n++;
             }
             if (mesh->m20 != -1) {
@@ -185,7 +181,7 @@ void LoadModel::fn_80474F0C(ModelData_unk* model) {
                 LoadVtxAttr_unk* attr = stream->mDesc->mAttrs;
                 int size = sTypeSize_unk[attr->mType] * 3;
                 fmt.mList[n] = (GXVtxAttrFmtList){10, 0, sTypeGX_unk[attr->mType], attr->mFrac};
-                arrays[n] = (DrawArray_unk){10, stream->mData, size};
+                arrays[n] = (VtxArray_unk){10, stream->mData, size};
                 n++;
             }
             for (int k = 0; k < 2; k++) {
@@ -195,7 +191,7 @@ void LoadModel::fn_80474F0C(ModelData_unk* model) {
                     LoadVtxAttr_unk* attr = stream->mDesc->mAttrs;
                     int type = attr->mType;
                     fmt.mList[n] = (GXVtxAttrFmtList){k + 11, 1, sTypeGX_unk[type], attr->mFrac};
-                    DrawArray_unk& a = (DrawArray_unk){k + 11, 0, 0};
+                    VtxArray_unk& a = (VtxArray_unk){k + 11, 0, 0};
                     a.m04 = stream->mData;
                     a.m08 = sTypeSize_unk[type];
                     arrays[n] = a;
@@ -208,14 +204,14 @@ void LoadModel::fn_80474F0C(ModelData_unk* model) {
                     LoadVtxAttr_unk* attr = stream->mDesc->mAttrs;
                     int type = attr->mType;
                     fmt.mList[n] = (GXVtxAttrFmtList){k + 13, 1, sTypeGX_unk[type], attr->mFrac};
-                    DrawArray_unk& a = (DrawArray_unk){k + 13, 0, 0};
+                    VtxArray_unk& a = (VtxArray_unk){k + 13, 0, 0};
                     a.m04 = stream->mData;
                     a.m08 = sTypeSize_unk[type] * 2;
                     arrays[n] = a;
                     n++;
                 }
             }
-            DrawArray_unk a = {0xFF, 0, 0};
+            VtxArray_unk a = {0xFF, 0, 0};
             arrays[n] = a;
         }
         LoadVtxDesc_unk* vd = mesh->m18;

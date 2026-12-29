@@ -14,9 +14,10 @@
 #include "atn/Lerp_unk.h"
 #include "game/GameTask.h"
 #include "atn/EffectManager.h"
+#include "atn/Util_unk.h"
+#include "atn/SoundRef.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
-#include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 

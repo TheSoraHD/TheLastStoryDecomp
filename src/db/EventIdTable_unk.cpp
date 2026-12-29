@@ -3,14 +3,13 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "std/string_members.h" // codegen: the pool ends with the basic_string error messages
+#include "atn/Util_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 // inferred: loads a whole file / releases it
-extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int arg);
 
 static const char sFileNameStr[] = "/boot/event_id_table.csv";
 static const char* const sFileName = sFileNameStr; // inferred: .rodata array + .sdata2 pointer

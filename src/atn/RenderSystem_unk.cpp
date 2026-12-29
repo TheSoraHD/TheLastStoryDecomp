@@ -14,8 +14,11 @@
 #include "atn/Array_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "sdk/mtx.h"
+#include "sdk/os.h"
+#include "sdk/sc.h"
+#include "sdk/vi.h"
+#include "sdk/gxvert.h"
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 #include "atn/Sphere.h"
 #include "atn/Texture_unk.h"
 #include "math/Vec.h"
@@ -42,7 +45,6 @@ inline void vector<atn::Light>::__push_unk(size_type, const atn::Light& x) {
 #include "atn/SceneAddLight_unk.h"
 #include "atn/PostFxManager.h"
 
-extern "C" void DCFlushRange(void* address, unsigned long size);
 // inferred: .sdata of this unit, values of the original (the zero stays in .sdata with explicit_zero_data)
 #pragma push
 #pragma explicit_zero_data on
@@ -59,7 +61,6 @@ atn::RenderManager* atn::RenderManager::instance_;
 atn::Scene* lbl_8087EFB8;
 #include "atn/RenderSetting_unk.h"
 
-extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings
 namespace atn {
 class PostFxManager;
 }
@@ -76,9 +77,6 @@ extern "C" void fn_8007A4CC__13LightList_unkFv(void* lights);
 extern "C" void LCEnable();
 extern "C" void LCDisable();
 extern "C" void fn_800B95C4();
-extern "C" int SCGetProgressiveMode();
-extern "C" unsigned int VIGetDTVStatus();
-extern "C" void* memset(void* dest, int value, unsigned long size);
 void operator delete[](void* ptr);
 #include "atn/LayerOcclusionCPU.h"
 // inferred: draw order of the pass lists (std::sort comparator of fn_800BDBC8): higher mOrder first, then
@@ -94,7 +92,6 @@ void Sort_unk(T* first, T* last, Compare comp);
 
 void fn_800C5644();
 extern "C" void fn_8007A100();
-extern "C" void* memcpy(void* dst, const void* src, unsigned long size);
 
 namespace atn {
 
@@ -234,7 +231,7 @@ inline void DrawCmd_unk::SetSortKey_unk() {
 // inferred: the commands of mCmds are built with the default color and callback as temporaries and
 // their sort key (0x800BC874)
 inline DrawCmd_unk::DrawCmd_unk(unsigned int flags = 0, Material_unk* mat = 0, DrawMesh_unk* mesh = 0,
-                                Mtx* mtx = 0, atn::Scene* lens = 0, void* vtx = 0, DrawArray_unk* arrays = 0,
+                                Mtx* mtx = 0, atn::Scene* lens = 0, void* vtx = 0, VtxArray_unk* arrays = 0,
                                 DrawColor_unk color = DrawColor_unk(1.0f, 1.0f, 1.0f, 1.0f), void* m34 = 0,
                                 void* m38 = &lbl_8087D81C, ModelCallback_unk cb = ModelCallback_unk())
     : m04(flags), m08(mat), m0C(mesh), m10(lens), m14(mtx), m18(vtx), m1C(arrays), m20(0), m24(color), m34(m34),
@@ -837,29 +834,6 @@ inline unsigned int ColorToARGB_unk(const atn::Color& c) {
     unsigned int b = ColorChannel_unk(c.b);
     unsigned int a = ColorChannel_unk(c.a);
     return b | ((g << 8) | ((a << 24) | (r << 16)));
-}
-
-// inferred: write gather pipe of the GX FIFO (as in atn/DrawHelper.cpp)
-union RenderWGPipe_unk {
-    float f;
-    unsigned char u8;
-};
-#define GXWGFifo (*(volatile RenderWGPipe_unk*)0xCC008000)
-
-static inline void GXPosition3f32(float x, float y, float z) {
-    GXWGFifo.f = x;
-    GXWGFifo.f = y;
-    GXWGFifo.f = z;
-}
-static inline void GXColor4u8(unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
-    GXWGFifo.u8 = r;
-    GXWGFifo.u8 = g;
-    GXWGFifo.u8 = b;
-    GXWGFifo.u8 = a;
-}
-static inline void GXTexCoord2f32(float s, float t) {
-    GXWGFifo.f = s;
-    GXWGFifo.f = t;
 }
 
 // inferred: screen quad of width x height at (x, y) with a color in each corner (top left, top right,

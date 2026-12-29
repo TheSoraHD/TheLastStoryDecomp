@@ -4,6 +4,7 @@
 #include "atn/WPad_unk.h"
 #include "atn/SoftKeyboardBase.h"
 #include "atn/Keyboard.h"
+#include "atn/Pad_unk.h"
 
 extern "C" unsigned long wcslen(const wchar_t* s);
 
@@ -13,10 +14,6 @@ typedef atn::Vector2_unk Pos2_unk;
 extern "C" WPad_unk* lbl_8087F018;
 
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A555C(Pad_unk* pad, int port, int button); // inferred: triggered
-extern "C" int fn_800A5584(Pad_unk* pad, int port, int button);
-extern "C" int fn_800A55AC(Pad_unk* pad, int port, int button); // inferred: repeated
 
 // inferred: true if the key `key` of the hardware keyboard is pressed
 int fn_800C6128(wchar_t key) {

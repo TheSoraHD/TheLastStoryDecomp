@@ -26,13 +26,13 @@ extern "C" int rand();
 namespace atn {
 struct GraphicsDevice_unk;
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 // inferred: debug menu entries
 typedef void (*FinishMenuCallback_unk)(void* arg);
 
 // inferred: collision world (lbl_8087EE98)
 struct ColliManager_unk;
+
 
 #include "atn/Xsca_unk.h"
 

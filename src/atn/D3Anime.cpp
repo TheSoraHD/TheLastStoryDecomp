@@ -6,16 +6,12 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "sdk/mtx.h"
+#include <math.h>
 
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" double sqrt(double x);
 
 // inferred: d2anime task functions (automatic names)
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg);
 
-
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 // inferred: frustum of the camera of the render manager and sphere test (inlined; names invented)
 static inline Frustum_unk* GetFrustum_unk(atn::RenderManager* manager) {

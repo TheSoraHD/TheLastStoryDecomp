@@ -20,15 +20,14 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "atn/ResRef_unk.h"
+#include "sdk/os.h"
+#include "sdk/sc.h"
 #include "atn/Pad_unk.h"
 
 extern "C" void OSInit();
-extern "C" void OSReport(const char* fmt, ...);
-extern "C" void OSInitMutex(void* mutex);
 extern "C" void DVDInit();
 extern "C" void VIInit();
 extern "C" void NWC24SuspendScheduler();
-extern "C" unsigned char SCGetLanguage();
 
 #include "game/ResetShutdown.h"
 
@@ -54,7 +53,6 @@ extern "C" WPad_unk* lbl_8087F018;
 namespace atn {
 struct GraphicsDevice_unk;
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 struct ColliManager_unk;
 extern "C" void fn_8006BA54(unsigned char lang);
 extern "C" void fn_80089620(void* owner);
@@ -155,7 +153,7 @@ int main() {
 void fn_8047A4C8() {
     OSInit();
     OSInitFastCast();
-    OSInitMutex((char*)atn::MemoryManager::Instance() + 0x1B4);
+    OSInitMutex(&atn::MemoryManager::Instance()->mMutex);
     DVDInit();
     VIInit();
     NWC24SuspendScheduler();

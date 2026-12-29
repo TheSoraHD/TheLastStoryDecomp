@@ -9,7 +9,6 @@
 #include "atn/ResRef_unk.h"
 #include "atn/Model_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 
 // inferred: one "MOTION" line of the set file: id given by the callback and motion path
 struct MotionSetLine_unk {

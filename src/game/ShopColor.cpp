@@ -10,8 +10,8 @@
 #include "atn/TextTable_unk.h"
 #include "game/MenuCommonTask.h"
 #include "db/ItemParam_unk.h"
-#include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);

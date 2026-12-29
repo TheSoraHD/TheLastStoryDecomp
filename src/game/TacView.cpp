@@ -62,7 +62,6 @@ int fn_805A6D20(const atn::Vector3& dir) {
 }
 
 extern "C" int rand();
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 // inferred: sounds of the view (fn_805A70D4)
 static const char* const sSoundNames[10] = {
@@ -999,6 +998,7 @@ void TacView::fn_805AA4C8(SkillEffect* effect) {
     user->fn_80178864(effect->m04, user);
 }
 
+
 void TacView::fn_805AA4E4() {
     if (mA70 != 0) {
         return;
@@ -1617,6 +1617,7 @@ class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float space); // inferred: width
+
 
 // inferred: name of the character in the face window (name invented)
 static inline void ShowFace_unk(TacViewLayouts_unk& layouts, CharaIdEntry_unk* info) {

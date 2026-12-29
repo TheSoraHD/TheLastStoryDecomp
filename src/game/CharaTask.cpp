@@ -103,14 +103,15 @@
 #include "game/GameConfig_unk.h"
 #include "math/VecAssign_unk.h"
 #include "sdk/mtx.h"
+#include "atn/ColorF_unk.h"
+#include "atn/Util_unk.h"
 
 
 #include "atn/Segment_unk.h"
-#include "atn/Util_unk.h"
+#include "atn/FilePath_unk.h"
 // inferred: squared distance from a point to a segment; the closest point goes to `out` if given
 // (0x80050A1C)
 extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);
-
 
 
 // codegen: globals returned by accessors that are called out of line
@@ -199,7 +200,6 @@ extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 extern "C" CharaRes_unk* fn_80204E04(int type, int arg);
 extern "C" VoiceEntry_unk* fn_8021FC00(const char* name); // inferred: voice entry of the voice name m28 (atn/ptr_string_base_char_0.cpp)
 extern "C" unsigned char* fn_80218260(void* p); // inferred: callback (db/HairBackControl_unk.cpp)
-extern "C" void fn_8006AD24(std::string& path, const std::string& ext); // inferred: adds an extension
 
 // inferred: nonzero in town fields (name invented)
 inline bool IsTownField_unk() {
@@ -255,7 +255,6 @@ static inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
     }
     return &lbl_808813D0;
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 // inferred: node position (name invented)
 static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
@@ -1970,7 +1969,6 @@ int CharaTask::fn_8013A4E8(float* a, atn::Vector3* rot, float* b) {
 }
 
 #include "atn/RenderSetting_unk.h"
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 
 
 // inferred: true when the attribute of the hit has id 0x1A (name invented)
@@ -2069,7 +2067,6 @@ void CharaTask::vf34(const atn::Vector3& rot, int arg, float a, float b) {
     }
 }
 
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 extern "C" double sqrt(double x);
 
 // inferred: the field forces the sweep flag 0x2000000 (names invented)
@@ -3705,7 +3702,6 @@ void CharaTask::fn_80144F4C(int a, void* b, float y0, float y1) {
 // inferred: sphere cast against the collision (hit in `result`, nonzero on a hit)
 extern "C" gmk::Ocean* fn_80418318(); // inferred: the ocean (ground follow) used by gmk::Ocean::fn_804188A0
 extern "C" int fn_802185FC(const char* name);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 // codegen: WrapAngle_unk with the period as a float constant (the pool of this file holds
 // (double)6.2831855f, not 6.283185307179586); name invented
@@ -5601,7 +5597,6 @@ void CharaTask::fn_8014C228() {
     fn_8014FD30();
 }
 
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" bool fn_80051A88(const atn::Model::Sphere_unk* sphere, const atn::Vector3* point); // inferred: point in sphere
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the effects (a matrix or an EfpFile)
 
@@ -11602,24 +11597,6 @@ static inline atn::Vector3 HitOcean_unk(gmk::Ocean* world, const atn::Vector3& s
     return world->fn_804188A0(&from);
 }
 
-// inferred: float color built from an ARGB word (names invented)
-struct ColorF_unk {
-    ColorF_unk() {}
-    ColorF_unk(unsigned int argb) {
-        r = (1.0f / 255.0f) * (float)((argb >> 16) & 0xFF);
-        g = (1.0f / 255.0f) * (float)((argb >> 8) & 0xFF);
-        b = (1.0f / 255.0f) * (float)(argb & 0xFF);
-        a = (1.0f / 255.0f) * (float)(argb >> 24);
-    }
-    ColorF_unk& operator=(const ColorF_unk& o) {
-        r = o.r;
-        g = o.g;
-        b = o.b;
-        a = o.a;
-        return *this;
-    }
-    float r, g, b, a;
-};
 
 // inferred: puts the stored foot heights (m13B8) on the ground below the neck node
 void CharaTask::fn_8017A504() {

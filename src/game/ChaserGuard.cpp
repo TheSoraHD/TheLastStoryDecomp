@@ -20,8 +20,8 @@
 #include "game/GameConfig_unk.h"
 #include "game/ChaseManager.h"
 #include "sdk/mtx.h"
-#include "game/PlayerManager.h"
 #include "atn/Util_unk.h"
+#include "game/PlayerManager.h"
 #include "game/VecHelpers_unk.h"
 
 namespace std {

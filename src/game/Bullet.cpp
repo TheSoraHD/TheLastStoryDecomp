@@ -40,13 +40,14 @@ Bullet::Bullet()
 
 Bullet::~Bullet() {}
 
+
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: sets the owner of the next effects
+
 
 struct ColliManager_unk;
 
 extern "C" int fn_8005361C(atn::ColliResult_unk* result, const atn::ColliCapsuleShape_unk* seg,
                            const atn::ColliSphereShape_unk* sphere); // inferred: segment against sphere
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" int rand();
 
 // inferred: sound effects of the bullets

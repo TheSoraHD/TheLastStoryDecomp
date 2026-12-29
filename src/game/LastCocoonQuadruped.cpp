@@ -27,6 +27,7 @@
 #include "game/DamageResult_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/GameScene.h"
+#include "atn/SoundRef.h"
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
@@ -60,7 +61,6 @@ static const QuadCapsule_unk sQuadCapsules_unk[5] = {
 // inferred: angle used by fn_80460B48 (50 degrees; initialized in the __sinit; name invented)
 static float sAngle_unk = atn::DegToRad_unk(50.0f);
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: as in game/CharaTask.cpp (names invented)
 static inline float GetMotionLength_unk(atn::Model* model, int id) {

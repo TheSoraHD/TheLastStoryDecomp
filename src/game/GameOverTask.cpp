@@ -20,11 +20,10 @@
 #include "game/MenuCommonTask.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/RenderReset_unk.h"
-#include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" void fn_800D2338(atn::Task* task);        // inferred: deletes the task
 namespace atn {
 class Font_unk;
 }
@@ -55,7 +54,6 @@ static inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
 extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 // inferred: weak copy 0x802F0990 of another file (as in game/NewCampTask.cpp)
 static inline atn::RenderConfig* fn_802F0990() {
     return lbl_8087EFA8;

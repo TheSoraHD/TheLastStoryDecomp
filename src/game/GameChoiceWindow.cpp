@@ -20,7 +20,6 @@ static const char* const sMessageLayout_unk = "/data/d2anime/ui_talk.d2a";
 static const char* const sTextLayout_unk = "/data/d2anime/ui_friend_mes.d2a";
 
 extern "C" int fn_803B3D2C(std::basic_string<wchar_t>* text); // game/GameMessageList: converts the tags of a text
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 
 // inferred: plays a sound of the interface
 extern "C" atn::SoundRef fn_803B42E8(const char* name, float volume) {
@@ -39,6 +38,7 @@ static const char* const sSounds_unk[2] = {"SE_UICOM_003", "SE_UICOM_027"};
 extern "C" atn::SoundRef fn_803B4338(int index, float volume) {
     return fn_803B42E8(sSounds_unk[index], volume);
 }
+
 
 // codegen: creates the window, as fn_803B5470 and fn_803B612C for the other windows; unused, so removed
 // by the linker (not in the DOL), but its literal is the first one of @stringBase0

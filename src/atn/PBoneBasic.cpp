@@ -9,13 +9,12 @@
 #include "std/string_members.h"
 #include "math/VecAssign_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
 
 // inferred: physics bones (a bone that swings between two nodes of a model, read from a CSV).
 // Member names are invented.
 
 extern "C" atn::Vector3 lbl_807C7030;                // inferred: zero vector
-extern "C" int fn_800DC12C(const char* s);           // inferred: string to int
-extern "C" float fn_800DC288(const char* s);         // inferred: string to float
 
 // inferred: debug menu entries and debug drawing
 

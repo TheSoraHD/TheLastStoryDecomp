@@ -9,15 +9,13 @@
 #include "std/string.h"
 #include "atn/DrawHelper.h"
 #include "std/string_substr.h"
+#include <string.h>
+#include "atn/FileList.h"
+#include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" char* strrchr(const char* s, int c);
-extern "C" std::string fn_8006B174(const std::string& path);
-extern "C" std::string fn_8006B2D8(const std::string& path);
-extern "C" unsigned int fn_800DC6B4(const char* s);
 extern "C" float fn_800A6BD4(const unsigned char* code, float value);
-extern "C" unsigned int fn_800DC6B4(const char* text);
 extern "C" int fn_801F03AC(void* table, int key);
 extern "C" std::basic_string<wchar_t> fn_801F0758(void* table, int key);
 extern "C" void fn_801F0364(void* table, int key, int value, int arg);

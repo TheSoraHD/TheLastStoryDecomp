@@ -14,8 +14,9 @@
 #include "math/Vec.h"
 #include "atn/DrawHelper.h"
 #include "game/GameSceneFind_unk.h"
-#include "game/PlayerManager.h"
 #include "atn/Util_unk.h"
+#include "atn/SoundRef.h"
+#include "game/PlayerManager.h"
 #include "game/VecHelpers_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);

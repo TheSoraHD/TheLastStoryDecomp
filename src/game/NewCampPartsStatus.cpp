@@ -17,11 +17,10 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "game/MenuCommonTask.h"
 #include "atn/D2A_Task.h"
-#include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" void fn_800D2338(atn::Task* task);        // inferred: deletes the task
 
 // inferred: pane setters of a page task (names invented)
 inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value);
@@ -32,7 +31,6 @@ static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
 }
 // inferred: functions on the d2anime task of a page (names unknown)
 extern "C" void fn_803DD160(atn::D2A_Task* task, chr::CharaData_unk* data);
-
 
 
 // inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names

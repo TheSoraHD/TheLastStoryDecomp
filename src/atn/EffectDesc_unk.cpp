@@ -9,45 +9,18 @@
 #include "atn/Scene.h"
 #include "atn/GraphicsDevice.h"
 #include "sdk/mtx.h"
+#include "sdk/gxvert.h"
 
 // Sorted drawing of the effect primitives: polygon strips (items A, 0x70 bytes) and models (items B,
 // 0x5C bytes) are queued by the effect system while it updates, bucket-sorted by view depth and
 // drawn afterwards, with a near fade ("Effect" debug menu: FadeNear, FadeNearWidth). Names invented.
 
-
-extern "C" void* memset(void* dst, int c, unsigned long n);
-
-// inferred: write gather pipe of the GX FIFO (as in atn/LensFlare.cpp)
-union EffectWGPipe_unk {
-    float f;
-    unsigned int u;
-};
-#define GXWGFifo (*(volatile EffectWGPipe_unk*)0xCC008000)
-
-// inferred: the GX vertex writers of the SDK (static inline there)
-static inline void GXPosition3f32(float x, float y, float z) {
-    GXWGFifo.f = x;
-    GXWGFifo.f = y;
-    GXWGFifo.f = z;
-}
-static inline void GXNormal3f32(float x, float y, float z) {
-    GXWGFifo.f = x;
-    GXWGFifo.f = y;
-    GXWGFifo.f = z;
-}
-static inline void GXTexCoord2f32(float s, float t) {
-    GXWGFifo.f = s;
-    GXWGFifo.f = t;
-}
-
 // inferred: debug menu entries (see atn/LensFlare.cpp)
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 // inferred: renderer (automatic names)
 // inferred: the graphics device (atn/GraphicsDevice.h)
 typedef atn::GraphicsDevice_unk EffectRender_unk;
-extern "C" EffectRender_unk* lbl_8087EEE0;
 
 // inferred: vertex of a strip (position and uv)
 #include "atn/EffectVertex_unk.h"
@@ -737,11 +710,11 @@ extern "C" void fn_80236938(int count, EffectVertex_unk* verts, const float* col
     GXBegin(0x98, 0, count);
     for (int i = 0; i < count; i++) {
         float x = verts[i].mPos.x;
-        GXWGFifo.f = x;
+        GXWGFifo.f32 = x;
         float y = verts[i].mPos.y;
-        GXWGFifo.f = y;
+        GXWGFifo.f32 = y;
         float z = verts[i].mPos.z;
-        GXWGFifo.f = z;
+        GXWGFifo.f32 = z;
         if (lit != 0) {
             atn::Vector3 pos(x, y, z);
             atn::Vector3 toCenter;
@@ -752,8 +725,8 @@ extern "C" void fn_80236938(int count, EffectVertex_unk* verts, const float* col
             NormalizeTo_unk(normal, toCenter + toEye);
             GXNormal3f32(normal.x, normal.y, normal.z);
         }
-        GXWGFifo.f = verts[i].u;
-        GXWGFifo.f = verts[i].v;
+        GXWGFifo.f32 = verts[i].u;
+        GXWGFifo.f32 = verts[i].v;
     }
 }
 

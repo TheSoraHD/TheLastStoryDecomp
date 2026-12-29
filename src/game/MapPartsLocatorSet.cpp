@@ -10,16 +10,18 @@
 #include <boost/function.hpp>
 #include "atn/RenderManager.h"
 #include "atn/Util_unk.h"
+#include "atn/FileList.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int fn_8006AA20(const char* path);        // inferred: the file exists
-extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
 std::string fn_8006B0C8(const std::string& path);            // inferred: directory of a path
 
 
 #include "atn/AABBTransform_unk.h"
 #include "game/TownTask.h"
 #include "game/GameConfig_unk.h"
+
+
+
 
 MapPartsLocatorSet* MapPartsLocatorSet::SetTask(atn::Task* parent, int type, atn::CsvTab& csv) {
     if (parent != 0) {

@@ -19,10 +19,9 @@
 #include "game/GameLoadBackground.h"
 #include "game/GameLoadTask.h"
 #include "string.h"
-#include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
-extern "C" void fn_800D2338(atn::Task* task);        // inferred: deletes the task
 
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 // inferred: text parameter of a d2anime message (fn_801FEC74)
@@ -41,6 +40,7 @@ extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a,
 extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d);
 extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, float d);
 extern "C" void fn_805115D0(atn::Task* anime, int a, int b, float c, float d);
+
 
 extern "C" GameSaveData_unk* lbl_8087F460;
 extern "C" atn::Task* lbl_8087F8A0;

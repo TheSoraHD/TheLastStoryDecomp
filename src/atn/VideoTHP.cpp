@@ -7,8 +7,9 @@
 #include "atn/Layer3D.h"
 #include "atn/VideoTHP.h"
 #include "atn/GraphicsDevice.h"
+#include "sdk/os.h"
+#include "atn/FileList.h"
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 // inferred: THP player of the SDK sample library (automatic names)
 extern "C" int fn_805B55A8(int audio);            // THPPlayerInit
@@ -31,8 +32,6 @@ extern "C" int fn_805B6C0C(void* self, float volume, int time); // inferred: rec
 extern "C" int fn_805B6AE0(int volume, int time); // THPPlayerSetVolume
 extern "C" int fn_805B6474(void* rmode, int x, int y, int w, int h); // THPPlayerDrawCurrentFrame
 
-extern "C" void OSPanic(const char* file, int line, const char* msg, ...);
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 
 // inferred: debug menu (atn::Mindows_unk); fn_8008937C adds a group, fn_800897D8 removes it
 #include "atn/Mindows_unk.h"
@@ -50,8 +49,6 @@ inline atn::MindowsFolder* DebugGroup_unk::Create(const char* name) {
     return 0;
 }
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 
 // inferred: global of unknown class
 

@@ -4,8 +4,8 @@
 #include "atn/Mindows_unk.h"
 #include "atn/GXDecl.h"
 #include "atn/DrawHelper.h"
+#include <math.h>
 
-extern "C" double sqrt(double x);
 
 atn::Light::Light()
     : mData(0), mType(4), mPos(0.0f, 0.0f, 0.0f), mDir(0.0f, 1.0f, 0.0f), mAttnType(0), mRadius(0.0f) {

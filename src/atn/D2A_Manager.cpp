@@ -9,6 +9,8 @@
 #include "std/string_substr.h"
 #include "atn/D2A_MessageTable_unk.h"
 #include "atn/D2A_Manager.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 // Manager of the d2anime icons and textures shared by the menus: loads the icon layouts (one task
 // per icon kind), the window textures and the table of texts, and replaces the "$xx" tags of the
@@ -16,20 +18,16 @@
 
 extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" int wcsncmp(const wchar_t* a, const wchar_t* b, unsigned long n); // inferred: wcsncmp
-extern "C" unsigned int fn_800DC6B4(const char* s);                    // inferred: string hash
 
 // inferred: setters of the layout at D2A_Data + 0x10 (automatic names)
 
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" unsigned int fn_800A58D0(Pad_unk* pad, int port); // inferred: classic controller in use
 
 namespace atn {
 class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
 extern "C" float fn_8006F17C(atn::Font_unk* mgr, wchar_t c, int arg, int font, float size); // inferred: char width
-
 
 
 // inferred: definition of an icon tag ("$Bca"...): 0x34 bytes

@@ -11,23 +11,20 @@
 #include "atn/Memory.h"
 #include "std/string.h"
 #include "std/string_members.h"
+#include "sdk/os.h"
+#include <string.h>
+#include "atn/FileList.h"
+#include "atn/Util_unk.h"
 
 extern "C" {
-unsigned long strlen(const char* s);
-char* strcpy(char* dst, const char* src);
-char* strcat(char* dst, const char* src);
 int sprintf(char* buf, const char* fmt, ...);
-void* memcpy(void* dst, const void* src, unsigned long n);
-void* memset(void* dst, int c, unsigned long n);
 char* strrchr(const char* s, int c); // inferred: strrchr
 
 void* NANDGetUserData(const NANDCommandBlock* block);
 void NANDSetUserData(NANDCommandBlock* block, void* data);
 void NANDSetAutoErrorMessaging(int on);
-int NANDGetHomeDir(char* path);
 int NANDGetLength(NANDFileInfo* info, unsigned long* length);
 int NANDOpen(const char* path, NANDFileInfo* info, unsigned char mode);
-int NANDSeek(NANDFileInfo* info, int offset, int whence);
 int NANDWrite(NANDFileInfo* info, const void* buf, unsigned long size);
 int NANDClose(NANDFileInfo* info);
 typedef void (*NandCallback_unk)(int result, NANDCommandBlock* block);
@@ -63,17 +60,14 @@ int NANDCreate(const char* path, unsigned char perm, unsigned char attr); // inf
 
 
 // inferred: file name of a path in the temporary folder, and its final path
-extern "C" std::basic_string<char> fn_8006B174(const std::basic_string<char>& path);
 std::basic_string<char> fn_8006B0C8(const std::basic_string<char>& path);
 
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 extern "C" std::basic_string<wchar_t> fn_801F0758(atn::D2A_StringTable_unk* table, int key);
 
@@ -1058,9 +1052,6 @@ extern "C" int fn_800A5218(const char* path, int offset, const void* data, int s
 
 // codegen: synchronous read of a file. No caller is left in the game (stripped by the linker):
 // only its two strings remain in the pool, after the "/" of fn_800A5218. Body and name invented.
-extern "C" void OSPanic(const char* file, int line, const char* msg, ...);
-extern "C" int NANDRead(NANDFileInfo* info, void* buf, unsigned long size);
-
 int Stripped1_unk(const char* path, void* buf, int size) {
     NANDFileInfo info;
     if (NANDOpen(path, &info, 1) != 0) {

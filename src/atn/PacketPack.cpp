@@ -4,6 +4,11 @@
 #include "atn/ReleaseAssert_unk.h"
 #include "std/vector.h"
 #include "sdk/mtx.h"
+#include "sdk/os.h"
+#include "sdk/sc.h"
+#include <stdlib.h>
+#include "atn/SoundRef.h"
+#include "atn/Pad_unk.h"
 
 // inferred: reallocation of the push_back of the listeners of the characters (constructor of MP::Manager2). Declared before
 // MP/Manager2.h and defined at the end of the file: the "Memory allocation failure" literal of the listeners (0x80791748) is then
@@ -33,7 +38,6 @@ public:
 
 
 #include "db/CharaIdTable_unk.h"
-#include "atn/SoundRef.h"
 #include "db/BulletParam_unk.h"
 #include "atn/Font_unk.h"
 #include "atn/ColliBase.h"
@@ -47,8 +51,6 @@ public:
 #include "atn/RenderSetting_unk.h"
 #include "game/GameTask.h"
 
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes a task
-extern "C" long long OSGetTime();
 
 // inferred: packed motion state of a model slot (9 bytes, sent over the network); names invented
 struct PackedMotion_unk {
@@ -507,8 +509,6 @@ extern "C" int fn_804D0140(int arg) {
     return 0;
 }
 
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
-
 
 // inferred: sets a row of the color matrix member by member
 inline void SetRow_unk(RsVector4_unk& row, float x, float y, float z, float w) {
@@ -659,7 +659,6 @@ inline int atn::net::Manager::fn_804D6348() {
 #include "atn/LH_Binary.h"
 #include "atn/Color.h"
 
-extern "C" void OSSleepTicks(long long ticks);
 
 #include "game/ErrorManager.h"
 
@@ -675,16 +674,12 @@ namespace MP {
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
 inline atn::Loader* ResMgr_unk() {
     return lbl_8087F518;
 }
-extern "C" void* lbl_8087EF70;
-inline void* GetPad_unk() {
+inline Pad_unk* GetPad_unk() {
     return lbl_8087EF70;
 }
-extern "C" int fn_800A555C(void* pad, int port, int button);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
@@ -3354,7 +3349,6 @@ void PPManager2_unk::fn_804DA398() {
     }
 }
 
-extern "C" int rand();
 // inferred: sounds of the start of the count down (one of them at random)
 // inferred: voices said at random during the game (fn_804E5BC4)
 // inferred: voices said when a character is knocked down (fn_804EB934)
@@ -3820,7 +3814,6 @@ extern "C" bool fn_804DC684(PPManager2_unk* mgr) {
     return DWC_SetOwnStatusString(status) != 0;
 }
 
-extern "C" int atoi(const char* s);
 // inferred: fourth and fifth fields of a status string as numbers
 int PPManager2_unk::fn_804DC7C0(int id) {
     char* fields[6];
@@ -7200,7 +7193,6 @@ extern "C" int fn_804ED768(void* data, int init) {
 
 extern "C" int DWC_GetMatchIntValue(int index, const char* key, int idefault);
 extern "C" const char* fn_806B3B80(int index, const char* key, const char* sdefault); // DWC_GetMatchStringValue
-extern "C" int abs(int);
 
 // inferred: evaluation callback of the matchmaking (m99C0.mFuncs[2]): -1 if the session `index` lacks the debug
 // key or one of the filter keys or has another value; else the closeness of the fourth key (0x80 - distance,
@@ -10031,7 +10023,6 @@ extern "C" int fn_804FAB40(PPManager2_unk* mgr, int value, PPPlayer_unk* player,
     return 1;
 }
 
-extern "C" int SCCheckPCMessageRestriction();
 
 // note: the offset of L"%s" in @wstringBase0 (pool in .sdata in the original, not complete) is not seen by objdiff
 // inferred: shows the error dialog: the message `id` of the table, or (id -1) the restriction of the parental
@@ -10220,9 +10211,6 @@ void PPManager2_unk::fn_804FB530() {
     this->m976C = 1;
 }
 
-extern "C" int fn_800A5920(void* pad, int port, int all);
-extern "C" int fn_800A59F0(void* pad, int port);
-extern "C" int fn_800A5AA4(void* pad, int port);
 // inferred: marks the inputs of the player (button, stick, other) once they were used
 void PPManager2_unk::fn_804FB550() {
     if (this->m99F0[0] == 0 && (fn_800A5920(GetPad_unk(), 0, 0) != 0 || fn_800A59F0(GetPad_unk(), 0) != 0)) {

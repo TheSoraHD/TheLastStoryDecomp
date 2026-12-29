@@ -22,21 +22,18 @@
 #include "math/VecAssign_unk.h"
 #include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
+#include "atn/FileList.h"
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" GameTask* lbl_8087F430;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: RGBA colour (names invented)
 typedef EffectColor_unk Color4f_unk;
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 // inferred: collision world (out-of-line copy 0x801404F8 in game/CharaTask.cpp)
 static inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 extern "C" double cos(double x);
 extern "C" int rand();
 

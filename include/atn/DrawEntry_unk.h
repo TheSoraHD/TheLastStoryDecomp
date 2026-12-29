@@ -2,10 +2,10 @@
 #define ATN_DRAWENTRY_UNK_H
 
 // inferred: draw state of a model, shared by atn/Model.cpp (fn_8008E818 builds it) and atn/ModelDraw_unk.cpp
-// (its constructor 0x8009B7F4 and the draw fn_8009B93C). LightSet_unk must be defined before (atn/Light_unk.h or
-// the local copy of atn/ModelDraw_unk.cpp, same layout).
+// (its constructor 0x8009B7F4 and the draw fn_8009B93C).
 #include "atn/GXDecl.h"
 #include "atn/DrawCmd_unk.h"
+#include "atn/Light_unk.h"
 #include "atn/Sphere.h"
 
 namespace atn {

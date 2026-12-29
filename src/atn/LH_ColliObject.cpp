@@ -1,23 +1,16 @@
 #include "atn/LoadCore.h"
 #include "atn/LH_ColliObject.h"
 #include "atn/ColliBase.h"
+#include "atn/ColliData_unk.h"
 #include "atn/LoadManager.h"
 #include "atn/LoaderFind_unk.h"
 #include "math/Vec.h"
 #include "sdk/mtx.h"
+#include "game/HColliData_unk.h"
 
 extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
-
-// inferred: bounding sphere of a collision node
-struct ColliSphere_unk {
-    unsigned char m00[0xC];
-    float mX; // 0x0C: center
-    float mY;
-    float mZ;
-    float mRadius; // 0x18
-};
 
 // Helpers of fn_80472424 (names invented). The stack layout of the original (the transform vectors
 // below the radius temporaries, the rotation steps in ascending order) and its register use (the
@@ -82,35 +75,6 @@ inline float __Length_unk(const atn::Vector3& v) {
 }
 
 
-// inferred: node of the collision tree
-struct ColliNode_unk {
-    unsigned char m00[0x8];
-    unsigned int mFlags;     // 0x08: 1 translate, 4 rotate, 8 scale
-    ColliSphere_unk* mSphere; // 0x0C
-    float mTrans[3];         // 0x10
-    float mRot[3];           // 0x1C
-    unsigned char m28[0x4];
-    float mScale[3];         // 0x2C
-    ColliNode_unk* mChild;   // 0x38
-    ColliNode_unk* mNext;    // 0x3C
-};
-
-// inferred: object built from the loaded data (constructor 0x8043F5C4, destructor 0x8043F63C).
-// At most 0x34 bytes: the original places it at sp+0x14, after the 12-byte scale vector.
-struct ColliObjectData_unk {
-    ColliObjectData_unk(void* data);
-    ~ColliObjectData_unk();
-    unsigned char m00[0x20];
-    void* m20; // the collision object
-    unsigned char m24[0x34 - 0x24];
-};
-
-// inferred: collision object of the file
-struct ColliObject_unk {
-    unsigned char m00[0xC];
-    ColliNode_unk* mRoot; // 0x0C: inferred: root node
-};
-
 namespace atn {
 
 // inferred from __vt__Q23atn15LoadColliObject (0x8078FC10)
@@ -122,7 +86,7 @@ public:
     // inferred: grows the bounding sphere with the spheres of the node tree
     void fn_80472424(void* node, const Matrix3x4& mtx, const Vector3& scale);
 
-    ColliObject_unk* m5C;
+    ColliObjData_unk* m5C;
     atn::ColliSphereShape_unk mBound; // 0x60: inferred: bounding sphere of the whole object
 };
 
@@ -135,7 +99,7 @@ LoadColliObject::~LoadColliObject() {}
 void LoadColliObject::vf0C() {
     if (mState == 2) {
         ColliObjectData_unk data(m54);
-        m5C = (ColliObject_unk*)data.m20;
+        m5C = (ColliObjData_unk*)data.m20;
         fn_80472424(m5C->mRoot, lbl_807C7060, Vector3(1.0f, 1.0f, 1.0f));
         fn_80473104(3);
     }
@@ -143,29 +107,29 @@ void LoadColliObject::vf0C() {
 
 void LoadColliObject::fn_80472424(void* p, const Matrix3x4& mtx, const Vector3& scale) {
     while (p != 0) {
-        ColliNode_unk* node = (ColliNode_unk*)p;
-        ColliSphere_unk* sphere = node->mSphere;
+        ColliObjNode_unk* node = (ColliObjNode_unk*)p;
+        ColliObjTriList_unk* sphere = node->mList;
         Vector3 scl(scale);
         Matrix3x4 m(mtx);
         if (node->mFlags & 1) {
-            __MtxTranslate_unk(m, node->mTrans);
+            __MtxTranslate_unk(m, &node->mTrans.x);
         }
         if (node->mFlags & 4) {
-            __MtxRotateXYZ_unk(m, node->mRot);
+            __MtxRotateXYZ_unk(m, &node->mRot.x);
         }
         if (node->mFlags & 8) {
-            __MtxScale_unk(m, node->mScale);
-            scl.x *= node->mScale[0];
-            scl.y *= node->mScale[1];
-            scl.z *= node->mScale[2];
+            __MtxScale_unk(m, &node->mScale.x);
+            scl.x *= node->mScale.x;
+            scl.y *= node->mScale.y;
+            scl.z *= node->mScale.z;
         }
         if (sphere != 0) {
             float k = 1.01f * (0.57735026f * PSVECMag(&scl));
             atn::ColliSphereShape_unk bound;
             Vector3 c;
-            c.x = sphere->mX;
-            c.y = sphere->mY;
-            c.z = sphere->mZ;
+            c.x = sphere->mCenter.x;
+            c.y = sphere->mCenter.y;
+            c.z = sphere->mCenter.z;
             PSMTXMultVec(m.m, &c, &c);
             bound.SetCenter_unk(c);
             bound.mRadius = sphere->mRadius * k;

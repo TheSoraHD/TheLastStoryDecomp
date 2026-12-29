@@ -6,15 +6,8 @@
 #include "atn/GraphicsDevice.h"
 #include "sdk/gxstruct.h"
 #include "sdk/mtx.h"
+#include "sdk/gxvert.h"
 
-union GXWGFifo_unk {
-    unsigned char u8;
-    short s16;
-    unsigned short u16;
-    unsigned int u32;
-    float f32;
-};
-#define GXWGFifo (*(volatile GXWGFifo_unk*)0xCC008000)
 
 extern "C" {
 void GXSetTevColorS10(int id, GXColorS10 color);
@@ -24,7 +17,6 @@ void GXSetTevColorS10(int id, GXColorS10 color);
 namespace atn {
 struct GraphicsDevice_unk;
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 extern "C" void fn_805B4DF0() {
     GXSetZMode(1, 7, 0);
@@ -141,27 +133,15 @@ extern "C" void fn_805B53CC(void* yData, void* uData, void* vData, short x, shor
     lbl_8087EEE0->fn_800763FC(&vObj, 2);
 
     GXBegin(0x80, 7, 4);
-    GXWGFifo.s16 = x;
-    GXWGFifo.s16 = y;
-    GXWGFifo.s16 = 0;
-    GXWGFifo.s16 = 0;
-    GXWGFifo.s16 = 0;
+    GXPosition3s16(x, y, 0);
+    GXTexCoord2s16(0, 0);
 
-    GXWGFifo.s16 = x + polygonWidth;
-    GXWGFifo.s16 = y;
-    GXWGFifo.s16 = 0;
-    GXWGFifo.s16 = 1;
-    GXWGFifo.s16 = 0;
+    GXPosition3s16(x + polygonWidth, y, 0);
+    GXTexCoord2s16(1, 0);
 
-    GXWGFifo.s16 = x + polygonWidth;
-    GXWGFifo.s16 = y + polygonHeight;
-    GXWGFifo.s16 = 0;
-    GXWGFifo.s16 = 1;
-    GXWGFifo.s16 = 1;
+    GXPosition3s16(x + polygonWidth, y + polygonHeight, 0);
+    GXTexCoord2s16(1, 1);
 
-    GXWGFifo.s16 = x;
-    GXWGFifo.s16 = y + polygonHeight;
-    GXWGFifo.s16 = 0;
-    GXWGFifo.s16 = 0;
-    GXWGFifo.s16 = 1;
+    GXPosition3s16(x, y + polygonHeight, 0);
+    GXTexCoord2s16(0, 1);
 }

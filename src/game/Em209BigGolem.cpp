@@ -8,6 +8,7 @@
 #include "math/Color4f_unk.h"
 #include "game/VecHelpers_unk.h"
 
+
 Em209BigGolem::Em209BigGolem(atn::Task* parent, EnemyInfo_unk* info) : Em209SmallGolem(parent, info) {
     m1510 = 0x409;
     m1514 = 0x408;

@@ -19,6 +19,7 @@
 #include "atn/Csv.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include "atn/FileList.h"
 
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
 
@@ -61,6 +62,7 @@ MapPartsGimmickLoc::~MapPartsGimmickLoc() {
         delete mScenes[i];
     }
 }
+
 
 // inferred: options of the part from the csv: POSITION x y z (a colour), HIDE_BIRDVIEW (hidden from the bird
 // view) and HIDE_BIRDVIEW_Y y (hidden below y)
@@ -595,6 +597,7 @@ void MapPartsGimmickLoc::fn_80499D60(MapPartsArea* areas) {
         }
     }
 }
+
 
 // inferred: shows or hides the part when `hash` is the hash of its file name (or of "<all>"): picks the
 // variants and wakes the gimmicks, or stops the effects and the gimmicks

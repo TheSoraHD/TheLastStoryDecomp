@@ -7,12 +7,10 @@
 #include "atn/MemoryManager.h"
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
+#include <math.h>
 
-extern "C" double pow(double x, double y);
 
 // inferred: engine memory manager (class of atn/SmallAllocator_8.cpp; opaque here)
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 // inferred: scalar lerp (a const float& helper; with plain floats the FPRs of the fade loop differ)

@@ -18,8 +18,6 @@ extern "C" GameTask* lbl_8087F430; // inferred: the field
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: moves the back step destination out of the walls (chr/ControlCharge.cpp)

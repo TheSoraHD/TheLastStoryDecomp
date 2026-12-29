@@ -24,12 +24,12 @@
 #include "game/HomeButtonMenu.h"
 #include "atn/Lerp_unk.h"
 #include "sdk/mtx.h"
-#include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
+#include "atn/FileList.h"
 
 extern "C" int atoi(const char* s);
 #include "db/TutorialTable_unk.h"
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int a, int b, float volume); // inferred: plays a sound
 namespace atn {
 class Font_unk;
 }
@@ -456,13 +456,9 @@ void TutorialTask::vf14() {
 }
 
 extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path
-extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); // inferred: joins two paths
 extern "C" std::string fn_8006B46C(const std::string& path); // inferred
-extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext); // inferred: changes the extension (atn/FileList)
 extern "C" int fn_8006BA30(); // inferred: language
 extern "C" const char* fn_8006BA38(); // inferred: language code
-extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
 
 // inferred: reads the pages of the csv (layout, camera, motion, movie: the name in lower case is looked up in
 // sMovies for the localized movies)

@@ -20,7 +20,6 @@
 #include "std/locale_facets_unk.h"
 #include "std/string_members.h"
 #include "std/ostream_sentry_unk.h"
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 #include "atn/EfpData_unk.h"
 #include "atn/EfpHandle_unk.h"
 

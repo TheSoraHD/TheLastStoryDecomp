@@ -202,7 +202,7 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
     int cursor = mAC;
     int top = m94;
     int decide = Decide_unk(&mAC, 0);
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A55AC(pad, 0, 0x1A) != 0 || fn_800A55AC(pad, 0, 0) != 0) {
         mAC--;
         if (m94 != 0) {

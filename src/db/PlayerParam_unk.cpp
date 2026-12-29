@@ -16,7 +16,6 @@ extern "C" HitInfo_unk* fn_8021AFF4(int id); // inferred: skill data of a skill 
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 

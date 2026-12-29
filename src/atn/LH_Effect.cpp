@@ -7,12 +7,11 @@
 #include "atn/Model_unk.h"
 #include "std/string.h"
 #include "std/string_members.h"
+#include "atn/FileList.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int fn_80239030(void* data, void* effect);       // inferred: parses the effect data
 extern "C" void fn_802396A0(void* data);                  // inferred: releases the data (atn/EffectLoader_unk.cpp)
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
-extern "C" void fn_8006AD24(std::string& path, const std::string& dir); // inferred
 
 
 inline bool EffectTexturePair_unk::IsLoading_unk() {

@@ -3,15 +3,13 @@
 #include "atn/AudioDevice.h"
 #include "atn/SoundCore.h"
 #include "atn/SoundManager.h"
-
-extern "C" unsigned long strlen(const char* s);
+#include "sdk/os.h"
 
 
 // inferred: OSCalendarTime (0x28 bytes)
 struct BgmCalendarTime_unk {
     int m00[10];
 };
-extern "C" long long OSGetTime();
 extern "C" void OSTicksToCalendarTime(long long ticks, BgmCalendarTime_unk* out);
 
 namespace atn {

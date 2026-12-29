@@ -11,7 +11,6 @@
 // inferred: text table of the d2anime manager (lbl_8087F138)
 struct MenuMsg_unk;
 #include "atn/TextTable_unk.h"
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 
 
 // inferred: color with a constructor (initialized by the __sinit)

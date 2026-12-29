@@ -20,9 +20,9 @@
 #include "atn/SoundRef.h"
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
+#include "atn/Util_unk.h"
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
-#include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
@@ -261,7 +261,6 @@ void EnemyQuarkFirst::vfFC() {
 
 
 extern "C" int rand();
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 #include "game/HitParam_unk.h"
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters

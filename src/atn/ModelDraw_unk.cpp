@@ -25,11 +25,10 @@
 #include "atn/FixedArray.h"
 #include "macros.h"
 
-#include "atn/LightSetFree_unk.h"
+#include "atn/Light_unk.h"
 #include "sdk/mtx.h"
+#include <math.h>
 
-extern "C" double cos(double x);
-extern "C" double sin(double x);
 
 extern "C" {
 void GXSetTevColor(int id, GXColor color);
@@ -150,7 +149,7 @@ static inline TexStage_unk* FindStage_unk(Material_unk* mat, DrawTexEntry_unk* e
 
 // inferred: draw command of a mesh (include/atn/DrawCmd_unk.h)
 inline DrawCmd_unk::DrawCmd_unk(unsigned int flags, Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx,
-                                atn::Scene* lens, void* vtx, DrawArray_unk* arrays, DrawColor_unk color, void* m34, void* m38,
+                                atn::Scene* lens, void* vtx, VtxArray_unk* arrays, DrawColor_unk color, void* m34, void* m38,
                                 DrawCallback_unk cb)
     : m04(flags), m08(mat), m0C(mesh), m10(lens), m14(mtx), m18(vtx), m1C(arrays), m20(0), m24(color), m34(m34),
       m38(m38), mFunc1(cb.mFunc1), mFunc2(cb.mFunc2), mArg1(cb.mArg1),
@@ -172,13 +171,11 @@ inline void atn::RenderManager::Push_unk(const DrawCmd_unk& cmd) {
     mCmds.push_back(cmd);
 }
 
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render options
 
 // inferred: render state cache (lbl_8087EEE0)
 namespace atn {
 struct GraphicsDevice_unk;
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 // inferred: default textures (lbl_8087EEB0)
 
@@ -929,11 +926,11 @@ void fn_8009D58C(DrawEntry_unk* entry, DrawNode_unk* node, DrawPart_unk* part, i
     if (entry->m58 != 0) {
         flags |= 0x40;
     }
-    DrawArray_unk* arrays;
+    VtxArray_unk* arrays;
     if (mesh->m04 >= 2) {
         arrays = mesh->m54;
     } else {
-        arrays = (DrawArray_unk*)entry->m08->fn_8047614C(part->m04);
+        arrays = (VtxArray_unk*)entry->m08->fn_8047614C(part->m04);
     }
     if (lbl_8087EFB0 == 0) {
         sort = mat->m44;
@@ -998,7 +995,7 @@ void fn_8009DCE0(const Material_unk* mat) {
 }
 
 // codegen: sets a vertex array of the list (inline: the attribute is loaded again for the call)
-static inline void SetArray_unk(const DrawArray_unk* a) {
+static inline void SetArray_unk(const VtxArray_unk* a) {
     GXSetArray(a->m00, a->m04, a->m08);
 }
 
@@ -1010,7 +1007,7 @@ void fn_8009DE60(DrawCmd_unk* cmd, float dist) {
     flags = cmd->m04;
     DrawMesh_unk* mesh = cmd->m0C;
     void* vtx = cmd->m18;
-    DrawArray_unk* arrays = cmd->m1C;
+    VtxArray_unk* arrays = cmd->m1C;
     atn::Scene* lens = cmd->m10;
     Mtx* mtx = cmd->m14;
     shader = (DrawShader_unk*)mat->m08;

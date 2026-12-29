@@ -7,11 +7,8 @@
 #include "atn/RenderManager.h"
 #include "atn/RenderSetting_unk.h"
 #include "sdk/mtx.h"
+#include <math.h>
 
-extern "C" double sin(double x);
-extern "C" double cos(double x);
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: translation matrix by value (names invented)
 static inline atn::Matrix3x4 MakeTrans_unk(const atn::Vector3& v) {

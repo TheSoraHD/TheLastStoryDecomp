@@ -44,7 +44,6 @@ namespace atn {
 class EffectManager;
 }
 extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: converts a [0,1] float channel to 0..255 (as in game/ChaserNpc.cpp)
 static inline unsigned int ToU8_unk(float f) {

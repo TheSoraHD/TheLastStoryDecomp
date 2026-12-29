@@ -22,6 +22,7 @@
 #include "math/Color4f_unk.h"
 #include "atn/ColorU32_unk.h"
 #include "sdk/mtx.h"
+#include "atn/SoundRef.h"
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
@@ -311,7 +312,6 @@ void LastCocoonEgg::vf10() {
     fn_8045531C();
 }
 
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 // inferred: colour and colour matrix row arithmetic of the post effect blend of vf14 (names invented)
 inline atn::Color operator*(const atn::Color& a, float s) {
     return atn::Color(a.r * s, a.g * s, a.b * s, a.a * s);

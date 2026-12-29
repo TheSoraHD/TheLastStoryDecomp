@@ -28,6 +28,7 @@
 #include "std/vector_object_unk.h"
 #include "math/VecAssign_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/FilePath_unk.h"
 
 namespace std {
 
@@ -81,8 +82,6 @@ inline void __vec_storage_unk<MapPartsAreaParam_unk>::__shrink_unk(unsigned int 
 
 // codegen: copies of inline functions of other classes that the original emits here (their caller,
 // fn_80494354, is not written yet: then they become the weak copies of inline functions again)
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
-extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
 namespace Event {
 // inferred: key light of the render manager (weak copy 0x804848C4 in Event/Manager.cpp; GetKeyLight in the RSO?)
 atn::Light* GetViewLight_unk(atn::RenderManager* view);
@@ -98,6 +97,7 @@ MapPartsArea* MapPartsArea::fn_80491F94(atn::Task* parent, int type, const char*
     }
     return 0;
 }
+
 
 // inferred: names invented (same inline in game/CharaTask.cpp and game/ColliAttrManager.cpp)
 inline atn::Scene* CharaTask::GetLens_unk() {

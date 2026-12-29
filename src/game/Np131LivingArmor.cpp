@@ -10,6 +10,8 @@
 #include "atn/RenderManager.h"
 #include "game/GameTask.h"
 #include "sdk/mtx.h"
+#include "atn/Pad_unk.h"
+#include "atn/SoundRef.h"
 #include "atn/EffectApi_unk.h"
 
 extern "C" int rand();
@@ -20,8 +22,6 @@ struct Camera;
 }
 typedef atn::Camera Camera_unk;
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 
 // inferred: colors of the fade of the death sequence (names invented)
 static float sFadeColorFrom = 0.8f;

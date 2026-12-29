@@ -8,25 +8,9 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "atn/RenderSetting_unk.h"
+#include <math.h>
+#include "atn/Color.h"
 
-extern "C" double sin(double x);
-extern "C" double cos(double x);
-
-// codegen: local copy of the tint (the original copies the four floats through registers)
-struct DamageColor_unk {
-    DamageColor_unk(const atn::Color& c) {
-        float r_ = c.r;
-        float g_ = c.g;
-        float b_ = c.b;
-        float a_ = c.a;
-        r = r_;
-        g = g_;
-        b = b_;
-        a = a_;
-    }
-    float r, g, b, a;
-};
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: 2D texture matrix (atn/TextureDraw_unk.cpp)
 extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s, float tx, float ty);
@@ -132,7 +116,7 @@ extern "C" void fn_800AB774(GXTexObj* src, void* dst, int width, int height, int
 }
 
 // inferred: 8-bit color of the tint
-static inline GXColor ToGX_unk(const DamageColor_unk& c) {
+static inline GXColor ToGX_unk(const atn::Color& c) {
     GXColor k = {(unsigned char)(255.0f * c.r), (unsigned char)(255.0f * c.g), (unsigned char)(255.0f * c.b),
                  (unsigned char)(255.0f * c.a)};
     return k;
@@ -149,19 +133,15 @@ static inline void SetZoomMtx_unk(float (*m)[4], float zoom) {
     m[1][3] = m[0][3] = -(float)(off * 0.5);
 }
 
-// codegen: scale of a TEV stage (GXTevScale of the SDK). An enum: with an int MWCC turns the last comparison into
-// mfcr/rlwinm.
-enum TevScale_unk { TEV_SCALE_1_unk, TEV_SCALE_2_unk, TEV_SCALE_4_unk };
-
 // inferred: scale of the TEV stage for a color up to 4.0
-static inline TevScale_unk ScaleOf_unk(float mx) {
+static inline GXTevScale ScaleOf_unk(float mx) {
     if (mx > 2.0f) {
-        return TEV_SCALE_4_unk;
+        return GX_CS_SCALE_4;
     }
     if (mx > 1.0f) {
-        return TEV_SCALE_2_unk;
+        return GX_CS_SCALE_2;
     }
-    return TEV_SCALE_1_unk;
+    return GX_CS_SCALE_1;
 }
 
 namespace atn {
@@ -244,7 +224,7 @@ void PostFxDamage::vf10(RenderManager* view) {
     float m[3][4];
     SetZoomMtx_unk(m, lbl_8087EFA8->m374.mZoom);
     GXLoadTexMtxImm(m, 0x1E, 1);
-    DamageColor_unk c = lbl_8087EFA8->m374.mColor;
+    atn::Color c = lbl_8087EFA8->m374.mColor;
     float mx = c.r > (c.b > c.g ? c.b : c.g) ? c.r : (c.b > c.g ? c.b : c.g);
     int shift = ScaleOf_unk(mx);
 

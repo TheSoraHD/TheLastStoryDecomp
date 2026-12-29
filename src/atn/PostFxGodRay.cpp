@@ -12,10 +12,8 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "atn/RenderSetting_unk.h"
+#include "atn/Lerp_unk.h"
 #include "sdk/mtx.h"
-
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 extern "C" void fn_800C0D4C(void* image, int format, int width, int height); // inferred: converts to texture tiles
@@ -185,13 +183,7 @@ extern "C" void fn_800AECD4(Texture_unk* tex, float value) {
 }
 
 
-// inferred: scaled color (the intensity is loaded before the components, 0x800AFB84); in this file so that
-// the other units that include atn/PostFxGodRay.h keep their numbering
-inline GodRayColor_unk operator*(const GodRayColor_unk& c, float s) {
-    return GodRayColor_unk(c.r * s, c.g * s, c.b * s, c.a * s);
-}
-
-inline GXColor ToGXColor_unk(const GodRayColor_unk& c) {
+inline GXColor ToGXColor_unk(const atn::Color& c) {
     GXColor r;
     r.r = 255.0f * c.r;
     r.g = 255.0f * c.g;

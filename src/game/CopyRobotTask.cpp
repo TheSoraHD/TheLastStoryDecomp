@@ -10,8 +10,8 @@
 #include "std/string_members.h"
 #include "atn/RenderManager.h"
 #include "sdk/mtx.h"
+#include "atn/FileList.h"
 
-extern "C" void fn_8006AD24(std::string& path, const std::string& ext); // inferred: adds an extension
 
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 

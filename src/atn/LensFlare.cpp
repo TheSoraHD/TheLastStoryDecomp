@@ -8,25 +8,14 @@
 #include "atn/Scene.h"
 #include "atn/Light_unk.h"
 #include "atn/AABB_unk.h"
+#include "sdk/gxvert.h"
+#include "atn/ColorF_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-
-// inferred: GX functions not in atn/GXDecl.h (enums as int)
-
-// inferred: write gather pipe of the GX FIFO
-union LensWGPipe_unk {
-    float f;
-    unsigned int u;
-};
-#define GXWGFifo (*(volatile LensWGPipe_unk*)0xCC008000)
 
 
 // inferred: debug menu entries
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 // inferred: screen limits and alpha range (.sdata of this unit, values of the original; the zeros stay in .sdata
 // with explicit_zero_data)
@@ -40,15 +29,9 @@ extern "C" float lbl_8087D750 = 0.0f;
 #pragma pop
 extern "C" float lbl_8087D754 = 1.0f;
 
-// inferred: RGBA color of an element
-struct LensColor_unk {
-    LensColor_unk() {}
-    LensColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
 
 // inferred: sets the color of an element (its m0C-m18 fields)
-inline void LensSetColor_unk(atn::LensFlareElem* e, const LensColor_unk& c) {
+inline void LensSetColor_unk(atn::LensFlareElem* e, const ColorF_unk& c) {
     e->m0C = c.r;
     e->m10 = c.g;
     e->m14 = c.b;
@@ -64,26 +47,12 @@ inline atn::MindowsFolder* LensCreateGroup_unk(ResHandle& handle, atn::MindowsFo
     return 0;
 }
 
-// inferred: one vertex of the flare quad fan (position, ARGB color, uv)
-// inferred: vertex writes of the GX library (GXPosition3f32, GXColor1u32, GXTexCoord2f32); names invented
-inline void LensPos_unk(float x, float y, float z) {
-    GXWGFifo.f = x;
-    GXWGFifo.f = y;
-    GXWGFifo.f = z;
-}
-inline void LensCol_unk(unsigned int c) {
-    GXWGFifo.u = c;
-}
-inline void LensUV_unk(float x, float y) {
-    GXWGFifo.f = x;
-    GXWGFifo.f = y;
-}
 inline unsigned int LensToByte_unk(const float& f) {
     return f >= 1.0f ? 0xFF : (f <= 0.0f ? 0 : (unsigned int)(255.0f * f + 0.5f));
 }
 
 // inferred: ARGB value of a color; name invented
-inline unsigned int LensPack_unk(const LensColor_unk& color) {
+inline unsigned int LensPack_unk(const ColorF_unk& color) {
     unsigned int r = LensToByte_unk(color.r);
     unsigned int g = LensToByte_unk(color.g);
     unsigned int b = LensToByte_unk(color.b);
@@ -120,7 +89,7 @@ LensFlare::LensFlare(int arg, int count, const Vector3& pos, float size) : m04(a
         e->m08 = 0.0f;
         e->m04 = 0.0f;
         e->m00 = 0;
-        LensSetColor_unk(e, LensColor_unk(1.0f, 1.0f, 1.0f, 1.0f));
+        LensSetColor_unk(e, ColorF_unk(1.0f, 1.0f, 1.0f, 1.0f));
         char name[0x100];
         sprintf(name, "Flare %d", i);
         atn::MindowsFolder* elemGroup = group->fn_8008937C(name);
@@ -196,7 +165,7 @@ float LensSunSize_unk() {
 
 // inferred: draws one flare element as a fan of 8 triangles around center
 extern "C" void fn_8007786C(const atn::Vector3& center, const atn::Vector3& right, const atn::Vector3& up,
-                            const LensColor_unk& color) {
+                            const ColorF_unk& color) {
     LensVertex_unk v[10] = {
         LensVertex_unk(center, LensPack_unk(color), atn::Vector2_unk(0.0f, 1.0f)),
         LensVertex_unk(center + right, LensPack_unk(color), atn::Vector2_unk(0.0f, 0.0f)),
@@ -211,9 +180,9 @@ extern "C" void fn_8007786C(const atn::Vector3& center, const atn::Vector3& righ
     };
     GXBegin(0xA0, 0, 10);
     for (int i = 0; i < 10; i++) {
-        LensPos_unk(v[i].mPos.x, v[i].mPos.y, v[i].mPos.z);
-        LensCol_unk((v[i].mColor << 8) | (v[i].mColor >> 24));
-        LensUV_unk(v[i].mUV.x, v[i].mUV.y);
+        GXPosition3f32(v[i].mPos.x, v[i].mPos.y, v[i].mPos.z);
+        GXColor1u32((v[i].mColor << 8) | (v[i].mColor >> 24));
+        GXTexCoord2f32(v[i].mUV.x, v[i].mUV.y);
     }
 }
 
@@ -289,7 +258,7 @@ void LensFlare::fn_80078938(float alpha) {
             right.y *= height / width;
             Vector3 up = axisX * e->m04;
             fn_8007786C(Vector3(0.5f * width, 0.5f * height, 0.0f) + toSun * e->m08, right, up,
-                        LensColor_unk(e->m0C, e->m10, e->m14, alpha));
+                        ColorF_unk(e->m0C, e->m10, e->m14, alpha));
         }
     }
 }

@@ -25,9 +25,11 @@
 #include "game/DamageResult_unk.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include "atn/FileList.h"
+#include "atn/SoundRef.h"
+#include "atn/Util_unk.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
-#include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
@@ -43,7 +45,6 @@ extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask*
 extern "C" GameTask* fn_80121F00();
 #include "math/Color4f_unk.h"
 // inferred: arena UI (lbl_8087F490); fn_803E6850 shows a counter (as in game/Em003LesserDaemon.cpp)
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 #include "game/HitParam_unk.h"
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
 extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,

@@ -16,8 +16,8 @@
 #include <boost/bind.hpp>
 #include "game/MapTask.h"
 #include "game/BattleTask.h"
-#include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
@@ -25,7 +25,7 @@ extern "C" int atoi(const char* s);
 extern "C" int rand();
 struct HomingParam_unk;
 // inferred: plays an effect resource (as in game/ColliAttrManager.cpp; the color is passed as null here)
-extern "C" atn::RenderConfig* lbl_8087EFA8;
+
 
 
 // inferred: names invented

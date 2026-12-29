@@ -23,6 +23,7 @@
 #include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
 
+
 // inferred: creates a d2anime task playing `path` (returns the task)
 // inferred: creates a d2anime task (other variant of fn_801F3FF8, no extra argument)
 
@@ -173,7 +174,6 @@ extern "C" void fn_804A3B60(atn::Task* layout, int arg1, int repeat, float frame
 inline void SetPane_unk(atn::D2A_Task* anime, const char* name, float value) {
     anime->mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (screen size)
 
 // inferred: layout of a task (allocated after the text of the same call); name invented
 static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
@@ -263,7 +263,6 @@ int CampSaveLoad::vf0C() {
 inline void SetPaneText_unk(atn::D2A_Task* anime, const char* name, const wchar_t* text) {
     anime->mData.m10.fn_801FEE08(fn_800DC6B4(name), text);
 }
-extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 
 
 // inferred: sets a text or a value of the pane `name` of a layout (names invented)
@@ -653,7 +652,6 @@ void CampSaveLoad::fn_8011979C() {
 
 // inferred: out-of-line destructor of the save elements (weak copy, emitted here)
 extern "C" GameSaveData_unk* lbl_8087F460; // inferred: current save data (game/GameSaveData_unk)
-
 
 
 // inferred: state 5: waits for the save, load or delete (m16C) of the slot m128

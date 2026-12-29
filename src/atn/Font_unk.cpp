@@ -8,14 +8,15 @@
 // are in the string pool)
 #include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
+#include <math.h>
+#include "sdk/gxvert.h"
+#include "atn/FileList.h"
 
 // inferred: font manager (file name unknown). Loads the font textures and their glyph tables
 // ("gly" files) and the SJIS/unicode conversion table, measures and draws text.
 
 extern "C" int sprintf(char* buf, const char* format, ...);
 extern "C" int fn_8006BA30();                                        // inferred: nonzero outside Japan
-extern "C" int fn_8006AA20(const char* path);                        // inferred: the file exists
-extern "C" void fn_8006AD24(std::string& path, const std::string& ext); // inferred: adds an extension
 
 using namespace atn;
 
@@ -258,36 +259,9 @@ static inline float Kerning_unk() {
 
 // inferred: text drawing with GX (0x1798 bytes)
 
-union FontWGPipe_unk {
-    float f;
-    unsigned int u;
-};
-#define FONT_GX_FIFO (*(volatile FontWGPipe_unk*)0xCC008000)
-
-// inferred: the GX vertex writes of the SDK (as in atn/DrawHelper.cpp): the arguments are read
-// right to left
-static inline void GXPosition2f32(float x, float y) {
-    FONT_GX_FIFO.f = x;
-    FONT_GX_FIFO.f = y;
-}
-static inline void GXPosition3f32(float x, float y, float z) {
-    FONT_GX_FIFO.f = x;
-    FONT_GX_FIFO.f = y;
-    FONT_GX_FIFO.f = z;
-}
-static inline void GXColor1u32(unsigned int c) {
-    FONT_GX_FIFO.u = c;
-}
-static inline void GXTexCoord2f32(float s, float t) {
-    FONT_GX_FIFO.f = s;
-    FONT_GX_FIFO.f = t;
-}
-
 namespace atn {
 struct GraphicsDevice_unk;
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
-extern "C" double floor(double x);
 
 // inferred: writes a vertex to the FIFO (names invented)
 static inline void SendVertex3_unk(const FontVertex_unk& v) {

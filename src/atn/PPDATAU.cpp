@@ -4,8 +4,6 @@
 #include "MP/CryptMP.h"
 #include "MP/FuncMessage.h"
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-
 
 // inferred: global network state (class unknown, see gmk/Item.cpp)
 #include "atn/net/Manager.h"

@@ -9,15 +9,15 @@
 #include "game/GameTask.h"
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
+#include "atn/Util_unk.h"
+#include "atn/SoundRef.h"
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
-#include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
 extern "C" int atoi(const char* s);
 extern "C" int rand();
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 #include "math/Color4f_unk.h"
 extern "C" int fn_80041A28(int arg, CharaTask* chara, CharaTask* target);
 #include "game/GameCameraSetMode_unk.h"

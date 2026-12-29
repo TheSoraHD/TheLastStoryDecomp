@@ -17,10 +17,11 @@
 #include "math/VecAssign_unk.h"
 #include "game/GameSceneFind_unk.h"
 #include "atn/EffectManager.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
-#include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 

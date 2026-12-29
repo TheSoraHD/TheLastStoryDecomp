@@ -15,10 +15,12 @@
 #include "game/GameSceneFind_unk.h"
 #include "atn/EffectManager.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "atn/SoundRef.h"
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
-#include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
@@ -30,6 +32,8 @@ extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" double acos(double x);
 extern "C" int rand();
 #include "math/Color4f_unk.h"
+
+
 
 // inferred: PlayEffectB_unk with the manager as a parameter (loaded before the other arguments)
 static inline void PlayEffectMB_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
