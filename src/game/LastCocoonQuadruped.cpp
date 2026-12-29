@@ -424,17 +424,17 @@ void LastCocoonQuadruped::vf20() {
 
 void LastCocoonQuadruped::fn_804617A4() {
     if (m58C >= 11 && m58C <= 12) {
-        mC58.mC8 = (int)mC58.mC4;
+        mC58.mC8 = mC58.mC4;
         m1454 = 0;
         m14B8 = m1554;
         mC58.mC4 = m1554;
     } else if (m58C == 13) {
-        mC58.mC8 = (int)mC58.mC4;
+        mC58.mC8 = mC58.mC4;
         m1454 = 0;
         m14B8 = m1574;
         mC58.mC4 = m1574;
     } else if (m58C == 17) {
-        mC58.mC8 = (int)mC58.mC4;
+        mC58.mC8 = mC58.mC4;
         m1454 = 0;
         m14B8 = m15C8;
         mC58.mC4 = m15C8;

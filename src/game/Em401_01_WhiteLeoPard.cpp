@@ -167,7 +167,7 @@ void Em401_01_WhiteLeoPard::vf14() {
 void Em401_01_WhiteLeoPard::fn_8031FAA4() {
     if (lbl_8087F430->fn_80370A78(0x3D) == 0) {
         if (lbl_8087F8A0->mHead->mFlag28) {
-            mC58.mC8 = (int)mC58.mC4;
+            mC58.mC8 = mC58.mC4;
             m1454 = 0;
             mC58.mC4 = lbl_8087F8A0->mHead;
         } else {
@@ -181,11 +181,11 @@ void Em401_01_WhiteLeoPard::fn_8031FAA4() {
             }
         }
         if (lbl_8087F8A0->mHead->mFlag28) {
-            mC58.mC8 = (int)mC58.mC4;
+            mC58.mC8 = mC58.mC4;
             m1454 = 0;
             mC58.mC4 = lbl_8087F8A0->mHead;
         } else if (held != 0) {
-            mC58.mC8 = (int)mC58.mC4;
+            mC58.mC8 = mC58.mC4;
             m1454 = 0;
             mC58.mC4 = held;
         } else {
@@ -193,7 +193,7 @@ void Em401_01_WhiteLeoPard::fn_8031FAA4() {
         }
     }
     lbl_8087F430->mCamera.m834 = 0;
-    if (mC58.mC4 != (CharaTask*)mC58.mC8) {
+    if (mC58.mC4 != mC58.mC8) {
         mRoute.fn_8012539C();
     }
 }

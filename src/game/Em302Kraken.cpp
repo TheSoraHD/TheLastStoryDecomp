@@ -306,7 +306,7 @@ static inline void Idle_unk(Em302Kraken* self, const atn::Vector3& src) {
 }
 void Em302Kraken::vf10() {
     if (m58C != 8) {
-        mC58.mC8 = (int)mC58.mC4;
+        mC58.mC8 = mC58.mC4;
         CharaTask* leader = lbl_8087F8A0->mHead;
         if (leader->mFlag28 && !(leader->m55C == 6 && leader->m560 == 0x11)) {
             m1454 = 0;

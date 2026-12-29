@@ -285,7 +285,7 @@ inline void Em316LastLaser::UpdateColli_unk() {
 // inferred: update: picks the nearest free player, runs the state and casts the laser forward
 void Em316LastLaser::vf10() {
     int state = m58C;
-    mC58.mC8 = (int)mC58.mC4;
+    mC58.mC8 = mC58.mC4;
     if (state - 7U > 2) {
         PickTarget_unk(this);
         m14A8 |= 0x04000000;

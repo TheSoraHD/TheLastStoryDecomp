@@ -535,7 +535,7 @@ void Em309Ghoul::vf20() {
 }
 
 void Em309Ghoul::fn_802FF6C4() {
-    mC58.mC8 = (int)mC58.mC4;
+    mC58.mC8 = mC58.mC4;
     if (fn_80304B40()) {
         m1524++;
     } else {

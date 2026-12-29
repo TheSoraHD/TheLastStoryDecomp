@@ -169,7 +169,7 @@ struct CharaC58_unk {
     int mBC;        // 0xD14: inferred: timer of mode 0 and 4
     int mC0;        // 0xD18 in CharaTask: inferred: nonzero stops chr::ControlRide (0x801C6FE8)
     CharaTask* mC4; // 0xD1C: inferred: another character (its status is read by CharaStatus::fn_8012DB04)
-    int mC8;
+    CharaTask* mC8; // inferred: the previous mC4
     CharaTask* mCC; // 0xD24: inferred: character followed in mode 9
     GimmickCommon* mD0; // 0xD28: inferred: gimmick (its position, vf54, is used by CharaTask::fn_80154488)
     TeamAI_unk* mD4; // 0xD2C: inferred: team of the character (TeamAI_unk::fn_805AE26C); the GameUI ring is
@@ -1176,7 +1176,7 @@ public:
     int mF1C;  // inferred: cleared when chr::ControlRide ends; address of a matrix the character follows (fn_80144710; chr::ControlCaught stores an int)
     atn::Matrix3x4 mF20;
     int mF50; // inferred: set by chr::ControlDraggedStart
-    int mF54; // inferred: set by chr::ControlDraggingStart
+    CharaTask* mF54; // inferred: the dragged character, set by chr::ControlDraggingStart
     int mF58;
     int mF5C;
     atn::Vector3 mF60; // inferred: set to the position by chr::ControlAppearSkelton

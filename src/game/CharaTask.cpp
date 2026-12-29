@@ -4305,7 +4305,7 @@ void CharaTask::fn_80145334() {
         fn_80176E30();
         if (m12C4 > 0) {
             m12C4--;
-            if (mC58.mC4 != (CharaTask*)mC58.mC8) {
+            if (mC58.mC4 != mC58.mC8) {
                 m12C4 = 0;
             }
         }
@@ -10311,7 +10311,7 @@ void CharaTask::Stripped7_unk() {
 }
 
 void CharaTask::fn_80175A38() {
-    CharaTask* other = (CharaTask*)mF54;
+    CharaTask* other = mF54;
     other->mMotion.m34C = 1;
     other->mMotion.mTracks[0].m20 = 1.0f;
     other->mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);

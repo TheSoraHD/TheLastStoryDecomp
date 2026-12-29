@@ -805,7 +805,7 @@ void EnemyQuarkSecond::vf24() {
 void EnemyQuarkSecond::fn_8033C3D8() {
     if (m55C != 6) {
         if (m55C == 7) {
-            if ((CharaTask*)mC58.mC8 != m14B0) {
+            if (mC58.mC8 != m14B0) {
                 fn_8016E970(3);
                 fn_80170A20(m14B0, -1.0f, 0);
             }

@@ -543,7 +543,7 @@ void Em316LaserSphere::fn_803176D0() {
 void Em316LaserSphere::fn_80317EA0() {
     CharaTask* leader = lbl_8087F8A0->mHead;
     if (leader->mFlag28) {
-        mC58.mC8 = (int)mC58.mC4;
+        mC58.mC8 = mC58.mC4;
         m1454 = 0;
         m14B8 = leader;
         mC58.mC4 = leader;

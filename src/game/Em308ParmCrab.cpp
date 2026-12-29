@@ -185,7 +185,7 @@ struct GroundRay_unk {
 // inferred: state machine of the crab (as Em308InvertCrab::vf10)
 void Em308ParmCrab::vf10() {
     CharaTask* target = mC58.mC4;
-    mC58.mC8 = (int)target;
+    mC58.mC8 = target;
     if (m58C == 9) {
         m1454 = 0;
     } else {
@@ -507,7 +507,7 @@ void Em308ParmCrab::fn_802F93F0() {
         !m15BC->mFlag28) {
         fn_802FC2E0(m15BC);
     }
-    if ((unsigned int)m15BC != (unsigned int)mC58.mC8) {
+    if (m15BC != mC58.mC8) {
         fn_8016E970(3);
         m15D4 = m14F4 != 0 ? m14F4->m68 : 90;
         if (fn_802FBE00(m15BC, 6) != 0) {

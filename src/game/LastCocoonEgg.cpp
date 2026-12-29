@@ -671,7 +671,7 @@ void LastCocoonEgg::fn_80455D80() {
 void LastCocoonEgg::fn_80455E20() {
     float best = 0.0f;
     CharaTask* target = 0;
-    mC58.mC8 = (int)mC58.mC4;
+    mC58.mC8 = mC58.mC4;
     for (unsigned int i = 0; i < m19A0.size(); i++) {
         atn::Vector3 d = m19A0[i].m00->mPos - mPos;
         float dist = d.LengthSq_unk();

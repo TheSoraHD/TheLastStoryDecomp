@@ -643,7 +643,7 @@ static inline bool IsTarget_unk(CharaTask* c) {
 
 void Em201ZanGurgFinal::fn_80266FC4() {
     if (m14C0 == 1) {
-        mC58.mC8 = (int)mC58.mC4;
+        mC58.mC8 = mC58.mC4;
         CharaTask* leader = lbl_8087F8A0->mHead;
         CharaTask* yurick = lbl_8087F8A0->fn_8054A33C(3);
         if (leader->mFlag28 || (m1630 != 0 && m1660 == 3)) {

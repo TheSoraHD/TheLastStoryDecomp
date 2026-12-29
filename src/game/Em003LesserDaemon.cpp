@@ -373,7 +373,7 @@ inline void Em003LesserDaemon::ResetAction_unk() {
 void Em003LesserDaemon::vf10() {
     ClearHate_unk(this);
     m14B4 = 0;
-    mC58.mC8 = (int)mC58.mC4;
+    mC58.mC8 = mC58.mC4;
     if (m14DC != 0) {
         m1454 = 0;
         m14B0 = m14DC;
@@ -385,7 +385,7 @@ void Em003LesserDaemon::vf10() {
         m14B0 = lbl_8087F8A0->mHead;
     }
     mC58.mC4 = m14B0;
-    if ((CharaTask*)mC58.mC8 != m14B0) {
+    if (mC58.mC8 != m14B0) {
         m14B4 = 1;
     }
     if (m16C4 == 0 && m16CC >= 0 && lbl_8087F430->fn_80370174(m16CC) == 1) {

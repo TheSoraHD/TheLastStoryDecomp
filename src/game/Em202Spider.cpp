@@ -167,7 +167,7 @@ static inline gs::WarpPoint* FindRouteKey_unk(const int& key) {
 
 void Em202Spider::vf10() {
     atn::Vector3 pos;
-    mC58.mC8 = (int)mC58.mC4; // inferred: previous target (mC8 is an int in the shared header)
+    mC58.mC8 = mC58.mC4; // inferred: previous target (mC8 is an int in the shared header)
     if (m58C == 6 || m58C == 9) {
         m1454 = 0;
     } else if (m14E4 == 0) {

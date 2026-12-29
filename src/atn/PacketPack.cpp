@@ -7815,7 +7815,7 @@ static inline CharaTask* PPTargetOfId_unk(PPManager2_unk* mgr, const PPId_unk* i
 // inferred: target of a character that is not down (the previous one kept in mC8)
 static inline void PPSetTarget_unk(MpCharaRef_unk* ref, const PackedChara_unk* in) {
     if (ref->mChara != 0 && ((BattleCharaTask*)ref->mChara)->m1454 != 1) {
-        ref->mChara->mC58.mC8 = (int)ref->mChara->mC58.mC4;
+        ref->mChara->mC58.mC8 = ref->mChara->mC58.mC4;
         ref->mChara->mC58.mC4 = PPTargetOfId_unk(fn_800F7F90(), &in->m10);
     }
 }

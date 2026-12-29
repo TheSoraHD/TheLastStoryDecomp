@@ -405,7 +405,7 @@ void Em202ForestSpider::vf54() {
 }
 
 void Em202ForestSpider::vfF8() {
-    mC58.mC8 = (int)mC58.mC4;
+    mC58.mC8 = mC58.mC4;
     switch (m58C) {
     case 9:
     case 10:

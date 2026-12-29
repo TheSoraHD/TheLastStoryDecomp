@@ -389,7 +389,7 @@ int Em202MothersSpider::vf4C(void* attacker, HitInfo_unk* hit, int arg, const at
 }
 
 void Em202MothersSpider::vfF8() {
-    mC58.mC8 = (int)mC58.mC4;
+    mC58.mC8 = mC58.mC4;
     if (m58C - 9U <= 2) {
         m1454 = 0;
         m14D4 = m18E8;

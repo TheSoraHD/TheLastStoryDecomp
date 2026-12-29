@@ -84,8 +84,8 @@ public:
     atn::Vector3 m1564;       // inferred: escape point (fn_802F5370)
     InvertList_unk m1570;     // inferred: "BasePoints" (route places)
     int m157C;                // inferred: flags 2 "NormalAttack", 4 "Needle", 8 "Recover"
-    int m1580;
-    int m1584;
+    CharaTask* m1580; // inferred: target
+    CharaTask* m1584;
     CharaTask* m1588;         // inferred: target of the turn (fn_802F62A0)
     int m158C;
     int m1590;

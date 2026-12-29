@@ -294,7 +294,7 @@ void Em315Coffin::vf104() {
         CharaTask* target;
         if (mC58.mC0 == 0 || (target = mC58.mC4) == 0 || target->mC58.mC0 == 0) {
             vf100(6);
-        } else if (target != (CharaTask*)mC58.mC8) {
+        } else if (target != mC58.mC8) {
             vf100(6);
         }
     }

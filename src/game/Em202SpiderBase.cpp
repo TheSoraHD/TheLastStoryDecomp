@@ -152,7 +152,7 @@ int Em202SpiderBase::vf0C() {
 
 void Em202SpiderBase::vf10() {
     atn::Vector3 pos;
-    mC58.mC8 = (int)mC58.mC4; // inferred: previous target (mC8 is an int in the shared header)
+    mC58.mC8 = mC58.mC4; // inferred: previous target (mC8 is an int in the shared header)
     if (m58C == 9) {
         m1454 = 0;
     } else {

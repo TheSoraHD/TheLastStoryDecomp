@@ -325,7 +325,7 @@ void Em206EggMonster::vf10() {
         default:
             if (m55C != 6) {
                 if (m55C == 7) {
-                    if (m1594 != 2 && m1584 != (CharaTask*)mC58.mC8) {
+                    if (m1594 != 2 && m1584 != mC58.mC8) {
                         fn_8016E970(3);
                         fn_80170A20(m1584, -1.0f, 0);
                     }
@@ -786,7 +786,7 @@ atn::Vector3 Em206EggMonster::vf64(int center) {
 
 void Em206EggMonster::fn_802C3EDC() {
     if (m55C == 7) {
-        if (m1594 != 2 && mC58.mC4 != (CharaTask*)mC58.mC8) {
+        if (m1594 != 2 && mC58.mC4 != mC58.mC8) {
             fn_8016E970(3);
             fn_80170A20(m1584, -1.0f, 0);
         }

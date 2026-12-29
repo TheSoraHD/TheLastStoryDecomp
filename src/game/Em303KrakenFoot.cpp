@@ -85,7 +85,7 @@ float Em303KrakenFoot::fn_802E2360() {
 }
 
 void Em303KrakenFoot::fn_802E2468(int value) {
-    m1504 = value;
+    m1504 = (Em302Kraken*)value;
 }
 
 int Em303KrakenFoot::vf0C() {
@@ -245,13 +245,13 @@ void Em303KrakenFoot::vf10() {
         default:
             if (m55C != 6) {
                 if (m55C == 7) {
-                    if (m14C0 == 1 && (CharaTask*)m14CC != mRoute.mTarget) {
+                    if (m14C0 == 1 && m14CC != mRoute.mTarget) {
                         fn_8016E970(3);
                     }
                 } else {
                     switch (m14C0) {
                     case 1:
-                        fn_80170A20((CharaTask*)m14CC, -1.0f, 0);
+                        fn_80170A20(m14CC, -1.0f, 0);
                         break;
                     case 3:
                         if (m14E8 != 0) {
@@ -377,14 +377,14 @@ void Em303KrakenFoot::vf54() {
 // inferred: chooses the target (m14CC): the leader while he is free, else the nearest player (only when
 // m14C0 is 0)
 void Em303KrakenFoot::fn_802E3604() {
-    mC58.mC8 = (int)mC58.mC4;
+    mC58.mC8 = mC58.mC4;
     if (m58C - 8U <= 3) {
         m1454 = 0;
     } else {
         PlayerTask* leader = lbl_8087F8A0->mHead;
         if (leader->mFlag28 && !(leader->m55C == 6 && leader->m560 == 17)) {
             m1454 = 0;
-            m14CC = (int)leader;
+            m14CC = leader;
         } else if (m14C0 == 0) {
             m1454 = 0;
             float best = 1e16f;
@@ -400,13 +400,13 @@ void Em303KrakenFoot::fn_802E3604() {
                     }
                 }
             }
-            m14CC = (int)found;
+            m14CC = found;
         } else {
             m1454 = 1;
-            m14CC = (int)mC58.mC4;
+            m14CC = mC58.mC4;
         }
     }
-    mC58.mC4 = (CharaTask*)m14CC;
+    mC58.mC4 = m14CC;
 }
 
 // inferred: movement along the route; in state 11 it stops near the kraken (m1504)
@@ -422,7 +422,7 @@ void Em303KrakenFoot::fn_802E37DC() {
             rot = v.GetNormalize().ToRotation_unk();
         }
         if (m58C == 11) {
-            CharaTask* kraken = (CharaTask*)m1504;
+            CharaTask* kraken = m1504;
             atn::Vector3 d = kraken->mPos - mPos;
             d.y = 0.0f;
             if (d.Length_unk() < 70.0f) {
@@ -444,7 +444,7 @@ void Em303KrakenFoot::fn_802E3B24() {
     case 0: {
         int idle = 1;
         if (m1504 != 0) {
-            KrakenCommand_unk* action = ((Em302Kraken*)m1504)->fn_802DC8B0();
+            KrakenCommand_unk* action = m1504->fn_802DC8B0();
             if (action != 0) {
                 if (action->mId == 15) {
                     fn_802E554C(action->mValue);
@@ -457,7 +457,7 @@ void Em303KrakenFoot::fn_802E3B24() {
             }
         }
         if (idle && m14BC > 30) {
-            atn::Vector3 d = *((CharaTask*)m14CC)->fn_8013C38C() - mPos;
+            atn::Vector3 d = *(m14CC)->fn_8013C38C() - mPos;
             d.y = 0.0f;
             if (d.Length_unk() < 30.0f) {
                 fn_802E4D6C();
@@ -466,7 +466,7 @@ void Em303KrakenFoot::fn_802E3B24() {
         break;
     }
     case 1: {
-        CharaTask* target = (CharaTask*)m14CC;
+        CharaTask* target = m14CC;
         if (target != 0) {
             float dist = (*target->fn_8013C38C() - mPos).Length_unk();
             switch (m14C4) {
@@ -490,7 +490,7 @@ void Em303KrakenFoot::fn_802E3B24() {
                 break;
             case 8:
                 if (dist < m14E4) {
-                    fn_802E3E38(m14CC);
+                    fn_802E3E38((int)m14CC);
                     m14C0 = 2;
                 }
                 break;
@@ -542,7 +542,7 @@ void Em303KrakenFoot::fn_802E3E38(int arg) {
         m58C = 8;
         fn_8016E970(3);
         StartMotion_unk(mMotion, 0x13F, 0, 1);
-        m14CC = arg;
+        m14CC = (CharaTask*)arg;
         m14D0 = 0;
     }
 }
@@ -593,7 +593,7 @@ inline bool IsPlayer_unk(CharaTask* c) {
 // non-const inline (CharaTask::IsPlayer is const and reloads mType); the release is written out (as in
 // fn_802E470C) and the back direction is the negation of a turned front vector (stack slots of the original)
 void Em303KrakenFoot::fn_802E3EE8() {
-    CharaTask* target = (CharaTask*)m14CC;
+    CharaTask* target = m14CC;
     atn::Vector3 d;
     float z = target->mPos.z - mPos.z;
     d.x = target->mPos.x - mPos.x;
@@ -601,7 +601,7 @@ void Em303KrakenFoot::fn_802E3EE8() {
     d.y = 0.0f;
     float y = d.ToRotationZ_unk().y;
     if (m14D0 == 0 && mMotion.mTracks[0].m08 >= 22.0f) {
-        CharaTask* c = (CharaTask*)m14CC;
+        CharaTask* c = m14CC;
         int ok = 1;
         mRot.y = y;
         float dist = 1e16f;
@@ -619,7 +619,7 @@ void Em303KrakenFoot::fn_802E3EE8() {
             ok = 0;
         }
         if (ok) {
-            m14D0 = (CharaTask*)m14CC;
+            m14D0 = m14CC;
             if (m14D0 != 0) {
                 if (m14D4 != 0) {
                     m14D0->fn_801595BC((int)m14D4, 30, 0x1D8, -1);
@@ -683,12 +683,12 @@ void Em303KrakenFoot::fn_802E470C() {
     }
     if (!(m14D0 != 0 && m14D0->CanAct_unk() && m14D0->m55C == 6 && m14D0->m560 == 17)) {
         if (m14D0->mType == 0 && !m14D0->mStatus.IsState_unk(0x20)) {
-            Em302Kraken* kraken = (Em302Kraken*)m1504;
+            Em302Kraken* kraken = m1504;
             atn::Vector3 d = kraken->mPos - mPos;
             d.y = 0.0f;
             if (kraken->m14B8 == 1) {
                 kraken->fn_802DC5B4((int)this);
-                m14D0->fn_8016C4D8(m1504, atn::Vector3(mPos));
+                m14D0->fn_8016C4D8((int)m1504, atn::Vector3(mPos));
                 SetState_unk(10);
                 PlayMotion_unk(0x14A);
                 Drop_unk();
@@ -704,7 +704,7 @@ void Em303KrakenFoot::fn_802E470C() {
             Drop_unk();
         }
     } else {
-        CharaTask* kraken = (CharaTask*)m1504;
+        CharaTask* kraken = m1504;
         atn::Vector3 d = kraken->mPos - mPos;
         d.y = 0.0f;
         float dist = d.Length_unk() - 70.0f;
@@ -736,7 +736,7 @@ void Em303KrakenFoot::fn_802E470C() {
 void Em303KrakenFoot::fn_802E4D6C() {
     SetState_unk(12);
     PlayMotion_unk(0x142);
-    CharaTask* target = (CharaTask*)m14CC;
+    CharaTask* target = m14CC;
     atn::Vector3 d;
     float z = target->mPos.z - mPos.z;
     d.x = target->mPos.x - mPos.x;
@@ -751,7 +751,7 @@ void Em303KrakenFoot::fn_802E4D6C() {
 void Em303KrakenFoot::fn_802E500C() {
     SetState_unk(13);
     PlayMotion_unk(0x14D);
-    CharaTask* target = (CharaTask*)m14CC;
+    CharaTask* target = m14CC;
     atn::Vector3 d;
     float z = target->mPos.z - mPos.z;
     d.x = target->mPos.x - mPos.x;
@@ -766,7 +766,7 @@ void Em303KrakenFoot::fn_802E500C() {
 void Em303KrakenFoot::fn_802E52AC() {
     SetState_unk(14);
     PlayMotion_unk(0x145);
-    CharaTask* target = (CharaTask*)m14CC;
+    CharaTask* target = m14CC;
     atn::Vector3 d;
     float z = target->mPos.z - mPos.z;
     d.x = target->mPos.x - mPos.x;

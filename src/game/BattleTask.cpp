@@ -4565,7 +4565,7 @@ void BattleTask::fn_80103600(CharaTask* chara) {
         }
     }
     CharaTask* current = chara->mC58.mC4;
-    chara->mC58.mC8 = (int)current;
+    chara->mC58.mC8 = current;
     // inferred: only the characters in battle mode choose a target (BattleCharaTask::m1454)
     if (((BattleCharaTask*)chara)->m1454 != 1) {
         return;
