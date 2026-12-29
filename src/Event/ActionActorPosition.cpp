@@ -1029,9 +1029,9 @@ int ActionActorEyes::vf0C(Action* arg, int phase) {
         Section* section = arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
         Actor* actor = manager->FindActor_unk(section->m10);
-        float speed = arg->m18 > 0 ? 1.0f / arg->m18 : 1.0f; // codegen: never read (dead test in the original)
+        float speed = arg->m18 > 0 ? 1.0f / arg->m18 : 1.0f; // inferred: never read (dead test in the original)
         int length = arg->m18;
-        // codegen: target and node read and unused (as in fn_80553A74): the original keeps the dead test of
+        // inferred: target and node read and unused (as in fn_80553A74): the original keeps the dead test of
         // the parameter count for parameter 1
         Actor* target = FindInList_unk(manager, arg->GetParam_unk(0)->m04.i);
         int node = arg->GetParam_unk(1)->m04.i;
@@ -1502,7 +1502,7 @@ int ActionActorSetting::fn_80557E00(int kind, const char* name) {
     return 0;
 }
 
-// codegen: the earring bones that the setting moves for the model kind (auto-inlined into fn_80557F84; the
+// inferred: the earring bones that the setting moves for the model kind (auto-inlined into fn_80557F84; the
 // linker drops the copy, which keeps its names before "pc101" in the pool); name invented
 int IsEarringBone_unk(int kind, const char* node) {
     int on;
@@ -1525,7 +1525,7 @@ int IsEarringBone_unk(int kind, const char* node) {
     return on;
 }
 
-// codegen: the waist bones that the setting moves for the model kind (auto-inlined into fn_80557F84; the
+// inferred: the waist bones that the setting moves for the model kind (auto-inlined into fn_80557F84; the
 // linker drops the copy, which keeps its names before "pc101" in the pool); name invented
 int IsWaistBone_unk(int kind, const char* node) {
     int on;
@@ -1549,7 +1549,7 @@ int IsWaistBone_unk(int kind, const char* node) {
     return on;
 }
 
-// codegen: the bust bones that the setting moves for the model kind (auto-inlined into fn_80557F84; the
+// inferred: the bust bones that the setting moves for the model kind (auto-inlined into fn_80557F84; the
 // linker drops the copy, which keeps its names before "pc101" in the pool); name invented
 int IsBustBone_unk(int kind, const char* node) {
     int on;

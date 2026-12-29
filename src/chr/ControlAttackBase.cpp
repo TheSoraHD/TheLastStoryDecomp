@@ -967,7 +967,7 @@ int ControlSwapAttack::vf0C() {
         atn::Vector3 pos = chara->mPos;
         atn::Vector3 crot = chara->mRot;
         atn::Vector3 vel = chara->m574;
-        atn::Vector3 rot2 = crot;  // codegen: copy that the original never reads (its stores are in the asm)
+        atn::Vector3 rot2 = crot;  // inferred: copy that the original never reads (its stores are in the asm)
         if (mTime <= 19.0f) {
             pos.y += 0.47368422f;
             vel.y = 0.0f;

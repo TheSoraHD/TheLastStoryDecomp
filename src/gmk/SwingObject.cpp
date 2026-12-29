@@ -30,7 +30,7 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: node chunk passed to the node callback (only the hash is read)
 
 
-// codegen: path of a gimmick file. @stringBase0 starts with this literal (followed by an extra
+// inferred: path of a gimmick file. @stringBase0 starts with this literal (followed by an extra
 // zero byte) before the literals of LoadSwing_unk, so a function placed before it used it and was
 // removed by the linker; the swinging map parts (fn_803FFD10) use the same literal. Name invented.
 void SwingPath_unk(char* buf, int id) {
@@ -99,7 +99,7 @@ static void LoadSwing_unk(const char* data, int size, gmk::SwingParam_unk* param
     }
 }
 
-// codegen: not inline: MWCC inlines it into vf0C and the linker removes its own copy; compiled here, its
+// inferred: not inline: MWCC inlines it into vf0C and the linker removes its own copy; compiled here, its
 // 0.0f and 1.0f are the first constants of the .sdata2 of the unit, as in the original (name invented)
 void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
@@ -155,7 +155,7 @@ inline void UpdateSwing_unk(gmk::SwingCore_unk* core) {
     core->mTime += param->mSpeed + (param->mWindPower + core->mWind) / (300.0f - 2.0f * param->mWindPower);
 }
 
-// codegen: update of a swing that the game never calls (the linker removes it); its constants are
+// inferred: update of a swing that the game never calls (the linker removes it); its constants are
 // created before those of the callers of UpdateSwing_unk, which is the .sdata2 order of the original.
 // Name invented.
 void SwingUpdate_unk(gmk::SwingCore_unk* core) {

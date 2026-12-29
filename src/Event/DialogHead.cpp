@@ -204,7 +204,7 @@ void DialogHead::vf10() {
     mMotion.fn_80097E80(1);
     mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
     fn_80148B38(1.0f);
-    // codegen: the original keeps the dead `lwz m524; cmpwi` of a first choice of the mode, overwritten
+    // inferred: the original keeps the dead `lwz m524; cmpwi` of a first choice of the mode, overwritten
     // below (dead stores, approved 2026-12-12)
     int mode = 4;
     if (m524 != 0) {

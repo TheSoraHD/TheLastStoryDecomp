@@ -424,7 +424,7 @@ __declspec(noinline) void DebugInfoTable_unk::fn_80220168(const DebugInfoColumnD
     m14 = rows;
 }
 
-// codegen: a function without callers here that the linker drops (its first user of "" is unknown): it puts
+// inferred: a function without callers here that the linker drops (its first user of "" is unknown): it puts
 // the "" after "vector length error" in @stringBase0, before the strings of the pages, as in the original.
 // Name invented.
 const char* EmptyText_unk() {

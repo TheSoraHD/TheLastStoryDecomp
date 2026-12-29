@@ -786,7 +786,7 @@ void Manager::fn_8047E528() {
 }
 
 
-// codegen: adds a sequence that is not there yet. Nothing calls it, so the linker drops it, but the
+// inferred: adds a sequence that is not there yet. Nothing calls it, so the linker drops it, but the
 // original has it here: its weak copy of Sequence::GetId_unk (0x8047E5D4) is emitted before
 // fn_8047E5DC and its "vector length error" is in the string pool before "event2/%s.event". Body
 // invented from those two traces.

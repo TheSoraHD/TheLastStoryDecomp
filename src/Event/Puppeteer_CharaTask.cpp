@@ -37,7 +37,7 @@ struct ActorColors_unk {
 #include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
 
-// codegen: never called (the linker removes it): its direct uses make reserve and do_replace come out behind ~basic_string and in
+// inferred: never called (the linker removes it): its direct uses make reserve and do_replace come out behind ~basic_string and in
 // front of ~__vec_split_unk<int> (0x80013D60-0x800142C4). Name invented.
 void AppendName_unk(std::string& s, const char* p) {
     s.reserve(16);
@@ -1654,7 +1654,7 @@ MtxPtr Actor::fn_80012AC4(unsigned int node) const {
     return 0;
 }
 
-// codegen: never called (the linker removes it): first use of `+=` (weak copy 0x80012C88, behind fn_80012AC4). Name invented.
+// inferred: never called (the linker removes it): first use of `+=` (weak copy 0x80012C88, behind fn_80012AC4). Name invented.
 void Actor::Offset_unk(const atn::Vector3& v) {
     mC4 += v;
 }

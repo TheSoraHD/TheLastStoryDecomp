@@ -172,7 +172,7 @@ int Lemon::vf40(GimmickMsg_unk* msg) {
 static inline atn::Vector3 Scale_unk(const atn::Vector3& a, float s) { return a * s; }
 static inline atn::Vector3 Neg_unk(const atn::Vector3& a) { return atn::Vector3(-a.x, -a.y, -a.z); }
 
-// codegen: `seg` is never read: the original fills it (0xA8 and 0xB4 of the stack, 0x80416004-0x80416030)
+// inferred: `seg` is never read: the original fills it (0xA8 and 0xB4 of the stack, 0x80416004-0x80416030)
 void Lemon::fn_80415F6C() {
     if (m54 != 2) {
         return;
@@ -216,7 +216,7 @@ int Lemon::fn_80416268(atn::ColliResult_unk* out, const atn::Vector3* pos, const
     atn::Vector3 v = *vel;
     sphere.mCenter = *pos;
     sphere.mRadius = radius;
-    // codegen: never read; the original keeps its three dead stores (0.0f in 0x98, 1.0f in 0x0C, 0.0f in 0x1C of the stack)
+    // inferred: never read; the original keeps its three dead stores (0.0f in 0x98, 1.0f in 0x0C, 0.0f in 0x1C of the stack)
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
     if (v.LengthSq_unk() > 0.25f * (radius * radius)) {
         atn::ColliResult_unk res;

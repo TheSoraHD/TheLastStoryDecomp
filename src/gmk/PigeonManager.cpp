@@ -33,7 +33,7 @@ Pigeon_unk::Pigeon_unk()
 
 Pigeon_unk::~Pigeon_unk() {}
 
-// codegen: not inline in the original (always inlined, and the linker drops the copy): its 6.0f is in the
+// inferred: not inline in the original (always inlined, and the linker drops the copy): its 6.0f is in the
 // pool before the constants of the functions below
 Pigeon_unk* PigeonManager::FindNear_unk(const atn::Vector3& at) {
     atn::Vector3 pos = at;

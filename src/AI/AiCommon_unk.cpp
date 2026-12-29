@@ -50,16 +50,11 @@ extern "C" int fn_8001A444(int index) {
     return 0;
 }
 
-// inferred: accessor of the list (it is reloaded for every element)
-static inline TeamAI_unk* GetList_unk() {
-    return lbl_8087EE64;
-}
-
 // codegen: the original reloads lbl_8087EE64 inside the copy loop; only a volatile read of the
 // pointer in the body reproduces it (the loop condition alone keeps the plain load)
 extern "C" void fn_8001A464(CharaTask** list) {
     int i;
-    for (i = 0; i < GetList_unk()->mNumMembers && i < 16; i++) {
+    for (i = 0; i < lbl_8087EE64->mNumMembers && i < 16; i++) {
         list[i] = (*(TeamAI_unk* volatile*)&lbl_8087EE64)->mMembers[i];
     }
     for (; i < 16; i++) {
@@ -208,7 +203,7 @@ extern "C" float fn_8001ADE8(int id, CharaTask* chara) {
     return dist;
 }
 
-// codegen: distance from the character to a point, -1.0f without one of them. Nothing calls it
+// inferred: distance from the character to a point, -1.0f without one of them. Nothing calls it
 // and the linker removes it; only its -1.0f stays in .sdata2 (the original has it after the
 // literals of fn_8001AC54 and before the 1.5f of fn_8001AEDC)
 extern "C" float AiDistToPos_unk(CharaTask* chara, const atn::Vector3* pos) {

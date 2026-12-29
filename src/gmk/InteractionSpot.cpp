@@ -169,7 +169,7 @@ void InteractionSpot::vf10() {
 
 // inferred: picks the farthest free NPC (between 50 and 150 units) that can walk to the nearer spot
 // and faces it
-// codegen: length of the forward vector (z), through a normal function that fn_8042917C inlines and the linker
+// inferred: length of the forward vector (z), through a normal function that fn_8042917C inlines and the linker
 // drops: its 1.0f is in .sdata2 (0x8088670C) in front of the 2500.0f that fn_8042917C uses first; name invented
 float FrontZ_unk() {
     return 1.0f;

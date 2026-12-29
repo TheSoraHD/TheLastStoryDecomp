@@ -447,7 +447,7 @@ int ActionCheck::vf08(Action* arg) {
         d1.z = 0.0f;
         float size = d1.Length_unk();
         atn::Vector3 d2 = center - bottom;
-        d1.z = 0.0f; // codegen: slip of the original for d2.z (0x8055E92C writes 0.0f to d1.z again, nobody reads it)
+        d1.z = 0.0f; // inferred: slip of the original for d2.z (0x8055E92C writes 0.0f to d1.z again, nobody reads it)
         if (size > d2.Length_unk()) {
             size = d2.Length_unk();
         }

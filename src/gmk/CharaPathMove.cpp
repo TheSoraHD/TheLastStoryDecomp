@@ -258,7 +258,7 @@ int CharaPathMove::vf60() {
 
 } // namespace gmk
 
-// codegen: function without callers that the linker removes: in the original the .sdata2 of the file has the 1.0f
+// inferred: function without callers that the linker removes: in the original the .sdata2 of the file has the 1.0f
 // used by PathChara_unk::fn_8043E770 before the constants of CharaPathMove::vf6C; it recreates that order (name
 // and body invented, as LayerOcclusionPool_unk of atn/LayerOcclusionCPU.cpp)
 extern "C" float CharaPathMovePool_unk() {

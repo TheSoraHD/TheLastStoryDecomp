@@ -3606,7 +3606,7 @@ int AI::Script::AI_em_scout::vf40() {
     return -1;
 }
 
-// codegen: reports that no hiding point was found (shared by the vf24 of em_scout, em_type106 and
+// inferred: reports that no hiding point was found (shared by the vf24 of em_scout, em_type106 and
 // fr_runaway). Not inline: MWCC inlines it into them and the linker removes its own copy; compiled
 // here, its message comes after the script names and before the one of em_scout::vf2C in the string
 // pool, as in the original (name invented)

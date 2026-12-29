@@ -104,7 +104,7 @@ inline vector<atn::Vector3>::vector(const vector<atn::Vector3>& x) {
 // of an event. One TU with the inline virtuals of Event::StringData/DummyData (0x805430E8) and the
 // template instances emitted after them (vector growth, DataList_unk::SetOwner_unk...).
 #include "Event/Sequence.h"
-// codegen: never called (the linker removes it): storage of the lists of the sequence; the messages of
+// inferred: never called (the linker removes it): storage of the lists of the sequence; the messages of
 // std::vector<T>::__allocate of the lists of data are in the .data of this file in the original (0x80794480-0x807945E9), in
 // the order of the members mB8 to m184, and no function that is left uses those of mC4 to m144. Names invented.
 namespace Event {
@@ -1476,7 +1476,7 @@ T* DataList_unk<T>::Add_unk(const char* name, int arg) {
     return &this->back();
 }
 
-// codegen: never called (the linker removes it): makes room for `n` more paths; it emits here the weak copies of the
+// inferred: never called (the linker removes it): makes room for `n` more paths; it emits here the weak copies of the
 // reallocation of vector<Path> that the original keeps in this file (0x80544748, 0x80545290, 0x805455CC,
 // 0x80545B90) and that Event/EventParser_unk.cpp calls. It appends nothing: the copies that append (0x8057DB14,
 // 0x8057DC38, 0x8057E274) are in Event/EventParser_unk.cpp in the original
@@ -1486,7 +1486,7 @@ T* DataList_unk<T>::AddSlow_unk(const char*, int n) {
     return this->mData;
 }
 
-// codegen: never called (the linker removes it): see AllocLists_unk
+// inferred: never called (the linker removes it): see AllocLists_unk
 void GrowPaths_unk(Sequence* seq, int n) { seq->m154.AddSlow_unk("", n); }
 
 } // namespace Event

@@ -460,7 +460,7 @@ void DropItem::vf14() {
     const atn::Camera& cam = lbl_8087F430->mCamera.mCamera;
     (m6C - cam.mPos).Length_unk();
     atn::Vector3 pos(m6C.x + m184.x, m6C.y + m184.y, m6C.z + m184.z);
-    // codegen: rotation of the prompt towards the camera, never read: three dead stores of the original (0.0f in 0x38 and
+    // inferred: rotation of the prompt towards the camera, never read: three dead stores of the original (0.0f in 0x38 and
     // 0x1C, the rotation y of the camera in 0x0C of the stack; 0x8040A570-0x8040A578)
     atn::Vector3 rot;
     float zero = 0.0f;

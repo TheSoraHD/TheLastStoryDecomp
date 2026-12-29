@@ -620,7 +620,7 @@ void gmk::WindyItem::fn_80439574(WindySlot_unk* slot) {
     mActive++;
 }
 
-// codegen: sets the pitch of a sound, 2 at most. A normal function inlined in fn_8043A08C (the linker drops its own
+// inferred: sets the pitch of a sound, 2 at most. A normal function inlined in fn_8043A08C (the linker drops its own
 // copy): its 2.0f (0x8088694C) comes in front of the 1.122462f of the loop (0x80886950)
 void SetPitch_unk(atn::SoundRef& sound, float pitch) {
     sound.fn_800CB688(pitch < 2.0f ? pitch : 2.0f, 0);
