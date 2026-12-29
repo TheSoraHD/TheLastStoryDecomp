@@ -389,14 +389,6 @@ void QuadrupedTask::vf34(const atn::Vector3& rot, int arg, float a, float b) {
     fn_80567968(rot, 0, a, m568 * b);
 }
 
-// inferred: the ground test of the move (attribute 0x1A of the polygon hit); name invented
-inline bool QuadIsLanded_unk(const atn::ColliResult_unk& result) {
-    bool landed = false;
-    if (result.m34 != 0 && result.m34->mId == 0x1A) {
-        landed = true;
-    }
-    return landed;
-}
 // inferred: flag test of the character parameters (as CharaParam_unk::fn_801404E0, inlined here); name
 // invented
 inline bool QuadHasFlag_unk(const CharaParam_unk& param, unsigned int flag) {
@@ -508,7 +500,7 @@ void QuadrupedTask::fn_80567968(const atn::Vector3& target, int arg, float speed
     if (hit != 0 && oldPos.y - pos.y < 0.95f * -move.y) {
         move.y = 0.0f;
     }
-    mFlag3 = QuadIsLanded_unk(result);
+    mFlag3 = BeastIsLanded_unk(result);
     float lean = 0.0f;
     atn::Vector3 vel(move + (pos - oldPos));
     if (vel.LengthSq_unk() > 0.001f && speed > 0.001f) {

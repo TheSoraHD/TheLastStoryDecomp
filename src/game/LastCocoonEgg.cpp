@@ -896,25 +896,11 @@ void LastCocoonEgg::fn_80456F94() {
 }
 
 
-// inferred: rot = rotation(r) y, x, z, and self = self * that rotation (names invented)
-static inline atn::Matrix3x4& EggRotYXZ_unk(atn::Matrix3x4& rot, const atn::Vector3& r) {
-    rot.SetIdentity();
-    if (0.0f != r.y) {
-        atn::Matrix3x4::RotateAxis_unk(rot, 'y', r.y);
-    }
-    if (0.0f != r.x) {
-        atn::Matrix3x4::RotateAxis_unk(rot, 'x', r.x);
-    }
-    if (0.0f != r.z) {
-        atn::Matrix3x4::RotateAxis_unk(rot, 'z', r.z);
-    }
-    return rot;
-}
 
 static inline void EggTurn_unk(atn::Matrix3x4& self, const atn::Vector3& r) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 rot;
-    PSMTXConcat(self.m, EggRotYXZ_unk(rot, r).m, t.m);
+    PSMTXConcat(self.m, SetRotYXZ_unk(rot, r).m, t.m);
     self = t;
 }
 

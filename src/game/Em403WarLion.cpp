@@ -458,14 +458,6 @@ void Em403WarLion::fn_803241E8() {
     fn_80324A38(rot, 0, a, b);
 }
 
-// inferred: the ground test of the move (attribute 0x1A of the polygon hit); name invented
-inline bool WarLionIsLanded_unk(const atn::ColliResult_unk& result) {
-    bool landed = false;
-    if (result.m34 != 0 && result.m34->mId == 0x1A) {
-        landed = true;
-    }
-    return landed;
-}
 // inferred: moves the war lion towards the rotation `target` (own version of CharaTask::fn_8013CB68)
 void Em403WarLion::fn_80324A38(const atn::Vector3& target, int arg, float speed, float rate) {
     atn::Vector3 pos(mPos);
@@ -563,7 +555,7 @@ void Em403WarLion::fn_80324A38(const atn::Vector3& target, int arg, float speed,
     if (hit != 0 && oldPos.y - pos.y < 0.95f * -move.y) {
         move.y = 0.0f;
     }
-    mFlag3 = WarLionIsLanded_unk(result);
+    mFlag3 = BeastIsLanded_unk(result);
     float lean = 0.0f;
     atn::Vector3 vel(move + (pos - oldPos));
     if (vel.LengthSq_unk() > 0.001f && speed > 0.001f) {
@@ -749,22 +741,7 @@ void Em403WarLion::vf20() {
     m1498 = 5.0f;
 }
 
-// codegen: helpers of game/Em204Mulue.cpp (not decompiled): angle wrap to [-180, 180] and radians to
-// degrees. Weak copies: fn_803267E8 (over the inline budget) calls them out of line, so their constants
-// are pooled right after its own.
-extern "C" inline float fn_802A7910(float deg) {
-    float d = fmod(deg, 360.0);
-    if (d > 180.0f) {
-        d -= 360.0f;
-    }
-    if (d < -180.0f) {
-        d += 360.0f;
-    }
-    return d;
-}
-extern "C" inline float fn_802A7964(float rad) {
-    return 57.295776f * rad;
-}
+#include "game/AngleDeg_unk.h"
 // codegen: stripped helper (only its constant -100 remains in .sdata2 right after 57.295776f); body and
 // name invented: what matters is the order of its literal
 extern "C" inline float WarLionStripped1_unk(float y) {

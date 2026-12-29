@@ -1008,14 +1008,6 @@ void LastCocoonImago::vfEC() {
 }
 
 #include "atn/Xsca_unk.h"
-// codegen: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
-// invented)
-static inline void ImagoTurn_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    Mtx t;
-    atn::Matrix3x4 rot;
-    PSMTXConcat(m.m, MakeRotYXZ_unk(rot, r).m, t);
-    __MtxCopy(m.m, t);
-}
 
 // inferred: mode 12: the camera follows the xsca curves "cm000_em206_00" around the imago until the motion ends
 // (then the capsules are disabled), effects and sounds at fixed frames, and from frame 200 the field camera
@@ -1028,7 +1020,7 @@ void LastCocoonImago::fn_8045D3A4() {
     curve->fn_805BF410(mMotion.mTracks[0].m08, &target.x, 7, 8, 9);
     atn::Matrix3x4 m;
     PSMTXTrans(m.m, mPos.x, mPos.y, mPos.z);
-    ImagoTurn_unk(m, atn::Vector3(0.0f, mRot.y, 0.0f));
+    TurnMtxYXZ_unk(m, atn::Vector3(0.0f, mRot.y, 0.0f));
     PSMTXMultVec(m.m, &eye, &eye);
     PSMTXMultVec(m.m, &target, &target);
     atn::Camera camera(GameCam_unk(lbl_8087F430));

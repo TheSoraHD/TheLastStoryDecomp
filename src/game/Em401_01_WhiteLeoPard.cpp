@@ -442,14 +442,6 @@ void Em401_01_WhiteLeoPard::vf34(const atn::Vector3& rot, int arg, float a, floa
     fn_803209E0(rot, 0, a, m568 * b);
 }
 
-// inferred: the ground test of the move (attribute 0x1A of the polygon hit); name invented
-inline bool WLPIsLanded_unk(const atn::ColliResult_unk& result) {
-    bool landed = false;
-    if (result.m34 != 0 && result.m34->mId == 0x1A) {
-        landed = true;
-    }
-    return landed;
-}
 // inferred: moves the leopard towards the rotation `target` (as Em403WarLion::fn_80324A38, plus the push
 // forward of the first 24 frames of the attack)
 void Em401_01_WhiteLeoPard::fn_803209E0(const atn::Vector3& target, int arg, float speed, float rate) {
@@ -553,7 +545,7 @@ void Em401_01_WhiteLeoPard::fn_803209E0(const atn::Vector3& target, int arg, flo
     if (hit != 0 && oldPos.y - pos.y < 0.95f * -move.y) {
         move.y = 0.0f;
     }
-    mFlag3 = WLPIsLanded_unk(result);
+    mFlag3 = BeastIsLanded_unk(result);
     float lean = 0.0f;
     atn::Vector3 vel(move + (pos - oldPos));
     if (vel.LengthSq_unk() > 0.001f && speed > 0.001f) {

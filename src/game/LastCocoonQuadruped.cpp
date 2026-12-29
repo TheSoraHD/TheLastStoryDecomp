@@ -737,21 +737,7 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* mtx, const atn::NodeChunk&
 }
 
 extern "C" GimmickManager* fn_80279790();                // inferred: GimmickManager::instance_
-// codegen: radians to degrees and wrap to [-180, 180] (as in game/Em204MulueMp.cpp; called out of line here: the
-// linker drops these copies, but their constants keep their place in .sdata2)
-extern "C" inline float fn_802A7964(float rad) {
-    return 57.295776f * rad;
-}
-extern "C" inline float fn_802A7910(float deg) {
-    float d = fmod(deg, 360.0);
-    if (d > 180.0f) {
-        d -= 360.0f;
-    }
-    if (d < -180.0f) {
-        d += 360.0f;
-    }
-    return d;
-}
+#include "game/AngleDeg_unk.h"
 ColliManager_unk* fn_801404F8();                     // inferred: collision world
 
 void LastCocoonQuadruped::fn_80463174() {

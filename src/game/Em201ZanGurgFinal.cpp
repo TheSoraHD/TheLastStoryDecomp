@@ -1655,20 +1655,6 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
 // inferred: smaller of two values, as a macro (name invented)
 #define MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
 
-// inferred: m = rot_y * rot_x * rot_z (shield in flight)
-static inline atn::Matrix3x4& SetRotYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
-    }
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
-    }
-    return m;
-}
 static inline void MulRotYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 r;

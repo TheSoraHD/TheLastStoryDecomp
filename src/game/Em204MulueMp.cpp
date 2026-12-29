@@ -33,21 +33,7 @@
 #include "game/EnemySteps_unk.h"
 #include "game/SpecialEnemyBase.h"
 
-// codegen: helpers of game/Em204Mulue.cpp (angle wrap to [-180, 180] and radians to degrees), called
-// out of line from fn_802B6F80
-extern "C" inline float fn_802A7910(float deg) {
-    float d = fmod(deg, 360.0);
-    if (d > 180.0f) {
-        d -= 360.0f;
-    }
-    if (d < -180.0f) {
-        d += 360.0f;
-    }
-    return d;
-}
-extern "C" inline float fn_802A7964(float rad) {
-    return 57.295776f * rad;
-}
+#include "game/AngleDeg_unk.h"
 
 // inferred: colors of the materials per mode (normal, fire, ice; filled by the static initializer)
 MulueMpMaterial_unk lbl_807860A0[6] = {

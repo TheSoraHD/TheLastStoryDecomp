@@ -192,4 +192,27 @@ static inline atn::Matrix3x4& MakeRotYXZ_unk(atn::Matrix3x4& rot, const atn::Vec
     return rot;
 }
 
+// inferred: rotation matrix of the angles of `rot`, y, x and z
+static inline atn::Matrix3x4& SetRotYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+    m.SetIdentity();
+    if (0.0f != rot.y) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
+    }
+    if (0.0f != rot.x) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
+    }
+    if (0.0f != rot.z) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
+    }
+    return m;
+}
+
+// codegen: `m` turned by the angles of `r`, y, x and z (one more inline level: stack order)
+static inline void TurnMtxYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+    Mtx t;
+    atn::Matrix3x4 rot;
+    PSMTXConcat(m.m, MakeRotYXZ_unk(rot, r).m, t);
+    __MtxCopy(m.m, t);
+}
+
 #endif

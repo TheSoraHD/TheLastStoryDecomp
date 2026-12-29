@@ -1403,14 +1403,6 @@ void EnemyQuarkStand::fn_8034DA0C() {
     }
 }
 
-// codegen: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
-// invented)
-static inline void QuarkTurn_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    Mtx t;
-    atn::Matrix3x4 rot;
-    PSMTXConcat(m.m, MakeRotYXZ_unk(rot, r).m, t);
-    __MtxCopy(m.m, t);
-}
 // inferred: accessors of the frame of a track and of the end of the curves (names invented)
 static inline float FrameOf_unk(const atn::Model* model, int track) {
     return model->mTracks[track].m08;
@@ -1454,7 +1446,7 @@ void EnemyQuarkStand::fn_8034DE90() {
         }
         atn::Matrix3x4 m;
         PSMTXTrans(m.m, base->x, base->y, base->z);
-        QuarkTurn_unk(m, atn::Vector3(0.0f, mRot.y, 0.0f));
+        TurnMtxYXZ_unk(m, atn::Vector3(0.0f, mRot.y, 0.0f));
         PSMTXMultVec(m.m, &eye, &eye);
         PSMTXMultVec(m.m, &target, &target);
         Camera_unk camera(GameCam_unk(lbl_8087F430));

@@ -66,21 +66,7 @@ struct MulueShot_unk : public BulletShot_unk {
     }
 };
 
-// codegen: angle helpers (names invented; out of line copies right after fn_802A74A4, also used by
-// game/Em403WarLion.cpp): wrap to [-180, 180] and radians to degrees
-extern "C" inline float fn_802A7910(float deg) {
-    float d = fmod(deg, 360.0);
-    if (d > 180.0f) {
-        d -= 360.0f;
-    }
-    if (d < -180.0f) {
-        d += 360.0f;
-    }
-    return d;
-}
-extern "C" inline float fn_802A7964(float rad) {
-    return 57.295776f * rad;
-}
+#include "game/AngleDeg_unk.h"
 
 // inferred: starts state `state` (names invented)
 inline void Em204Mulue::SetState_unk(int state) {
