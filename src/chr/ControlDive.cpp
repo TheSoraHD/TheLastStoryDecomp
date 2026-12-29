@@ -9,6 +9,7 @@
 #include "game/Input_unk.h"
 #include "game/BattleTask.h"
 #include <stdlib.h>
+#include "game/CharaPos_unk.h"
 
 
 // inferred: nearest route point (stored in RouteWalker_unk::mDestPoint)
@@ -47,10 +48,6 @@ inline void LeaveLedge_unk(CharaTask* chara) {
     }
 }
 
-// inferred: weak copy 0x8013C38C (address of the position), inlined here
-inline atn::Vector3* CharaTask::fn_8013C38C() {
-    return &mPos;
-}
 
 namespace chr {
 

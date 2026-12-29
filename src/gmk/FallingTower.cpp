@@ -10,6 +10,7 @@
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
+#include "gmk/GimmickMath_unk.h"
 
 // inferred: limits of the wave blend factor (.sdata; the zero needs explicit_zero_data, approved 2026-11-19 for the
 // units that need it to link)
@@ -24,12 +25,6 @@ static inline void CopyString_unk(char* dst, const char* src) {
     if (src != dst) {
         memcpy(dst, src, strlen(src) + 1);
     }
-}
-// inferred: translation matrix by value (name invented)
-static inline atn::Matrix3x4 TransMtx_unk(const atn::Vector3& v) {
-    atn::Matrix3x4 m;
-    PSMTXTrans(m.m, v.x, v.y, v.z);
-    return m;
 }
 
 namespace gmk {

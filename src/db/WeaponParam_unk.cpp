@@ -10,6 +10,7 @@
 #include <boost/tokenizer.hpp>
 #include "game/GameTask.h"
 #include "atn/Util_unk.h"
+#include "db/ParseUtil_unk.h"
 
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
@@ -30,15 +31,6 @@ extern "C" void fn_8020689C();
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer_unk;
 
-// inferred: index of a name in a table, 0 if not found
-static inline int FindName_unk(const char* name, const char* const* table, int count) {
-    for (int i = 0; i < count; i++) {
-        if (strcmp(name, table[i]) == 0) {
-            return i;
-        }
-    }
-    return 0;
-}
 
 // inferred: kind ("ws", "wg" or other) and number of a weapon id
 static inline void ParseId_unk(const char* id, int* kind, int* number) {

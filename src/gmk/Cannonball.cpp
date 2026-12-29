@@ -28,6 +28,8 @@
 
 #include "math/Color4f_unk.h"
 #include <stdlib.h>
+#include "math/VecNegate_unk.h"
+#include "atn/ColliManagerRef_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: weak getter 0x803D6E24 (emitted by game/GameUI)
 inline int GameTask::GetState_unk() const {
@@ -75,9 +77,6 @@ extern "C" inline GameConfig_unk* fn_800F52F8() {
 // inferred: gravity per frame
 inline float GameConfig_unk::fn_802F0998() const {
     return -98.1f / (float)(m030 * m030);
-}
-inline ColliManager_unk* fn_801404F8() {
-    return lbl_8087EE98;
 }
 // inferred: dot product
 extern "C" inline float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b) {
@@ -146,10 +145,6 @@ inline MtxPtr GetNode_unk(atn::Model* model, const char* name) {
         mtx = model->mMtx.mNodes.mData[index].m;
     }
     return mtx;
-}
-// codegen: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
-inline atn::Vector3 atn::Vector3::operator-() const {
-    return atn::Vector3(-x, -y, -z);
 }
 // inferred: vector scaled by a factor (weak copy 0x803FAE8C, also used at 0x80551108)
 inline atn::Vector3 operator*(float f, const atn::Vector3& v) {

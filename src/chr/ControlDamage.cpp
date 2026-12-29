@@ -25,21 +25,14 @@
 #include "atn/FileList.h"
 #include <stdlib.h>
 #include <math.h>
+#include "math/VecNegate_unk.h"
+#include "atn/ColliManagerRef_unk.h"
 
 // inferred: RGBA colour (names invented)
 typedef EffectColor_unk Color4f_unk;
-// inferred: collision world (out-of-line copy 0x801404F8 in game/CharaTask.cpp)
-static inline ColliManager_unk* fn_801404F8() {
-    return lbl_8087EE98;
-}
 
 inline atn::Scene* CharaTask::GetLens_unk() {
     return (mMotion.m1DC == 0) ? atn::RenderManager::instance_->mScene : mMotion.m1DC;
-}
-
-// codegen: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
-inline atn::Vector3 atn::Vector3::operator-() const {
-    return atn::Vector3(-x, -y, -z);
 }
 
 

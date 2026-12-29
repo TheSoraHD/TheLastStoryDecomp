@@ -104,4 +104,9 @@ inline void Stop_unk(MpD2A_unk* task) {
 
 } // namespace MP
 
+static inline void SetPaneValue3_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
+}
+static inline atn::D2A_TextParam_unk* FindPane_unk(atn::D2A_Layout_unk* layout, const char* name) { return layout->fn_801FEC74(name); }
+
 #endif

@@ -17,9 +17,6 @@
 extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
 extern "C" void itow(int value, wchar_t* buf, int radix);
 
-static inline void SetPaneValue3_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
 
 namespace MP {
 

@@ -3,6 +3,7 @@
 
 // inferred: matrix helpers of the gimmicks (file and names invented)
 #include "math/Vec.h"
+#include "sdk/mtx.h"
 
 #ifndef __MAX_unk
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
@@ -75,6 +76,13 @@ static inline bool IsSame_unk(const atn::Vector3& a, const atn::Vector3& b) {
 }
 static inline float SqLength_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
+}
+
+// inferred: translation matrix by value (name invented)
+static inline atn::Matrix3x4 TransMtx_unk(const atn::Vector3& v) {
+    atn::Matrix3x4 m;
+    PSMTXTrans(m.m, v.x, v.y, v.z);
+    return m;
 }
 
 #endif

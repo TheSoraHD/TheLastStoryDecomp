@@ -11,6 +11,7 @@
 #include "atn/FileList.h"
 #include "atn/FilePath_unk.h"
 #include <stdlib.h>
+#include "db/ParseUtil_unk.h"
 
 extern "C" int sprintf(char* buf, const char* format, ...);
 
@@ -38,15 +39,6 @@ static const char sLetters[] = "abdfgjlmwxy";
 static const char* const sColorSlots[8] = {"B", "F", "M", "L", "A", "J", "P", "S"};
 static const char* const sSlotNames[4] = {"UPPER", "LOWER", "GAUNTLET", "WAIST"};
 
-// inferred: std::equal
-static inline bool Equal_unk(const char* first, const char* last, const char* first2) {
-    for (; first != last; ++first, ++first2) {
-        if (!(*first == *first2)) {
-            return false;
-        }
-    }
-    return true;
-}
 
 static inline bool Equal2_unk(const char* first, const char* last, const char* first2) {
     return Equal_unk(first, last, first2);

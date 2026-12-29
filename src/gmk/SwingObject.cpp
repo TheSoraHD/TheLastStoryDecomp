@@ -25,6 +25,7 @@ typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::
 extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 
 #include "math/Color4f_unk.h"
+#include "gmk/CameraDist_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: node chunk passed to the node callback (only the hash is read)
@@ -251,10 +252,6 @@ static inline void SetLod_unk(atn::ModelBase& model, int lod) {
 static inline int PrevLod_unk(const atn::ModelBase& model) {
     int lod = model.m20C_23_16 - 1;
     return lod < 0 ? 0 : lod;
-}
-static inline float CameraDistSq_unk(const atn::Vector3& pos) {
-    atn::Vector3 d = atn::RenderManager::instance_->mCamera.mPos - pos;
-    return d.LengthSq_unk();
 }
 
 

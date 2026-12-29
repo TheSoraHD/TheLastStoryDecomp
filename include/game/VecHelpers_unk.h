@@ -100,4 +100,11 @@ static inline atn::Matrix3x4& SetRotZYX_unk(atn::Matrix3x4& m, const atn::Vector
     return m;
 }
 
+// inferred: vector rotated by a matrix (by value; name invented)
+static inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {
+    atn::Vector3 r(v);
+    PSMTXMultVec(m, &r, &r);
+    return r;
+}
+
 #endif

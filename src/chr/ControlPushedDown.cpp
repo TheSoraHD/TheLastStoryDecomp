@@ -24,6 +24,7 @@ float lbl_8087DA44 = 0.5f; // inferred: side step speed at the end (.sdata, glob
 
 #include "atn/Segment_unk.h"
 #include "chr/ControlMath_unk.h"
+#include "game/CharaPos_unk.h"
 // inferred: segment against capsule test (nonzero on a hit)
 extern "C" int fn_80053BD0(void* out, const Segment_unk* seg, const atn::Vector3* capsule);
 
@@ -86,9 +87,6 @@ static int CanComplain_unk(CharaTask* chara) {
     return 1;
 }
 
-inline atn::Vector3* CharaTask::fn_8013C38C() {
-    return &mPos;
-}
 
 namespace chr {
 

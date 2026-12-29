@@ -14,29 +14,18 @@
 #include "game/BattleTask.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/CharaPos_unk.h"
+#include "math/VecNegate_unk.h"
+#include "atn/ColliManagerRef_unk.h"
 
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 
 
-// inferred: collision world (accessor 0x801404F8, as in gmk/Cannonball.cpp)
-static inline ColliManager_unk* fn_801404F8() {
-    return lbl_8087EE98;
-}
 
-
-// codegen: inline in the original (weak copies 0x8013C3B4, 0x8013C394, 0x8013C38C, 0x8013C460,
-// 0x80139F24, 0x8013C554, 0x80139F3C, defined out of line in game/CharaTask.cpp): inlined by
-// ControlWallMountle and called out of line by ControlGuardMountle (over the inline budget)
-inline atn::Vector3 atn::Vector3::operator-() const {
-    return atn::Vector3(-x, -y, -z);
-}
 inline atn::Vector3 atn::Vector3::fn_8013C394(const Vector3& a, const Vector3& b) {
     Vector3 r;
     PSVECCrossProduct(&a, &b, &r);
     return r;
-}
-inline atn::Vector3* CharaTask::fn_8013C38C() {
-    return &mPos;
 }
 inline void CharaTask::fn_8013C460(int value) {
     mFlag5 = value;

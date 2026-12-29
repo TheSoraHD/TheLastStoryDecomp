@@ -16,18 +16,8 @@
 
 #include "atn/TextTable_unk.h"
 #include "chr/ControlMath_unk.h"
-
-// inferred: vector rotated by a matrix (by value; name invented, as in chr/ControlDropDown.cpp)
-static inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {
-    atn::Vector3 r(v);
-    PSMTXMultVec(m, &r, &r);
-    return r;
-}
-
-// codegen: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
-inline atn::Vector3 atn::Vector3::operator-() const {
-    return atn::Vector3(-x, -y, -z);
-}
+#include "math/VecNegate_unk.h"
+#include "game/VecHelpers_unk.h"
 
 
 namespace chr {

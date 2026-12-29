@@ -40,25 +40,7 @@ static ItemName_unk* sNames;
 
 extern "C" void fn_80211244();
 
-// inferred: index of a name in a table, 0 if not found
-static inline int FindName_unk(const char* name, const char* const* table, int count) {
-    for (int i = 0; i < count; i++) {
-        if (strcmp(name, table[i]) == 0) {
-            return i;
-        }
-    }
-    return 0;
-}
 
-// inferred: std::equal
-static inline bool Equal_unk(const char* first, const char* last, const char* first2) {
-    for (; first != last; ++first, ++first2) {
-        if (!(*first == *first2)) {
-            return false;
-        }
-    }
-    return true;
-}
 
 // inferred: whether a fixed string is equal to a name
 template <int N>

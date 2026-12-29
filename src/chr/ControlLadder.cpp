@@ -56,10 +56,6 @@ ControlLadder::ControlLadder(Chara_unk* chara, const atn::Vector3& start, const 
 }
 
 
-// inferred: (b - a) * t + a (name invented)
-static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 
 
 // inferred: front of the character (z axis turned by its yaw; name invented)

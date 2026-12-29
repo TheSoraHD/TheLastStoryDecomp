@@ -5,6 +5,8 @@
 #include "atn/ColorF_unk.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "math/VecNegate_unk.h"
+#include "math/RotationMtx_unk.h"
 
 // inferred: the material colors saved by an actor (m158 and m170 of Event::Actor). Not used by name: it completes
 // std::vector<ColorF_unk> before std::vector<int> (game/IntVector_unk.h, read by Event/Actor.h), and the "Memory allocation
@@ -992,43 +994,6 @@ atn::Vector3 Actor::fn_80010374() {
     }
     return lbl_807C7030;
 }
-
-} // namespace Event
-// inferred: as in gmk/Cannonball.cpp (out-of-line copy 0x8013C3B4 in game/CharaTask.cpp)
-inline atn::Vector3 atn::Vector3::operator-() const {
-    return atn::Vector3(-x, -y, -z);
-}
-namespace Event {
-
-} // namespace Event
-// inferred: rotation matrix from euler angles, z then y then x (weak copy 0x800109E0)
-extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
-    atn::Matrix3x4 m;
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.y) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.x) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
-namespace Event {
 
 // inferred: sets the rotation of the actor (radians; a model or a dummy keeps its translation); same body as
 // fn_80010490, inlined in fn_80011420 (name invented)

@@ -32,6 +32,9 @@
 #include "sdk/mtx.h"
 #include "atn/Pad_unk.h"
 #include <stdlib.h>
+#include "game/CharaPos_unk.h"
+#include "math/RotationMtx_unk.h"
+#include "atn/ColliManagerRef_unk.h"
 
 
 // inferred: weak copy 0x80116BAC
@@ -107,17 +110,9 @@ public:
     SwordParam_unk mParam; // 0x5C
 };
 
-// inferred: weak copy 0x8013C38C (address of the position), inlined here
-inline atn::Vector3* CharaTask::fn_8013C38C() {
-    return &mPos;
-}
 
 namespace chr {
 
-// inferred: a + (b - a) * t (name invented, as in chr/ControlLadder.cpp)
-static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 
 // inferred: m = m * translation(v) (name invented, as in gmk/Chain.cpp)
 static inline void TranslateMtx_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
@@ -2023,34 +2018,6 @@ extern "C" inline int fn_801A03F4(atn::ColliBase* obj) {
     RELEASE_ASSERT10_UNK;
     return (obj->mFlags >> 1) & 1;
 }
-// inferred: the character owning the shape
-// inferred: rotation matrix from euler angles (weak copy 0x800109E0 of Event/Puppeteer_CharaTask.cpp)
-extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
-    atn::Matrix3x4 m;
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.y) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.x) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
 #include "game/TransMtx_unk.h"
 extern "C" inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
@@ -2059,9 +2026,6 @@ extern "C" inline GameConfig_unk* fn_800F52F8() {
 // inferred: global accessors (weak copies of other files, outside chr)
 inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
-}
-inline ColliManager_unk* fn_801404F8() {
-    return lbl_8087EE98;
 }
 namespace chr {
 

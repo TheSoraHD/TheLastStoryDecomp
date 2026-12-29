@@ -25,6 +25,7 @@ extern "C" RandomTable_unk* fn_8021D720(int level, int id); // inferred: random 
 extern "C" bool fn_8021D770(RandomTable_unk* table, int* item, char* name, int index); // inferred: random item
 // inferred: sphere and oriented box of the collision tests
 #include "atn/Sphere.h"
+#include "gmk/ItemPickup_unk.h"
 typedef atn::Sphere RandomItemSphere_unk;
 struct RandomItemBox_unk {
     atn::Vector3 mSize;    // inferred: half size
@@ -43,25 +44,12 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: sounds of the item (found, taken)
 static const char* const sSounds_unk[] = {"SE_UICOM_011", "SE_UICOM_008"};
 
-// inferred: map of the items being added to the inventory (name invented)
-inline void SetSource_unk(Inventory* inv, int set, int type, int map, int point) {
-    inv->mDB14 = set;
-    inv->mDB18 = type;
-    inv->mDB1C = map;
-    inv->mDB20 = point;
-    inv->mDB24 = 0;
-    inv->mDB28 = 0;
-}
 
 // inferred: camera modes in which the player looks around (as CanLook_unk of game/GameEventScript.cpp)
 static inline bool IsLookMode_unk(int mode) {
     return mode == 3 || mode == 1 || mode == 4;
 }
 
-static inline bool IsLook2_unk(int m) {
-    int mode = m;
-    return mode == 3 || mode == 1 || mode == 4;
-}
 // inferred: the item can be seen from `eye` (a ray to the near side of its sphere hits nothing; name
 // invented)
 inline void PlayItem_unk(atn::EffectManager* mgr, atn::EfpFile* efp, const atn::Vector3& pos) {
@@ -73,12 +61,6 @@ static inline RandomItemSphere_unk SphereOf_unk(const gmk::RandomItem* self) {
     s.mCenter = self->m154;
     s.mRadius = self->m120;
     return s;
-}
-inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return (a - b).Length_unk();
-}
-static inline void VecPut_unk(atn::Vector3& d, const atn::Vector3& v) {
-    d = v;
 }
 inline int CanSee_unk(const atn::Vector3& eye, const RandomItemSphere_unk& sphere) {
     atn::Vector3 line[2];

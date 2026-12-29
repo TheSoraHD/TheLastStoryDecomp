@@ -20,6 +20,7 @@ extern "C" void fn_80232B7C(const void* owner, int group);
 
 #include "atn/ModelCamera_unk.h"
 #include "gmk/GimmickEffect_unk.h"
+#include "math/SafeNormalize_unk.h"
 // inferred: inlined (its literals are @STRING@ objects in .sdata, shared with game/CharaTask.cpp)
 inline void CreateCamera_unk(atn::Model* model) {
     model->m208.reset(new ((MemoryTag)6, "", "", 0) ModelCamera_unk());
@@ -32,13 +33,6 @@ inline int GameCamera::GetMode_unk() const {
     return m7FC;
 }
 
-// inferred: normalizes unless the vector is (almost) zero (as in gmk::WaterLevel); name invented
-static inline void SafeNormalize_unk(atn::Vector3* v) {
-    if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
-        return;
-    }
-    PSVECNormalize(v, v);
-}
 
 namespace gmk {
 

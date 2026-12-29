@@ -4,6 +4,7 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include <math.h>
+#include "gmk/GimmickMath_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" double modf(double x, double* ip);
@@ -13,12 +14,6 @@ static gmk::Ocean* sInstance;
 // inferred: size of a cell of the wave grid
 static float sGridSize = 45.455f;
 
-// inferred: translation matrix by value (name invented)
-static inline atn::Matrix3x4 TransMtx_unk(const atn::Vector3& v) {
-    atn::Matrix3x4 m;
-    PSMTXTrans(m.m, v.x, v.y, v.z);
-    return m;
-}
 
 namespace gmk {
 

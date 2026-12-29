@@ -13,6 +13,8 @@
 #include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
 #include <math.h>
+#include "game/CharaPos_unk.h"
+#include "math/VecNegate_unk.h"
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
@@ -45,15 +47,6 @@ static inline atn::Vector3 Approach_unk(const atn::Vector3& from, const atn::Vec
     return (to - from) * t + from;
 }
 
-// codegen: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
-inline atn::Vector3 atn::Vector3::operator-() const {
-    return atn::Vector3(-x, -y, -z);
-}
-
-// inferred: weak copy 0x8013C38C (address of the position), inlined here
-inline atn::Vector3* CharaTask::fn_8013C38C() {
-    return &mPos;
-}
 
 namespace chr {
 

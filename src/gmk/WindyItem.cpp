@@ -18,6 +18,7 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "gmk/ItemPickup_unk.h"
 
 extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
 extern "C" int fn_80450B60(int item);
@@ -147,26 +148,6 @@ inline atn::Vector3 Eval_unk(const gmk::WindyPath_unk& path, float t) {
     return path.mStart;
 }
 
-// inferred: the item can be seen from `eye` (as in gmk/RandomItem.cpp; name invented)
-// codegen: small helpers of vf10 (levels of inline from the stack and the registers of the original; names invented)
-inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return (a - b).Length_unk();
-}
-static inline void VecPut_unk(atn::Vector3& d, const atn::Vector3& v) {
-    d = v;
-}
-inline void SetSource_unk(Inventory* inv, int set, int type, int map, int point) {
-    inv->mDB14 = set;
-    inv->mDB18 = type;
-    inv->mDB1C = map;
-    inv->mDB20 = point;
-    inv->mDB24 = 0;
-    inv->mDB28 = 0;
-}
-static inline bool IsLook2_unk(int m) {
-    int mode = m;
-    return mode == 3 || mode == 1 || mode == 4;
-}
 static inline atn::Vector3 Front_unk(const CharaTask* chara) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     Mtx rot;
@@ -686,7 +667,7 @@ void gmk::WindyItem::fn_8043A08C(WindySlot_unk* slot) {
 // inferred: a ray from `eye` to the near side of a sphere hits nothing (name invented)
 inline int SeeFrom_unk(const atn::Vector3& eye, const atn::Vector3& center, float radius) {
     atn::Vector3 line[2];
-    gmk::VecPut_unk(line[0], eye);
+    VecPut_unk(line[0], eye);
     line[1] = center;
     atn::Vector3 d = line[1] - line[0];
     float len = d.Length_unk();

@@ -10,6 +10,8 @@
 #include "game/BattleTask.h"
 #include "sdk/mtx.h"
 #include <stdlib.h>
+#include "math/SafeNormalize_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;    // inferred: player manager
 namespace MP {
@@ -21,20 +23,7 @@ extern "C" MP::Manager2* lbl_8087F610;
 static inline float RandTo_unk(float max) {
     return max * ((float)(rand() % 1001) / 1000.0f);
 }
-// inferred: normalizes unless the vector is (almost) zero; name invented
-static inline void SafeNormalize_unk(atn::Vector3* v) {
-    if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
-        return;
-    }
-    PSVECNormalize(v, v);
-}
 
-// inferred: vector rotated by a matrix (by value; name invented)
-static inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {
-    atn::Vector3 r(v);
-    PSMTXMultVec(m, &r, &r);
-    return r;
-}
 
 // inferred: the same with the vector first (the arguments are evaluated from right to left)
 static inline atn::Vector3 RotYm_unk(const atn::Vector3& v, Mtx m) {
