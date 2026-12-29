@@ -7,10 +7,9 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "game/VecHelpers_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int atoi(const char* s);
-extern "C" double sqrt(double x);
 // inferred: bullets (as in gmk/LandMine.cpp)
 class BattleTask;
 
@@ -176,7 +175,7 @@ void EnemySeaLizerd::fn_80354EE4() {
             float time = dist / bullet->m4C;
             float vy = dir.y / time + -0.5f * time * Gravity_unk();
             dir.y = 0.0f;
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             float speed = bullet->m4C;
             dir.x *= speed;
             dir.y = vy;

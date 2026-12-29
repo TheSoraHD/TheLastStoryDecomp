@@ -14,12 +14,13 @@
 #include "sdk/mtx.h"
 #include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/SpiderHelpers_unk.h"
 
 
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
-extern "C" double cos(double x);
-extern "C" int rand();
 #include "math/Color4f_unk.h"
+#include <stdlib.h>
+#include <math.h>
 struct HomingParam_unk;
 
 // inferred: route points the spider escapes to
@@ -30,9 +31,6 @@ static const char* const sSe_unk[3] = {"SE_EM202_008", "SE_EM202_002", "SE_DG001
 // inferred: spots taken by the spiders (shared by all of them) and their positions
 static int sSpotUsed_unk[6];
 static atn::Vector3 sSpotPos_unk[6];
-
-// inferred: color of the spiders when they are down (game/Em202SpiderBase.cpp)
-extern "C" SpiderBaseColor_unk lbl_807C8398;
 
 // inferred: lookup of a point of the GameScene of lbl_8087F430 by id (name invented)
 inline gs::MovePoint* FindRoutePoint_unk(int id) {
@@ -234,11 +232,6 @@ void Em202_01_BSpider::vf10() {
     fn_80145334();
 }
 
-// inferred: a moved towards b by the fraction t (name invented)
-static inline SpiderBaseColor_unk Lerp_unk(const SpiderBaseColor_unk& a, const SpiderBaseColor_unk& b, float t) {
-    return (b - a) * t + a;
-}
-
 void Em202_01_BSpider::vf14() {
     SpiderBaseColor_unk target;
     if (IsDown_unk()) {
@@ -249,17 +242,6 @@ void Em202_01_BSpider::vf14() {
     mMotion.fn_80092954("em202_body")->mColor = c.ToGX();
     mMotion.fn_80092954("em202_tail")->mColor = m14F0.ToGX();
     fn_80149A30();
-}
-
-// inferred: dot of the front of the spider with the direction to pos (name invented)
-static inline float FrontDot_unk(CharaTask* self, const atn::Vector3& pos) {
-    atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    float ry = self->mRot.y;
-    PSMTXRotRad(m, 'y', ry);
-    PSMTXMultVec(m, &fwd, &fwd);
-    atn::Vector3 d(pos - self->mPos);
-    return PSVECDotProduct(&d, &fwd);
 }
 
 // inferred: the spider guards the hits from the front (from the back in the states 9 and 10)
@@ -290,9 +272,9 @@ void Em202_01_BSpider::vf3C(HitMsg_unk* msg, int) {
     if (m58C == 14) {
         msg->m10 *= 0.0f;
     }
-    float len = PSVECSquareMag(&msg->m10);
+    float len = msg->m10.LengthSq_unk();
     if (!((float)__fabs(len) < 1.1920929e-7f) && len >= 25.0f) {
-        PSVECNormalize(&msg->m10, &msg->m10);
+        msg->m10.Normalize_unk();
         msg->m10 *= 4.9f;
     }
     fn_80151448(msg);
@@ -307,7 +289,7 @@ void Em202_01_BSpider::vf40(HitMsg_unk* msg) {
         m153C.fn_800CB5C8(15, 0);
         lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_80272660();
         return;
     }
@@ -363,7 +345,7 @@ void Em202_01_BSpider::fn_80270B8C() {
         CharaTask* t = m14B0;
         dir = t->mPos - mPos;
         dir.y = 0.0f;
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         dir.fn_80139F60();
         mRot.y = dir.y;
         fn_801426A4(&rot, speed, m568 * rate);
@@ -384,25 +366,6 @@ void Em202_01_BSpider::vf7C(int arg) {
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x1DD, 0.0f, 0, 0, 1, 0.05f);
-}
-
-// inferred: effect `efp` on the model (names invented, as in game/Em202Spider.cpp)
-static inline void PlayModelEffect_unk(CharaTask* self, int id, atn::EfpFile* efp) {
-    fn_80232B7C(self, id);
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, &self->mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: state 10 (needle attack: charge for 60 frames, then up to 15 needles from the hips)
@@ -582,8 +545,8 @@ void Em202_01_BSpider::fn_80271AA4(CharaTask* target) {
 // inferred: adds the positions of the active friends (name invented; as in game/Em202Spider.cpp)
 static inline int AddFriends_unk(atn::Vector3& center) {
     int count = 1;
-    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = static_cast<PlayerTask*>(c)->mNext) {
-        if ((c->mStatus.m0C & 0x20) != 0x20) {
+    for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
+        if (!c->mStatus.IsState_unk(0x20)) {
             count++;
             center += c->mPos;
         }
@@ -632,8 +595,8 @@ void Em202_01_BSpider::fn_802721A0() {
     int far = 0;
     for (int i = 0; i < 6; i++) {
         atn::Vector3 d = sSpotPos_unk[i] - mPos;
-        if (best < PSVECSquareMag(&d)) {
-            best = PSVECSquareMag(&d);
+        if (best < d.LengthSq_unk()) {
+            best = d.LengthSq_unk();
             far = i;
         }
     }

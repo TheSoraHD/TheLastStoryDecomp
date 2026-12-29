@@ -26,14 +26,14 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/PlayerList_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 // codegen: empty release assert (the original functions are not auto-inlined)
 #define ASSERT_UNK(x) ((void)0)
 
-extern "C" int atoi(const char* s);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 
-extern "C" double sqrt(double x);
 #include "math/Color4f_unk.h"
 
 Em101LittleZesya::Em101LittleZesya(atn::Task* parent, EnemyInfo_unk* info)
@@ -186,12 +186,9 @@ inline void ResetState_unk(Em101LittleZesya* z) {
 
 // inferred: center of the party (as in game/Em101ElderZesya.cpp; name invented)
 // inferred: first player (name invented)
-static inline PlayerTask* Head_unk() {
-    return lbl_8087F8A0->mHead;
-}
 static inline atn::Vector3 PartyCenter_unk() {
     atn::Vector3 center = lbl_807C7030;
-    for (PlayerTask* p = Head_unk(); p != 0; p = p->mNext) {
+    for (PlayerTask* p = Leader_unk(); p != 0; p = p->mNext) {
         center += p->mPos;
     }
     center *= 1.0f / (float)lbl_8087F8A0->mCount;
@@ -223,7 +220,7 @@ inline void Em101LittleZesya::WarpNear_unk(CharaTask* const& target, atn::Vector
     *rot = (target->mPos - dest).ToRotationZ_unk().y;
     atn::Vector3 e = dest - target->mPos;
     e.y = 0.0f;
-    if (PSVECMag(&e) > 40.0f) {
+    if (e.Length_unk() > 40.0f) {
         dest = target->mPos + e.GetNormalize() * 40.0f;
         atn::ColliResult_unk result;
         atn::Vector3 to = atn::Vector3(0.0f, -500.0f, 0.0f) + dest;
@@ -233,19 +230,6 @@ inline void Em101LittleZesya::WarpNear_unk(CharaTask* const& target, atn::Vector
     }
 }
 
-
-// inferred: homing parameters with their defaults (name invented)
-static inline void InitHoming_unk(HomingParam_unk& p) {
-    p.mTarget = 0;
-    p.mAccel = 0.0f;
-    p.m08 = -1.0f;
-    p.mMaxSpeed = 10.0f;
-    p.mTurn = 0.09424778f;
-    p.mTime = 300.0f;
-    p.mDelay = 5.0f;
-    p.mNode = 0;
-    p.mCount = -1;
-}
 
 // codegen: the state functions are not inlined here in the original; with -ipa file ours were, until each
 // got empty release asserts (ASSERT_UNK) that push it over the auto-inline threshold
@@ -308,7 +292,7 @@ void Em101LittleZesya::fn_8025D7B0() {
 // inferred: turns toward the target (yaw only; name invented)
 static inline void FaceTarget_unk(Em101LittleZesya* self) {
     atn::Vector3 dir = self->m14B8->mPos - self->mPos;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     atn::Vector3 rot = dir.ToRotation_unk();
     self->mRot.y = rot.y;
 }
@@ -321,7 +305,7 @@ static inline bool IsSlowed_unk(const CharaStatus& status) {
 void Em101LittleZesya::fn_8025D90C() {
     atn::Vector3 target = m14B8->mPos;
     atn::Vector3 d = target - mPos;
-    float dist = PSVECMag(&d);
+    float dist = d.Length_unk();
     if (m151C == 0) {
         return;
     }
@@ -439,7 +423,7 @@ void Em101LittleZesya::fn_8025E100() {
             m1558 = (target->mPos - *dest).ToRotationZ_unk().y;
             atn::Vector3 e = *dest - target->mPos;
             e.y = 0.0f;
-            if (PSVECMag(&e) > 40.0f) {
+            if (e.Length_unk() > 40.0f) {
                 *dest = target->mPos + e.GetNormalize() * 40.0f;
                 atn::ColliResult_unk result;
                 atn::Vector3 to = atn::Vector3(0.0f, -500.0f, 0.0f) + *dest;

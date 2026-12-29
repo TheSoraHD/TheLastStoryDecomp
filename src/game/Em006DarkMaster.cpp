@@ -118,7 +118,7 @@ int Em006DarkMaster::vf10C(HitMsg_unk* msg) {
 }
 
 void Em006DarkMaster::vf40(HitMsg_unk* msg) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf100(2);
         return;
     }
@@ -132,7 +132,7 @@ void Em006DarkMaster::vf40(HitMsg_unk* msg) {
             }
             mStatus.fn_8012F440(4, 0, 1, 0, 0, 0, 1);
         }
-        if ((mStatus.m0C & 4) == 4) {
+        if (mStatus.IsState_unk(4)) {
             for (unsigned int i = 0; i < m14D8.mSize; i++) {
                 Em312DarkServant* e = (Em312DarkServant*)m14D8.mData[i];
                 if (e->m14D4 == this && e->CanAct_unk()) {
@@ -204,7 +204,7 @@ void Em006DarkMaster::vf100(int state) {
         mFlag30 = 0;
         break;
     case 2:
-        if ((mStatus.m0C & 0x20) == 0x20 && prev != 2) {
+        if (mStatus.IsState_unk(0x20) && prev != 2) {
             vf44();
         }
         mFlag30 = 0;

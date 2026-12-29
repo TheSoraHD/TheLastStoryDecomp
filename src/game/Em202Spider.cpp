@@ -23,33 +23,22 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/ListClear_unk.h"
+#include "game/PlayerList_unk.h"
+#include "game/SpiderHelpers_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
 
 // inferred: next character of the player lists (PlayerTask::mNext)
-static inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext;
-}
-extern "C" double cos(double x);
 #include "math/Color4f_unk.h"
+#include <stdlib.h>
+#include <math.h>
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 
 // inferred: sounds of the spider
 static const char* const sSe_unk[3] = {"SE_EM202_008", "SE_EM202_002", "SE_DG001_014"};
 static const char* const sSeGroup_unk = "GROUP_DG001";
-
-// inferred: size of a list through a reference (the clear() of MSL; as in game/Em301LShade.cpp)
-template <class V>
-static inline const unsigned int& SizeOf_unk(const V& v) {
-    return v.mSize;
-}
-template <class V>
-static inline void ClearList_unk(V& v) {
-    unsigned int n = SizeOf_unk(v);
-    v.mSize = SizeOf_unk(v) - n;
-}
 
 Em202Spider::Em202Spider(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14D8(0), m14DC(55.0f), m14E4(0), m14E8(0), m14EC(0), m14F0(0), m14FC(0),
@@ -88,18 +77,6 @@ Em202Spider::Em202Spider(atn::Task* parent, EnemyInfo_unk* info)
 }
 
 Em202Spider::~Em202Spider() {}
-
-// codegen: on the field table (register order of the place lookups of vf10)
-static inline gs::WarpPoint* FindRoutePlace3_unk(int id) {
-    GameScene* table = lbl_8087F430->m10D8;
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        gs::WarpPoint* places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
-        }
-    }
-    return 0;
-}
 
 int Em202Spider::vf0C() {
     if (fn_8013655C() == 0 && (m1438 == 0 || (m1438->mFlags & 2) == 2) && m1550.IsLoading() == 0 &&
@@ -168,28 +145,11 @@ int Em202Spider::vf0C() {
     return 0;
 }
 
-// inferred: front direction of the character (name invented)
-static inline atn::Vector3 FrontDir_unk(CharaTask* self) {
-    atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    float ry = self->mRot.y;
-    PSMTXRotRad(m, 'y', ry);
-    PSMTXMultVec(m, &fwd, &fwd);
-    return fwd;
-}
-
-// inferred: difference on the ground plane (name invented)
-inline void SetFlat_unk(atn::Vector3& v, float x, float z) {
-    v.z = z;
-    v.x = x;
-    v.y = 0.0f;
-}
-
 // inferred: squared distance on the ground plane (name invented)
 inline float FlatDistSq_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 d;
     SetFlat_unk(d, a.x - b.x, a.z - b.z);
-    return PSVECSquareMag(&d);
+    return d.LengthSq_unk();
 }
 
 // inferred: effect `efp` on the model (names invented)
@@ -248,7 +208,7 @@ void Em202Spider::vf10() {
         m1454 = 0;
         float best = 1e16f;
         CharaTask* target = 0;
-        for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+        for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
             if (c->CanAct_unk()) {
                 float dist = DistSq_unk(c->mPos, mPos);
                 if (dist < best) {
@@ -419,37 +379,16 @@ void Em202Spider::vf10() {
     }
 }
 
-// inferred: color of the spider when it is down (0.7, 0.2, 0.2, 1.0; made by the __sinit of
-// game/Em202SpiderBase.cpp)
-extern "C" SpiderColor_unk lbl_807C8398;
-
-// inferred: a moved towards b by the fraction t (name invented)
-static inline SpiderColor_unk Lerp_unk(const SpiderColor_unk& a, const SpiderColor_unk& b, float t) {
-    return (b - a) * t + a;
-}
-
 void Em202Spider::vf14() {
-    SpiderColor_unk target;
+    SpiderBaseColor_unk target;
     if (IsDown_unk()) {
         target = lbl_807C8398;
     }
-    SpiderColor_unk c = Lerp_unk(m1598, target, 0.15f);
+    SpiderBaseColor_unk c = Lerp_unk(m1598, target, 0.15f);
     m1598 = c;
     mMotion.fn_80092954("em202_body")->mColor = c.ToGX();
     mMotion.fn_80092954("em202_tail")->mColor = m1598.ToGX();
     fn_80149A30();
-}
-
-// inferred: the spider guards the hits from the front (from the back in the states 4 and 5)
-// inferred: dot of the front of the spider with the direction to pos (name invented)
-static inline float FrontDot_unk(CharaTask* self, const atn::Vector3& pos) {
-    atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    float ry = self->mRot.y;
-    PSMTXRotRad(m, 'y', ry);
-    PSMTXMultVec(m, &fwd, &fwd);
-    atn::Vector3 d(pos - self->mPos);
-    return PSVECDotProduct(&d, &fwd);
 }
 
 void Em202Spider::vf3C(HitMsg_unk* msg, int) {
@@ -481,9 +420,9 @@ void Em202Spider::vf3C(HitMsg_unk* msg, int) {
     if (m58C == 12) {
         msg->m10 *= 0.0f;
     }
-    float len = PSVECSquareMag(&msg->m10);
+    float len = msg->m10.LengthSq_unk();
     if (!((float)__fabs(len) < 1.1920929e-7f) && len >= 25.0f) {
-        PSVECNormalize(&msg->m10, &msg->m10);
+        msg->m10.Normalize_unk();
         msg->m10 *= 4.9f;
     }
     fn_80151448(msg);
@@ -499,7 +438,7 @@ void Em202Spider::vf40(HitMsg_unk* msg) {
         m15A8.fn_800CB5C8(15, 0);
         lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_802829DC();
         return;
     }
@@ -612,7 +551,7 @@ void Em202Spider::fn_8027EB14() {
         if (m58C == 7) {
             mRot = atn::Vector3(0.0f, 0.0f, -1.0f).ToRotationZ_unk();
         } else {
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             dir.fn_80139F60();
             mRot.y = dir.y;
         }
@@ -868,7 +807,7 @@ void Em202Spider::fn_80280184() {
     m1520++;
     if (m1504 <= 0) {
         atn::Vector3 d = m14EC->mPos - mPos;
-        float dist = PSVECSquareMag(&d);
+        float dist = d.LengthSq_unk();
         if (dist < 2500.0f) {
             fn_80281344(m14EC);
             m151C = 0;
@@ -877,7 +816,7 @@ void Em202Spider::fn_80280184() {
     } else {
         gs::WarpPoint* place = FindRoutePlace3_unk(m1504);
         SetFlat_unk(flat, mPos.x - place->mPos.x, mPos.z - place->mPos.z);
-        if (PSVECSquareMag(&flat) < 100.0f) {
+        if (flat.LengthSq_unk() < 100.0f) {
             ResetState_unk();
             m151C = 0;
             return;
@@ -1008,8 +947,8 @@ void Em202Spider::fn_80281634(CharaTask* target, int next) {
 // inferred: adds the positions of the active friends (name invented)
 static inline int AddFriends_unk(atn::Vector3& center) {
     int count = 1;
-    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
-        if ((c->mStatus.m0C & 0x20) != 0x20) {
+    for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
+        if (!c->mStatus.IsState_unk(0x20)) {
             count++;
             center += c->mPos;
         }
@@ -1090,8 +1029,8 @@ static inline atn::Vector3 PartyCenter_unk() {
     atn::VecAssign_unk(center, lbl_807C7030);
     int count = 1;
     center = lbl_8087F8A0->mHead->mPos;
-    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
-        if ((c->mStatus.m0C & 0x20) != 0x20) {
+    for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
+        if (!c->mStatus.IsState_unk(0x20)) {
             count++;
             center += c->mPos;
         }
@@ -1131,7 +1070,7 @@ void Em202Spider::fn_80281F88() {
     }
     float best = 1e16f;
     for (unsigned int i = 0; i < m14CC.size(); i++) {
-        float dist = LengthSq_unk(wall - m14CC[i]->mPos);
+        float dist = (wall - m14CC[i]->mPos).LengthSq_unk();
         if (best > dist) {
             best = dist;
             outer = i;
@@ -1145,8 +1084,8 @@ void Em202Spider::fn_80281F88() {
         Wrap_unk(a, n);
         int b = outer / 2 + 1;
         Wrap_unk(b, n);
-        float da = LengthSq_unk(center - m14C0[a]->mPos);
-        if (da > LengthSq_unk(center - m14C0[b]->mPos)) {
+        float da = (center - m14C0[a]->mPos).LengthSq_unk();
+        if (da > (center - m14C0[b]->mPos).LengthSq_unk()) {
             needle = a;
         } else {
             needle = b;
@@ -1159,8 +1098,8 @@ void Em202Spider::fn_80281F88() {
     Wrap_unk(a, n);
     int b = needle + 1;
     Wrap_unk(b, n);
-    float da = LengthSq_unk(center - m14C0[a]->mPos);
-    if (da > LengthSq_unk(center - m14C0[b]->mPos)) {
+    float da = (center - m14C0[a]->mPos).LengthSq_unk();
+    if (da > (center - m14C0[b]->mPos).LengthSq_unk()) {
         m14F4[1] = m14C0[a]->mId;
     } else {
         m14F4[1] = m14C0[b]->mId;

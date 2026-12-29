@@ -35,8 +35,11 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/ListClear_unk.h"
+#include "game/PlayerList_unk.h"
+#include "game/MatColor_unk.h"
+#include <stdlib.h>
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: camera settings block of the field (as CameraParam_unk of chr/ControlBreakOpen.cpp)
 struct ShadeCamera_unk {
     atn::Vector3 mPos;
@@ -93,49 +96,8 @@ inline void std::__vec_split_unk<EnemyTask*>::__push_front_unk(EnemyTask** first
 
 
 
-extern "C" int rand();
 
-// inferred: float color converted from/to GXColor (as in game/GimmickCommon.cpp); names invented
-struct ShadeColor_unk {
-    ShadeColor_unk() {}
-    ShadeColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    // inferred: half color of the second material (the products come out as c.a * s ... c.r * s)
-    ShadeColor_unk operator*(float s) const { return ShadeColor_unk(r * s, g * s, b * s, a * s); }
-    float r, g, b, a;
-};
-inline void ToColorF_unk(ShadeColor_unk* c, GXColor gx) {
-    c->r = gx.r / 255.0f;
-    c->g = gx.g / 255.0f;
-    c->b = gx.b / 255.0f;
-    c->a = gx.a / 255.0f;
-}
-// inferred: the same conversion returning the color: the second material of each pair (outer) is read
-// into the color of the first through a temporary (its stores stay in the original)
-inline ShadeColor_unk ToColorV_unk(GXColor gx) {
-    ShadeColor_unk c;
-    c.r = gx.r / 255.0f;
-    c.g = gx.g / 255.0f;
-    c.b = gx.b / 255.0f;
-    c.a = gx.a / 255.0f;
-    return c;
-}
-// inferred: second color of the material (0x1C)
-inline GXColor& MaterialColor2_unk(Material_unk* m) {
-    return m->m1C;
-}
-inline GXColor ToGX_unk(const ShadeColor_unk& c) {
-    GXColor gx;
-    gx.r = (unsigned char)(255.0f * c.r);
-    gx.g = (unsigned char)(255.0f * c.g);
-    gx.b = (unsigned char)(255.0f * c.b);
-    gx.a = (unsigned char)(255.0f * c.a);
-    return gx;
-}
 
-// inferred: next character of the player lists (PlayerTask::mNext)
-static inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext;
-}
 
 // inferred: names invented
 inline float MIN_unk(float a, float b) {
@@ -206,15 +168,6 @@ inline void Em301LShade::StartAbsorb_unk(int kind) {
     }
 }
 
-// inferred: size of a list by reference, and clear() of MSL written with it (names invented)
-template <class V>
-static inline const unsigned int& SizeOf_unk(const V& v) { return v.mSize; }
-template <class V>
-static inline void ClearList_unk(V& v) {
-    unsigned int n = SizeOf_unk(v);
-    v.mSize = SizeOf_unk(v) - n;
-}
-
 Em301LShade::Em301LShade(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14D8(0), m14DC(0), m14E0(1), m14E4(0), m14E8(0), m14EC(0),
       m14F0(10), m14F4(0), m14F8(900), m14FC(0), m1500(0), m1504(0), m1508(0), m150C(0), m152C(1), m1530(0x451),
@@ -251,7 +204,7 @@ Em301LShade::Em301LShade(atn::Task* parent, EnemyInfo_unk* info)
     m1614.LoadRequest("ef_bd013.efp");
     m15F0[0].LoadRequest("ef_uc063.efp");
     m15F0[1].LoadRequest("ef_uc064.efp");
-    ClearList_unk(m15AC);
+    m15AC.clear();
     ClearList_unk(m162C);
     ClearList_unk(m1638);
     ClearList_unk(m1644);
@@ -490,45 +443,42 @@ void Em301LShade::vf10() {
             m1508 = 1;
         }
     {
-        ShadeColor_unk c;
-        ToColorF_unk(&c, mMotion.fn_80092954("em301_inner")->mColor);
+        MatColor_unk c(mMotion.fn_80092954("em301_inner")->mColor);
         c.r = m15E4 == 0 ? MIN_unk(1.0f, 0.02f + c.r) : MIN_unk(0.05f, 0.005f + c.r);
         c.g = m15E4 == 0 ? MIN_unk(0.5f, 0.01f + c.g) : MIN_unk(0.2f, 0.01f + c.g);
-        mMotion.fn_80092954("em301_inner")->mColor = ToGX_unk(c);
-        MaterialColor2_unk(mMotion.fn_80092954("em301_inner")) = ToGX_unk(c * 0.5f);
-        c = ToColorV_unk(mMotion.fn_80092954("em301_outer")->mColor);
+        mMotion.fn_80092954("em301_inner")->mColor = c.ToGX();
+        mMotion.fn_80092954("em301_inner")->m1C = (c * 0.5f).ToGX();
+        c = MatColor_unk(mMotion.fn_80092954("em301_outer")->mColor);
         c.r = m15E4 == 0 ? MIN_unk(1.0f, 0.02f + c.r) : MIN_unk(0.05f, 0.005f + c.r);
         c.g = m15E4 == 0 ? MIN_unk(0.5f, 0.01f + c.g) : MIN_unk(0.2f, 0.01f + c.g);
-        mMotion.fn_80092954("em301_outer")->mColor = ToGX_unk(c);
-        MaterialColor2_unk(mMotion.fn_80092954("em301_outer")) = ToGX_unk(c * 0.5f);
+        mMotion.fn_80092954("em301_outer")->mColor = c.ToGX();
+        mMotion.fn_80092954("em301_outer")->m1C = (c * 0.5f).ToGX();
     }
     } else if (m58C == 2) {
     {
-        ShadeColor_unk c;
-        ToColorF_unk(&c, mMotion.fn_80092954("em301_inner")->mColor);
+        MatColor_unk c(mMotion.fn_80092954("em301_inner")->mColor);
         c.r = m15B8 == 0 ? MIN_unk(1.0f, 0.02f + c.r) : MIN_unk(0.05f, 0.005f + c.r);
         c.g = m15B8 == 0 ? MIN_unk(0.5f, 0.01f + c.g) : MIN_unk(0.2f, 0.01f + c.g);
-        mMotion.fn_80092954("em301_inner")->mColor = ToGX_unk(c);
-        MaterialColor2_unk(mMotion.fn_80092954("em301_inner")) = ToGX_unk(c * 0.5f);
-        c = ToColorV_unk(mMotion.fn_80092954("em301_outer")->mColor);
+        mMotion.fn_80092954("em301_inner")->mColor = c.ToGX();
+        mMotion.fn_80092954("em301_inner")->m1C = (c * 0.5f).ToGX();
+        c = MatColor_unk(mMotion.fn_80092954("em301_outer")->mColor);
         c.r = m15B8 == 0 ? MIN_unk(1.0f, 0.02f + c.r) : MIN_unk(0.05f, 0.005f + c.r);
         c.g = m15B8 == 0 ? MIN_unk(0.5f, 0.01f + c.g) : MIN_unk(0.2f, 0.01f + c.g);
-        mMotion.fn_80092954("em301_outer")->mColor = ToGX_unk(c);
-        MaterialColor2_unk(mMotion.fn_80092954("em301_outer")) = ToGX_unk(c * 0.5f);
+        mMotion.fn_80092954("em301_outer")->mColor = c.ToGX();
+        mMotion.fn_80092954("em301_outer")->m1C = (c * 0.5f).ToGX();
     }
     } else {
     {
-        ShadeColor_unk c;
-        ToColorF_unk(&c, mMotion.fn_80092954("em301_inner")->mColor);
+        MatColor_unk c(mMotion.fn_80092954("em301_inner")->mColor);
         c.r = m15E4 == 0 ? MAX_unk(0.0f, c.r - 0.02f) : MAX_unk(0.0f, c.r - 0.005f);
         c.g = m15E4 == 0 ? MAX_unk(0.0f, c.g - 0.01f) : MAX_unk(0.0f, c.g - 0.01f);
-        mMotion.fn_80092954("em301_inner")->mColor = ToGX_unk(c);
-        MaterialColor2_unk(mMotion.fn_80092954("em301_inner")) = ToGX_unk(c * 0.5f);
-        c = ToColorV_unk(mMotion.fn_80092954("em301_outer")->mColor);
+        mMotion.fn_80092954("em301_inner")->mColor = c.ToGX();
+        mMotion.fn_80092954("em301_inner")->m1C = (c * 0.5f).ToGX();
+        c = MatColor_unk(mMotion.fn_80092954("em301_outer")->mColor);
         c.r = m15E4 == 0 ? MAX_unk(0.0f, c.r - 0.02f) : MAX_unk(0.0f, c.r - 0.005f);
         c.g = m15E4 == 0 ? MAX_unk(0.0f, c.g - 0.01f) : MAX_unk(0.0f, c.g - 0.01f);
-        mMotion.fn_80092954("em301_outer")->mColor = ToGX_unk(c);
-        MaterialColor2_unk(mMotion.fn_80092954("em301_outer")) = ToGX_unk(c * 0.5f);
+        mMotion.fn_80092954("em301_outer")->mColor = c.ToGX();
+        mMotion.fn_80092954("em301_outer")->m1C = (c * 0.5f).ToGX();
     }
         if (m58C != 6 && m58C != 7 && m58C != 9) {
             if (++m14F4 >= m14F8) {
@@ -547,7 +497,7 @@ void Em301LShade::vf10() {
     if (target != 0) {
         atn::Vector3 dir = target->mPos - mPos;
         dir.y = 0.0f;
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         atn::Vector3& rot = dir; // inferred: the direction becomes its rotation in place
         rot.fn_80139F60();
         TurnY_unk(mRot.y, rot.y, 0.08726647f);
@@ -555,7 +505,7 @@ void Em301LShade::vf10() {
     fn_8014C540();
     fn_80145334();
     BattleChara_unk* slots = lbl_8087F048->fn_80103F60(this);
-    for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
         int i = slots->fn_80108378(c);
         if (c->fn_8016E484() == 0) {
             slots->m128[i] = 0.0f;
@@ -652,7 +602,7 @@ void Em301LShade::vf3C(HitMsg_unk* msg, int) {
 
 void Em301LShade::vf40(HitMsg_unk* hit) {
     m14EC++;
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_802D57B8();
     }
 }
@@ -897,10 +847,10 @@ inline void CountNear_unk(Em301LShade* e, int* outNear, int* outCount) {
     int count = 0;
     float radius = 38.0f * e->m540.x;
     center.y += 13.0f * e->m540.x;
-    for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
-        if ((c->mStatus.m0C & 0x20) != 0x20) {
+    for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
+        if (!c->mStatus.IsState_unk(0x20)) {
             count++;
-            if (LengthSq_unk(c->mPos - center) < radius * radius) {
+            if ((c->mPos - center).LengthSq_unk() < radius * radius) {
                 near++;
             }
         }
@@ -956,7 +906,7 @@ int Em301LShade::fn_802D3C74() {
 
 int Em301LShade::fn_802D404C() {
     if (mC58.mC0 == 1) {
-        for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+        for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
             c->mC58.mC4 = 0;
             c->mC58.mC8 = 0;
             lbl_8087F048->fn_80103600(c);
@@ -1137,8 +1087,8 @@ void Em301LShade::fn_802D4E9C() {
         field->mCamera.mShake.mLength = 40;
         field->mCamera.mShake.mWidth = 1.0f;
         field->mCamera.mShake.mHeight = 1.0f;
-        for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
-            if ((c->mStatus.m0C & 0x20) != 0x20 && c->mC58.mC0 == 1) {
+        for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
+            if (!c->mStatus.IsState_unk(0x20) && c->mC58.mC0 == 1) {
                 c->fn_8016CDB8(40, 0);
             }
         }
@@ -1159,7 +1109,7 @@ void Em301LShade::fn_802D5020() {
         ShowMessage_unk(0x11D);
     }
     if (m14E8 == 80) {
-        for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+        for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
             fn_80232B7C(c, 1000);
             PlayEffect_unk(&m1520, (atn::Model*)&c->mMotion);
         }
@@ -1299,7 +1249,7 @@ void Em301LShade::fn_802D5D18(int kind) {
     int done = 0;
     switch (m1510) {
     case 0:
-        for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
+        for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
             if (fn_80219558(c->m50) == 2) {
                 if ((c->mStatus.m0C & 0x40) != 0x40 && (c->mStatus.m0C & 0x100) != 0x100) {
                     c->mStatus.fn_8013310C(0x100, 0);
@@ -1312,7 +1262,7 @@ void Em301LShade::fn_802D5D18(int kind) {
         break;
     case 1: {
         FixedArray_unk<CharaTask*, 16> list;
-        for (PlayerTask* c = static_cast<PlayerTask*>(FriendManager::sInstance->fn_8036554C()); c != 0; c = c->mNext) {
+        for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
             if ((c->mStatus.m0C & 0x100) == 0x100 || (c->mStatus.m0C & 0x40) == 0x40) {
                 continue;
             }
@@ -1381,8 +1331,8 @@ static inline void AddTarget_unk(std::vector<ShadeTarget_unk>& list, const Shade
 int Em301LShade::fn_802D6004() {
     ShadeTarget_unk t;
     m15AC.clear();
-    for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
-        if ((c->mStatus.m0C & 0x100) == 0x100) {
+    for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
+        if (c->mStatus.IsState_unk(0x100)) {
             t.mChara = c;
             atn::Vector3 hips = GetNodePos_unk(c->GetModel_unk()->GetNodeMtx_unk("hips"));
             t.m10 = hips;
@@ -1393,7 +1343,7 @@ int Em301LShade::fn_802D6004() {
     }
     for (unsigned int i = 0; i < m1644.size(); i++) {
         EnemyTask* e = m1644[i];
-        if ((e->mStatus.m0C & 0x20) != 0x20 && e->mC58.mC0 != 0) {
+        if (!e->mStatus.IsState_unk(0x20) && e->mC58.mC0 != 0) {
             t.mChara = e;
             atn::Vector3 hips = GetNodePos_unk(e->GetModel_unk()->GetNodeMtx_unk("hips"));
             t.m10 = hips;
@@ -1472,11 +1422,11 @@ void Em301LShade::fn_802D67F8(int index) {
 int Em301LShade::fn_802D7058() {
     for (unsigned int i = 0; i < m1644.size(); i++) {
         EnemyTask* enemy = m1644[i];
-        if ((enemy->mStatus.m0C & 0x20) != 0x20 && enemy->mC58.mC0 == 1) {
+        if (!enemy->mStatus.IsState_unk(0x20) && enemy->mC58.mC0 == 1) {
             return 0;
         }
     }
-    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
         if ((c->mStatus.m0C & 0x20) != 0x20 && (c->mStatus.m0C & 0x100) == 0x100) {
             return 0;
         }

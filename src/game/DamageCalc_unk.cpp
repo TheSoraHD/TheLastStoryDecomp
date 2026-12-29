@@ -12,10 +12,10 @@
 #include <boost/function.hpp>
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
+#include <stdlib.h>
 
 // Everything below is inferred from the damage computation (0x8003EA3C..0x80041A80); names invented.
 
-extern "C" int rand();
 
 extern "C" void* fn_800EFC64(int id);         // inferred: effect of a skill (game/BattleEfp_unk.cpp)
 
@@ -834,7 +834,7 @@ int fn_800413EC(int kind, CharaTask* chara, CharaTask* target) {
     if (kind == 0 && size <= 1) {
         atn::Vector3 dir = target->mPos - chara->mPos;
         dir.y = 0.0f;
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         atn::Vector3 from = target->mPos;
         from.y += 10.0f;
         atn::Vector3 to = from + dir * (8.0f + RadiusOf_unk(target));

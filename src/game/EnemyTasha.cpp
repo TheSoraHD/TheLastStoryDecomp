@@ -17,10 +17,9 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include <stdlib.h>
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 // inferred: work area of the damage computation (as in game/EnemyTask.cpp)
 extern "C" char lbl_807C6B90[0x18];
 // inferred: damage of `hit` from `attacker` to `target` (game/DamageCalc_unk.cpp)
@@ -405,7 +404,7 @@ float TashaToDeg_unk(float rad) {
 }
 
 void EnemyTasha::vf40(HitMsg_unk* msg) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         if (m14D4 < 2) {
             ClampHp_unk();
             mStatus.fn_8013322C(0x20);
@@ -476,8 +475,8 @@ void EnemyTasha::vfFC() {
 int EnemyTasha::fn_8035738C(float rate, float limit) {
     if (mC58.mC4 != 0) {
         atn::Vector3 dir = mC58.mC4->mPos - mPos;
-        if (!(atn::Abs_unk(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
-            PSVECNormalize(&dir, &dir);
+        if (!(atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f)) {
+            dir.Normalize_unk();
         }
         atn::Vector3 rot = dir.ToRotation_unk();
         float y = LerpAngle_unk(rot.y, mRot.y, rate);
@@ -505,7 +504,7 @@ void EnemyTasha::fn_803576F8(float radius) {
         }
         float sign = rand() % 2 == 0 ? 1.0f : -1.0f;
         float angle = sign * atn::DegToRad_unk(m152C + (m1530 - m152C) * ((float)(rand() % 1001) / 1000.0f));
-        if (!(atn::Abs_unk(PSVECSquareMag(&diff)) < 1.1920929e-7f)) {
+        if (!(atn::Abs_unk(diff.LengthSq_unk()) < 1.1920929e-7f)) {
             front = diff.GetNormalize();
         }
         Mtx m;
@@ -692,7 +691,7 @@ void EnemyTasha::vf100(int state) {
 
 void EnemyTasha::vf104() {
     m14C0++;
-    if (mC58.mC4 != 0 && (mC58.mC4->mStatus.m0C & 0x20) == 0x20 && (unsigned int)(m58C - 6) <= 2 &&
+    if (mC58.mC4 != 0 && mC58.mC4->mStatus.IsState_unk(0x20) && (unsigned int)(m58C - 6) <= 2 &&
         m55C != 6) {
         vf100(6);
         fn_80161880(0x141, (int)&mC58.mC4->mMotion.mMtx, 0);
@@ -727,7 +726,7 @@ void EnemyTasha::vf104() {
             vf100(8);
         } else if (!mControl) {
             if (mFlag31) {
-                if (PSVECSquareMag(&diff) < m14FC * m14FC) {
+                if (diff.LengthSq_unk() < m14FC * m14FC) {
                     int attack = m16C4;
                     int n = m14D4 >= 1 ? 4 : 2;
                     if (attack == -1) {
@@ -748,8 +747,8 @@ void EnemyTasha::vf104() {
                     vf100(8);
                 }
             } else if (rand() % 10 == 0 || m16C4 == 2) {
-                if (PSVECSquareMag(&diff) < m1524 * m1524 &&
-                    PSVECSquareMag(&diff) > (m1524 - 10.0f) * (m1524 - 10.0f)) {
+                if (diff.LengthSq_unk() < m1524 * m1524 &&
+                    diff.LengthSq_unk() > (m1524 - 10.0f) * (m1524 - 10.0f)) {
                     ColliManager_unk* colli = lbl_8087EE98;
                     const atn::Vector3* to = &mC58.mC4->mPos;
                     if (colli->fn_8004ED34(0, &mPos, to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
@@ -803,7 +802,7 @@ void EnemyTasha::vf104() {
         break;
     case 16:
         if (mFlag31) {
-            if (PSVECSquareMag(&diff) < m1524 * m1524 && TashaHitWall_unk(this) == 0) {
+            if (diff.LengthSq_unk() < m1524 * m1524 && TashaHitWall_unk(this) == 0) {
                 vf100(11);
             } else {
                 vf100(6);
@@ -911,7 +910,7 @@ void EnemyTasha::vf108() {
             mFlag31 = 1;
         }
         atn::Vector3 move = mC58.m0C.m58;
-        zero = PSVECSquareMag(&move);
+        zero = move.LengthSq_unk();
         if (zero > 0.0001f) {
             rot = move.GetNormalize().ToRotation_unk();
         } else {
@@ -1150,9 +1149,9 @@ int EnemyTasha::fn_8035A9F4() {
     CharaTask* target = mC58.mC4;
     atn::Vector3 dir(target->mPos.x - mPos.x, target->mPos.y, target->mPos.z - mPos.z);
     dir.y = 0.0f;
-    float dist = PSVECMag(&dir);
+    float dist = dir.Length_unk();
     if (dist > 12.0f) {
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         atn::ColliResult_unk result;
         atn::Vector3 from = mPos;
         from.y += 5.0f;
@@ -1281,7 +1280,7 @@ int EnemyTasha::vf68(CharaTask* attacker) {
 void EnemyTasha::vf6C(int kind, CharaTask* other) {
     atn::Vector3 dir(mPos.x - other->mPos.x, mPos.y, mPos.z - other->mPos.z);
     dir.y = 0.0f;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     if (kind >= 9 && kind <= 12) {
         fn_80178208(new ((MemoryTag)3, "", "", 0) chr::ControlDamageLastOne(this, &dir, kind));
         m58C = 6;

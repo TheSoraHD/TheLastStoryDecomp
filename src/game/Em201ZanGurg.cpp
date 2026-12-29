@@ -15,12 +15,10 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 #include "math/Color4f_unk.h"
 
 #include "game/Color4_unk.h"
+#include <stdlib.h>
 
 // inferred: names invented
 static inline float AngleDiffDeg_unk(float a, float b) {
@@ -256,7 +254,7 @@ void Em201ZanGurg::vf40(HitMsg_unk* msg) {
     if (msg->m68 != 0 && m16CC == 1) {
         StartKnockback_unk(atn::Vector3(-msg->m28.x, -msg->m28.y, -msg->m28.z));
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf48();
         fn_80178A6C();
         fn_8015495C(0, 1, 1, 1);

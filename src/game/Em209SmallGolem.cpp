@@ -20,8 +20,8 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/MatColor_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: character data by name (game/CharaTask.cpp declares it with an int id; same C symbol)
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 #include "math/Color4f_unk.h"
@@ -34,12 +34,6 @@ struct GolemUIHint_unk : public GameUIElem1C_unk {
         m00 = a;
         m04 = b;
     }
-};
-
-// inferred: material color as four floats (as in game/Em401_01_WhiteLeoPard.cpp)
-struct GolemMatColor_unk {
-    GolemMatColor_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
-    float r, g, b, a;
 };
 
 // inferred: names invented
@@ -276,18 +270,18 @@ void Em209SmallGolem::vf10() {
     {
         Material_unk* material = mMotion.fn_80092954("em209_core");
         if (material != 0) {
-            mMotion.fn_80094958("em209_core", &m14FC, &GolemMatColor_unk(material->m20),
-                                &GolemMatColor_unk(material->m1C));
+            mMotion.fn_80094958("em209_core", &m14FC, &MatColor_unk(material->m20),
+                                &MatColor_unk(material->m1C));
         }
     }
     {
         Material_unk* material = mMotion.fn_80092954("em209_core_light");
         if (material != 0) {
-            mMotion.fn_80094958("em209_core_light", &m14FC, &GolemMatColor_unk(material->m20),
-                                &GolemMatColor_unk(material->m1C));
+            mMotion.fn_80094958("em209_core_light", &m14FC, &MatColor_unk(material->m20),
+                                &MatColor_unk(material->m1C));
         }
     }
-    if (CanAct_unk() && (m54C & 0x2000) != 0x2000 && mC58.mC0 != 0) {
+    if (CanAct_unk() && !IsFlag54C_unk(0x2000) && mC58.mC0 != 0) {
         CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
         if (player != 0) {
             atn::Vector3 d = mPos - player->mPos;
@@ -345,7 +339,7 @@ void Em209SmallGolem::vf40(HitMsg_unk* hit) {
     if (m55C == 6 && m560 - 22U <= 1) {
         m58C = 0;
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         m14BC = 0;
         m14C0 = 0;
         m590 = lbl_8087F048->fn_800F8548();

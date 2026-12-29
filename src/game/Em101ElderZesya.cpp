@@ -31,9 +31,11 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/DamageCalc_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
 // inferred: kind of each barrier (rodata table 0x80743CF0: indexes into the HitRange_unk values)
 static const int sBarrierKinds_unk[4] = {3, 0, 1, 4};
 
@@ -49,33 +51,12 @@ inline const atn::Vector3& Em101ElderZesya::Barrier_unk::GetPos_unk() const {
 }
 
 #include "game/GameCameraSetMode_unk.h"
-// inferred: result of fn_8003EA3C (as DamageResult_unk in game/Em002Skelton.cpp); names invented
-struct ElderDamage_unk {
-    ElderDamage_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0), m14(-1) {
-        mFlags31_28 = 0;
-        m18 = -1;
-    }
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    int m18;
-    unsigned int mFlags31_28 : 4;
-    unsigned int mFlags27_0 : 28;
-};
-struct HitParam_unk;
-extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
-extern "C" void fn_8003EA3C(ElderDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const HitParam_unk* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: damage
 
 #include "math/Color4f_unk.h"
 
 
 
 
-extern "C" int rand();
 // inferred: list of free players (up to 16; names invented)
 struct ElderTargets_unk {
     ElderTargets_unk() : mCount(0) {}
@@ -102,7 +83,6 @@ static inline int IsHeld_unk(CharaTask* chara) {
 static inline bool IsTarget_unk(CharaTask* chara) {
     return !IsDown_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20 && !IsHeld_unk(chara);
 }
-extern "C" double sqrt(double x);
 
 // inferred: barrier sizes (radius, height); static vector of the file built by the __sinit (0x8025A03C)
 static atn::Vector3 sChantOffset_unk(35.0f, 80.0f, 1.0f);
@@ -201,12 +181,6 @@ int Em101ElderZesya::vf0C() {
         return 1;
     }
     return 0;
-}
-
-// codegen: route table of the game task through a getter (one more inline level: r24/r25 of the table and
-// of the barrier pointer; a getter without the task as parameter does not give them; name invented)
-static inline GameScene* TableOf_unk(GameTask* task) {
-    return task->m10D8;
 }
 
 // inferred: the push_back of the points is the inlined SimpleVector one
@@ -453,7 +427,7 @@ void Em101ElderZesya::vf10() {
             m16A0->fn_8025D704();
             PlayerTask* player = lbl_8087F8A0->mHead;
             player->fn_80166A54();
-            ElderDamage_unk result;
+            DamageResult_unk result;
             fn_8003EA3C(&result, fn_80219E6C(0xFAA), this, player, 0, &lbl_807C6B90, 0, 0);
             if (!player->mStatus.IsState_unk(0x20)) {
                 player->fn_8015ECC4();
@@ -599,7 +573,7 @@ int Em101ElderZesya::vf4C(void* attacker, HitInfo_unk* hit, int arg, const atn::
     if (barrier->m04.mState != 2 && barrier->m04.mDesc != 0) {
         atn::Vector3 d = *pos - barrier->m04.mDesc->mPos;
         d.y = 0.0f;
-        if (PSVECMag(&d) < sChantOffset_unk.x) {
+        if (d.Length_unk() < sChantOffset_unk.x) {
             if (((float*)&hit->m74)[barrier->m04.mKind] < 0.5f) {
                 return 4;
             }
@@ -698,7 +672,7 @@ void Em101ElderZesya::fn_80258574() {
     }
     atn::Vector3 target = mC58.mC4->mPos;
     atn::Vector3 d = target - mPos;
-    PSVECMag(&d);
+    d.Length_unk();
     switch (m14CC) {
     case 0:
         m14C8 = 0;
@@ -787,7 +761,7 @@ void Em101ElderZesya::fn_80258A50() {
                 PSMTXRotRad(m, 'y', mRot.y);
                 PSMTXMultVec(m, &fwd, &fwd);
                 fwd.y += 1.0f;
-                PSVECNormalize(&fwd, &fwd);
+                fwd.Normalize_unk();
                 int count = 10;
                 int n = count - 1;
                 for (int i = 0; i < count; i++) {

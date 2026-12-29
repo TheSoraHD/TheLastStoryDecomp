@@ -23,6 +23,10 @@
 #include "sdk/mtx.h"
 #include "game/PlayerManager.h"
 #include "game/VecHelpers_unk.h"
+#include "game/BeastHelpers_unk.h"
+#include "game/MatColor_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 // inferred: event flags counted by fn_8031FE4C (lbl_80749898) and route places of the retreat
 // (lbl_807498A4)
@@ -53,7 +57,6 @@ Em401_01_WhiteLeoPard::Em401_01_WhiteLeoPard(atn::Task* parent, const EnemyInfo_
 }
 
 Em401_01_WhiteLeoPard::~Em401_01_WhiteLeoPard() {}
-
 
 
 // inferred: node callbacks of the model (as in game/Em403WarLion.cpp)
@@ -111,7 +114,7 @@ inline int LeaderFlag_unk() {
 // inferred: leans the waist with m14C0.y and turns towards the target (update)
 void Em401_01_WhiteLeoPard::vf10() {
     m1560++;
-    if ((mStatus.m0C & 0x20) != 0x20) {
+    if (!mStatus.IsState_unk(0x20)) {
         fn_8031FAA4();
     } else {
         lbl_8087F430->mCamera.m834 = 0;
@@ -123,7 +126,7 @@ void Em401_01_WhiteLeoPard::vf10() {
     m156C = LeaderFlag_unk();
     atn::Vector3 rot(mRot);
     fn_8014C540();
-    if ((mStatus.m0C & 0x20) == 0x20 && m58C != 2) {
+    if (mStatus.IsState_unk(0x20) && m58C != 2) {
         vf44();
     }
     fn_8031FE4C();
@@ -146,12 +149,6 @@ void Em401_01_WhiteLeoPard::vf10() {
     }
 }
 
-// inferred: color as four floats (as in game/Em315Coffin.cpp)
-struct LeoColor_unk {
-    LeoColor_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
-    float r, g, b, a;
-};
-extern "C" double sin(double x);
 
 // inferred: pulses the alpha of the "em405_efc" material every 120 frames; draws the view fan in debug
 void Em401_01_WhiteLeoPard::vf14() {
@@ -159,10 +156,10 @@ void Em401_01_WhiteLeoPard::vf14() {
     m155C = (m155C + 1) % 120;
     float t = (float)m155C / 120.0f;
     Material_unk* material = mMotion.fn_80094B6C("em405_efc");
-    LeoColor_unk diffuse(material->mColor);
+    MatColor_unk diffuse(material->mColor);
     float s = (float)sin(6.2831855f * t);
     diffuse.a = 0.5f * (1.0f + s);
-    mMotion.fn_80094958("em405_efc", &diffuse, &LeoColor_unk(material->m20), &LeoColor_unk(material->m1C));
+    mMotion.fn_80094958("em405_efc", &diffuse, &MatColor_unk(material->m20), &MatColor_unk(material->m1C));
     if (lbl_8087F0A8->mDrawCharaColli != 0) {
         lbl_8087EEB0->fn_80063484(20, mPos.x, 3.0f + mPos.y, mPos.z, mRot.y, 0.0f, 12.0f, 1.5707964f, 0xFFFF0000);
     }
@@ -237,7 +234,7 @@ __declspec(noinline) void Em401_01_WhiteLeoPard::fn_8031FD34(HitMsg_unk* msg) {
     if (m55C == 6 && m560 == 23) {
         fn_8015E4B0(m6B8, -1);
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         if (!(m55C == 6 && (m560 == 23 || m560 == 0x3B))) {
             fn_8015E7A0(msg->m28 * 5.0f, -1, 0);
         }
@@ -246,9 +243,6 @@ __declspec(noinline) void Em401_01_WhiteLeoPard::fn_8031FD34(HitMsg_unk* msg) {
 }
 
 
-extern "C" int rand();
-extern "C" double sqrt(double x);
-extern "C" double cos(double x);
 
 // inferred: GameScene::FindPlace_unk with the array read inside the loop through operator[]
 static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
@@ -570,13 +564,13 @@ void Em401_01_WhiteLeoPard::fn_803209E0(const atn::Vector3& target, int arg, flo
     mFlag3 = WLPIsLanded_unk(result);
     float lean = 0.0f;
     atn::Vector3 vel(move + (pos - oldPos));
-    if (PSVECSquareMag(&vel) > 0.001f && speed > 0.001f) {
+    if (vel.LengthSq_unk() > 0.001f && speed > 0.001f) {
         lean = atn::WrapAngle_unk(vel.GetNormalize().ToRotation_unk().y - mRot.y);
     }
     lean *= 2.0f;
     m584 = MAX(MIN(m584 - 0.5f * lean, 1.0471976f), -1.0471976f);
     m584 *= 0.9f;
-    if ((m54C & 2) == 2 && pos.y < 0.0f) {
+    if (IsFlag54C_unk(2) && pos.y < 0.0f) {
         pos.y = 0.0f;
     }
     mPos = pos;
@@ -586,24 +580,6 @@ void Em401_01_WhiteLeoPard::fn_803209E0(const atn::Vector3& target, int arg, flo
     m574 = move;
     m574.x /= dt;
     m574.z /= dt;
-}
-
-// inferred: length of a motion, 30 frames when it is missing (as in game/Em403WarLion.cpp); name invented
-static inline float GetMotionLength_unk(atn::Model* model, int id) {
-    atn::LH_Motion* motion = model->fn_80097D40(id);
-    float length = motion != 0 ? motion->fn_800A08D4() : 30.0f;
-    if (length == 0.0f) {
-        length = 1.0f;
-    }
-    return length;
-}
-static inline float Clamp01_unk(float x) {
-    if (x < 0.0f) {
-        x = 0.0f;
-    } else if (x > 1.0f) {
-        x = 1.0f;
-    }
-    return x;
 }
 
 // codegen: chooses the movement motions (same code as Em403WarLion::vf24; m500/m508 read before the rate
@@ -643,7 +619,7 @@ void Em401_01_WhiteLeoPard::vf24() {
         walkSpeed = 0.0f;
         dashSpeed = 1.0f + 0.1f * (rate / dashMin - 1.0f);
     }
-    if (PSVECSquareMag(&(atn::RenderManager::instance_->mCamera.mPos - mPos)) > 62500.0f) {
+    if ((atn::RenderManager::instance_->mCamera.mPos - mPos).LengthSq_unk() > 62500.0f) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         if (blend < 0.5f) {
@@ -674,24 +650,6 @@ void Em401_01_WhiteLeoPard::vf24() {
     mMotion.fn_80097C08(2, m484[3], 0.0f, 1, 0, 1, 0.1f);
     mMotion.mTracks[2].m0C = dashSpeed;
     mMotion.mTracks[2].m20 = dash;
-}
-
-// inferred: rotation of a node pose (name invented; read through an inline, found with the Val_unk probe)
-static inline atn::Quaternion_unk RotOf_unk(const atn::MotionBuffer& node) {
-    return node.m10;
-}
-
-// inferred: rotation around the x axis (name invented)
-static inline atn::Quaternion_unk QuatRotX_unk(float rad) {
-    atn::Quaternion_unk q;
-    atn::Vector3 axis(1.0f, 0.0f, 0.0f);
-    C_QUATRotAxisRad(&q, &axis, rad);
-    return q;
-}
-
-// inferred: q = rot * q (name invented)
-static inline void PreRotate_unk(atn::Quaternion_unk& q, const atn::Quaternion_unk& rot) {
-    PSQUATMultiply(&rot, &q, &q);
 }
 
 // inferred: turns the neck and the spine with the lean (node pose callback; as in Em403WarLion)
@@ -847,8 +805,8 @@ void Em401_01_WhiteLeoPard::fn_803227A0() {
         m157C = dir;
     }
     m157C.y = 0.0f;
-    m1578 = PSVECMag(&m157C);
-    PSVECNormalize(&m157C, &m157C);
+    m1578 = m157C.Length_unk();
+    m157C.Normalize_unk();
     m1588 = 1.5f;
     mRot.y = m157C.ToRotation_unk().y;
     m1570 = 20;

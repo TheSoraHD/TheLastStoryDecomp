@@ -32,28 +32,21 @@
 #include "math/VecAssign_unk.h"
 #include "sdk/mtx.h"
 #include "game/PlayerManager.h"
-// inferred: route table of the game task through a getter that takes the task (as in game/Em203GreaterDaemonRed.cpp;
-// name invented)
-static inline GameScene* TableOf_unk(GameTask* task) {
-    return task->m10D8;
-}
+#include "game/FieldHelpers_unk.h"
+#include "game/PlayerList_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" void fn_8001C1B4(); // inferred: AI/AI_archer_attack01.cpp (empty)
 extern "C" void fn_8001C1B8();
 extern "C" void fn_8001C1BC();
-extern "C" int rand();
 extern "C" AiScriptInput_unk* fn_8001C260();  // inferred: input block of the AI scripts (AI/AI_archer_attack01.cpp)
 extern "C" AiScriptOutput_unk* fn_8001C26C(); // inferred: output block
 extern "C" void fn_8001C1C0(void* script);    // inferred: runs an AI script
 extern "C" void fn_800142C4(CharaTask* chara); // inferred: sets the character of the script
 extern "C" void fn_800142CC(TeamAI_unk* team); // inferred: sets the team of the script (AI/AiUtil_unk)
 
-// inferred: link of the friend list (CharaTask + 0x14AC, as in game/Em301LShade.cpp)
-// inferred: next character of the player lists (PlayerTask::mNext)
-static inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext;
-}
 
 inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
@@ -576,7 +569,7 @@ void AIManager::fn_80016888() {
     lbl_8087FA00->Rebuild_unk();
     m98 = 1;
     fn_80017064(lbl_8087F8A0->mHead);
-    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
         if (!c->mC58.mHeld_unk) {
             fn_80016A94(c, boost::function<int(gs::MovePoint*)>());
         }
@@ -711,7 +704,7 @@ int AIManager::fn_80017064(CharaTask* chara) {
     if (chara->m55C != 2) {
         return 0;
     }
-    if ((chara->m54C & 0x2000) == 0x2000 || chara->mC54 == 0) {
+    if (chara->IsFlag54C_unk(0x2000) || chara->mC54 == 0) {
         return 0;
     }
     int ret = 0;
@@ -745,16 +738,16 @@ int AIManager::fn_80017128(CharaTask* chara) {
     float targetDist = 9999.0f;
     if (ai->mC4 != 0) {
         atn::Vector3 d = chara->mPos - ai->mC4->mPos;
-        targetDist = PSVECMag(&d) - ai->mC4->m5B0;
+        targetDist = d.Length_unk() - ai->mC4->m5B0;
     }
     float followDist = 9999.0f;
     if (ai->mCC != 0) {
         atn::Vector3 d = chara->mPos - ai->mCC->mPos;
-        followDist = PSVECMag(&d);
+        followDist = d.Length_unk();
     }
     float life = 0.0f;
     float mana = 0.0f;
-    if ((chara->mStatus.m0C & 0x20) != 0x20) {
+    if (!chara->mStatus.IsState_unk(0x20)) {
         if (chara->mStatus.mParamB.m84 > 0) {
             life = 100.0f * chara->mStatus.m04 / (float)chara->mStatus.mParamB.m84;
         }
@@ -1154,7 +1147,6 @@ int AIManager::fn_80018BAC(CharaTask* chara) {
     return 1;
 }
 
-extern "C" double cos(double x);
 #include "game/U16Table_unk.h"
 
 // inferred: the original module calls it with a C name (AI/AiCommon_unk), so it stays extern "C"
@@ -1227,8 +1219,8 @@ int AIManager::fn_80018D5C(const atn::Vector3* pos, float dir, int group, int ar
             }
             atn::Vector3 d;
             atn::VecAssign_unk(d, p.mPos - origin);
-            float dist = PSVECSquareMag(&d);
-            PSVECNormalize(&d, &d);
+            float dist = d.LengthSq_unk();
+            d.Normalize_unk();
             if (dist < min * min || max * max < dist) {
                 continue;
             }
@@ -1312,8 +1304,8 @@ int AIManager::fn_80019254(int point, const atn::Vector3* pos, int group, int ar
             }
             atn::Vector3 d;
             atn::VecAssign_unk(d, p.mPos - origin);
-            float dist = PSVECSquareMag(&d);
-            PSVECNormalize(&d, &d);
+            float dist = d.LengthSq_unk();
+            d.Normalize_unk();
             if (max * max < dist) {
                 continue;
             }
@@ -1402,9 +1394,9 @@ int AIManager::fn_800197A4(atn::Vector3* out, int* kind, CharaTask* chara, const
     float bestDist = 1.0e16f;
     float limit = CosDeg_unk(angle);
     atn::Vector3 away = enemy - self;
-    float enemyDist = PSVECSquareMag(&away);
+    float enemyDist = away.LengthSq_unk();
     if (!((float)__fabs(enemyDist) < 1.1920929e-7f)) {
-        PSVECNormalize(&away, &away);
+        away.Normalize_unk();
     }
     memset(sHideVisited_unk, 0, sizeof(sHideVisited_unk));
     for (unsigned int i = 0; i < scene->mB4.size(); i++) {
@@ -1422,7 +1414,7 @@ int AIManager::fn_800197A4(atn::Vector3* out, int* kind, CharaTask* chara, const
         points[0] = &scene->mAC.mData[link->mFrom];
         points[1] = &scene->mAC.mData[link->mTo];
         atn::Vector3 side = points[1]->mPos - points[0]->mPos;
-        float linkLen = PSVECSquareMag(&side);
+        float linkLen = side.LengthSq_unk();
         SafeNormalize_unk(&side);
         if (arg == 0) {
             atn::Vector3 toEnemy = enemy - link->mMid;
@@ -1463,9 +1455,9 @@ int AIManager::fn_800197A4(atn::Vector3* out, int* kind, CharaTask* chara, const
                 continue;
             }
             atn::Vector3 to = p->mPos - self;
-            float dist = PSVECSquareMag(&to);
+            float dist = to.LengthSq_unk();
             if (dist > 0.0f) {
-                PSVECNormalize(&to, &to);
+                to.Normalize_unk();
             }
             if ((chara->mC58.mD8 & 4) != 4 && dist < 100.0f) {
                 continue;
@@ -1475,13 +1467,13 @@ int AIManager::fn_800197A4(atn::Vector3* out, int* kind, CharaTask* chara, const
             }
             if (arg == 0) {
                 atn::Vector3 a = enemy - self;
-                if (PSVECSquareMag(&a) > 0.0f) {
-                    PSVECNormalize(&a, &a);
+                if (a.LengthSq_unk() > 0.0f) {
+                    a.Normalize_unk();
                 }
                 atn::Vector3 b = enemy - points[k]->mPos;
-                float e = PSVECSquareMag(&b);
+                float e = b.LengthSq_unk();
                 if (e > 0.0f) {
-                    PSVECNormalize(&b, &b);
+                    b.Normalize_unk();
                 }
                 if (e < 900.0f && enemyDist > e) {
                     continue;
@@ -1532,9 +1524,9 @@ int AIManager::fn_80019E88(atn::Vector3* out, int* kind, int point, gs::HideLink
         return 0;
     }
     atn::Vector3 dir = to.mPos - from.mPos;
-    float len = PSVECMag(&dir);
+    float len = dir.Length_unk();
     if (len > 0.0f) {
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
     }
     gs::HidePoint& p = scene->mAC.mData[point - 1];
     if (p.m14 == 1 || p.m14 == 2) {

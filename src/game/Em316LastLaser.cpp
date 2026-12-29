@@ -24,7 +24,6 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: sets bits of CharaParam_unk::m9C (weak copy 0x802660FC, first emitted by game/Em201ZanGurgFinal)
 extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flag) {
     param->m9C |= flag;
@@ -33,8 +32,6 @@ extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flag) {
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 class BattleTask;
 
-extern "C" int rand();
-extern "C" int atoi(const char* s);
 #include "math/Color4f_unk.h"
 
 
@@ -224,7 +221,7 @@ static inline void PickTarget_unk(Em316LastLaser* self) {
     float bestDist = 1e16f;
     for (p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
         if (CanTarget_unk(p)) {
-            float d = LengthSq_unk(p->mPos - self->mPos);
+            float d = (p->mPos - self->mPos).LengthSq_unk();
             if (d < bestDist) {
                 best = p;
                 bestDist = d;
@@ -378,14 +375,14 @@ void Em316LastLaser::vf3C(HitMsg_unk* hit, int) {
 
 // codegen: the time step read after the gravity (registers of the two globals)
 void Em316LastLaser::vf40(HitMsg_unk* hit) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         atn::Vector3 epos;
         atn::Vector3 erot;
         Color4f_unk color;
         SetState_unk(2);
         lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
         atn::Vector3 d(m6B8);
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         m14F0 = d * 2.0f;
         m14F0.y *= 0.5f;
         if (m14F0.y > 0.0f) {

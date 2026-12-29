@@ -29,16 +29,15 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include <stdlib.h>
+#include <math.h>
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 // inferred: name table of the field (lbl_8087F430 + 0x54F4) (as in game/CharaTask.cpp)
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 #include "math/Color4f_unk.h"
 
-extern "C" double acos(double x);
-extern "C" double sqrt(double x);
-extern "C" double sin(double x);
-extern "C" int rand();
 // inferred: angle wrap to [-180, 180] (name invented)
 static inline float WrapDeg_unk(float deg) {
     float d = fmod(deg, 360.0);
@@ -82,7 +81,7 @@ Em206EggMonster::Em206EggMonster(atn::Task* parent, void* data)
     mul2.g = 1.0f;
     mul2.b = 1.0f;
     mul2.a = 1.0f;
-    // codegen: fourth color of the group, that nobody reads (its four stores are in the original)
+    // inferred: fourth color of the group; not read in the original either (it has its four stores)
     Color4f_unk unused;
     unused.r = 0.0f;
     unused.g = 0.0f;
@@ -246,8 +245,8 @@ static inline void StartThrow_unk(Em206EggMonster* e) {
 static inline float TargetDist_unk(Em206EggMonster* e) {
     atn::Vector3 d;
     d = e->m1584->mPos - e->mPos;
-    PSVECNormalize(&d, &d);
-    return PSVECMag(&d);
+    d.Normalize_unk();
+    return d.Length_unk();
 }
 
 void Em206EggMonster::vf10() {
@@ -709,7 +708,7 @@ inline void Em206EggMonster::StartRun_unk() {
     m158C = -1;
     atn::Vector3 tp = m14B0;
     atn::Vector3 d = tp - mPos;
-    m15A4 = PSVECMag(&d);
+    m15A4 = d.Length_unk();
     atn::Vector3 rot = d.GetNormalize().ToRotation_unk();
     m15A8 = rot.y - mRot.y;
     m15A8 = WrapDeg_unk(57.295776f * m15A8);
@@ -791,7 +790,7 @@ int Em206EggMonster::fn_802C38E4() {
         if (target != 0) {
             atn::Vector3 tp = target->mPos;
             atn::Vector3 d = tp - mPos;
-            float dist = PSVECMag(&d);
+            float dist = d.Length_unk();
             WrapDeg_unk(57.295776f * (d.GetNormalize().ToRotation_unk().y - mRot.y));
             atn::Vector3 from = mPos;
             atn::Vector3 to = m1584->mPos;
@@ -838,7 +837,7 @@ int Em206EggMonster::fn_802C38E4() {
         int index = ((GameScene*)routes)->fn_803C17FC(0x13);
         if (index != 0) {
             atn::Vector3 d = routes->m98.mData[index - 1].mPos - mPos;
-            if (PSVECMag(&d) < 150.0f) {
+            if (d.Length_unk() < 150.0f) {
                 next = 3;
             }
         }
@@ -1052,13 +1051,13 @@ void Em206EggMonster::fn_802C4E80(int id, float radius, float angle) {
         if (kind == 0x40F || kind == 0x410 || kind == 0x412) {
             atn::Vector3 p = g->vf54();
             atn::Vector3 d(p.x - mPos.x, 0.0f, p.z - mPos.z);
-            float dist = PSVECMag(&d);
+            float dist = d.Length_unk();
             atn::ColliSphere* size = (atn::ColliSphere*)g->vf50();
             if (size != 0) {
                 dist -= size->mSphere.mRadius;
             }
             if (dist <= radius) {
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
                 atn::Vector3 v = FrontDir_unk(mRot);
                 v.y = 0.0f;
                 if ((float)acos(PSVECDotProduct(&d, &v)) <= 0.5f * angle) {
@@ -1114,7 +1113,7 @@ extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, flo
 
 // inferred: distance between two points (as in gmk/WindyItem.cpp; name invented)
 static inline float AimDistance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECMag(&(a - b));
+    return (a - b).Length_unk();
 }
 
 // inferred: screen position of `pos` (name invented)
@@ -1138,7 +1137,7 @@ void Em206EggMonster::fn_802C5F5C() {
             line.mStart = field->mCamera.mCamera.mPos;
             line.mEnd = field->mCamera.mCamera.mTarget;
             line.mEnd -= line.mStart;
-            PSVECNormalize(&line.mEnd, &line.mEnd);
+            line.mEnd.Normalize_unk();
             line.mEnd *= 800.0f;
             line.mEnd += line.mStart;
             CharaTask::Sphere_unk aim = sphere;
@@ -1194,13 +1193,6 @@ int Em206EggMonster::vfF4() {
         return 1;
     }
     return 0;
-}
-
-// inferred: sends the next wave: the three characters of the table go to their route points (80 units up)
-// and the team AI is told to attack
-// inferred: route table of the game task through a getter that takes the task (name invented)
-static inline GameScene* TableOf_unk(GameTask* task) {
-    return task->m10D8;
 }
 
 void Em206EggMonster::fn_802C653C() {
@@ -1351,7 +1343,7 @@ void Em206EggMonster::fn_802C6DF4() {
             m14F4.fn_801479E4(to);
         } else if (chara != 0) {
             atn::Vector3 dir = m14DC;
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             dir *= 2.0f;
             m14D4 = 1;
             m14D8 = 60;
@@ -1365,7 +1357,7 @@ void Em206EggMonster::fn_802C6DF4() {
                     data = fn_80219E6C(0x579);
                 }
                 lbl_8087F048->fn_800FDB20(this, m1524, 0, data, 10000, &m14F4.GetTrans_unk(), &m14DC, 30, 0.0f);
-                if ((m1524->mStatus.m0C & 0x20) != 0x20) {
+                if (!m1524->mStatus.IsState_unk(0x20)) {
                     m1524->fn_8015E4B0(dir, 0x33);
                 }
             }

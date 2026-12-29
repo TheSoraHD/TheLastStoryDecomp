@@ -14,12 +14,10 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
+#include <stdlib.h>
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int atoi(const char* s);
 #include "math/Color4f_unk.h"
-// inferred: node position (name invented, as in game/Em209BigGolem.cpp)
-extern "C" int rand();
 
 Em303KrakenFootMp::Em303KrakenFootMp(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14DC(0), m14E0(0), m14E4(0), m14EC(20.0f), m14F0(0), m14F4(0), m14F8(0),
@@ -160,7 +158,7 @@ void Em303KrakenFootMp::vf10() {
         }
         vf104();
     } else {
-        if ((mStatus.m0C & 0x20) == 0x20 && m58C != 2) {
+        if (mStatus.IsState_unk(0x20) && m58C != 2) {
             vf44();
         }
         if (m58C == 2) {
@@ -388,7 +386,7 @@ void Em303KrakenFootMp::vf40(HitMsg_unk* msg) {
     if (msg->mData->mKind == 0) {
         heavy = 1;
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         if (!m1508) {
             if (heavy) {
                 fn_802E8084(1);

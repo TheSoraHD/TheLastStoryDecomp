@@ -30,11 +30,12 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 // codegen: empty release assert (some state functions of the original are not auto-inlined)
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
 // inferred: starts a rumble (weak copy 0x8028CFB8, also called by Em309Ghoul and EnemyQuarkSecond)
 // codegen: the empty asserts (release build) only count for the inline budget: with them fn_8028CB38 goes over
 // it and calls every inline out of line, as the original (about 130-150 are needed; the original had
@@ -53,8 +54,6 @@ extern "C" inline GameTask* fn_80121F00() {
 }
 // inferred: player manager accessor (weak copy 0x8000D9E8 of another file)
 extern "C" CharaManager<PlayerTask>* fn_8000D9E8();
-extern "C" double sqrt(double x);
-extern "C" int rand();
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 // inferred: skill effect manager (class unknown, as in gmk/HealPoint.cpp)
 class SkillEffect;
@@ -128,21 +127,6 @@ extern "C" inline void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg
 extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg);
 #include "math/Color4f_unk.h"
 struct HomingParam_unk;
-// inferred: homing parameters with their defaults (the constants are pooled before the values set by
-// the callers); name invented
-struct DaemonHoming_unk : public HomingParam_unk {
-    DaemonHoming_unk() {
-        mTarget = 0;
-        mAccel = 0.0f;
-        m08 = -1.0f;
-        mMaxSpeed = 10.0f;
-        mTurn = 0.09424778f;
-        mTime = 300.0f;
-        mDelay = 5.0f;
-        mNode = 0;
-        mCount = -1;
-    }
-};
 
 Em203GreaterDaemon::Em203GreaterDaemon(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14E4(0),
@@ -384,7 +368,7 @@ static inline float FrameSpeedOf_unk(const atn::RenderConfig* setting) {
 static inline void TakeOff_unk(Em203GreaterDaemon* self, CharaTask* target) {
     atn::Vector3 pos = target->mPos;
     fn_801C3910(pos - self->mPos);
-    if ((self->mStatus.m0C & 4) != 4) {
+    if (!self->mStatus.IsState_unk(4)) {
         if (self->HpRate_unk() < 0.4f) {
             self->m14C0 = 4;
         } else {
@@ -534,7 +518,7 @@ void Em203GreaterDaemon::vf3C(HitMsg_unk* msg, int) {
                 m1974 = 0;
                 lbl_8087F3C0->fn_80239DAC(this, -2, 1);
             }
-        } else if (down == 0 && (mStatus.m0C & 4) == 4) {
+        } else if (down == 0 && mStatus.IsState_unk(4)) {
             ResetState_unk();
             m58C = 19;
             fn_8016E970(3);
@@ -713,14 +697,12 @@ void Em203GreaterDaemon::fn_8028AA38(const atn::Vector3* points, float t) {
     a.Normalize_unk();
     b.Normalize_unk();
     c.Normalize_unk();
-    // codegen: dead value (likely a removed debug term); it places 0.8f in .sdata2 after 0.0001f
-    float unused_unk = t * 0.8f;
     float ra = a.ToRotation_unk().y;
     float rb = b.ToRotation_unk().y;
     float rc = c.ToRotation_unk().y;
     float d1 = atn::WrapAngle_unk(rb - ra);
     float d2 = atn::WrapAngle_unk(rc - rb);
-    fn_800F8524(&d1, &d2, t);
+    float bank = fn_800F8524(&d1, &d2, t) * 0.8f; // inferred: not used here (Em310Gargoyle::fn_8030B74C turns with it)
     if (m58C == 7) {
         mRot.y = atn::WrapAngle_unk((m1978 - mPos).ToRotation_unk().y) - 1.5707964f;
     } else {
@@ -946,7 +928,7 @@ void Em203GreaterDaemon::fn_8028B75C(int wait) {
             if (wait == 0 || m14B8 > m19C4) {
                 fn_8028FDB0();
             }
-        } else if ((mStatus.m0C & 4) != 4) {
+        } else if (!mStatus.IsState_unk(4)) {
             if (HpRate_unk() < 0.4f) {
                 m14C0 = 4;
             } else {
@@ -1177,7 +1159,7 @@ void Em203GreaterDaemon::fn_8028CFE0() {
         fn_80290AB4();
     }
     if (mMotion.mTracks[0].m08 <= 50.0f) {
-        // codegen: vector that nobody reads: the original has its three dead stores (0x8028D45C: 0.0f at
+        // inferred: not read in the original either: it has its three dead stores (0x8028D45C: 0.0f at
         // 0xB0, 0x8028D468: 0.0f at 0x14, 0x8028D46C: 400.0f / frames at 0x24 of the stack)
         atn::Vector3 step(0.0f, 0.0f, 400.0f / mMotion.fn_80097D7C(0));
         float turn = 0.06283186f;
@@ -1234,7 +1216,7 @@ void Em203GreaterDaemon::fn_8028D5C8() {
             atn::Vector3 spine = ((atn::Matrix3x4*)GetModel_unk()->GetNodeMtx_unk("spine"))->GetTrans_unk();
             atn::Vector3 dir = spine - head;
             RotateZ_unk(dir, 0.7853982f);
-            DaemonHoming_unk param;
+            HomingDefaults_unk param;
             param.mTarget = this;
             param.mDelay = 5.0f;
             param.mAccel = 0.3f;
@@ -1274,15 +1256,6 @@ void Em203GreaterDaemon::fn_8028D5C8() {
     }
 }
 
-// inferred: shakes the camera (name invented)
-static inline void ShakeCamera_unk(int frames, float a, float b) {
-    GameTask* field = lbl_8087F430;
-    field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
-    field->mCamera.mShake.mLength = frames;
-    field->mCamera.mShake.mWidth = a;
-    field->mCamera.mShake.mHeight = b;
-}
-
 // inferred: starts state 14 (tackle; name invented)
 inline void Em203GreaterDaemon::StartTackle_unk() {
     m58C = 14;
@@ -1305,7 +1278,7 @@ void Em203GreaterDaemon::fn_8028DF34() {
         mPos += m151C * k;
     }
     if (m14DC != 0 && mMotion.mTracks[0].m08 < 41.0f && m14DC != 0 && mMotion.mTracks[0].m08 >= 40.0f) {
-        ShakeCamera_unk(10, 1.0f, 2.0f);
+        ShakeCamera_unk(lbl_8087F430, 10, 1.0f, 2.0f);
         if (lbl_8087F430->fn_80370A78(0xA0) == 0) {
             lbl_8087F430->fn_80370AE4(0xA0, 1);
         }
@@ -1321,7 +1294,7 @@ void Em203GreaterDaemon::fn_8028E1A0() {
     atn::Vector3 target = m14B0->mPos;
     atn::Vector3 dir = target - mPos;
     fn_801C3910(dir);
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     float end = mMotion.mTracks[0].m08;
     if (end >= mMotion.fn_80097D7C(0)) {
         StartTackle_unk();
@@ -1381,7 +1354,7 @@ void Em203GreaterDaemon::fn_8028E800() {
             m1540 = 0;
         }
         if (m14DC != 0 && mMotion.mTracks[0].m08 < 36.0f && m14DC != 0 && mMotion.mTracks[0].m08 >= 35.0f) {
-            ShakeCamera_unk(10, 1.0f, 2.0f);
+            ShakeCamera_unk(lbl_8087F430, 10, 1.0f, 2.0f);
         }
         mPos += m151C * (1.0f / mMotion.fn_80097D7C(0));
         float frame = mMotion.mTracks[0].m08;
@@ -1511,7 +1484,7 @@ void Em203GreaterDaemon::fn_8028F1D0() {
             }
             m15B4 += 1.8849558f;
         }
-        ShakeCamera_unk(1, 0.1f, 0.1f);
+        ShakeCamera_unk(lbl_8087F430, 1, 0.1f, 0.1f);
     }
 }
 // inferred: back to state 6 (idle in the air)
@@ -1716,19 +1689,6 @@ void Em203GreaterDaemon::fn_80290674() {
     rot = (PosOf_unk(m14B0) - from).ToRotationZ_unk();
 }
 
-// inferred: default homing parameters, as the constructor of DaemonHoming_unk (name invented)
-static inline void InitHoming_unk(HomingParam_unk& p) {
-    p.mTarget = 0;
-    p.mAccel = 0.0f;
-    p.m08 = -1.0f;
-    p.mMaxSpeed = 10.0f;
-    p.mTurn = 0.09424778f;
-    p.mTime = 300.0f;
-    p.mDelay = 5.0f;
-    p.mNode = 0;
-    p.mCount = -1;
-}
-
 // inferred: fires the homing lasers of the absorb at every free party member, from the neck
 void Em203GreaterDaemon::fn_80290AB4() {
     if (m14CC == 0) {
@@ -1799,7 +1759,7 @@ void Em203GreaterDaemon::fn_8029101C(PlayerTask* target, float angle) {
     atn::Vector3 dir(2.0f, 0.0f, 2.0f);
     TurnMtx_unk(dir, RotZ_unk(angle));
     TurnMtx_unk(dir, fn_800109E0(mRot));
-    DaemonHoming_unk param;
+    HomingDefaults_unk param;
     param.mTarget = target;
     param.mDelay = 10.0f;
     param.mAccel = 0.6f;
@@ -1911,7 +1871,7 @@ void Em203GreaterDaemon::fn_8029207C() {
         m14A8 &= ~0x4000000;
         int i = 0;
         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-            if (p->CanAct_unk() && (p->mStatus.m0C & 0x100) != 0x100 && p != m1630) {
+            if (p->CanAct_unk() && !p->mStatus.IsState_unk(0x100) && p != m1630) {
                 fn_802915F4(p, i, 1);
                 i++;
             }

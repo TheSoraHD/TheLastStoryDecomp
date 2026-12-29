@@ -13,9 +13,9 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
-extern "C" int atoi(const char* s);
 // inferred: effects (as in game/Em002Skelton.cpp)
 #include "math/Color4f_unk.h"
+#include <stdlib.h>
 // codegen: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
 static inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
@@ -356,7 +356,7 @@ void EnemyFieldMagician::vf3C(HitMsg_unk* msg, int) {
         } else if (msg->m44 == 2) {
             atn::Vector3 dir(msg->m28);
             dir.y = 0.0f;
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             atn::Vector3 back = Neg_unk(FrontDir_unk(mRot));
             if (PSVECDotProduct(&dir, &back) >= 0.0f) {
                 bool weak = m160C > 0;
@@ -397,8 +397,8 @@ void EnemyFieldMagician::vf40(HitMsg_unk* hit) {
         if (m58C >= 6) {
             if (m58C == 7 && m55C == 6 && m560 == 0x16) {
                 HitMsg_unk* msg = hit;
-                if (LengthSq_unk(msg->m10) < 16.0f) {
-                    if (LengthSq_unk(msg->m10) < 1e-5f) {
+                if (msg->m10.LengthSq_unk() < 16.0f) {
+                    if (msg->m10.LengthSq_unk() < 1e-5f) {
                         msg->m10 = Neg_unk(FrontDir_unk(mRot));
                     } else {
                         msg->m10.Normalize_unk();

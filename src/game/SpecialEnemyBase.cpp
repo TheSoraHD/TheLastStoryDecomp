@@ -70,13 +70,11 @@
 #include "sdk/mtx.h"
 #include "atn/SoundRef.h"
 #include "game/PlayerManager.h"
+#include "db/CharaIdTable_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" char* strstr(const char* s, const char* sub);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int atoi(const char* s);
-extern "C" double cos(double x);
-extern "C" double acos(double x);
-extern "C" CharaIdEntry_unk* fn_8020924C(int id);
 // inferred: the field task (lbl_8087F430): event flags (fn_80370A78/fn_80370AE4), global flags
 // (fn_80370174/fn_80370320) and its camera (GameCamera::m7FC sub mode, mCamera position, target and
 // inverse view matrix)
@@ -187,7 +185,7 @@ dead:
 }
 
 void SpecialEnemyBase::fn_805A4188(HitMsg_unk* msg) {
-    if ((mStatus.m0C & 0x40) != 0x40 && mC58.m11C.fn_8011D21C() == 0) {
+    if (!mStatus.IsState_unk(0x40) && mC58.m11C.fn_8011D21C() == 0) {
         if (msg->mAttacker != 0 && msg->mAttacker->mFlag28) {
             mC58.m11C.fn_8011CD84(this, 1);
         } else if (mC58.m11C.m08 >= 0 && mC58.m11C.m00 >= 2) {
@@ -254,11 +252,11 @@ int SpecialEnemyBase::fn_805A45F8(float radius, float angle, float rotOffset) {
     float limit = cos(0.017453292f * angle);
     if (lbl_8087F8A0 != 0) {
         for (CharaTask* c = (CharaTask*)lbl_8087F8A0->mHead; c != 0; c = ((EnemyTask*)c)->mNext) {
-            if (c->CanAct_unk() && (c->m54C & 0x2000) != 0x2000 && !c->fn_8016F3D0(this, 1)) {
+            if (c->CanAct_unk() && !c->IsFlag54C_unk(0x2000) && !c->fn_8016F3D0(this, 1)) {
                 atn::Vector3 d = c->mPos - mPos;
-                float len = PSVECSquareMag(&d);
+                float len = d.LengthSq_unk();
                 if (len > 0.0f) {
-                    PSVECNormalize(&d, &d);
+                    d.Normalize_unk();
                 }
                 if (!(len > radius * radius) && !(PSVECDotProduct(&front, &d) < limit)) {
                     count++;
@@ -268,11 +266,11 @@ int SpecialEnemyBase::fn_805A45F8(float radius, float angle, float rotOffset) {
     }
     if (EnemyManager::sInstance != 0) {
         for (EnemyTask* c = EnemyManager::sInstance->mHead; c != 0; c = c->mNext) {
-            if (c->CanAct_unk() && (c->m54C & 0x2000) != 0x2000 && !c->fn_8016F3D0(this, 1)) {
+            if (c->CanAct_unk() && !c->IsFlag54C_unk(0x2000) && !c->fn_8016F3D0(this, 1)) {
                 atn::Vector3 d = c->mPos - mPos;
-                float len = PSVECSquareMag(&d);
+                float len = d.LengthSq_unk();
                 if (len > 0.0f) {
-                    PSVECNormalize(&d, &d);
+                    d.Normalize_unk();
                 }
                 if (!(len > radius * radius) && !(PSVECDotProduct(&front, &d) < limit)) {
                     count++;
@@ -333,7 +331,7 @@ int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
         line.mStart = field->mCamera.mCamera.mPos;
         line.mEnd = field->mCamera.mCamera.mTarget;
         line.mEnd -= line.mStart;
-        PSVECNormalize(&line.mEnd, &line.mEnd);
+        line.mEnd.Normalize_unk();
         line.mEnd *= 800.0f;
         line.mEnd += line.mStart;
         atn::Sphere sphere;
@@ -404,7 +402,7 @@ void SpecialEnemyBase::vf118(HitMsg_unk* hit) {
             }
         }
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf44();
     }
 }
@@ -422,7 +420,7 @@ extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float 
                 dist -= size->mSphere.mRadius;
             }
             if (dist <= radius) {
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
                 atn::Vector3 v;
                 v.Assign_unk(*dir);
                 v.y = 0.0f;

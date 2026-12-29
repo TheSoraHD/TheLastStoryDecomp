@@ -7,9 +7,8 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "game/VecHelpers_unk.h"
+#include <stdlib.h>
 
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int atoi(const char* s);
 // inferred: bullets (as in gmk/LandMine.cpp)
 class BattleTask;
 
@@ -167,7 +166,7 @@ void EnemyLizerdBlade::fn_80333D68() {
         mgr->fn_800FAB80(this, fn_80219E6C(m14D0), m590, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
         move -= mPos;
         move.y = 0.0f;
-        if (m570 > 1.0f && LengthSq_unk(move) < 0.2f) {
+        if (m570 > 1.0f && move.LengthSq_unk() < 0.2f) {
             mC58.m2B0++;
         } else {
             mC58.m2B0 = 0;
@@ -194,7 +193,7 @@ void EnemyLizerdBlade::fn_803342EC() {
     atn::Vector3 to(mC58.mC4->mPos);
     from.y += 10.0f;
     to.y += 10.0f;
-    if (LengthSq_unk(from - to) > 900.0f) {
+    if ((from - to).LengthSq_unk() > 900.0f) {
         m14BC -= 30;
         return;
     }
@@ -227,7 +226,7 @@ void EnemyLizerdBlade::fn_80334460() {
             dir.z = dz;
             dir.x = dx;
             dir.y = 0.0f;
-            if (LengthSq_unk(dir) > 0.0001f) {
+            if (dir.LengthSq_unk() > 0.0001f) {
                 dir.Normalize_unk();
             }
             float yaw = dir.ToRotation_unk().y;

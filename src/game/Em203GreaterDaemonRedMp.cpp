@@ -30,6 +30,10 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/DamageCalc_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 namespace std {
 
@@ -46,14 +50,9 @@ inline void vector<DaemonBoltMp_unk>::__push_unk(size_type, const DaemonBoltMp_u
 
 } // namespace std
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" double sqrt(double x);
-extern "C" double sin(double x);
 // codegen: empty release assert (some functions of the original are not auto-inlined)
 
-extern "C" int rand();
 
 // inferred: field accessor (weak copy 0x80121F00 of another file)
 extern "C" inline GameTask* fn_80121F00() {
@@ -458,7 +457,7 @@ int Em203GreaterDaemonRedMp::vf10C(HitMsg_unk* msg) {
 // inferred: dies when the hit kills it, otherwise moves to the next "StunHPRate" threshold
 void Em203GreaterDaemonRedMp::vf40(HitMsg_unk* hit) {
     if (mFlag2 == 0) {
-        if ((mStatus.m0C & 0x20) == 0x20) {
+        if (mStatus.IsState_unk(0x20)) {
             if (m1674 == 0) {
                 m1674 = 1;
                 vf48();
@@ -778,26 +777,6 @@ void Em203GreaterDaemonRedMp::fn_8029F3FC() {
     }
 }
 
-// inferred: result of fn_8003EA3C (as TashaDamage_unk of game/EnemyTasha.cpp); names invented
-struct RedMpDamage_unk {
-    RedMpDamage_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0), m14(-1) {
-        mFlags31_28 = 0;
-        m18 = -1;
-    }
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    int m18;
-    unsigned int mFlags31_28 : 4;
-    unsigned int mFlags27_0 : 28;
-};
-extern "C" void fn_8003EA3C(RedMpDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
-extern "C" char lbl_807C6B90[0x18]; // inferred: work area of the damage computation
-
 // inferred: the normalized direction is dropped, as in the original
 // inferred: state 9 (flare or damage circle: m14D8 0 chant, 1 casts)
 void Em203GreaterDaemonRedMp::fn_8029F738() {
@@ -828,8 +807,8 @@ void Em203GreaterDaemonRedMp::fn_8029F738() {
                 m12CC = 0.0f;
                 lbl_8087F048->fn_800F8574(this, m15F8, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
             } else if (skill == m14FC) {
-                RedMpDamage_unk result;
-                fn_8003EA3C(&result, m14FC, this, this, 0, lbl_807C6B90, 0, 0);
+                DamageResult_unk result;
+                fn_8003EA3C(&result, m14FC, this, this, 0, &lbl_807C6B90, 0, 0);
             }
         }
     }
@@ -875,15 +854,6 @@ void Em203GreaterDaemonRedMp::fn_8029FAC0() {
     } else if (m14D8 == 2) {
         ToIdle_unk();
     }
-}
-
-// inferred: camera shake (as in game/Em203GreaterDaemonRed.cpp)
-static inline void ShakeCamera_unk(int frames, float a, float b) {
-    GameTask* field = lbl_8087F430;
-    field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
-    field->mCamera.mShake.mLength = frames;
-    field->mCamera.mShake.mWidth = a;
-    field->mCamera.mShake.mHeight = b;
 }
 
 // inferred: starts state 13 (lands on the ground)
@@ -958,7 +928,7 @@ thunder.mFrame = m160C;
             int id = effect->fn_800F8548();
             effect->fn_800FAB80(this, m1500, id, &bolt.mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
             if (i % 2 == 0) {
-                ShakeCamera_unk(5, 1.0f, 3.0f);
+                ShakeCamera_unk(lbl_8087F430, 5, 1.0f, 3.0f);
             }
         }
     }
@@ -990,7 +960,7 @@ void Em203GreaterDaemonRedMp::fn_802A057C() {
         }
         // inferred: the original tests m14EC twice (two `beq cr1`)
         if (m14EC != 0 && mMotion.mTracks[0].m08 < 41.0f && m14EC != 0 && mMotion.mTracks[0].m08 >= 40.0f) {
-            ShakeCamera_unk(10, 1.0f, 2.0f);
+            ShakeCamera_unk(lbl_8087F430, 10, 1.0f, 2.0f);
         }
         if (m14EC != 0 && mMotion.mTracks[0].m08 < 44.0f) {
             atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
@@ -1004,7 +974,7 @@ void Em203GreaterDaemonRedMp::fn_802A0818() {
     atn::Vector3 target = m14D4->mPos;
     atn::Vector3 dir = target - mPos;
     fn_801C3910(dir);
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     float end = mMotion.mTracks[0].m08;
     if (end >= mMotion.fn_80097D7C(0)) {
         StartState13_unk();
@@ -1192,7 +1162,7 @@ void Em203GreaterDaemonRedMp::fn_802A2070() {
             }
         }
         if (mMotion.mTracks[0].m08 < 36.0f && mMotion.mTracks[0].m08 >= 35.0f) {
-            ShakeCamera_unk(10, 1.0f, 2.0f);
+            ShakeCamera_unk(lbl_8087F430, 10, 1.0f, 2.0f);
         }
         mPos.y += m1560.y / mMotion.fn_80097D7C(0);
         if (mPos.y < 0.0f) {
@@ -1431,7 +1401,7 @@ int Em203GreaterDaemonRedMp::fn_802A36B8() {
     }
     for (unsigned int i = 0; i < m15EC.size(); i++) {
         if (m15C4 == m15EC[i].mFrame) {
-            ShakeCamera_unk(1, 0.2f, 0.1f);
+            ShakeCamera_unk(lbl_8087F430, 1, 0.2f, 0.1f);
         }
     }
     m15C4++;
@@ -1546,12 +1516,6 @@ void Em203GreaterDaemonRedMp::fn_802A3D80(int single) {
 
 // inferred: the route point nearest to the daemon among the high hover points (m156C)
 
-
-// codegen: route table of the game task through a getter that takes the task (registers of the original; as
-// in game/Em101ElderZesya.cpp; name invented)
-static inline GameScene* TableOf_unk(GameTask* task) {
-    return task->m10D8;
-}
 
 int Em203GreaterDaemonRedMp::fn_802A4194(int arg) {
     if (m15A8.size() == 0) {

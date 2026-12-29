@@ -21,12 +21,13 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/DamageCalc_unk.h"
 
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 #include "atn/RenderSetting_unk.h"
 #include "atn/Lerp_unk.h"
 #include "chr/ControlAttackBase.h"
+#include <stdlib.h>
 
 // codegen: const info (the load of info->m20 is scheduled into the prologue only through a const pointer)
 EnemyJill::EnemyJill(atn::Task* parent, const EnemyInfo_unk* info)
@@ -388,7 +389,7 @@ int EnemyJill::fn_8032F204() {
     ColliManager_unk* world;
     int result = 0;
     atn::Vector3 d = mC58.mC4->mPos - mPos;
-    if (PSVECMag(&d) > 45.0f) {
+    if (d.Length_unk() > 45.0f) {
         atn::Vector3 from(mPos);
         world = lbl_8087EE98;
         atn::Vector3 to(mC58.mC4->mPos);
@@ -413,10 +414,10 @@ int EnemyJill::fn_8032F314() {
     float base = 6.2831855f * (rand() % 1001 / 1000.0f) + -3.1415927f;
     CharaTask* target = mC58.mC4;
     atn::Vector3 to = target->mPos - mPos;
-    if (PSVECSquareMag(&to) < 0.0001f) {
+    if (to.LengthSq_unk() < 0.0001f) {
         to.Set_unk(0.0f, 0.0f, 1.0f);
     } else {
-        PSVECNormalize(&to, &to);
+        to.Normalize_unk();
     }
     for (i = 0; i < 8; i++) {
         atn::Vector3 dir(0.0f, 0.0f, 1.0f);
@@ -442,11 +443,11 @@ int EnemyJill::fn_8032F314() {
 
 int EnemyJill::fn_8032F608() {
     atn::Vector3 d = mC58.mC4->mPos - mPos;
-    PSVECMag(&d);
+    d.Length_unk();
     if (m55C == 6) {
         return 0;
     }
-    if (mC58.mC4 != 0 && (mC58.mC4->mStatus.m0C & 0x20) == 0x20) {
+    if (mC58.mC4 != 0 && mC58.mC4->mStatus.IsState_unk(0x20)) {
         return 1;
     }
     return 0;
@@ -611,7 +612,7 @@ void EnemyJill::fn_8032FDE8() {
         }
         mFC0 = mC58.mC4;
         fn_8016E970(3);
-        if (m17BC > 5 && (mStatus.m0C & 0x1000000) != 0x1000000) {
+        if (m17BC > 5 && !mStatus.IsState_unk(0x1000000)) {
             if (rand() % 3 < 2 && fn_8032F314()) {
                 m15A0 = 0;
                 SetState_unk(11);
@@ -632,7 +633,7 @@ void EnemyJill::fn_8032FDE8() {
 
 void EnemyJill::fn_8032FFF8() {
     if (m55C == 7) {
-        if ((mC58.mC4->mStatus.m0C & 0x20) == 0x20) {
+        if (mC58.mC4->mStatus.IsState_unk(0x20)) {
             ResetState_unk();
             m58C = 6;
         }
@@ -651,8 +652,6 @@ void EnemyJill::fn_8032FFF8() {
     }
 }
 
-extern "C" int fn_80041A28(int arg, CharaTask* chara, CharaTask* target); // inferred: kind of attack
-
 // inferred: turns toward the target by `t` of the angle and starts the normal attack (inlined twice in
 // fn_80330218; names invented)
 // inferred: angle from `from` toward `to` by `t` along the shortest way (name invented)
@@ -669,8 +668,8 @@ static inline float LerpAngle_unk(float to, float from, float t) {
 inline void EnemyJill::TurnTo_unk(float t) {
     if (mC58.mC4 != 0) {
         atn::Vector3 dir = mC58.mC4->mPos - mPos;
-        if (!(atn::Abs_unk(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
-            PSVECNormalize(&dir, &dir);
+        if (!(atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f)) {
+            dir.Normalize_unk();
         }
         atn::Vector3 rot = dir.ToRotation_unk();
         float y = LerpAngle_unk(rot.y, mRot.y, t);
@@ -738,7 +737,7 @@ void EnemyJill::fn_80330218() {
         }
         break;
     case 7:
-        if ((mC58.mC4->mStatus.m0C & 0x20) == 0x20) {
+        if (mC58.mC4->mStatus.IsState_unk(0x20)) {
             ResetState_unk();
             m58C = 6;
         }
@@ -746,7 +745,7 @@ void EnemyJill::fn_80330218() {
             AttackTarget_unk(1.0f);
         } else {
             atn::Vector3 d = mC58.mC4->mPos - mPos;
-            if (PSVECMag(&d) < 25.0f) {
+            if (d.Length_unk() < 25.0f) {
                 AttackTarget_unk(1.0f);
             } else if (m14BC > 120) {
                 ResetState_unk();
@@ -762,14 +761,6 @@ void EnemyJill::fn_80330218() {
 }
 
 #include "game/GameCameraSetMode_unk.h"
-// inferred: as GameCamera::fn_8026610C, on the target itself (the original keeps its address for every field)
-static inline void LookAt_unk(GameCameraTarget_unk& t, const atn::Vector3& pos, float fovy, int keep) {
-    t.m01 = t.m00;
-    t.m00 = 1;
-    t.mPos = pos;
-    t.m24 = fovy;
-    t.m04 = keep != 0 ? t.m08 : 0;
-}
 
 void EnemyJill::fn_80330D74() {
     GameCamera* camera = &lbl_8087F430->mCamera;
@@ -792,7 +783,7 @@ void EnemyJill::fn_80330D74() {
                 mode->SetMode_unk(4, param);
                 atn::Vector3 look = mPos;
                 look.y += 25.0f;
-                LookAt_unk(camera->mTarget, look, 0.0f, 0);
+                SetCamTarget_unk(camera->mTarget, look, 0.0f, 0);
                 m14CC = 1;
             } else {
                 camera->m834 = this;
@@ -954,7 +945,7 @@ void EnemyJill::fn_80331DAC() {
             if (a < -180.0f) {
                 a += 360.0f;
             }
-            float dist = PSVECMag(&d);
+            float dist = d.Length_unk();
             if (-25.0f < a && a < 25.0f && dist < 40.0f) {
                 mC58.mC4->fn_8015C988(this, m14E4);
             }
@@ -1003,7 +994,7 @@ void EnemyJill::fn_803326C0() {
     SetStep_unk();
     m58C = 8;
     atn::Vector3 d = mC58.mC4->mPos - mPos;
-    if (PSVECMag(&d) < 25.0f) {
+    if (d.Length_unk() < 25.0f) {
         mFlag5 = 0;
         AttackTarget_unk(1.0f);
     } else {

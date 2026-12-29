@@ -11,13 +11,12 @@
 #include "atn/TextTable_unk.h"
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
+#include "atn/Font_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: debug drawing (lbl_8087EEB0) and the font used to measure the text (lbl_8087EEC8)
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 namespace atn {
 struct Camera;

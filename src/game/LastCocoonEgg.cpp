@@ -28,15 +28,10 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
-// inferred: shakes the camera of the field keeping the parity of the frame (as gmk/ShakeCamera)
-static inline void Shake_unk(GameTask* field, int frame, float x, float y) {
-    field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
-    field->mCamera.mShake.mLength = frame;
-    field->mCamera.mShake.mWidth = x;
-    field->mCamera.mShake.mHeight = y;
-}
+#include "game/FieldHelpers_unk.h"
+#include "game/MatColor_unk.h"
+#include <math.h>
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: sets flags of the parameters (weak copy of other files, as in game/Em201ZanGurgFinal.cpp)
 extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flags) {
     param->m9C |= flags;
@@ -208,7 +203,6 @@ int LastCocoonEgg::vf0C() {
 
 
 // ---- vf10: update of the egg (over the inlining budget: the accessors are weak copies) ----
-extern "C" double floor(double x);
 // inferred: hit point ratio (weak copy 0x8029F3AC of game/Em203GreaterDaemonRedMp.cpp)
 extern "C" inline float fn_8029F3AC(CharaStatus* status) {
     if (status->mParamB.m84 > 0) {
@@ -335,9 +329,6 @@ static inline atn::Vector4_unk EggLerp4_unk(const atn::Vector4_unk& a, const atn
     return EggAdd4_unk(d, a);
 }
 // inferred: accessors of the post effect settings (names invented)
-static inline const atn::Color& BloomColorOf_unk(const BloomParam_unk& bloom) {
-    return bloom.mColor[0];
-}
 static inline const atn::Vector4_unk& RowOf_unk(const ColorMatrixParam_unk& matrix, int i) {
     return matrix.mRows[i];
 }
@@ -352,7 +343,7 @@ static inline void SetColorMatrix_unk(atn::RenderConfig* config, const ColorMatr
 static inline void BlendPostFx_unk(LastCocoonEgg* egg) {
     egg->m2630.mBloom.mEnabled = 1;
     egg->m2630.mBloom.mColor[0] =
-        EggLerpColor_unk(BloomColorOf_unk(egg->m2630.mBloom), BloomColorOf_unk(egg->m2700[egg->m2558].mBloom), egg->m255C);
+        EggLerpColor_unk(egg->m2630.mBloom.mColor[0], (egg->m2700[egg->m2558].mBloom).mColor[0], egg->m255C);
     lbl_8087EFA8->m054 = egg->m2630.mBloom;
     LastCocoonEggPostFx_unk& cur = egg->m2630;
     egg->m2630.mColorMatrix.mEnabled = 1;
@@ -432,7 +423,7 @@ void LastCocoonEgg::vf40(HitMsg_unk* msg) {
         m14D0 = 4.0f;
         m14D4 = 0.05f;
         m2548.Shake_unk(0x58, 2.0f, 2.0f);
-        Shake_unk(lbl_8087F430, 60, 1.5f, 1.5f);
+        ShakeCamera_unk(lbl_8087F430, 60, 1.5f, 1.5f);
         atn::Vector3 pos = fn_80148B0C(0)->m04.mCenter;
         pos += atn::Vector3(0.0f, 15.0f, 0.0f);
         lbl_8087F8A8->fn_8054D794(0, L"Shield Break!!", &pos, 0, 0, 1, 0, 0, 0, 1, -1, -1);
@@ -482,7 +473,6 @@ void LastCocoonEgg::fn_80454D4C() {
     }
 }
 
-extern "C" double sin(double x);
 
 inline atn::Vector3 EggShakeOffset_unk(const LastCocoonEggShake_unk& s) {
     if (s.m00 >= s.mFrames) {
@@ -496,11 +486,6 @@ inline atn::Vector3 EggShakeOffset_unk(const LastCocoonEggShake_unk& s) {
     }
     v *= (float)s.m00 / (float)s.mFrames;
     return v;
-}
-
-// inferred: route table of the game task (name invented, as in game/ChaserNpc.cpp)
-static inline GameScene* TableOf_unk(GameTask* task) {
-    return task->m10D8;
 }
 
 void LastCocoonEgg::fn_80454F08() {
@@ -533,21 +518,11 @@ void LastCocoonEgg::fn_80454F08() {
     mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
 }
 
-// inferred: color as four floats (as LeoColor_unk in game/Em401_01_WhiteLeoPard.cpp); name invented
-struct EggColor_unk {
-    EggColor_unk() {}
-    EggColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    EggColor_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
-    EggColor_unk operator-(const EggColor_unk& o) const { return EggColor_unk(r - o.r, g - o.g, b - o.b, a - o.a); }
-    EggColor_unk operator+(const EggColor_unk& o) const { return EggColor_unk(r + o.r, g + o.g, b + o.b, a + o.a); }
-    EggColor_unk operator*(float s) const { return EggColor_unk(r * s, g * s, b * s, a * s); }
-    float r, g, b, a;
-};
-inline EggColor_unk operator*(const atn::Vector4_unk& v, float s) {
-    return EggColor_unk(v.x * s, v.y * s, v.z * s, v.w * s);
+inline MatColor_unk operator*(const atn::Vector4_unk& v, float s) {
+    return MatColor_unk(v.x * s, v.y * s, v.z * s, v.w * s);
 }
 // inferred: name invented
-inline EggColor_unk EggLerp_unk(const EggColor_unk& a, const EggColor_unk& b, float t) {
+inline MatColor_unk EggLerp_unk(const MatColor_unk& a, const MatColor_unk& b, float t) {
     return (b - a) * t + a;
 }
 
@@ -558,11 +533,11 @@ static atn::Vector4_unk sGlowColor_unk(0.8f, 0.8f, 0.8f, 1.0f);
 void LastCocoonEgg::fn_8045531C() {
     Material_unk* material = mMotion.fn_80094B6C("light");
     if (material != 0) {
-        EggColor_unk color(0.0f, 0.0f, 0.0f, 1.0f);
+        MatColor_unk color(0.0f, 0.0f, 0.0f, 1.0f);
         if (m14E0 != 0) {
             if (m58C == 8) {
-                EggColor_unk base(material->mColor);
-                color = EggLerp_unk(base, EggColor_unk(1.0f, 1.0f, 1.0f, 1.0f), 0.1f);
+                MatColor_unk base(material->mColor);
+                color = EggLerp_unk(base, MatColor_unk(1.0f, 1.0f, 1.0f, 1.0f), 0.1f);
             } else {
                 m14D8 += m14DC;
                 if (m14D8 > 120.0f) {
@@ -573,7 +548,7 @@ void LastCocoonEgg::fn_8045531C() {
             }
             color.a = 1.0f;
         }
-        mMotion.fn_80094958("light", &color, &EggColor_unk(material->m20), &EggColor_unk(material->m1C));
+        mMotion.fn_80094958("light", &color, &MatColor_unk(material->m20), &MatColor_unk(material->m1C));
     }
 }
 
@@ -586,10 +561,10 @@ inline bool EggIsTarget_unk(CharaTask* c) {
     r = false;
     active = false;
     free = false;
-    if ((c->mFlags & 4) != 4 && (c->mFlags & 1) != 1) {
+    if (!c->IsFlag_unk(4) && !c->IsFlag_unk(1)) {
         free = true;
     }
-    if (free && (c->mStatus.m0C & 0x20) != 0x20) {
+    if (free && !c->mStatus.IsState_unk(0x20)) {
         active = true;
     }
     if (active) {
@@ -663,11 +638,11 @@ void LastCocoonEgg::fn_80455638() {
         if (seg->m00 != 0) {
             atn::Vector3 dir = seg->m20 - seg->m14;
             dir.y = 0.0f;
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             atn::Vector3 d = seg->m20 - seg->m04;
             d.y = 0.0f;
-            if (PSVECSquareMag(&d) < 2.25f) {
-                dir *= PSVECMag(&d);
+            if (d.LengthSq_unk() < 2.25f) {
+                dir *= d.Length_unk();
             } else {
                 dir *= 1.5f;
             }
@@ -675,7 +650,7 @@ void LastCocoonEgg::fn_80455638() {
             seg->m04.y = EggMix_unk(seg->m04.y, seg->m20.y, 0.2f);
             seg->m2C.SetIdentity();
             seg->m2C.fn_801479E4(seg->m04);
-            if (LengthSq_unk(atn::Vector3(seg->m04.x - seg->m20.x, seg->m04.y - seg->m20.y, seg->m04.z - seg->m20.z)) < 1.0f) {
+            if (atn::Vector3(seg->m04.x - seg->m20.x, seg->m04.y - seg->m20.y, seg->m04.z - seg->m20.z).LengthSq_unk() < 1.0f) {
                 lbl_8087F3C0->fn_80239DAC(seg, 0, 0);
                 DamageResult_unk damage;
                 damage.mType = 1;
@@ -702,7 +677,7 @@ void LastCocoonEgg::fn_80455E20() {
     mC58.mC8 = (int)mC58.mC4;
     for (unsigned int i = 0; i < m19A0.size(); i++) {
         atn::Vector3 d = m19A0[i].m00->mPos - mPos;
-        float dist = PSVECSquareMag(&d);
+        float dist = d.LengthSq_unk();
         if (dist > best && !m19A0[i].m00->mStatus.IsState_unk(0x20000)) {
             best = dist;
             target = m19A0[i].m00;
@@ -773,7 +748,6 @@ void LastCocoonEgg::fn_80456194() {
     }
 }
 
-extern "C" int rand();
 extern "C" int fn_80053BD0(atn::ColliResult_unk* r, const atn::ColliCapsuleShape_unk* c,
                            const atn::ColliCapsuleShape_unk* capsule); // inferred: segment against capsule
 // inferred: segment of a shot (a capsule shape without radius; as Segment_unk of chr/ControlPushedDown.cpp)
@@ -788,7 +762,7 @@ static inline atn::Vector3 EggStart_unk(const LastCocoonEgg* egg) {
 // inferred: `dst` = normalized `v` (name invented)
 static inline void SetNormal_unk(atn::Vector3& dst, const atn::Vector3& v) {
     dst = v;
-    PSVECNormalize(&dst, &dst);
+    dst.Normalize_unk();
 }
 // inferred: turns `v` around y (name invented)
 static inline void EggTurnY_unk(atn::Vector3& v, float rad) {
@@ -934,9 +908,8 @@ void LastCocoonEgg::fn_80456F94() {
     m14D0 = 4.0f;
     m14D4 = 0.05f;
     m2548.Shake_unk(0x58, 2.0f, 2.0f);
-    Shake_unk(lbl_8087F430, 60, 1.5f, 1.5f);
+    ShakeCamera_unk(lbl_8087F430, 60, 1.5f, 1.5f);
 }
-
 
 
 // inferred: rot = rotation(r) y, x, z, and self = self * that rotation (names invented)

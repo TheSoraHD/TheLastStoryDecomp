@@ -23,6 +23,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include <stdlib.h>
 
 namespace std {
 
@@ -65,8 +66,6 @@ void vector<BigMulueSphere_unk>::__push_unk(size_type, const BigMulueSphere_unk&
 } // namespace std
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 // inferred: debug menu helpers (as in game/CharaTask.cpp)
 BattleTask* fn_8013A194(); // inferred: effect/bullet manager (weak copy of another file)
 #include "math/Color4f_unk.h"
@@ -275,7 +274,7 @@ void Em204BigMulue::vf10() {
         PlayerTask* player = lbl_8087F8A0->mHead;
         atn::Vector3 pos;
         atn::Vector3 d = mPos - player->mPos;
-        if (PSVECMag(&d) < 80.0f && !IsFlag6_unk(player) && !IsFlag31_unk(player) &&
+        if (d.Length_unk() < 80.0f && !IsFlag6_unk(player) && !IsFlag31_unk(player) &&
             (player->m55C != 6 || player->m560 == 4)) {
             GameUI* ui = lbl_8087F490;
             if (ui != 0) {
@@ -342,7 +341,7 @@ int Em204BigMulue::vf10C(HitMsg_unk* msg) {
 }
 
 void Em204BigMulue::vf40(HitMsg_unk* msg) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf100(2);
     } else if (m58C == 14) {
         if (m14BC == 5) {
@@ -548,7 +547,7 @@ void Em204BigMulue::vf100(int state) {
         }
         break;
     case 2:
-        if ((mStatus.m0C & 0x20) == 0x20 && prev != 2) {
+        if (mStatus.IsState_unk(0x20) && prev != 2) {
             vf44();
         }
         mMotion.m34C = 1;
@@ -603,7 +602,7 @@ void Em204BigMulue::vf104() {
                 vf100(13);
                 m1548 = 0;
             } else {
-                if (PSVECSquareMag(&d) < m14FC * m14FC) {
+                if (d.LengthSq_unk() < m14FC * m14FC) {
                     switch (m14D4) {
                     case 0:
                         if (rand() % 10 < 7) {
@@ -902,7 +901,7 @@ int Em204BigMulue::fn_802B0430(int state, float* over) {
     default:
         return 0;
     }
-    float dist = DistSq_unk(mC58.mC4->mPos, mPos);
+    float dist = (mC58.mC4->mPos - mPos).LengthSq_unk();
     if (dist > (float)far) {
         result = 1;
         if (over != 0) {
@@ -919,7 +918,7 @@ int Em204BigMulue::fn_802B0430(int state, float* over) {
     from.y += 15.0f;
     dir.y += 15.0f;
     if ((fn_801404F8())->fn_8004ED34(&res, &from, &dir, fn_80179D44() | 0x80000000, 0, 0) != 0) {
-        dist = DistSq_unk(res.m10, mPos);
+        dist = (res.m10 - mPos).LengthSq_unk();
         if (dist < (float)near) {
             result = -1;
             if (over != 0) {
@@ -965,7 +964,7 @@ int Em204BigMulue::fn_802B07F0(int range) {
         fn_802B12D8(&target, 1.0f, 0.1f, 10.0f);
         fn_802B17AC((float)m150C, 1.0f, 0.0f);
     }
-    return PSVECSquareMag(&(target - mPos)) < (float)(range * range);
+    return (target - mPos).LengthSq_unk() < (float)(range * range);
 }
 
 // codegen: the yaw read into a local and the debug distance by LengthSq_unk (mutation sweep); the stack order of
@@ -1064,8 +1063,8 @@ int Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float lim
     } else {
         atn::VecAssign_unk(d, MuluePosOf_unk(mC58.mC4) - mPos);
     }
-    if (!((float)__fabs(PSVECSquareMag(&d)) < 1.1920929e-7f)) {
-        PSVECNormalize(&d, &d);
+    if (!((float)__fabs(d.LengthSq_unk()) < 1.1920929e-7f)) {
+        d.Normalize_unk();
     }
     float ty = d.ToRotation_unk().y;
     float ry = mRot.y;
@@ -1161,15 +1160,6 @@ void Em204BigMulue::fn_802B1B08(int on) {
     }
 }
 
-// inferred: shot of a sting (BulletShot_unk with defaults, as MulueShot_unk of game/Em204Mulue.cpp)
-struct BigMulueShot_unk : public BulletShot_unk {
-    BigMulueShot_unk() {
-        m10 = 0;
-        m14 = 0.0f;
-        m18 = 1.0f;
-    }
-};
-
 // codegen: shot at `to` from the hips (name invented)
 // The two addresses of the shot go through locals of an enum type: the compiler propagates pointers, structs of one field
 // and references, and then `&dir` and `&(to - hips)` have 30 neighbours instead of 28 and leave r26/r27 (0x802B1D24)
@@ -1182,7 +1172,7 @@ static inline void BigMulueFire_unk(Em204BigMulue* self, const atn::Vector3& to)
     if (bullet != 0) {
         atn::Vector3 hips = GetNodePos_unk(self->GetModel_unk()->GetNodeMtx_unk("hips"));
         atn::Vector3 dir = (to - hips).GetNormalize();
-        BigMulueShot_unk shot;
+        StingShot_unk shot;
         BigMulueWord_unk effect = (BigMulueWord_unk)(int)&self->m1A6C;
         shot.m00 = 2.0f;
         shot.m04 = (atn::EffFile*)effect;

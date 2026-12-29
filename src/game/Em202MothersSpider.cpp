@@ -16,17 +16,12 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/PlayerList_unk.h"
+#include "game/SpiderHelpers_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" double cos(double x);
-extern "C" double sqrt(double x);
 
-// inferred: link of the character lists of the managers (CharaTask + 0x14AC, as in game/Em202Spider.cpp)
-// inferred: every caller walks the player list (lbl_8087F8A0)
-static inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext;
-}
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 // inferred: segment against sphere test (fn_80050A1C <= radius^2; radius at 0xC, 0x80051B98)
@@ -36,13 +31,6 @@ extern "C" int fn_80051B70(const Segment_unk* line, const atn::ColliSphereShape_
 // inferred: vector copy, destination first (name invented)
 static inline void Assign_unk(atn::Vector3& d, const atn::Vector3& s) {
     d = s;
-}
-
-// inferred: difference on the ground plane (name invented, as in game/Em202Spider.cpp)
-static inline void SetFlat_unk(atn::Vector3& v, float x, float z) {
-    v.z = z;
-    v.x = x;
-    v.y = 0.0f;
 }
 
 // inferred: the character can be targeted (CanAct_unk with the flags reloaded; name invented)
@@ -377,9 +365,9 @@ void Em202MothersSpider::vf3C(HitMsg_unk* msg, int) {
             msg->m10 = lbl_807C7030;
         }
     }
-    float len = PSVECSquareMag(&msg->m10);
+    float len = msg->m10.LengthSq_unk();
     if (!((float)__fabs(len) < 1.1920929e-7f) && len >= 25.0f) {
-        PSVECNormalize(&msg->m10, &msg->m10);
+        msg->m10.Normalize_unk();
         msg->m10 *= 4.9f;
     }
     if (m58C - 19U <= 1) {
@@ -438,7 +426,7 @@ void Em202MothersSpider::vfF8() {
         m14D4 = mC58.mC4;
     }
     if (m14D4 == 0) {
-        for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+        for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
             if (!c->mFlagB9) {
                 m14D4 = c;
             }
@@ -462,7 +450,7 @@ void Em202MothersSpider::vfFC() {
     if (m55C == 7) {
         mRoute.fn_80126214();
         atn::Vector3 dir = mRoute.m58;
-        mag = PSVECMag(&dir);
+        mag = dir.Length_unk();
         if (mag > 0.0001f) {
             rot = dir.GetNormalize().ToRotation_unk();
         }
@@ -471,8 +459,8 @@ void Em202MothersSpider::vfFC() {
         // inferred: first value overwritten at once: the original keeps 1.0e16 in .sdata2 (0x8088391C) between the constants
         // of this function (-1.5707964 and 2.5), before those of vf170 (the only one that reads it)
         float dist = 1.0e16f;
-        dist = PSVECMag(&dir);
-        PSVECNormalize(&dir, &dir);
+        dist = dir.Length_unk();
+        dir.Normalize_unk();
         dir.fn_80139F60();
         float yaw = dir.y;
         mRot.y = yaw;
@@ -526,7 +514,7 @@ void Em202MothersSpider::vf14C() {
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x148, 0.0f, 0, 0, 1, 0.1f);
     atn::Vector3 d = m18EC->mPos - mPos;
-    PSVECNormalize(&d, &d);
+    d.Normalize_unk();
     mRot = d.ToRotation_unk();
     m18F0 = 0;
     lbl_8087F3C0->fn_80239DAC(&m1538[0], 103, 1);
@@ -584,7 +572,7 @@ void Em202MothersSpider::vf178() {
 void Em202MothersSpider::vf17C() {
     atn::Vector3 d;
     SetFlat_unk(d, mPos.x - m1968->mPos.x, mPos.z - m1968->mPos.z);
-    if (PSVECSquareMag(&d) < 100.0f) {
+    if (d.LengthSq_unk() < 100.0f) {
         m14F8 = 0;
         vf180();
     } else {
@@ -612,7 +600,7 @@ static inline void ClearF1C_unk(CharaTask* const& chara) {
     chara->mF1C = 0;
 }
 void Em202MothersSpider::vf184() {
-    for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
     }
     switch (m14D8) {
     case 0: {
@@ -687,7 +675,7 @@ gs::WarpPoint* Em202MothersSpider::vf170() {
     float bestDist = 1.0e16f;
     for (unsigned int i = 0; i < m14C0.size(); i++) {
         atn::Vector3 d = center - m14C0[i]->mPos;
-        float dist = PSVECSquareMag(&d);
+        float dist = d.LengthSq_unk();
         if (bestDist > dist) {
             bestDist = dist;
             best = m14C0[i];
@@ -698,7 +686,7 @@ gs::WarpPoint* Em202MothersSpider::vf170() {
 
 CharaTask* Em202MothersSpider::vf174() {
     CharaTask* found = m14D4;
-    for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
         if (fn_8027851C(c) != 0 && (found == 0 || rand() % 100 < 70)) {
             found = c;
         }

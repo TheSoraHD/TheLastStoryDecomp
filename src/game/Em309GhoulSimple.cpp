@@ -24,10 +24,9 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include <stdlib.h>
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 
 inline GhoulStr_unk& GhoulStr_unk::operator=(const char* str) {
     if (str != mStr) {
@@ -39,7 +38,7 @@ inline GhoulStr_unk& GhoulStr_unk::operator=(const char* str) {
 // inferred: name invented
 inline bool Em309GhoulSimple::IsDownState_unk() {
     bool ok = true;
-    if ((mStatus.m0C & 0x80000) != 0x80000 && (mStatus.m0C & 0x1000000) != 0x1000000) {
+    if (!mStatus.IsState_unk(0x80000) && !mStatus.IsState_unk(0x1000000)) {
         ok = false;
     }
     return ok;
@@ -245,15 +244,15 @@ static inline void SafeNormalize_unk(atn::Vector3* v) {
 // inferred: hit by skill 0xCB: the ghoul turns its back to the knockback direction and plays state 12;
 // a hit by skill 0x658 during the head attack (13) raises "HeadAttackNotifyFlag"
 void Em309GhoulSimple::vf40(HitMsg_unk* msg) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf100(2);
         return;
     }
     if (msg->mData != 0 && msg->mData->mId == 0xCB) {
         atn::Vector3 dir = msg->m10;
         dir.y = 0.0f;
-        if (!((float)__fabs(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
-            PSVECNormalize(&dir, &dir);
+        if (!((float)__fabs(dir.LengthSq_unk()) < 1.1920929e-7f)) {
+            dir.Normalize_unk();
             mRot = dir.ToRotation_unk();
             mRot.y += 3.1415927f;
         }
@@ -361,7 +360,7 @@ void Em309GhoulSimple::vf100(int state) {
         mFlag28 = 1;
         break;
     case 2:
-        if ((mStatus.m0C & 0x20) == 0x20 && prev != 2) {
+        if (mStatus.IsState_unk(0x20) && prev != 2) {
             vf44();
         }
         fn_805A4F1C(0x2E, 0, 1, 1.0f, 0.0f);
@@ -417,7 +416,7 @@ void Em309GhoulSimple::vf104() {
                 vf100(11);
             } else if (mFlag31) {
                 atn::Vector3 d = m14D4->mPos - mPos;
-                if (PSVECSquareMag(&d) < m14E4 * m14E4) {
+                if (d.LengthSq_unk() < m14E4 * m14E4) {
                     if (m14F4 <= 0) {
                         vf100(9);
                     }
@@ -511,7 +510,7 @@ void Em309GhoulSimple::vf108() {
             mFlag31 = 1;
         }
         atn::Vector3 dir(mC58.m0C.m58);
-        dist = PSVECSquareMag(&dir);
+        dist = dir.LengthSq_unk();
         if (dist > 0.0001f) {
             rot = dir.GetNormalize().ToRotation_unk();
         } else {
@@ -630,12 +629,12 @@ void Em309GhoulSimple::vf108() {
                         PSMTXRotAxisRad(m, &wall.m28, 3.1415927f);
                         PSMTXMultVec(m, &dir, &dir);
                         dir = Neg_unk(dir);
-                        PSVECNormalize(&dir, &dir);
+                        dir.Normalize_unk();
                     } else {
                         atn::Vector3 next = sphere.mCenter + m1540;
                         dir = result.m10 - next;
                         dir.y = 0.0f;
-                        PSVECNormalize(&dir, &dir);
+                        dir.Normalize_unk();
                     }
                     m1540 = dir;
                 }

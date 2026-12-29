@@ -28,8 +28,8 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include <math.h>
 
-extern "C" double sqrt(double x);
 
 // codegen: [0,1] float channel to 0..255 (name invented; with `?:` the channels take the registers of
 // fn_80301DDC; by const float& the saved FPR of fn_80304B40 are those of the original)
@@ -416,15 +416,15 @@ void Em309Ghoul::vf3C(HitMsg_unk* msg, int) {
         if (!(m58C - 10U <= 2)) {
             atn::Vector3 dir = mPos - msg->mAttacker->mPos;
             dir.y = 0.0f;
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             if (m1518 != 0) {
                 atn::Vector3 home = m1608 - m1518->mPos;
                 home.y = 0.0f;
-                PSVECNormalize(&home, &home);
+                home.Normalize_unk();
                 float dot = PSVECDotProduct(&home, &dir);
                 if ((float)__fabs(dot) < 0.70710677f) {
                     dir = dir * 1.2f + home * (dot >= 0.0f ? 1.0f : -1.0f);
-                    PSVECNormalize(&dir, &dir);
+                    dir.Normalize_unk();
                 }
             }
             m15CC = dir.ToRotation_unk();
@@ -466,7 +466,7 @@ void Em309Ghoul::vf40(HitMsg_unk* msg) {
         m14F0 = 0;
         m14F4 = 0;
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         if (m58C == 12) {
             vf44();
             Die_unk(0x37, 1);
@@ -996,8 +996,6 @@ void Em309Ghoul::fn_80301200() {
 }
 
 
-extern "C" double tan(double x);
-extern "C" double atan(double x);
 #include "atn/Xsca_unk.h"
 
 // inferred: same at a world position (name invented)

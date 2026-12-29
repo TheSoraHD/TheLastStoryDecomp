@@ -23,6 +23,7 @@
 #include "atn/Util_unk.h"
 #include "game/PlayerManager.h"
 #include "game/VecHelpers_unk.h"
+#include <math.h>
 
 namespace std {
 // codegen: push_back of the target ids (ChaserGuard::ChaserGuard): the steps of std/vector.h, but the first
@@ -50,7 +51,6 @@ inline void vector<int>::__insert_realloc_unk(size_type n, const int& x) {
 }
 } // namespace std
 
-extern "C" double acos(double x);
 extern "C" double fabs(double x);
 #include "math/Color4f_unk.h"
 // inferred: debug drawing (lbl_8087EEB0), font (lbl_8087EEC8) and camera (atn::RenderManager::instance_)
@@ -109,7 +109,7 @@ void ChaserGuard::vf10() {
     int state = lbl_8087F098->mState;
     if (state != 0) {
         PlayerTask* player = lbl_8087F8A0->mHead;
-        if (player != 0 && (player->mStatus.m0C & 0x20) != 0x20) {
+        if (player != 0 && !player->mStatus.IsState_unk(0x20)) {
             if (m55C == 6) {
                 fn_80139560();
                 fn_80145334();
@@ -142,7 +142,7 @@ inline bool ChaserGuard::IsPlayerNear_unk() {
         return false;
     }
     atn::Vector3 d = player->mPos - mPos;
-    float dist = PSVECSquareMag(&d);
+    float dist = d.LengthSq_unk();
     bool slow = player->m570 <= 0.6f;
     float range = lbl_8087F0A8->m4DC.mHearRun;
     if (slow) {
@@ -262,7 +262,7 @@ void ChaserGuard::fn_8017E650() {
                 range *= 1.8f;
             }
             range *= range;
-            if (DistSq_unk(player->mPos, mPos) < range) {
+            if ((player->mPos - mPos).LengthSq_unk() < range) {
                 lbl_8087F098->fn_80182788(this, player);
                 fn_8017F4A0(3);
                 m14B4 = player;
@@ -280,7 +280,7 @@ void ChaserGuard::fn_8017E650() {
         for (EnemyTask* enemy = EnemyManager::sInstance->mHead; enemy != 0; enemy = enemy->mNext) {
             if (enemy != this && enemy->CanAct_unk() && enemy->m60->m24 == 0x35 &&
                 ((ChaserGuard*)enemy)->m1504 != 0) {
-                if (DistSq_unk(enemy->mPos, mPos) < 1600.0f) {
+                if ((enemy->mPos - mPos).LengthSq_unk() < 1600.0f) {
                     m14D4 = 0;
                     m14B8 = ((ChaserGuard*)enemy)->m14B8;
                     break;
@@ -302,7 +302,7 @@ void ChaserGuard::fn_8017E9D8() {
             if (m150C != 0) {
                 if (mMotion.mTracks[0].m00 != 0x8C) {
                     atn::Vector3 d = m1510 - mPos;
-                    if (PSVECSquareMag(&d) <= 9.0f) {
+                    if (d.LengthSq_unk() <= 9.0f) {
                         mMotion.m34C = 1;
                         mMotion.mTracks[0].m20 = 1.0f;
                         mMotion.fn_80097C08(0, 0x8C, 0.0f, 1, 0, 1, 0.1f);
@@ -339,8 +339,8 @@ void ChaserGuard::fn_8017E9D8() {
                 mMotion.mTracks[0].m0C = 0.7f;
             } else if (lbl_8087F098->fn_80183860(&mPos) != 0) {
                 atn::Vector3 d = mPos - lbl_8087F098->fn_80183860(&mPos)->mPos;
-                if (PSVECSquareMag(&d) > 0.01f) {
-                    PSVECNormalize(&d, &d);
+                if (d.LengthSq_unk() > 0.01f) {
+                    d.Normalize_unk();
                     d *= 3.0f;
                 } else {
                     d.Set_unk(0.0f, 0.0f, 1.0f);
@@ -554,7 +554,7 @@ bool ChaserGuard::fn_8017FBEC() {
     if (player == 0) {
         return false;
     }
-    float dist = PSVECSquareMag(&(player->mPos - mPos));
+    float dist = (player->mPos - mPos).LengthSq_unk();
     float range = lbl_8087F0A8->m4DC.mVisSearchDistance;
     if (m14B0 == 1) {
         range = lbl_8087F0A8->m4DC.mVisChaseDistance;
@@ -598,8 +598,8 @@ void ChaserGuard::fn_8017FED0() {
     float look = 1.0f;
     atn::Vector3 rot = mRot;
     if (mC58.m0C.m2C == 0) {
-        if (PSVECSquareMag(&dir) > 0.01f) {
-            PSVECNormalize(&dir, &dir);
+        if (dir.LengthSq_unk() > 0.01f) {
+            dir.Normalize_unk();
             rot = dir.ToRotation_unk();
         }
     } else {

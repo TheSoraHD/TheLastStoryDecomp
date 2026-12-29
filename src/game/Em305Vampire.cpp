@@ -20,6 +20,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/ListClear_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
@@ -35,15 +36,6 @@ extern "C" double strtod(const char* str);
 // inferred: multiplayer session (lbl_8087F610), as in Em305VampireMp.cpp
 namespace MP {
 struct Manager2; // MP/Manager2.h
-}
-
-// inferred: size of a list by reference, and clear() of MSL written with it (names invented)
-template <class V>
-static inline const unsigned int& SizeOf_unk(const V& v) { return v.mSize; }
-template <class V>
-static inline void ClearList_unk(V& v) {
-    unsigned int n = SizeOf_unk(v);
-    v.mSize = SizeOf_unk(v) - n;
 }
 
 Em305Vampire::Em305Vampire(atn::Task* parent, EnemyInfo_unk* info)
@@ -258,7 +250,7 @@ void Em305Vampire::vf10() {
         m15A0.fn_800CB5C8(5, 0);
         m15A4.fn_800CB5C8(5, 0);
     } else {
-        if ((mStatus.m0C & 0x20) != 0x20) {
+        if (!mStatus.IsState_unk(0x20)) {
             if (m58C == 7 && m14F8 == 1) {
                 m15A0.fn_800CB5C8(5, 0);
                 if (m15A4.fn_800CB58C() == 0) {
@@ -414,7 +406,7 @@ void Em305Vampire::vf40(HitMsg_unk* msg) {
         m1530 = 1;
         m1534 = 0;
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_802EC280();
     }
 }
@@ -581,7 +573,7 @@ void Em305Vampire::vf11C() {
         } else {
             gs::WarpPoint* place = m14E8[m1560];
             atn::Vector3 d(mPos.x - place->mPos.x, 0.0f, mPos.z - place->mPos.z);
-            if (PSVECSquareMag(&d) < 100.0f) {
+            if (d.LengthSq_unk() < 100.0f) {
                 m1560++;
                 if (m1560 >= (int)m14E8.size()) {
                     m1560 = 0;
@@ -706,8 +698,8 @@ inline int Em305Vampire::NearestWeakenPoint_unk() {
     for (unsigned int i = 0; i < m14E8.size(); i++) {
         atn::Vector3 d;
         __VecCopy(&d.x, &(mPos - m14E8[i]->mPos).x);
-        if (PSVECSquareMag(&d) < best) {
-            best = PSVECSquareMag(&d);
+        if (d.LengthSq_unk() < best) {
+            best = d.LengthSq_unk();
             found = i;
         }
     }

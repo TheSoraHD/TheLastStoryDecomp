@@ -57,13 +57,13 @@ void Em002_02SkeltonKing::vf10() {
     int update = 1;
     if (mC58.mC0 == 1 && m55C == 2 && mC58.mC4 != 0) {
         atn::Vector3 toEnemy = mC58.mC4->mPos - mPos;
-        if (PSVECSquareMag(&toEnemy) > 400.0f) {
+        if (toEnemy.LengthSq_unk() > 400.0f) {
             CharaTask* target = fn_80249224();
             mTarget = target;
             if (target != 0) {
                 atn::Vector3 toTarget = target->mPos - mPos;
-                float dt = PSVECSquareMag(&toTarget);
-                if (dt < PSVECSquareMag(&toEnemy)) {
+                float dt = toTarget.LengthSq_unk();
+                if (dt < toEnemy.LengthSq_unk()) {
 
                     m58C = 6;
                     fn_80170A20(mTarget, -1.0f, 0);
@@ -89,7 +89,7 @@ CharaTask* Em002_02SkeltonKing::fn_80249224() {
         if (enemy->CanAct_unk() && enemy != this && !enemy->mStatus.IsState_unk(0x40) && mLastTarget != enemy &&
             enemy->m55C == 2) {
             atn::Vector3 d = enemy->mPos - mPos;
-            float dist = PSVECSquareMag(&d);
+            float dist = d.LengthSq_unk();
             if (best == 0 || dist < bestDist) {
                 best = enemy;
                 bestDist = dist;
@@ -102,7 +102,7 @@ CharaTask* Em002_02SkeltonKing::fn_80249224() {
 void Em002_02SkeltonKing::fn_80249394() {
     if (m55C == 7 && mTarget != 0 && mTarget->CanAct_unk() && mWalkTime < 300) {
         atn::Vector3 d = mTarget->mPos - mPos;
-        if (PSVECSquareMag(&d) < 1225.0f) {
+        if (d.LengthSq_unk() < 1225.0f) {
             m58C = 7;
             mMotion.fn_80097C08(0, 0x6C, 0.0f, 0, 0, 1, 0.1f);
             mMotion.m34C = 1;

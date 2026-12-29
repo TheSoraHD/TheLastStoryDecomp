@@ -31,11 +31,13 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/PlayerList_unk.h"
+#include <math.h>
 
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" int fn_80051B14(const atn::ColliSphereShape_unk* s, const atn::ColliCapsuleShape_unk* c); // inferred: hit test
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 
 // inferred: the three attacks of the imago: nodes, two values, a radius and the wait before the first one
 // (names invented)
@@ -107,18 +109,6 @@ LastCocoonImago::LastCocoonImago(atn::Task* parent, EnemyInfo_unk* info)
     mFlagC31 = 1;
 }
 
-// inferred: GameScene::FindPlace_unk with the array read inside the loop (as in
-// game/LastCocoonQuadruped.cpp)
-inline gs::WarpPoint* FindImagoPlace_unk(GameScene* table, int id) {
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        gs::WarpPoint* places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
-        }
-    }
-    return 0;
-}
-
 int LastCocoonImago::vf0C() {
     if (fn_8013655C() == 0 && m14F0.IsLoading() == 0 && m14B0.fn_80473F50() == 0 && m1964.fn_80473F50() == 0 &&
         m196C.IsLoading() == 0) {
@@ -128,7 +118,7 @@ int LastCocoonImago::vf0C() {
         mStatus.m18 |= 0x3800000;
         (m1980.Load("LastCocoonImago"))->fn_80087994("DebugDisp", &m1984, 0, 0);
         if (m14B0.fn_80470580() != 0 && lbl_8087F430 != 0 && lbl_8087F430->m10D8 != 0) {
-            m18F4 = FindImagoPlace_unk(lbl_8087F430->m10D8, 2);
+            m18F4 = FindRoutePlace2_unk(lbl_8087F430->m10D8, 2);
         }
         m56C = 0.02f;
         m5B0 = 25.0f;
@@ -148,9 +138,7 @@ int LastCocoonImago::vf0C() {
 }
 
 #include "math/Color4f_unk.h"
-extern "C" double sqrt(double x);
 
-extern "C" double cos(double x);
 // inferred: starts the mode `mode` with the motion `motion` (names invented)
 inline void LastCocoonImago::PlayMode_unk(int mode, int motion) {
     m14BC = 0;
@@ -501,12 +489,12 @@ void LastCocoonImago::vf40(HitMsg_unk* msg) {
         return;
     }
     if (m58C == 14) {
-        if ((mStatus.m0C & 0x20) == 0x20) {
+        if (mStatus.IsState_unk(0x20)) {
             fn_8045EB60();
         }
         return;
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_8045EB60();
         return;
     }
@@ -717,7 +705,7 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& target, float move, float 
     m634 = result.m34 != 0 ? *(int*)result.m34 : -1;
     atn::Vector3 moved = vel + (pos - oldPos);
     float lean = 0.0f;
-    if (PSVECSquareMag(&moved) > 0.001f && move > 0.001f) {
+    if (moved.LengthSq_unk() > 0.001f && move > 0.001f) {
         lean = atn::WrapAngle_unk(moved.GetNormalize().ToRotation_unk().y - mRot.y);
     }
     lean *= 2.0f;
@@ -925,7 +913,6 @@ void LastCocoonImago::vf80(const atn::Vector3& pos, const atn::Vector3& dir) {
     Appear_unk(this, pos, dir);
 }
 
-extern "C" double sin(double x);
 // codegen: pulse of the glow of the body (frame counter m1978, `speed` degrees per frame); name invented. The glow is
 // computed in fn_8045CB24: returned by the inline, MWCC knows the three channels are equal and multiplies only one
 static inline float ImagoPulse_unk(const int& frame, float speed) {
@@ -1071,8 +1058,6 @@ void LastCocoonImago::vfEC() {
     }
 }
 
-extern "C" double tan(double x);
-extern "C" double atan(double x);
 #include "atn/Xsca_unk.h"
 // inferred: camera of the game task (as GameCam_unk of game/Em309Ghoul.cpp; name invented)
 static inline const Camera_unk& GameCam_unk(const GameTask* task) {
@@ -1151,7 +1136,7 @@ void LastCocoonImago::fn_8045D3A4() {
     } else {
         lbl_8087EFA8->m240.mEnabled = 0;
     }
-    if (mMotion.mTracks[0].m08 >= 200.0f && (mStatus.m0C & 0x20) != 0x20) {
+    if (mMotion.mTracks[0].m08 >= 200.0f && !mStatus.IsState_unk(0x20)) {
         lbl_8087F430->mCamera.fn_80392D2C(&camera, 0.033333335f);
         m14BC = 0;
         m14C0 = 0;
@@ -1180,8 +1165,6 @@ struct ImagoUIHint_unk : public GameUIElem1C_unk {
     }
 };
 
-// inferred: the leader (name invented)
-static inline PlayerTask* Leader_unk() { return lbl_8087F8A0->mHead; }
 // inferred: mode 11: carries the gimmick m18F8 (its position follows the imago at the height m1948.y),
 // shoots the skill 0x5BD from frame 85 and then waits for the player to thrust (chr::ControlThrustForCocoon)
 void LastCocoonImago::fn_8045DF34() {
@@ -1235,12 +1218,12 @@ void LastCocoonImago::fn_8045DF34() {
         PlayerTask* player = lbl_8087F8A0->mHead;
         atn::Vector3 d = player->mPos - mPos;
         d.y = 0.0f;
-        if (PSVECMag(&d) < 80.0f) {
+        if (d.Length_unk() < 80.0f) {
             int ok = player->fn_8016DDB0(0);
             if (player->m55C == 6 && player->m560 == 4) {
                 ok = 1;
             }
-            PSVECNormalize(&d, &d);
+            d.Normalize_unk();
             if (PSVECDotProduct(&d, &(Front_unk())) < 0.0f) {
                 ok = 0;
             }
@@ -1374,7 +1357,7 @@ extern "C" int fn_80051B70(const atn::Vector3* line, const CharaTask::Sphere_unk
 #include "game/AimResult_unk.h"
 // inferred: helpers of the arrow (as in gmk/WindyItem.cpp; names invented)
 static inline float AimDistance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECMag(&(a - b));
+    return (a - b).Length_unk();
 }
 static inline void VecPut_unk(atn::Vector3& d, const atn::Vector3& v) {
     d = v;

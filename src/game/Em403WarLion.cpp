@@ -31,6 +31,10 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/BeastHelpers_unk.h"
+#include "game/PlayerList_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 // inferred: circuit of the war lion around the arena: place id and two flags (names invented)
 struct WarLionPlace_unk {
@@ -51,25 +55,7 @@ inline GameScene* GameTask::fn_8013C504() {
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
-extern "C" double sin(double x);
-extern "C" double cos(double x);
 // inferred: length of a motion, 30 frames when it is missing (as in game/CharaTask.cpp); name invented
-static inline float GetMotionLength_unk(atn::Model* model, int id) {
-    atn::LH_Motion* motion = model->fn_80097D40(id);
-    float length = motion != 0 ? motion->fn_800A08D4() : 30.0f;
-    if (length == 0.0f) {
-        length = 1.0f;
-    }
-    return length;
-}
-static inline float Clamp01_unk(float x) {
-    if (x < 0.0f) {
-        x = 0.0f;
-    } else if (x > 1.0f) {
-        x = 1.0f;
-    }
-    return x;
-}
 #include "math/Color4f_unk.h"
 #include "atn/Copy_unk.h"
 // inferred: collision world and its ray tests (as in gmk/Cannonball.cpp)
@@ -156,7 +142,6 @@ extern "C" inline FriendManager* fn_80323C2C() {
 // copy of another unit (0x801125F8), so its constant is not in this pool. Declared with its mangled name
 extern "C" float DegToRad_unk__3atnFf(float deg);
 // codegen: Matrix3x4 assignment out of line (weak copy of atn/Model.cpp, 0x8008CD1C)
-extern "C" int rand();
 // inferred: translation matrix by value (name invented)
 inline atn::Matrix3x4 TransMtx_unk(float x, float y, float z) {
     atn::Matrix3x4 m;
@@ -356,7 +341,7 @@ void Em403WarLion::vf40(HitMsg_unk* msg) {
     int stop = 0;
     if (m58C == 17) {
         m15CC++;
-        if ((mStatus.m0C & 0x20) == 0x20 || m15CC > 3) {
+        if (mStatus.IsState_unk(0x20) || m15CC > 3) {
             stop = 1;
         }
     } else if (m58C == 20) {
@@ -386,7 +371,7 @@ void Em403WarLion::vf40(HitMsg_unk* msg) {
         mStatus.fn_80133130(0x4000, 10, 0);
         mStatus.fn_8013322C(0x1000000);
     }
-    if ((mStatus.m0C & 0x4000) == 0x4000) {
+    if (mStatus.IsState_unk(0x4000)) {
         if (((unsigned int)msg->mData->m90.mFlags & 0x4000) == 0x4000 ||
             ((unsigned int)msg->mData->m90.mFlags & 0x1000000) == 0x1000000 ||
             (msg->mAttacker != 0 && msg->mAttacker->mStatus.fn_80133EE8(0x18) != 0)) {
@@ -402,7 +387,7 @@ void Em403WarLion::vf40(HitMsg_unk* msg) {
             lbl_8087F430->fn_80370AE4(0x5B, 1);
         }
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         m14C4 = 0;
         m14C8 = 0;
         m590 = lbl_8087F048->fn_800F8548();
@@ -596,13 +581,13 @@ void Em403WarLion::fn_80324A38(const atn::Vector3& target, int arg, float speed,
     mFlag3 = WarLionIsLanded_unk(result);
     float lean = 0.0f;
     atn::Vector3 vel(move + (pos - oldPos));
-    if (PSVECSquareMag(&vel) > 0.001f && speed > 0.001f) {
+    if (vel.LengthSq_unk() > 0.001f && speed > 0.001f) {
         lean = atn::WrapAngle_unk(vel.GetNormalize().ToRotation_unk().y - mRot.y);
     }
     lean *= 2.0f;
     m584 = MAX(MIN(m584 - 0.5f * lean, 1.0471976f), -1.0471976f);
     m584 *= 0.9f;
-    if ((m54C & 2) == 2 && pos.y < 0.0f) {
+    if (IsFlag54C_unk(2) && pos.y < 0.0f) {
         pos.y = 0.0f;
     }
     mPos = pos;
@@ -650,7 +635,7 @@ void Em403WarLion::vf24() {
         walkSpeed = 0.0f;
         dashSpeed = 1.0f + 0.1f * (rate / dashMin - 1.0f);
     }
-    if (PSVECSquareMag(&(atn::RenderManager::instance_->mCamera.mPos - mPos)) > 62500.0f) {
+    if ((atn::RenderManager::instance_->mCamera.mPos - mPos).LengthSq_unk() > 62500.0f) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         if (blend < 0.5f) {
@@ -683,24 +668,6 @@ void Em403WarLion::vf24() {
     mMotion.mTracks[2].m20 = dash;
 }
 
-
-// inferred: rotation of a node pose (name invented; read through an inline, found with the Val_unk probe)
-static inline atn::Quaternion_unk RotOf_unk(const atn::MotionBuffer& node) {
-    return node.m10;
-}
-
-// inferred: rotation around the x axis (name invented)
-static inline atn::Quaternion_unk QuatRotX_unk(float rad) {
-    atn::Quaternion_unk q;
-    atn::Vector3 axis(1.0f, 0.0f, 0.0f);
-    C_QUATRotAxisRad(&q, &axis, rad);
-    return q;
-}
-
-// inferred: q = rot * q (name invented)
-static inline void PreRotate_unk(atn::Quaternion_unk& q, const atn::Quaternion_unk& rot) {
-    PSQUATMultiply(&rot, &q, &q);
-}
 
 // inferred: turns the neck and the spine with the lean (node pose callback)
 void Em403WarLion::fn_803256F8(atn::MotionBuffer* nodes, int count) {
@@ -1452,11 +1419,6 @@ void Em403WarLion::vfEC() {
 static inline PlayerTask* FirstOf_unk(PlayerManager* players) {
     return players->mHead;
 }
-// inferred: link of the character lists of the managers (CharaTask + 0x14AC, as in game/CharaTask.cpp)
-// inferred: every caller walks the player list (lbl_8087F8A0)
-static inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext;
-}
 
 // inferred: looks for a player that attacks the war lion (magic, arrows or the gun) and gives the
 // place where to avoid it; counts the calls in `count` (true after 5)
@@ -1468,7 +1430,7 @@ int Em403WarLion::fn_80329ED8(int* count, atn::Vector3* pos, float* angle) {
     float rot = 0.0f;
     atn::Vector3 target(0.0f, 0.0f, 0.0f);
     float dist = 40.0f;
-    for (CharaTask* c = FirstOf_unk(lbl_8087F8A0); c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = FirstOf_unk(lbl_8087F8A0); c != 0; c = c->mNext) {
         if (!c->IsActive_unk() || c->vf78() == 0) {
             continue;
         }
@@ -1526,15 +1488,6 @@ int Em403WarLion::fn_80329ED8(int* count, atn::Vector3* pos, float* angle) {
     return 0;
 }
 
-// codegen: dir turned by the matrix (name invented; through an inline the addresses of the copy and of
-// dir take the registers of the original)
-static inline atn::Vector3 MultVec_unk(const Mtx m, const atn::Vector3& dir) {
-    atn::Vector3 v;
-    atn::VecAssign_unk(v, dir);
-    PSMTXMultVec(m, &v, &v);
-    return v;
-}
-
 // inferred: best place at distance `dist` on the left or the right of `target` (rotation `rot`):
 // the farthest one the war lion can reach; `angle` faces back towards the target
 void Em403WarLion::fn_8032A3D4(atn::Vector3* pos, float* angle, const atn::Vector3* target, float rot, float dist) {
@@ -1556,7 +1509,7 @@ void Em403WarLion::fn_8032A3D4(atn::Vector3* pos, float* angle, const atn::Vecto
         lbl_8087EE98->fn_8004D388(&result, &from, &v, 0x80000000, &mColli, 0, m620);
         v = result.m10;
         atn::Vector3 d = v - from;
-        float sq = PSVECSquareMag(&d);
+        float sq = d.LengthSq_unk();
         if (sq > best) {
             yaw = atn::WrapAngle_unk(3.1415927f + a);
             best = sq;
@@ -1572,7 +1525,7 @@ atn::Vector3 Em403WarLion::fn_8032A650(int* id, int a, int b) {
     atn::Vector3 result(lbl_807C7030);
     atn::Vector3 mean(lbl_807C7030);
     int n = 1;
-    for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
         if (c->IsActive_unk()) {
             n++;
             mean += c->mPos;
@@ -1590,7 +1543,7 @@ atn::Vector3 Em403WarLion::fn_8032A650(int* id, int a, int b) {
             gs::WarpPoint* place = fn_80121F00()->fn_8013C504()->FindPlace_unk(e->mPlace);
             if (place != 0) {
                 atn::Vector3 d = place->mPos - mean;
-                float len = PSVECSquareMag(&d);
+                float len = d.LengthSq_unk();
                 if (len > best) {
                     best = len;
                     result = place->mPos;

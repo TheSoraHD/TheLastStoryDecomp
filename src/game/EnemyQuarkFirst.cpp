@@ -25,9 +25,10 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/DamageCalc_unk.h"
+#include <stdlib.h>
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int atoi(const char* s);
 #include "game/GameCameraSetMode_unk.h"
 
 EnemyQuarkFirst::EnemyQuarkFirst(atn::Task* parent, EnemyInfo_unk* info)
@@ -189,7 +190,7 @@ void EnemyQuarkFirst::vf10() {
 }
 
 int EnemyQuarkFirst::vf10C(HitMsg_unk* msg) {
-    if (m58C == 2 || m58C == 10 || (mStatus.m0C & 0x20) == 0x20) {
+    if (m58C == 2 || m58C == 10 || mStatus.IsState_unk(0x20)) {
         return 0;
     }
     int done = 0;
@@ -222,7 +223,7 @@ int EnemyQuarkFirst::vf10C(HitMsg_unk* msg) {
 }
 
 void EnemyQuarkFirst::vf40(HitMsg_unk* msg) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf100(2);
         float k = 5.0f;
         atn::Vector3 push(msg->m28.x * k, 0.0f, msg->m28.z * k);
@@ -260,28 +261,7 @@ void EnemyQuarkFirst::vfFC() {
 }
 
 
-extern "C" int rand();
 
-#include "game/HitParam_unk.h"
-extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
-// inferred: damage result of fn_8003EA3C (0x20 bytes, as in game/Em302KrakenMp.cpp); names invented
-struct QuarkDamage_unk {
-    QuarkDamage_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0), m14(-1) {
-        mFlags = 0;
-        m18 = -1;
-    }
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    int m18;
-    unsigned int mFlags : 4;
-    unsigned int m1C_0 : 28;
-};
-extern "C" void fn_8003EA3C(QuarkDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const HitParam_unk* param, const atn::Vector3* pos, const atn::Vector3* rot);
 #include "math/Color4f_unk.h"
 
 // inferred: plays motion `motion` on track 0 (inlined in the states); name invented
@@ -313,8 +293,8 @@ float QuarkLerpAngle_unk(float a, float b, float rate) {
 bool QuarkTurn_unk(EnemyQuarkFirst* self, float rate, float limit) {
     if (self->m14E4 != 0) {
         atn::Vector3 dir = self->m14E4->mPos - self->mPos;
-        if (!((float)__fabs(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
-            PSVECNormalize(&dir, &dir);
+        if (!((float)__fabs(dir.LengthSq_unk()) < 1.1920929e-7f)) {
+            dir.Normalize_unk();
         }
         atn::Vector3 rot = dir.ToRotation_unk();
         float y = QuarkLerpAngle_unk(self->mRot.y, rot.y, rate);
@@ -332,8 +312,8 @@ bool QuarkTurn_unk(EnemyQuarkFirst* self, float rate, float limit) {
 static inline void QuarkTurnOnly_unk(EnemyQuarkFirst* self, float rate) {
     if (self->m14E4 != 0) {
         atn::Vector3 dir = self->m14E4->mPos - self->mPos;
-        if (!((float)__fabs(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
-            PSVECNormalize(&dir, &dir);
+        if (!((float)__fabs(dir.LengthSq_unk()) < 1.1920929e-7f)) {
+            dir.Normalize_unk();
         }
         atn::Vector3 rot = dir.ToRotation_unk();
         float y = QuarkLerpAngle_unk(self->mRot.y, rot.y, rate);
@@ -412,7 +392,7 @@ void EnemyQuarkFirst::vf100(int state) {
         }
         lbl_8087F9E8->fn_8059C2A8(this, m1520);
         lbl_8087F9E8->fn_8059C2A8(this, m1524);
-        QuarkDamage_unk result;
+        DamageResult_unk result;
         fn_8003EA3C(&result, (&m1520)[m14D8], this, this, 0, &lbl_807C6B90, 0, 0);
         if (m14D8 == 0) {
             if (fn_805A49E4(&m155C) == 0) {
@@ -536,7 +516,7 @@ void EnemyQuarkFirst::vf104() {
             vf100(7);
         } else if (mControl.get() == 0) {
             if (mFlag31) {
-                if (PSVECSquareMag(&dir) < m14E8 * m14E8) {
+                if (dir.LengthSq_unk() < m14E8 * m14E8) {
                     vf100(1);
                 } else {
                     vf100(7);
@@ -674,7 +654,7 @@ void EnemyQuarkFirst::vf108() {
             }
             {
                 atn::Vector3 step = mC58.m0C.m58;
-                dist = PSVECSquareMag(&step);
+                dist = step.LengthSq_unk();
                 if (dist > 0.0001f) {
                     rot = step.GetNormalize().ToRotation_unk();
                 } else {
@@ -712,7 +692,7 @@ void EnemyQuarkFirst::vf108() {
             }
             {
                 atn::Vector3 step = mC58.m0C.m58;
-                dist = PSVECSquareMag(&step);
+                dist = step.LengthSq_unk();
                 if (dist > 0.0001f) {
                     rot = step.GetNormalize().ToRotation_unk();
                 } else {
@@ -930,9 +910,9 @@ int EnemyQuarkFirst::fn_803383E4() {
     atn::Vector3 dir = target->mPos - mPos;
     dir.y = 0.0f;
 
-    float dist = PSVECMag(&dir);
+    float dist = dir.Length_unk();
     if (dist > 12.0f) {
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         atn::ColliResult_unk result;
         atn::Vector3 from = mPos;
         from.y += 5.0f;

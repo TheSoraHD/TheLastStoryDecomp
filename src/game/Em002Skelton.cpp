@@ -4,12 +4,7 @@
 
 #include "math/Color4f_unk.h"
 #include "game/PlayEffect_unk.h"
-// inferred: parameters of fn_8003EA3C (defined in CharaTask.cpp)
-struct HitParam_unk;
-extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
-#include "game/DamageResult_unk.h"
-extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const HitParam_unk* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
+#include "game/DamageCalc_unk.h"
 
 Em002Skelton::Em002Skelton(atn::Task* parent, void* data) : EnemyTask(parent, data), m14B0(0), m14B4(0), m14D0(0) {
     m14B8.LoadRequest("/effect/ef_uc001.efp");
@@ -52,13 +47,13 @@ void Em002Skelton::vfE8(HitMsg_unk* msg) {
     if (m55C != 2) {
         fn_8015495C(0, 1, 1, 1);
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         if (!(m55C == 6 && m560 == 0x3B)) {
             fn_8015E7A0(msg->m28 * 5.0f, 0x2E, 0);
         }
         fn_800EB49C();
     }
-    if (CanAct_unk() && (mStatus.m0C & 0x40) != 0x40 && mC58.m11C.m00 >= 2) {
+    if (CanAct_unk() && !mStatus.IsState_unk(0x40) && mC58.m11C.m00 >= 2) {
         if (msg->mAttacker != 0 && msg->mAttacker->mFlag28) {
             mC58.m11C.fn_8011CD84(this, 1);
         } else if (mC58.m11C.m08 >= 0 && mC58.m11C.m00 >= 2) {

@@ -18,6 +18,7 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/ListClear_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -41,15 +42,6 @@ inline bool HasTarget_unk(CharaTask* chara) {
         result = false;
     }
     return result;
-}
-
-// inferred: size of a list by reference, and clear() of MSL written with it (names invented)
-template <class V>
-static inline const unsigned int& SizeOf_unk(const V& v) { return v.mSize; }
-template <class V>
-static inline void ClearList_unk(V& v) {
-    unsigned int n = SizeOf_unk(v);
-    v.mSize = SizeOf_unk(v) - n;
 }
 
 Em305VampireMp::Em305VampireMp(atn::Task* parent, EnemyInfo_unk* info) : Em305Vampire(parent, info), m162C(0) {
@@ -363,7 +355,7 @@ void Em305VampireMp::vf3C(HitMsg_unk* msg, int) {
 }
 
 void Em305VampireMp::vf40(HitMsg_unk* msg) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_802EC280();
         return;
     }
@@ -452,7 +444,7 @@ void Em305VampireMp::vf11C() {
         } else {
             gs::WarpPoint* place = m14E8[m1560];
             atn::Vector3 d(mPos.x - place->mPos.x, 0.0f, mPos.z - place->mPos.z);
-            if (PSVECSquareMag(&d) < 100.0f) {
+            if (d.LengthSq_unk() < 100.0f) {
                 m1560++;
                 if (m1560 >= (int)m14E8.size()) {
                     m1560 = 0;

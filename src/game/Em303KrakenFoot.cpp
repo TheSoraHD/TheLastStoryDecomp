@@ -19,15 +19,14 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int atoi(const char* s);
 // codegen: weak getter of the field (lwz r3, lbl_8087F430; blr; as in gmk/Cannonball.cpp)
 static inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
-extern "C" double cos(double x);
-extern "C" double acos(double x);
 #include "math/Color4f_unk.h"
 
 Em303KrakenFoot::Em303KrakenFoot(atn::Task* parent, EnemyInfo_unk* info)
@@ -48,7 +47,7 @@ Em303KrakenFoot::Em303KrakenFoot(atn::Task* parent, EnemyInfo_unk* info)
 Em303KrakenFoot::~Em303KrakenFoot() {}
 
 int Em303KrakenFoot::fn_802E2328() {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         return 1;
     }
     bool r = false;
@@ -333,7 +332,7 @@ void Em303KrakenFoot::vf40(HitMsg_unk* msg) {
     if (msg->mData->mKind == 0) {
         heavy = 1;
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         if (heavy) {
             fn_802E55B0(1);
         } else {
@@ -400,9 +399,9 @@ void Em303KrakenFoot::fn_802E3604() {
             PlayerTask* p;
             PlayerTask* found = 0;
             for (p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-                if (p->CanAct_unk() && (p->m54C & 0x2000) != 0x2000) {
+                if (p->CanAct_unk() && !p->IsFlag54C_unk(0x2000)) {
                     atn::Vector3 d = p->mPos - mPos;
-                    float dist = PSVECSquareMag(&d);
+                    float dist = d.LengthSq_unk();
                     if (dist < best) {
                         found = p;
                         best = dist;
@@ -582,7 +581,7 @@ inline void Em303KrakenFoot::Drop_unk() {
 // inferred: squared distance to a character (name invented)
 inline float Em303KrakenFoot::DistSq_unk(CharaTask* c) {
     atn::Vector3 v = c->mPos - mPos;
-    return PSVECSquareMag(&v);
+    return v.LengthSq_unk();
 }
 // inferred: flag reference {global, index} (as SpecialFlag_unk of game/SpecialEnemyBase.cpp)
 struct FootFlag_unk {
@@ -722,8 +721,8 @@ void Em303KrakenFoot::fn_802E470C() {
         CharaTask* kraken = (CharaTask*)m1504;
         atn::Vector3 d = kraken->mPos - mPos;
         d.y = 0.0f;
-        float dist = PSVECMag(&d) - 70.0f;
-        PSVECNormalize(&d, &d);
+        float dist = d.Length_unk() - 70.0f;
+        d.Normalize_unk();
         if (dist > 0.0001f) {
             if (dist > 2.0f) {
                 dist = 2.0f;
@@ -736,7 +735,7 @@ void Em303KrakenFoot::fn_802E470C() {
         PSMTXRotRad(m, 'y', mRot.y);
         PSMTXMultVec(m, &front, &front);
         front.y = 0.0f;
-        PSVECNormalize(&front, &front);
+        front.Normalize_unk();
         atn::Vector3 back = MulVec_unk(d.GetNormalize(), RotYMtx_unk(r, 3.1415927f));
         float limit = cos(0.17453294f);
         if (PSVECDotProduct(&front, &back) < limit) {

@@ -17,7 +17,6 @@
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
 #include "math/VecAssign_unk.h"
-#include "game/DamageResult_unk.h"
 #include "game/GameSceneFind_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/TextTable_unk.h"
@@ -29,19 +28,14 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/DamageCalc_unk.h"
+#include <stdlib.h>
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 // inferred: debug menu helpers (as in game/CharaTask.cpp)
 #include "math/Color4f_unk.h"
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 // inferred: pad input (lbl_8087EF70, as in game/CampSaveLoad.cpp)
 struct Pad_unk;
-extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
-struct HitParam_unk;
-extern "C" HitParam_unk lbl_807C6B90;
 // inferred: hint of the HUD (GameUI::m764) built as a temporary (as in game/Em209SmallGolem.cpp)
 // inferred: the stores of the temporary of vf10 follow the original only with m08-m14 set first
 struct MulueUIHint_unk : public GameUIElem1C_unk {
@@ -621,7 +615,7 @@ void Em204Mulue::vf40(HitMsg_unk* msg) {
             m14C8 = 0;
         }
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_802ABF6C();
     }
 }
@@ -854,7 +848,7 @@ void Em204Mulue::fn_802A8BBC() {
                 atn::Vector3 rot = d.GetNormalize().ToRotation_unk();
                 float ry = rot.y;
                 float angle = fn_802A7910(fn_802A7964(ry - mRot.y));
-                float dist = PSVECSquareMag(&d);
+                float dist = d.LengthSq_unk();
                 if (-50.0f < angle && angle < 50.0f && dist < 2500.0f) {
                     if (c == m14B0) {
                         found = m14B0;
@@ -1068,7 +1062,7 @@ void Em204Mulue::fn_802A9ADC(int aimed, int skipKind3) {
 void Em204Mulue::fn_802AA1B8() {
     atn::Vector3 d = m15D4 - mPos;
     d.Length_unk();
-    if (PSVECSquareMag(&d) < 25.0f) {
+    if (d.LengthSq_unk() < 25.0f) {
         int done = 0;
         if (m14B8 == 0) {
             if (m14C0 > 60) {
@@ -1127,7 +1121,7 @@ void Em204Mulue::fn_802AA1B8() {
 void Em204Mulue::fn_802AA534() {
     atn::Vector3 d = m15C4 - mPos;
     d.Length_unk();
-    if (PSVECSquareMag(&d) < 100.0f) {
+    if (d.LengthSq_unk() < 100.0f) {
         if ((float)m14C0 > 35.0f) {
             lbl_8087F3C0->fn_80239DAC(this, 0x66, 0);
             if (m1648 != 1 || (float)m14C0 > 70.0f) {

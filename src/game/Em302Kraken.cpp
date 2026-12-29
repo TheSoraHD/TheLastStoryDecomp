@@ -31,12 +31,13 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/ListClear_unk.h"
+#include "game/PlayerList_unk.h"
+#include <stdlib.h>
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
-extern "C" int rand();
 #include "math/Color4f_unk.h"
 
 // inferred: element of the reallocation buffer by index (names invented); in fn_802DD1B4 the address of the
@@ -67,11 +68,6 @@ inline void std::__vec_split_unk<EnemyTask*>::__push_front_unk(EnemyTask** first
     memcpy(this->mData + mStart, first, bytes);
     memset(first, 0, bytes);
     this->mSize += n;
-}
-// inferred: link of the character lists (CharaTask + 0x14AC, as in game/CharaTask.cpp)
-// inferred: every caller walks the player list (lbl_8087F8A0)
-static inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext;
 }
 
 // inferred: plays an effect on the model (same as in game/Em305Vampire.cpp; names invented)
@@ -147,22 +143,13 @@ inline int CountFreeFeet_unk(Em302Kraken* k) {
     int count = 0;
     for (unsigned int i = 0; i < k->m1678.size(); i++) {
         Em303KrakenFoot* foot = k->m1678[i];
-        if ((foot->mStatus.m0C & 0x20) != 0x20 && foot->mC58.mC0 == 1) {
+        if (!foot->mStatus.IsState_unk(0x20) && foot->mC58.mC0 == 1) {
             count++;
         }
     }
     return count;
 }
 
-
-// inferred: size of a list by reference, and clear() of MSL written with it (names invented)
-template <class V>
-static inline const unsigned int& SizeOf_unk(const V& v) { return v.mSize; }
-template <class V>
-static inline void ClearList_unk(V& v) {
-    unsigned int n = SizeOf_unk(v);
-    v.mSize = SizeOf_unk(v) - n;
-}
 
 Em302Kraken::Em302Kraken(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(2), m14BC(2), m14C0(0), m14C4(0), m14C8(0),
@@ -203,7 +190,7 @@ Em302Kraken::Em302Kraken(atn::Task* parent, EnemyInfo_unk* info)
     m160C.LoadRequest("/effect/ef_bs081a.efp");
     m1618.LoadRequest("/effect/ef_bs081b.efp");
     m1624.LoadRequest("/effect/ef_bs049c.efp");
-    ClearList_unk(m1554);
+    m1554.clear();
     // codegen: also reset here, and overwritten below: the original gives the zero of the last store its
     // register after the size of the first list only (li r9; the store at the end is the only one left)
     m1698 = 0;
@@ -514,7 +501,7 @@ void Em302Kraken::vf10() {
     if (m16A0 < 0.0f) {
         m16A0 = 0.0f;
     }
-    if ((mStatus.m0C & 0x20) != 0x20) {
+    if (!mStatus.IsState_unk(0x20)) {
         CharaTask* leader = lbl_8087F8A0->mHead;
         if (m58C == 12 && m14C4 > 45) {
             m16A0 += 0.5f;
@@ -552,7 +539,7 @@ void Em302Kraken::vf3C(HitMsg_unk* msg, int) {
 }
 
 void Em302Kraken::vf40(HitMsg_unk* hit) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_802DC618();
     }
 }
@@ -926,7 +913,7 @@ void Em302Kraken::fn_802DB2D0() {
         lbl_8087F3C0->fn_8023A8B4(&m14E0, &mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 3.0f);
     }
     if (m14C4 == 50) {
-        for (CharaTask* c = (CharaTask*)lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+        for (CharaTask* c = (CharaTask*)lbl_8087F8A0->mHead; c != 0; c = static_cast<PlayerTask*>(c)->mNext) {
             fn_80232B7C(c, 1000);
             PlayEffect_unk(&m14EC, (atn::Model*)&c->mMotion);
         }
@@ -1267,7 +1254,7 @@ KrakenCommand_unk* Em302Kraken::fn_802DC8B0() {
         if (foot->fn_802E2328() == 0) {
             idle++;
         }
-        if ((foot->mStatus.m0C & 0x20) != 0x20) {
+        if (!foot->mStatus.IsState_unk(0x20)) {
             if (foot->m58C - 8U <= 3) {
                 busy++;
             } else if (foot->m14C4 - 8U <= 3) {
@@ -1324,9 +1311,9 @@ void Em302Kraken::fn_802DCA34(int state, int count) {
     static const int sOrder_unk[] = {1, 3, 0, 2, 4, 0};
     KrakenCharaList_unk party;
     party.clear();
-    for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
-        if ((c->mStatus.m0C & 1) == 1 || (c->mStatus.m0C & 0x40) == 0x40 || (c->mStatus.m0C & 0x100) == 0x100 ||
-            (c->mStatus.m0C & 0x20) == 0x20) {
+    for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = static_cast<PlayerTask*>(c)->mNext) {
+        if (c->mStatus.IsState_unk(1) || c->mStatus.IsState_unk(0x40) || c->mStatus.IsState_unk(0x100) ||
+            c->mStatus.IsState_unk(0x20)) {
             continue;
         }
         CharaTask* const& e = c;
@@ -1438,7 +1425,7 @@ void Em302Kraken::fn_802DD1B4(int level) {
 void Em302Kraken::fn_802DDA90() {
     for (unsigned int i = 0; i < m1678.size(); i++) {
         Em303KrakenFoot* foot = m1678[i];
-        if ((foot->mStatus.m0C & 0x20) == 0x20 || foot->mC58.mC0 != 1) {
+        if (foot->mStatus.IsState_unk(0x20) || foot->mC58.mC0 != 1) {
             foot->mFlag15 = 0;
             foot->mFlags &= ~4;
             foot->fn_800D246C(0);

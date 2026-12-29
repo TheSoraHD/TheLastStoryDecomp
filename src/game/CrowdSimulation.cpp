@@ -10,10 +10,10 @@
 #include "sdk/os.h"
 #include "game/VecHelpers_unk.h"
 
-extern "C" int rand();
 
 // inferred: same helper as in game/CharaTask.cpp
 #include "game/U16Table_unk.h"
+#include <stdlib.h>
 
 // inferred: the route manager of the town walkers is the AI manager (lbl_8087EE68, game/AiTarget.h)
 
@@ -110,7 +110,7 @@ void CrowdSimulation::vf10() {
                         gs::MovePoint* next = &table->m98.mData[dest - 1];
                         float radius = next->m14;
                         float limit = radius * next->m14;
-                        if (LengthSq_unk(walker->mNext - walker->mPos) < limit) {
+                        if ((walker->mNext - walker->mPos).LengthSq_unk() < limit) {
                             walker->mPoint = table->mA0.mData[walker->mPoint - 1].fn_803CD958(walker->mDest - 1);
                             walker->mNext = ((GameScene*)table)->fn_803C11A4(walker->mPoint);
                             walker->mDir = (walker->mNext - walker->mPos).GetNormalize();

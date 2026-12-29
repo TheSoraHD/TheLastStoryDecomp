@@ -29,26 +29,17 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/MatColor_unk.h"
 
-extern "C" int atoi(const char* s);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-
-extern "C" int rand();
-extern "C" double cos(double x);
 
 #include "math/Color4f_unk.h"
+#include <stdlib.h>
+#include <math.h>
 // inferred: starts an effect resource at a position (argument layout of this unit; see game/Em301LShade.cpp)
 // inferred: arena/UI (lbl_8087F490); fn_803E6850 shows a counter (as in game/Em305VampireMp.cpp)
-extern "C" double sin(double x);
 inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
 }
-// inferred: color as four floats (as ColorF_unk in game/Em315Coffin.cpp)
-struct ColorF_unk {
-    ColorF_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    ColorF_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
-    float r, g, b, a;
-};
 
 // codegen: the zero members are in the initializer list (declaration order: the stores of m16E8 by
 // its ResHandle constructor fall between m16E4 and m16EC, and the li of the per-phase defaults are scheduled
@@ -206,16 +197,6 @@ int Em003LesserDaemon::vf0C() {
     return 0;
 }
 
-// inferred: plays an effect at a position (name invented)
-static inline void PlayEffectAt_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
 // inferred: starts the warp motion (name invented)
 inline void Em003LesserDaemon::StartWarp_unk() {
     m58C = 6;
@@ -234,7 +215,7 @@ inline int Em003LesserDaemon::FarthestFromSelf_unk() {
     int best = -1;
     for (unsigned int i = 0; i < mPoints.mSize; i++) {
         atn::Vector3 d = mPos - GetPoint_unk(i);
-        float dist = PSVECSquareMag(&d);
+        float dist = d.LengthSq_unk();
         if (dist > bestDist) {
             best = i;
             bestDist = dist;
@@ -250,7 +231,7 @@ inline int Em003LesserDaemon::FarthestFromSelfB_unk() {
     int best = -1;
     for (i = 0; i < mPoints.mSize; i++) {
         atn::Vector3 d = mPos - GetPoint_unk(i);
-        float dist = PSVECSquareMag(&d);
+        float dist = d.LengthSq_unk();
         if (dist > bestDist) {
             best = i;
             bestDist = dist;
@@ -545,8 +526,8 @@ void Em003LesserDaemon::fn_8024BE94() {
     }
     for (unsigned int i = 0; i < 6; i++) {
         Material_unk* mat = mMotion.fn_80094B6C(sMaterials[i]);
-        ColorF_unk color(m1648, m1648, m1648, 1.0f);
-        mMotion.fn_80094958(sMaterials[i], &color, &ColorF_unk(mat->m20), &ColorF_unk(mat->m1C));
+        MatColor_unk color(m1648, m1648, m1648, 1.0f);
+        mMotion.fn_80094958(sMaterials[i], &color, &MatColor_unk(mat->m20), &MatColor_unk(mat->m1C));
     }
     float light;
     if (m58C == 2) {
@@ -569,8 +550,8 @@ void Em003LesserDaemon::fn_8024BE94() {
     {
         const char* name = sLight;
         Material_unk* mat = mMotion.fn_80094B6C(name);
-        ColorF_unk color(light, light, light, 1.0f);
-        mMotion.fn_80094958(name, &color, &ColorF_unk(mat->m20), &ColorF_unk(mat->m1C));
+        MatColor_unk color(light, light, light, 1.0f);
+        mMotion.fn_80094958(name, &color, &MatColor_unk(mat->m20), &MatColor_unk(mat->m1C));
     }
     if (m58C == 1 || m58C == 12) {
         m16C8 += 0.02f;
@@ -581,8 +562,8 @@ void Em003LesserDaemon::fn_8024BE94() {
     {
         const char* name = sWepLight;
         Material_unk* mat = mMotion.fn_80094B6C(name);
-        ColorF_unk color(m16C8, m16C8, m16C8, 1.0f);
-        mMotion.fn_80094958(name, &color, &ColorF_unk(mat->m20), &ColorF_unk(mat->m1C));
+        MatColor_unk color(m16C8, m16C8, m16C8, 1.0f);
+        mMotion.fn_80094958(name, &color, &MatColor_unk(mat->m20), &MatColor_unk(mat->m1C));
     }
 }
 
@@ -598,7 +579,7 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
         CharaTask* attacker = msg->mAttacker;
         m14E4 = attacker;
         atn::Vector3 d = attacker->mPos - mPos;
-        if (PSVECMag(&d) < m1660) {
+        if (d.Length_unk() < m1660) {
             m14E8 = 1;
         } else {
             m14E8 = 6;
@@ -679,9 +660,9 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
     if (m58C != 0 || m55C == 7) {
         msg->m10 *= 0.0f;
     }
-    float sq = PSVECSquareMag(&msg->m10);
+    float sq = msg->m10.LengthSq_unk();
     if (!(atn::Abs_unk(sq) < 1.1920929e-7f) && sq >= 25.0f) {
-        PSVECNormalize(&msg->m10, &msg->m10);
+        msg->m10.Normalize_unk();
         msg->m10 *= 4.9f;
     }
     if (m16E4 != 0) {
@@ -698,7 +679,7 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
 }
 
 void Em003LesserDaemon::vf40(HitMsg_unk* hit) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_8024FCDC();
         return;
     }
@@ -770,7 +751,7 @@ void Em003LesserDaemon::fn_8024D120() {
     }
     atn::Vector3 pos = m14B0->mPos;
     atn::Vector3 d = pos - mPos;
-    float dist = PSVECMag(&d);
+    float dist = d.Length_unk();
     if (m1654 != 11 && m14E4 != 0) {
         m14DC = m14E4;
         m14E0 = m14E8;
@@ -1053,13 +1034,13 @@ void Em003LesserDaemon::fn_8024E7E4() {
         atn::Vector3 dest;
             __VecCopy(&dest.x, &mWarpDest.x);
         atn::Vector3 d = dest - mPos;
-        float dist = PSVECMag(&d);
+        float dist = d.Length_unk();
         if (dist < 3.0f || m14BC >= 90) {
             mMotion.fn_80097C08(0, 0x14C, 1.0f, 0, 0, 1, 0.1f);
             m14B8 = 2;
             break;
         }
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         d.x *= MIN(dist, 5.0f);
         d.y *= MIN(dist, 5.0f);
         d.z *= MIN(dist, 5.0f);
@@ -1120,7 +1101,7 @@ void Em003LesserDaemon::fn_8024ED68() {
                 PSMTXRotRad(m, 'y', mRot.y);
                 PSMTXMultVec(m, &fwd, &fwd);
                 fwd.y += 1.0f;
-                PSVECNormalize(&fwd, &fwd);
+                fwd.Normalize_unk();
                 int count = 3;
                 int n = count - 1;
                 for (int i = 0; i < count; i++) {
@@ -1179,7 +1160,7 @@ void Em003LesserDaemon::fn_8024ED68() {
 // through VecAssign_unk gives the registers of the two vector addresses)
 static inline void FireFan_unk(Em003LesserDaemon* self, const atn::Vector3& hand, const atn::Vector3& center, int count) {
     atn::Vector3 dir = center - hand;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     int n = count - 1;
     atn::Vector3 d;
     for (int i = 0; i < count; i++) {
@@ -1294,10 +1275,10 @@ int Em003LesserDaemon::fn_8024F9B8() {
     from.y += 10.0f;
     to.y = from.y;
     atn::Vector3 d = to - from;
-    if (PSVECMag(&d) < m166C) {
+    if (d.Length_unk() < m166C) {
         return 0;
     }
-    PSVECNormalize(&d, &d);
+    d.Normalize_unk();
     atn::Vector3 pos;
     atn::Vector3 off = d * 8.0f;
     to -= off;
@@ -1409,7 +1390,7 @@ inline int Em003LesserDaemon::NearestPoint_unk(const atn::Vector3& pos) {
     int best = -1;
     for (unsigned int i = 0; i < mPoints.mSize; i++) {
         atn::Vector3 d = pos - GetPoint_unk(i);
-        float dist = PSVECSquareMag(&d);
+        float dist = d.LengthSq_unk();
         if (dist < bestDist) {
             best = i;
             bestDist = dist;
@@ -1518,7 +1499,7 @@ int Em003LesserDaemon::fn_80250884(float radius) {
     for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
         if (!p->mStatus.IsState_unk(0x20)) {
             atn::Vector3 d = p->mPos - pos;
-            if (PSVECSquareMag(&d) < radius * radius) {
+            if (d.LengthSq_unk() < radius * radius) {
                 count++;
             }
         }
@@ -1526,7 +1507,7 @@ int Em003LesserDaemon::fn_80250884(float radius) {
     for (EnemyTask* e = EnemyManager::sInstance->mHead; e != 0; e = e->mNext) {
         if (!e->mStatus.IsState_unk(0x20) && !e->fn_8016F3D0(this, 1)) {
             atn::Vector3 d = e->mPos - pos;
-            if (PSVECSquareMag(&d) < radius * radius) {
+            if (d.LengthSq_unk() < radius * radius) {
                 count++;
             }
         }

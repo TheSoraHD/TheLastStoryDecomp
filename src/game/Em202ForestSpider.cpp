@@ -31,22 +31,20 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/ListClear_unk.h"
+#include "game/PlayerList_unk.h"
+#include "game/SpiderHelpers_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" double cos(double x);
 
-// inferred: next character of the player lists (PlayerTask::mNext)
-static inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext;
-}
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 // inferred: segment against sphere test (fn_80050A1C <= radius^2; radius at 0xC, 0x80051B98)
 extern "C" int fn_80051B70(const Segment_unk* line, const atn::ColliSphereShape_unk* sphere);
 // inferred: zero vector
 extern "C" int fn_800C3118(const char* group); // inferred: nonzero when the sound group is loaded
-extern "C" double sqrt(double x);
 #include "math/Color4f_unk.h"
 // inferred: effect `efp` on the model (shared with gmk/FlamingArrow, Em315Coffin and the Quark enemies)
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
@@ -54,8 +52,6 @@ extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mod
 // inferred: sounds of the spider (pointers kept in .sdata2)
 static const char* const sSe_unk = "SE_DG001_014";
 static const char* const sSeGroup_unk = "GROUP_DG001";
-// inferred: color of the spiders when they are down (game/Em202SpiderBase.cpp)
-extern "C" SpiderBaseColor_unk lbl_807C8398;
 
 // inferred: name invented
 static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
@@ -65,13 +61,6 @@ static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
 // inferred: vector copy, destination first (name invented)
 static inline void Assign_unk(atn::Vector3& d, const atn::Vector3& s) {
     d = s;
-}
-
-// inferred: difference on the ground plane (name invented, as in game/Em202Spider.cpp)
-static inline void SetFlat_unk(atn::Vector3& v, float x, float z) {
-    v.z = z;
-    v.x = x;
-    v.y = 0.0f;
 }
 
 // inferred: the character can be targeted (CanAct_unk with the flags reloaded; name invented)
@@ -104,17 +93,6 @@ static inline bool IsBindable_unk(CharaTask* c) {
     return CanMove_unk(c) && IsGrappled_unk(c) == 0;
 }
 
-// inferred: size of a list through a reference (the clear() of MSL; as in game/Em301LShade.cpp)
-template <class V>
-static inline const unsigned int& SizeOf_unk(const V& v) {
-    return v.mSize;
-}
-template <class V>
-static inline void ClearList_unk(V& v) {
-    unsigned int n = SizeOf_unk(v);
-    v.mSize = SizeOf_unk(v) - n;
-}
-
 Em202ForestSpider::Em202ForestSpider(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14BC(0), m14D4(0), m14DC(0), m14E0(0), m14E4(0), m14E8(0), m14EC(0), m14F0(0.0f),
       m14F4(0.0f), m14F8(0), m14FC(1), m1500(0), m1504(30.0f), m1508(0x3F2), m150C(0x3F2), m1510(40.0f),
@@ -138,7 +116,7 @@ Em202ForestSpider::Em202ForestSpider(atn::Task* parent, EnemyInfo_unk* info)
     } while (csv.fn_8005BBF8());
     std::string path = fn_8006AFF8(dir, name);
     m1938.vf0C(path.c_str());
-    ClearList_unk(m1908);
+    m1908.clear();
     ClearList_unk(m14B0);
     ClearList_unk(m14C0);
     m1914.LoadRequest("/effect/ef_bd003.efp");
@@ -388,11 +366,6 @@ void Em202ForestSpider::vf10() {
     fn_805A5078(&pos, &fwd, 1000, 1.2f * m5B0, 3.1415927f);
 }
 
-// inferred: a moved towards b by the fraction t (name invented)
-static inline SpiderBaseColor_unk Lerp_unk(const SpiderBaseColor_unk& a, const SpiderBaseColor_unk& b, float t) {
-    return (b - a) * t + a;
-}
-
 void Em202ForestSpider::vf14() {
     SpiderBaseColor_unk target = m1950;
     if (IsDown_unk()) {
@@ -437,7 +410,7 @@ void Em202ForestSpider::vf3C(HitMsg_unk* msg, int) {
     }
     float len = PSVECSquareMag(&msg->m10);
     if (!((float)__fabs(len) < 1.1920929e-7f) && len >= 25.0f) {
-        PSVECNormalize(&msg->m10, &msg->m10);
+        msg->m10.Normalize_unk();
         msg->m10 *= 4.9f;
     }
     fn_80151448(msg);
@@ -487,7 +460,7 @@ void Em202ForestSpider::vfF8() {
             m14D4 = c;
         } else {
             found = 0;
-            for (; c != 0; c = NextChara_unk(c)) {
+            for (; c != 0; c = static_cast<PlayerTask*>(c)->mNext) {
                 if (m1530 != 0) {
                     if (IsTargetable_unk(c) && c->mStatus.fn_80134270() != 0) {
                         found = c;
@@ -536,7 +509,7 @@ void Em202ForestSpider::vfFC() {
         dir = TargetOf_unk(this)->mPos - mPos;
         dir.y = 0.0f;
         float dist = PSVECMag(&dir);
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         dir.fn_80139F60();
         float yaw = dir.y;
         mRot.y = yaw;
@@ -683,7 +656,7 @@ static inline void CatchOne_unk(Em202ForestSpider* self, CharaTask* c, int idx, 
 void Em202ForestSpider::vf110() {
     if (m14D8 == 0) {
         atn::Vector3 d = m18E8->mPos - mPos;
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         mRot = d.ToRotation_unk();
         if (m14DC > 30) {
             mMotion.fn_80097CCC(0, 0.0f);
@@ -715,7 +688,7 @@ void Em202ForestSpider::vf110() {
     }
     if (m14DC == 15) {
         int next = 1;
-        for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+        for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = static_cast<PlayerTask*>(c)->mNext) {
             if (c->IsFlag_unk(4)) {
                 continue;
             }
@@ -852,20 +825,8 @@ void Em202ForestSpider::vf124() {
     }
 }
 
-// inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em202Spider.cpp)
-inline gs::WarpPoint* FindForestPlace_unk(int id) {
-    GameScene* table = lbl_8087F430->m10D8;
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        gs::WarpPoint* places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
-        }
-    }
-    return 0;
-}
-
 void Em202ForestSpider::vf128() {
-    gs::WarpPoint* place = FindForestPlace_unk(m14BC);
+    gs::WarpPoint* place = FindRoutePlace3_unk(m14BC);
     atn::Vector3 d;
     SetFlat_unk(d, mPos.x - place->mPos.x, mPos.z - place->mPos.z);
     if (PSVECSquareMag(&d) < 100.0f) {
@@ -1019,7 +980,7 @@ void Em202ForestSpider::vf14C() {
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x148, 0.0f, 0, 0, 1, 0.1f);
     atn::Vector3 d = m18EC->mPos - mPos;
-    PSVECNormalize(&d, &d);
+    d.Normalize_unk();
     mRot = d.ToRotation_unk();
     m18F0 = 0;
     lbl_8087F3C0->fn_80239DAC(&m1538[0], 103, 1);
@@ -1244,7 +1205,7 @@ void Em202ForestSpider::fn_80278218(atn::Vector3& center) {
     center = lbl_807C7030;
     int n = 1;
     center = lbl_8087F8A0->mHead->mPos;
-    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
         if (!c->mStatus.IsState_unk(0x20) && c->mC58.mC0 != 0) {
             n++;
             center += c->mPos;
@@ -1331,13 +1292,13 @@ void Em202ForestSpider::fn_80278634(CharaTask* chara, int index, int main) {
     atn::Vector3 waist = ((atn::Matrix3x4*)chara->GetModel_unk()->GetNodeMtx_unk("waist"))->GetTrans_unk();
     t->m88 = chara;
     t->m10 = waist - head;
-    PSVECNormalize(&t->m10, &t->m10);
+    t->m10.Normalize_unk();
     t->m10 *= 60.0f;
     t->m28.SetIdentity();
     ThreadRotate_unk(t->m28, t->m10.ToRotation_unk());
     t->m28.fn_801479E4(head);
     atn::Vector3 d = t->m10;
-    PSVECNormalize(&d, &d);
+    d.Normalize_unk();
     atn::Vector3 r2 = d.ToRotation_unk();
     float scale = PSVECMag(&d) / 50.0f;
     t->m58.SetIdentity();

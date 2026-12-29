@@ -17,6 +17,21 @@ struct HomingParam_unk {
     int mCount;         // 0x20
 };
 
+// inferred: homing parameters with their defaults (name invented)
+struct HomingDefaults_unk : public HomingParam_unk {
+    HomingDefaults_unk() {
+        mTarget = 0;
+        mAccel = 0.0f;
+        m08 = -1.0f;
+        mMaxSpeed = 10.0f;
+        mTurn = 0.09424778f;
+        mTime = 300.0f;
+        mDelay = 5.0f;
+        mNode = 0;
+        mCount = -1;
+    }
+};
+
 // inferred: from RTTI "HomingBullet" (vtable at 0x8078F2B8, base Bullet)
 class HomingBullet : public Bullet {
 public:
@@ -37,5 +52,18 @@ public:
     HomingParam_unk mA0;
     float mC4; // inferred: current turn angle
 };
+
+// inferred: default values of the parameters of a homing bullet (name invented)
+static inline void InitHoming_unk(HomingParam_unk& p) {
+    p.mTarget = 0;
+    p.mAccel = 0.0f;
+    p.m08 = -1.0f;
+    p.mMaxSpeed = 10.0f;
+    p.mTurn = 0.09424778f;
+    p.mTime = 300.0f;
+    p.mDelay = 5.0f;
+    p.mNode = 0;
+    p.mCount = -1;
+}
 
 #endif

@@ -23,14 +23,12 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" int atoi(const char* s);
 // inferred: character data by name (game/CharaTask.cpp declares it with an int id; same C symbol)
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" double acos(double x);
-extern "C" int rand();
 #include "math/Color4f_unk.h"
 
 
@@ -191,7 +189,7 @@ inline void Em005DoppelGanger::Move_unk() {
     if (m55C == 7) {
         mRoute.fn_80126214();
         atn::Vector3 move = mRoute.m58;
-        dist = PSVECMag(&move);
+        dist = move.Length_unk();
         if (dist > 0.0001f) {
             rot = move.GetNormalize().ToRotation_unk();
         }
@@ -283,7 +281,7 @@ inline float Em005DoppelGanger::HpRate_unk() {
 
 // inferred: the copy robot is shown (m54C bit 3 clear); name invented
 inline bool IsShown_unk(CharaTask* chara) {
-    return !((chara->m54C & 8) == 8);
+    return !(chara->IsFlag54C_unk(8));
 }
 
 // inferred: the running control ran out of time (name invented)
@@ -355,7 +353,7 @@ void Em005DoppelGanger::vf10() {
         CopyRobotTask* robot = m14FC;
         if (robot != 0) {
             atn::Vector3 d = robot->mPos - m1530;
-            if (PSVECMag(&d) < m153C) {
+            if (d.Length_unk() < m153C) {
                 m1544++;
                 if (HpRate_unk() > 0.5f) {
                     mStatus.m04 -= 0.02f * (float)MaxHp_unk(mStatus) / 30.0f;
@@ -414,7 +412,7 @@ void Em005DoppelGanger::vf10() {
                         CopyRobotTask* robot = m14FC;
                         if (robot != 0) {
                             atn::Vector3 d = m1530 - robot->mPos;
-                            if (PSVECMag(&d) <= m153C) {
+                            if (d.Length_unk() <= m153C) {
                                 if (sOffsetC_unk.x > mPos.x) {
                                     m1530.x += m153C;
                                 } else {
@@ -666,8 +664,8 @@ void Em005DoppelGanger::vf3C(HitMsg_unk* msg, int) {
             return;
         }
         if (m58C == 11 || m58C == 10 || m58C == 6) {
-            if (PSVECSquareMag(&msg->m10) > 0.0001f) {
-                PSVECNormalize(&msg->m10, &msg->m10);
+            if (msg->m10.LengthSq_unk() > 0.0001f) {
+                msg->m10.Normalize_unk();
             }
             msg->m10 *= 8.0f;
             if (lbl_8087F430->fn_80370A78(0xE9) == 0) {
@@ -732,8 +730,8 @@ void Em005DoppelGanger::vf40(HitMsg_unk* hit) {
         int kind = m560;
         if (kind - 20U <= 3 && ++m1520 >= m1524 && m1470.m00 != 14) {
             SetState_unk(PlayerState_unk(14));
-            if (kind != 23 && PSVECMag(&m6B8) > 0.01f) {
-                PSVECNormalize(&m6B8, &m6B8);
+            if (kind != 23 && m6B8.Length_unk() > 0.01f) {
+                m6B8.Normalize_unk();
                 m6B8 *= 5.0f;
                 mFlag5 = 0;
                 fn_8015E4B0(m6B8, -1);
@@ -774,7 +772,7 @@ void Em005DoppelGanger::fn_80252E6C() {
             if (mC58.mC4 != 0) {
                 atn::Vector3 d = mC58.mC4->mPos - mPos;
                 d.y = 0.0f;
-                dist = PSVECMag(&d);
+                dist = d.Length_unk();
             }
             if (dist < 40.0f) {
                 ResetStep_unk();
@@ -1020,13 +1018,13 @@ int ControlCall::vf0C() {
             if (e == mChara) {
                 continue;
             }
-            if (!e->CanAct_unk() || (e->m54C & 0x2000) == 0x2000) {
+            if (!e->CanAct_unk() || e->IsFlag54C_unk(0x2000)) {
                 continue;
             }
             atn::Vector3 d = e->mPos - bullet->m10;
             d.y = 0.0f;
-            if (PSVECMag(&d) > bullet->m5C * bullet->m28) {
-                PSVECNormalize(&d, &d);
+            if (d.Length_unk() > bullet->m5C * bullet->m28) {
+                d.Normalize_unk();
                 PlayerState_unk st(1);
                 st.m04 = rand() % 10;
                 float range = bullet->m5C * bullet->m28;

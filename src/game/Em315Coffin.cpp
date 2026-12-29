@@ -15,9 +15,10 @@
 #include "atn/Util_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/MatColor_unk.h"
+#include <stdlib.h>
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int atoi(const char* s);
 extern "C" CharaRes_unk* fn_80204E04(int type, int arg);
 // codegen: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
@@ -37,21 +38,6 @@ extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg); // i
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int a, int b, int c, float scale);
 ColliManager_unk* fn_801404F8();
-
-// inferred: color as four floats (as ColorF_unk in game/Em305VampireMp.cpp)
-struct ColorF_unk {
-    ColorF_unk() {}
-    ColorF_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
-    GXColor ToGX() const {
-        GXColor c;
-        c.r = (unsigned char)(255.0f * r);
-        c.g = (unsigned char)(255.0f * g);
-        c.b = (unsigned char)(255.0f * b);
-        c.a = (unsigned char)(255.0f * a);
-        return c;
-    }
-    float r, g, b, a;
-};
 
 // inferred: statics of the file (.sdata 0x8087DC40/0x8087DC44)
 // codegen: the original keeps the zero in .sdata, which MWCC only does with explicit_zero_data (approved
@@ -147,7 +133,7 @@ void Em315Coffin::fn_80313AAC(const char* text, int length) {
             if (m1634 != 0) {
                 m1658 = mMotion.fn_80092954("em315_02");
                 if (m1658 != 0) {
-                    ColorF_unk c(m1658->mColor);
+                    MatColor_unk c(m1658->mColor);
                     c.a = 0.0f;
                     m1658->mColor = c.ToGX();
                 }
@@ -194,7 +180,7 @@ void Em315Coffin::vf40(HitMsg_unk* hit) {
         m15E8.Reset_unk();
         fn_80315FE0();
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf100(2);
     } else if (m58C != 9) {
         vf100(6);
@@ -270,7 +256,7 @@ void Em315Coffin::vf100(int state) {
         mFlag30 = 0;
         break;
     case 2:
-        if ((mStatus.m0C & 0x20) == 0x20 && prev != 2) {
+        if (mStatus.IsState_unk(0x20) && prev != 2) {
             vf44();
         }
         fn_805A4F1C(0x2E, 0, 1, 1.0f, 0.0f);
@@ -305,7 +291,7 @@ void Em315Coffin::vf104() {
     if (m1638.IsActive_unk()) {
         m1638.Update_unk();
         if (m1658 != 0) {
-            ColorF_unk c(m1658->mColor);
+            MatColor_unk c(m1658->mColor);
             c.a = m1638.mValue;
             m1658->mColor = c.ToGX();
         }
@@ -700,9 +686,9 @@ void Em315Coffin::fn_80315964() {
     atn::Vector3 from = mColli.m48;
     atn::Vector3 to = mC58.mC4->mColli.m48;
     atn::Vector3 dir = to - from;
-    float len = PSVECMag(&dir);
+    float len = dir.Length_unk();
     if (!((float)__fabs(len) < 1.1920929e-7f)) {
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
     }
     fn_80232B7C(this, 0);
     CoffinEffect_unk(&m1564, &mMotion);

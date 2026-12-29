@@ -25,20 +25,10 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" double sqrt(double x);
 #include "math/Color4f_unk.h"
+#include <stdlib.h>
+#include <math.h>
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
-// inferred: shot of a sting (BulletShot_unk with defaults; name invented)
-struct MulueMpShot_unk : public BulletShot_unk {
-    MulueMpShot_unk() {
-        m10 = 0;
-        m14 = 0.0f;
-        m18 = 1.0f;
-    }
-};
 
 // codegen: helpers of game/Em204Mulue.cpp (angle wrap to [-180, 180] and radians to degrees), called
 // out of line from fn_802B6F80
@@ -390,7 +380,7 @@ void Em204MulueMp::vf40(HitMsg_unk* msg) {
             m14E8 = 0;
         }
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         Die_unk();
     }
 }
@@ -424,7 +414,7 @@ static inline void Look_unk(Em204MulueMp* self) {
 static inline void Approach_unk(Em204MulueMp* self) {
     atn::Vector3 d = self->m15D4 - self->mPos;
     d.Length_unk();
-    if (PSVECSquareMag(&d) < 100.0f) {
+    if (d.LengthSq_unk() < 100.0f) {
         if ((float)self->m14E0 > 35.0f) {
             lbl_8087F3C0->fn_80239DAC(self, 0x66, 0);
             self->SetState_unk(15);
@@ -794,7 +784,7 @@ void Em204MulueMp::fn_802B55B0(int aimed, int arg) {
                 if (bullet == 0) {
                     return;
                 }
-                MulueMpShot_unk shot;
+                StingShot_unk shot;
                 shot.m00 = 2.0f;
                 shot.m04 = &m1524;
                 shot.m08 = 0;
@@ -812,7 +802,7 @@ void Em204MulueMp::fn_802B596C() {
     home.y += 40.0f;
     atn::Vector3 d = home - mPos;
     d.Length_unk();
-    if (m14DC != 0 || PSVECSquareMag(&d) < 100.0f) {
+    if (m14DC != 0 || d.LengthSq_unk() < 100.0f) {
         if (m14DC == 0) {
             if (m14E0 > 60) {
                 m14E0 = 0;
@@ -841,7 +831,7 @@ void Em204MulueMp::fn_802B596C() {
                 Mtx m2;
                 PSMTXRotRad(m2, 'x', 0.09424778f * (rand() / 32767.0f) + -0.04712389f);
                 PSMTXMultVec(m2, &dir, &dir);
-                PSVECNormalize(&dir, &dir);
+                dir.Normalize_unk();
                 lbl_8087F048->fn_800F8574(this, m168C, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
             }
         }
@@ -858,7 +848,7 @@ void Em204MulueMp::fn_802B596C() {
 void Em204MulueMp::fn_802B5DA4() {
     atn::Vector3 d = m15E4 - mPos;
     d.Length_unk();
-    if (PSVECSquareMag(&d) < 25.0f) {
+    if (d.LengthSq_unk() < 25.0f) {
         int done = 0;
         if (m14DC == 0) {
             if (m14E0 > 60) {
@@ -922,7 +912,7 @@ void Em204MulueMp::fn_802B6104() {
         d = home - mPos;
     }
     d.Length_unk();
-    if (m14DC == 3 || PSVECSquareMag(&d) < 25.0f) {
+    if (m14DC == 3 || d.LengthSq_unk() < 25.0f) {
         int done = 0;
         if (m14DC == 0) {
             if (m14E0 > 60) {
@@ -993,7 +983,7 @@ void Em204MulueMp::fn_802B6104() {
                     Mtx m2;
                     PSMTXRotRad(m2, 'x', 0.09424778f * (rand() / 32767.0f) + -0.04712389f);
                     PSMTXMultVec(m2, &dir, &dir);
-                    PSVECNormalize(&dir, &dir);
+                    dir.Normalize_unk();
                     lbl_8087F048->fn_800F8574(this, m1518 == 1 ? m1694 : m168C, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
                 }
             }

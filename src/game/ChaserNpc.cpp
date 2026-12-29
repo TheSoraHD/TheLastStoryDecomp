@@ -16,10 +16,11 @@
 #include "atn/Util_unk.h"
 #include "game/PlayerManager.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int rand();
-extern "C" double acos(double x);
 #include "game/U16Table_unk.h"
 
 #include "math/Color4f_unk.h"
@@ -67,7 +68,7 @@ void ChaserNpc::vf10() {
     if (m55C == 6) {
         if (m14B0 != 0 && m14B0 != 4 && m14D0 == 0 && lbl_8087F8A0->mHead->m560 != 0x69) {
             atn::Vector3 d = lbl_8087F8A0->mHead->mPos - mPos;
-            if (PSVECMag(&d) < lbl_8087F0A8->m53C.mChCatchDistance) {
+            if (d.Length_unk() < lbl_8087F0A8->m53C.mChCatchDistance) {
                 fn_8018161C(4);
                 return;
             }
@@ -155,7 +156,7 @@ void ChaserNpc::fn_80181284() {
 void ChaserNpc::fn_8018128C() {
     mC58.m11C.m01 = 1;
     atn::Vector3 d = lbl_8087F8A0->mHead->mPos - mPos;
-    float dist = PSVECMag(&d);
+    float dist = d.Length_unk();
     GameConfig_unk* settings = lbl_8087F0A8;
     if (dist < settings->m53C.mChCatchDistance && m14D0 == 0 && lbl_8087F8A0->mHead->m560 != 0x69) {
         fn_8018161C(4);
@@ -196,7 +197,7 @@ void ChaserNpc::fn_801814F0() {
     GameConfig_unk* settings = lbl_8087F0A8;
     m14C4 = 1.32f * settings->m53C.mChWalkSpeed;
     atn::Vector3 d = lbl_8087F8A0->mHead->mPos - mPos;
-    float dist = PSVECMag(&d);
+    float dist = d.Length_unk();
     if (dist < settings->m53C.mChCatchDistance && m14D0 == 0 && lbl_8087F8A0->mHead->m560 != 0x69) {
         fn_8018161C(4);
         return;
@@ -263,12 +264,6 @@ void ChaserNpc::fn_8018161C(int state) {
     }
     }
     m14B0 = state;
-}
-
-// codegen: route table of the game task through a getter that takes the task (registers of the original; as
-// in game/Em101ElderZesya.cpp; name invented)
-static inline GameScene* TableOf_unk(GameTask* task) {
-    return task->m10D8;
 }
 
 // codegen: next move point on the way from `point` to `dest` (0 = none); through an inline, so its result is
@@ -348,8 +343,8 @@ void ChaserNpc::fn_80181D94() {
     atn::Vector3 rot = mRot;
     float speed = m14C4;
     if (mC58.m0C.m2C == 0) {
-        if (PSVECSquareMag(&dir) > 0.01f) {
-            PSVECNormalize(&dir, &dir);
+        if (dir.LengthSq_unk() > 0.01f) {
+            dir.Normalize_unk();
             rot = dir.ToRotation_unk();
         }
     } else {
@@ -360,7 +355,7 @@ void ChaserNpc::fn_80181D94() {
 
 bool ChaserNpc::fn_80182134() {
     CharaTask* player = lbl_8087F8A0->mHead;
-    float dist = PSVECMag(&(player->mPos - mPos));
+    float dist = (player->mPos - mPos).Length_unk();
     float angleMax = lbl_8087F0A8->m53C.m34;
     if (dist < lbl_8087F0A8->m53C.m30) {
         atn::Vector3 up(0.0f, 20.0f, 0.0f);

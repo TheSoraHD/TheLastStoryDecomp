@@ -25,10 +25,13 @@
 #include "game/PlayerManager.h"
 #include "game/SkillEffectManager.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/PlayerList_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 // inferred: debug menu entries (as in game/Em101LittleZesya.cpp)
-extern "C" int rand();
-extern "C" double acos(double x);
 struct GameTask;
 // inferred: kind and value of a damage record (inline; name invented)
 inline void SetDamage_unk(DamageResult_unk& damage, int kind, int value) {
@@ -36,8 +39,6 @@ inline void SetDamage_unk(DamageResult_unk& damage, int kind, int value) {
     damage.mDamage = value;
 }
 // inferred: camera and projection to the screen (as in MP/D2AMpMenuCockpit.cpp)
-
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
 
 // inferred: skill effects (as in gmk/HealPoint.cpp); the callback is empty here
 struct SkillEffect;
@@ -52,28 +53,6 @@ static atn::Vector3 sShotOffset_unk(3.882f, 98.679f, 10.846f);
 // inferred: route points of state 15 (lbl_80746DB0)
 static const int sRoutePoints_unk[8] = {0x259, 0x25A, 0x25B, 0x25C, 0x25D, 0x25E, 0x25F, 0x260};
 
-// codegen: GameScene::FindPlace_unk with the array read inside the loop (register order of the
-// original)
-static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        gs::WarpPoint* places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
-        }
-    }
-    return 0;
-}
-// inferred: as FindRoutePlace2_unk on the field table (name invented)
-static inline gs::WarpPoint* FindRoutePlace3_unk(int id) {
-    GameScene* table = lbl_8087F430->m10D8;
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        gs::WarpPoint* places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
-        }
-    }
-    return 0;
-}
 // inferred: shows the battle message `id` with the name of the queen (as in game/Em309Ghoul.cpp)
 inline void ShowMessage_unk(Em208Queen* queen, wchar_t* text, int id) {
     fn_800DD3FC(text, lbl_8087F1E4->Get_unk(id), queen->m60->mName);
@@ -97,9 +76,6 @@ inline void Em208Queen::FaceTarget_unk() {
     mRot = d.ToRotationZ_unk();
 }
 
-inline atn::D2A_Task* GetSlash_unk(Em208Queen* queen) {
-    return queen->m1540;
-}
 static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
@@ -148,7 +124,7 @@ int Em208Queen::vf0C() {
         }
         m1540->fn_800D246C(0);
         m1540->mFlags |= 4;
-        GetSlash_unk(this)->mRepeat = 0;
+        m1540->mRepeat = 0;
         mRoute.mA0 = 1;
         return 1;
     }
@@ -305,26 +281,26 @@ void Em208Queen::vf14() {
         if (m58C == 10 && m14D0 != player) {
             if (m1540->IsFlag_unk(4)) {
                 m1540->mFlags &= ~4;
-                GetSlash_unk(this)->mFrame = 0.0f;
-                GetSlash_unk(this)->mPlaying = 1;
+                m1540->mFrame = 0.0f;
+                m1540->mPlaying = 1;
             }
             if (m1544 == 0) {
-                GetSlash_unk(this)->mFrame = 2.0f;
+                m1540->mFrame = 2.0f;
             }
-            if (GetSlash_unk(this)->IsEnd_unk()) {
-                GetSlash_unk(this)->mFrame = 5.0f;
+            if (m1540->IsEnd_unk()) {
+                m1540->mFrame = 5.0f;
             }
             MtxPtr head = mMotion.GetNodeMtx_unk("head");
             atn::Vector3 pos = GetNodePos_unk(head);
             pos.y += 2.0f;
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
-            SetPaneValue_unk(&GetSlash_unk(this)->mData.m10, "base_point", 0, screen.x);
-            SetPaneValue_unk(&GetSlash_unk(this)->mData.m10, "base_point", 1, screen.y);
+            SetPaneValue_unk(&m1540->mData.m10, "base_point", 0, screen.x);
+            SetPaneValue_unk(&m1540->mData.m10, "base_point", 1, screen.y);
             const wchar_t* text = lbl_8087F1E4->Get_unk(0x2DB);
             if (text != 0) {
-                SetPaneText_unk(LayoutOf_unk(GetSlash_unk(this)), "string0001(1)", text);
-                SetPaneText_unk(LayoutOf_unk(GetSlash_unk(this)), "string0005(1)", text);
-                SetPaneText_unk(LayoutOf_unk(GetSlash_unk(this)), "string0006(1)", text);
+                SetPaneText_unk(LayoutOf_unk(m1540), "string0001(1)", text);
+                SetPaneText_unk(LayoutOf_unk(m1540), "string0005(1)", text);
+                SetPaneText_unk(LayoutOf_unk(m1540), "string0006(1)", text);
             }
         } else if (!m1540->IsFlag_unk(4)) {
             m1540->mFlags |= 4;
@@ -375,7 +351,7 @@ void Em208Queen::vf40(HitMsg_unk* msg) {
     if (IsCannonShot_unk(msg) && *(int*)&msg->m3C[4] == 1 && m58C == 10) {
         fn_802CC39C();
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_802CC708();
     }
 }
@@ -598,7 +574,6 @@ static inline atn::Vector3 TurnB_unk(Mtx m, const atn::Vector3& o) {
 }
 
 // inferred: the leader (name invented)
-static inline PlayerTask* Leader_unk() { return lbl_8087F8A0->mHead; }
 void Em208Queen::fn_802CA8C0() {
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
@@ -733,7 +708,7 @@ void Em208Queen::fn_802CB1CC() {
         }
     } else if (m14BC == 26 && m14D0 != 0) {
         atn::Vector3 dir(1.0f, -3.0f, 1.0f);
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         dir *= 20.0f;
         Mtx m;
         PSMTXRotRad(m, 'y', mRot.y);
@@ -834,7 +809,7 @@ void Em208Queen::fn_802CB8A0() {
     }
     fn_802CC834(mPos, 35.0f, 6.2831855f, 100);
     atn::Vector3 left = mPos - m151C;
-    if (PSVECSquareMag(&left) < 1225.0f) {
+    if (left.LengthSq_unk() < 1225.0f) {
         if (--m150C <= 0) {
             if (m14CC <= 0.0f) {
                 m14C0 = 1;
@@ -954,7 +929,7 @@ inline int Em208Queen::CollectPoints_unk(int* ids) {
         gs::WarpPoint* place = FindRoutePlace2_unk(lbl_8087F430->m10D8, sRoutePoints_unk[i]);
         if (place != 0) {
             atn::Vector3 d = place->mPos - mPos;
-            if (PSVECSquareMag(&d) > 28900.0f) {
+            if (d.LengthSq_unk() > 28900.0f) {
                 ids[count++] = place->mId;
             }
         }
@@ -1010,13 +985,13 @@ void Em208Queen::fn_802CC834(atn::Vector3 pos, float radius, float angle, int ar
             atn::Vector3 target = g->vf54();
             atn::Vector3 d = target - mPos;
             d.y = 0.0f;
-            float dist = PSVECMag(&d);
+            float dist = d.Length_unk();
             atn::ColliSphere* shape = (atn::ColliSphere*)g->vf50();
             if (shape != 0) {
                 dist -= shape->mSphere.mRadius;
             }
             if (dist <= radius) {
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
                 atn::Vector3 front(0.0f, 0.0f, 1.0f);
                 GimmickHitMsg_unk msg;
                 Mtx m;

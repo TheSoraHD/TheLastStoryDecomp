@@ -309,7 +309,7 @@ extern "C" CharaTask* fn_8000D8C0(int type, int id) {
         }
     }
     if (FriendManager::sInstance != 0) {
-        for (PlayerTask* c = (PlayerTask*)FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
+        for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
             if (type == c->mType && id == c->m50) {
                 return c;
             }
@@ -335,7 +335,7 @@ extern "C" CharaTask* fn_8000DA00(int type, int point) {
         }
     }
     if (FriendManager::sInstance != 0) {
-        for (PlayerTask* c = (PlayerTask*)FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
+        for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
             if (type == c->mType && point == c->m58) {
                 return c;
             }

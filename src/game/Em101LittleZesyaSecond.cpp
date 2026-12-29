@@ -22,9 +22,8 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
 #include "game/GameCameraSetMode_unk.h"
+#include <stdlib.h>
 // inferred: weak copy 0x8013A194 (fn_8013A194__Fv)
 static inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
@@ -34,7 +33,6 @@ static inline BattleTask* fn_8013A194() {
 static inline CharaManager<PlayerTask>* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
-extern "C" int rand();
 
 Em101LittleZesyaSecond::Em101LittleZesyaSecond(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14CC(0), m14D0(2), m14D4(20),
@@ -121,16 +119,6 @@ inline void Em101LittleZesyaSecond::ReleaseCamera_unk() {
         field->mCamera.mTarget.m00 = 0;
         m154C = 0;
     }
-}
-
-// inferred: plays an effect at a position (locals in the order of game/Em305Vampire.cpp; name invented)
-static inline void PlayEffectAt_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: state 1, casts m638 while the control allows it (as Em101LittleZesya::fn_8025DE7C; name invented)
@@ -357,7 +345,7 @@ void Em101LittleZesyaSecond::vf40(HitMsg_unk* hit) {
         }
     }
     m1548++;
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_802620A8();
     }
 }
@@ -369,14 +357,14 @@ void Em101LittleZesyaSecond::vf40(HitMsg_unk* hit) {
 // inferred: yaw towards a point (name invented)
 inline float YawTo_unk(const atn::Vector3& from, const atn::Vector3& to) {
     atn::Vector3 dir = to - from;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     return dir.ToRotation_unk().y;
 }
 
 void Em101LittleZesyaSecond::fn_80261078() {
     atn::Vector3 target = m14B8->mPos;
     atn::Vector3 d = target - mPos;
-    float dist = PSVECMag(&d);
+    float dist = d.Length_unk();
     float reach = m14C8->m40 + mStatus.mParamB.m28;
     float range = reach - 8.0f;
     m14D4 = (mStatus.m0C & 8) == 8 || (mStatus.m0C & 0x200) == 0x200 ? 40 : 20;
@@ -609,14 +597,14 @@ void Em101LittleZesyaSecond::fn_802621D4(atn::Vector3* pos, float* rot) {
         return;
     }
     atn::Vector3 dir = m14B8->mPos - m14FC;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     if (m14E8 == 1) {
         float range = m14C8->m40 + mStatus.mParamB.m28;
         *pos = m14B8->mPos + Neg_unk(dir) * range * 0.75f;
         pos->y += 100.0f;
     } else {
         dir = mPos - m14FC;
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         *pos = m14FC + Neg_unk(dir) * 60.0f;
         pos->y += 100.0f;
     }

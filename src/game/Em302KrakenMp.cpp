@@ -30,8 +30,9 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/ListClear_unk.h"
+#include "game/DamageCalc_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 #include "math/Color4f_unk.h"
 // inferred: multiplayer session (lbl_8087F610, as in game/Em305VampireMp.cpp)
 namespace MP {
@@ -57,26 +58,6 @@ inline void ClearModelFlag_unk(atn::Model* model, unsigned int flag) {
 inline GimmickCommon* FirstGimmick_unk() {
     return GimmickManager::instance_->mHead;
 }
-#include "game/HitParam_unk.h"
-extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
-// inferred: damage result of fn_8003EA3C (0x20 bytes); names invented
-struct KrakenMpDamage_unk {
-    KrakenMpDamage_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0), m14(-1) {
-        mFlags = 0;
-        m18 = -1;
-    }
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    int m18;
-    unsigned int mFlags : 4;
-    unsigned int m1C_0 : 28;
-};
-extern "C" void fn_8003EA3C(KrakenMpDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const HitParam_unk* param, const atn::Vector3* pos, const atn::Vector3* rot);
 
 // inferred: commands of "act_command" ({name, id}, terminated by a negative id; names invented)
 struct KrakenMpCommandName_unk {
@@ -129,15 +110,6 @@ static inline void PlayEffectAt_unk(void* owner, int id, atn::EfpFile* efp, cons
 }
 
 
-// inferred: size of a list by reference, and clear() of MSL written with it (names invented)
-template <class V>
-static inline const unsigned int& SizeOf_unk(const V& v) { return v.mSize; }
-template <class V>
-static inline void ClearList_unk(V& v) {
-    unsigned int n = SizeOf_unk(v);
-    v.mSize = SizeOf_unk(v) - n;
-}
-
 Em302KrakenMp::Em302KrakenMp(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14DC(2), m14E0(2), m14E4(0), m14E8(0), m14EC(0), m14F0(-70.0f),
       m14F4(0), m14F8(0), m14FC(0), m1500(0x450), m151C(0), m1538(0), m153C(0), m1540(0), m1544(0), m1548(1),
@@ -167,7 +139,7 @@ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, EnemyInfo_unk* info)
     m1570.LoadRequest("/effect/ef_bs029a.efp");
     m157C.LoadRequest("/effect/ef_bs029c.efp");
     m15CC.LoadRequest("/effect/ef_bd005.efp");
-    ClearList_unk(m15E8);
+    m15E8.clear();
     // codegen: also reset here, and overwritten below: the original gives the zero of the last store its
     // register after the size of the first list only (li r7; the store at the end is the only one left)
     m1644 = 0;
@@ -374,7 +346,7 @@ void Em302KrakenMp::vf10() {
         }
         if (m164C == 0 && m1648 > 3) {
             m164C = 1;
-            KrakenMpDamage_unk result;
+            DamageResult_unk result;
             fn_8003EA3C(&result, fn_80219E6C(0x271), this, this, 0, &lbl_807C6B90, 0, 0);
         }
         vf104();
@@ -456,7 +428,7 @@ void Em302KrakenMp::vf100(int state) {
 void Em302KrakenMp::vf104() {
     if (mC58.mC0 == 0 || mC58.mC4 == 0) {
         fn_8016E970(3);
-        if ((mStatus.m0C & 0x20) != 0x20 && m14DC != 1) {
+        if (!mStatus.IsState_unk(0x20) && m14DC != 1) {
             fn_802E03F0();
         }
         if (m58C == 7) {
@@ -567,7 +539,7 @@ void Em302KrakenMp::vf3C(HitMsg_unk* msg, int) {
 }
 
 void Em302KrakenMp::vf40(HitMsg_unk* hit) {
-    if ((mStatus.m0C & 0x20) == 0x20 && m1650 == 0) {
+    if (mStatus.IsState_unk(0x20) && m1650 == 0) {
         fn_802E177C();
     }
 }
@@ -776,7 +748,7 @@ int Em302KrakenMp::fn_802E0890() {
     }
     int count = 0;
     for (CharaTask* c = EnemyManager::sInstance->mHead; c != 0; c = static_cast<EnemyTask*>(c)->mNext) {
-        if (c->mType == 2 && c != this && (c->mFlags & 4) != 4) {
+        if (c->mType == 2 && c != this && !c->IsFlag_unk(4)) {
             count++;
         }
     }

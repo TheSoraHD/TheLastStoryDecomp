@@ -32,10 +32,10 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/ListClear_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include <stdlib.h>
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" GameTask* fn_80121F00();
 extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
@@ -52,7 +52,6 @@ inline float atn::RenderConfig::GetFrameSpeed_unk() const {
 #include "math/Color4f_unk.h"
 // inferred: camera and projection to the screen (as in game/Em208Queen.cpp)
 // inferred: panes of a d2anime layout (as in include/MP/D2AMpMenu_unk.h)
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
 
 
 // codegen: small task flag helpers (weak copies 0x80244CA0, 0x80244CBC first used by vf0C). The empty
@@ -84,9 +83,6 @@ static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* nam
 static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline atn::D2A_Task* GetSlash_unk(Em001Necromancer* necro) {
-    return necro->m15BC;
-}
 // inferred: death sequence (names invented)
 inline void Die_unk(Em001Necromancer* necro) {
     necro->vf48();
@@ -104,15 +100,6 @@ inline void Die_unk(Em001Necromancer* necro) {
         necro->mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
         necro->fn_800EB7A0();
     }
-}
-
-// inferred: size of a list by reference, and clear() of MSL written with it (names invented)
-template <class V>
-static inline const unsigned int& SizeOf_unk(const V& v) { return v.mSize; }
-template <class V>
-static inline void ClearList_unk(V& v) {
-    unsigned int n = SizeOf_unk(v);
-    v.mSize = SizeOf_unk(v) - n;
 }
 
 Em001Necromancer::Em001Necromancer(atn::Task* parent, EnemyInfo_unk* info)
@@ -261,7 +248,7 @@ inline int Em001Necromancer::CountNear_unk(float dist) {
     for (; p != 0; p = p->mNext) {
         if (!p->mStatus.IsState_unk(0x20)) {
             atn::Vector3 d = p->mPos - pos;
-            if (PSVECSquareMag(&d) < dist * dist) {
+            if (d.LengthSq_unk() < dist * dist) {
                 count++;
             }
         }
@@ -407,7 +394,7 @@ static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
 void Em001Necromancer::vf14() {
     fn_80149A30();
     if (m15BC->IsFlag_unk(4)) {
-        GetSlash_unk(this)->mFrame = 0.0f;
+        m15BC->mFrame = 0.0f;
     }
     m15BC->mFlags |= 4;
     if (!mStatus.IsState_unk(0x20) && m15AC != 0 && m58C != 14) {
@@ -420,13 +407,13 @@ void Em001Necromancer::vf14() {
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
         if (0.0f <= screen.z && screen.z <= 1.0f) {
             m15BC->mFlags &= ~4;
-            SetPaneValue_unk(&GetSlash_unk(this)->mData.m10, "base_point", 0, screen.x);
-            SetPaneValue_unk(&GetSlash_unk(this)->mData.m10, "base_point", 1, screen.y);
+            SetPaneValue_unk(&m15BC->mData.m10, "base_point", 0, screen.x);
+            SetPaneValue_unk(&m15BC->mData.m10, "base_point", 1, screen.y);
             const wchar_t* text = lbl_8087F1E4->Get_unk(0x2D9);
             if (text != 0) {
-                SetPaneText_unk(LayoutOf_unk(GetSlash_unk(this)), "string0001(1)", text);
-                SetPaneText_unk(LayoutOf_unk(GetSlash_unk(this)), "string0005(1)", text);
-                SetPaneText_unk(LayoutOf_unk(GetSlash_unk(this)), "string0006(1)", text);
+                SetPaneText_unk(LayoutOf_unk(m15BC), "string0001(1)", text);
+                SetPaneText_unk(LayoutOf_unk(m15BC), "string0005(1)", text);
+                SetPaneText_unk(LayoutOf_unk(m15BC), "string0006(1)", text);
             }
         }
     }
@@ -470,7 +457,7 @@ void Em001Necromancer::vf40(HitMsg_unk* msg) {
         if (attacker != 0) {
             atn::Vector3 pos;
             atn::Vector3 d = attacker->mPos - mPos;
-            if (PSVECMag(&d) < 30.0f) {
+            if (d.Length_unk() < 30.0f) {
                 pos = mPos;
                 pos.y += 8.0f;
                 BattleTask* mgr = lbl_8087F048;
@@ -501,11 +488,11 @@ void Em001Necromancer::fn_80245F14() {
     atn::Vector3 rot = mRot;
     atn::Vector3 target = m1510->mPos;
     atn::Vector3 d = target - mPos;
-    PSVECMag(&d);
+    d.Length_unk();
     if (m55C == 7) {
         mRoute.fn_80126214();
         atn::Vector3 move = mRoute.m58;
-        dist = PSVECMag(&move);
+        dist = move.Length_unk();
         if (dist > 0.0001f) {
             rot = move.GetNormalize().ToRotation_unk();
         }
@@ -725,10 +712,10 @@ int Em001Necromancer::fn_802470CC(int* index, atn::Vector3* pos, float* rot) {
     for (unsigned int i = 0; i < m14C4.size() - 1; i++) {
         for (unsigned int j = m14C4.size() - 1; j > i; j--) {
             atn::Vector3 a = m14C4[j]->mPos - mPos;
-            float da = PSVECSquareMag(&a);
+            float da = a.LengthSq_unk();
             unsigned int k = j - 1;
             atn::Vector3 b = m14C4[k]->mPos - mPos;
-            if (da > PSVECSquareMag(&b)) {
+            if (da > b.LengthSq_unk()) {
                 Swap_unk(m14C4[j], m14C4[k]);
             }
         }

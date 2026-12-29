@@ -16,6 +16,7 @@
 #include "atn/Util_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
+#include <math.h>
 
 // inferred: per type data, indexed by type - 0x385
 // inferred: data of each type (.data of this unit; the offsets mOfs are zero in the original, so they are left out)
@@ -177,7 +178,6 @@ extern "C" inline CharaTask* fn_801A03EC(CharaTask* chara) {
 }
 // inferred: accessor of the control data (weak copy 0x800F530C)
 // inferred: length in the xz plane (weak copy 0x801C3910, as in game/Em203GreaterDaemon.cpp)
-extern "C" double sqrt(double x);
 extern "C" inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
@@ -411,7 +411,7 @@ void Em310Gargoyle::vf3C(HitMsg_unk* msg, int arg) {
 }
 
 void Em310Gargoyle::vf40(HitMsg_unk* msg) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         if (m14F1 == 0) {
             m14F1 = 1;
             lbl_8087F430->fn_80370AE4(0xCF, 1);
@@ -511,9 +511,9 @@ void Em310Gargoyle::fn_8030B92C() {
         if (FirstMotion_unk(this) == 0x14) {
             atn::Vector3 a = points[2] - points[1];
             atn::Vector3 b = points[3] - points[2];
-            if (PSVECSquareMag(&a) > 0.001f && PSVECSquareMag(&b) > 0.001f) {
-                PSVECNormalize(&a, &a);
-                PSVECNormalize(&b, &b);
+            if (a.LengthSq_unk() > 0.001f && b.LengthSq_unk() > 0.001f) {
+                a.Normalize_unk();
+                b.Normalize_unk();
                 if (b.ToRotation_unk().x - a.ToRotation_unk().x < -0.2617994f &&
                     b.ToRotation_unk().x < -0.17453292f) {
                     mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
@@ -737,8 +737,8 @@ void Em310Gargoyle::fn_8030CF84(int warp) {
     }
     int down = 1;
     if (m1500[1] != 0 && m1500[2] != 0 &&
-        (((m1500[1]->mFlags & 4) != 4 && (m1500[1]->mStatus.m0C & 0x20) != 0x20) ||
-         ((m1500[2]->mFlags & 4) != 4 && (m1500[2]->mStatus.m0C & 0x20) != 0x20))) {
+        (((m1500[1]->mFlags & 4) != 4 && !m1500[1]->mStatus.IsState_unk(0x20)) ||
+         ((m1500[2]->mFlags & 4) != 4 && !m1500[2]->mStatus.IsState_unk(0x20)))) {
         down = 0;
     }
     lbl_8087F430->fn_80370AE4(mData.m08, down);

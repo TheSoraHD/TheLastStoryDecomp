@@ -18,10 +18,9 @@
 #include "atn/SoundRef.h"
 #include "game/PlayerManager.h"
 #include "game/VecHelpers_unk.h"
+#include <stdlib.h>
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 // inferred: color as four floats (name invented)
 typedef EffectColor_unk IvyColor_unk;
 // inferred: path of a route point (8 bytes; as in gmk/MeetingSpot.cpp)
@@ -227,7 +226,7 @@ int Em314Ivy::vf10C(HitMsg_unk* msg) {
 }
 
 void Em314Ivy::vf40(HitMsg_unk* msg) {
-    if (m15AC == 0 || (m14E4 != 0 && m14E4->mType != 0) || msg->mFlag31 || (mStatus.m0C & 0x20) == 0x20) {
+    if (m15AC == 0 || (m14E4 != 0 && m14E4->mType != 0) || msg->mFlag31 || mStatus.IsState_unk(0x20)) {
         if (m58C == 11 || m58C == 13) {
             m15A4 = 1;
         } else {
@@ -241,7 +240,7 @@ void Em314Ivy::vf40(HitMsg_unk* msg) {
             m15A4 = 1;
         }
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         mStatus.fn_8012D8B8();
         m54C |= 0x2000;
     }
@@ -289,7 +288,7 @@ void Em314Ivy::vf100(int state) {
                 fn_803132D0();
             }
         }
-        if (vfF8() == 0 && (m54C & 0x2000) == 0x2000) {
+        if (vfF8() == 0 && IsFlag54C_unk(0x2000)) {
             mC58.mC0 = 0;
         }
         if (m624.mSize != 0) {
@@ -490,7 +489,7 @@ void Em314Ivy::vf108() {
             mFlag31 = 1;
             m150C = 0;
         }
-        if (mC58.mC0 != 0 && (m54C & 0x2000) == 0x2000 && m15A8 != 0 && lbl_8087F430 != 0 &&
+        if (mC58.mC0 != 0 && IsFlag54C_unk(0x2000) && m15A8 != 0 && lbl_8087F430 != 0 &&
             lbl_8087F430->fn_80375184() != 0) {
             m54C &= ~0x2000;
             m15A4 = 0;
@@ -505,7 +504,7 @@ void Em314Ivy::vf108() {
         float frame = mMotion.mTracks[0].m08;
         if (m14E4 == 0 && 22.0f <= frame && frame <= 30.0f) {
             if (mC58.mC4 != 0) {
-                m14E0 = PSVECSquareMag(&(mC58.mC4->mPos - mPos));
+                m14E0 = (mC58.mC4->mPos - mPos).LengthSq_unk();
             }
             if (m14E0 < m1508 * m1508) {
                 fn_8031319C(mC58.mC4);
@@ -522,8 +521,8 @@ void Em314Ivy::vf108() {
         }
         if (m14E4 == 0 && mC58.mC4 != 0) {
             atn::Vector3 d = mC58.mC4->mPos - mPos;
-            if (!((float)__fabs(PSVECSquareMag(&d)) < 1.1920929e-7f)) {
-                PSVECNormalize(&d, &d);
+            if (!((float)__fabs(d.LengthSq_unk()) < 1.1920929e-7f)) {
+                d.Normalize_unk();
             }
             rot = d.ToRotation_unk();
         } else {
@@ -557,7 +556,7 @@ void Em314Ivy::vf108() {
         if (m14E4 != 0 && m14E4->mControl.get() != 0) {
             count = ((chr::ControlCaught*)m14E4->mControl.get())->mCount;
         }
-        if (m14E4 == 0 || !m14E4->CanAct_unk() || (m14E4->m54C & 0x2000) == 0x2000 || m14E4->m55C != 6 ||
+        if (m14E4 == 0 || !m14E4->CanAct_unk() || m14E4->IsFlag54C_unk(0x2000) || m14E4->m55C != 6 ||
             m14E4->m560 != 0x11 || vfF8() == 0 || m15A4 != 0 || count <= 0) {
             mFlag31 = 1;
             int state;
@@ -609,7 +608,7 @@ void Em314Ivy::fn_80312EF8() {
         mC58.mC4 = 0;
         m14E0 = 1e16f;
         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-            if (!p->CanAct_unk() || (p->m54C & 0x2000) == 0x2000) {
+            if (!p->CanAct_unk() || p->IsFlag54C_unk(0x2000)) {
                 continue;
             }
             if (p->m55C == 6) {
@@ -625,7 +624,7 @@ void Em314Ivy::fn_80312EF8() {
                 }
             }
             atn::Vector3 d = p->mPos - mPos;
-            float dist = PSVECSquareMag(&d);
+            float dist = d.LengthSq_unk();
             if (dist < m14E0) {
                 mC58.mC4 = p;
                 m14E0 = dist;
@@ -640,7 +639,7 @@ void Em314Ivy::fn_80312EF8() {
 }
 
 int Em314Ivy::vfF8() {
-    return mC58.mC0 != 0 && CanAct_unk() && (m54C & 0x2000) != 0x2000;
+    return mC58.mC0 != 0 && CanAct_unk() && !IsFlag54C_unk(0x2000);
 }
 
 void Em314Ivy::fn_8031319C(CharaTask* target) {

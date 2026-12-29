@@ -19,10 +19,9 @@
 #include "atn/Util_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
+#include <stdlib.h>
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 struct HomingParam_unk;
 // inferred: plays an effect resource (as in game/ColliAttrManager.cpp; the color is passed as null here)
 
@@ -187,7 +186,7 @@ int Em205Ogre::vf10C(HitMsg_unk* msg) {
 }
 
 void Em205Ogre::vf40(HitMsg_unk* hit) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf100(2);
         return;
     }
@@ -295,7 +294,7 @@ void Em205Ogre::vf100(int state) {
         fn_8016E970(2);
         break;
     case 2:
-        if ((mStatus.m0C & 0x20) == 0x20 && prev != 2) {
+        if (mStatus.IsState_unk(0x20) && prev != 2) {
             vf44();
         }
         fn_805A4F1C(0x2E, 0, 1, 1.0f, 0.0f);
@@ -335,7 +334,7 @@ void Em205Ogre::vf104() {
         break;
     case 7: {
         atn::Vector3 d = mC58.mC4->mPos - mPos;
-        if (PSVECSquareMag(&d) < m14E4 * m14E4) {
+        if (d.LengthSq_unk() < m14E4 * m14E4) {
             vf100(9);
         } else if (m14FC == 0 && mFlag31) {
             vf100(8);
@@ -350,7 +349,7 @@ void Em205Ogre::vf104() {
             atn::Vector3 d = m14D4->mPos - mPos;
             float r = 3.0f * m5B0;
             r = r > m14E4 ? r : m14E4;
-            if (PSVECSquareMag(&d) < r * r) {
+            if (d.LengthSq_unk() < r * r) {
                 vf100(9);
             } else {
                 if (mMotion.fn_80093C8C("op_02_mask") == 0 && m14C0 % 30 == 0 && rand() % 4 == 0) {
@@ -413,7 +412,7 @@ void Em205Ogre::vf108() {
                 mFlag31 = 1;
             }
             atn::Vector3 dir(mC58.m0C.m58);
-            speed = PSVECSquareMag(&dir);
+            speed = dir.LengthSq_unk();
             if (speed > 0.0001f) {
                 rot = dir.GetNormalize().ToRotation_unk();
             } else {
@@ -585,7 +584,7 @@ void Em205Ogre::fn_802B9C5C() {
             if (bullet != 0 && bullet->IsActive_unk() && bullet->m04->fn_8021A984() &&
                 bullet->fn_80599C90(this)) {
                 atn::Vector3 d = bullet->m10 - mPos;
-                float dist = PSVECMag(&d) - 0.75f * (bullet->m5C * bullet->m28);
+                float dist = d.Length_unk() - 0.75f * (bullet->m5C * bullet->m28);
                 if (dist < best) {
                     m14F8 = bullet;
                     best = dist;

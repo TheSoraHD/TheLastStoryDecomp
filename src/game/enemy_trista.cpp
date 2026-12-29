@@ -15,11 +15,11 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/DamageCalc_unk.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 #include "math/Color4f_unk.h"
-extern "C" int fn_80041A28(int arg, CharaTask* chara, CharaTask* target);
 #include "game/GameCameraSetMode_unk.h"
 
 static const char* const sSounds[] = {"SE_BTCOM_026", "SE_BTCOM_040"};
@@ -213,7 +213,7 @@ void EnemyTrista::vf10() {
         if (m14E0 != 0) {
             float scale = lbl_8087EFA8->m3A4;
             m14E4 -= scale;
-            if (m14E4 <= 0.0f || (mStatus.m0C & 0x20) == 0x20) {
+            if (m14E4 <= 0.0f || mStatus.IsState_unk(0x20)) {
                 fn_8035DC58(0, 0.0f);
             }
         }
@@ -354,7 +354,7 @@ void EnemyTrista::fn_8035C8CC() {
         CharaTask* target = mC58.mC4;
         mFC0 = target;
         mFlag5 = 1;
-        if (target != 0 && (target->mStatus.m0C & 0x20) == 0x20) {
+        if (target != 0 && target->mStatus.IsState_unk(0x20)) {
             m58C = 6;
             m14B8 = 0;
             fn_80161880(0x142, (int)&target->mMotion.mMtx, 0);
@@ -481,15 +481,6 @@ void EnemyTrista::fn_8035CF78() {
     }
 }
 
-// inferred: as GameCamera::fn_8026610C, on the target itself (the original keeps its address for every field)
-static inline void LookAt_unk(GameCameraTarget_unk& t, const atn::Vector3& pos, float fovy, int keep) {
-    t.m01 = t.m00;
-    t.m00 = 1;
-    t.mPos = pos;
-    t.m24 = fovy;
-    t.m04 = keep != 0 ? t.m08 : 0;
-}
-
 void EnemyTrista::fn_8035D294() {
     GameCamera* camera = &lbl_8087F430->mCamera;
     switch (m55C) {
@@ -511,7 +502,7 @@ void EnemyTrista::fn_8035D294() {
                 mode->SetMode_unk(4, param);
                 atn::Vector3 look = mPos;
                 look.y += 25.0f;
-                LookAt_unk(camera->mTarget, look, 0.0f, 0);
+                SetCamTarget_unk(camera->mTarget, look, 0.0f, 0);
                 m14D8 = 1;
             } else {
                 camera->m834 = this;

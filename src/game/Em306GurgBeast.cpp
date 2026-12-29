@@ -23,16 +23,14 @@
 #include "atn/Pad_unk.h"
 #include "game/PlayerManager.h"
 #include "game/VecHelpers_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int atoi(const char* s);
-extern "C" double cos(double x);
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 BattleTask* fn_8013A194();                   // inferred: effect/bullet manager (weak copy of another file)
 ColliManager_unk* fn_801404F8();                         // inferred: collision world (weak copy of another file)
 extern "C" GameConfig_unk* fn_800F52F8();
-extern "C" double sqrt(double x);
 // inferred: weak copies emitted after vf108 (fn_802F0964 is also called by game/Em312DarkServant.cpp,
 // fn_802F0998 by gmk/Cannonball.cpp and gmk/FlamingArrow.cpp)
 extern "C" inline void fn_802F0964(BattleTask* mgr, CharaTask* owner, HitInfo_unk* bullet, int id, float f, int time,
@@ -219,7 +217,7 @@ void Em306GurgBeast::vf10() {
             if (m14E8 != 0 && m1558 == 0) {
                 vf100(17);
                 m1558--;
-            } else if ((m14E8->mStatus.m0C & 0x20) == 0x20) {
+            } else if (m14E8->mStatus.IsState_unk(0x20)) {
                 m14E8->fn_80176ACC();
                 m14E8->mF1C = 0;
                 m14E8->mLook.fn_80129A48(0.3f);
@@ -271,7 +269,7 @@ int Em306GurgBeast::vf10C(HitMsg_unk* msg) {
 }
 
 void Em306GurgBeast::vf40(HitMsg_unk* hit) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf100(2);
     }
 }
@@ -327,7 +325,7 @@ void Em306GurgBeast::vf100(int state) {
         break;
     case 2:
         if (mF14 == 1) {
-            if ((mStatus.m0C & 0x20) == 0x20 && prev != 2) {
+            if (mStatus.IsState_unk(0x20) && prev != 2) {
                 vf44();
             }
             if (m55C != 2) {
@@ -507,12 +505,12 @@ void Em306GurgBeast::vf104() {
                 vf108();
                 break;
             }
-            if ((m152C->mStatus.m0C & 0x20) == 0x20) {
+            if (m152C->mStatus.IsState_unk(0x20)) {
                 fn_802F1320(1);
             }
             if (m1528 == 0) {
                 CharaTask* c = mC58.mC4;
-                if (c == 0 || (c != 0 && (c->mStatus.m0C & 0x20) == 0x20)) {
+                if (c == 0 || (c != 0 && c->mStatus.IsState_unk(0x20))) {
                     if (m155C > 0) {
                         m155C--;
                     }
@@ -850,7 +848,7 @@ void Em306GurgBeast::fn_802F0F60() {
     mMotion.mTracks[0].m0C = 1.0f;
     if (m1560 > 0.3f) {
         atn::Vector3 move(m574.x, 0.0f, m574.z);
-        PSVECNormalize(&move, &move);
+        move.Normalize_unk();
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
         Mtx m;
         PSMTXRotRad(m, 'y', mRot.y);
@@ -925,7 +923,7 @@ void Em306GurgBeast::fn_802F1320(int restart) {
     if (lbl_8087F048 != 0 && lbl_8087F8A0 != 0 && (head = lbl_8087F8A0->mHead) != 0) {
         lbl_8087F048->fn_80102824(this, head);
     }
-    if ((m152C->mStatus.m0C & 0x20) != 0x20) {
+    if (!m152C->mStatus.IsState_unk(0x20)) {
         m152C->fn_8016E970(1);
     }
     m152C->fn_801446F0();

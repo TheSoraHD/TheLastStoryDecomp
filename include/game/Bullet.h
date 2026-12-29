@@ -25,6 +25,15 @@ struct BulletShot_unk {
     float m18;
 };
 
+// inferred: shot with the defaults of its last three members (the stings of the Em204 family; name invented)
+struct StingShot_unk : public BulletShot_unk {
+    StingShot_unk() {
+        m10 = 0;
+        m14 = 0.0f;
+        m18 = 1.0f;
+    }
+};
+
 // inferred: event recorded by the replay (0x44 bytes; kind 0: shot, 1: removed, 2: homing shot,
 // 3: homing removed). Names invented.
 // The shot of the event is a BulletShot_unk (Bullet::fn_8010F018 copies the shot over it) with defaults.

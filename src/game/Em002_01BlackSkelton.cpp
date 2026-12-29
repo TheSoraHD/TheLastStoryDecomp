@@ -220,15 +220,15 @@ void Em002_01BlackSkelton::fn_80247DA4() {
         return;
     }
     CharaTask* target = 0;
-    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = static_cast<PlayerTask*>(c)->mNext) {
+    for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
         int carried = 0;
         for (unsigned int i = 0; i < m14BC.size(); i++) {
             if (m14BC[i] == c) {
                 carried = 1;
             }
         }
-        if (!carried && c->IsActive_unk() && (c->m54C & 0x2000) != 0x2000 && c->mC54 != 0 &&
-            (c->mStatus.m0C & 0x20) == 0x20 && c->fn_8015EB2C()) {
+        if (!carried && c->IsActive_unk() && !c->IsFlag54C_unk(0x2000) && c->mC54 != 0 &&
+            c->mStatus.IsState_unk(0x20) && c->fn_8015EB2C()) {
             target = c;
             break;
         }
@@ -238,7 +238,7 @@ void Em002_01BlackSkelton::fn_80247DA4() {
         float bestDist = 1e16f;
         for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
             if (g->vf60() && g->m50 == 29) {
-                float dist = PSVECSquareMag(&(g->m6C - target->mPos));
+                float dist = (g->m6C - target->mPos).LengthSq_unk();
                 if (dist < bestDist) {
                     best = g;
                     bestDist = dist;
