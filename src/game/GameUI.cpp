@@ -2827,14 +2827,12 @@ inline bool IsFieldPlaying_unk() {
     return r;
 }
 // inferred: the result screen is waiting (as MP::Manager2::IsWaiting_unk, with the two values through accessors)
-static inline int StateOf_unk(const MP::Manager2* m) {
-    return m->mStateVar.mValue;
-}
 static inline int WaitOf_unk(const MP::Manager2* m) {
     return m->m50C;
 }
 static inline bool IsResultWaiting_unk(const MP::Manager2* m) {
-    return StateOf_unk(m) == 30 && WaitOf_unk(m) < 5;
+    int state = m->mStateVar.mValue;
+    return state == 30 && WaitOf_unk(m) < 5;
 }
 // inferred: the field is in an event, with the two values through accessors (names invented)
 static inline int EventState_unk(const GameTask* field) {
@@ -2842,9 +2840,6 @@ static inline int EventState_unk(const GameTask* field) {
 }
 static inline Event::Manager* EventMgr_unk() {
     return lbl_8087F540;
-}
-static inline bool IsEventState_unk(const GameTask* field) {
-    return EventState_unk(field) == 8 && EventMgr_unk() != 0;
 }
 // inferred: colours of the skill icon (names invented): GameUIColor_unk has the members of atn::Color
 static inline const atn::Color& AsColor_unk(const GameUIColor_unk& c) {
@@ -2854,9 +2849,6 @@ static inline atn::Color MulColor_unk(const atn::Color& c, float k) {
     return atn::Color(c.r * k, c.g * k, c.b * k, c.a * k);
 }
 // inferred: small accessors and helpers of fn_803D83A8 (names invented)
-static inline atn::EffectManager* EffectMgr_unk() {
-    return lbl_8087F3C0;
-}
 static inline atn::Vector3 FlatDiff_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return atn::Vector3(a.x - b.x, 0.0f, a.z - b.z);
 }
@@ -2969,7 +2961,8 @@ void GameUI::fn_803D83A8() {
 
         GameTask* field = lbl_8087F430;
         bool event = false;
-        if (IsEventState_unk(field) && lbl_8087F540->fn_80481654() != 0) {
+        bool isEventState = EventState_unk(field) == 8 && EventMgr_unk() != 0;
+        if (isEventState && lbl_8087F540->fn_80481654() != 0) {
             event = true;
         }
         bool playing = IsFieldPlaying_unk();
@@ -3054,7 +3047,8 @@ void GameUI::fn_803D83A8() {
                         }
                     }
                 }
-                EffectMgr_unk()->mSystem.mLayer = 0;
+                atn::EffectManager* effects = lbl_8087F3C0;
+                effects->mSystem.mLayer = 0;
                 m15B4 = cursor;
                 m15B8 = 1;
             } else {
@@ -3594,9 +3588,6 @@ static inline BattleTask* const& Battle_unk() {
 static inline int CursorFlag_unk(const BattleTask* battle) {
     return battle->m3E2F0;
 }
-static inline bool HasCursorChara_unk() {
-    return Battle_unk() != 0 && CursorFlag_unk(Battle_unk()) != 0;
-}
 static inline CharaTask* CursorChara_unk() {
     BattleTask* battle = Battle_unk();
     return (CharaTask*)battle->m3E2E0;
@@ -3719,7 +3710,8 @@ void GameUI::fn_803DBD44() {
     for (int i = 0; i < count; i++) {
         if (windows) {
             bool selected = false;
-            if (HasCursorChara_unk() && CursorChara_unk() == mF94[m1014[i]]) {
+            bool hasCursorChara = Battle_unk() != 0 && CursorFlag_unk(Battle_unk()) != 0;
+            if (hasCursorChara && CursorChara_unk() == mF94[m1014[i]]) {
                 selected = true;
             }
             if (!mF94[m1014[i]]->vfBC(GetCursorTarget_unk().mColli)) {
@@ -4251,10 +4243,6 @@ static inline const atn::Vector3& HeadOf_unk(const CharaTask* chara) {
     return chara->mF6C;
 }
 
-// inferred: point aimed by the tactical view (name invented)
-static inline const atn::Vector3& AimPointOf_unk(const GameCamera& camera) {
-    return camera.m8A4;
-}
 
 void GameUI::fn_803DE89C(SkillEffect* bullet, int index) {
     if (bullet == 0) {
@@ -4267,7 +4255,8 @@ void GameUI::fn_803DE89C(SkillEffect* bullet, int index) {
     GameTask* field = lbl_8087F430;
     if (field != 0) {
         if (lbl_8087F9F8->mAim.mMode == 1) {
-            center = AimPointOf_unk(field->mCamera);
+            const atn::Vector3& aimPoint = field->mCamera.m8A4;
+            center = aimPoint;
             hasCenter = true;
         } else if (field->mCamera.m7FC == 7) {
             center = HeadOf_unk(player);
@@ -5953,10 +5942,6 @@ void GameUI::fn_803E4E58(atn::D3AnimeInstance* icon, CharaTask* chara, atn::Vect
     pos->y += 1.5f;
 }
 
-// inferred: extra height of the icons over a character (name invented)
-static inline float IconHeight_unk(const CharaTask* chara) {
-    return static_cast<const BattleCharaTask*>(chara)->m149C;
-}
 
 // inferred: position of an icon over a character: above the head (or the neck, or the collision centre),
 // moved 3 units towards the camera, turned towards the camera, scaled by its distance between the limits
@@ -5969,7 +5954,8 @@ void GameUI::fn_803E5200(atn::D3AnimeInstance* icon, CharaTask* chara, const atn
                      : neck != 0 ? ((atn::Matrix3x4*)neck)->GetTrans_unk()
                                  : chara->mColli.mCapsule.mEnd);
     top.y += 5.0f;
-    top.y += IconHeight_unk(chara);
+    float iconHeight = static_cast<const BattleCharaTask*>(chara)->m149C;
+    top.y += iconHeight;
     atn::Vector3 dir = field->mCamera.mCamera.mPos - top;
     float dist = dir.Length_unk();
     dir.Normalize_unk();

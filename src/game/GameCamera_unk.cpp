@@ -4128,10 +4128,6 @@ void GameCamera::fn_80390A88() {
 
 #include "atn/Xsca_unk.h"
 
-// inferred: last frame of a curve set
-static inline float CurveEnd_unk(const XsfCurveSet_unk* curve) {
-    return curve->mEnd;
-}
 
 // inferred: three tracks of a curve set as a vector
 static inline atn::Vector3 CurveVec_unk(XsfCurveSet_unk* curve, float frame, int x, int y, int z) {
@@ -4163,7 +4159,8 @@ void GameCamera::fn_803918EC() {
         scale = 0.0f;
     }
     XsfCurveSet_unk* curve = ((Xsca_unk*)m8F4)->fn_805BDCBC(0);
-    if (m8F8 >= CurveEnd_unk(curve)) {
+    float curveEnd = curve->mEnd;
+    if (m8F8 >= curveEnd) {
         m8F8 = 0.0f;
     }
     atn::Vector3 angle;
@@ -4190,15 +4187,12 @@ void GameCamera::fn_803918EC() {
     m8F8 += 1.0f;
 }
 
-// inferred: the shake is running
-static inline bool Shaking_unk(const CameraShake_unk& shake) {
-    return shake.mFrame < shake.mLength;
-}
 
 // inferred: shakes the target of m1F4 while mShake runs: the offset of the shake turned with the yaw of the
 // direction of view
 void GameCamera::fn_803920C8() {
-    if (!Shaking_unk(mShake)) {
+    bool shaking = mShake.mFrame < mShake.mLength;
+    if (!shaking) {
         return;
     }
     atn::Vector3 target = m1F4.mTarget;

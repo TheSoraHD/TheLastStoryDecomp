@@ -3658,9 +3658,6 @@ static inline int __LevelOf_unk(const atn::Model& model) {
 static inline void __SetNodePos_unk(atn::Model::Node_unk& node, const atn::Vector3& pos) {
     node.mPos = pos;
 }
-static inline bool __IsPlayer_unk(const CharaTask* chara) {
-    return chara->mType == 0;
-}
 static inline void __SetSum_unk(atn::Vector3& d, const atn::Vector3& a, const atn::Vector3& b) {
     d = a + b;
 }
@@ -3733,7 +3730,8 @@ void CharaTask::fn_80145334() {
     float extra = 0.0f;
     bool check = false;
     bool forward = false;
-    if (__IsPlayer_unk(this)) {
+    bool isPlayer = mType == 0;
+    if (isPlayer) {
         if (m55C == 6) {
             switch (m560) {
             case 4:
@@ -4814,8 +4812,6 @@ inline bool IsArenaWaiting_unk(MP::Manager2* arena) {
 static inline bool NotFlag8_unk(unsigned int f) { return !((f & 8) == 8); }
 // codegen: configuration through its getter (out of line: fn_800F52F8); name invented
 static inline GameConfig_unk* Config_unk() { return lbl_8087F0A8; }
-// inferred: name invented
-static inline int DrawCharaOf_unk(const GameConfig_unk* config) { return config->mDrawChara; }
 // inferred: whether the weapon parts (equip kind 4) are drawn: not while m1208 is set, in motions 108-112 or with
 // the weapon object in state 1; name invented
 static inline int IsWeaponShown_unk(CharaTask* chara) {
@@ -4834,7 +4830,8 @@ static inline int IsWeaponShown_unk(CharaTask* chara) {
 }
 
 void CharaTask::fn_80149A30() {
-    if (DrawCharaOf_unk(Config_unk()) && NotFlag8_unk(m54C) && !mFlagB9) {
+    int drawChara = Config_unk()->mDrawChara;
+    if (drawChara && NotFlag8_unk(m54C) && !mFlagB9) {
         float dist = (atn::RenderManager::instance_->mCamera.mPos - mPos).LengthSq_unk();
         if (m55C != 8) {
             mMotion.mAC = 1.0f;
@@ -5638,9 +5635,6 @@ static inline bool HasEventManager_unk() {
 static inline bool IsEventScene_unk(GameTask* scene) {
     return scene != 0 && IsEventState_unk(scene);
 }
-static inline bool IsEventRunning_unk() {
-    return IsEventScene_unk(lbl_8087F430) && HasEventManager_unk();
-}
 // codegen: collision result that fn_8014C540 declares and never reads (name invented); the original still stores its
 // zeros (stw r0 at 1060, 1064, 1068 and 1072(r1), 0x14CC-0x14E0) and its frame is 0x50 bytes larger
 struct LocalResult_unk {
@@ -5804,7 +5798,8 @@ void CharaTask::fn_8014C540() {
     }
     if (lbl_8087F048 != 0) {
         int hide = 0;
-        if (IsEventRunning_unk() && lbl_8087F540->fn_80481654() != 0) {
+        bool isEventRunning = IsEventScene_unk(lbl_8087F430) && HasEventManager_unk();
+        if (isEventRunning && lbl_8087F540->fn_80481654() != 0) {
             hide = 1;
         }
         lbl_8087F048->fn_8010C00C(this);

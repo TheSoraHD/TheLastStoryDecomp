@@ -2163,11 +2163,9 @@ static inline float GetHeapFree_unk(atn::DLAllocator* heap) {
     return (unsigned int)heap->fn_80084F84() / 1048576.0f;
 }
 
-static inline bool IsInfoShown_unk(const GameConfig_unk* c) {
-    return c->mDrawGameInfo != 0;
-}
 void GameTask::vf14() {
-    if (IsInfoShown_unk(lbl_8087F0A8)) {
+    bool isInfoShown = lbl_8087F0A8->mDrawGameInfo != 0;
+    if (isInfoShown) {
         lbl_8087EEB0->mA0 = 0x13;
         float y = 45.0f;
         wchar_t text[0x100];

@@ -3086,9 +3086,6 @@ struct HitDamage_unk : public DamageResult_unk {
 };
 
 // inferred: one-line helpers of BattleTask::fn_800FDF14 (names invented)
-static inline Inventory* Inventory_unk() {
-    return Inventory::instance_;
-}
 static inline bool IsPositive_unk(int value) {
     return value > 0;
 }
@@ -3186,7 +3183,8 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
                         int count = 0;
                         int rest = 0;
                         Inventory::instance_->mDB10 = 0;
-                        if (Inventory_unk()->fn_80444020(item, 0, num, 0, 0, &got, &count, &rest)) {
+                        Inventory* inventory = Inventory::instance_;
+                        if (inventory->fn_80444020(item, 0, num, 0, 0, &got, &count, &rest)) {
                             ItemParamEntry_unk* data = fn_80211480(got > 0 ? got : -1);
                             if (IsPositive_unk(got) && IsPositive_unk(count) && data != 0) {
                                 entry->m92E = 1;
@@ -4240,10 +4238,10 @@ void BattleTask::fn_801021B4(atn::ColliBase* obj, int a, int b) {
 
 extern "C" atn::Vector2_unk lbl_807C7028; // inferred: zero 2D vector (atn/Math_unk.cpp)
 // inferred: playing with less than 5 ... (m50C) in multiplayer (inlined; name invented)
-static inline int StateOf_unk(const MP::Manager2* arena) { return arena->mStateVar.mValue; }
 static inline int CountOf_unk(const MP::Manager2* arena) { return arena->m50C; }
 inline bool IsReticleShown_unk(MP::Manager2* arena) {
-    return StateOf_unk(arena) == 0x1E && CountOf_unk(arena) < 5;
+    int state = arena->mStateVar.mValue;
+    return state == 0x1E && CountOf_unk(arena) < 5;
 }
 
 // inferred: assignment of a 2D vector and layout of a task (names invented)
@@ -7066,9 +7064,6 @@ static inline void PlayPushBack_unk(BattleTask* battle, CharaTask* chara) {
     EffectColor_unk color(1.0f, 1.0f, 1.0f, 1.0f);
     battle->fn_801070C8(0x2331, 0, 0, chara->GetModel_unk(), &lbl_807C7030, &lbl_807C7030, &color, 1.0f);
 }
-static inline const atn::Vector3* PlaceOf_unk(const CharaTask* chara) {
-    return &chara->mPos;
-}
 
 // inferred: effect `kind` of a special hit of `chara` on `target`: 4 steals the item of `target` once (message, sound
 // and item notice), 5 knocks `chara` back with an effect, 7/8/0x2E/0x2F only show the message (not for the
@@ -7128,7 +7123,8 @@ void BattleTask::fn_8010CF28(int kind, CharaTask* chara, CharaTask* target) {
         }
         PushBack_unk(chara);
         PlayPushBack_unk(this, chara);
-        fn_80107208(0x2331, PlaceOf_unk(chara), 1.0f);
+        const atn::Vector3* place = &chara->mPos;
+        fn_80107208(0x2331, place, 1.0f);
         fn_801092C8(0xE, chara, kind, 0);
         break;
     }
