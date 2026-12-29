@@ -42,6 +42,7 @@
 #include "atn/FileList.h"
 #include "game/MenuHelpers_unk.h"
 #include "game/MtxHelpers_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 namespace atn {
 class Font_unk;
@@ -652,9 +653,6 @@ static inline const atn::Vector3& KeyPos_unk(const TitleCameraKey_unk* key) {
 }
 static inline const atn::Vector3& KeyTarget_unk(const TitleCameraKey_unk* key) {
     return key->mTgt;
-}
-static inline atn::Vector3 LerpV_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
 }
 static inline float LerpF_unk(float a, float b, float t) {
     return (b - a) * t + a;
@@ -1325,8 +1323,8 @@ void NewTitleTask::vf10() {
         atn::Vector3 pos = CameraPos_unk(mCamera);
         atn::Vector3 tgt = CameraTarget_unk(mCamera);
         float fovy = mCamera.mFovy;
-        pos = LerpV_unk(pos, KeyPos_unk(key), key->mRate);
-        tgt = LerpV_unk(tgt, KeyTarget_unk(key), key->mRate);
+        pos = Approach_unk(pos, KeyPos_unk(key), key->mRate);
+        tgt = Approach_unk(tgt, KeyTarget_unk(key), key->mRate);
         fovy = LerpF_unk(fovy, key->mAngle, key->mRate);
         SetCameraPos_unk(mCamera, pos);
         SetCameraTarget_unk(mCamera, tgt);

@@ -126,6 +126,7 @@
 #include "game/PlayerList_unk.h"
 #include "game/WeakAccessors_unk.h"
 #include "game/ModelCallbacks_unk.h"
+#include "math/TrigF_unk.h"
 
 
 // codegen: globals returned by accessors that are called out of line
@@ -2116,9 +2117,6 @@ static inline float GetSpeed_unk(const chr::Motion_unk* motion) {
 // inferred: names invented
 static inline float GetFrame_unk(const atn::RenderConfig* config) {
     return config->m3A4;
-}
-static inline float Cos_unk(float rad) {
-    return (float)cos(rad);
 }
 // inferred: as IsLanded_unk, with the test of the kind on its own; names invented
 static inline bool IsKindId_unk(const void* p) { return *(const unsigned int*)p == 0x1A; }

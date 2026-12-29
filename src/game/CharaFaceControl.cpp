@@ -13,6 +13,7 @@
 #include "game/VecHelpers_unk.h"
 #include "db/HairBackControl_unk.h"
 #include "game/MtxHelpers_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 // inferred: reads a node edit from a "NODE_EDIT" line (as in game/EquipItemData.cpp)
 // inferred: node pose helpers of the engine (names unknown)
@@ -61,9 +62,6 @@ static inline void RotateBy_unk(atn::Quaternion_unk& q, const atn::Vector3& rad)
     PSQUATMultiply(&q, &rot, &result);
     q = result;
 }
-static inline float FrameStep_unk() {
-    return lbl_8087EFA8->m3A4;
-}
 static inline bool HasKeys_unk(const CharaFaceControl::MotionSet* s) {
     return s->mKeys.mSize != 0;
 }
@@ -95,7 +93,7 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
         if (weight > 0.0001f) {
             fn_8011E200(&m04[m5C], &m44[m5C], weight);
         }
-        m60 -= FrameStep_unk();
+        m60 -= FrameSpeed_unk();
     }
     if (m44[!m5C].mSize != 0 || m44[m5C].mSize != 0) {
         atn::Model::Res_unk* res = m00->GetRes_unk();

@@ -44,6 +44,7 @@
 #include "game/PlayerManager.h"
 #include "sdk/msl.h"
 #include "game/WeakAccessors_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 struct ColliManager_unk;
 
@@ -645,20 +646,9 @@ static inline bool StickTurned_unk(const atn::Vector2_unk& s, const atn::Vector2
     return turned != 0;
 }
 
-// inferred: default camera behind the leader (mode 0, also 8, 16 and 17; parameters m51C, m6C0 in mode 8, blended
-// with m430 while the event timer m424 runs and with the parameters of m46C). The target is m10 above the head of
-// the character; the eye turns towards the character it looks at (mFC4/mFC0 or m834), back behind it after
-// fn_8037EF48 (m7F4, yaw m7F8), behind it while mFlag5/mFlag4, or else slowly behind it with its speed (auto
-// roll); the right stick (or the buttons 2/3) turns the eye (mA14) and the pitch (mA10 -> mA0C). The eye is then
-// pulled out of the walls (CollisionMode m9F4: 1 = eight sweeps from the target, 2 = the same smoothed over the
-// last eight eyes m98C with a cubic B-spline) and the target moved m0C to the side
+
 // codegen: accessors and small helpers of fn_8037F9AC (the scheduling windows and the slots of the temporaries only fall
 // where the original has them with these levels); names invented
-static inline void TurnBy_unk(atn::Vector3& v, const atn::Matrix3x4& m) {
-    PSMTXMultVec(m.m, &v, &v);
-}
-
-
 static inline float Length_unk(const atn::Vector2_unk& v) {
     return (float)sqrt(v.x * v.x + v.y * v.y);
 }
@@ -734,6 +724,13 @@ static inline void Smooth_unk(atn::Vector3& out, const atn::Vector3* p, int n, i
     out.z = z;
 }
 
+// inferred: default camera behind the leader (mode 0, also 8, 16 and 17; parameters m51C, m6C0 in mode 8, blended
+// with m430 while the event timer m424 runs and with the parameters of m46C). The target is m10 above the head of
+// the character; the eye turns towards the character it looks at (mFC4/mFC0 or m834), back behind it after
+// fn_8037EF48 (m7F4, yaw m7F8), behind it while mFlag5/mFlag4, or else slowly behind it with its speed (auto
+// roll); the right stick (or the buttons 2/3) turns the eye (mA14) and the pitch (mA10 -> mA0C). The eye is then
+// pulled out of the walls (CollisionMode m9F4: 1 = eight sweeps from the target, 2 = the same smoothed over the
+// last eight eyes m98C with a cubic B-spline) and the target moved m0C to the side
 void GameCamera::fn_8037F9AC(const CharaTask* chara) {
     CharaTask* c;
     if (lbl_8087F0A8->mPlayer.mAlwaysBirdview != 0) {
@@ -805,7 +802,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
 
     atn::Vector3 r(-(param->m08 + mA0C), rot.y, 0.0f);
     atn::Vector3 offset(0.0f, 0.0f, param->m00);
-    TurnBy_unk(offset, fn_800109E0(r));
+    TurnVec_unk(offset, fn_800109E0(r));
     atn::Vector3 eye;
     atn::VecAssign_unk(eye, offset + target);
 
@@ -833,7 +830,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
             d.y += a;
             float turn = -atn::WrapAngle_unk(r.y - atn::WrapAngle_unk(3.1415927f + d.y));
             atn::Vector3 e = pos - target;
-            TurnBy_unk(e, RotationY_unk(-r.y));
+            TurnVec_unk(e, RotationY_unk(-r.y));
             float speed = m7F4 != 0 ? param->m28 : param->m30;
             if (m834 != 0) {
                 speed *= 1.5f;
@@ -853,7 +850,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
             m96C = turn * speed;
             m970 = 0.0f;
             r.y += m96C;
-            TurnBy_unk(e, RotationY_unk(r.y));
+            TurnVec_unk(e, RotationY_unk(r.y));
             atn::VecAssign_unk(eye, e + target);
             if (m7F4 != 0 && (float)__fabs(turn) < 0.2f) {
                 m7F4 = 0;
@@ -862,7 +859,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
     } else if (m7F4 != 0) {
         float turn = -atn::WrapAngle_unk(r.y - atn::WrapAngle_unk(3.1415927f + m7F8));
         atn::Vector3 e = eye - target;
-        TurnBy_unk(e, RotationY_unk(-r.y));
+        TurnVec_unk(e, RotationY_unk(-r.y));
         mCA0.y += 1.0f / (SetConfig::sInstance->mCamera.mRotDelay / 10.0f);
         if (mCA0.y > 3.1415927f) {
             mCA0.y = 3.1415927f;
@@ -877,7 +874,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
         m96C = mCA8 * (turn * param->m28);
         m970 = 0.0f;
         r.y += m96C;
-        TurnBy_unk(e, RotationY_unk(r.y));
+        TurnVec_unk(e, RotationY_unk(r.y));
         atn::VecAssign_unk(eye, e + target);
         if (atn::Abs_unk(turn) < 0.05f) {
             m7F4 = 0;
@@ -886,7 +883,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
     } else if (Flag5_unk(chara) || chara->mFlag4) {
         float turn = -atn::WrapAngle_unk(r.y - atn::WrapAngle_unk(3.1415927f + charaRot.y));
         atn::Vector3 e = eye - target;
-        TurnBy_unk(e, RotationY_unk(-r.y));
+        TurnVec_unk(e, RotationY_unk(-r.y));
         mCA0.y += 1.0f / (SetConfig::sInstance->mCamera.mRotDelay / 10.0f);
         if (mCA0.y > 3.1415927f) {
             mCA0.y = 3.1415927f;
@@ -901,7 +898,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
         m96C = turn * param->m30;
         m970 = 0.0f;
         r.y = r.y + m96C + turn * param->m30;
-        TurnBy_unk(e, RotationY_unk(r.y));
+        TurnVec_unk(e, RotationY_unk(r.y));
         atn::VecAssign_unk(eye, e + target);
     } else {
         float roll = 0.0375f;
@@ -1019,17 +1016,17 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
             m96C = -0.07853982f;
         }
         atn::Vector3 e = eye - target;
-        TurnBy_unk(e, RotationY_unk(-r.y));
+        TurnVec_unk(e, RotationY_unk(-r.y));
         r.y += m96C;
-        TurnBy_unk(e, RotationY_unk(r.y));
+        TurnVec_unk(e, RotationY_unk(r.y));
         atn::VecAssign_unk(eye, e + target);
     }
 
     if (0.0f != param->m34) {
         atn::Vector3 e = eye - target;
-        TurnBy_unk(e, RotationY_unk(-r.y));
+        TurnVec_unk(e, RotationY_unk(-r.y));
         r.y += param->m34;
-        TurnBy_unk(e, RotationY_unk(r.y));
+        TurnVec_unk(e, RotationY_unk(r.y));
         atn::VecAssign_unk(eye, e + target);
     }
 
@@ -1069,9 +1066,9 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
     }
     if (0.0f != mA14) {
         atn::Vector3 e = eye - target;
-        TurnBy_unk(e, RotationY_unk(-r.y));
+        TurnVec_unk(e, RotationY_unk(-r.y));
         r.y += mA14;
-        TurnBy_unk(e, RotationY_unk(r.y));
+        TurnVec_unk(e, RotationY_unk(r.y));
         atn::VecAssign_unk(eye, e + target);
     }
     float ay = (float)__fabs(ry);
@@ -1139,13 +1136,13 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
     rot.y = r.y;
     rot.z = r.z;
     dir = atn::Vector3(0.0f, 0.0f, param->m00);
-    TurnBy_unk(dir, fn_800109E0(rot));
+    TurnVec_unk(dir, fn_800109E0(rot));
     pos = dir + target;
 
     // inferred: control 75 of state 6 (m958/m95C/m960 set by that control)
     if (chara->m55C == 6 && chara->m560 == 0x4B) {
         atn::Vector3 v(m960);
-        TurnBy_unk(v, RotationY_unk(atn::DegToRad_unk(150.0f) * m958));
+        TurnVec_unk(v, RotationY_unk(atn::DegToRad_unk(150.0f) * m958));
         v += v * (0.5f * m958);
         v.y += -3.0f * m958;
         pos = target + v * m95C;
@@ -3947,7 +3944,6 @@ static inline TacView* View_unk() {
 // (names invented)
 static inline const atn::Vector3& CenterOf_unk(const GameCamera* c) { return c->m8BC; }
 static inline const atn::Vector3& PointOf_unk(const GameCamera* c) { return c->m8A4; }
-static inline atn::Vector3 HitOf_unk(const atn::ColliResult_unk& r) { return r.m10; }
 static inline CharaTask* MovedChara_unk(const TacView* view) { return view->m15AC; }
 static inline void EyePos_unk(atn::Vector3& d, const atn::Vector3& s, const float& g, float r) { d = s; d.y = g + r; }
 static inline float Scaled_unk(float a, float b) {
@@ -4060,8 +4056,8 @@ void GameCamera::fn_80390A88() {
                     if (lbl_8087EE98->fn_8004D388(&result, &pos, &move, mask, 0, -1, radius)) {
                         atn::Vector3 d = result.m10 - pos;
                         if (result.m10.y - (float)floor > 20.0f) {
-                            atn::Vector3 from = HitOf_unk(result);
-                            atn::Vector3 to = HitOf_unk(result);
+                            atn::Vector3 from = HitPos_unk(result);
+                            atn::Vector3 to = HitPos_unk(result);
                             to.y -= 2.0f * radius;
                             tries++;
                             if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, mask, 0, -1) &&

@@ -26,6 +26,7 @@
 #include "db/CharaParam_unk.h"
 #include "db/SkillGrowth_unk.h"
 #include "game/SkillEffectManager.h"
+#include "chr/ControlHelpers_unk.h"
 
 struct RandomPick_unk {
     int mThreshold;
@@ -749,20 +750,13 @@ inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
 }
 
-// codegen: helpers of fn_8012E540 (names invented): direction the character faces, the opposite one, and the
+// codegen: helpers of fn_8012E540 (names invented): direction opposite to the one the character faces, and the
 // damage display of the regeneration loss (the stack slots of the vectors ask for the inline levels)
-static inline atn::Vector3 Front_unk(CharaTask* chara) {
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx rot;
-    PSMTXRotRad(rot, 'y', chara->mRot.y);
-    PSMTXMultVec(rot, &dir, &dir);
-    return dir;
-}
 static inline void ShowDamage_unk(BattleTask* battle, CharaTask* chara, DamageResult_unk& damage) {
     battle->fn_80108C10(&damage, chara->vfAC(), 0, chara, 0, 0);
 }
 static inline atn::Vector3 Back_unk(CharaTask* chara) {
-    atn::Vector3 dir = Front_unk(chara);
+    atn::Vector3 dir = GetFrontDir_unk(chara);
     return atn::Vector3(-dir.x, -dir.y, -dir.z);
 }
 // inferred: status update run every frame (regeneration, status timers, refs timers)

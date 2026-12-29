@@ -527,18 +527,13 @@ void ShopIdentify::fn_80589DE0(ShopIdentifyEntry_unk* entry, int help) {
     }
 }
 
-// codegen: text of an entry of the table, read through an accessor (the original reads it twice, with two address
-// forms), and layout of a task through two accessors (allocated after the text); names invented
-static inline const wchar_t* TypeName_unk(TextTable_unk* table, int type) {
-    return TextPtr_unk(table, type) != 0 ? TextPtr_unk(table, type) : &lbl_808813D0;
-}
 void ShopIdentify::fn_8058A0F0(ShopIdentifyEntry_unk* entry) {
     mResult->mFlags &= ~4;
     ItemParamEntry_unk* item = fn_80211480(entry->mItem);
     WeaponParamEntry_unk* weapon = fn_80206C50(entry->mItem);
     std::basic_string<wchar_t> name;
     if (weapon != 0) {
-        name = TypeName_unk(lbl_8087F1E4, weapon->mType + 0xEB);
+        name = GetText_unk(lbl_8087F1E4, weapon->mType + 0xEB);
     }
     SetPaneText_unk(LayoutOf_unk(mResult), "before", fn_801170C8(0, 0x2760, name.data()));
     SetPaneText_unk(LayoutOf_unk(mResult), "after", item->mName);

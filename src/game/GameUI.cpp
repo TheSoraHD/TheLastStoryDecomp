@@ -27,6 +27,7 @@
 #include "game/VecHelpers_unk.h"
 #include "db/MapLink_unk.h"
 #include "sdk/msl.h"
+#include "chr/ControlHelpers_unk.h"
 
 // inferred: d2anime task with an end frame (GameUI 0x3EC); names invented
 struct GameUIDuration_unk : public atn::D2A_Task {
@@ -2853,9 +2854,6 @@ static inline atn::Color MulColor_unk(const atn::Color& c, float k) {
     return atn::Color(c.r * k, c.g * k, c.b * k, c.a * k);
 }
 // inferred: small accessors and helpers of fn_803D83A8 (names invented)
-static inline float FrameStep_unk() {
-    return lbl_8087EFA8->m3A4;
-}
 static inline atn::EffectManager* EffectMgr_unk() {
     return lbl_8087F3C0;
 }
@@ -3175,7 +3173,7 @@ void GameUI::fn_803D83A8() {
         int notice = m255C;
         if (notice >= 0 && m2568.m00 == 0) {
             if (m2560 >= 0.0f) {
-                m2560 -= FrameStep_unk();
+                m2560 -= FrameSpeed_unk();
                 if (m2560 <= 0.0f) {
                     switch (notice) {
                     case 0:

@@ -110,6 +110,7 @@
 #include "db/ReverbPresetParam_unk.h"
 #include "gmk/ItemSlotAnime.h"
 #include "game/GameLoadTask.h"
+#include "chr/ControlHelpers_unk.h"
 
 // inferred: the instance and a flag of the save screens (.sbss of this unit, 0x8087F430/0x8087F434)
 GameTask* lbl_8087F430;
@@ -1288,9 +1289,6 @@ static inline void SetFieldCleared_unk(GameTask* self) {
     self->m5698 = cleared;
 }
 
-static inline float CurrentFrameSpeed_unk() {
-    return lbl_8087EFA8->m3A4;
-}
 static inline PlayerTask* FieldLeader_unk() {
     PlayerTask* leader = lbl_8087F8A0->mHead;
     return leader;
@@ -1846,7 +1844,7 @@ void GameTask::vf10() {
                     m56A8 = blur;
                     blur.mEnabled = 1;
                     SetMotionBlur_unk(lbl_8087EFA8, blur);
-                    m56CC = CurrentFrameSpeed_unk();
+                    m56CC = FrameSpeed_unk();
                     lbl_8087EFA8->m3A4 = 0.2f;
                 }
             } else if (--m56A4 <= 0) {

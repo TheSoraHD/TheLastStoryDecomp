@@ -86,6 +86,7 @@
 #include "game/VecHelpers_unk.h"
 #include "db/PaletteTable_unk.h"
 #include "db/SpText_unk.h"
+#include "chr/ControlHelpers_unk.h"
 struct SpEffect_unk; // inferred: ArmsCond_unk under the name that the symbol of fn_80109864 has
 #include "db/TreasureBoxTable_unk.h"
 #include "game/BattleEfp_unk.h"
@@ -5234,9 +5235,6 @@ inline bool HasCond_unk(Arms* arms, int kind, int kind2) {
     return arms->fn_80045694(kind, -1, kind2, -1) != 0;
 }
 
-// inferred: speed of the first motion track (name invented)
-static inline float SpeedOf_unk(const atn::Model* model) { return model->mTracks[0].m0C; }
-
 // inferred: effect `id` of the group on the model with the given color (name invented)
 static inline void PlayHit_unk(BattleTask* task, int id, CharaTask* chara, int group, atn::Model* model,
                                const EffectColor_unk& color) {
@@ -5285,7 +5283,7 @@ void BattleTask::fn_80106878(CharaTask* chara) {
     if (model->mTracks[0].m08 > 0.0f) {
         lbl_8087F3C0->fn_8023A108(chara, 9, (int)model->mTracks[0].m08);
     }
-    lbl_8087F3C0->fn_8023A254(chara, 9, SpeedOf_unk(model));
+    lbl_8087F3C0->fn_8023A254(chara, 9, MotionSpeed_unk(model));
 }
 
 void BattleTask::fn_801070C8(int id, const void* owner, int group, atn::Model* model, const atn::Vector3* pos,
