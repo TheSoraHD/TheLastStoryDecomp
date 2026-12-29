@@ -50,12 +50,12 @@
 #include "db/ReverbPresetParam_unk.h"
 #include "game/GameSoundControl.h"
 #include "game/PlayerList_unk.h"
+#include "atn/ColliTest_unk.h"
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
 struct ColliManager_unk;
 struct GameTask;
-extern "C" int fn_80051CD8(const atn::ColliSphereShape_unk* sphere, const atn::ColliBoxShape_unk* box); // inferred: sphere in box
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v); // inferred: size (weak copy)
 
 // inferred: Boost 1.34 lexical_cast, defined (weak copy 0x80393BEC) in game/GameEventScript.cpp

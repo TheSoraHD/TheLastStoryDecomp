@@ -42,6 +42,7 @@
 #include "MP/Manager2.h"
 #include "game/PlayerManager.h"
 #include "sdk/msl.h"
+#include "atn/ColliTest_unk.h"
 
 struct ColliManager_unk;
 
@@ -1546,12 +1547,6 @@ extern "C" void fn_80383F7C(float* angle, atn::Vector3* pos, const atn::Vector3*
 #include "atn/ColliLine_unk.h"
 // inferred: squared distance to a line (atn/ColliTest_unk)
 extern "C" float fn_80050900(const atn::Vector3* p, const ColliLine_unk* line, atn::Vector3* out);
-// inferred: sphere (center, radius) against a segment (as in gmk/WindyItem.cpp)
-struct CameraSphere_unk {
-    atn::Vector3 mCenter;
-    float mRadius;
-};
-extern "C" int fn_80051B70(const atn::Vector3* line, const CameraSphere_unk* sphere);
 
 // codegen: the options (the original reads the pointer again for the null test); name invented
 static inline SetConfig* Config_unk() {
@@ -1754,10 +1749,10 @@ void GameCamera::fn_80384188(const CharaTask* chara) {
         atn::VecAssign_unk(line[0], pos);
         atn::VecAssign_unk(line[1], target);
         MtxPtr node = chara->mMotion.GetNodeMtx_unk(chara->m520);
-        CameraSphere_unk head;
+        atn::ColliSphereShape_unk head;
         head.mCenter = ((const atn::Matrix3x4*)node)->GetTrans_unk();
         head.mRadius = 2.1f;
-        if (fn_80051B70(line, &head)) {
+        if (fn_80051B70((atn::ColliCapsuleShape_unk*)line, &head)) {
             atn::Vector3 p = head.mCenter + FrontDirM_unk(chara->mRot.y) * head.mRadius;
             atn::Vector3 d = p - pos;
             float len = d.Length_unk();
@@ -2003,10 +1998,10 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
         atn::VecAssign_unk(line[0], pos);
         atn::VecAssign_unk(line[1], target);
         MtxPtr node = chara->mMotion.GetNodeMtx_unk(chara->m520);
-        CameraSphere_unk head;
+        atn::ColliSphereShape_unk head;
         head.mCenter = ((const atn::Matrix3x4*)node)->GetTrans_unk();
         head.mRadius = 2.1f;
-        if (fn_80051B70(line, &head)) {
+        if (fn_80051B70((atn::ColliCapsuleShape_unk*)line, &head)) {
             atn::Vector3 p = head.mCenter + FrontDirM_unk(chara->mRot.y) * head.mRadius;
             atn::Vector3 d = p - pos;
             float len = d.Length_unk();

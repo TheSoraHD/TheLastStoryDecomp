@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include "db/MapEnvSeTable_unk.h"
 #include "game/SongManager.h"
+#include "atn/ColliTest_unk.h"
 
 // Everything below is inferred from EnvSeManager (0x8035DF48..0x80360C5C); names are invented.
 
@@ -46,12 +47,6 @@ inline int IsDebugMenu_unk(GameConfig_unk* config) {
 // inferred: debug menu entries
 typedef void (*EnvSeMenuCallback_unk)(void* arg);
 
-// inferred: shape test of the collision library (as in game/EnvSeBase.cpp)
-struct EnvSeListener_unk {
-    atn::Vector3 mCenter;
-    float mRadius;
-};
-extern "C" int fn_80051CD8(const EnvSeListener_unk* sphere, const void* box); // inferred: sphere in box
 
 
 EnvSeManager* EnvSeManager::fn_8035DF48(atn::Task* parent) {
@@ -213,10 +208,10 @@ void EnvSeManager::fn_8035EA2C() {
                 atn::Vector3 d = listener - area->mMtx.GetTrans_unk();
                 float dist = d.LengthSq_unk();
                 if (bestDist > dist) {
-                    EnvSeListener_unk sphere;
+                    atn::ColliSphereShape_unk sphere;
                     sphere.mCenter = listener;
                     sphere.mRadius = 2.5f;
-                    if (fn_80051CD8(&sphere, &area->mSize) != 0) {
+                    if (fn_80051CD8(&sphere, (atn::ColliBoxShape_unk*)&area->mSize) != 0) {
                         bestDist = dist;
                         best = area;
                     }

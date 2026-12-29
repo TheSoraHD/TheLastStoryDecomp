@@ -14,6 +14,7 @@
 #include "gmk/GimmickMath_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/PlayerManager.h"
+#include "atn/ColliTest_unk.h"
 
 // inferred: accessor of the control data (weak copy 0x800F530C, as in game/Em310Gargoyle.cpp)
 
@@ -28,12 +29,6 @@ inline CharaTask* const& At_unk(BattleChara_unk* charas, int i) {
 }
 
 struct ColliManager_unk;
-// inferred: oriented box (half size, then the matrix)
-struct PickBox_unk {
-    atn::Vector3 mSize;
-    atn::Matrix3x4 mMtx;
-};
-extern "C" int fn_80051CD8(const CharaTask::Sphere_unk* sphere, const PickBox_unk* box); // inferred: sphere in box
 
 // inferred: sound names (separate 8-aligned objects before the table in .rodata)
 static const char sSound0[] = "SE_UI001_019";
@@ -209,8 +204,8 @@ void PickTask::vf10() {
                 for (unsigned int k = 0; k < table->mF4.mSize; k++) {
                     gs::AiArea* area = &table->mF4.mData[k];
                     if (area->m24 == label->m0C || area->m24 == label->m10) {
-                        CharaTask::Sphere_unk* sphere = (CharaTask::Sphere_unk*)&c->m614;
-                        PickBox_unk box;
+                        atn::ColliSphereShape_unk* sphere = (atn::ColliSphereShape_unk*)&c->m614;
+                        atn::ColliBoxShape_unk box;
                         box.mMtx.SetIdentity();
                         RotateY_unk(box.mMtx.m, area->m14);
                         Lift_unk(box.mMtx, area->mPos, area->mSize.y);

@@ -344,7 +344,7 @@ inline int IsHeld_unk(int button) {
     return lbl_8087EF70 != 0 ? fn_800A55D4(lbl_8087EF70, 0, button) : 0;
 }
 // inferred: text of a pane (returned by value)
-extern "C" std::basic_string<wchar_t> fn_800A4450(void* pane, int a, int b);
+extern "C" std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, int index, int table);
 namespace atn {
 class Font_unk;
 }
@@ -739,7 +739,7 @@ void CampSaveLoad::fn_80119F0C() {
         if (map != 0) {
             SetPaneText_unk(&m5C->mData.m10, "mapName", map->mName);
             m5C->SetNumber_unk("act", save->m74 / 100000, 0);
-            void* pane = m5C->mData.m10.fn_801FEC74("string0017_01(1)");
+            atn::D2A_TextParam_unk* pane = m5C->mData.m10.fn_801FEC74("string0017_01(1)");
             if (pane != 0) {
                 float w = fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(pane, 0, 0).data(), 1, 4, 0.0f);
                 SetPaneValue_unk(&m5C->mData.m10, "pos0007", 0, -100.0f + w);

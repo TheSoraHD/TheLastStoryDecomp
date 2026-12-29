@@ -39,7 +39,7 @@ extern "C" void fn_803DD160(atn::D2A_Task* task, chr::CharaData_unk* data);
 #include "db/TutorialTable_unk.h" // fn_8021F09C: the help of a skill is a tutorial
 
 // inferred: characters (fn_8000D9E8 returns the manager lbl_8087F8A0)
-extern "C" void* fn_8000D9E8();
+extern "C" PlayerManager* fn_8000D9E8();
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);
 // inferred: message reference (weak copy of the getter 0x805282B8)
@@ -353,7 +353,7 @@ void NewCampPartsStatus::vf30() {
 
 // codegen: status declared at the top of the loop body (saved registers of the original)
 void NewCampPartsStatus::fn_80527938() {
-    CharaTask* leaderTask = ((PlayerManager*)fn_8000D9E8())->fn_8054A33C(0);
+    CharaTask* leaderTask = fn_8000D9E8()->fn_8054A33C(0);
     CharaStatus* leader;
     if (leaderTask != 0) {
         leader = leaderTask->GetStatus_unk();
@@ -369,7 +369,7 @@ void NewCampPartsStatus::fn_80527938() {
         if (base == 0 || param == 0) {
             continue;
         }
-        CharaTask* task = ((PlayerManager*)fn_8000D9E8())->fn_8054A33C(set.mChara);
+        CharaTask* task = fn_8000D9E8()->fn_8054A33C(set.mChara);
         if (task != 0) {
             status = task->GetStatus_unk();
         } else {
