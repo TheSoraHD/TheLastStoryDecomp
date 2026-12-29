@@ -35,7 +35,6 @@
 #include "game/ListClear_unk.h"
 #include "game/DamageCalc_unk.h"
 
-#include "math/Color4f_unk.h"
 #include "game/KrakenHelpers_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/ShowMessage_unk.h"

@@ -20,7 +20,6 @@
 #include "game/PlayEffect_unk.h"
 #include "game/EnemySteps_unk.h"
 
-#include "math/Color4f_unk.h"
 
 Em303KrakenFootMp::Em303KrakenFootMp(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14DC(0), m14E0(0), m14E4(0), m14EC(20.0f), m14F0(0), m14F4(0), m14F8(0),

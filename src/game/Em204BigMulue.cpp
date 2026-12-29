@@ -72,7 +72,6 @@ void vector<BigMulueSphere_unk>::__push_unk(size_type, const BigMulueSphere_unk&
 
 // inferred: debug menu helpers (as in game/CharaTask.cpp)
 BattleTask* fn_8013A194(); // inferred: effect/bullet manager (weak copy of another file)
-#include "math/Color4f_unk.h"
 // inferred: collision world (as in gmk/Cannonball.cpp; weak copy of another file)
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;

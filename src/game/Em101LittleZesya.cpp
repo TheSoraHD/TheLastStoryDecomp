@@ -4,7 +4,6 @@
 #include "atn/ColliManager_unk.h"
 #include "game/Em101LittleZesya.h"
 #include "game/Em101ElderZesya.h"
-#include "math/VecAssign_unk.h"
 #include "game/GameScene.h"
 #include "chr/ControlBase.h"
 #include "chr/ControlDive.h"
@@ -40,7 +39,6 @@
 #define ASSERT_UNK(x) ((void)0)
 
 
-#include "math/Color4f_unk.h"
 
 Em101LittleZesya::Em101LittleZesya(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14D0(0), m14EC(0), m14F0(0), m14F4(0), m14F8(0),

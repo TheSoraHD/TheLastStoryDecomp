@@ -31,7 +31,6 @@
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" double strtod(const char* str);
 
-#include "math/Color4f_unk.h"
 
 // inferred: multiplayer session (lbl_8087F610), as in Em305VampireMp.cpp
 namespace MP {

@@ -60,7 +60,6 @@ extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 // inferred: length of a motion, 30 frames when it is missing (as in game/CharaTask.cpp); name invented
-#include "math/Color4f_unk.h"
 #include "atn/Copy_unk.h"
 // inferred: collision world and its ray tests (as in gmk/Cannonball.cpp)
 ColliManager_unk* fn_801404F8();

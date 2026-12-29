@@ -28,7 +28,6 @@
 
 
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
-#include "math/Color4f_unk.h"
 #include "game/SpecialEnemyBase.h"
 
 // inferred: vector copy, destination first (name invented)

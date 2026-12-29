@@ -35,7 +35,6 @@
 #include "game/EnemySteps_unk.h"
 
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-#include "math/Color4f_unk.h"
 // inferred: skill effect manager (lbl_8087F9E8, as in gmk/HealPoint.cpp); fn_8059C6DC tests whether the
 // skill is already running for the user; the callback is empty here
 struct CrabSkill_unk;

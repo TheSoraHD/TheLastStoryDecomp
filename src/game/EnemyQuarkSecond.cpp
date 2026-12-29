@@ -1,5 +1,4 @@
 #include "game/GameConfig_unk.h"
-#include "game/CharaFlags_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "game/EnemyQuarkSecond.h"
 #include "game/EnemyQuarkStand.h"

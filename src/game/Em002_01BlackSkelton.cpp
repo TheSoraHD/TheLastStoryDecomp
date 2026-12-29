@@ -7,7 +7,6 @@
 #include "game/FriendManager.h"
 #include "game/GimmickCommon.h"
 
-#include "math/Color4f_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/EnemySteps_unk.h"

@@ -2,7 +2,6 @@
 #include "atn/EffectManager.h"
 #include "atn/EffectApi_unk.h"
 
-#include "math/Color4f_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/DamageCalc_unk.h"
 #include "game/EnemySteps_unk.h"

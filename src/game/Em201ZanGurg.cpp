@@ -15,7 +15,6 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
-#include "math/Color4f_unk.h"
 
 #include "game/Color4_unk.h"
 #include <stdlib.h>

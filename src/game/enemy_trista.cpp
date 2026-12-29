@@ -18,7 +18,6 @@
 #include "game/DamageCalc_unk.h"
 #include <stdlib.h>
 
-#include "math/Color4f_unk.h"
 #include "game/GameCameraSetMode_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/VecHelpers_unk.h"

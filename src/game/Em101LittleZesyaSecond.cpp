@@ -28,7 +28,6 @@
 #include "game/EnemyCsv_unk.h"
 #include "game/EnemySteps_unk.h"
 #include "game/FieldHelpers_unk.h"
-#include "math/Color4f_unk.h"
 // inferred: weak copy 0x8000D9E8 (as in gmk/Cannonball.cpp)
 static inline CharaManager<PlayerTask>* fn_8000D9E8() {
     return lbl_8087F8A0;

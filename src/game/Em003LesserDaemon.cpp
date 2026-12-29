@@ -32,7 +32,6 @@
 #include "game/MatColor_unk.h"
 
 
-#include "math/Color4f_unk.h"
 #include <stdlib.h>
 #include <math.h>
 #include "game/StartMotion_unk.h"
