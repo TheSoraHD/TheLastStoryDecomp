@@ -370,6 +370,14 @@ extern "C" int fn_8000DAF0(int type, int point) {
     return scene->fn_803CC5E4(type, point);
 }
 
+// inferred: copies the node edits of a model to an empty list (inlined in fn_8000F1EC). Name invented.
+static inline void CopyEdits_unk(atn::SimpleVector<PoseKey_unk>& list, const atn::SimpleVector<PoseKey_unk>& edits) {
+    list.Resize_unk(edits.size());
+    for (unsigned int i = 0; i < list.mSize; i++) {
+        list.mData[i] = edits[i];
+    }
+}
+
 void Actor::fn_8000DB24(Sequence* seq, int kind, int id) {
     int chara = fn_8000DAF0(kind, id);
     if (chara == -1) {
@@ -702,14 +710,6 @@ inline bool ToBool_unk(unsigned int v) {
 // name invented)
 static inline bool IsNoReset_unk(const unsigned int& flags) {
     return ((flags >> 24) & 1) == 1;
-}
-
-// inferred: copies the node edits of a model to an empty list (inlined in fn_8000F1EC). Name invented.
-static inline void CopyEdits_unk(atn::SimpleVector<PoseKey_unk>& list, const atn::SimpleVector<PoseKey_unk>& edits) {
-    list.Resize_unk(edits.size());
-    for (unsigned int i = 0; i < list.mSize; i++) {
-        list.mData[i] = edits[i];
-    }
 }
 
 // inferred: start of the event: saves in m18 and m24 the state of the character that fn_8000FAE8 gives back

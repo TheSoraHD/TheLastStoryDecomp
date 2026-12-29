@@ -25,7 +25,7 @@ Event/Puppeteer_CharaTask.cpp:
 	.text       start:0x8000CBD0 end:0x800142C4
 	.rodata     start:0x8072F890 end:0x8072FA00
 	.data       start:0x807759B0 end:0x80775AE0
-	.sdata      start:0x8087D6C8 end:0x8087D6DC
+	.sdata      start:0x8087D6C8 end:0x8087D6E8
 	.sdata2     start:0x80880668 end:0x808806A0
 
 AI/AiUtil_unk.cpp:
@@ -38,6 +38,7 @@ game/AiTarget.cpp:
 	.rodata     start:0x8072FA00 end:0x8072FF50
 	.data       start:0x80775AE0 end:0x80775BE8
 	.bss        start:0x807C66C0 end:0x807C68C0
+	.sdata      start:0x8087D6E8 end:0x8087D6F0
 	.sbss       start:0x8087EE68 end:0x8087EE70
 	.sdata2     start:0x808806B8 end:0x80880760
 
