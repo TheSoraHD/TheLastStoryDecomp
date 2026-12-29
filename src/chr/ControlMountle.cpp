@@ -78,9 +78,7 @@ ControlMountle::ControlMountle(Chara_unk* chara, const atn::Vector3& dir, float 
     m20 = speed;
     mChara->SetRot_unk(dir.ToRotation_unk());
     m14 = mChara->mPos;
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag31_unk(this);
     StartMotionB_unk(*m, 0x60, 0, 0);
     if (lbl_8087F498 != 0 && rand() % 2 == 0) {
         lbl_8087F498->fn_803EA77C(mChara, 0xE, 0, 1.0f, 10.0f);

@@ -47,9 +47,7 @@ namespace chr {
 ControlChaseCaught::ControlChaseCaught(Chara_unk* chara, CharaTask* catcher, int presses, int time)
     : ControlBase(chara), m08(catcher), m0C(presses), m10(time) {
     chara->m560 = 0x64;
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag6_unk(this);
     Motion_unk* motion = mChara->GetModel_unk();
     StartMotionB_unk(*motion, 0x84, 0, 0);
 }
@@ -146,9 +144,7 @@ boost::function<void()> ControlChaseRelease::vf10() const {
 
 ControlChaseAssist::ControlChaseAssist(Chara_unk* chara) : ControlBase(chara), m08(false), m0C(0) {
     chara->m560 = 0x67;
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag6_unk(this);
     mChara->mF1C = 0;
 }
 

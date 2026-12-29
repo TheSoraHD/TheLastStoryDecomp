@@ -871,12 +871,8 @@ ControlMatHoldPre::ControlMatHoldPre(Chara_unk* chara, Chara_unk* holder) : Cont
     chara->m58C = 0;
     mChara->SetControlId_unk(0x6E);
     mChara->fn_8016DA4C();
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag6_unk(this);
+    LeaveFlag31_unk(this);
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
@@ -905,12 +901,8 @@ ControlMatHold::ControlMatHold(Chara_unk* chara, int mtx) : ControlBase(chara), 
     chara->m58C = 0;
     mChara->SetControlId_unk(0x6E);
     mChara->fn_8016DA4C();
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag6_unk(this);
+    LeaveFlag31_unk(this);
     Motion_unk* m = &mChara->mMotion;
     mChara->mF1C = mMtx;
     StartMotion_unk(*m, 0x21D, 1, 0);
@@ -1052,12 +1044,8 @@ ControlThrown::ControlThrown(Chara_unk* chara, const atn::Vector3& target, int f
     : ControlBase(chara), mTarget(target), mFrames(frames), mCount(15), mDone(0) {
     chara->SetControlId_unk(0x71);
     mChara->fn_8016DA4C();
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag6_unk(this);
+    LeaveFlag31_unk(this);
     if (mChara->IsFlag5_unk() != 0) {
         mChara->mFlag5 = 0;
     }
@@ -1266,9 +1254,7 @@ ControlCaughtSkelton::ControlCaughtSkelton(Chara_unk* chara, CharaTask* holder) 
     if (mChara->mFlag31) {
         chara->fn_801539E0();
     }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag6_unk(this);
     Motion_unk* m = &mChara->mMotion;
     StartMotion_unk(*m, 0x28, 1, 0);
     mNode = (atn::Matrix3x4*)mHolder->mMotion.GetNodeMtx_unk("rightwepoint");
@@ -1291,9 +1277,7 @@ ControlThrownSkelton::ControlThrownSkelton(Chara_unk* chara, const atn::Vector3&
     if (mChara->mFlag31) {
         chara->fn_801539E0();
     }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag6_unk(this);
     Motion_unk* m = &mChara->mMotion;
     StartMotion_unk(*m, 2, 1, 0, 1.0f, 0.2f);
     CharaTask* c = mChara;
@@ -1367,9 +1351,7 @@ ControlThreadCatch::ControlThreadCatch(Chara_unk* chara, int other, int b)
     if (mChara->mFlag31) {
         chara->fn_801539E0();
     }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag6_unk(this);
     CharaTask* c = mChara;
     mDir = c->mPos - ((CharaTask*)other)->mPos;
     mDir.y = 0.0f;
@@ -1489,12 +1471,8 @@ ControlBoundShade::ControlBoundShade(Chara_unk* chara, int time, int b, int coun
     } else {
         mChara->m564 = (CharaTask::CONTROL_MODE)2;
     }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag31_unk(this);
+    LeaveFlag6_unk(this);
     if (mChara->IsFlag5_unk()) {
         mChara->mFlag5 = 0;
     }
@@ -1637,12 +1615,8 @@ ControlCliffhangZanGurg::ControlCliffhangZanGurg(Chara_unk* chara, const atn::Ve
     mFace = face;
     chara->SetControlId_unk(0x85);
     mChara->fn_8016DA4C();
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag6_unk(this);
+    LeaveFlag31_unk(this);
     if (mChara->IsFlag5_unk() != 0) {
         mChara->mFlag5 = 0;
     }
@@ -1745,12 +1719,8 @@ ControlStickZanGurgStand::ControlStickZanGurgStand(Chara_unk* chara, const atn::
     : ControlBase(chara), mPos(pos), mDir(dir) {
     chara->SetControlId_unk(0x87);
     mChara->fn_8016DA4C();
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag6_unk(this);
+    LeaveFlag31_unk(this);
     if (mChara->IsFlag5_unk() != 0) {
         mChara->mFlag5 = 0;
     }

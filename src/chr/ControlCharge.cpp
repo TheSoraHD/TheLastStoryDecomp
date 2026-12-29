@@ -29,6 +29,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 // inferred: the session is in mode 0 or 1, and there is a session in one of them (as in game/CharaStatus.cpp;
 // names invented)
@@ -86,9 +87,7 @@ ControlCharge::ControlCharge(Chara_unk* chara, int a, const atn::Vector3* target
     : ControlMoveCursor(chara), m2C(0.0f), m30(0), m34(0), m3C(c) {
     mChara->SetControlId_unk(0xD);
     Motion_unk* motion = &mChara->mMotion;
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag31_unk(this);
     if (lbl_8087F048 != 0 && mChara->m648 != 0) {
         lbl_8087F048->fn_80105950(mChara, &mChara->mMotion);
     }
@@ -738,9 +737,7 @@ boost::function<void()> ControlQuarkSeirenAttack::vf10() const {
 ControlZanTackle::ControlZanTackle(Chara_unk* chara) : ControlBase(chara) {
     chara->m560 = 0xE;
     Motion_unk* motion = &mChara->mMotion;
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag31_unk(this);
     StartMotionB_unk(*motion, 0x14A, 0, 0);
     m0C = mChara->m56C;
     m08 = lbl_8087F048->fn_800F8548();

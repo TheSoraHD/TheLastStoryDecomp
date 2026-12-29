@@ -12,6 +12,7 @@
 #include "game/TownTask.h"
 #include "game/BattleTask.h"
 #include "atn/Util_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 #include "atn/TextTable_unk.h"
 #include "game/VecHelpers_unk.h"
@@ -37,15 +38,11 @@ ControlCdnStone::ControlCdnStone(Chara_unk* chara, int a) : ControlBase(chara), 
     mChara->mF94 = 0;
     mChara->mFlag5 = 0;
     mChara->fn_8016DA4C();
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag31_unk(this);
     if (mChara->HasC48_unk()) {
         mChara->fn_80154344();
     }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag6_unk(this);
     mChara->fn_80164DCC(1);
     Mtx mtx;
     PSMTXRotRad(mtx, 'y', mChara->mRot.y - 1.5707964f);
@@ -138,15 +135,11 @@ ControlCdnParalyzed::ControlCdnParalyzed(Chara_unk* chara) : ControlBase(chara) 
     mChara->mStatus.fn_8013310C(0x80, 0);
     mChara->mFlag5 = 0;
     mChara->fn_8016DA4C();
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag31_unk(this);
     if (mChara->HasC48_unk()) {
         mChara->fn_80154344();
     }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag6_unk(this);
     Motion_unk* motion = &mChara->mMotion;
     StartMotionB_unk(*motion, 0x1DC, 1, 0);
     lbl_8087F048->fn_801076D0(motion, motion);
@@ -263,15 +256,11 @@ ControlCdnSleep::ControlCdnSleep(Chara_unk* chara) : ControlBase(chara), m08(0),
     mChara->mStatus.fn_8013310C(0x10, 0);
     mChara->mFlag5 = 0;
     mChara->fn_8016DA4C();
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag31_unk(this);
     if (mChara->HasC48_unk()) {
         mChara->fn_80154344();
     }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag6_unk(this);
     Motion_unk* motion = &mChara->mMotion;
     StartMotionB_unk(*motion, 7, 0, 0);
     if (lbl_8087F048 != 0) {
@@ -326,12 +315,8 @@ ControlCdnPiyo::ControlCdnPiyo(Chara_unk* chara, const atn::Vector3& dir, int ti
     mChara->mStatus.fn_8013310C(0x4000, 0);
     mChara->mFlag5 = 0;
     mChara->fn_8016DA4C();
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag31_unk(this);
+    LeaveFlag6_unk(this);
     Motion_unk* motion = &mChara->mMotion;
     StartMotionB_unk(*motion, flag != 0 ? 0x1E1 : 0x35, 0, 0);
     m14 = dir;
@@ -428,12 +413,8 @@ ControlCdnPsycho::ControlCdnPsycho(Chara_unk* chara, int flag) : ControlBase(cha
     mChara->mStatus.fn_8013310C(0x20000, 0);
     mChara->mFlag5 = 0;
     mChara->fn_8016DA4C();
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag31_unk(this);
+    LeaveFlag6_unk(this);
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;

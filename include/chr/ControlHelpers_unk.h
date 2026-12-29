@@ -3,6 +3,7 @@
 
 // inferred: helpers shared by the states of the characters (file name invented)
 #include "atn/RenderSetting_unk.h"
+#include "chr/ControlBase.h"
 #include "game/CharaTask.h"
 
 // inferred: moves the character (name invented)
@@ -29,6 +30,18 @@ static inline bool HasCharaFlag_unk(const CharaTask* chara, unsigned int flag) {
 // inferred: `from` moved toward `to` by the fraction `t` (name invented)
 static inline atn::Vector3 Approach_unk(const atn::Vector3& from, const atn::Vector3& to, float t) {
     return (to - from) * t + from;
+}
+
+// inferred: end what CharaTask::mFlag6 and mFlag31 mark, if they are on (names invented)
+static inline void LeaveFlag6_unk(chr::ControlBase* control) {
+    if (control->mChara->mFlag6) {
+        control->mChara->fn_80155DAC(0);
+    }
+}
+static inline void LeaveFlag31_unk(chr::ControlBase* control) {
+    if (control->mChara->mFlag31) {
+        control->mChara->fn_801539E0();
+    }
 }
 
 #endif

@@ -95,12 +95,8 @@ ControlGrappled::ControlGrappled(Chara_unk* chara, Chara_unk* holder)
     : ControlBase(chara), mHolder(holder), mCount(0x3C) {
     chara->m560 = 0x7D;
     mChara->fn_8016DA4C();
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag6_unk(this);
+    LeaveFlag31_unk(this);
     if (mChara->IsFlag5_unk()) {
         mChara->mFlag5 = 0;
     }

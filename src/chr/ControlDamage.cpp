@@ -61,12 +61,8 @@ ControlDamage::ControlDamage(Chara_unk* chara, const atn::Vector3& dir, int moti
     } else {
         m08 = (-n).ToRotation_unk();
     }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag31_unk(this);
+    LeaveFlag6_unk(this);
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     if (front) {
@@ -189,12 +185,8 @@ ControlKnockdown::ControlKnockdown(Chara_unk* chara, const atn::Vector3& dir, in
     c->m6B8 = push;
     Motion_unk* model = &c->mMotion;
     m08 = (-push).GetNormalize().ToRotation_unk();
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag31_unk(this);
+    LeaveFlag6_unk(this);
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     if (motion >= 0 && !model->fn_80097D40(motion)) {
@@ -679,12 +671,8 @@ ControlDamageLastOne::ControlDamageLastOne(Chara_unk* chara, const atn::Vector3*
         lbl_8087F430->fn_803750E4(0xB5);
     }
     mChara->fn_80164DCC(1);
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag31_unk(this);
+    LeaveFlag6_unk(this);
     if (mChara->IsFlag5_unk()) {
         mChara->mFlag5 = 0;
     }
