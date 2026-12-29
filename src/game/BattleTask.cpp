@@ -6548,11 +6548,11 @@ void BattleTask::fn_8010AEF4() {
         if (m38C90.IsValid_unk() && m38CB8.IsValid_unk() && m38C90.m10 == 0) {
             if ((m38CB8.m0C >= 3 && m38CB8.m04 / 2 >= m38C90.m04) ||
                 (m38CB8.m08 >= 2 && m38CB8.m00 * 2 <= m38C90.m00)) {
-                m38CCC = 1;
+                m38CCC = TOTAL_BETTER_UNK;
                 m38CB8 = m38C90;
             } else if ((m38CB8.m08 >= 3 && m38CB8.m00 / 2 >= m38C90.m00) ||
                        (m38CB8.m0C >= 2 && m38CB8.m04 * 2 <= m38C90.m04)) {
-                m38CCC = 3;
+                m38CCC = TOTAL_WORSE_UNK;
                 m38CB8 = m38C90;
             }
             if (!m38CB8.IsValid_unk() && m38C90.IsValid_unk()) {
@@ -6560,7 +6560,7 @@ void BattleTask::fn_8010AEF4() {
             }
         }
     } else {
-        m38CCC = 2;
+        m38CCC = TOTAL_NONE_UNK;
         if (m38CB8.IsValid_unk()) {
             m38CB8.m00 = 0;
             m38CB8.m04 = 0;

@@ -514,8 +514,14 @@ public:
     BattleSel_unk m38C90; // inferred: selection (copied to m38CB8 by fn_8010ABF4)
     BattleSel_unk m38CA4; // inferred: previous value of m38C90 (fn_8010ACCC)
     BattleSel_unk m38CB8;
-    int m38CCC; // inferred: result of the comparison of the totals (1, 3; 2 when GameTask::fn_80375184 fails)
-    int m38CD0; // inferred: previous m38CCC
+    // inferred: comparison of the totals for the players (none when GameTask::fn_80375184 fails); names invented
+    enum TotalState_unk {
+        TOTAL_BETTER_UNK = 1,
+        TOTAL_NONE_UNK = 2,
+        TOTAL_WORSE_UNK = 3
+    };
+    TotalState_unk m38CCC;
+    TotalState_unk m38CD0; // inferred: previous m38CCC
     BattleShots_unk mShots; // 0x38CD4
     BattleHateRow_unk m391E0[0x48]; // inferred: hate of each character toward each other (fn_8010C948)
     void* m3E2E0; // inferred: owner of the object under the cursor (flag 2; atn::ColliBase::m0C)
