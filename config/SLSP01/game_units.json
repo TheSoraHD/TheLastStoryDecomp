@@ -2271,7 +2271,7 @@
   "classes": [
    "gmk::Ocean"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/WaitObject.cpp",
