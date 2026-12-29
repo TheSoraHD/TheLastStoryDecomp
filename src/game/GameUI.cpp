@@ -4678,9 +4678,9 @@ inline GameUIElem60_unk* GameUIFindWindow_unk(GameUIElem60_unk* windows, CharaTa
 
 // inferred: gives a HUD window (mB0) to each friend (up to 6) and, in multiplayer, to each player of the same
 // side, frees the windows of the characters that left and sorts the active windows (m2F0)
-// codegen: typed reference to the session (the loop over its players reloads it, and its count through the
+// codegen: the session by const reference (the loop over its players reloads it, and its count through the
 // size of MP::Manager2::mPlayers)
-static inline MP::Manager2*& SessionRef_unk() { return *(MP::Manager2**)&lbl_8087F610; }
+static inline MP::Manager2* const& SessionRef_unk() { return lbl_8087F610; }
 
 void GameUI::fn_803DF648(int arg) {
     FixedArray_unk<CharaTask*, 6> list;
