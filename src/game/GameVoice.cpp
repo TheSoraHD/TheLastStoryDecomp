@@ -48,11 +48,6 @@ static inline bool IsMessageFree_unk(float time) {
     return true;
 }
 
-// inferred: voices 0x24, 0x26 and 0x28 (name invented)
-static inline bool IsCall_unk(int kind) {
-    return kind == 0x24 || kind == 0x26 || kind == 0x28;
-}
-
 // inferred: sound for a voice, without the duplicate check of the sound manager (name invented)
 static inline atn::SoundCore* NewVoice_unk(unsigned int id) {
     lbl_8087EFE8->m34C8 = 0;
@@ -104,18 +99,13 @@ static inline LipSyncData_unk* LipDataOf_unk(const CharaTask* chara) {
     return data;
 }
 
-// inferred: the character stops playing `data` (name invented)
-static inline void StopLip_unk(CharaTask* chara, LipSyncData_unk* data) {
-    if (LipDataOf_unk(chara) == data) {
-        Chara1154_unk& lip = chara->m1154;
-        lip.m00 = 0;
-        lip.m04 = 0.0f;
-    }
-}
-
 inline void GameVoiceChannel_unk::DetachLip_unk() {
     if (mChara != 0 && mLipSync.mCount != 0) {
-        StopLip_unk(mChara, &mLipSync);
+        if (LipDataOf_unk(mChara) == &mLipSync) {
+            Chara1154_unk& lip = mChara->m1154;
+            lip.m00 = 0;
+            lip.m04 = 0.0f;
+        }
     }
 }
 
@@ -484,7 +474,7 @@ void GameVoice::fn_803EA77C(CharaTask* chara, int kind, int delay, float volume,
     if (lbl_8087F0A8->mVoiceLimitLevel >= 1) {
         volume = 0.0f;
     }
-    bool call = IsCall_unk(kind);
+    bool call = kind == 0x24 || kind == 0x26 || kind == 0x28;
     bool other = kind != 0x24 && kind != 0x26 && kind != 0x28;
     mDelayed.push_back(GameVoiceDelayed_unk(chara, kind, name, volume, time, other, call, delay));
 }
@@ -492,7 +482,7 @@ void GameVoice::fn_803EA77C(CharaTask* chara, int kind, int delay, float volume,
 // inferred: plays the message of the voice `kind` of `chara` in the HUD
 void GameVoice::fn_803EAA7C(CharaTask* chara, int kind, float time) {
     atn::SoundRef sound;
-    if (lbl_8087F430 != 0 && lbl_8087F430->m550C.mState != 0) {
+    if (lbl_8087F430 != 0 && GameTaskRef_unk()->m550C.mState != 0) {
         return;
     }
     if (!IsMessageFree_unk(time)) {
@@ -657,18 +647,15 @@ GameVoiceChannel_unk* GameVoice::fn_803EB668(CharaTask* chara, const char* name,
 }
 
 // inferred: stops a prepared voice that lost its sound: body of the first loop of fn_803EB7E4 (names invented)
-static inline void WarnInvalid_unk(GameVoiceChannel_unk& channel) {
-    if (lbl_8087EEB8 != 0) {
-        char buf[0x100];
-        atn::AudioDevice* engine = lbl_8087EE90;
-        const char* label = engine->fn_80049CDC(channel.mSound.fn_800CB6F8());
-        sprintf(buf, "SoundWarning: stopped invalid prepared voice [%d:%s]\0", channel.mSound.fn_800CB6F8(), label);
-        lbl_8087EEB8->fn_800697D8(buf);
-    }
-}
 static inline void StopIfInvalid_unk(GameVoiceChannel_unk& channel) {
     if (channel.mPlaying && channel.mSound.mPtr == 0) {
-        WarnInvalid_unk(channel);
+        if (lbl_8087EEB8 != 0) {
+            char buf[0x100];
+            atn::AudioDevice* engine = lbl_8087EE90;
+            const char* label = engine->fn_80049CDC(channel.mSound.fn_800CB6F8());
+            sprintf(buf, "SoundWarning: stopped invalid prepared voice [%d:%s]\0", channel.mSound.fn_800CB6F8(), label);
+            lbl_8087EEB8->fn_800697D8(buf);
+        }
         channel.Stop_unk(0);
     }
 }

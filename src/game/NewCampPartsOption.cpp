@@ -422,9 +422,6 @@ inline int GetBoard_unk(int page) {
 
 // inferred: world matrix of the "reference" node of the model of `entry` (the matrix fn_805118B4 builds);
 // vf14 computes it before placing the cursor and does not use it (name invented)
-static inline MtxPtr RefNodeMtx_unk(const char* name, atn::Model* model) {
-    return model->GetNodeMtx_unk(name);
-}
 static inline void RefMtx_unk(NewCampPartsBase* parts, int i) {
     NewCampPartsModel_unk* entry = parts->m50[i].mModel;
     atn::Model* model;
@@ -433,7 +430,7 @@ static inline void RefMtx_unk(NewCampPartsBase* parts, int i) {
     } else {
         model = (atn::Model*)&entry->mData->mModel;
     }
-    atn::Matrix3x4 mtx(RefNodeMtx_unk("reference", model));
+    atn::Matrix3x4 mtx(model->GetNodeMtx_unk("reference"));
     PSMTXConcat(parts->m50[i].GetInstance_unk()->mMtx.m, mtx.m, mtx.m);
 }
 // inferred: layout of a d2anime (name invented)

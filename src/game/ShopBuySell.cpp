@@ -506,12 +506,9 @@ void ShopBuySell::fn_80586620(int id) {
     }
 }
 
-// inferred: layout of a task through two levels of accessors (names invented)
-static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
+// inferred: layout of a task (name invented)
 static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return LayoutOf1_unk(&task->mData);
+    return &task->mData.m10;
 }
 void ShopBuySell::fn_805866F4(int id, int member, int slot) {
     ShopPoint_unk pos;

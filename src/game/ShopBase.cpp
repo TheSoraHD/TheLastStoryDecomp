@@ -680,12 +680,9 @@ void ShopBase::fn_80580DE0() {
 static const int sParamMessages[5] = {0x191, 0x192, 0x195, 0x194, 0x193};
 static const int sWeaponRows[3] = {0, 4, 2};
 static const int sArmorRows[3] = {1, 3, 2};
-// inferred: layout of a task through two accessors (allocated after the text of the same call); names invented
-static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
+// inferred: layout of a task (allocated after the text of the same call); name invented
 static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return LayoutOf1_unk(&task->mData);
+    return &task->mData.m10;
 }
 
 void ShopBase::fn_80581008(int id) {

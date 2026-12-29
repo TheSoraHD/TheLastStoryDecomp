@@ -1409,7 +1409,7 @@ void Inventory::fn_80449ABC(CharaTask* killer, int level) {
         ExpEntry_unk* p = 0;
         for (int j = 0; j < mExpEntries.size(); j++) {
             if (mExpEntries[j].mChara == list[i].mChara) {
-                p = &mExpEntries[(unsigned int)j];
+                p = &mExpEntries[j];
                 break;
             }
         }
@@ -1540,7 +1540,7 @@ void Inventory::fn_8044D490(int index) {
     if (index < 0 || index >= (int)this->mIdentify.size()) {
         return;
     }
-    this->mIdentify.erase(&this->mIdentify[(unsigned int)index]);
+    mIdentify.erase(&mIdentify[index]);
 }
 
 void Inventory::fn_8044D4F0() {

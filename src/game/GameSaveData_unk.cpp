@@ -176,7 +176,7 @@ static inline void NextDone_unk(ScriptDoneNode_unk*& node) {
 // inferred: entry before `cmd` in the ring of orders of a team, 0 at the end (name invented)
 static inline TeamCmd_unk* PrevCmd_unk(TeamRing_unk<TeamCmd_unk, 32>& ring, TeamCmd_unk* cmd) {
     unsigned int pos = ((char*)cmd - (char*)ring.mData) / sizeof(TeamCmd_unk);
-    int i = pos > 31 ? -1 : (int)pos;
+    int i = pos > 31 ? -1 : pos;
     if (i == -1) {
         return 0;
     }

@@ -98,9 +98,6 @@ int TownTask::vf0C() {
 extern "C" PlayerManager* lbl_8087F8A0;
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-inline const ColorMatrixParam_unk& TownGetE_unk(const atn::Scene& p) {
-    return p.mColorMatrixSet != 0 ? p.mColorMatrix : lbl_8087EFA8->m324;
-}
 
 // inferred: helpers of vf10 (names invented)
 static inline unsigned int AtMostOne_unk(unsigned int n) {
@@ -151,7 +148,7 @@ static inline void CopyArea_unk(MapArea* dst, MapArea* src) {
     dst->mScene.mShadowSet = 1;
     dst->mScene.mShadow = src->mScene.mShadow;
     dst->mScene.SetGodRay_unk(src->mScene.mGodRay);
-    dst->mScene.SetColorMatrix_unk(TownGetE_unk(src->mScene));
+    dst->mScene.SetColorMatrix_unk(src->mScene.mColorMatrixSet != 0 ? src->mScene.mColorMatrix : lbl_8087EFA8->m324);
     dst->mScene.SetRain_unk(src->mScene.mRain);
     dst->mScene.SetHaze_unk(src->mScene.mHaze);
 }

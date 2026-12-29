@@ -735,7 +735,7 @@ void CosEditProtector::fn_801D94D0() {
                     }
                 }
                 if (pick >= 0 && pick < (int)m1C0C.size()) {
-                    found = m1C0C[(unsigned int)pick];
+                    found = m1C0C[pick];
                     m1C0C.erase(m1C0C.begin() + (unsigned int)pick);
                 }
             }

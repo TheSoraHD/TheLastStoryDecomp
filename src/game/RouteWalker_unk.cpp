@@ -101,11 +101,6 @@ extern "C" AIManager* lbl_8087EE68;
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 #include "atn/ColliManager_unk.h"
 
-// inferred: name invented
-static inline float LengthSq_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
-}
-
 // inferred: position of the point `point` as the walker reaches it: the point itself, a random spot of it
 // ahead of the walk direction or a random spot (name invented; inlined in fn_801255C8 and fn_801279E8)
 static inline atn::Vector3 GetPointPosAt_unk(RouteWalker_unk* walker, int point) {
@@ -129,7 +124,7 @@ static inline atn::Vector3 GetPointPosAt_unk(RouteWalker_unk* walker, int point)
 
 // inferred: test of the flags m48 (name invented)
 inline bool IsFlag48_unk(const RouteWalker_unk* w, unsigned int f) {
-    return ((unsigned int)w->m48 & f) == f;
+    return (w->m48 & f) == f;
 }
 
 // codegen: flag test through IsFlag48_unk, rot2 declared before rot and mChara read into a local for the
@@ -248,7 +243,7 @@ static inline void SetFlag29_unk(chr::Chara_unk* chara, int on) { chara->mFlag29
 
 // inferred: GameScene::FindPlace_unk with the array read inside the loop through operator[]
 static inline gs::WarpPoint* FindPlace2_unk(GameScene* table, int id) {
-    for (unsigned int i = 0; i < (unsigned int)table->m78.mSize; i++) {
+    for (unsigned int i = 0; i < table->m78.mSize; i++) {
         if (id == table->m78[i].mId) {
             return &table->m78[i];
         }
@@ -542,7 +537,7 @@ void RouteWalker_unk::fn_80128508(int start, const atn::Vector3* dest, int arg) 
             mPointA = table->mA0.mData[end - 1].fn_803CD958(start - 1);
             gs::MovePoint* point = &table->m98.mData[mDestPoint - 1];
             if (mPointA > 0) {
-                if (LengthSq_unk(point->mPos - *dest) >= point->m14 * point->m14) {
+                if ((point->mPos - *dest).LengthSq_unk() >= point->m14 * point->m14) {
                     gs::MovePoint* next = &table->m98.mData[mPointA - 1];
                     atn::Vector3 up(0.0f, 10.0f, 0.0f);
                     atn::Vector3 from = *dest + up;

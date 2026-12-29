@@ -39,9 +39,6 @@ static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name
 // inferred: the wide literals of this file (L"", L"???", four U+2015 bars) go to .sdata (@wstringBase0)
 // inferred: texture rectangle (as ShopUV_unk in game/ShopIdentify.cpp)
 typedef atn::Vector4_unk CosEditUV_unk;
-inline void SetUV_unk(atn::D2A_Task* task, const char* name, const CosEditUV_unk& uv) {
-    task->SetParam2_unk(name, uv);
-}
 extern "C" const char* fn_8020BD78(int index); // inferred: name of a colour
 extern "C" int fn_8020BDE0(int index);         // inferred: palette id of a colour cell
 extern "C" int fn_8020BE10(int index);         // inferred: part id of a part cell
@@ -939,7 +936,7 @@ void CosEditProtector::vf64() {
         } else {
             SetTaskFloat_unk(mSortBase->GetTask(), "sortID", 0.0f);
             SetTaskFloat_unk(mSortBase->GetTask(), "sortSub", 1.0f);
-            for (unsigned int i = 0; i < (unsigned int)mSetCount; i++) {
+            for (unsigned int i = 0; i < mSetCount; i++) {
                 fn_801D77A0(Inventory::instance_->mEquipSetB[mSets[i].mId].mIds, mBB8[i], &m50[mB8C],
                             (atn::D3AnimeInstance*)mLists[1].mItems[i], mSets[i].m04);
             }
@@ -1508,7 +1505,7 @@ void CosEditProtector::fn_801D4E74(int member, atn::D2A_Task* task, int mode) {
             }
         }
         SetItemText_unk(task, "item01", name.data());
-        SetUV_unk((atn::D2A_Task*)task, "iconUv01", uv);
+        task->SetParam2_unk("iconUv01", uv);
     }
 }
 

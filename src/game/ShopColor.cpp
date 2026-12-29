@@ -33,9 +33,6 @@ typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle
 static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
 
 extern "C" ItemParamEntry_unk* fn_80211480(int id);
 // inferred: party data (Inventory::instance_)
@@ -194,9 +191,6 @@ void ShopColor::vf14() {
 namespace std {
 // codegen: the two paths of push_back of the entries (0x80587624), one inline level below the capacity test;
 // names invented
-static inline void __push_color_fast_unk(vector<ShopColorEntry_unk>& v, const ShopColorEntry_unk& x) {
-    v.__push_fast_unk(v.mSize, x);
-}
 static inline void __push_color_slow_unk(vector<ShopColorEntry_unk>& v, const ShopColorEntry_unk& x) {
     v.__expand_by_cap_unk(1, v.mCap);
     v.__insert_realloc_unk(1, x);
@@ -205,7 +199,7 @@ template <>
 inline void vector<ShopColorEntry_unk>::push_back(const ShopColorEntry_unk& x) {
     vector<ShopColorEntry_unk>& list = *this;
     if (list.mSize < list.mCap) {
-        __push_color_fast_unk(*this, x);
+        __push_fast_unk(mSize, x);
     } else {
         __push_color_slow_unk(*this, x);
     }
@@ -361,7 +355,7 @@ void ShopColor::fn_805880F0() {
     Inventory* party = Inventory::instance_;
     mListBase->MeltTask();
     atn::D2A_Layout_unk* layout = &mListBase->mData.m10;
-    SetPaneFloat_unk(layout, "ofsOn", 1.0f);
+    layout->fn_801FECE0(fn_800DC6B4("ofsOn"), 1.0f);
     fn_80584750(mListBase, mScroll.mTop, mColors.size(), 10);
     ShopPoint_unk pos;
     mContent->MeltTask();

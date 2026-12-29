@@ -373,7 +373,7 @@ void TutorialTask::vf10() {
                     SetVideoState4_unk(page->mVideo);
                 }
                 if (page->mVideoLayout != 0) {
-                    page->mVideoLayout->SetFrame_unk((float)(unsigned int)page->mVideo->vf30());
+                    page->mVideoLayout->SetFrame_unk((float)page->mVideo->vf30());
                 }
             }
             if (end) {

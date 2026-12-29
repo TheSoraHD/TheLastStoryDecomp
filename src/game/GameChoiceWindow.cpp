@@ -443,11 +443,6 @@ inline bool HasVoice_unk(GameTextMessageWindow* w) {
     return t.voice;
 }
 
-// inferred: command being run by the event script, or 0 (name invented)
-inline ScriptCmd_unk* RunningCmd_unk(GameEventScript* script) {
-    return script->m8C != 0 ? script->m90 : 0;
-}
-
 // inferred: the choice window may open with the message (the game holds the input and the script does
 // not run the commands 0x5C or 0x61; name invented)
 inline bool CanChoose_unk() {
@@ -459,7 +454,7 @@ inline bool CanChoose_unk() {
             if (scene != 0) {
                 GameEventScript* script = scene->m134;
                 if (script != 0) {
-                    ScriptCmd_unk* cmd = RunningCmd_unk(script);
+                    ScriptCmd_unk* cmd = script->m8C != 0 ? script->m90 : 0;
                     if (cmd != 0 && (cmd->mCmd == 0x5C || cmd->mCmd == 0x61)) {
                         r = false;
                     }
@@ -533,18 +528,13 @@ inline GameMessage* GameTextMessageWindow::Pop_unk() {
     return msg;
 }
 
-// inferred: message window of the HUD with choices, or 0 (name invented)
-inline GameMessageWindow* GetMessageWindow_unk() {
-    return lbl_8087F490 != 0 ? lbl_8087F490->m263C : 0;
-}
-
 void GameTextMessageWindow::vf10() {
     if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 8) {
         mLayout->FreezeTask();
         return;
     }
     if (m70 != 0 && (mState == 1 || mState == 2) && !CanChoose_unk()) {
-        GameMessageWindow* window = GetMessageWindow_unk();
+        GameMessageWindow* window = lbl_8087F490 != 0 ? lbl_8087F490->m263C : 0;
         if (window != 0 && window->IsShown_unk()) {
             window->fn_803B57B0(0);
         }

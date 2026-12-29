@@ -426,12 +426,9 @@ float MenuCommonTask::fn_804A4280() {
     return m1C8->mFrame / 10.0f;
 }
 
-// inferred: layout of a task through two accessors (allocated after the text of the same call); names invented
-static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
+// inferred: layout of a task (allocated after the text of the same call); name invented
 static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return LayoutOf1_unk(&task->mData);
+    return &task->mData.m10;
 }
 static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
@@ -824,7 +821,7 @@ void MenuCommonTask::fn_804A5824(atn::D2A_Task* anime, const char* name, int end
     }
     if (id != 0 && (unsigned int)menu->m9C < 4) {
         MenuCommonNewEntry_unk entry;
-        entry.m00 = (int)id;
+        entry.m00 = id;
         if (name != 0) {
             strcpy(entry.m08.mText, name);
         }
@@ -1059,7 +1056,7 @@ void MenuCommonTask::fn_804A660C(void* anime, atn::D2A_Common* element, atn::D2A
                     found = 1;
                 }
             } else {
-                hash = (unsigned int)event->m04;
+                hash = event->m04;
                 if (hash == fn_800DC6B4(entry->m08.mText)) {
                     found = 1;
                 }
@@ -1094,7 +1091,7 @@ void MenuCommonTask::fn_804A71F0(void* layout, atn::D2A_Common* element, atn::D2
                     found = 1;
                 }
             } else {
-                hash = (unsigned int)event->m04;
+                hash = event->m04;
                 if (hash == fn_800DC6B4(entry->m08.mText)) {
                     found = 1;
                 }

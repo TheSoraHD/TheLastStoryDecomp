@@ -278,9 +278,6 @@ static inline void SetFadeZ_unk(atn::FadeColor* fade, float v) {
 static inline void SetFadeFrame_unk(atn::FadeColor* fade, int v) {
     fade->mFrame = v;
 }
-static inline void SetFadeActive_unk(atn::FadeColor* fade, int v) {
-    fade->mActive = v;
-}
 static inline void SetRepeat_unk(atn::D2A_Task* task, int repeat) {
     task->mRepeat = repeat;
 }
@@ -427,7 +424,7 @@ int NewTitleTask::vf0C() {
             SetFadeColor1_unk(mFade, 0);
             SetFadeZ_unk(mFade, -100.0f);
             SetFadeFrame_unk(mFade, 0);
-            SetFadeActive_unk(mFade, 1);
+            mFade->mActive = 1;
             mCamera.mPos = mKey1.mPos;
             mCamera.mUp.Set_unk(0.0f, 1.0f, 0.0f);
             mCamera.mTarget = mKey1.mTgt;
@@ -702,31 +699,19 @@ static inline void SetButtonUv_unk(NewTitleTask* t) {
 static inline const atn::Camera& ViewCamera_unk(const NewTitleTask* task) {
     return task->mCamera;
 }
-static inline void SetClearColor_unk(atn::RenderConfig* config, const TitleView_unk& view) {
-    config->m03C = view.mClearColor;
-}
-static inline void SetDof_unk(atn::RenderConfig* config, const TitleView_unk& view) {
-    config->mDof = view.mDof;
-}
-static inline void SetBloom_unk(atn::RenderConfig* config, const TitleView_unk& view) {
-    config->m054 = view.mBloom;
-}
 static inline void SetShadow_unk(atn::RenderConfig* config, const TitleView_unk& view) {
     config->m104 = view.mShadow;
 }
 static inline void SetColorMatrix_unk(atn::RenderConfig* config, const TitleView_unk& view) {
     config->m324 = view.mColorMatrix;
 }
-static inline void SetGamma_unk(atn::RenderConfig* config, const TitleView_unk& view) {
-    config->m3DC = view.mGamma;
-}
 static inline void ApplyView_unk(const TitleView_unk& view) {
-    SetClearColor_unk(lbl_8087EFA8, view);
-    SetDof_unk(lbl_8087EFA8, view);
-    SetBloom_unk(lbl_8087EFA8, view);
+    lbl_8087EFA8->m03C = view.mClearColor;
+    lbl_8087EFA8->mDof = view.mDof;
+    lbl_8087EFA8->m054 = view.mBloom;
     SetShadow_unk(lbl_8087EFA8, view);
     SetColorMatrix_unk(lbl_8087EFA8, view);
-    SetGamma_unk(lbl_8087EFA8, view);
+    lbl_8087EFA8->m3DC = view.mGamma;
 }
 static inline GameSaveBanner* const& SaveBanner_unk() {
     return GameSaveBanner::sInstance;

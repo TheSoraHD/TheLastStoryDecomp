@@ -1558,12 +1558,9 @@ void ShopUpGrade::fn_80597268(int show) {
     }
 }
 
-// inferred: layout of a task through two accessors (allocated after the text of the same call); names invented
-static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
+// inferred: layout of a task (allocated after the text of the same call); name invented
 static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return LayoutOf1_unk(&task->mData);
+    return &task->mData.m10;
 }
 void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
     Inventory* party = Inventory::instance_;

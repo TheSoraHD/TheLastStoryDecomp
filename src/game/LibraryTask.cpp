@@ -59,12 +59,9 @@ inline void SetLayoutValueAt_unk(atn::D2A_Layout_unk* layout, const char* name, 
 static inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-// inferred: layout of a task through two accessors (the layout is allocated after the text); names invented
-static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
+// inferred: layout of a task (allocated after the text of the same call); name invented
 static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return LayoutOf1_unk(&task->mData);
+    return &task->mData.m10;
 }
 inline bool IsEnd_unk(atn::D2A_Task* task) {
     float last = task->mData.mEndFrame;

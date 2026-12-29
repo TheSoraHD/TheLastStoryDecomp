@@ -50,7 +50,7 @@ int fn_8013539C() {
             return 1;
         }
     } else {
-        for (unsigned int i = 0; i < (unsigned int)list->mValues.mSize; i++) {
+        for (unsigned int i = 0; i < list->mValues.mSize; i++) {
             if ((Inventory::instance_)->fn_804444E8(list->mValues.mData[i]) > 0) {
                 return 1;
             }

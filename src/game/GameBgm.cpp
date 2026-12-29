@@ -126,20 +126,16 @@ static inline GameSoundControl* __SoundControl_unk() {
     return GameSoundControl::sInstance;
 }
 
-static inline void __FadeOut_unk(atn::Bgm* bgm, int fade) {
-    if (__SoundControl_unk() != 0 && bgm->mSound.mPtr != 0 && (bgm->m10 & 1) == 1) {
-        int pos = ((atn::SoundCore*)bgm->mSound.mPtr)->fn_800CAA88() + fade * 1000 / 30;
-        if (pos > ((atn::SoundCore*)bgm->mSound.mPtr)->fn_800CA910()) {
-            pos -= ((atn::SoundCore*)bgm->mSound.mPtr)->fn_800CA910();
-        }
-        __SoundControl_unk()->fn_803CE0B4(bgm->mSound.fn_800CB6F8(), pos);
-    }
-    bgm->fn_8004B1EC(fade);
-}
-
 static inline void __FadeOutIf_unk(atn::Bgm* bgm, int fade) {
     if (bgm != 0) {
-        __FadeOut_unk(bgm, fade);
+        if (__SoundControl_unk() != 0 && bgm->mSound.mPtr != 0 && (bgm->m10 & 1) == 1) {
+            int pos = ((atn::SoundCore*)bgm->mSound.mPtr)->fn_800CAA88() + fade * 1000 / 30;
+            if (pos > ((atn::SoundCore*)bgm->mSound.mPtr)->fn_800CA910()) {
+                pos -= ((atn::SoundCore*)bgm->mSound.mPtr)->fn_800CA910();
+            }
+            __SoundControl_unk()->fn_803CE0B4(bgm->mSound.fn_800CB6F8(), pos);
+        }
+        bgm->fn_8004B1EC(fade);
     }
 }
 

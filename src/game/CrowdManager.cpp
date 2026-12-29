@@ -243,7 +243,7 @@ static inline float DistSq1_unk(const atn::Vector3& a, const atn::Vector3& b) {
 void CrowdManager::fn_801EB188() {
     CrowdWalkerList_unk walkers;
     CrowdSimulation* sim = CrowdSimulation::sInstance;
-    for (int i = 0; i < (int)sim->mWalkers.mSize; i++) {
+    for (int i = 0; i < sim->mWalkers.mSize; i++) {
         CrowdWalker_unk* walker = &sim->mWalkers[i];
         if (walker->mChara != 0) {
             continue;
@@ -312,7 +312,7 @@ void CrowdManager::fn_801EB7C4(CrowdWalker_unk* walker) {
     walker->mDest = point;
     walker->mChara = 0;
     i = 0;
-    for (; i < (int)sim->mWalkers.mSize; i++) {
+    for (; i < sim->mWalkers.mSize; i++) {
         if (walker == &sim->mWalkers[i]) {
             break;
         }

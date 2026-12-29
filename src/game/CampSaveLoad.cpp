@@ -189,12 +189,9 @@ inline void SetPane_unk(atn::D2A_Task* anime, const char* name, float value) {
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (screen size)
 
-// inferred: layout of a task through two accessors (allocated after the text of the same call); names invented
-static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
+// inferred: layout of a task (allocated after the text of the same call); name invented
 static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return LayoutOf1_unk(&task->mData);
+    return &task->mData.m10;
 }
 // inferred: sets a float value of the pane `name` of a layout (name invented)
 inline void SetLayoutFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {

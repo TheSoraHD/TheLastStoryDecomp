@@ -32,7 +32,7 @@ static atn::Vector3 sOffset_unk(0.0f, 0.0f, 26.81f);
 
 // inferred: character data id used for the copy robot (name invented)
 inline void* GetCharaId_unk(const EnemyInfo_unk* info) {
-    int id = (int)info->m20;
+    int id = info->m20;
     if ((unsigned int)(id - 0x31416) <= 9) {
         id = fn_80219544(Inventory::instance_->mOrder[id % 10]);
     } else {
@@ -69,7 +69,7 @@ CopyRobotTask::CopyRobotTask(atn::Task* parent, const EnemyInfo_unk* info)
     m54C |= 0x2000;
     m14BC.LoadRequest("/effect/ef_bu016.efp");
     m14C8.LoadRequest("/effect/ef_bu017.efp");
-    CharaIdEntry_unk* chara = fn_8020924C((int)info->m20);
+    CharaIdEntry_unk* chara = fn_8020924C(info->m20);
     std::string path("/database/chara/motion/");
     path += chara->m18;
     fn_8006AD24(path, "mchr");
@@ -88,10 +88,6 @@ int CopyRobotTask::vf0C() {
         return 1;
     }
     return 0;
-}
-
-static inline float LengthSq_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
 }
 
 // inferred: length of a matrix column (name invented)
@@ -147,7 +143,7 @@ void CopyRobotTask::vf10() {
         memcpy(mMotion.m21C.mData, m14B4->mMotion.m21C.mData,
                mMotion.GetRes_unk()->m44 * sizeof(atn::Model::Node_unk));
         mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
-        fn_80148B38(LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - mPos));
+        fn_80148B38((atn::RenderManager::instance_->mCamera.mPos - mPos).LengthSq_unk());
         vf20();
         mColli.mFlags &= ~1;
         vf54();

@@ -116,7 +116,7 @@ void CrossbowMenuTask::fn_801E9544() {
         m4C.push_back(lbl_8087DAA0);
     } else {
         int found = 0;
-        for (unsigned int i = 0; i < (unsigned int)list->mValues.mSize; i++) {
+        for (unsigned int i = 0; i < list->mValues.mSize; i++) {
             const int& id = list->mValues.mData[i];
             if (m158 == id) {
                 Insert_unk(m4C, 0, id);
@@ -296,7 +296,7 @@ void CrossbowMenuTask::fn_801E9ECC(int dir, int anim) {
             if (m150 < 0) {
                 m150 = m4C.mSize - 1;
             }
-            if ((unsigned int)m150 >= m4C.mSize) {
+            if (m150 >= m4C.mSize) {
                 m150 = 0;
             }
             if (m150 == 0) {

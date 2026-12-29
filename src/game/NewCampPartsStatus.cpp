@@ -360,7 +360,7 @@ void NewCampPartsStatus::vf2C() {
     case 0:
         fn_805289A8();
         if (fn_8050FD20() && ((NewCampTask*)m48)->m11F8 != 1 && mPage >= 0 &&
-            (unsigned int)mPage < (unsigned int)mSets.mSize && mSets[mPage].mSkills.mSize != 0) {
+            mPage < (unsigned int)mSets.mSize && mSets[mPage].mSkills.mSize != 0) {
             (MenuCommonTask::sInstance)->fn_804A5E40(0xF, atn::Vector3(lbl_807C7030), 0);
         }
         break;

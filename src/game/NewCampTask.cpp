@@ -100,9 +100,9 @@ inline NewCampElem_unk* vector<NewCampElem_unk>::__allocate(size_type n) {
 static inline unsigned int NewCampGrow_unk(vector<NewCampElem_unk>& v, unsigned int cap, const unsigned int& n) {
     unsigned int grown;
     if (cap < v.max_size() / 3) {
-        grown = cap + __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+        grown = cap + __vec_max_unk((cap + 1) * 3 / 5, n);
     } else if (cap < v.max_size() / 3 * 2) {
-        grown = cap + __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+        grown = cap + __vec_max_unk((cap + 1) / 2, n);
     } else {
         grown = v.max_size();
     }

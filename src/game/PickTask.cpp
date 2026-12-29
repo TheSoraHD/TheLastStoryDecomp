@@ -113,9 +113,6 @@ inline bool Lose_unk(CharaD74_unk* label, CharaTask* c, bool near) {
 inline int SeenIn_unk(const int* row, int k) {
     return row[k] & 1;
 }
-inline bool Is45_unk(int k) {
-    return 4 <= k && k <= 5;
-}
 inline void RotateY_unk(Mtx m, float rad) {
     Mtx t;
     Mtx r;
@@ -292,7 +289,7 @@ void PickTask::vf10() {
         float radius = 5.0f + (RadiusOf_unk(c) + RadiusOf_unk(player));
         bool special = label->fn_8011D21C() == 1;
         bool kind46 = 4 <= label->m00 && label->m00 <= 6;
-        bool kind45 = Is45_unk(label->m00);
+        bool kind45 = 4 <= label->m00 && label->m00 <= 5;
         bool near = distSq < radius * radius;
         bool detect = distSq < label->m14 * label->m14;
         int seen = SeenIn_unk((const int*)m4C[i], playerIndex);
