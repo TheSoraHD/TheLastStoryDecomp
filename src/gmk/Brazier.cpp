@@ -38,12 +38,6 @@ inline PPPlayer_unk* GetArenaEntry_unk(int i) {
 
 static const char* const sSe[] = {"SE_DGCOM_004", "SE_DGCOM_005"};
 
-// inferred: the position is too near the character (name invented)
-inline bool IsNear_unk(const atn::Vector3& pos, const CharaTask* chara, float r) {
-    atn::Vector3 d = pos - chara->mPos;
-    return d.LengthSq_unk() < r * r;
-}
-
 namespace gmk {
 
 GimmickCommon* Brazier::fn_80406754(atn::Task* parent, int id, int arg) {

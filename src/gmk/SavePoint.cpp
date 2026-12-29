@@ -36,11 +36,6 @@ inline void PlayEfp_unk(GimmickCommon* owner, atn::EfpFile* efp, atn::Model* mod
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
     lbl_8087F3C0->mSystem.mLayer = 0;
 }
-// inferred: name invented
-static inline float LenSq_unk(atn::Vector3 v) {
-    return v.LengthSq_unk();
-}
-
 namespace gmk {
 
 GimmickCommon* SavePoint::fn_80435CE4(atn::Task* parent, int id, int arg) {
@@ -99,7 +94,7 @@ void SavePoint::vf10() {
         if (lbl_8087F430->m54E4 == 8) {
             mEnabled = 0;
         }
-        if (LenSq_unk(lbl_8087F430->mCamera.mCamera.mPos - m6C) >= 90000.0f) {
+        if ((lbl_8087F430->mCamera.mCamera.mPos - m6C).LengthSq_unk() >= 90000.0f) {
             mEnabled = 0;
         }
         if (lbl_8087F098 != 0 && lbl_8087F098->mState != 0) {
@@ -133,13 +128,13 @@ void SavePoint::vf10() {
     }
     PlayerTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
     if (player != 0) {
-        float dist = LenSq_unk(player->mPos - m6C);
+        float dist = (player->mPos - m6C).LengthSq_unk();
         if (m54 == 0) {
             if (dist < 64.0f && lbl_8087F430 != 0 && lbl_8087F430->fn_80375184() != 0) {
                 lbl_8087F430->fn_803750E4(0x145);
             }
         } else if (m54 >= 1) {
-            float dist2 = LenSq_unk(player->mPos - m6C);
+            float dist2 = (player->mPos - m6C).LengthSq_unk();
             if (m54 == 1) {
                 if (dist2 < mRadius * mRadius) {
                     GimmickMsg_unk msg(2);
@@ -279,7 +274,7 @@ int SavePoint::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag) 
     if (lbl_8087EF68 != 0 && lbl_8087EF68->fn_800A4228(&out) != 0) {
         return 0;
     }
-    if (LenSq_unk(m6C - *pos) < 64.0f) {
+    if ((m6C - *pos).LengthSq_unk() < 64.0f) {
         if (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0x92) == 0) {
             lbl_8087F430->fn_80370320(0x92, 1, 0);
         }

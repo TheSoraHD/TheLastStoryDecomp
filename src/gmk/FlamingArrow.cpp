@@ -48,22 +48,6 @@ inline atn::Color* fn_80417F14(atn::Model* model) {
 inline void fn_80417F1C(atn::Model* model, const atn::Color* color) {
     *(atn::Color*)&model->mMtx.m38 = *color;
 }
-// inferred: next character of the player/enemy lists (0x14AC)
-// inferred: names invented
-inline bool IsDisabled_unk(CharaTask* chara) {
-    bool ret = false;
-    if (chara->IsFlag_unk(4) || chara->IsFlag_unk(1)) {
-        ret = true;
-    }
-    return ret;
-}
-static inline bool IsHeld_unk(CharaTask* chara) {
-    bool ret = false;
-    if (chara->m55C == 6 && chara->m560 == 28) {
-        ret = true;
-    }
-    return ret;
-}
 // inferred: flags of a word read by reference (name invented)
 static inline bool HasBits_unk(const unsigned int& word, unsigned int bits) {
     return (word & bits) == bits;

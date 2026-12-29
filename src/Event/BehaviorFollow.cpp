@@ -57,7 +57,7 @@ int BehaviorFollow::vf08(Action* arg) {
     if (actor->GetWait_unk() == 1) {
         atn::Vector3 pos = arg->fn_805382BC(1);
         float radius = arg->GetParam_unk(5)->m04.f;
-        if (LengthSq_unk(pos - actor->fn_80010374()) > radius * radius) {
+        if ((pos - actor->fn_80010374()).LengthSq_unk() > radius * radius) {
             walker->fn_80128A30(&pos, &pos, 0.0f, 8);
             walker->mRadius = radius;
             walker->fn_801255C8();
@@ -82,7 +82,7 @@ int BehaviorFollow::vf08(Action* arg) {
         }
     } else {
         atn::Vector3 diff = walker->m30 - chara->mPos;
-        if (!(atn::Abs_unk(LengthSq_unk(diff)) < 1.1920929e-7f)) {
+        if (!(atn::Abs_unk(diff.LengthSq_unk()) < 1.1920929e-7f)) {
             rot = diff.GetNormalize().ToRotation_unk();
         }
     }

@@ -55,8 +55,8 @@ static inline int GetLink_unk(GameScene* table, int a, int b) {
 
 // inferred: index of the spot nearer to `chara` (name invented)
 static inline int NearSpot_unk(gs::InteractionPoint* const* spots, CharaTask* chara) {
-    float d0 = SqLength_unk(spots[0]->mPos - chara->mPos);
-    float d1 = SqLength_unk(spots[1]->mPos - chara->mPos);
+    float d0 = (spots[0]->mPos - chara->mPos).LengthSq_unk();
+    float d1 = (spots[1]->mPos - chara->mPos).LengthSq_unk();
     return !(d0 <= d1);
 }
 // inferred: one of the four character ids of the descriptor matches (0 in the first one: any); as
@@ -116,7 +116,7 @@ void InteractionSpot::Start() {
 void InteractionSpot::vf10() {
     int cancel = vf60() == 0;
     if (!cancel) {
-        cancel = SqLength_unk(atn::RenderManager::instance_->mCamera.mPos - m6C) > 250000.0f;
+        cancel = (atn::RenderManager::instance_->mCamera.mPos - m6C).LengthSq_unk() > 250000.0f;
     }
     if (cancel) {
         if (mState != 0) {
@@ -212,7 +212,7 @@ CharaTask* InteractionSpot::fn_8042917C(CharaTask* other) {
         if (npc->mC58.m0C.mDestPoint > 0 &&
             GetLink_unk(table, npc->mC58.m0C.mDestPoint, m10C) > 0) {
             atn::Vector3 d = mSpot[NearSpot_unk(mSpot, npc)]->mPos - npc->mPos;
-            float dist = SqLength_unk(d);
+            float dist = d.LengthSq_unk();
             if (dist < 22500.0f && dist > bestDist) {
                 d.Normalize_unk();
                 atn::Vector3 front(0.0f, 0.0f, FrontZ_unk());

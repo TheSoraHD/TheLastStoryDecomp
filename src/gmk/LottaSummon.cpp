@@ -50,11 +50,6 @@ inline atn::Vector3 Back_unk(CharaTask* chara) {
     return atn::Vector3(-dir.x, -dir.y, -dir.z);
 }
 
-// inferred: name invented
-static inline float LenSq_unk(atn::Vector3 v) {
-    return v.LengthSq_unk();
-}
-
 namespace gmk {
 
 GimmickCommon* LottaSummon::fn_8043A770(atn::Task* parent, int id, int arg) {
@@ -134,7 +129,7 @@ void LottaSummon::vf10() {
             mNear = 0;
             PlayerTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
             if (player != 0) {
-                if (LenSq_unk(player->mPos - m6C) < 256.0f) {
+                if ((player->mPos - m6C).LengthSq_unk() < 256.0f) {
                     if (lbl_8087F430 != 0) {
                         lbl_8087F430->fn_803750E4(0x1BD);
                     }

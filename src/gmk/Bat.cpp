@@ -39,12 +39,6 @@ inline float DistSq_unk(const atn::Vector3& p, const atn::Vector3& q) {
 inline void RandScale_unk(float& v) {
     v *= 0.6f + 0.8f * Rand_unk();
 }
-inline float RandMax_unk(float max) {
-    return max * Rand_unk();
-}
-static inline float RandRange_unk(float a, float b) {
-    return a + (b - a) * Rand_unk();
-}
 inline void CopyStr_unk(char* dst, const char* src) {
     memcpy(dst, src, strlen(src) + 1);
 }

@@ -419,11 +419,6 @@ static inline void SetLayoutText_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& la
 // codegen: the "take" prompt is shown (the original reads the flags again after the test); distance of two points, the
 // difference below the named vectors in the stack; names invented
 static inline bool Prompt_unk(const ItemSlotAnime& s) { return s.mFlag26 != 0; }
-static inline float Dist_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 d(a.x - b.x, a.y - b.y, a.z - b.z);
-    return d.Length_unk();
-}
-
 void DropItem::vf14() {
     if (vf60() == 0 || mData == 0 || lbl_8087F430 == 0) {
         return;
@@ -463,7 +458,7 @@ void DropItem::vf14() {
         return;
     }
     const atn::Camera& cam = lbl_8087F430->mCamera.mCamera;
-    Dist_unk(m6C, cam.mPos);
+    (m6C - cam.mPos).Length_unk();
     atn::Vector3 pos(m6C.x + m184.x, m6C.y + m184.y, m6C.z + m184.z);
     // codegen: rotation of the prompt towards the camera, never read: three dead stores of the original (0.0f in 0x38 and
     // 0x1C, the rotation y of the camera in 0x0C of the stack; 0x8040A570-0x8040A578)

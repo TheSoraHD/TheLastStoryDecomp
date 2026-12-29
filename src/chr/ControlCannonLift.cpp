@@ -27,14 +27,6 @@ static atn::Vector3 sQueenOffset_unk(3.882f, 98.679f, 10.846f);
 // inferred: after sQueenOffset_unk, which goes before the local static of the listeners in .bss
 #include "game/CharaListeners_unk.h"
 
-// inferred: names invented
-inline int GetEnabled_unk() {
-    return fn_8014F8F4()->mEnabled;
-}
-inline void SetEnabled_unk(int enabled) {
-    fn_8014F8F4()->mEnabled = enabled;
-}
-
 // inferred: weak copy 0x8013C38C (address of the position), inlined here
 inline atn::Vector3* CharaTask::fn_8013C38C() {
     return &mPos;

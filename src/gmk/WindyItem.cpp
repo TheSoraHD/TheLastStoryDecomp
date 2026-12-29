@@ -147,11 +147,6 @@ inline atn::Vector3 Eval_unk(const gmk::WindyPath_unk& path, float t) {
     return path.mStart;
 }
 
-// inferred: camera modes in which the player looks around (as in gmk/RandomItem.cpp)
-static inline bool IsLookMode_unk(int mode) {
-    return mode == 3 || mode == 1 || mode == 4;
-}
-
 // inferred: the item can be seen from `eye` (as in gmk/RandomItem.cpp; name invented)
 // codegen: small helpers of vf10 (levels of inline from the stack and the registers of the original; names invented)
 inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {

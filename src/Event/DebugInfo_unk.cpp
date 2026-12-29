@@ -796,10 +796,6 @@ inline Cut* GetCutAt_unk(Sequence* seq, int index) {
     return cut;
 }
 
-// inferred: length of a cut and next cut (inline getters)
-static inline int GetCutLength_unk(Cut* cut) {
-    return cut->m2C;
-}
 static inline int GetNext_unk(Cut* cut) {
     return cut->fn_8053B028();
 }

@@ -170,7 +170,7 @@ void Chain::fn_8043B9E0() {
 }
 
 void Chain::vf10() {
-    if (SqLength_unk(atn::RenderManager::instance_->mCamera.mPos - m6C) > 90000.0f) {
+    if ((atn::RenderManager::instance_->mCamera.mPos - m6C).LengthSq_unk() > 90000.0f) {
         return;
     }
     if (mTarget == 0) {

@@ -35,11 +35,6 @@ inline unsigned int GetFlag5_unk(const CharaTask* chara) {
 }
 
 
-// inferred: squared length through PSVECSquareMag (name invented)
-inline float SqLen_unk(const atn::Vector3& v) {
-    return v.LengthSq_unk();
-}
-
 // inferred: front direction of the character (name invented)
 static inline atn::Vector3 GetFrontDir_unk(CharaTask* chara) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
@@ -196,7 +191,7 @@ int ControlPushedDown::vf0C() {
                 mode = 0;
             }
             if (lbl_8087F8A0 != 0 && lbl_8087F8A0->mHead != 0) {
-                if (SqLen_unk(lbl_8087F8A0->mHead->mPos - mChara->mPos) >= 10000.0f) {
+                if ((lbl_8087F8A0->mHead->mPos - mChara->mPos).LengthSq_unk() >= 10000.0f) {
                     mode = 0;
                 }
             }

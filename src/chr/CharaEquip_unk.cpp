@@ -443,10 +443,6 @@ void CharaEquip_unk::fn_805659B4() {
 
 #define EQUIP_MAX(a, b) ((a) > (b) ? (a) : (b))
 
-static inline float Mag_unk(const atn::Vector3& v) {
-    return v.Length_unk();
-}
-
 // inferred: largest component (the largest scale of a matrix); name invented
 inline float MaxScale_unk(const atn::Vector3& scale) {
     return EQUIP_MAX(scale.x, EQUIP_MAX(scale.y, scale.z));

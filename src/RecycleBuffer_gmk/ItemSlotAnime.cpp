@@ -961,7 +961,6 @@ namespace gmk {
 
 // inferred: leader of the party and kind of an item (names invented)
 static inline PlayerTask* Leader_unk() { return lbl_8087F8A0->mHead; }
-static inline int KindOf_unk(const ItemParamEntry_unk* item) { return item->mItemKind; }
 // inferred: gives the item to the party: money, a skill used on the leader, or an item of the inventory;
 // then the messages
 void ItemSlotAnime::fn_80450778() {

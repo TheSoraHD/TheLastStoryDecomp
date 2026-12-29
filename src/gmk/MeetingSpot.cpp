@@ -70,7 +70,7 @@ void MeetingSpot::Start() {
 void MeetingSpot::vf10() {
     int cancel = vf60() == 0;
     if (!cancel) {
-        cancel = SqLength_unk(atn::RenderManager::instance_->mCamera.mPos - m6C) > 250000.0f;
+        cancel = (atn::RenderManager::instance_->mCamera.mPos - m6C).LengthSq_unk() > 250000.0f;
     }
     if (!cancel && mDesc->m2C == 1 && mState < 7) {
         CharaTask* player = (CharaTask*)lbl_8087F8A0->mHead;
@@ -286,7 +286,7 @@ CharaTask* MeetingSpot::fn_803FD0A0(CharaTask* other) {
             continue;
         }
         if (npc->mC58.m0C.mDestPoint > 0 && GetLink_unk(npc->mC58.m0C.mDestPoint, m10C) > 0) {
-            float dist = SqLength_unk(npc->mPos - m6C);
+            float dist = (npc->mPos - m6C).LengthSq_unk();
             if (dist < maxDist && dist > bestDist) {
                 bestDist = dist;
                 best = npc;

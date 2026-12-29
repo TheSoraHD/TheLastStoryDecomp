@@ -36,18 +36,6 @@ inline EventCamera_unk* GetCamera_unk(Section* section) {
     return &lbl_8087F540->mCameras[section->m10];
 }
 
-// inferred: lookup of a path by id (as in Event/ActionActorPosition.cpp)
-inline Path* EventManager_unk::FindPath_unk(int id) {
-    std::vector<Path>& list = m154;
-    for (int i = 0; i < (int)list.size(); i++) {
-        Path* path = &list[i];
-        if (id == path->m14) {
-            return path;
-        }
-    }
-    return 0;
-}
-
 } // namespace Event
 
 
@@ -619,23 +607,6 @@ inline float FadeRate_unk(Action* arg, float now, int start, int end) {
         rate = 1.0f;
     }
     return rate;
-}
-
-// inferred: damage effect of the parameters of `arg` (zoom faded in and out)
-inline DamageEffectParam_unk GetDamage_unk(Action* arg, float now, int start, int end) {
-    DamageEffectParam_unk damage;
-    damage.mEnabled = 1;
-    unsigned int c = arg->GetParam_unk(1)->m04.i;
-    damage.mColor = RsColor_unk((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF),
-                                (1.0f / 255.0f) * (c & 0xFF), (1.0f / 255.0f) * (c >> 24));
-    damage.mAngle = arg->GetParam_unk(2)->m04.f;
-    damage.mScale = arg->GetParam_unk(3)->m04.f;
-    float rate = FadeRate_unk(arg, now, start, end);
-    float wide = arg->GetParam_unk(4)->m04.f;
-    float zoom = rate * (1.0f + wide);
-    damage.mZoom = MIN(MAX(zoom - 1.0f, -1.0f), 0.05f);
-    DamageEffectParam_unk result = damage;
-    return result;
 }
 
 // inferred: per frame: 0 motion blur, 3 waits for the fade of the event, 4 damage effect, 7 fade of the
