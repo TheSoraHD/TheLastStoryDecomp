@@ -23,10 +23,10 @@ extern "C" void fn_8021E0B0() {
     atn::Csv csv;
     if (sBoxes == 0) {
         unsigned long size;
-        void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+        char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
         sBoxCount = 0;
         sItemCount = 0;
-        csv.SetData((const char*)data, size);
+        csv.SetData(data, size);
         csv.fn_8005BBF8();
         csv.fn_8005BBF8();
         do {
@@ -55,7 +55,7 @@ extern "C" void fn_8021E0B0() {
         } while (csv.fn_8005BBF8() != 0);
         sBoxes = new ((MemoryTag)3, "", "", 0) TreasureBox_unk[sBoxCount];
         sItems = new ((MemoryTag)3, "", "", 0) TreasureItem_unk[sItemCount];
-        csv.SetData((const char*)data, size);
+        csv.SetData(data, size);
         csv.fn_8005BBF8();
         csv.fn_8005BBF8();
         int i = 0;

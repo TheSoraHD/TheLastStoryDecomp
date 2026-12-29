@@ -47,8 +47,8 @@ static inline void ParseId_unk(const char* id, int* kind, int* number) {
 // inferred: loads /boot/weapon_param.csv (and then the texts)
 extern "C" void fn_80204E54() {
     unsigned long size = 0;
-    void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
-    atn::Csv csv((const char*)data, size);
+    char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+    atn::Csv csv(data, size);
     int count = 0;
     while (csv.fn_8005BBF8() != 0) {
         if (strcmp(csv.fn_8005B9CC(), "") == 0) {
@@ -58,7 +58,7 @@ extern "C" void fn_80204E54() {
     count += 0x80;
     sEntries = new ((MemoryTag)3, "", "", 0) WeaponParamEntry_unk[count];
     sCount = count;
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     int i = 0;
     while (csv.fn_8005BBF8() != 0) {
         if (strcmp(csv.fn_8005B9CC(), "") != 0) {
@@ -337,8 +337,8 @@ extern "C" void fn_80206F44() {
         return;
     }
     unsigned long size = 0;
-    void* data = lbl_8087F518->fn_8046DC5C(sEffectFileName, &size, 0x20);
-    atn::Csv csv((const char*)data, size);
+    char* data = (char*)lbl_8087F518->fn_8046DC5C(sEffectFileName, &size, 0x20);
+    atn::Csv csv(data, size);
     int count = 0;
     while (csv.fn_8005BBF8() != 0) {
         if (*csv.fn_8005B9CC() != 0) {
@@ -356,7 +356,7 @@ extern "C" void fn_80206F44() {
     }
     sEffects = new ((MemoryTag)3, "", "", 0) WeaponEffect_unk[count];
     sEffectCount = count;
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     int i = 0;
     while (csv.fn_8005BBF8() != 0) {
         if (*csv.fn_8005B9CC() != 0) {

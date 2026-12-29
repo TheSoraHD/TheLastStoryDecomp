@@ -95,8 +95,8 @@ extern "C" void fn_80208BE0() {
 // line. The sizes of the first loop are reused as the write positions of the second one.
 extern "C" void fn_80208BE8(const char* path) {
     unsigned long size = 0;
-    void* data = fn_8006BA8C(path, &size, 0);
-    atn::CsvU csv((const wchar_t*)data, size / 2);
+    const wchar_t* data = (const wchar_t*)fn_8006BA8C(path, &size, 0);
+    atn::CsvU csv(data, size / 2);
     char id[0x20];
     char text[0x100];
     unsigned int count = 0;
@@ -131,7 +131,7 @@ extern "C" void fn_80208BE8(const char* path) {
     }
     sEntries = new ((MemoryTag)3, "", "", 0) CharaIdEntry_unk[count];
     sCount = count;
-    csv.SetData((const wchar_t*)data, size / 2);
+    csv.SetData(data, size / 2);
     sWideTexts = new ((MemoryTag)3, "", "", 0) wchar_t[wideSize];
     sTexts = new ((MemoryTag)3, "", "", 0) char[textSize];
     wideSize = 0;

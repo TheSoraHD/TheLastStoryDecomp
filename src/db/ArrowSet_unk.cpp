@@ -61,8 +61,8 @@ static int sCount;
 extern "C" void fn_80207310() {
     if (sEntries == 0) {
         unsigned long size;
-        void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
-        atn::Csv csv((const char*)data, size);
+        char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+        atn::Csv csv(data, size);
         while (csv.fn_8005BBF8() != 0) {
             const char* field = csv.fn_8005B9CC();
             if (*field == '\0' || *field == ';') {
@@ -71,7 +71,7 @@ extern "C" void fn_80207310() {
             sCount++;
         }
         sEntries = new ((MemoryTag)3, "", "", 0) ArrowSetEntry_unk[sCount];
-        csv.SetData((const char*)data, size);
+        csv.SetData(data, size);
         int i = 0;
         while (csv.fn_8005BBF8() != 0) {
             const char* field = csv.fn_8005B9CC();

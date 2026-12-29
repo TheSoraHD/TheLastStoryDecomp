@@ -19,15 +19,15 @@ extern "C" void fn_802179FC() {
     atn::Csv csv;
     if (sEntries == 0) {
         unsigned long size;
-        void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
-        csv.SetData((const char*)data, size);
+        char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+        csv.SetData(data, size);
         while (csv.fn_8005BBF8() != 0) {
             if (*csv.fn_8005B9CC() == '\0') {
                 sCount++;
             }
         }
         sEntries = new ((MemoryTag)12, "", "", 0) MemberList_unk[sCount];
-        csv.SetData((const char*)data, size);
+        csv.SetData(data, size);
         int i = 0;
         while (csv.fn_8005BBF8() != 0) {
             if (*csv.fn_8005B9CC() != '\0') {
@@ -50,8 +50,8 @@ extern "C" void fn_802179FC() {
         }
         lbl_8087F518->fn_8046DD20(data);
 
-        data = lbl_8087F518->fn_8046DC5C(sCampFileName, &size, 0x20);
-        csv.SetData((const char*)data, size);
+        data = (char*)lbl_8087F518->fn_8046DC5C(sCampFileName, &size, 0x20);
+        csv.SetData(data, size);
         while (csv.fn_8005BBF8() != 0) {
             if (*csv.fn_8005B9CC() != '\0') {
                 continue;

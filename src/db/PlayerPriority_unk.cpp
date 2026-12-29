@@ -52,8 +52,8 @@ extern "C" void fn_802189EC() {
     memset(sProtectors, 0, sizeof(PlayerPriority_unk) * 7);
 
     unsigned long size;
-    void* data = lbl_8087F518->fn_8046DC5C(sWeaponFileName, &size, 0x20);
-    csv.SetData((const char*)data, size);
+    char* data = (char*)lbl_8087F518->fn_8046DC5C(sWeaponFileName, &size, 0x20);
+    csv.SetData(data, size);
     int i = 0;
     while (csv.fn_8005BBF8() != 0) {
         csv.fn_8005B9CC(); // inferred: a column that is not used
@@ -62,8 +62,8 @@ extern "C" void fn_802189EC() {
     }
     lbl_8087F518->fn_8046DD20(data);
 
-    data = lbl_8087F518->fn_8046DC5C(sProtectorFileName, &size, 0x20);
-    csv.SetData((const char*)data, size);
+    data = (char*)lbl_8087F518->fn_8046DC5C(sProtectorFileName, &size, 0x20);
+    csv.SetData(data, size);
     i = 0;
     while (csv.fn_8005BBF8() != 0) {
         csv.fn_8005B9CC(); // inferred: a column that is not used

@@ -132,8 +132,8 @@ extern "C" void fn_8020805C(const char* id, int* type, int* map, int* point) {
 extern "C" void fn_80208144() {
     if (sEntries == 0) {
         unsigned long size;
-        void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
-        atn::Csv csv((const char*)data, size);
+        char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+        atn::Csv csv(data, size);
         for (int i = 0; i < 7; i++) {
             csv.fn_8005BBF8();
         }
@@ -166,7 +166,7 @@ extern "C" void fn_80208144() {
         sprintf(first->mName, "debug");
         first->m54 = 0x14;
         first->m58 = 0x10;
-        csv.SetData((const char*)data, size);
+        csv.SetData(data, size);
         for (int i = 0; i < 7; i++) {
             csv.fn_8005BBF8();
         }

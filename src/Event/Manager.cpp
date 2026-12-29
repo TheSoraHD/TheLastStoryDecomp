@@ -1975,7 +1975,7 @@ void Manager::fn_80484E88() {
 
 // inferred: removes the lights of the event
 void Manager::fn_80484FBC() {
-    int n = lbl_8087EEF8->mSize;
+    int n = lbl_8087EEF8->size();
     for (int i = 0; i < n; i++) {
         lbl_8087EEF8->fn_8007A154(0);
     }

@@ -1122,7 +1122,7 @@ void fn_80224638(DebugInfo_unk* info) {
 
 template <class T>
 T* FindById_unk(DataList_unk<T>* list, int id) {
-    for (int i = 0; i < (int)list->mSize; i++) {
+    for (int i = 0; i < (int)list->size(); i++) {
         T* item = &list->mData[i];
         if (id == item->m14) {
             return item;

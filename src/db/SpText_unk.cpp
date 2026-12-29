@@ -71,9 +71,9 @@ extern "C" void fn_8021B060() {
     sConds = new ((MemoryTag)3, "", "", 0) SpString_unk[0x1B];
     if (sTypeTexts == 0) {
         unsigned long size;
-        void* data = lbl_8087F518->fn_8046DC5C(sTypesFileName, &size, 0x20);
+        wchar_t* data = (wchar_t*)lbl_8087F518->fn_8046DC5C(sTypesFileName, &size, 0x20);
         int length = 0;
-        csv.SetData((const wchar_t*)data, (int)size / 2);
+        csv.SetData(data, (int)size / 2);
         while (csv.fn_8005BBF8() != 0) {
             if (*csv.fn_8005B9CC() != 0) {
                 continue;
@@ -84,7 +84,7 @@ extern "C" void fn_8021B060() {
         sTypeTexts = new ((MemoryTag)12, "", "", 0) wchar_t[length];
         int i = 0;
         pos = 0;
-        csv.SetData((const wchar_t*)data, (int)size / 2);
+        csv.SetData(data, (int)size / 2);
         while (csv.fn_8005BBF8() != 0) {
             if (*csv.fn_8005B9CC() != 0) {
                 continue;
@@ -142,13 +142,13 @@ extern "C" void fn_8021B2F8() {
         int i;
         int pos;
         int part;
-        void* data = lbl_8087F518->fn_8046DC5C(sCondsFileName, &size, 0x20);
+        wchar_t* data = (wchar_t*)lbl_8087F518->fn_8046DC5C(sCondsFileName, &size, 0x20);
         int length;
         int section;
         int count = 0;
         length = 0;
         section = 0;
-        csv.SetData((const wchar_t*)data, (int)size / 2);
+        csv.SetData(data, (int)size / 2);
         while (csv.fn_8005BBF8() != 0) {
             if (section == 0) {
                 if (*csv.fn_8005B9CC() != 0) {
@@ -184,7 +184,7 @@ extern "C" void fn_8021B2F8() {
         i = 0;
         pos = 0;
         part = 0;
-        csv.SetData((const wchar_t*)data, (int)size / 2);
+        csv.SetData(data, (int)size / 2);
         while (csv.fn_8005BBF8() != 0) {
             if (part == 0) {
                 if (*csv.fn_8005B9CC() != 0) {
@@ -357,8 +357,8 @@ extern "C" void fn_8021C3F4() {
     atn::CsvU csv;
     int pos;
     unsigned long size;
-    void* data = lbl_8087F518->fn_8046DC5C(sTextFileName, &size, 0x20);
-    csv.SetData((const wchar_t*)data, (int)size / 2);
+    wchar_t* data = (wchar_t*)lbl_8087F518->fn_8046DC5C(sTextFileName, &size, 0x20);
+    csv.SetData(data, (int)size / 2);
     int length = 0;
     sTextCount = 0;
     while (csv.fn_8005BBF8() != 0) {
@@ -375,7 +375,7 @@ extern "C" void fn_8021C3F4() {
     sTexts = new ((MemoryTag)3, "", "", 0) SpText_unk[sTextCount];
     int i = 0;
     pos = 0;
-    csv.SetData((const wchar_t*)data, (int)size / 2);
+    csv.SetData(data, (int)size / 2);
     while (csv.fn_8005BBF8() != 0) {
         if (*csv.fn_8005B9CC() != 0) {
             continue;

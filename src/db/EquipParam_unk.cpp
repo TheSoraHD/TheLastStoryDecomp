@@ -30,8 +30,8 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer_unk;
 // inferred: loads /boot/equip_param.csv (and then the texts)
 extern "C" void fn_8020DF88() {
     unsigned long size = 0;
-    void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
-    atn::Csv csv((const char*)data, size);
+    char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+    atn::Csv csv(data, size);
     int count = 0;
     while (csv.fn_8005BBF8() != 0) {
         if (strcmp(csv.fn_8005B9CC(), "") == 0) {
@@ -41,7 +41,7 @@ extern "C" void fn_8020DF88() {
     count += 0x80;
     sEntries = new ((MemoryTag)3, "", "", 0) EquipParamEntry_unk[count];
     sCount = count;
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     int i = 0;
     while (csv.fn_8005BBF8() != 0) {
         if (strcmp(csv.fn_8005B9CC(), "") != 0) {

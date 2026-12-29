@@ -244,8 +244,8 @@ static inline void Next_unk(atn::SimpleArray<BatUnit_unk>& mBats, int i) {
         mBats.mData[i].mCtrl *= 80.0f;
         AddY_unk(mBats.mData[i], 50.0f);
         mBats.mData[i].mEnd = mBats.mData[i].mCtrl * 2.0f;
-        mBats.mData[i].mEnd.y += 30.0f;
-        mBats.mData[i].mT = 0.0f;
+        mBats[i].mEnd.y += 30.0f;
+        mBats[i].mT = 0.0f;
 }
 void Bat::fn_80403BFC(int i) {
     if (Move_unk(i) >= 1.0f) {

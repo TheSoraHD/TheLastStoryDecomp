@@ -30,8 +30,8 @@ extern "C" void fn_8021F100() {
         std::string path(sFileName);
         path = fn_8006B53C(path);
         unsigned long size;
-        void* data = lbl_8087F518->fn_8046DC5C(path.c_str(), &size, 0x20);
-        csv.SetData((const char*)data, size);
+        char* data = (char*)lbl_8087F518->fn_8046DC5C(path.c_str(), &size, 0x20);
+        csv.SetData(data, size);
         while (csv.fn_8005BBF8() != 0) {
             char c = *csv.fn_8005B9CC();
             if (c == ';' || c == '#') {
@@ -40,7 +40,7 @@ extern "C" void fn_8021F100() {
             sCount++;
         }
         sEntries = new ((MemoryTag)12, "", "", 0) VoiceLengthEntry_unk[sCount];
-        csv.SetData((const char*)data, size);
+        csv.SetData(data, size);
         int i = 0;
         while (csv.fn_8005BBF8() != 0) {
             char c = *csv.fn_8005B9CC();

@@ -232,7 +232,7 @@ void D2AMpMenuCockpit::fn_804B5B10() {
         PPRanking_unk* ranking = &session->m2B80.m08;
         PPPlayer_unk* prev = 0;
         int rank = 1;
-        for (unsigned int i = 0; i < ranking->mSize; i++) {
+        for (unsigned int i = 0; i < ranking->size(); i++) {
             PPPlayer_unk* player = &ranking->mData[i];
             if (player->mRef.mChara == 0) {
                 continue;

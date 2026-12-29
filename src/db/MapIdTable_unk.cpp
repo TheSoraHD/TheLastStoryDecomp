@@ -203,8 +203,8 @@ extern "C" void fn_80216CD0() {
 // inferred: loads /boot/map_chara_list.csv (the members of each map, -1 terminated)
 extern "C" void fn_802174F4() {
     unsigned long size = 0;
-    void* data = lbl_8087F518->fn_8046DC5C(sCharaFileName, &size, 0x20);
-    atn::Csv csv((const char*)data, size);
+    char* data = (char*)lbl_8087F518->fn_8046DC5C(sCharaFileName, &size, 0x20);
+    atn::Csv csv(data, size);
     int total = 0;
     while (csv.fn_8005BBF8() != 0) {
         csv.fn_8005B9CC(); // inferred: the map id
@@ -214,7 +214,7 @@ extern "C" void fn_802174F4() {
         total++;
     }
     sMembers = new ((MemoryTag)1, "", "", 0) int[total];
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     int pos = 0;
     while (csv.fn_8005BBF8() != 0) {
         MapId_unk* entry = Find_unk(csv.fn_8005B9CC());

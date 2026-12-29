@@ -44,8 +44,8 @@ static inline bool IsKey_unk(const atn::FixedString_unk<N>& key, const char* nam
 // inferred: loads /boot/item_param.csv (the first line may hold the "Version" of the format)
 extern "C" void fn_80210ACC() {
     unsigned long size = 0;
-    void* data = fn_8006BA8C("/boot/item_param.csv", &size, 0);
-    atn::Csv csv((const char*)data, size);
+    char* data = (char*)fn_8006BA8C("/boot/item_param.csv", &size, 0);
+    atn::Csv csv(data, size);
     int version = 0;
     if (strcmp(csv.fn_8005B9CC(), "Version") == 0) {
         version = atoi(csv.fn_8005B9CC());
@@ -64,7 +64,7 @@ extern "C" void fn_80210ACC() {
                                                                                   0x20, (MemoryTag)1, "", "",
                                                  0, 0);
     sBuf = new ((MemoryTag)1, "", "", 0) char[a];
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     int i = 0;
     csv.fn_8005BBF8();
     a = 0;
@@ -132,7 +132,7 @@ extern "C" void fn_80210ACC() {
         entry->mCC.mStr[0] = 0;
         entry->mDC.mStr[0] = 0;
     }
-    atn::FileFreeBuffer((char*)data, false);
+    atn::FileFreeBuffer(data, false);
     fn_80211244();
 }
 
@@ -144,8 +144,8 @@ extern "C" void fn_80211244() {
             sTexts = 0;
         }
         unsigned long size = 0;
-        void* data = fn_8006BA8C(sTextFileName, &size, 0);
-        atn::CsvU csv((const wchar_t*)data, size / 2);
+        const wchar_t* data = (const wchar_t*)fn_8006BA8C(sTextFileName, &size, 0);
+        atn::CsvU csv(data, size / 2);
         csv.fn_8005BBF8();
         int a = 0;
         int b = 0;
@@ -155,7 +155,7 @@ extern "C" void fn_80211244() {
             }
         }
         sTexts = new ((MemoryTag)1, "", "", 0) wchar_t[b];
-        csv.SetData((const wchar_t*)data, size / 2);
+        csv.SetData(data, size / 2);
         csv.fn_8005BBF8();
         a = 0;
         int i = 0;
