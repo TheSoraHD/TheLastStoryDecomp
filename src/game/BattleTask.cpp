@@ -771,7 +771,7 @@ struct HateConfig_unk {
 };
 
 
-// inferred: vertex of the texture commands (0x18, as atn/DrawHelper.cpp)
+// inferred: vertex of the texture commands (0x18; the one of atn/DrawHelper.cpp has a Vector2_unk, another class)
 namespace atn {
 struct DrawTexVertex_unk {
     DrawTexVertex_unk() {}

@@ -915,11 +915,7 @@ int GameTask::fn_8036823C() {
 struct LessCache_unk {
     bool operator()(unsigned int a, unsigned int b) const { return a < b; }
 };
-// inferred: comparison of the sorted resource hashes (atn/Model.cpp instantiates Sort_unk<unsigned int,
-// LessU_unk&> at 0x8009246C; passed by reference like LessCache_unk: no copy of the comparator)
-struct LessU_unk {
-    bool operator()(unsigned int a, unsigned int b) const { return a < b; }
-};
+#include "game/MslSort_unk.h"
 template <class T>
 static inline void Swap_unk(T& a, T& b) {
     T t = a;

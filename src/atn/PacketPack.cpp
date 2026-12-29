@@ -70,14 +70,6 @@ struct PackedMotion_unk {
     signed char mSpeed;     // 0x08: speed * 12.7
 };
 
-// inferred: name and value of the debug key of the matchmaking (as atn/NetManager.cpp; its weak objects are
-// emitted here first)
-inline const char* GetDebugMatchKey_unk() { return "lw_debug"; }
-inline int& GetDebugMatchValue_unk() {
-    static int sValue = 1;
-    return sValue;
-}
-
 extern "C" int lbl_8087F604; // inferred: magic of the data of fn_804ED768 (defined at the end)
 
 // inferred: one entry of the data of fn_804ED768 (a kind and a value; -1/0 when unused)
@@ -728,15 +720,6 @@ struct PPWordBlock_unk {
 
 void fn_804D0164();
 
-// inferred: messages with a size and an id, as in atn/NetManager.cpp (NetMsgStatic_unk 0x804D8188)
-struct NetMsgStatic_unk {
-    inline ~NetMsgStatic_unk();
-    int m00;
-};
-inline void __NetMsgStatic_unk() {
-    static NetMsgStatic_unk s;
-    s.m00 = 0;
-}
 inline NetMsgStatic_unk::~NetMsgStatic_unk() {}
 // inferred: N is the size of the payload on the network (the payload structs are not padded there)
 template <class T, int N = sizeof(T)>

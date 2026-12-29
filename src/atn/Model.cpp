@@ -1622,12 +1622,7 @@ inline void EraseEdit_unk(SimpleVector<Model::NodeEdit_unk>& v, Model::NodeEdit_
 int lbl_8087D7A8 = -4;
 
 #include "std/SortUtil_unk.h"
-
-// inferred: passed as LessU_unk& (Sort_unk<unsigned int, LessU_unk&>, like LessCache_unk of game/GameTask):
-// the callers pass the address of an uninitialized local and the recursion forwards it
-struct LessU_unk {
-    bool operator()(unsigned int a, unsigned int b) const { return a < b; }
-};
+#include "game/MslSort_unk.h"
 
 template <class T, class C>
 void Median3_unk(T* a, T* b, T* c, C& comp) {
