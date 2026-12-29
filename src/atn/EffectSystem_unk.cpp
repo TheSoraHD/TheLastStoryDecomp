@@ -4,6 +4,8 @@
 // lookups by owner/group and by handle, and the current owner/group of the effects being created.
 // Only the small functions are written; the update, draw and creation code is not decompiled yet.
 #include "atn/EffectSystem_unk.h"
+#include "atn/EffectDesc_unk.h"
+#include "atn/EffectRes_unk.h"
 #include "atn/EffectFileEntry_unk.h"
 #include "atn/RenderManager.h"
 #include "atn/Camera_unk.h"
@@ -135,7 +137,6 @@ static inline void SetPool_unk(EffectSystemPool_unk& pool, unsigned int count) {
     ResizeUsed_unk(pool.mUsed, count);
 }
 
-extern "C" void fn_8023793C(void* used, void* free, void* buffer, int stride, int count);
 
 // inferred: releases all the slots (name invented)
 static inline void ReleaseSlots_unk(EffectSystem_unk* system) {
@@ -155,9 +156,9 @@ void EffectSystem_unk::fn_8022B850(int instMax, int slotCount, int particleCount
     mParticleCount = particleCount;
     mParticles = new ((MemoryTag)7, "", "", 0) EffectParticle_unk[particleCount];
     InitPool_unk(m2C, 0x120);
-    fn_8023793C(&mInsts, &m08, mInstPool, sizeof(EffectInst_unk), mInstMax);
+    fn_8023793C((EffectNode_unk**)&mInsts, (EffectNode_unk**)&m08, (char*)mInstPool, sizeof(EffectInst_unk), mInstMax);
     ReleaseSlots_unk(this);
-    fn_8023793C(&m1C, &mFreeSlots, mSlots, sizeof(EffectSlot_unk), mSlotCount);
+    fn_8023793C((EffectNode_unk**)&m1C, (EffectNode_unk**)&mFreeSlots, (char*)mSlots, sizeof(EffectSlot_unk), mSlotCount);
 }
 
 EffectInst_unk::EffectInst_unk()
@@ -203,15 +204,13 @@ void EffectSystem_unk::fn_8022C2A0() {
     }
 }
 
-extern "C" void* fn_80237C88(void* from, void* to, void* node); // inferred: moves a node to another list
-extern "C" void* fn_80237B8C(void* used, void* free, int recycle); // inferred: takes a node of the free list
 
 // inferred: releases a slot of an instance and moves it to the free list (name invented)
 static inline void FreeSlot_unk(EffectSystem_unk* system, EffectInst_unk* inst, EffectSlot_unk* slot) {
     ReleaseSlot_unk(system->m2C, slot);
     slot->m08 = 0;
     slot->m190 = 0;
-    fn_80237C88(&inst->mSlots, &system->mFreeSlots, slot);
+    fn_80237C88((EffectNode_unk**)&inst->mSlots, (EffectNode_unk**)&system->mFreeSlots, (EffectNode_unk*)slot);
 }
 
 // inferred: largest of two values (name invented)
@@ -248,7 +247,7 @@ void EffectSystem_unk::fn_8022C3F0() {
                 slot = nextSlot;
             }
             inst->mFlags &= ~0x8001;
-            fn_80237C88(&mInsts, &m08, inst);
+            fn_80237C88((EffectNode_unk**)&mInsts, (EffectNode_unk**)&m08, (EffectNode_unk*)inst);
             m4C++;
         } else {
             EffectSlot_unk* slot = inst->mSlots;
@@ -756,7 +755,7 @@ static inline EffectFade_unk* AllocFade_unk(EffectSystemPool_unk& pool) {
 // and its fade items (param->m4C bit 17); free function (the caller passes the system)
 EffectSlot_unk* fn_8022DA70(EffectSystem_unk* system, void* owner, EffectInst_unk* inst, EffectParam_unk* param,
                             float t) {
-    EffectSlot_unk* slot = (EffectSlot_unk*)fn_80237B8C(&inst->mSlots, &system->mFreeSlots, 0);
+    EffectSlot_unk* slot = (EffectSlot_unk*)fn_80237B8C((EffectNode_unk**)&inst->mSlots, (EffectNode_unk**)&system->mFreeSlots, 0);
     if (slot == 0) {
         return 0;
     }
@@ -802,11 +801,6 @@ EffectSlot_unk* fn_8022DA70(EffectSystem_unk* system, void* owner, EffectInst_un
 }
 
 // inferred: vertex buffer and draw queue of the effects (atn/EffectDesc_unk.cpp)
-extern "C" EffectVertex_unk* fn_80234C84(int count);
-extern "C" void fn_80236B84(int count, EffectVertex_unk* verts, void* a, void* b, const float* color,
-                            unsigned int flags, int useCenter, const atn::Matrix3x4* view, float f, atn::Scene* scene);
-extern "C" void fn_80236FFC(const atn::Matrix3x4* mtx, void* model, const float* color, unsigned int flags,
-                            const float* uv, const atn::Matrix3x4* view, int arg);
 
 // inferred: rotation matrix from three angles applied in the order given (an angle of 0 is skipped;
 // the identity, the rotations and the copy are inlined in every use of fn_8022DD1C); name invented
@@ -1174,13 +1168,13 @@ void* EffectSystem_unk::fn_8022FAC4(void* res, int emitter, int b, const void* t
     int start;
     unsigned int end;
     if (emitter < 0) {
-        end = data->m00;
+        end = data->mCount;
         start = 0;
     } else {
         start = emitter;
         end = emitter + 1;
     }
-    if (data->m00 < end) {
+    if (data->mCount < end) {
         return 0;
     }
     if (++sSerial_unk > 100000) {
@@ -1191,7 +1185,7 @@ void* EffectSystem_unk::fn_8022FAC4(void* res, int emitter, int b, const void* t
         if (data->mEmitterOn[i] == 0) {
             continue;
         }
-        EffectInst_unk* inst = (EffectInst_unk*)fn_80237B8C(&mInsts, &m08, 0);
+        EffectInst_unk* inst = (EffectInst_unk*)fn_80237B8C((EffectNode_unk**)&mInsts, (EffectNode_unk**)&m08, 0);
         if (inst == 0) {
             continue;
         }

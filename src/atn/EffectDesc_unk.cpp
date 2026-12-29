@@ -1,3 +1,4 @@
+#include "atn/EffectDesc_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/Memory.h"
 #include "atn/GXDecl.h"

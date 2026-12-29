@@ -75,14 +75,36 @@ struct EffectCurve_unk {
 struct EffectEmitterCurves_unk {
     EffectCurve_unk mCurves[22];
 };
-// inferred: animation data of an effect (fields named by use)
+// inferred: curves of a particle definition (0x68 bytes): position x/y/z, alpha, ?, color r/g/b/a...
+struct EffectCurves_unk {
+    EffectCurve_unk mChannels[13];
+};
+
+// inferred: particle definition of a resource (0x110 bytes, fields named by use)
+struct EffectDef_unk {
+    unsigned char m00[0x24];
+    unsigned int mFlags;       // 0x24: 0x80000 negates the color
+    unsigned char m28[0x2C - 0x28];
+    int mStart;                // 0x2C
+    float mPos0[3];            // 0x30
+    float mAlpha0;             // 0x3C
+    unsigned char m40[4];
+    float mColor0[4];          // 0x44
+    unsigned char m54[0x9C - 0x54];
+    int mEnd;                  // 0x9C
+    float mPos1[3];            // 0xA0
+    float mAlpha1;             // 0xAC
+    unsigned char mB0[4];
+    float mColor1[4];          // 0xB4
+    unsigned char mC4[0x110 - 0xC4];
+};
+
+// inferred: resource of an effect (0x44 bytes, built by atn/EffectLoader_unk.cpp in atn::LoadEffect; fields named by use)
 struct EffectParam_unk;
-struct EffectDef_unk;    // atn/EffectRes_unk.cpp
-struct EffectCurves_unk; // atn/EffectRes_unk.cpp
 struct EffectAnimData_unk {
-    int m00;
+    unsigned int mCount;         // 0x00: inferred: emitters
     EffectParam_unk* mParams;    // 0x04: inferred: one per emitter (0x26C bytes each)
-    int m08;
+    unsigned int mNumEntries;    // 0x08
     struct EffectFileEntry_unk* mEntries; // 0x0C: inferred: entries of the effect data (0x138 bytes each)
     unsigned int mParticleDefCount; // 0x10: inferred: particle definitions
     EffectDef_unk* mDefs;        // 0x14: particle definitions (0x110 bytes each)
@@ -94,6 +116,9 @@ struct EffectAnimData_unk {
     int* mParticleOn;            // 0x2C: inferred: per particle definition, started with the effect
     unsigned int* mLocked;       // 0x30: inferred: per emitter, curves not applied to the slots (may be null)
     void** mResources;           // 0x34: inferred: per entry of the data, its model or texture
+    unsigned int mLength;        // 0x38: inferred: frames of the effect played once (fn_802386FC)
+    unsigned int mVersion;       // 0x3C
+    const char* mPath;           // 0x40
 };
 // inferred: parameters of an effect (fields named by offset)
 struct EffectParam_unk {
@@ -134,7 +159,7 @@ struct EffectParam_unk {
     float mF8;              // 0xF8: inferred: speed of EffectSlot_unk::mA4 (not animated)
     float mFC;
     float m100;
-    unsigned char m104[0x110 - 0x104];
+    atn::Vector3 m104;
     float m110;             // 0x110: inferred: random ranges of EffectSlot_unk::m120
     float m114;
     float m118;
@@ -416,5 +441,9 @@ public:
     atn::EffectManagerCallback* mListener; // 0x80: inferred: the replay (ReplayBuffer)
     int mReplaying;               // 0x84
 };
+
+// inferred: matrix of an instance from its emitter state (prev null: identity), its position and its mode
+extern "C" void fn_8022C9C8(void* work, const atn::Matrix3x4* prev, float* out, atn::Vector3* pos, unsigned int mode);
+extern "C" void fn_802328DC(int frame); // inferred: frame offset of the effects
 
 #endif

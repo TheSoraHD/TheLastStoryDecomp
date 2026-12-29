@@ -175,7 +175,6 @@ extern "C" void fn_800EF588(int type, int map);
 extern "C" atn::Task* fn_8052A888(atn::Task* parent);
 
 #include "db/TutorialTable_unk.h"
-extern "C" void fn_802328DC(int frame); // inferred: effect system frame
 extern "C" void fn_80450B28();         // inferred: freezes the item slot animations
 extern "C" void fn_80450B44(); // inferred: resumes the item slot animations
 extern "C" int VISetTimeToDimming(int type);

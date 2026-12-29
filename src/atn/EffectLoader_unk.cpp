@@ -1,4 +1,7 @@
 #include "atn/EffectLoader_unk.h"
+#include "atn/EffectDesc_unk.h"
+#include "atn/EffectFileEntry_unk.h"
+#include "atn/EffectRes_unk.h"
 #include "atn/SwapDesc_unk.h"
 #include "atn/Memory.h"
 #include "atn/DebugMessages_unk.h"
@@ -8,8 +11,6 @@
 // byte swap, relocation, unit conversion and the default flags of old versions. Name of the file
 // invented (its pool has "old eff version!").
 
-extern "C" unsigned int fn_802386FC(struct EffectResData_unk* res, int frames); // inferred: (atn/EffectRes_unk.cpp)
-extern "C" void fn_80234A8C(int strips, int models, int buf, int verts);
 
 
 // inferred: byte reverse of a 32-bit value (the stores of it are compiled as stwbrx)
@@ -28,77 +29,6 @@ static SwapDesc_unk sDefSubDesc[] = {{2, 1, 0}, {2, 3, 0}, {2, 2, 0}, {2, 4, 0},
 static SwapDesc_unk sDefDesc[] = {{2, 1, 0}, {0, 0x20, 0}, {2, 1, 0}, {2, 1, 0}, {4, 4, sDefSubDesc}, {-1, 0, 0}};
 static SwapDesc_unk sWordDesc[] = {{2, 1, 0}, {-1, 0, 0}};
 static SwapDesc_unk sKeyDesc[] = {{2, 2, 0}, {-1, 0, 0}};
-
-// inferred: key of a curve
-struct EffectKeyData_unk {
-    float mTime;
-    float mValue;
-};
-// inferred: curve
-struct EffectCurveData_unk {
-    unsigned int mCount;
-    EffectKeyData_unk* mKeys;
-};
-
-// inferred: emitter (0x26C bytes, fields named by offset)
-struct EffectEmitterData_unk {
-    unsigned char m00[0xBC];
-    float mBC[3];  // 0xBC: inferred: 0 when unused
-    float mC8[3];  // 0xC8: inferred: 1 when unused (scale)
-    unsigned char mD4[0xE0 - 0xD4];
-    float mE0[3];  // 0xE0: degrees
-    unsigned char mEC[0xF8 - 0xEC];
-    float mF8[3];  // 0xF8: degrees
-    float m104[3];
-    float m110[3]; // 0x110: degrees
-    unsigned char m11C[0x134 - 0x11C];
-    float m134[3];
-    float m140[3];
-    unsigned char m14C[0x170 - 0x14C];
-    float m170[3];
-    float m17C[3];
-    unsigned char m188[0x194 - 0x188];
-    float m194[3]; // 0x194: color 0..255
-    float m1A0;
-    unsigned char m1A4[0x1B4 - 0x1A4];
-    float m1B4[3]; // 0x1B4: color 0..255
-    float m1C0;
-    float m1C4[4];
-    float m1D4[3]; // 0x1D4: color 0..255
-    float m1E0;
-    unsigned char m1E4[0x1EC - 0x1E4];
-    float m1EC;
-    float m1F0;
-    unsigned char m1F4[4];
-    float m1F8[3]; // 0x1F8: degrees
-    unsigned char m204[0x210 - 0x204];
-    float m210[3]; // 0x210: degrees
-    float m21C[3];
-    float m228[3]; // 0x228: degrees
-    unsigned char m234[0x240 - 0x234];
-    int m240;
-    unsigned char m244[0x26C - 0x244];
-};
-
-// inferred: effect resource (see atn/EffectRes_unk.cpp)
-struct EffectResData_unk {
-    unsigned int mCount;                // 0x00: emitters
-    EffectEmitterData_unk* mEmitters;   // 0x04
-    unsigned int mTextureCount;         // 0x08
-    unsigned char* mTextures;           // 0x0C: 0x138 bytes each
-    unsigned int mDefCount;             // 0x10
-    unsigned char* mDefs;               // 0x14: 0x110 bytes each
-    unsigned int* mEmitterFlags;        // 0x18
-    EffectCurveData_unk (*mEmitterCurves)[22]; // 0x1C
-    unsigned int* mDefFlags;            // 0x20
-    EffectCurveData_unk (*mDefCurves)[13]; // 0x24
-    int* mEmitterEnabled;               // 0x28
-    int* mDefEnabled;                   // 0x2C
-    unsigned int* m30;                  // 0x30: inferred: unused channels of the emitters
-    unsigned int* m34;
-    unsigned int mLength;               // 0x38
-    unsigned int mVersion;              // 0x3C
-};
 
 // inferred: header of the file (offsets relative to the start)
 struct EffectFileHeader_unk {
@@ -123,56 +53,56 @@ struct EffectFileHeader_unk {
 };
 
 // inferred: degrees to radians and colors to 0..1 (curves included)
-extern "C" void fn_80238808(EffectResData_unk* res) {
+extern "C" void fn_80238808(EffectAnimData_unk* res) {
     for (unsigned int i = 0; i < res->mCount; i++) {
-        EffectEmitterData_unk* em = &res->mEmitters[i];
-        em->mE0[0] = 0.017453292f * em->mE0[0];
-        em->mE0[1] = 0.017453292f * em->mE0[1];
-        em->mE0[2] = 0.017453292f * em->mE0[2];
-        em->m110[0] = 0.017453292f * em->m110[0];
-        em->m110[1] = 0.017453292f * em->m110[1];
-        em->m110[2] = 0.017453292f * em->m110[2];
-        em->mF8[0] = 0.017453292f * em->mF8[0];
-        em->mF8[1] = 0.017453292f * em->mF8[1];
-        em->mF8[2] = 0.017453292f * em->mF8[2];
+        EffectParam_unk* em = &res->mParams[i];
+        em->mE0.x = 0.017453292f * em->mE0.x;
+        em->mE0.y = 0.017453292f * em->mE0.y;
+        em->mE0.z = 0.017453292f * em->mE0.z;
+        em->m110 = 0.017453292f * em->m110;
+        em->m114 = 0.017453292f * em->m114;
+        em->m118 = 0.017453292f * em->m118;
+        em->mF8 = 0.017453292f * em->mF8;
+        em->mFC = 0.017453292f * em->mFC;
+        em->m100 = 0.017453292f * em->m100;
         for (unsigned int c = 15; c <= 17; c++) {
-            EffectKeyData_unk* keys = res->mEmitterCurves[i][c].mKeys;
-            unsigned int n = res->mEmitterCurves[i][c].mCount;
+            EffectKey_unk* keys = res->mEmitters[i].mCurves[c].mKeys;
+            unsigned int n = res->mEmitters[i].mCurves[c].mCount;
             for (unsigned int k = 0; k < n; k++) {
                 keys[k].mValue = 0.017453292f * keys[k].mValue;
             }
         }
-        em->m1F8[0] = 0.017453292f * em->m1F8[0];
-        em->m1F8[1] = 0.017453292f * em->m1F8[1];
-        em->m1F8[2] = 0.017453292f * em->m1F8[2];
-        em->m228[0] = 0.017453292f * em->m228[0];
-        em->m228[1] = 0.017453292f * em->m228[1];
-        em->m228[2] = 0.017453292f * em->m228[2];
-        em->m210[0] = 0.017453292f * em->m210[0];
-        em->m210[1] = 0.017453292f * em->m210[1];
-        em->m210[2] = 0.017453292f * em->m210[2];
+        em->m1F8.x = 0.017453292f * em->m1F8.x;
+        em->m1F8.y = 0.017453292f * em->m1F8.y;
+        em->m1F8.z = 0.017453292f * em->m1F8.z;
+        em->m228 = 0.017453292f * em->m228;
+        em->m22C = 0.017453292f * em->m22C;
+        em->m230 = 0.017453292f * em->m230;
+        em->m210 = 0.017453292f * em->m210;
+        em->m214 = 0.017453292f * em->m214;
+        em->m218 = 0.017453292f * em->m218;
         for (unsigned int c = 19; c <= 21; c++) {
-            EffectKeyData_unk* keys = res->mEmitterCurves[i][c].mKeys;
-            unsigned int n = res->mEmitterCurves[i][c].mCount;
+            EffectKey_unk* keys = res->mEmitters[i].mCurves[c].mKeys;
+            unsigned int n = res->mEmitters[i].mCurves[c].mCount;
             for (unsigned int k = 0; k < n; k++) {
                 keys[k].mValue = 0.017453292f * keys[k].mValue;
             }
         }
-        em->m1A0 /= 255.0f;
-        em->m194[0] /= 255.0f;
-        em->m194[1] /= 255.0f;
-        em->m194[2] /= 255.0f;
+        em->m194.a /= 255.0f;
+        em->m194.r /= 255.0f;
+        em->m194.g /= 255.0f;
+        em->m194.b /= 255.0f;
         em->m1E0 /= 255.0f;
-        em->m1D4[0] /= 255.0f;
-        em->m1D4[1] /= 255.0f;
-        em->m1D4[2] /= 255.0f;
+        em->m1D4 /= 255.0f;
+        em->m1D8 /= 255.0f;
+        em->m1DC /= 255.0f;
         em->m1C0 /= 255.0f;
-        em->m1B4[0] /= 255.0f;
-        em->m1B4[1] /= 255.0f;
-        em->m1B4[2] /= 255.0f;
+        em->m1B4 /= 255.0f;
+        em->m1B8 /= 255.0f;
+        em->m1BC /= 255.0f;
         for (unsigned int c = 3; c <= 6; c++) {
-            EffectKeyData_unk* keys = res->mEmitterCurves[i][c].mKeys;
-            unsigned int n = res->mEmitterCurves[i][c].mCount;
+            EffectKey_unk* keys = res->mEmitters[i].mCurves[c].mKeys;
+            unsigned int n = res->mEmitters[i].mCurves[c].mCount;
             for (unsigned int k = 0; k < n; k++) {
                 keys[k].mValue /= 255.0f;
             }
@@ -181,43 +111,43 @@ extern "C" void fn_80238808(EffectResData_unk* res) {
 }
 
 // inferred: the channels of the emitters left at their default values (old versions compute them)
-extern "C" void fn_80238CA0(EffectFileHeader_unk* header, EffectResData_unk* res) {
+extern "C" void fn_80238CA0(EffectFileHeader_unk* header, EffectAnimData_unk* res) {
     if (header->mVersion <= 0x23) {
-        res->m30 = new ((MemoryTag)7, "", "", 0) unsigned int[res->mCount];
+        res->mLocked = new ((MemoryTag)7, "", "", 0) unsigned int[res->mCount];
         for (unsigned int i = 0; i < res->mCount; i++) {
-            EffectEmitterData_unk* em = &res->mEmitters[i];
-            res->m30[i] = 0;
-            if ((res->mEmitterFlags[i] & 1) != 1 && 0.0f == em->mBC[0] && 0.0f == em->mBC[1] && 0.0f == em->mBC[2] &&
-                1.0f == em->mC8[0] && 1.0f == em->mC8[1] && 1.0f == em->mC8[2]) {
-                res->m30[i] |= 1;
+            EffectParam_unk* em = &res->mParams[i];
+            res->mLocked[i] = 0;
+            if ((res->mAnimFlags[i] & 1) != 1 && 0.0f == em->mBC.x && 0.0f == em->mBC.y && 0.0f == em->mBC.z &&
+                1.0f == em->mC8.x && 1.0f == em->mC8.y && 1.0f == em->mC8.z) {
+                res->mLocked[i] |= 1;
             }
-            if ((res->mEmitterFlags[i] & 2) != 2 && 0.0f == em->mF8[0] && 0.0f == em->mF8[1] && 0.0f == em->mF8[2] &&
-                1.0f == em->m104[0] && 1.0f == em->m104[1] && 1.0f == em->m104[2]) {
-                res->m30[i] |= 2;
+            if ((res->mAnimFlags[i] & 2) != 2 && 0.0f == em->mF8 && 0.0f == em->mFC && 0.0f == em->m100 &&
+                1.0f == em->m104.x && 1.0f == em->m104.y && 1.0f == em->m104.z) {
+                res->mLocked[i] |= 2;
             }
-            if ((res->mEmitterFlags[i] & 4) != 4 && 0.0f == em->m134[0] && 0.0f == em->m134[1] &&
-                0.0f == em->m134[2] && 1.0f == em->m140[0] && 1.0f == em->m140[1] && 1.0f == em->m140[2]) {
-                res->m30[i] |= 4;
+            if ((res->mAnimFlags[i] & 4) != 4 && 0.0f == em->m134 && 0.0f == em->m138 &&
+                0.0f == em->m13C && 1.0f == em->m140 && 1.0f == em->m144 && 1.0f == em->m148) {
+                res->mLocked[i] |= 4;
             }
-            if ((res->mEmitterFlags[i] & 8) != 8 && em->m240 == 0 && 0.0f == em->m170[0] && 0.0f == em->m170[1] &&
-                0.0f == em->m170[2] && 1.0f == em->m17C[0] && 1.0f == em->m17C[1] && 1.0f == em->m17C[2]) {
-                res->m30[i] |= 8;
+            if ((res->mAnimFlags[i] & 8) != 8 && em->m240 == 0 && 0.0f == em->m170 && 0.0f == em->m174 &&
+                0.0f == em->m178 && 1.0f == em->m17C && 1.0f == em->m180 && 1.0f == em->m184) {
+                res->mLocked[i] |= 8;
             }
-            if ((res->mEmitterFlags[i] & 0x10) != 0x10 && 0.0f == em->m1B4[0] && 0.0f == em->m1B4[1] &&
-                0.0f == em->m1B4[2] && 0.0f == em->m1C0 && 1.0f == em->m1C4[0] && 1.0f == em->m1C4[1] &&
-                1.0f == em->m1C4[2] && 1.0f == em->m1C4[3]) {
-                res->m30[i] |= 0x10;
+            if ((res->mAnimFlags[i] & 0x10) != 0x10 && 0.0f == em->m1B4 && 0.0f == em->m1B8 &&
+                0.0f == em->m1BC && 0.0f == em->m1C0 && 1.0f == em->m1C4 && 1.0f == em->m1C8 &&
+                1.0f == em->m1CC && 1.0f == em->m1D0) {
+                res->mLocked[i] |= 0x10;
             }
-            if ((res->mEmitterFlags[i] & 0x40) != 0x40 && 0.0f == em->m1EC && 1.0f == em->m1F0) {
-                res->m30[i] |= 0x20;
+            if ((res->mAnimFlags[i] & 0x40) != 0x40 && 0.0f == em->m1EC && 1.0f == em->m1F0) {
+                res->mLocked[i] |= 0x20;
             }
-            if ((res->mEmitterFlags[i] & 0x80) != 0x80 && 0.0f == em->m210[0] && 0.0f == em->m210[1] &&
-                0.0f == em->m210[2] && 1.0f == em->m21C[0] && 1.0f == em->m21C[1] && 1.0f == em->m21C[2]) {
-                res->m30[i] |= 0x40;
+            if ((res->mAnimFlags[i] & 0x80) != 0x80 && 0.0f == em->m210 && 0.0f == em->m214 &&
+                0.0f == em->m218 && 1.0f == em->m21C && 1.0f == em->m220 && 1.0f == em->m224) {
+                res->mLocked[i] |= 0x40;
             }
         }
     } else {
-        res->m30 = (unsigned int*)header->m40;
+        res->mLocked = (unsigned int*)header->m40;
     }
 }
 
@@ -246,7 +176,7 @@ static inline void Relocate2_unk(unsigned int& a, unsigned int& b, void* base) {
 }
 
 // inferred: builds the resource from the loaded file; 0 for unsupported versions
-extern "C" int fn_80239030(EffectFileHeader_unk* header, EffectResData_unk* res) {
+extern "C" int fn_80239030(EffectFileHeader_unk* header, EffectAnimData_unk* res) {
     fn_802371BC((unsigned char*)header, sHeaderDesc);
     if (header->mVersion < 0x22) {
         return 0;
@@ -255,9 +185,9 @@ extern "C" int fn_80239030(EffectFileHeader_unk* header, EffectResData_unk* res)
         lbl_8087EEB8->fn_800697D8("old eff version!");
     }
     res->mVersion = header->mVersion;
-    unsigned char* textures = (unsigned char*)(header->mTextures + (unsigned int)header);
-    EffectEmitterData_unk* emitters = (EffectEmitterData_unk*)(header->mEmitters + (unsigned int)header);
-    unsigned char* defs = (unsigned char*)(header->mDefs + (unsigned int)header);
+    EffectFileEntry_unk* textures = (EffectFileEntry_unk*)(header->mTextures + (unsigned int)header);
+    EffectParam_unk* emitters = (EffectParam_unk*)(header->mEmitters + (unsigned int)header);
+    EffectDef_unk* defs = (EffectDef_unk*)(header->mDefs + (unsigned int)header);
     header->mEmitterFlags += (unsigned int)header;
     header->mEmitterCurves += (unsigned int)header;
     header->mEmitterEnabled += (unsigned int)header;
@@ -267,40 +197,40 @@ extern "C" int fn_80239030(EffectFileHeader_unk* header, EffectResData_unk* res)
     if (res->mVersion > 0x23) {
         Relocate2_unk(header->m40, header->m44, header);
     }
-    res->mEmitters = emitters;
+    res->mParams = emitters;
     for (unsigned int i = 0; i < header->mCount; i++) {
-        fn_802371BC((unsigned char*)&res->mEmitters[i], sEmitterDesc);
+        fn_802371BC((unsigned char*)&res->mParams[i], sEmitterDesc);
     }
     res->mCount = header->mCount;
-    res->mTextures = textures;
+    res->mEntries = textures;
     for (unsigned int i = 0; i < header->mTextureCount; i++) {
-        fn_802371BC(res->mTextures + i * 0x138, sTextureDesc);
+        fn_802371BC((unsigned char*)&res->mEntries[i], sTextureDesc);
         if (header->mVersion <= 0x22) {
-            res->mTextures[i * 0x138 + 0x80] = 0;
+            res->mEntries[i].mTexture[0] = 0;
         }
     }
-    res->mTextureCount = header->mTextureCount;
+    res->mNumEntries = header->mTextureCount;
     res->mDefs = defs;
     for (unsigned int i = 0; i < header->mDefCount; i++) {
-        fn_802371BC(res->mDefs + i * 0x110, sDefDesc);
+        fn_802371BC((unsigned char*)&res->mDefs[i], sDefDesc);
     }
-    res->mDefCount = header->mDefCount;
-    res->mEmitterFlags = (unsigned int*)header->mEmitterFlags;
+    res->mParticleDefCount = header->mDefCount;
+    res->mAnimFlags = (unsigned int*)header->mEmitterFlags;
     for (unsigned int i = 0; i < res->mCount; i++) {
-        fn_802371BC((unsigned char*)&res->mEmitterFlags[i], sWordDesc);
+        fn_802371BC((unsigned char*)&res->mAnimFlags[i], sWordDesc);
     }
     if (res->mVersion <= 0x23) {
-        EffectCurveData_unk* curve;
+        EffectCurve_unk* curve;
         unsigned int* src = (unsigned int*)header->mEmitterCurves;
-        res->mEmitterCurves = new ((MemoryTag)7, "", "", 0) EffectCurveData_unk[res->mCount][22];
+        res->mEmitters = new ((MemoryTag)7, "", "", 0) EffectEmitterCurves_unk[res->mCount];
         for (unsigned int i = 0; i < res->mCount; i++) {
             for (int c = 0; c < 22; c++) {
                 unsigned int n = *src;
-                curve = &res->mEmitterCurves[i][c];
+                curve = &res->mEmitters[i].mCurves[c];
                 curve->mCount = SWAPB_UNK(n);
                 src++;
-                curve->mKeys = new ((MemoryTag)7, "", "", 0) EffectKeyData_unk[curve->mCount];
-                memcpy(curve->mKeys, src, curve->mCount * sizeof(EffectKeyData_unk));
+                curve->mKeys = new ((MemoryTag)7, "", "", 0) EffectKey_unk[curve->mCount];
+                memcpy(curve->mKeys, src, curve->mCount * sizeof(EffectKey_unk));
                 for (unsigned int k = 0; k < curve->mCount; k++) {
                     fn_802371BC((unsigned char*)&curve->mKeys[k], sKeyDesc);
                 }
@@ -308,14 +238,14 @@ extern "C" int fn_80239030(EffectFileHeader_unk* header, EffectResData_unk* res)
             }
         }
     } else {
-        EffectCurveData_unk* curve;
-        res->mEmitterCurves = (EffectCurveData_unk(*)[22])header->mEmitterCurves;
+        EffectCurve_unk* curve;
+        res->mEmitters = (EffectEmitterCurves_unk*)header->mEmitterCurves;
         for (unsigned int i = 0; i < res->mCount; i++) {
             for (int c = 0; c < 22; c++) {
-                curve = &res->mEmitterCurves[i][c];
+                curve = &res->mEmitters[i].mCurves[c];
                 SwapStore_unk(&curve->mCount);
                 Sp_unk((unsigned int*)&curve->mKeys);
-                curve->mKeys = (EffectKeyData_unk*)((unsigned int)curve->mKeys + (unsigned int)header);
+                curve->mKeys = (EffectKey_unk*)((unsigned int)curve->mKeys + (unsigned int)header);
                 for (unsigned int k = 0; k < curve->mCount; k++) {
                     fn_802371BC((unsigned char*)&curve->mKeys[k], sKeyDesc);
                 }
@@ -323,21 +253,21 @@ extern "C" int fn_80239030(EffectFileHeader_unk* header, EffectResData_unk* res)
         }
     }
     res->mDefFlags = (unsigned int*)header->mDefFlags;
-    for (unsigned int i = 0; i < res->mDefCount; i++) {
+    for (unsigned int i = 0; i < res->mParticleDefCount; i++) {
         fn_802371BC((unsigned char*)&res->mDefFlags[i], sWordDesc);
     }
     if (res->mVersion <= 0x23) {
-        EffectCurveData_unk* curve;
+        EffectCurve_unk* curve;
         unsigned int* src = (unsigned int*)header->mDefCurves;
-        res->mDefCurves = new ((MemoryTag)7, "", "", 0) EffectCurveData_unk[res->mDefCount][13];
-        for (unsigned int i = 0; i < res->mDefCount; i++) {
+        res->mCurves = new ((MemoryTag)7, "", "", 0) EffectCurves_unk[res->mParticleDefCount];
+        for (unsigned int i = 0; i < res->mParticleDefCount; i++) {
             for (int c = 0; c < 13; c++) {
                 unsigned int n = *src;
-                curve = &res->mDefCurves[i][c];
+                curve = &res->mCurves[i].mChannels[c];
                 curve->mCount = SWAPB_UNK(n);
                 src++;
-                curve->mKeys = new ((MemoryTag)7, "", "", 0) EffectKeyData_unk[curve->mCount];
-                memcpy(curve->mKeys, src, curve->mCount * sizeof(EffectKeyData_unk));
+                curve->mKeys = new ((MemoryTag)7, "", "", 0) EffectKey_unk[curve->mCount];
+                memcpy(curve->mKeys, src, curve->mCount * sizeof(EffectKey_unk));
                 for (unsigned int k = 0; k < curve->mCount; k++) {
                     fn_802371BC((unsigned char*)&curve->mKeys[k], sKeyDesc);
                 }
@@ -345,32 +275,32 @@ extern "C" int fn_80239030(EffectFileHeader_unk* header, EffectResData_unk* res)
             }
         }
     } else {
-        EffectCurveData_unk* curve;
-        res->mDefCurves = (EffectCurveData_unk(*)[13])header->mDefCurves;
-        for (unsigned int i = 0; i < res->mDefCount; i++) {
+        EffectCurve_unk* curve;
+        res->mCurves = (EffectCurves_unk*)header->mDefCurves;
+        for (unsigned int i = 0; i < res->mParticleDefCount; i++) {
             for (int c = 0; c < 13; c++) {
-                curve = &res->mDefCurves[i][c];
+                curve = &res->mCurves[i].mChannels[c];
                 SwapStore_unk(&curve->mCount);
                 Sp_unk((unsigned int*)&curve->mKeys);
-                curve->mKeys = (EffectKeyData_unk*)((unsigned int)curve->mKeys + (unsigned int)header);
+                curve->mKeys = (EffectKey_unk*)((unsigned int)curve->mKeys + (unsigned int)header);
                 for (unsigned int k = 0; k < curve->mCount; k++) {
                     fn_802371BC((unsigned char*)&curve->mKeys[k], sKeyDesc);
                 }
             }
         }
     }
-    res->mEmitterEnabled = (int*)header->mEmitterEnabled;
-    res->mDefEnabled = (int*)header->mDefEnabled;
+    res->mEmitterOn = (int*)header->mEmitterEnabled;
+    res->mParticleOn = (int*)header->mDefEnabled;
     for (unsigned int i = 0; i < res->mCount; i++) {
-        res->mEmitterEnabled[i] = ((int*)header->mEmitterEnabled)[i] != 0;
+        res->mEmitterOn[i] = ((int*)header->mEmitterEnabled)[i] != 0;
     }
-    for (unsigned int i = 0; i < res->mDefCount; i++) {
-        res->mDefEnabled[i] = ((int*)header->mDefEnabled)[i] != 0;
+    for (unsigned int i = 0; i < res->mParticleDefCount; i++) {
+        res->mParticleOn[i] = ((int*)header->mDefEnabled)[i] != 0;
     }
     if (res->mVersion <= 0x23) {
-        res->m34 = new ((MemoryTag)7, "", "", 0) unsigned int[res->mTextureCount];
+        res->mResources = new ((MemoryTag)7, "", "", 0) void*[res->mNumEntries];
     } else {
-        res->m34 = (unsigned int*)header->m44;
+        res->mResources = (void**)header->m44;
     }
     res->mLength = fn_802386FC(res, 0);
     fn_80238808(res);
@@ -379,24 +309,24 @@ extern "C" int fn_80239030(EffectFileHeader_unk* header, EffectResData_unk* res)
 }
 
 // inferred: releases what fn_80239030 allocated for old versions
-extern "C" void fn_802396A0(EffectResData_unk* res) {
+extern "C" void fn_802396A0(EffectAnimData_unk* res) {
     if (res->mVersion <= 0x23) {
         for (unsigned int i = 0; i < res->mCount; i++) {
             for (unsigned int c = 0; c < 22; c++) {
-                delete[] res->mEmitterCurves[i][c].mKeys;
+                delete[] res->mEmitters[i].mCurves[c].mKeys;
             }
         }
-        delete[] res->mEmitterCurves;
-        for (unsigned int i = 0; i < res->mDefCount; i++) {
+        delete[] res->mEmitters;
+        for (unsigned int i = 0; i < res->mParticleDefCount; i++) {
             for (unsigned int c = 0; c < 13; c++) {
-                delete[] res->mDefCurves[i][c].mKeys;
+                delete[] res->mCurves[i].mChannels[c].mKeys;
             }
         }
-        delete[] res->mDefCurves;
-        if (res->m30 != 0) {
-            delete[] res->m30;
+        delete[] res->mCurves;
+        if (res->mLocked != 0) {
+            delete[] res->mLocked;
         }
-        delete[] res->m34;
+        delete[] res->mResources;
     }
 }
 

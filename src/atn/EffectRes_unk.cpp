@@ -1,14 +1,9 @@
+#include "atn/EffectRes_unk.h"
 #include "math/Vec.h"
 #include "atn/EffectSystem_unk.h"
 
 // Effect resources and their particles: intrusive lists of nodes, key-frame curves of the
 // particle definitions and the update of the particles. Name of the file invented.
-
-// inferred: node of the intrusive lists of the effect system (pools of particles and emitters)
-struct EffectNode_unk {
-    EffectNode_unk* mPrev;
-    EffectNode_unk* mNext;
-};
 
 // inferred: links `count` nodes of `stride` bytes of `buffer` into the free list; the used list
 // starts empty
@@ -134,31 +129,6 @@ extern "C" EffectNode_unk* fn_80237C88(EffectNode_unk** from, EffectNode_unk** t
     Unlink_unk(from, node);
     return fn_80237B20(to, node, 0);
 }
-
-// inferred: curves of a particle definition (0x68 bytes): position x/y/z, alpha, ?, color r/g/b/a...
-struct EffectCurves_unk {
-    EffectCurve_unk mChannels[13];
-};
-
-// inferred: color of a particle
-// inferred: particle definition of a resource (0x110 bytes, fields named by use)
-struct EffectDef_unk {
-    unsigned char m00[0x24];
-    unsigned int mFlags;       // 0x24: 0x80000 negates the color
-    unsigned char m28[0x2C - 0x28];
-    int mStart;                // 0x2C
-    float mPos0[3];            // 0x30
-    float mAlpha0;             // 0x3C
-    unsigned char m40[4];
-    float mColor0[4];          // 0x44
-    unsigned char m54[0x9C - 0x54];
-    int mEnd;                  // 0x9C
-    float mPos1[3];            // 0xA0
-    float mAlpha1;             // 0xAC
-    unsigned char mB0[4];
-    float mColor1[4];          // 0xB4
-    unsigned char mC4[0x110 - 0xC4];
-};
 
 // inferred: value of a curve at `t`; `scale` multiplies by (1 + add), else adds `add`
 // inferred: same form as fn_8023329C (keys and count through the whole expression; the current key
@@ -341,14 +311,13 @@ void EffectParticle_unk::fn_80238560() {
     mFlags = 0;
 }
 
-extern "C" void fn_8022C9C8(int* ctrl, atn::Matrix3x4* base, atn::Matrix3x4* out, atn::Vector3* trans, int arg);
 
 // codegen: the original writes a fourth row that Matrix3x4 does not have (bug of the game: the three stores land on
 // the next stack slots, one of them the saved r28)
 void EffectParticle_unk::fn_80238588(atn::Vector3* pos, float* alpha, EffectColor_unk* color) {
     atn::Matrix3x4 mtx;
     atn::Vector3 trans;
-    fn_8022C9C8(&m38, &mMtx, &mtx, &trans, 0);
+    fn_8022C9C8(&m38, &mMtx, mtx.m[0], &trans, 0);
     mtx.m[3][0] = mtx.m[3][1] = mtx.m[3][2] = 0.0f;
     PSMTXMultVec(mtx.m, pos, pos);
     *pos += trans;
@@ -368,7 +337,7 @@ void EffectParticle_unk::fn_80238588(atn::Vector3* pos, float* alpha, EffectColo
 extern "C" unsigned int fn_802386FC(EffectAnimData_unk* res, int frames) {
     EffectParam_unk* em;
     unsigned int length = 0;
-    for (unsigned int i = 0; i < res->m00; i++) {
+    for (unsigned int i = 0; i < res->mCount; i++) {
         if (res->mEmitterOn[i] != 0) {
             em = &res->mParams[i];
             if (em->m54 <= 0 || em->m50 == 0) {
