@@ -19,14 +19,6 @@
 
 static const char* const sSe[] = {"SE_EVCOM_013", "SE_DGCOM_010"};
 
-// inferred: *this = *this * rot(axis, rad) (name invented)
-static inline void Rotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {
-    Mtx r;
-    Mtx t;
-    PSMTXRotRad(r, axis, rad);
-    PSMTXConcat(mtx.m, r, t);
-    __MtxCopy(mtx.m, t);
-}
 // inferred: rotation z, then y, then x (name invented)
 static inline void RotateZYX_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
     if (0.0f != rot.z) {

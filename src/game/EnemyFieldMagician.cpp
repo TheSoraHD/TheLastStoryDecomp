@@ -34,11 +34,6 @@ static inline ColliManager_unk* fn_801404F8() {
 // inferred: sounds of the field (raised, weakened, broken)
 static const char* const sFieldSounds[] = {"SE_SP007_001", "SE_SP007_002", "SE_SP007_003"};
 
-static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 m;
-    PSMTXConcat(a.m, b.m, m.m);
-    return m;
-}
 
 inline void EnemyFieldMagician::PlayFieldEffect_unk(int index) {
     atn::Vector3 pos(mPos);

@@ -1,16 +1,12 @@
 #ifndef GAME_MTXHELPERS_UNK_H
 #define GAME_MTXHELPERS_UNK_H
 
+#include "atn/Helpers_unk.h"
 #include "math/Vec.h"
 #include "sdk/mtx.h"
 
 // Small matrix and vector steps that the units of the game repeat (names invented). Static, so that the units that do
-// not use one of them emit nothing.
-
-// inferred: dot product
-static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECDotProduct(&a, &b);
-}
+// not use one of them emit nothing. The ones that the engine repeats too are in atn/Helpers_unk.h.
 
 // inferred: largest component
 static inline float Max3_unk(const atn::Vector3& v) {
@@ -24,31 +20,14 @@ static inline float ColumnLength_unk(const atn::Matrix3x4& m, int i) {
     return v.Length_unk();
 }
 
-// inferred: matrix of a yaw, of a scale, and product of two matrices
+// inferred: matrix of a yaw
 static inline atn::Matrix3x4 RotationY_unk(float angle) {
     atn::Matrix3x4 m;
     PSMTXRotRad(m.m, 'y', angle);
     return m;
 }
-static inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& v) {
-    atn::Matrix3x4 m;
-    PSMTXScale(m.m, v.x, v.y, v.z);
-    return m;
-}
-static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 m;
-    PSMTXConcat(a.m, b.m, m.m);
-    return m;
-}
 
-// inferred: turns a matrix around one of its axes, scales it, and turns a vector by a yaw
-static inline void Rotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {
-    Mtx r;
-    Mtx t;
-    PSMTXRotRad(r, axis, rad);
-    PSMTXConcat(mtx.m, r, t);
-    __MtxCopy(mtx.m, t);
-}
+// inferred: scales a matrix, and turns a vector by a yaw
 static inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 m;
