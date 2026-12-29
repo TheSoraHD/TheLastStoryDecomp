@@ -116,14 +116,7 @@ MpRewardRow_unk* MpRewardTable_unk::fn_8050652C(int id) {
     return 0;
 }
 
-// inferred: pair of values of a reward row (both > 0 when set)
-struct MpRewardPair_unk {
-    int m00;
-    int m04;
-    int m08;
-};
-
-extern "C" int fn_80506C10(atn::FixedArray_unk<int, 16>* out, MpRewardPair_unk* pairs);
+extern "C" int fn_80506C10(atn::FixedArray_unk<int, 16>* out, MpRewardRow_unk* row);
 extern "C" bool fn_80206B9C(int id); // inferred: the item is a weapon (its upgrades follow its code)
 
 #include "MP/Manager2.h"
@@ -165,7 +158,7 @@ int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
         MpRewardRow_unk* row = fn_8050652C(this->mPvp[pvp].mData[0]);
         while (row != 0) {
             atn::FixedArray_unk<int, 16> out;
-            fn_80506C10(&out, (MpRewardPair_unk*)row);
+            fn_80506C10(&out, row);
             for (unsigned int j = 0; j < out.size(); j++) {
                 if (save != 0 && CountItem_unk(save, out.mData[j], 4) <= 0) {
                     return out.mData[j];
@@ -192,7 +185,7 @@ int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
         MpRewardRow_unk* row = fn_8050652C(this->mRaid[raid].mData[0]);
         while (row != 0) {
             atn::FixedArray_unk<int, 16> out;
-            fn_80506C10(&out, (MpRewardPair_unk*)row);
+            fn_80506C10(&out, row);
             for (unsigned int j = 0; j < out.size(); j++) {
                 if (save != 0 && CountItem_unk(save, out.mData[j], 4) <= 0) {
                     return out.mData[j];
@@ -239,31 +232,18 @@ int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
     return 0;
 }
 
-// inferred: shuffles the values of the 16 rows of `pairs` (fields +4/+8, stopping at the first one
-// that is not positive) into `out`; returns 0 if there were none.
-extern "C" int fn_80506C10(atn::FixedArray_unk<int, 16>* out, MpRewardPair_unk* pairs) {
+// inferred: shuffles the ids of a reward row (up to 16, stopping at the first one that is not
+// positive) into `out`; returns 0 if there were none.
+extern "C" int fn_80506C10(atn::FixedArray_unk<int, 16>* out, MpRewardRow_unk* row) {
     atn::FixedArray_unk<int, 16> values;
-    // codegen: nobody reads `last` (name invented): the original keeps a counter that it never reads (r7: li at
-    // 0x80506C1C, addi at 0x80506CB4) in a loop that runs on the count register and is not unrolled
-    int last[2] = {0};
-    for (int i = 0; i < 16; ++i) {
-        const int& first = pairs->m04;
-        if (first <= 0) {
+    for (int k = 0; k < 32; k++) {
+        const int& id = row->GetId_unk(k);
+        if (id <= 0) {
             break;
         }
         if (values.size() < 16) {
-            values.push_back(first);
+            values.push_back(id);
         }
-        const int& second = pairs->m08;
-        if (second <= 0) {
-            break;
-        }
-        if (values.size() < 16) {
-            values.push_back(second);
-        }
-        pairs = (MpRewardPair_unk*)((char*)pairs + 8);
-        last[0] = i;
-        last[0]++;
     }
     if (values.size() == 0) {
         return 0;
