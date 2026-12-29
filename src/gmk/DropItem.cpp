@@ -57,7 +57,6 @@ extern "C" int fn_80051BC4(const DropSegment_unk* seg, const DropCapsule_unk* ca
 #include "db/EquipParam_unk.h"
 // inferred: items
 extern "C" int fn_80444EFC(CharaTask* chara);
-extern "C" int fn_8040B394(int item);
 
 
 // inferred: sound of the pick up and pane of the prompt position

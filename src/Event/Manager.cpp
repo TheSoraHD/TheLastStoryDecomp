@@ -333,8 +333,7 @@ inline void __vec_split_unk<Event::Curve_unk>::__append_copies_unk(unsigned int 
 float lbl_8087E088 = 0.05f;
 float lbl_8087E08C = -0.6f;
 extern "C" atn::Vec2_unk lbl_807C7028;    // inferred: zero 2D vector
-extern "C" void fn_8054E574();               // inferred: creates the action processors (Event/ActionActorBehavior.cpp)
-extern "C" void fn_8054F380();               // inferred: deletes the action processors (Event/ActionActorBehavior.cpp)
+#include "Event/ActionProcessors_unk.h"
 extern "C" void fn_800D94F8(atn::Task* parent); // inferred: creates the screen capture fade
 extern "C" std::string fn_800DC980(const char* format, ...); // inferred: formatted string
 extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group (atn/Se_unk.cpp)

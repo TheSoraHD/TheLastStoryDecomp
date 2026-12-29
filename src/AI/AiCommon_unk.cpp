@@ -18,8 +18,8 @@
 #include <stdlib.h>
 #include "game/DamageCalc_unk.h"
 #include "game/PlayerManager.h"
+#include "db/HairBackControl_unk.h"
 
-extern "C" int fn_802180A8(const char* name);        // inferred: motion id from its name
 
 // inferred: current character and its link with 16 known characters (set by AI/AiUtil_unk)
 extern "C" CharaTask* lbl_8087EE60;

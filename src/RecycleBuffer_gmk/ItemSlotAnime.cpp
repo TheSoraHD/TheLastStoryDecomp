@@ -24,8 +24,9 @@
 #include "atn/SoundRef.h"
 #include "game/PlayerManager.h"
 #include "db/ItemRare_unk.h"
+#include <stdlib.h>
+#include "gmk/DropItem.h"
 
-extern "C" int fn_8040B394(int item); // inferred: kind of an item (gmk/DropItem.cpp)
 
 
 // inferred: entry of RecycleBuffer (0x84 bytes; empty destructor 0x8044E158, cleared by 0x8044E198); names
@@ -1085,7 +1086,6 @@ extern "C" int fn_80450B84(int table, int item, int arg) {
 }
 
 #include "db/EquipParam_unk.h"
-extern "C" int rand();
 
 // inferred: writes in `text` the name of the item drawn for the current step: from the treasure
 // table m28 (weighted by the rates, through the cache), else a random weapon, equipment or item of

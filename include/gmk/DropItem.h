@@ -91,5 +91,6 @@ public:
 
 // inferred: factory of gmk::DropItem (also called by GimmickManager)
 extern "C" GimmickCommon* fn_804093B4(atn::Task* parent, int id, int arg);
+extern "C" int fn_8040B394(int item); // inferred: kind of an item
 
 #endif
