@@ -29,7 +29,6 @@
 #include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-struct HomingParam_unk;
 
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 #include "math/Color4f_unk.h"

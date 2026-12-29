@@ -45,7 +45,6 @@ inline float GameConfig_unk::fn_802F0998() const {
     return -98.1f / (float)(m030 * m030);
 }
 
-struct Pad_unk;
 // inferred: tutorial message request (as DropTutorial_unk of gmk/DropItem.cpp); only set while none is shown
 // inferred: requests a tutorial message unless one is shown (name invented)
 inline void ShowTutorial_unk(int a, int b) {
@@ -252,11 +251,11 @@ int Em306GurgBeast::vf10C(HitMsg_unk* msg) {
     if (m1548 != 0) {
         if (m14E8 != 0) {
             msg->m04 = m14E8;
-            ((Rider_unk*)m14E8)->vf3C(msg, 1);
+            (m14E8)->vf3C(msg, 1);
             m1558--;
         } else if (m152C != 0) {
             msg->m04 = m152C;
-            ((Rider_unk*)m152C)->vf3C(msg, 1);
+            (m152C)->vf3C(msg, 1);
             if (m154C != 0) {
                 m1554--;
             }

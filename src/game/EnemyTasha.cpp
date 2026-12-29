@@ -238,7 +238,7 @@ void EnemyTasha::vf10() {
         m54C &= ~0x2000;
     }
     if (mC58.mC0 == 0) {
-        CharaTask* leader = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
+        CharaTask* leader = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
         if (leader != 0 && leader->m55C == 5) {
             fn_805A4A1C(&m1664, 0);
             fn_805A4A1C(&m166C, 0);
@@ -279,7 +279,7 @@ void EnemyTasha::vf10() {
         mRot.y = atn::WrapAngle_unk(y);
         m1545 = 0;
     }
-    CharaTask* leader = (CharaTask*)lbl_8087F8A0->mHead;
+    CharaTask* leader = lbl_8087F8A0->mHead;
     mC58.mC4 = leader;
     m14EC = leader;
     if (IsHaste_unk()) {
@@ -448,7 +448,7 @@ void EnemyTasha::vf40(HitMsg_unk* msg) {
 }
 
 void EnemyTasha::fn_80357330() {
-    CharaTask* leader = (CharaTask*)lbl_8087F8A0->mHead;
+    CharaTask* leader = lbl_8087F8A0->mHead;
     mC58.mC4 = leader;
     m14EC = leader;
 }

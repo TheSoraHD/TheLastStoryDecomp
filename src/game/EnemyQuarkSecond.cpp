@@ -301,7 +301,7 @@ void EnemyQuarkSecond::vf10() {
                 fn_800F7FA8(fn_800F7FA0(), &m1680, 0);
                 fn_8026607C(fn_800F7FA0(), &m1680, &mMotion, 1);
                 (fn_800F7FA0())->fn_8023A108(&m1680, 0, 6);
-                ((atn::EffectManager*)fn_800F7FA0())->fn_8023A254(&m1680, 0, 0.5f);
+                (fn_800F7FA0())->fn_8023A254(&m1680, 0, 0.5f);
             }
             mMotion.SetMotionSpeed(0, 0.5f);
             fn_8016E4C4(1);
@@ -1057,7 +1057,7 @@ void EnemyQuarkSecond::fn_8033DB8C() {
             BattleTask* mgr = lbl_8087F048;
             mgr->fn_800FAB80(this, m14CC, mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
             FixedArray_unk<CharaTask*, 32> targets;
-            for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
+            for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
                 if (IsBurstTarget_unk(p) && !p->IsFlag54C_unk(0x2000) && !fn_8016F3D0(p, 1) &&
                     p->mC58.mC0 != 0) {
                     targets.PushBack_unk(p);
@@ -1423,7 +1423,7 @@ void EnemyQuarkSecond::fn_8033F7FC() {
         float scale = rate * (sGrowTo_unk - sGrowFrom_unk) + sGrowFrom_unk;
         if (frame >= 35.0f) {
             scale = (frame - 35.0f) / 35.0f * (sShrinkTo_unk - sShrinkFrom_unk) + sShrinkFrom_unk;
-            for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
+            for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
                 for (int i = 0; i < 3; i++) {
                     atn::Vector3 target = p->mPos;
                     target += atn::Vector3(QuarkRand_unk(40.0f, -20.0f), QuarkRand_unk(40.0f, -20.0f),
@@ -1680,7 +1680,7 @@ void EnemyQuarkSecond::fn_803412AC() {
             mgr->fn_800FAB80(Leader_unk(), fn_80219E6C(0x780), mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
             fn_80232B7C(&m168C, 0);
             PlayEffect_unk(&m168C, &mMotion);
-            ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254(&m168C, 0, 0.5f);
+            (lbl_8087F3C0)->fn_8023A254(&m168C, 0, 0.5f);
             fn_800C31F4("SE_DG040_106", 0, -1, 1.0f);
         }
     } else if ((unsigned int)(m14B4 - 1) <= 1) { // inferred: range test (steps 1 and 2)

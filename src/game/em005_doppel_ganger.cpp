@@ -35,15 +35,12 @@ extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 #include "math/Color4f_unk.h"
 
-
-
 // inferred: PlayEffectB_unk with the manager as a parameter (loaded before the other arguments)
 static inline void PlayEffectMB_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
     PlayEffect_unk(lbl_8087F3C0, efp, model);
 }
 
 #include "chr/ControlAttackBase.h" // inferred: the running controls (guard counter 10, attack setup 12)
-extern "C" int lbl_8087F3D8; // inferred: cleared by vf14 (file static)
 int lbl_8087F3D8; // .sbss of this unit
 
 // inferred: offsets of the hit sphere (static constructors at 0x80254530)

@@ -26,7 +26,6 @@ extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
 
-class BattleTask;
 #include "game/GameConfig_unk.h"
 extern "C" GameConfig_unk* fn_800F52F8();
 BattleTask* fn_8013A194();

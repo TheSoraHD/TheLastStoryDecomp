@@ -10,7 +10,6 @@
 #include <stdlib.h>
 
 // inferred: bullets (as in gmk/LandMine.cpp)
-class BattleTask;
 
 // inferred: frame time (name invented)
 static inline float GetFrameTime_unk() {

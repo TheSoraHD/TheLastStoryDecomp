@@ -351,7 +351,7 @@ void AIManager::vf14() {
             dh->fn_800616C0(x0, y, z - 1.0f, size, size, "AI", 0xD0FFFFAA, 0.0f, 1, 1, 0);
             if (res != 0) {
                 // inferred: the name of the AI script follows the id
-                sprintf(buf, "%04d_%02d (%s)\0", res->m04 / 100, res->m04 % 100, (const char*)res->m08_unk);
+                sprintf(buf, "%04d_%02d (%s)\0", res->m04 / 100, res->m04 % 100, res->m08_unk);
                 dh->fn_800616C0(v0, y, z - 1.0f, size, size, buf, 0xD0FFFFFF, 0.0f, 1, 1, 0);
             }
             y += step;
@@ -470,7 +470,7 @@ void AIManager::vf14() {
             dh->fn_800616C0(v0, y, z - 1.0f, size, size, buf, 0xD0FFFFFF, 0.0f, 1, 1, 0);
             y += step;
             dh->fn_800616C0(x0, y, z - 1.0f, size, size, "Comment", 0xD0FFFFAA, 0.0f, 1, 1, 0);
-            sprintf(buf, "%s\0", (const char*)ai->m1B0);
+            sprintf(buf, "%s\0", ai->m1B0);
             dh->fn_800616C0(v0, y, z - 1.0f, size, size, buf, 0xD0FFFFFF, 0.0f, 1, 1, 0);
 
             if (ai->m0C.mDestPoint > 0 && ai->m0C.mDestPoint <= scene->m74) {

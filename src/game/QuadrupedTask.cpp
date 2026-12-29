@@ -271,14 +271,14 @@ int QuadrupedTask::fn_80567424(CharaTask* target) {
     if (table == 0) {
         return 0;
     }
-    CharaTask* other = (CharaTask*)ai.mC4;
+    CharaTask* other = ai.mC4;
     short mode = ai.mMode;
     if (other != 0) {
         atn::Vector3 d = target->mPos - other->mPos;
         d.Length_unk();
     }
     if (target->mC58.m00 == 0) {
-        walker.mDestPoint = ((GameScene*)table)->fn_803C1560(&target->mPos, target->fn_80179D44(), 0, 0, 1, -1.0f);
+        walker.mDestPoint = (table)->fn_803C1560(&target->mPos, target->fn_80179D44(), 0, 0, 1, -1.0f);
     }
     if (target->mC58.mC0 >= 1) {
         if (target->mC58.mDone_unk) {

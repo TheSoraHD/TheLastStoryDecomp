@@ -37,7 +37,6 @@
 #include "game/StartMotion_unk.h"
 // inferred: multiplayer session (lbl_8087F610, as in game/Em204MulueMp.cpp)
 namespace MP {
-struct Manager2; // MP/Manager2.h
 }
 
 // inferred: damage spheres of the body (table lbl_80746964; names invented)

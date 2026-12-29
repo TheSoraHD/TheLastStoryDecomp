@@ -19,7 +19,6 @@
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 #include "math/Color4f_unk.h"
 // inferred: effect manager methods (as in game/CharaTask.cpp)
-class BattleTask;
 BattleTask* fn_8013A194();
 extern "C" void fn_802F0964(BattleTask* mgr, CharaTask* owner, HitInfo_unk* bullet, int id, float f, int time,
                             int c); // inferred: fires a bullet (weak copy, game/Em306GurgBeast.cpp)
@@ -357,7 +356,7 @@ void Em312DarkServant::vf104() {
     switch (m58C) {
     case 6:
         if (m55C == 2 && vfF8()) {
-            if (*(int*)&m14E0 >= *(int*)&m157C) {
+            if (*&m14E0 >= *&m157C) {
                 vf100(13);
             } else if (m14D4 != 0 && ServantHpRatio_unk(m14D4) < 0.5f) {
                 vf100(7);
@@ -368,7 +367,7 @@ void Em312DarkServant::vf104() {
         vf108();
         break;
     case 7: {
-        if (*(int*)&m14E0 >= *(int*)&m157C) {
+        if (*&m14E0 >= *&m157C) {
             vf100(13);
             break;
         }
@@ -388,7 +387,7 @@ void Em312DarkServant::vf104() {
         break;
     }
     case 8: {
-        if (*(int*)&m14E0 >= *(int*)&m157C) {
+        if (*&m14E0 >= *&m157C) {
             vf100(13);
             break;
         }

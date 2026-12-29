@@ -1523,7 +1523,6 @@ atn::Vector3 Em403WarLion::fn_8032A894(int id, int* next) {
 // inline code (C names because gmk/CharaPathMove.cpp, game/PathData_unk.cpp, Event/Manager.cpp,
 // Event/ActionActorPosition.cpp, gmk/WindyItem.cpp and game/LastCocoonQuadruped.cpp call them); defined
 // at the end of this file in the order of the DOL.
-extern "C" void fn_8032AF90(WarLionPath_unk* path, std::vector<atn::Vector3>* pts); // inferred: builds the path
 extern "C" void fn_8032B7F0(WarLionPath_unk* path, const float* y, WarLionCubic_unk* out); // inferred: solve
 extern "C" float fn_8032C1EC(WarLionPath_unk* path, int i);                 // inferred: segment length
 

@@ -116,7 +116,7 @@ inline void Em201ZanGurg::SelectAttack_unk() {
 }
 
 void Em201ZanGurg::vf10() {
-    m14B8 = (CharaTask*)lbl_8087F8A0->mHead;
+    m14B8 = lbl_8087F8A0->mHead;
     mLook.fn_80129978(&m14B8->mMotion, "neck", lbl_807C7030, 0.3f);
     m14C0++;
     if (mC58.mC0 == 0 || m14B8 == 0) {

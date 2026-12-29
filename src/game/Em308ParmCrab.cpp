@@ -39,7 +39,6 @@ extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" ColorF_unk lbl_807C8398; // inferred: color of the downed enemies (bss)
 // inferred: skill effects (as in game/Em308InvertCrab.cpp)
 struct CrabSkill_unk;
-class SkillEffectManager;
 extern "C" CrabSkill_unk* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
                                       const atn::Vector3* pos, const atn::Vector3* rot,
                                       boost::function<void(CrabSkill_unk*)> callback, float rate);

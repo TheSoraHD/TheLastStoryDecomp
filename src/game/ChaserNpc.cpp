@@ -261,8 +261,8 @@ void ChaserNpc::fn_80181A64() {
     GameScene* table = TableOf_unk(lbl_8087F430);
     CharaTask* player = lbl_8087F8A0->mHead;
     int found = -1;
-    int playerPoint = ((GameScene*)table)->fn_803C1560(&player->mPos, player->fn_80179D44(), 0, 0, 1, -1.0f);
-    int point = ((GameScene*)table)->fn_803C1560(&mPos, fn_80179D44(), 0, 0, 1, -1.0f);
+    int playerPoint = (table)->fn_803C1560(&player->mPos, player->fn_80179D44(), 0, 0, 1, -1.0f);
+    int point = (table)->fn_803C1560(&mPos, fn_80179D44(), 0, 0, 1, -1.0f);
     atn::Vector3 away = (player->mPos - mPos).GetNormalize();
     int count = 0;
     int best = -1;
@@ -271,7 +271,7 @@ void ChaserNpc::fn_80181A64() {
     while (found == -1) {
         int id = m14B4[i];
         gs::WarpPoint* place = table->FindPlace_unk(id);
-        int dest = ((GameScene*)table)->fn_803C1560(&place->mPos, fn_80179D44(), 0, 0, 1, -1.0f);
+        int dest = (table)->fn_803C1560(&place->mPos, fn_80179D44(), 0, 0, 1, -1.0f);
         bool ok = true;
         count++;
         int next = NextPoint_unk(table, point, dest);
@@ -312,7 +312,7 @@ void ChaserNpc::fn_80181D94() {
     RouteWalker_unk& route = mC58.m0C;
     if (route.fn_80125474() == 0) {
         GameScene* table = TableOf_unk(lbl_8087F430);
-        int point = ((GameScene*)table)->fn_803C1560(&mPos, 0, 0, 0, 1, -1.0f);
+        int point = (table)->fn_803C1560(&mPos, 0, 0, 0, 1, -1.0f);
         if (point != 0) {
             mPos = table->m98.mData[point - 1].mPos;
         } else {

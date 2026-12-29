@@ -79,7 +79,6 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 // (fn_80370174/fn_80370320) and its camera (GameCamera::m7FC sub mode, mCamera position, target and
 // inverse view matrix)
 namespace atn {
-struct Camera;
 }
 typedef atn::Camera Camera_unk;
 // inferred: segment against sphere test; the segment is the camera eye and its point at 800 (contiguous in the original)

@@ -41,7 +41,6 @@
 #include "game/EnemySteps_unk.h"
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 // inferred: pad input (lbl_8087EF70, as in game/CampSaveLoad.cpp)
-struct Pad_unk;
 // inferred: hint of the HUD (GameUI::m764) built as a temporary (as in game/Em209SmallGolem.cpp)
 // inferred: the stores of the temporary of vf10 follow the original only with m08-m14 set first
 struct MulueUIHint_unk : public GameUIElem1C_unk {
@@ -977,7 +976,7 @@ void Em204Mulue::fn_802A9ADC(int aimed, int skipKind3) {
     SetRotZYX_unk(m, mRot);
     atn::Model* model = &mMotion;
     atn::Vector3 hips = GetNodePos_unk(model->GetNodeMtx_unk("hips"));
-    PlayerTask* player = ((PlayerManager*)lbl_8087F8A0)->fn_8054A33C(1);
+    PlayerTask* player = (lbl_8087F8A0)->fn_8054A33C(1);
     atn::Vector3 dir;
     if (player != 0) {
         // inferred: the original normalizes a shadowing local, `dir` stays unset

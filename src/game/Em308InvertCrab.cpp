@@ -44,7 +44,6 @@ extern "C" CrabSkill_unk* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* 
                                       boost::function<void(CrabSkill_unk*)> callback, float rate);
 // inferred: the tutorial request is the GameUIElem1C_unk of the HUD (GameUI::m764)
 #include "game/GameUI.h"
-struct Pad_unk;
 
 Em308InvertCrab::Em308InvertCrab(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14E4(60), m14E8(70.0f), m14F0(180.0f), m1524(30.0f),

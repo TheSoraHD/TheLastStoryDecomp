@@ -335,7 +335,7 @@ inline int Em203GreaterDaemonRed::SelectHover_unk() {
     // codegen: local that nobody reads (numbers of the array and the offset, r28/r29)
     gs::WarpPoint*& point = m1564[far];
     GameScene* table = TableOf_unk(lbl_8087F430);
-    int index = ((GameScene*)table)->fn_803C1560(&AtR_unk(m1564.begin(), far)->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
+    int index = (table)->fn_803C1560(&AtR_unk(m1564.begin(), far)->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
     m1540 = &table->m98[index];
     if (m153C == 0 || m1540 == 0 || m153C == m1540) {
         return 0;
@@ -1615,7 +1615,7 @@ void Em203GreaterDaemonRed::fn_8029BE7C() {
             }
             param.mTarget = p;
         } else {
-            param.mTarget = p->CanAct_unk() ? (CharaTask*)p : (CharaTask*)leader;
+            param.mTarget = p->CanAct_unk() ? p : leader;
         }
         param.mDelay = 10.0f;
         param.mAccel = 0.3f;
@@ -1643,7 +1643,7 @@ int Em203GreaterDaemonRed::fn_8029C564(int arg) {
         }
     }
     GameScene* table = TableOf_unk(lbl_8087F430);
-    int index = ((GameScene*)table)->fn_803C1560(&m1564[nearest]->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
+    int index = (table)->fn_803C1560(&m1564[nearest]->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
     m153C = &table->m98.mData[index];
     return 1;
 }

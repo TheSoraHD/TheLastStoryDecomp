@@ -26,20 +26,14 @@
 #include "game/ReadPlaces_unk.h"
 #include "game/EnemySteps_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" int atoi(const char* s);
 extern "C" double strtod(const char* str);
 
 #include "math/Color4f_unk.h"
 
-
-
-
-
 // inferred: multiplayer session (lbl_8087F610), as in Em305VampireMp.cpp
 namespace MP {
-struct Manager2; // MP/Manager2.h
 }
 
 Em305Vampire::Em305Vampire(atn::Task* parent, EnemyInfo_unk* info)

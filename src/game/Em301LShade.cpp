@@ -591,14 +591,14 @@ atn::Vector3 Em301LShade::vf64(int center) {
 
 // inferred: plays a motion on track 0 after stopping it (names invented)
 inline void RestartMotion_unk(Em301LShade* e, int motion) {
-    ((atn::Model*)&e->mMotion)->fn_80097CCC(0, 0.0f);
+    (&e->mMotion)->fn_80097CCC(0, 0.0f);
     StartMotion_unk(e->mMotion, motion, 0, 0);
 }
 
 // inferred: starts state 9 (absorbs, looped motion 0x33) with its effect (names invented)
 inline void StartAbsorbAttack_unk(Em301LShade* e) {
     fn_80232B7C(e, 13);
-    PlayEffect_unk(&e->m1588, (atn::Model*)&e->mMotion);
+    PlayEffect_unk(&e->m1588, &e->mMotion);
     e->SetState_unk(9);
     StartMotion_unk(e->mMotion, 0x33, 1, 0);
     lbl_8087F430->fn_80370AE4(0x32, 3);
@@ -934,7 +934,7 @@ void Em301LShade::fn_802D4628() {
             m15AC[i].m10 = GetNodePos_unk(m15AC[i].mChara->GetModel_unk()->GetNodeMtx_unk("hips"));
             m15AC[i].m04 = m15AC[i].m10;
             lbl_8087F3C0->fn_8023A680(&m157C, -1, 6, &m15AC[i].m04, 0, 0, 0, 0, -1, 1, 1.0f);
-            PlayEffect_unk(&m15A0, (atn::Model*)&m15AC[i].mChara->mMotion);
+            PlayEffect_unk(&m15A0, &m15AC[i].mChara->mMotion);
         }
     }
     if (m14E8 == 25) {
@@ -963,7 +963,7 @@ void Em301LShade::fn_802D4628() {
             damage.mDamage = hp;
             chara->mStatus.fn_8012DF7C(hp, 0, 0);
             Mgr_unk()->fn_80108C10(&damage, chara->vfAC(), this, chara, 0, 0);
-            lbl_8087F048->fn_80107850((atn::Model*)&chara->mMotion);
+            lbl_8087F048->fn_80107850(&chara->mMotion);
             atn::Vector3 dir;
             atn::VecAssign_unk(dir, chara->mRot.ToRotation_unk() * -1.0f);
             dir.y = 0.0f;
@@ -1030,7 +1030,7 @@ void Em301LShade::fn_802D5020() {
     if (m14E8 == 80) {
         for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
             fn_80232B7C(c, 1000);
-            PlayEffect_unk(&m1520, (atn::Model*)&c->mMotion);
+            PlayEffect_unk(&m1520, &c->mMotion);
         }
     }
     if (m14E8 > 120) {
@@ -1298,10 +1298,10 @@ void Em301LShade::fn_802D67F8(int index) {
         }
         gs::WarpPoint* place = places[i];
         EnemyTask* e = enemies[i];
-        lbl_8087F048->fn_80107850((atn::Model*)&e->mMotion);
-        lbl_8087F048->fn_801077A8((atn::Model*)&e->mMotion, (atn::Model*)&e->mMotion);
+        lbl_8087F048->fn_80107850(&e->mMotion);
+        lbl_8087F048->fn_801077A8(&e->mMotion, &e->mMotion);
         fn_80232B7C(e, 1000);
-        PlayEffect_unk(&m1520, (atn::Model*)&e->mMotion);
+        PlayEffect_unk(&m1520, &e->mMotion);
         e->mFlag15 = 0;
         e->fn_80176ACC();
         e->fn_800D246C(0);

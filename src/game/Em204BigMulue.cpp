@@ -76,7 +76,6 @@ BattleTask* fn_8013A194(); // inferred: effect/bullet manager (weak copy of anot
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-struct Pad_unk;
 extern "C" bool fn_80051A88(const CharaTask::Sphere_unk* sphere, const atn::Vector3* point); // inferred: point in sphere
 
 static inline atn::Vector3 GetNodePos2_unk(MtxPtr m) {

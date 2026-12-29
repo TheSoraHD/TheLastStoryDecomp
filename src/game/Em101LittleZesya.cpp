@@ -210,7 +210,7 @@ static inline atn::Vector3* DestOf_unk(ZesyaWarp_unk& w) { atn::Vector3* p = &w.
 // inferred: route point next to `target` (at most 40 from it, dropped to the ground) and the rotation
 // looking at the target; `p` is the address of `dest` (name invented)
 inline void Em101LittleZesya::WarpNear_unk(CharaTask* const& target, atn::Vector3& dest, atn::Vector3* p, float* rot) {
-    int point = ((GameScene*)lbl_8087F430->m10D8)->fn_803C1560(&target->mPos, 0, 0, 0, 1, -1.0f);
+    int point = (lbl_8087F430->m10D8)->fn_803C1560(&target->mPos, 0, 0, 0, 1, -1.0f);
     dest = lbl_8087F430->m10D8->m98[point - 1].mPos;
     *rot = (target->mPos - dest).ToRotationZ_unk().y;
     atn::Vector3 e = dest - target->mPos;
@@ -404,7 +404,7 @@ void Em101LittleZesya::fn_8025E100() {
         CharaTask* target = m14B8;
         mMotion.mTracks[0].m08 = 0.0f;
         if (target != 0) {
-            int point = ((GameScene*)lbl_8087F430->m10D8)->fn_803C1560(&target->mPos, 0, 0, 0, 1, -1.0f);
+            int point = (lbl_8087F430->m10D8)->fn_803C1560(&target->mPos, 0, 0, 0, 1, -1.0f);
             atn::VecAssign_unk(*dest, lbl_8087F430->m10D8->m98.mData[point - 1].mPos);
             m1558 = (target->mPos - *dest).ToRotationZ_unk().y;
             atn::Vector3 e = *dest - target->mPos;
@@ -660,7 +660,7 @@ void Em101LittleZesya::vf40(HitMsg_unk* msg) {
             ZesyaWarp_unk warp;
             warp.m00 = 2;
             atn::Vector3* dest = DestOf_unk(warp);
-            CharaTask* elder = (CharaTask*)m1530;
+            CharaTask* elder = m1530;
             if (elder != 0) {
                 float rot;
                 WarpNear_unk(elder, warp.m08, dest, &rot);

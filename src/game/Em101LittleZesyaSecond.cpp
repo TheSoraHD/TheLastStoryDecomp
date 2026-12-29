@@ -238,7 +238,7 @@ void Em101LittleZesyaSecond::vf10() {
                 fn_8016E970(3);
                 m14BC = m14D4;
                 GameTask* field = lbl_8087F430;
-                ((GameTask*)field)->fn_80370AE4(0xF1, ((GameTask*)field)->fn_80370A78(0xF1) + 1);
+                (field)->fn_80370AE4(0xF1, (field)->fn_80370A78(0xF1) + 1);
             }
             break;
         case 10: {
@@ -252,7 +252,7 @@ void Em101LittleZesyaSecond::vf10() {
                     m58C = 0;
                     fn_8016E970(3);
                     GameTask* field = lbl_8087F430;
-                    ((GameTask*)field)->fn_80370AE4(0xF1, ((GameTask*)field)->fn_80370A78(0xF1) + 1);
+                    (field)->fn_80370AE4(0xF1, (field)->fn_80370A78(0xF1) + 1);
                 }
             }
             m1544 = mMotion.mTracks[0].m08;
@@ -438,7 +438,7 @@ void Em101LittleZesyaSecond::fn_80261948() {
             static_cast<chr::ControlGuardCounter*>(mControl.get())->mCounter = 1;
             m58C = 1;
             GameTask* field = lbl_8087F430;
-            ((GameTask*)field)->fn_80370AE4(0xF1, ((GameTask*)field)->fn_80370A78(0xF0) + 1);
+            (field)->fn_80370AE4(0xF1, (field)->fn_80370A78(0xF0) + 1);
         }
         break;
     case 7:
@@ -584,7 +584,7 @@ void Em101LittleZesyaSecond::fn_802621D4(atn::Vector3* pos, float* rot) {
     if (lbl_8087EE98->fn_8004ED34(&result, pos, &to, 0x80000000, &mColli, 0) != 0) {
         *pos = result.m10;
     }
-    int point = ((GameScene*)lbl_8087F430->m10D8)->fn_803C1560(pos, 0, 0, 0, 1, -1.0f);
+    int point = (lbl_8087F430->m10D8)->fn_803C1560(pos, 0, 0, 0, 1, -1.0f);
     *pos = lbl_8087F430->m10D8->m98.mData[point - 1].mPos;
     *rot = (m14B8->mPos - *pos).ToRotationZ_unk().y;
 }

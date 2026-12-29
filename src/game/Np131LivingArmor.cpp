@@ -19,10 +19,8 @@
 
 // inferred: field (lbl_8087F430); the event flags are read with fn_80370A78 and written with fn_80370AE4
 namespace atn {
-struct Camera;
 }
 typedef atn::Camera Camera_unk;
-struct Pad_unk;
 
 // inferred: colors of the fade of the death sequence (names invented)
 static float sFadeColorFrom = 0.8f;

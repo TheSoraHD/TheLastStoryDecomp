@@ -57,7 +57,6 @@ extern "C" inline GameTask* fn_80121F00() {
 extern "C" CharaManager<PlayerTask>* fn_8000D9E8();
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 // inferred: skill effect manager (class unknown, as in gmk/HealPoint.cpp)
-class SkillEffect;
 class SkillEffectManager;
 extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
@@ -127,7 +126,6 @@ extern "C" inline void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg
 }
 extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg);
 #include "math/Color4f_unk.h"
-struct HomingParam_unk;
 
 Em203GreaterDaemon::Em203GreaterDaemon(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14E4(0),
@@ -741,9 +739,9 @@ void Em203GreaterDaemon::fn_8028AFD8(int moving) {
     }
     if (m58C == 7) {
         GameScene* t1 = lbl_8087F430->m10D8;
-        int a = ((GameScene*)t1)->fn_803C1560(&m152C->mPos, fn_80179D44(), 0, 2, 1, -1.0f);
+        int a = (t1)->fn_803C1560(&m152C->mPos, fn_80179D44(), 0, 2, 1, -1.0f);
         GameScene* t2 = lbl_8087F430->m10D8;
-        int b = ((GameScene*)t2)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 2, 1, -1.0f);
+        int b = (t2)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 2, 1, -1.0f);
         ids[1] = m1504;
         ids[0] = m1508;
         ids[2] = Next_unk(lbl_8087F430->m10D8, ids[1], b);
@@ -757,9 +755,9 @@ void Em203GreaterDaemon::fn_8028AFD8(int moving) {
         }
     } else if (m58C == 8) {
         GameScene* t3 = lbl_8087F430->m10D8;
-        int a = ((GameScene*)t3)->fn_803C1560(&m152C->mPos, fn_80179D44(), 0, 1, 1, -1.0f);
+        int a = (t3)->fn_803C1560(&m152C->mPos, fn_80179D44(), 0, 1, 1, -1.0f);
         GameScene* t4 = lbl_8087F430->m10D8;
-        int b = ((GameScene*)t4)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 1, 1, -1.0f);
+        int b = (t4)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 1, 1, -1.0f);
         ids[1] = m1504;
         ids[0] = m1508;
         ids[2] = Next_unk(lbl_8087F430->m10D8, ids[1], b);
@@ -797,7 +795,7 @@ void Em203GreaterDaemon::fn_8028AFD8(int moving) {
     if (m1990 != 0) {
         const atn::Vector3* pos = &m14B0->mPos;
         GameScene* t5 = lbl_8087F430->m10D8;
-        int point = ((GameScene*)t5)->fn_803C1560(pos, fn_80179D44(), 0, 1, 1, -1.0f);
+        int point = (t5)->fn_803C1560(pos, fn_80179D44(), 0, 1, 1, -1.0f);
         lbl_8087EEB0->fn_80063D3C(lbl_8087F430->m10D8->m98.mData[point - 1].mPos, 10.0f, 10000.0f, 0xFF0000FF);
     }
 }
@@ -939,7 +937,7 @@ void Em203GreaterDaemon::fn_8028BFE0() {
         }
     } else if (m14B4 == 1) {
         GameScene* table = lbl_8087F430->m10D8;
-        if (m150C == ((GameScene*)table)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 2, 1, -1.0f) && m1514 > m1518) {
+        if (m150C == (table)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 2, 1, -1.0f) && m1514 > m1518) {
             if (m14C8 != 0) {
                 SetFlagOnce_unk(0x14);
             } else {
@@ -947,7 +945,7 @@ void Em203GreaterDaemon::fn_8028BFE0() {
                 m14B4 = 2;
                 m1514 = 0.0f;
                 GameScene* table2 = lbl_8087F430->m10D8;
-                int index = ((GameScene*)table2)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
+                int index = (table2)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
                 gs::MovePoint& point = table2->m98.mData[index];
                 m151C = point.mPos - mPos;
                 m1528 = atn::WrapAngle_unk((m1978 - m1530->mPos).ToRotationZ_unk().y - mRot.y);
@@ -965,7 +963,7 @@ void Em203GreaterDaemon::fn_8028BFE0() {
             lbl_8087F3C0->fn_80239DAC(this, -2, 1);
             mRot.y = (m1978 - mPos).GetNormalize().ToRotation_unk().y;
             GameScene* table = lbl_8087F430->m10D8;
-            int index = ((GameScene*)table)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
+            int index = (table)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
             mPos = table->m98.mData[index].mPos;
         } else {
             mPos += Part_unk(m151C, length);
@@ -1458,9 +1456,9 @@ void Em203GreaterDaemon::fn_8028F560() {
     fn_8016E970(3);
     PlayMotion_unk(0x142, 0, 0, 1.0f);
     GameScene* table = lbl_8087F430->m10D8;
-    m1504 = ((GameScene*)table)->fn_803C1560(&m152C->mPos, fn_80179D44(), 0, 2, 1, -1.0f);
+    m1504 = (table)->fn_803C1560(&m152C->mPos, fn_80179D44(), 0, 2, 1, -1.0f);
     table = lbl_8087F430->m10D8;
-    m1508 = ((GameScene*)table)->fn_803C1560(&m152C->mPos, fn_80179D44(), 0, 2, 1, -1.0f);
+    m1508 = (table)->fn_803C1560(&m152C->mPos, fn_80179D44(), 0, 2, 1, -1.0f);
     m151C = m152C->mPos - mPos;
     mRot.y = (m1978 - mPos).GetNormalize().ToRotation_unk().y;
     m1528 = -1.5707964f;

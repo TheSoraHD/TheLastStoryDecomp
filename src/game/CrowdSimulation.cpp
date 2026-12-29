@@ -76,7 +76,7 @@ CrowdSimulation::CrowdSimulation(atn::Task* parent, CrowdDesc_unk* data)
             mWalkers[index].mChara = 0;
             atn::Vector3 dir(0.0f, 2.0f * ((rand() % 1001) / 1000.0f) - 1.0f, 0.0f);
             mWalkers[index].mDir = dir;
-            mWalkers[index].mPos = ((GameScene*)lbl_8087F430->m10D8)->fn_803C11A4(point);
+            mWalkers[index].mPos = (lbl_8087F430->m10D8)->fn_803C11A4(point);
             mWalkers[index].mNext = atn::Vector3(0.0f, 0.0f, 0.0f);
             index++;
         }
@@ -104,7 +104,7 @@ void CrowdSimulation::vf10() {
                         walker->mDest = lbl_8087EE68->fn_80019254(point, &walker->mPos,
                             mDesc->mGroups[walker->mGroup].mRoute, 0, 1, walker->mDir.y, 360.0f, 100.0f, 10000.0f);
                         if (walker->mDest != 0 && walker->mPoint != walker->mDest) {
-                            walker->mNext = ((GameScene*)table)->fn_803C11A4(table->mA0.mData[walker->mPoint - 1].fn_803CD958(walker->mDest - 1));
+                            walker->mNext = (table)->fn_803C11A4(table->mA0.mData[walker->mPoint - 1].fn_803CD958(walker->mDest - 1));
                             walker->mDir = (walker->mNext - walker->mPos).GetNormalize();
                         }
                     } else {
@@ -113,7 +113,7 @@ void CrowdSimulation::vf10() {
                         float limit = radius * next->m14;
                         if ((walker->mNext - walker->mPos).LengthSq_unk() < limit) {
                             walker->mPoint = table->mA0.mData[walker->mPoint - 1].fn_803CD958(walker->mDest - 1);
-                            walker->mNext = ((GameScene*)table)->fn_803C11A4(walker->mPoint);
+                            walker->mNext = (table)->fn_803C11A4(walker->mPoint);
                             walker->mDir = (walker->mNext - walker->mPos).GetNormalize();
                         } else {
                             walker->mPos += walker->mDir * mDesc->mGroups[walker->mGroup].mSpeed;

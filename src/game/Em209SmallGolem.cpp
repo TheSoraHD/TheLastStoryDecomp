@@ -29,7 +29,6 @@ extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 #include "math/Color4f_unk.h"
 
 #include "game/GameConfig_unk.h"
-struct HomingParam_unk;
 // inferred: hint of the HUD (GameUI::m764) built as a temporary (name invented)
 struct GolemUIHint_unk : public GameUIElem1C_unk {
     GolemUIHint_unk(int a, int b) {

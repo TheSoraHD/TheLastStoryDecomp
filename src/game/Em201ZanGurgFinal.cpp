@@ -647,7 +647,7 @@ void Em201ZanGurgFinal::fn_80266FC4() {
     if (m14C0 == 1) {
         mC58.mC8 = (int)mC58.mC4;
         CharaTask* leader = lbl_8087F8A0->mHead;
-        CharaTask* yurick = ((PlayerManager*)lbl_8087F8A0)->fn_8054A33C(3);
+        CharaTask* yurick = (lbl_8087F8A0)->fn_8054A33C(3);
         if (leader->mFlag28 || (m1630 != 0 && m1660 == 3)) {
             m1454 = 0;
             m14B8 = leader;
@@ -855,7 +855,7 @@ void Em201ZanGurgFinal::vf98() {
     if (show) {
         fn_80232B7C(m121C.get(), 0);
         lbl_8087F3C0->mSystem.mLayer = 2;
-        PlayEffect_unk((atn::EfpFile*)m121C.get(), &mMotion);
+        PlayEffect_unk(m121C.get(), &mMotion);
         lbl_8087F3C0->mSystem.mLayer = 0;
         fn_80232B7C(&m15A0, 0);
         lbl_8087F3C0->mSystem.mLayer = 2;
@@ -960,7 +960,7 @@ void Em201ZanGurgFinal::fn_8026860C() {
             param.mNode = fn_800DC6B4("hips");
             Shoot_unk(this, 0x617, &pos1, &m1510, &param);
             CharaTask* target = 0;
-            for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
+            for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
                 if (IsTarget_unk(p) && p->m5C->m11C - 3U <= 1) {
                     target = p;
                     break;
@@ -1059,7 +1059,7 @@ void Em201ZanGurgFinal::fn_802692B4() {
         BattleTask* mgr = lbl_8087F048;
         mgr->fn_800FAB80(this, data, mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
         FixedArray_unk<CharaTask*, 32> targets;
-        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
+        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
             if (IsBurstTarget_unk(p) && !p->IsFlag54C_unk(0x2000) && !fn_8016F3D0(p, 1) && p->mC58.mC0 != 0) {
                 targets.PushBack_unk(p);
             }
@@ -1101,7 +1101,7 @@ void Em201ZanGurgFinal::fn_802696F8() {
     } else if (atn::Abs_unk(mMotion.mTracks[0].m08 - 24.0f) < 1.1920929e-7f) {
         m150C = 0;
         float best = 1e16f;
-        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
+        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
             if (IsTarget_unk(p) && !p->fn_80155D70()) {
                 atn::Vector3 d = p->mPos - mPos;
                 float dot = PSVECDotProduct(&d, &FrontDir_unk(mRot));
@@ -1889,7 +1889,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                 SetFlagOnce_unk(0xF1);
                 m1660 = 3;
                 PlayerTask* user = lbl_8087F8A0->mHead;
-                WeaponParamEntry_unk* data = (WeaponParamEntry_unk*)m1624->m274;
+                WeaponParamEntry_unk* data = m1624->m274;
                 (Inventory::instance_)->fn_8044D104(data->mKind, data->mId, 0, user->m50);
                 old = user->mParts.mData[0];
                 fn_80044E0C(old, 1);
@@ -1926,7 +1926,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         }
         PlayerTask* leader = lbl_8087F8A0->mHead;
         if (leader->m55C == 6 && (leader->m560 == 0x17 || leader->m560 == 0x63)) {
-            WeaponParamEntry_unk* data = (WeaponParamEntry_unk*)m1624->m274;
+            WeaponParamEntry_unk* data = m1624->m274;
             (Inventory::instance_)->fn_8044D104(data->mKind, data->mId, 0, leader->m50);
             old = leader->mParts.mData[0];
             fn_80044E0C(old, 1);
@@ -1949,7 +1949,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         break;
     }
     }
-    ((atn::Model*)&m1624->mModel)->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
+    (&m1624->mModel)->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
 }
 
 // codegen: local copy helper (one more inline level: dst/src registers of the original in the __VecCopy)

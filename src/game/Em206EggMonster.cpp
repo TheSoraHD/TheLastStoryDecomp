@@ -168,7 +168,7 @@ static inline void ScaleBy_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
 
 // inferred: first player of the list (name invented)
 static inline CharaTask* HeadPlayer_unk() {
-    return (CharaTask*)lbl_8087F8A0->mHead;
+    return lbl_8087F8A0->mHead;
 }
 
 // inferred: state 3, throws the egg to the point `target` (names invented)
@@ -342,7 +342,7 @@ void Em206EggMonster::vf10() {
             break;
         }
     }
-    if (((CharaTask*)lbl_8087F8A0->mHead)->mFlag28) {
+    if ((lbl_8087F8A0->mHead)->mFlag28) {
         SetFlagOnce_unk(0xFD);
     } else if (lbl_8087F430->fn_80370A78(0xFD) != 0) {
         lbl_8087F430->fn_80370AE4(0xFD, 0);
@@ -764,7 +764,7 @@ int Em206EggMonster::fn_802C38E4() {
     }
     if (next == 4) {
         GameScene* routes = lbl_8087F430->m10D8;
-        int index = ((GameScene*)routes)->fn_803C17FC(0x13);
+        int index = (routes)->fn_803C17FC(0x13);
         if (index != 0) {
             atn::Vector3 d = routes->m98.mData[index - 1].mPos - mPos;
             if (d.Length_unk() < 150.0f) {

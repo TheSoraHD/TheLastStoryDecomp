@@ -72,7 +72,6 @@ struct RedBlur_unk {
     float m20;
 };
 // codegen: weak copies of other files, called out of line
-extern "C" bool fn_800E0AB0(const IntVector_unk* v);
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v);
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 // inferred: length in the xz plane (weak copy 0x801C3910, as in chr/ControlMoveCursor.cpp)
@@ -1500,7 +1499,7 @@ int Em203GreaterDaemonRedMp::fn_802A4194(int arg) {
         }
     }
     GameScene* table = TableOf_unk(lbl_8087F430);
-    int index = ((GameScene*)table)->fn_803C1560(&m15A8[nearest]->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
+    int index = (table)->fn_803C1560(&m15A8[nearest]->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
     m156C = &table->m98.mData[index];
     return 1;
 }
@@ -1528,7 +1527,7 @@ int Em203GreaterDaemonRedMp::fn_802A42CC() {
     }
     fn_802A4194(1);
     table = lbl_8087F430->m10D8;
-    int index = ((GameScene*)table)->fn_803C1560(&m15A8[farthest]->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
+    int index = (table)->fn_803C1560(&m15A8[farthest]->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
     m1570 = &table->m98.mData[index];
     if (m156C == 0 || m1570 == 0) {
         return 0;

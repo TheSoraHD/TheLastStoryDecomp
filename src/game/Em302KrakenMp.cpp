@@ -42,7 +42,6 @@
 #include "game/EnemySteps_unk.h"
 // inferred: multiplayer session (lbl_8087F610, as in game/Em305VampireMp.cpp)
 namespace MP {
-struct Manager2; // MP/Manager2.h
 }
 extern "C" GameTask* fn_80121F00();
 

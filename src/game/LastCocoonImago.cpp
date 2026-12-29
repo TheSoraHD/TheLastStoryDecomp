@@ -196,8 +196,6 @@ inline void LastCocoonImago::Roar_unk() {
     }
 }
 
-struct HitResult_unk;
-struct HomingParam_unk;
 
 // codegen: pieces of vf10 (stack order and saved registers of the original; names invented)
 static inline BattleTask* Battle_unk() {
@@ -1217,7 +1215,6 @@ void LastCocoonImago::fn_8045E548() {
     fn_8045ABB4(m14E0, 0.0f, m568);
 }
 
-struct HitResult_unk;
 
 void LastCocoonImago::fn_8045E780() {
     mMotion.mTracks[0].m0C = mStatus.fn_8012DB04();
@@ -1301,7 +1298,7 @@ static inline int ImagoCanSee_unk(const atn::Vector3& eye, const CharaTask::Sphe
 // in front of it and visible, the UI shows the target (and the hint of the attack once); otherwise, when it is
 // near (800) and visible, the UI shows it too
 void LastCocoonImago::fn_8045EDEC(int index) {
-    GameTask* field = (GameTask*)lbl_8087F430;
+    GameTask* field = lbl_8087F430;
     CharaTask::Sphere_unk ball = m624.mData[index].m04;
     AimResult_unk result;
     if (field->mCamera.m7FC == 3 || field->mCamera.m7FC == 1 || field->mCamera.m7FC == 4) {
@@ -1354,7 +1351,7 @@ void LastCocoonImago::fn_8045EDEC(int index) {
 
 // inferred: the sphere of a ColliSphere read as one shape (name invented)
 inline const atn::ColliSphereShape_unk& GetShape_unk(const atn::ColliSphere& c) {
-    return *(const atn::ColliSphereShape_unk*)&c.mSphere;
+    return *&c.mSphere;
 }
 // inferred: the segment and radius of a capsule (m3C-m57) read as one shape (name invented)
 inline const atn::ColliCapsuleShape_unk& GetShape_unk(const atn::ColliCapsule& c) {

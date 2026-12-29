@@ -35,15 +35,12 @@
 #include "game/EnemySteps_unk.h"
 
 // inferred: debug menu entries (as in game/Em101LittleZesya.cpp)
-struct GameTask;
 // inferred: kind and value of a damage record (inline; name invented)
 inline void SetDamage_unk(DamageResult_unk& damage, int kind, int value) {
     damage.mType = kind;
     damage.mDamage = value;
 }
 // inferred: skill effects (as in gmk/HealPoint.cpp); the callback is empty here
-struct SkillEffect;
-class SkillEffectManager;
 extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
                                    const atn::Vector3* pos, const atn::Vector3* rot,
                                    boost::function<void(SkillEffect*)> callback, float rate);
@@ -580,7 +577,7 @@ void Em208Queen::fn_802CA8C0() {
         atn::Vector3 center = mPos + TurnB_unk(m.m, atn::Vector3(0.0f, 15.0f, 40.0f));
         bool held = false;
         float best = 1e16f;
-        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
+        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
             if (p->CanAct_unk()) {
                 if (p->fn_80155D70()) {
                     held = true;
@@ -792,7 +789,7 @@ void Em208Queen::fn_802CB8A0() {
                 wchar_t text[256];
                 memset(text, 0, sizeof(text));
                 ShowMessage_unk(this, text, 0xFF);
-                for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
+                for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
                     lbl_8087F048->fn_801031D0(this, p, 1);
                 }
             }

@@ -183,7 +183,7 @@ void EnemyTrista::vf10() {
     if (mC58.mC0 != 0) {
         m14B8++;
         if (mC58.mC4 == 0) {
-            mC58.mC4 = (CharaTask*)lbl_8087F8A0->mHead;
+            mC58.mC4 = lbl_8087F8A0->mHead;
         }
         if (m14D0 >= 0) {
             TristaEvent_unk* e = &m1540.mData[m14D0];

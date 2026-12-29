@@ -30,7 +30,6 @@ extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flag) {
 }
 
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
-class BattleTask;
 
 #include "math/Color4f_unk.h"
 

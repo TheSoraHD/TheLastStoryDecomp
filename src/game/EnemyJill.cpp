@@ -169,7 +169,7 @@ void EnemyJill::fn_8032E3DC() {
 // codegen: accessors kept out of line (weak copies of other files; C names)
 // codegen: field accessor (weak copy 0x80121F00; inlined unless the caller is over the inline budget)
 extern "C" inline GameTask* fn_80121F00() {
-    return (GameTask*)lbl_8087F430;
+    return lbl_8087F430;
 }
 // inferred: input state of the field (0x80122550) with a byte flag at 0x910 and a value at 0x834 (weak
 // copies 0x8026616C/0x80266174 of game/Em201ZanGurgFinal.cpp); names invented
@@ -226,7 +226,7 @@ void EnemyJill::vf10() {
                     mStatus.m04 = (float)mStatus.mParamB.m84 * (0.05f + e->m08);
                     if (m14E8 != 0) {
                         fn_8013A194()->fn_800FAB80(this, m14E8, fn_8013A194()->fn_800F8548(),
-                            &(const atn::Vector3&)(*mC58.mC4->fn_8013C38C() + mC58.mC4->fn_8014052C()), GetRot_unk(),
+                            &(*mC58.mC4->fn_8013C38C() + mC58.mC4->fn_8014052C()), GetRot_unk(),
                             0, 30, -1, -1, 0.0f, 1.0f);
                     }
                 }

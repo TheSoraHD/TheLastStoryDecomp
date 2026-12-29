@@ -788,7 +788,7 @@ void LastCocoonEgg::fn_804562E4() {
             fn_800C344C("SE_EM206_023", &mPos, 0, -1, 1.0f);
             m12CC = 1.0f;
             BattleTask* mgr;
-            for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
+            for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
                 if (EggIsTarget_unk(p)) {
                     atn::Vector3 hips = GetNodePos_unk(p->GetModel_unk()->GetNodeMtx_unk("hips"));
                     atn::Vector3 dir;

@@ -83,7 +83,7 @@ int Em314Ivy::vf0C() {
     if (scene != 0) {
         int point = scene->fn_803C1560(&mPos, 0, 0, mC58.m0C.mA0, 1, -1.0f);
         if (point > 0) {
-            GameScene* table = (GameScene*)scene; // inferred: route tables of the scene
+            GameScene* table = scene; // inferred: route tables of the scene
             int count = table->m74;
             mPoints.push_back(&table->m98.mData[point - 1]);
             for (int i = 1; i <= count; i++) {

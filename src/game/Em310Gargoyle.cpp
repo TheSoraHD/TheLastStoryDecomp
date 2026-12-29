@@ -157,12 +157,10 @@ extern "C" inline atn::Vector3 fn_8028AC70(const atn::Vector3& p0, const atn::Ve
 extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
 #include "game/U16Table_unk.h"
 // inferred: fn_8010A308 moves a hit capsule (as in game/EnemySeaLizerd.cpp)
-class BattleTask;
 // inferred: wraps an angle to [-180, 180] (0x802A7910 of game/Em204Mulue.cpp; constants not in this pool)
 extern "C" float fn_802A7910(float deg);
 // inferred: bullet manager accessor (CharaTask.cpp) and bullet launcher (as in game/Em203GreaterDaemon.cpp)
 BattleTask* fn_8013A194();
-struct HomingParam_unk;
 // inferred: model matrix (weak copy 0x80266154, as in gmk/Cannonball.cpp)
 // inferred: enemy list accessors (weak copies of other files, as in gmk/Cannonball.cpp)
 extern "C" inline EnemyManager* fn_801A03E0() {
@@ -468,8 +466,8 @@ void Em310Gargoyle::fn_8030B92C() {
     int ids[4];
     int end;
     int start;
-    start = ((GameScene*)lbl_8087F430->m10D8)->fn_803C17FC(mData.m14);
-    end = ((GameScene*)lbl_8087F430->m10D8)->fn_803C17FC(mData.m18);
+    start = (lbl_8087F430->m10D8)->fn_803C17FC(mData.m14);
+    end = (lbl_8087F430->m10D8)->fn_803C17FC(mData.m18);
     ids[0] = m158C;
     ids[1] = m1588;
     ids[2] = lbl_8087F430->m10D8->mA0[ids[1] - 1].fn_803CD958(end - 1);
@@ -633,7 +631,7 @@ void Em310Gargoyle::fn_8030C490() {
             m14B8 = 0;
         }
     }
-    atn::Vector3 end(table->fn_8030C190(((GameScene*)fn_80121F00()->fn_8013C504())->fn_803C17FC(mData.m18))->mPos);
+    atn::Vector3 end(table->fn_8030C190((fn_80121F00()->fn_8013C504())->fn_803C17FC(mData.m18))->mPos);
     atn::Vector3 endDiff = end - mPos;
     if (fn_801C3910(endDiff) < 20.0f) {
         fn_8030CF84(0);
@@ -701,8 +699,8 @@ void Em310Gargoyle::fn_8030CBC0() {
 void Em310Gargoyle::fn_8030CF84(int warp) {
     m58C = 7;
     if (warp != 0) {
-        int start = ((GameScene*)lbl_8087F430->m10D8)->fn_803C17FC(mData.m14);
-        m158C = ((GameScene*)lbl_8087F430->m10D8)->fn_803C17FC(mData.m18);
+        int start = (lbl_8087F430->m10D8)->fn_803C17FC(mData.m14);
+        m158C = (lbl_8087F430->m10D8)->fn_803C17FC(mData.m18);
         m1588 = start;
         m1590 = 0.0f;
         mPos = lbl_8087F430->m10D8->fn_8030C190(start)->mPos;

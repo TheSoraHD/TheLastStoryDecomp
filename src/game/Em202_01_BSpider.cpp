@@ -24,7 +24,6 @@
 #include "game/StartMotion_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/EnemySteps_unk.h"
-struct HomingParam_unk;
 
 // inferred: route points the spider escapes to
 static const int sSpotIds_unk[6] = {0xB2, 0x7A, 0x7F, 0x6D, 0x7D, 0x70};

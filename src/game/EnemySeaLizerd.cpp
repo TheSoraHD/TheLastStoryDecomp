@@ -11,7 +11,6 @@
 #include <math.h>
 
 // inferred: bullets (as in gmk/LandMine.cpp)
-class BattleTask;
 
 EnemySeaLizerd::EnemySeaLizerd(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(120), m14C0(0), m14C4(0), m14C8(2), m14CC(0), m14D0(0),

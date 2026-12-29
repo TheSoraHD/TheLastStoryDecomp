@@ -23,15 +23,12 @@
 #include "game/ReadPlaces_unk.h"
 #include "game/EnemySteps_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
 extern "C" double strtod(const char* str);
 // inferred: multiplayer session (lbl_8087F610)
 namespace MP {
-struct Manager2; // MP/Manager2.h
 }
 #include "math/Color4f_unk.h"
-class BattleTask;
 
 #include "atn/ColorF_unk.h"
 

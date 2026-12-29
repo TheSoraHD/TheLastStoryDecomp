@@ -75,7 +75,7 @@ void Em006DarkMaster::fn_802549C8() {
         if (EnemyManager::sInstance != 0) {
             for (unsigned int i = 0; i < m14D8.mSize; i++) {
                 Em312DarkServant* e = (Em312DarkServant*)m14D8.mData[i];
-                if (e->m14D4 == this && e->CanAct_unk() && ((Em312DarkServant*)e)->fn_8030E490() == 0) {
+                if (e->m14D4 == this && e->CanAct_unk() && (e)->fn_8030E490() == 0) {
                     m14D4++;
                 }
             }
@@ -117,8 +117,8 @@ void Em006DarkMaster::vf40(HitMsg_unk* msg) {
         if (m58C == 9) {
             for (unsigned int i = 0; i < m14D8.mSize; i++) {
                 Em312DarkServant* e = (Em312DarkServant*)m14D8.mData[i];
-                if (e->m14D4 == this && e->CanAct_unk() && ((Em312DarkServant*)e)->fn_8030E490() != 0) {
-                    ((Em312DarkServant*)e)->fn_8030E530();
+                if (e->m14D4 == this && e->CanAct_unk() && (e)->fn_8030E490() != 0) {
+                    (e)->fn_8030E530();
                 }
             }
             mStatus.fn_8012F440(4, 0, 1, 0, 0, 0, 1);
@@ -127,7 +127,7 @@ void Em006DarkMaster::vf40(HitMsg_unk* msg) {
             for (unsigned int i = 0; i < m14D8.mSize; i++) {
                 Em312DarkServant* e = (Em312DarkServant*)m14D8.mData[i];
                 if (e->m14D4 == this && e->CanAct_unk()) {
-                    ((Em312DarkServant*)e)->fn_8030E4AC();
+                    (e)->fn_8030E4AC();
                 }
             }
         }

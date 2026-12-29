@@ -775,7 +775,7 @@ void Em302Kraken::fn_802DAA38() {
             m1554[i].m10 = GetNodePos_unk(m1554[i].mChara->GetModel_unk()->GetNodeMtx_unk("hips"));
             m1554[i].m04 = m1554[i].m10;
             lbl_8087F3C0->fn_8023A680(&m1524, -1, 6, &m1554[i].m04, 0, 0, 0, 0, -1, 1, 1.0f);
-            PlayEffect_unk(&m1530, (atn::Model*)&m1554[i].mChara->mMotion);
+            PlayEffect_unk(&m1530, &m1554[i].mChara->mMotion);
         }
         ShowCharaMessage_unk(this, 0x12D);
     }
@@ -830,9 +830,9 @@ void Em302Kraken::fn_802DB2D0() {
         lbl_8087F3C0->fn_8023A8B4(&m14E0, &mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 3.0f);
     }
     if (m14C4 == 50) {
-        for (CharaTask* c = (CharaTask*)lbl_8087F8A0->mHead; c != 0; c = static_cast<PlayerTask*>(c)->mNext) {
+        for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = static_cast<PlayerTask*>(c)->mNext) {
             fn_80232B7C(c, 1000);
-            PlayEffect_unk(&m14EC, (atn::Model*)&c->mMotion);
+            PlayEffect_unk(&m14EC, &c->mMotion);
         }
     }
     if (m14C4 > 60) {
@@ -879,7 +879,7 @@ void Em302Kraken::fn_802DB534() {
         lbl_8087F430->fn_80370AE4(0xC9, 1);
     }
     if (m14C4 == 20) {
-        CameraShake_unk* shake = &((GameTask*)lbl_8087F430)->mCamera.mShake;
+        CameraShake_unk* shake = &(lbl_8087F430)->mCamera.mShake;
         shake->mFrame = shake->mFrame % 2;
         shake->mLength = 120;
         shake->mWidth = 1.0f;
@@ -1272,7 +1272,7 @@ void Em302Kraken::fn_802DD1B4(int level) {
         lbl_8087F048->fn_80107850(&e->mMotion);
         lbl_8087F048->fn_801077A8(&e->mMotion, &e->mMotion);
         fn_80232B7C(e, 1000);
-        PlayEffect_unk(&m14EC, (atn::Model*)&e->mMotion);
+        PlayEffect_unk(&m14EC, &e->mMotion);
         e->mFlag15 = 0;
         e->mFlags &= ~4;
         e->fn_800D246C(0);

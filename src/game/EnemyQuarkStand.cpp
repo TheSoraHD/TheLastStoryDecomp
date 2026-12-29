@@ -51,7 +51,6 @@
 #include "game/FieldHelpers_unk.h"
 
 // inferred: field (lbl_8087F430): camera taken by the boss (m8A0/m4D8/m97C, as in game/EnemyTrista.cpp)
-class GameScene;
 #include "game/GameCameraSetMode_unk.h"
 extern "C" GameTask* fn_80121F00(); // inferred: field accessor
 BattleTask* fn_8013A194(); // inferred: bullet manager (returns lbl_8087F048)
@@ -71,7 +70,6 @@ extern "C" float fn_8029F3AC(CharaStatus* status);               // inferred: hi
 extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr); // inferred: first player
 extern "C" CharaTask* fn_802A4094(CharaTask* chara);             // inferred: next player
 extern "C" int fn_80267B28(CharaTask* chara);                    // inferred: returns m560
-class EnemyQuarkStand;
 
 // inferred: inline constructors of the helper members (weak copies 0x8034585C-0x803458E0)
 inline QuarkStandState_unk::QuarkStandState_unk()
@@ -1131,7 +1129,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
             if (field->mCamera.m834 == 0) {
                 GameCameraModeParam_unk* const& cam = &field->mCamera.m46C;
                 GameCameraParam_unk param = field->mCamera.m51C;
-                field->mCamera.m834 = (CharaTask*)this;
+                field->mCamera.m834 = this;
                 param.m08 = 0.2617994f;
                 param.m04 = 0.9599311f;
                 param.m00 = 25.0f;
@@ -1141,13 +1139,13 @@ void EnemyQuarkStand::fn_8034B8CC() {
                 field->mCamera.fn_8026610C(pos, 0.0f, 0);
                 m180B = 1;
             } else {
-                field->mCamera.m834 = (CharaTask*)this;
+                field->mCamera.m834 = this;
                 QuarkSetPos_unk(field->mCamera.mTarget.mPos, GetNodePos_unk(mMotion.GetNodeMtx_unk("rightarm")));
                 m180B = 1;
             }
         }
         mMotion.mTracks[0].m0C = mMotion.mTracks[0].m08 < 60.0f ? 0.5f : 1.0f;
-        ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254(&m16A8, 0, mMotion.mTracks[0].m0C);
+        (lbl_8087F3C0)->fn_8023A254(&m16A8, 0, mMotion.mTracks[0].m0C);
         if (mMotion.mTracks[0].m08 >= 88.0f) {
             GameTask* f = lbl_8087F430;
             ShakeCamera_unk(f, 10, 4.0f, 5.0f);
@@ -1576,7 +1574,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
         if (field->mCamera.m834 == 0) {
             GameCameraModeParam_unk* const& cam = &field->mCamera.m46C;
             GameCameraParam_unk param = field->mCamera.m51C;
-            field->mCamera.m834 = (CharaTask*)this;
+            field->mCamera.m834 = this;
             param.m08 = 0.08726646f;
             param.m04 = 0.7853982f;
             param.m00 = 15.0f;
@@ -1586,7 +1584,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
             field->mCamera.fn_8026610C(pos, 0.0f, 0);
             m180B = 1;
         } else {
-            field->mCamera.m834 = (CharaTask*)this;
+            field->mCamera.m834 = this;
             QuarkSetPos_unk(field->mCamera.mTarget.mPos, GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1")));
             m180B = 1;
         }

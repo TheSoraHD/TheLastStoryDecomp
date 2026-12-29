@@ -88,7 +88,6 @@ Em316LaserSphere** LaserVector_unk::__insert_one_unk(Em316LaserSphere** pos, Em3
 
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
-class BattleTask;
 // inferred: state (6, 0x8C) = the player reflecting the laser (chr::ControlReflectLaser); accessors of the
 // character and its control (weak copies 0x80318F90, 0x80319998)
 extern "C" inline chr::ControlBase* fn_80318F90(CharaTask* chara) {
@@ -119,8 +118,6 @@ inline atn::Vector3 GetTrans_unk(const Mtx m) {
 }
 
 #include "math/Color4f_unk.h"
-
-
 
 inline void Em316LaserSphere::SetState_unk(int state) {
     m14BC = 0;
@@ -167,7 +164,7 @@ Em316LaserSphere::Em316LaserSphere(atn::Task* parent, EnemyInfo_unk* info)
     m159C.LoadRequest("ef_sk043g_01.eff");
     m15A8.LoadRequest("ef_sk043g_02.eff");
     for (int i = 0; i < 3; i++) {
-        ((atn::Model*)&m1648[i])->fn_8008AD4C("em316_00_bs00.model", 0);
+        (&m1648[i])->fn_8008AD4C("em316_00_bs00.model", 0);
     }
     mFlag21 = 1;
 }
@@ -282,7 +279,7 @@ void Em316LaserSphere::vf10() {
             m = ((atn::Model*)&m1648[i - 1])->fn_80266154();
         }
         fn_80316E38(((atn::Model*)&m1648[i]), m);
-        ((atn::Model*)&m1648[i])->CalcMatrixStack(0, atn::ModelNodeCallback_unk(0));
+        (&m1648[i])->CalcMatrixStack(0, atn::ModelNodeCallback_unk(0));
     }
     fn_80317EA0();
     m14C0++;
