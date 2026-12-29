@@ -214,7 +214,8 @@ void Cannonball::vf24() {
 }
 
 void Cannonball::Start() {
-    SetState_unk(this, 1);
+    GimmickMsg_unk msg(1);
+    vf40(&msg);
 }
 
 // As in the original, nothing is inlined in this function (the inline budget is exhausted), so the

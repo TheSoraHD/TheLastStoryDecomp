@@ -131,7 +131,8 @@ void Coffin::Start() {
     m78.x = 0.0f;
     m78.z = 0.0f;
     UpdateMainModel_unk(this);
-    SetState_unk(this, 1);
+    GimmickMsg_unk msg(1);
+    vf40(&msg);
 }
 
 void Coffin::vf10() {

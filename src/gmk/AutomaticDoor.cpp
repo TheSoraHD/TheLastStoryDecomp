@@ -94,13 +94,16 @@ void AutomaticDoor::Start() {
     mColliOpen.mFlags &= ~1;
     if (m58 == 0) {
         m54 = 1;
-        SetState_unk(this, m54);
+        GimmickMsg_unk msg(m54);
+        vf40(&msg);
     } else if (m58 == 1) {
         m54 = 3;
-        SetState_unk(this, m54);
+        GimmickMsg_unk msg(m54);
+        vf40(&msg);
     } else if (m58 == 2) {
         m54 = 4;
-        SetState_unk(this, m54);
+        GimmickMsg_unk msg(m54);
+        vf40(&msg);
     }
 }
 

@@ -54,7 +54,8 @@ void DoorSeal::vf10() {
         Start();
     }
     if (m54 == 2) {
-        SetState_unk(this, 3);
+        GimmickMsg_unk msg(3);
+        vf40(&msg);
     }
     UpdateMainModel_unk(this);
     mColli.SetMtx_unk(mBefore.mMtx);
@@ -63,14 +64,16 @@ void DoorSeal::vf10() {
         PlaceMainModel_unk(this);
         float frame = mAfter.mTracks[0].m08;
         if (frame >= mAfter.fn_80097D7C(0)) {
-            SetState_unk(this, 4);
+            GimmickMsg_unk msg(4);
+            vf40(&msg);
         }
         break;
     }
     case 5:
         PlaceMainModel_unk(this);
         if (mAfter.mTracks[0].m08 <= 0.0f) {
-            SetState_unk(this, 1);
+            GimmickMsg_unk msg(1);
+            vf40(&msg);
         }
         break;
     }
@@ -171,7 +174,8 @@ void DoorSeal::vf70(int state) {
         state = 4;
         break;
     }
-    SetState_unk(this, state);
+    GimmickMsg_unk msg(state);
+    vf40(&msg);
     if (mE4 != 0) {
         mE4->m58 = 1;
     }

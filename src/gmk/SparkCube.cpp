@@ -73,7 +73,8 @@ void SparkCube::Start() {
     UpdateMainModel_unk(this);
     mColli.SetMtx_unk(*(atn::Matrix3x4*)GetMtx_unk(&mModel, "model01"));
     mColli.mFlags |= 1;
-    SetState_unk(this, m58 + 1);
+    GimmickMsg_unk msg(m58 + 1);
+    vf40(&msg);
 }
 
 // The int index compared as unsigned increments the counter before the element offset
@@ -311,7 +312,8 @@ int SparkCube::vf44(GimmickHitMsg_unk* msg) {
 }
 
 void SparkCube::vf70(int state) {
-    SetState_unk(this, state);
+    GimmickMsg_unk msg(state);
+    vf40(&msg);
 }
 
 atn::Model* SparkCube::vf38() {

@@ -121,7 +121,8 @@ void WaitObject::Start() {
     if (mColli) {
         mColli->mFlags |= 1;
     }
-    SetState_unk(this, m58 + 1);
+    GimmickMsg_unk msg(m58 + 1);
+    vf40(&msg);
 }
 
 // inferred: per frame update: position (TRANS/TRANSINV move m24 over m24 frames from the initial
@@ -161,7 +162,8 @@ void WaitObject::vf10() {
     m7F8++;
     int trigger = fn_8041AAC0();
     if (trigger >= 0) {
-        SetState_unk(this, mTriggers[trigger].mNext);
+        GimmickMsg_unk msg(mTriggers[trigger].mNext);
+        vf40(&msg);
     }
 }
 
@@ -427,7 +429,8 @@ int WaitObject::vf44(GimmickHitMsg_unk* msg) {
             atn::Vector3 rot(0.0f, 0.0f, 0.0f);
             mgr->fn_800FAB80(0, fn_80219E6C(bullet), mgr->fn_800F8548(), &pos, &rot, 0, 30, -1, -1, 0.0f, 1.0f);
         }
-        SetState_unk(this, t->mNext);
+        GimmickMsg_unk next(t->mNext);
+        vf40(&next);
         break;
     }
     return m54;
@@ -472,7 +475,8 @@ int WaitObject::fn_8041AAC0() {
 }
 
 void WaitObject::vf70(int state) {
-    SetState_unk(this, state);
+    GimmickMsg_unk msg(state);
+    vf40(&msg);
     if (mE4 != 0) {
         mE4->m58 = 1;
     }
@@ -519,7 +523,8 @@ void WaitObject::vf4C(CharaTask* chara) {
     for (unsigned int i = 0; i < mTriggers.size(); i++) {
         WaitTrigger_unk& t = mTriggers.mData[i];
         if (t.mState == m54 && t.mType == 4) {
-            SetState_unk(this, t.mNext);
+            GimmickMsg_unk msg(t.mNext);
+            vf40(&msg);
         }
     }
 }

@@ -183,7 +183,8 @@ void FragileObject::vf10() {
         }
         UpdateGlows_unk(mGlows, &mModelBefore);
         if ((mCrushFlags & 1) != 1 && ++mCrushFrame >= mCrushFrames) {
-            SetState_unk(this, 4);
+            GimmickMsg_unk msg(4);
+            vf40(&msg);
         }
     } else if (m54 >= 4 && 6 > m54) {
         float frame = mModelAfter.mTracks[0].m08;
@@ -537,7 +538,8 @@ int FragileObject::vf44(GimmickHitMsg_unk* msg) {
             mTarget.mHp -= msg->mType;
         }
         if (mTarget.mHp <= 0) {
-            SetState_unk(this, 4);
+            GimmickMsg_unk crush(4);
+            vf40(&crush);
             return 1;
         }
     }
@@ -577,7 +579,8 @@ void FragileObject::vf70(int state) {
         break;
     }
     case 7: {
-        SetState_unk(this, state);
+        GimmickMsg_unk msg(state);
+        vf40(&msg);
         break;
     }
     }

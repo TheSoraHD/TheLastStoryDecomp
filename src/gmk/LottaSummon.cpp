@@ -94,7 +94,8 @@ void LottaSummon::vf10() {
             lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         }
         if (enabled != 0 && mEnabled == 0) {
-            SetState_unk(this, m54);
+            GimmickMsg_unk msg(m54);
+            vf40(&msg);
         }
         mEnabled = enabled;
     }
@@ -260,7 +261,8 @@ int LottaSummon::vf40(GimmickMsg_unk* msg) {
 }
 
 void LottaSummon::vf70(int state) {
-    SetState_unk(this, state);
+    GimmickMsg_unk msg(state);
+    vf40(&msg);
 }
 
 void LottaSummon::vf6C(atn::MindowsFolder* menu) {

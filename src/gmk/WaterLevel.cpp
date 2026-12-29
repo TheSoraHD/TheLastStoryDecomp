@@ -54,7 +54,8 @@ void WaterLevel::Start() {
     vf2C();
     UpdateMainModel_unk(this);
     mBoxPos = m6C;
-    SetState_unk(this, 1);
+    GimmickMsg_unk msg(1);
+    vf40(&msg);
 }
 
 void WaterLevel::vf10() {
@@ -165,7 +166,8 @@ int WaterLevel::vf40(GimmickMsg_unk* msg) {
 }
 
 void WaterLevel::vf70(int state) {
-    SetState_unk(this, state);
+    GimmickMsg_unk msg(state);
+    vf40(&msg);
 }
 
 void WaterLevel::vf6C(atn::MindowsFolder* menu) {

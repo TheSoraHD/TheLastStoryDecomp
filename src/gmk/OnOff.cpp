@@ -163,7 +163,8 @@ void OnOff::vf10() {
         return;
     }
     if (m54 == 0) {
-        SetState_unk(this, mInit);
+        GimmickMsg_unk msg(mInit);
+        vf40(&msg);
     }
     if (mOn != 0 || (mFlags & 0x80) == 0x80) {
         PlaceMainModel_unk(this);
@@ -173,7 +174,8 @@ void OnOff::vf10() {
     }
     fn_803F8324();
     if ((m54 == 1 && mOn != 0) || (m54 == 2 && mOn == 0)) {
-        SetState_unk(this, m54);
+        GimmickMsg_unk msg(m54);
+        vf40(&msg);
     }
     if (mOn == 0) {
         return;
