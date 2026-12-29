@@ -10,6 +10,7 @@
 #include "db/ItemParam_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "gmk/ItemSlotAnime.h"
+#include "game/PlayEffect_unk.h"
 
 
 #include "math/Color4f_unk.h"
@@ -18,24 +19,6 @@
 
 // inferred: sound of the opening
 static const char* const sOpenSound = "SE_DGCOM_006";
-
-// inferred: plays the effect of the model (name invented)
-inline void PlayEfp_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 namespace gmk {
 
@@ -193,7 +176,7 @@ int TreasureBox::vf40(GimmickMsg_unk* msg) {
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         lbl_8087F3C0->mSystem.mLayer = 1;
         fn_80232B7C(this, 0);
-        PlayEfp_unk(&mEfp, &mModel);
+        PlayEffect_unk(&mEfp, &mModel);
         lbl_8087F3C0->mSystem.mLayer = 0;
         if (mModel.fn_80097D40(2) != 0) {
             mModel.fn_80097C08(0, 2, 1.0f, 1, 1, 1, 0.1f);

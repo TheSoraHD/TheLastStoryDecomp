@@ -2332,18 +2332,6 @@ void Manager::vf14() {
         }
     }
 }
-// inferred: as in Event/ActionActorPosition.cpp (template member defined out of the class)
-template <class T>
-T* DataList_unk<T>::Find_unk(int id) {
-    for (int i = 0; i < (int)this->size(); i++) {
-        T* p = &this->mData[i];
-        if (id == p->m14) {
-            return p;
-        }
-    }
-    return 0;
-}
-
 // inferred: plays the stream named by the entry param 1 of the sequence (multi audio action)
 void Manager::fn_80488050(Sequence* seq, Action* action) {
     if (seq == 0) {

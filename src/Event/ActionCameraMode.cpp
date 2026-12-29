@@ -13,6 +13,7 @@
 #include "atn/SoundManager.h"
 #include <boost/bind.hpp>
 #include "Event/ActionHelpers_unk.h"
+#include "Event/SequenceFind_unk.h"
 
 // Camera actions of the events: processors with vf08 (per frame) and vf0C (phase 0: start, 3/4:
 // end), as the Event::Behavior* ones. Class names from the RTTI; the order of the vtables is
@@ -687,18 +688,6 @@ int ActionCameraFocus::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-// inferred: DataList_unk::Find_unk (Event/Sequence.h), defined here as in Event/ActionActorPosition.cpp;
-// inlined in ActionCameraMotion::vf0C
-template <class T>
-T* DataList_unk<T>::Find_unk(int id) {
-    for (int i = 0; i < (int)this->size(); i++) {
-        T* p = &(*this)[i];
-        if (id == p->m14) {
-            return p;
-        }
-    }
-    return 0;
-}
 // inferred: camera animation of an entry (no null test of the entry, as in the original)
 inline Xsca_unk* GetCameraAnim_unk(CameraData* anim) {
     return anim->m18 != 0 ? (Xsca_unk*)anim->m18->fn_804786F8() : 0;

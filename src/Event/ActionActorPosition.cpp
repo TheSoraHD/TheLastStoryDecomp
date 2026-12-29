@@ -20,6 +20,7 @@
 #include "Event/ActionHelpers_unk.h"
 #include "Event/PathSplineInl_unk.h"
 #include "math/RotationMtx_unk.h"
+#include "Event/SequenceFind_unk.h"
 
 // Actor actions of the events: processors with vf08 (per frame) and vf0C (phase), as in
 // Event/ActionCameraMode. Class names from the RTTI; vtables in the order Material, Wind, Setting,
@@ -41,17 +42,6 @@ inline unsigned int ActionParam_unk::GetHash_unk() const {
 
 inline DataList_unk<Actor>* EventManager_unk::GetActors_unk() {
     return &m164;
-}
-
-template <class T>
-T* DataList_unk<T>::Find_unk(int id) {
-    for (int i = 0; i < (int)this->size(); i++) {
-        T* p = &(*this)[i];
-        if (id == p->m14) {
-            return p;
-        }
-    }
-    return 0;
 }
 
 inline bool Actor::IsState6_unk() const {
