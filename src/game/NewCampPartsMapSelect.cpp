@@ -1313,9 +1313,7 @@ void NewCampPartsMapSelect::fn_80520B04() {
                     open = 0;
                 }
                 if (open) {
-                    new (&mRoutes.mData[mRoutes.mSize])
-                        MapSelectRoute_unk(point, id, state, mapType, mapId, mapSubId, entry);
-                    mRoutes.mSize++;
+                    mRoutes.push_back(MapSelectRoute_unk(point, id, state, mapType, mapId, mapSubId, entry));
                 }
             }
         }
