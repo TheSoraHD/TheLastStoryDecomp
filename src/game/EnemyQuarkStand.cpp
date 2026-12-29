@@ -909,23 +909,6 @@ void EnemyQuarkStand::fn_803494AC() {
     }
 }
 
-// codegen: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
-// invented)
-static inline void QuarkAxesYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    if (0.0f != r.y) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', r.y);
-    }
-    if (0.0f != r.x) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', r.x);
-    }
-    if (0.0f != r.z) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', r.z);
-    }
-}
-static inline void QuarkRotationAxes_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    QuarkAxesYXZ_unk(m, r);
-}
 
 // inferred: state 8 (attack 6, homing, motion 0x14D): at frame 35 fires eight "HomingSkillID" bullets in a
 // fan from the "spine" node, shared between the targets
@@ -949,7 +932,7 @@ void EnemyQuarkStand::fn_80349BA0() {
                 atn::Vector3 dir(0.0f, 1.0f, 0.0f);
                 HomingParam_unk param;
                 atn::Matrix3x4 m;
-                QuarkRotationAxes_unk(m, atn::Vector3(0.0f, mRot.y, 3.1415927f * (((float)i + 0.5f) / 8.0f) - 1.5707964f));
+                MakeRotYXZ_unk(m, atn::Vector3(0.0f, mRot.y, 3.1415927f * (((float)i + 0.5f) / 8.0f) - 1.5707964f));
                 PSMTXMultVec(m.m, &dir, &dir);
                 atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
                 param.m08 = -1.0f;

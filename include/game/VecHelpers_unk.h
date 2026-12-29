@@ -20,7 +20,7 @@ static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3&
     return (b - a) * t + a;
 }
 
-// inferred: squared length, distance and squared distance
+// inferred: squared length
 static inline float LengthSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
