@@ -20,7 +20,7 @@
 
 
 // inferred: identity matrix (.bss)
-extern "C" Mtx lbl_807C7060;
+#include "math/Constants_unk.h"
 
 namespace atn {
 
@@ -359,7 +359,7 @@ __declspec(noinline) void LayerOcclusionCPU::fn_800B4694(OccModel_unk* model, Oc
             src = &model->mMtx[mesh->mMtx];
         }
         __MtxCopy(mtx, *src);
-        int identity = memcmp(mtx, lbl_807C7060, sizeof(Mtx)) == 0;
+        int identity = memcmp(mtx, lbl_807C7060.m, sizeof(Mtx)) == 0;
         OccShape_unk* shape = model->m16C->m2C[mesh->mShape];
         DrawOccMesh_unk(this, mesh->mIndices, mesh->mCount, shape->m14->m1C, shape->m1C, identity, &mtx);
     }

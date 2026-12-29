@@ -16,6 +16,7 @@
 #include "atn/PadRef_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/BattleEfp_unk.h"
+#include "db/ItemParam_unk.h"
 
 // inferred: reallocation of the push_back of the listeners of the characters (constructor of MP::Manager2). Declared before
 // MP/Manager2.h and defined at the end of the file: the "Memory allocation failure" literal of the listeners (0x80791748) is then
@@ -1220,7 +1221,6 @@ void* fn_8050CFC8(void* arg); // inferred: main function of the network thread (
 } // namespace net
 } // namespace atn
 
-extern "C" wchar_t* itow(int value, wchar_t* buf, int radix);
 // inferred: names shown by the network debug page fn_804F8464 (inline members: each literal is its own object
 // in .data in the original)
 struct PPDebugNames_unk {
@@ -3688,7 +3688,6 @@ int MP::Manager2::fn_804DC374(int mode) {
     return 1;
 }
 
-extern "C" int wcscmp(const wchar_t*, const wchar_t*);
 
 // inferred: writes the own status string: room status `status`, game mode, name, number of hosts, 6 and friend code
 int MP::Manager2::fn_804DC450(int status) {
@@ -4807,7 +4806,6 @@ void MP::Manager2::fn_804E448C() {
     fn_804AE3BC()->fn_8050DDDC(-1, 1);
 }
 
-extern "C" ItemParamEntry_unk* fn_80211480(int code); // inferred: entry of an item code
 // inferred: adds the items won in the game to the save data and saves
 void MP::Manager2::fn_804E49A4() {
     if (this->m2B80.m6AF4 > 0 && fn_80211480(this->m2B80.m6AF4) != 0 && this->mSaveLoad->m48 != 0 &&

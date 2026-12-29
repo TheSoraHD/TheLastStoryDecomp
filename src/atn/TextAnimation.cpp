@@ -10,12 +10,12 @@
 #include "atn/Util_unk.h"
 #include "atn/Font_unk.h"
 #include "sdk/msl.h"
+#include "atn/ParseTree.h"
 
 // atn::TextAnimation (RTTI name): texts that appear character by character (Event/Dialog uses the
 // instance lbl_8087F008). Names of the functions are not known; the ones called from other files are
 // `extern "C"` with the object as first argument (Event/Dialog declares them that way).
 
-extern "C" double floor(double x);
 
 // inferred: floorf of MSL (float wrapper of floor; weak copy 0x800DAD48)
 inline float floorf(float x) {

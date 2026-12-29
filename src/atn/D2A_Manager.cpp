@@ -12,12 +12,12 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include "atn/Font_unk.h"
+#include "atn/net/Manager.h"
 
 // Manager of the d2anime icons and textures shared by the menus: loads the icon layouts (one task
 // per icon kind), the window textures and the table of texts, and replaces the "$xx" tags of the
 // texts by icons. Names invented (atn_d2a_manager.cpp, from the class name of the RTTI).
 
-extern "C" int wcsncmp(const wchar_t* a, const wchar_t* b, unsigned long n); // inferred: wcsncmp
 
 namespace atn {
 }

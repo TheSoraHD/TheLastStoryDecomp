@@ -586,8 +586,8 @@ void Sort_unk(T* first, T* last, Compare& comp) {
     }
 }
 
-// codegen: values of Lighting (m4C); an enum: MWCC keeps the branch of 2 : 3 (0x8007E1E4)
-enum MaterialLight_unk { kLight0_unk = 0, kLight2_unk = 2, kLight3_unk = 3 };
+// codegen: values of Lighting (m4C): "OFF", "ON" or another text. An enum: MWCC keeps the branch of 2 : 3 (0x8007E1E4)
+enum MaterialLight_unk { kLightOff_unk = 0, kLightOther_unk = 2, kLightOn_unk = 3 };
 
 // inferred: MSL sort without comparison argument (its functor is a local of the inline, 0x8007E4DC)
 template <class T>
@@ -850,7 +850,7 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
                 case 14: {
                     p = fn_8007A994(p + n, sTokenDelims, &len);
                     std::string s(p, len);
-                    m4C = s == "OFF" ? kLight0_unk : s == "ON" ? kLight3_unk : kLight2_unk;
+                    m4C = s == "OFF" ? kLightOff_unk : s == "ON" ? kLightOn_unk : kLightOther_unk;
                     break;
                 }
                 case 20:

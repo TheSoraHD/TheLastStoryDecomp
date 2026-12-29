@@ -12,6 +12,7 @@
 #include "atn/Util_unk.h"
 #include "atn/NandManager.h"
 #include "sdk/dwc.h"
+#include "MP/D2AMpMenuFriend.h"
 
 
 NetStats_unk::NetStats_unk() : mPeriod(OS_TIMER_CLOCK), mLastTime(0) {}
@@ -67,7 +68,6 @@ MpFriendList_unk::MpFriendList_unk() {
     }
 }
 
-extern "C" wchar_t* wcsncpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 // inferred: wide to multibyte text with the font
 
 // codegen: debug report of every friend (two inline levels: they give the registers of the original loop)
@@ -122,8 +122,6 @@ int MpFriendList_unk::fn_8050EB88() {
     return this->mFriendKey != 0;
 }
 
-// inferred: writes `size` bytes at `offset` of a save file (atn/NandManager.cpp)
-extern "C" std::basic_string<wchar_t> fn_8050F470(unsigned long long key);
 
 static unsigned int lbl_8087F880;
 
@@ -239,7 +237,6 @@ int MpFriendList_unk::fn_8050EF14(int id, int save) {
     return 1;
 }
 
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 
 // codegen: calls fn_8050F198, defined below and inlined by -ipa file (stack slots and registers)
 // inferred: sets the own name (reported to the friends as "\name\<name>"); with `save`, writes the list

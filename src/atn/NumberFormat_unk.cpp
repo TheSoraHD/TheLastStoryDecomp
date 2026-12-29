@@ -2,12 +2,12 @@
 #include <string.h>
 #include <wchar.h>
 #include "atn/Util_unk.h"
+#include "sdk/msl.h"
 
 // Wide string formatting of the game texts (a reduced swprintf: %s %c %b %o %x %d %f %%, flags '+'
 // and ' ', width/precision digits). Name of the file invented.
 
 extern "C" int fn_8006BA30();                                       // inferred: language of the game
-extern "C" wchar_t* itow(int value, wchar_t* buf, int radix);
 
 // inferred: pads the number `str` to the width written in `width` (the buffer is reused)
 extern "C" wchar_t* fn_800DD1EC(wchar_t* width, wchar_t* str) {

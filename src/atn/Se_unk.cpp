@@ -5,9 +5,8 @@
 #include "atn/AudioDevice.h"
 #include "atn/SoundCore.h"
 #include "atn/SoundManager.h"
+#include "MP/D2AMpMenuSetMessage.h"
 
-
-extern "C" atn::SoundRef fn_800C32E0(unsigned int id, int arg2, int arg3, float volume);
 
 extern "C" int fn_800C3094(const char* group) {
     // inferred: the engine returns index + 1 (0 when the group does not exist)
