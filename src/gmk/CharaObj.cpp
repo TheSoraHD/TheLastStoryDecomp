@@ -7,7 +7,6 @@
 #include "std/string_members.h"
 #include "atn/FileList.h"
 
-// inferred: plays a face motion on CharaTask::m1188
 namespace gmk {
 // codegen: creates the character of the file `path` (name invented). Also defined in gmk/CharaPathMove.cpp:
 // inline in both files, its two empty names are weak .sdata objects emitted here (0x8087DFC0); in

@@ -17,10 +17,6 @@
 #include "MP/Manager2.h"
 #include "chr/ControlHelpers_unk.h"
 
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
-
 
 // inferred: the same with the vector first (the arguments are evaluated from right to left)
 static inline atn::Vector3 RotYm_unk(const atn::Vector3& v, Mtx m) {

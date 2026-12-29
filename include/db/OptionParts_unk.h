@@ -14,7 +14,6 @@ extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 // Types of db/OptionParts_unk.cpp (costume option parts and their level lists), shared with the
 // costume menus (game/CosEditPalette_unk.cpp).
 
-// colour of the costume editor palette (db/PaletteTable_unk.cpp): atn::Color
 #include "db/PaletteTable_unk.h" // fn_8020BCEC: colour of the costume editor palette
 // inferred: "option" row of database/cosedit/option/*.csv (0x44 bytes)
 struct OptionPart_unk {
@@ -66,8 +65,6 @@ struct OptionParts_unk {
         }
     }
 };
-
-// inferred: index of the option part with the hash of a name, -1 if none
 
 #include "atn/WFixedString_unk.h"
 

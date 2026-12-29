@@ -8,7 +8,6 @@
 #include "game/CharaListeners_unk.h"
 #include <stdlib.h>
 
-
 namespace gmk {
 
 GimmickCommon* Banana::fn_804166B0(atn::Task* parent, GimmickDesc_unk* desc) {

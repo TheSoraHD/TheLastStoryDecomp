@@ -7,9 +7,6 @@
 #include <stdlib.h>
 #include "db/HairBackControl_unk.h"
 
-
-// inferred: loads a whole file / releases it
-
 #include "db/CharaMotionParam_unk.h"
 
 static const char sFileNameStr[] = "/boot/chara_motion_param.csv";

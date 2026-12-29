@@ -427,7 +427,6 @@ void ActionActorPosition::fn_80551194(Action* arg, float t) {
     }
 }
 
-
 // inferred: id of a path, read into a local (as PoseId_unk). Name invented.
 static inline int PathId_unk(const Path& path) {
     int id = path.m14;
@@ -442,7 +441,6 @@ inline Path* EventManager_unk::FindPath_unk(int id) {
     return 0;
 }
 
-
 // inferred: hands the points to the spline (as game/PathData_unk.cpp)
 static inline void BuildSpline_unk(PathSpline_unk& s, std::vector<atn::Vector3>& pts) {
     int n = pts.size();
@@ -456,7 +454,6 @@ inline void Actor::SetPath_unk(Path* path) {
     }
     BuildSpline_unk(mPath, pts);
 }
-
 
 // inferred: frames that the action takes to reach its goal. Name invented.
 static inline int GetLength_unk(const Action* arg) { return arg->m18; }
@@ -568,7 +565,6 @@ int ActionActorPosition::vf08(Action* arg) {
     return 0;
 }
 
-
 // inferred: looks up the actor `id` (result by reference); name invented
 static inline void FindActor_unk(Actor*& out, EventManager_unk* manager, int id) {
     for (int i = 0; i < (int)manager->m164.size(); i++) {
@@ -640,7 +636,6 @@ int ActionActorMotion::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-
 int ActionActorFacial::vf0C(Action* arg, int phase) {
     if (phase == 0) {
         Section* section = arg->fn_805381A0();
@@ -659,7 +654,6 @@ int ActionActorFacial::vf0C(Action* arg, int phase) {
     }
     return 0;
 }
-
 
 static inline const atn::Vector3& CameraPos_unk() {
     return atn::RenderManager::instance_->mCamera.mPos;
@@ -1972,7 +1966,6 @@ int ActionActorMaterial::vf0C(Action* arg, int phase) {
     }
     return 0;
 }
-
 
 int ActionActorWind::vf08(Action* arg) {
     return 0;

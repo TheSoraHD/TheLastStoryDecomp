@@ -16,17 +16,14 @@
 #include "game/CharaTask.h"
 #include "atn/SoundRef.h"
 
-
 #include "db/CharaIdTable_unk.h"
 
 typedef atn::Vector4_unk MpUV_unk; // inferred: texture rectangle
-
 
 #include "MP/MpPoint_unk.h"
 #include "MP/SessionRef_unk.h"
 
 namespace MP {
-
 
 // codegen: const (the store of the __sinit is scheduled after the reload of the return address)
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");

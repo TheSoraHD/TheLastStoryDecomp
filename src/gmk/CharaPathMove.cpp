@@ -232,7 +232,6 @@ void CharaPathMove::vf20() {
     }
 }
 
-
 // emitted here in the original (weak copy 0x8043E1F0 after the helpers of vf20)
 } // namespace gmk
 namespace gmk {

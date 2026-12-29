@@ -38,7 +38,6 @@ inline void PlayEfp3_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model*
 inline float BoardAbs_unk(float x) {
     return x < 0.0f ? -x : x;
 }
-// inferred: corners of the bounding box of the model resource (names invented)
 
 namespace gmk {
 

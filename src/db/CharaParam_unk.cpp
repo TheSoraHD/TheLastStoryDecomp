@@ -11,8 +11,6 @@
 
 inline CharaStatusClearPair_unk::CharaStatusClearPair_unk() { memset(this, 0, sizeof(*this)); }
 
-
-
 // inferred: current field of the CSV reader (weak copy of an inline accessor of atn::CsvBase in
 // another file; its name is unknown)
 

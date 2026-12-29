@@ -21,7 +21,6 @@ struct PathPoint_unk {
     float mRotY;
 };
 
-
 // inferred: path of the event cameras (class name from the vtable, 0x84 bytes). The point
 // editor of game/PathData_unk.cpp works on the same object.
 // inferred: path (the owner m04 is the scene the points are relative to)

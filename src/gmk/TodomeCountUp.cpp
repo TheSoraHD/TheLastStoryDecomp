@@ -9,7 +9,6 @@
 #include "game/CharaTask.h"
 #include "game/PlayerManager.h"
 
-
 namespace gmk {
 
 GimmickCommon* TodomeCountUp::fn_8042F0B4(atn::Task* parent, GimmickDesc_unk* desc) {

@@ -4,7 +4,6 @@
 #include "atn/Memory.h"
 #include <boost/bind.hpp>
 
-
 namespace chr {
 
 // inferred: translation column of a node matrix (name invented)

@@ -18,11 +18,6 @@
 // inferred: RGBA colour (names invented)
 typedef EffectColor_unk Color4f_unk;
 #include "game/VoiceEntry_unk.h"
-// inferred: party manager (as in game/CharaTask.cpp)
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
-
 // inferred: sound effects of chr::ControlAttractHateCharge (start and end)
 static const char* const sSe[] = {"SE_BTCOM_026", "SE_BTCOM_040"};
 

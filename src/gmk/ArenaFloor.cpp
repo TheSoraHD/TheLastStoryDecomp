@@ -11,10 +11,6 @@
 #include "atn/Util_unk.h"
 #include "gmk/GimmickMath_unk.h"
 
-
-
-
-
 namespace gmk {
 
 GimmickCommon* ArenaFloor::fn_8041DDE4(atn::Task* parent, int id, int arg) {

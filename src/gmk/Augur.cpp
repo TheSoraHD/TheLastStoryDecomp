@@ -11,7 +11,6 @@
 #include <stdlib.h>
 #include "game/StartMotion_unk.h"
 
-
 #include "game/U16Table_unk.h"
 #include "game/PlayerManager.h"
 

@@ -20,7 +20,6 @@
 #include "game/PlayerManager.h"
 #include "db/HairBackControl_unk.h"
 
-
 // inferred: current character and its link with 16 known characters (set by AI/AiUtil_unk)
 extern "C" CharaTask* lbl_8087EE60;
 extern "C" TeamAI_unk* lbl_8087EE64;
@@ -226,8 +225,6 @@ extern "C" int fn_800142D4(CharaTask* chara);
 extern "C" int fn_800143E8(CharaTask* chara);
 
 #define AI_MAX(a, b) ((a) > (b) ? (a) : (b))
-
-// inferred: accessor of the control data (weak copy 0x800F530C, as in game/BattleTask.cpp)
 
 // codegen: runs the order `order` of the AI script on the current character. The float
 // arguments are converted in locals before the call (the original reads b/a from r5/r4 there).
@@ -570,7 +567,6 @@ extern "C" int fn_8001BEE0(CharaTask* chara) {
     }
     return rate;
 }
-
 
 // inferred: stub that ignores its two characters (callers in AI_archer_attack01 pass them)
 extern "C" int fn_8001BF44(CharaTask*, CharaTask*) {

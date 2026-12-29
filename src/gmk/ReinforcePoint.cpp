@@ -14,7 +14,6 @@
 #include "game/PlayerManager.h"
 #include "chr/ControlHelpers_unk.h"
 
-
 // inferred: the four values are built in a temporary (constructor); name invented
 struct Float4Init_unk : public atn::Model::Float4_unk {
     Float4Init_unk(float v) {

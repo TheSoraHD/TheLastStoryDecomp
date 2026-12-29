@@ -109,7 +109,6 @@ extern "C" TreasureBox_unk* fn_8021E444(int id) {
     return 0;
 }
 
-
 // inferred: index of a random item of a box (-1 if none)
 extern "C" int fn_8021E48C(int id, unsigned int flags) {
     TreasureBox_unk* box = fn_8021E444(id);

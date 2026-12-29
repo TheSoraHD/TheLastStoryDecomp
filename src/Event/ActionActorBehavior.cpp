@@ -17,8 +17,6 @@
 #include "Event/ActionHelpers_unk.h"
 #include "Event/SequenceFind_unk.h"
 
-
-
 namespace Event {
 // inferred: processor of each kind of action (.bss of this file)
 ActionProcessor* sProcessors_unk[56];
@@ -305,7 +303,6 @@ extern "C" void fn_8054F380() {
     }
 }
 
-
 namespace Event {
 
 // inferred: the sequence is paused (names invented; flags 0x100000/0x200000 of m98)
@@ -508,7 +505,6 @@ inline int IsStepFrame_unk(const Sequence* seq, float t) {
     return t >= seq->m19C - 0.00001f && t < seq->m198;
 }
 
-
 // inferred: the holding action still holds the sequence (else it is released)
 inline bool IsHeld_unk(Sequence* seq) {
     if (seq->m1C0 != 0) {
@@ -698,7 +694,6 @@ void Sequence::fn_80550A78() {
 } // namespace Event
 
 namespace Event {
-
 
 // inferred: plays the rest of the event at once: phase 5 of the actions met up to the end of each
 // cut, following the cuts and the jumps; then the state 13

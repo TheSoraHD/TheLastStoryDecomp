@@ -18,13 +18,6 @@
 #include "chr/ControlHelpers_unk.h"
 
 
-// inferred: attack table of a motion (by the path of its resource)
-
-// inferred: multiplayer session (lbl_8087F610, see MP/CharaListeners_unk.cpp)
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
-
 
 extern "C" const char* fn_800EFF04(int id); // inferred: sound name of an effect id
 

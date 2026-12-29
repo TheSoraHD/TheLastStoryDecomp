@@ -60,7 +60,6 @@ struct CommandDef_unk {
     const ParamDef_unk** mVariants;     // 0x24: inferred: attributes of each variant
 };
 
-
 // inferred: base of the event tree nodes (vtable 0x80793AD8)
 class Node {
 public:

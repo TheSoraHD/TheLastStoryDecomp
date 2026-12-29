@@ -12,13 +12,6 @@
 #include "game/CharaPos_unk.h"
 #include "game/StartMotion_unk.h"
 
-
-// inferred: nearest route point (stored in RouteWalker_unk::mDestPoint)
-// inferred: finds the ledge of route link `link` near `chara`
-
-
-// inferred: moves the back step destination out of the walls (chr/ControlCharge.cpp)
-
 // inferred: starts motion `id` on track 0 (name invented)
 inline void PlayDiveMotion_unk(chr::Motion_unk* m, int id, float speed) {
     StartMotionB_unk(*m, id, 0, 0, speed);
@@ -45,7 +38,6 @@ inline void LeaveLedge_unk(CharaTask* chara) {
         chara->fn_801539E0();
     }
 }
-
 
 namespace chr {
 

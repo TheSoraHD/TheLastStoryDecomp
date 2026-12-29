@@ -14,7 +14,6 @@
 
 #include "math/Color4f_unk.h"
 #include "db/HairBackControl_unk.h"
-// inferred: item tables (names invented)
 #include "db/TreasureBoxTable_unk.h"
 
 // inferred: sound of the opening

@@ -7,10 +7,6 @@
 #include "std/string.h"
 #include "atn/Util_unk.h"
 
-
-
-
-
 #include "db/TutorialTable_unk.h"
 
 static const char sFileNameStr[] = "/boot/tutorial_table_xx.u16";

@@ -17,13 +17,6 @@
 #include "MP/Manager2.h"
 
 
-// inferred: arena mode object (lbl_8087F610)
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
-
-
-// inferred: moves a destination out of the walls (chr/ControlCharge.cpp)
 
 // inferred: linear interpolation with the product first (name invented)
 inline atn::Vector3 LerpWall_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
@@ -36,7 +29,6 @@ inline float MotionRatio_unk(chr::Motion_unk* m) {
     return frame / m->fn_80097D7C(0);
 }
 
-// inferred: accessor of the control data (weak copy 0x800F530C, as in game/TacView.cpp)
 namespace chr {
 
 ControlWallUp::ControlWallUp(Chara_unk* chara, const atn::Vector3& pos, const atn::Vector3& dir)

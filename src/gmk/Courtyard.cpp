@@ -6,7 +6,6 @@
 #include <stdlib.h>
 #include "db/HairBackControl_unk.h"
 
-
 namespace gmk {
 
 GimmickCommon* Courtyard::fn_8041C09C(atn::Task* parent, int id, int arg) {

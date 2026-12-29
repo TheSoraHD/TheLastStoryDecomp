@@ -9,12 +9,10 @@
 #include "atn/Util_unk.h"
 #include "game/StartMotion_unk.h"
 
-
 #include "math/Color4f_unk.h"
 #include "math/SafeNormalize_unk.h"
 #include "db/HairBackControl_unk.h"
 typedef atn::Camera Camera_unk;
-
 
 namespace gmk {
 

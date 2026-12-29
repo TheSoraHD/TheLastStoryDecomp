@@ -17,7 +17,6 @@ static inline int GetLink_unk(int a, int b) {
     return lbl_8087F430->m10D8->mA0[a - 1].fn_803CD958(b - 1);
 }
 
-
 // inferred: squared length on the xz plane (name invented)
 static inline float LengthXZSq_unk(const atn::Vector3& v) {
     return v.x * v.x + v.z * v.z;

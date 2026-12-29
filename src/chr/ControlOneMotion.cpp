@@ -2,7 +2,6 @@
 #include "macros.h"
 #include "game/StartMotion_unk.h"
 
-
 namespace chr {
 
 // codegen: common end of the constructors (stops track 3 and the movement); name invented

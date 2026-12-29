@@ -4,7 +4,6 @@
 #include "db/MemberList_unk.h"
 #include <stdlib.h>
 
-
 static const char sFileNameStr[] = "/boot/member_list.csv";
 static const char sCampFileNameStr[] = "/boot/member_camp_list.csv";
 // inferred: .rodata arrays + .sdata2 pointers
@@ -13,7 +12,6 @@ static const char* const sCampFileName = sCampFileNameStr;
 
 static MemberList_unk* sEntries;
 static int sCount;
-
 
 // inferred: loads /boot/member_list.csv and /boot/member_camp_list.csv (rows whose first column is
 // empty)

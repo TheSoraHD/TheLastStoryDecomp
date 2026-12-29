@@ -9,10 +9,8 @@
 #include "db/CharaIdTable_unk.h"
 #include "sdk/cstdio_unk.h"
 
-
 // inferred: weak getter of the font (a `lwz r3, lbl_8087EEC8; blr` copy in the DOL)
 static inline atn::Font_unk* GetFont_unk() { return lbl_8087EEC8; }
-
 
 static const char sFileNameStr[] = "/boot/map_id_table_xx.u16";
 static const char sMotionFileNameStr[] = "/boot/map_motion_table.csv";

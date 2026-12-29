@@ -8,7 +8,6 @@
 float lbl_8087DA08 = -0.5f; // inferred: ground height used by ControlGmkCoffinGetUp (.sdata, global)
 extern "C" void fn_80547708(void* arg, chr::GmkTarget_unk* target);
 
-
 namespace chr {
 
 ControlGmkCoffinOpening::ControlGmkCoffinOpening(Chara_unk* chara, const atn::Vector3& pos, float rotY)

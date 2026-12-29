@@ -15,14 +15,10 @@
 #include "game/PlayerManager.h"
 #include "db/HairBackControl_unk.h"
 
-// inferred: collision world (lbl_8087EE98)
-
 // inferred: sound effects (the second one is the flock)
 static const char* const sSe[] = {"SE_TWGIM_004", "SE_TWGIM_005"};
 
-
 static const double sAngle_unk = 0.7853981852531433; // inferred: 45 degrees (float precision)
-
 
 namespace gmk {
 
@@ -286,7 +282,6 @@ void Pigeon_unk::fn_80405A14(CharaTask* player) {
         m3E0.y = Atan2_unk(m3EC.x, m3EC.z);
     }
 }
-
 
 GimmickCommon* PigeonManager::fn_80405DD4(atn::Task* parent, GimmickDesc_unk* desc) {
     if (parent != 0) {

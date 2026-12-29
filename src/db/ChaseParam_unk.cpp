@@ -5,9 +5,6 @@
 #include "game/GameConfig_unk.h"
 #include "atn/Util_unk.h"
 
-
-
-
 // inferred: reads the next field of a row into a parameter (names invented): the address of the parameter is loaded
 // before the calls, as an argument
 static inline void ReadFloat_unk(atn::Csv& csv, float& value) { value = fn_800DC288(csv.fn_8005B9CC()); }

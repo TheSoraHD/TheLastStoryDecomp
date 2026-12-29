@@ -6,9 +6,6 @@
 #include "MP/MpCharaRef_unk.h"
 #include "game/CharaListeners_unk.h"
 
-// inferred: effect/bullet of `chara` along `dir` (also called by chr::ControlDamage, CharaStatus)
-
-
 void MpCharaRef_unk::fn_805010C0() {
     if (mChara != 0) {
         fn_8014F8F4()->mEnabled = 0;

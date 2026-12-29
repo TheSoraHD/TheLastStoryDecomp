@@ -5,7 +5,6 @@
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
 
-
 // inferred: sound engine (lbl_8087EE90): clears its reverb presets / adds one
 
 #include "db/ReverbPreset_unk.h"

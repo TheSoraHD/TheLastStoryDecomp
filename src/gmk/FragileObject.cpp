@@ -28,9 +28,6 @@
 #include "gmk/GimmickEffect_unk.h"
 #include "game/MatColor_unk.h"
 #include "db/HairBackControl_unk.h"
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
 // inferred: map id test of the "IF" blocks (see game/GimmickStateCommand.cpp)
 // debug menu (see gmk/Cannon.cpp)
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))

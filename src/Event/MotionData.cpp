@@ -20,8 +20,6 @@
 
 // inferred: reads the poses of a binary file
 extern "C" void fn_8008A00C(atn::SimpleVector<Event::PoseKey_unk>* poses, void* data, int size);
-// inferred: debug text
-
 
 namespace Event {
 

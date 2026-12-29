@@ -8,7 +8,6 @@
 #include <string.h>
 #include <stdlib.h>
 
-
 // inferred: one row of /boot/ai_table.csv (0x90 bytes, no constructor)
 struct AiTableEntry_unk {
     int mType;       // inferred: from the id prefix ("np", "em", "fr", "pc", "gn"), -1 if unknown

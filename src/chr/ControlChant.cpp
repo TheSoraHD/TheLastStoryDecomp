@@ -33,15 +33,9 @@
 #include "db/PlayerParam_unk.h"
 #include "sdk/cstdio_unk.h"
 
-// inferred: arena mode object (lbl_8087F610, as in chr/ControlCharge.cpp)
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
 // inferred: RGBA colour of the effects
 typedef EffectColor_unk Color4f_unk;
 #include "game/VoiceEntry_unk.h"
-// inferred: tactics manager (TacView, as in game/CharaTask.cpp)
-
 
 // inferred: homing parameters of the magic bullets (defaults as in game/Em203GreaterDaemon.cpp)
 struct MagicHoming_unk : public HomingParam_unk {

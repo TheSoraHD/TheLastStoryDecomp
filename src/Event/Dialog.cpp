@@ -77,11 +77,6 @@ extern "C" float lbl_8087DBD0 = 0.0f;
 extern "C" float lbl_8087DBD4 = 0.3f;
 extern "C" wchar_t lbl_8087DBD8[2] = L"\x3000"; // inferred: one ideographic space
 
-// inferred: pad and font, as declared by the menus of MP/D2AMpMenu_unk.h
-namespace atn {
-class Font_unk;
-}
-
 namespace Event {
 
 // inferred: key of a speech balloon: character id / 10000, character type and kind

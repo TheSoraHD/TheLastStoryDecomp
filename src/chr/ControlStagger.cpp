@@ -7,7 +7,6 @@
 #include <stdlib.h>
 #include "game/StartMotion_unk.h"
 
-
 namespace chr {
 
 // inferred: pushed back along the facing direction (inlined three times; name invented)

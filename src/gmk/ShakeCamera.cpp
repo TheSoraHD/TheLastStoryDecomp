@@ -7,7 +7,6 @@
 #include <stdlib.h>
 #include <math.h>
 
-
 // inferred: starts a shake of the field camera (GameCamera::mShake, name invented); the frame keeps its parity
 static inline void Shake_unk(GameTask* task, int frame, float x, float y) {
     CameraShake_unk& shake = task->mCamera.mShake;

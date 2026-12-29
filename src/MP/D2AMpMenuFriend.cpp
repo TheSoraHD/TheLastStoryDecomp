@@ -13,12 +13,9 @@
 #include "MP/SaveLoad.h"
 #include "MP/D2AMpMenuFriend.h"
 
-
 extern "C" void itow(int value, wchar_t* buf, int radix);
 
-
 namespace MP {
-
 
 D2AMpMenuFriend* D2AMpMenuFriend::sInstance;
 
@@ -580,7 +577,6 @@ void D2AMpMenuFriend::fn_804B8E14() {
         }
     }
 }
-
 
 // inferred: friend list of the network manager, own friend key, and name of a friend or the text of an empty
 // name (names invented)

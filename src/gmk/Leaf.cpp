@@ -18,7 +18,6 @@
 #include "game/PlayerManager.h"
 
 extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
-// inferred: debug menu
 
 // inferred: debug switches (names invented)
 static int sUpdate = 1;

@@ -5,7 +5,6 @@
 #include "db/StrategyAiTable_unk.h"
 #include <stdlib.h>
 
-
 static const char sFileNameStr[] = "/boot/strategy_ai_table.csv";
 static const char* const sKinds[] = {"ATTACK", "GUARD", 0};
 static const char* const sFileName = sFileNameStr; // inferred: .rodata array + .sdata2 pointer

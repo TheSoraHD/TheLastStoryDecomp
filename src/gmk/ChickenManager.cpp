@@ -14,13 +14,10 @@
 #include "game/PlayerManager.h"
 #include "db/HairBackControl_unk.h"
 
-
 // inferred: sound effects (calm and scared flock)
 static const char* const sSe[] = {"SE_TWGIM_007", "SE_TWGIM_008"};
 
-
 static const double sAngle_unk = 0.7853981852531433; // inferred: 45 degrees (float precision)
-
 
 namespace gmk {
 
@@ -341,7 +338,6 @@ void Chicken_unk::fn_8040CD2C(CharaTask* player) {
         m42C++;
     }
 }
-
 
 GimmickCommon* ChickenManager::fn_8040D1D0(atn::Task* parent, GimmickDesc_unk* desc) {
     if (parent != 0) {

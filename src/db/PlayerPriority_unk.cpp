@@ -5,7 +5,6 @@
 #include "atn/Util_unk.h"
 #include <string.h>
 
-
 static const char sProtectorFileNameStr[] = "/boot/player_protector_priority.csv";
 static const char sWeaponFileNameStr[] = "/boot/player_weapon_priority.csv";
 // inferred: .rodata arrays + .sdata2 pointers

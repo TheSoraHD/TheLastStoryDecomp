@@ -2,7 +2,6 @@
 #include "Event/Behavior.h"
 #include "atn/Pad_unk.h"
 
-
 namespace Event {
 
 // inferred: test behaviour, plays one of four motions when its pad button is pressed

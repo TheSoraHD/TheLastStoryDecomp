@@ -4,7 +4,6 @@
 #include <boost/bind.hpp>
 #include "game/VecHelpers_unk.h"
 
-
 // inferred: rotates a matrix by euler angles, z then y then x (name invented)
 inline void RotZYX_unk(atn::Matrix3x4* p, const atn::Vector3& rot) {
     if (0.0f != rot.z) {

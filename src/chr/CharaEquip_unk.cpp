@@ -28,8 +28,6 @@
 
 
 
-// inferred: db/OptionParts_unk.cpp
-
 // inferred: model of the parts every character wears under the item (slots 0 and 1 of a costume)
 static const char* const sBaseModels[4] = {"pc101_up_z.chr", "pc101_lo_z.chr", "", ""};
 

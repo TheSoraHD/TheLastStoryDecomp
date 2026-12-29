@@ -17,8 +17,6 @@ namespace chr {
 // constructor at 0x801354B4). The old name is kept as an alias.
 typedef ::CharaTask Chara_unk;
 
-
-
 // inferred from __vt__Q23chr11ControlBase (0x8077DC90). vf44, vf48, vf4C and vf5C are inline
 // (weak copies first emitted in chr/ControlBreakOpen.cpp at 0x80188060).
 class ControlBase {

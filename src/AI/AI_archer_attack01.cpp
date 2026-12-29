@@ -1442,7 +1442,6 @@ struct AIStringWithAllocator_unk {
 extern "C" AIStringWithAllocator_unk* fn_8001E0B8(AIStringWithAllocator_unk* dst, const AIStringWithAllocator_unk* src,
                                                   const unsigned int* allocator);
 
-
 // inferred: copies the script's variable blocks from the input to the output state and resets the
 // target list (leader = head of the player manager)
 extern "C" void fn_8001C088() {

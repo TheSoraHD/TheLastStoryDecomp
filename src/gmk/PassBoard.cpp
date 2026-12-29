@@ -11,7 +11,6 @@
 #include "gmk/GimmickMath_unk.h"
 #include "game/MatColor_unk.h"
 
-
 // inferred: names of the objects of each board, indexed by GimmickCommon::m4C - 1 (0x80753960)
 struct PassBoardNames_unk {
     int mCount;
@@ -29,7 +28,6 @@ const PassBoardNames_unk lbl_80753960[4] = {
 // inferred: sound of the board (the name is its own object, pointed to from .sdata2)
 static const char sSeName_unk[] = "SE_DG040_008";
 static const char* const sSe_unk = sSeName_unk;
-
 
 namespace gmk {
 

@@ -42,7 +42,6 @@ inline void SetRotation_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
     }
 }
 
-
 namespace chr {
 
 ControlChaseCaught::ControlChaseCaught(Chara_unk* chara, CharaTask* catcher, int presses, int time)

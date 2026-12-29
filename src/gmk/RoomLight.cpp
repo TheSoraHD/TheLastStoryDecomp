@@ -7,7 +7,6 @@
 #include "atn/Util_unk.h"
 #include "math/Constants_unk.h"
 
-
 typedef atn::Camera Camera_unk;
 
 // inferred: sets the light of a map part (callback of fn_80491528)

@@ -15,14 +15,6 @@
 #include "game/GameSaveData.h"
 #include "atn/Util_unk.h"
 
-
-
-
-namespace MP {
-
-
-} // namespace MP
-
 // inferred: .sbss of this unit
 extern "C" {
 wchar_t* lbl_8087F868; // inferred: buffer of all the texts

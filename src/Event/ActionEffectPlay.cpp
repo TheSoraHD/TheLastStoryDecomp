@@ -57,21 +57,9 @@ inline unsigned long char_traits<char>::length(const char* s) {
 // (phase), as in Event/ActionCameraMode. Class names from the RTTI (the vtables of the last seven
 // are in the data after this file's split).
 
-namespace atn {
 
-} // namespace atn
-
-
-// inferred: color gradation on / off (same arguments)
-namespace atn {
-
-} // namespace atn
 typedef atn::Camera Camera_unk;
 #include "Event/MessageLayoutPos_unk.h"
-// inferred: owner of the next effects (the event manager; the group is the action)
-// inferred: point light (index, position, radius, color)
-// inferred: spot light (position, direction, two angles, color)
-
 
 // inferred: preset color matrices of ActionColorMatrix (identity, mono, sepia, negative, brightness and
 // contrast)

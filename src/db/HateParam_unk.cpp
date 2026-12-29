@@ -5,7 +5,6 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 
-
 static const char sFileNameStr[] = "/boot/hate_param.csv";
 static const char* const sFileName = sFileNameStr; // inferred: .rodata array + .sdata2 pointer
 

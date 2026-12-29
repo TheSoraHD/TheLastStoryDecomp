@@ -188,11 +188,6 @@ inline void __vec_event_buf_unk<Event::Path>::__push_front_loop_unk(Event::Path*
 extern "C" void fn_800C3094(const char* name);   // inferred: loads a message group
 extern "C" void fn_800C3124(const char* name);   // inferred: releases a message group
 extern "C" int fn_800C310C(const char* name);    // inferred: nonzero while the message group loads
-// inferred: layout pane by name and value by name hash (atn::D2A_Layout_unk)
-// inferred: text of a pane (returned by value) and its width with the font lbl_8087EEC8
-namespace atn {
-class Font_unk;
-}
 extern "C" wchar_t* fn_800DC3C8(wchar_t* s, const wchar_t* delim, wchar_t** context); // inferred: wcstok
 
 namespace std {

@@ -36,7 +36,6 @@ struct MpLobbyAids_unk {
 extern "C" unsigned int fn_804FAB40(MP::Manager2* s, int face, PPPlayer_unk* player, int* id, int arg);
 extern "C" int fn_8050BA68(MpLobbyAids_unk* aids); // inferred: number of aids
 extern "C" int DWCi_IsMatchingSuspended();
-// inferred: debug command              // inferred: nonzero once the game starts
 
 // inferred: float values of panes given as integers (converted after the hash of the name)
 static inline void SetPaneInt_unk(atn::D2A_Layout_unk* layout, const char* name, int value) {

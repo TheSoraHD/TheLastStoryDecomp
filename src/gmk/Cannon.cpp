@@ -10,9 +10,6 @@
 #include "math/Color4f_unk.h"
 #include "gmk/GimmickEffect_unk.h"
 #include "db/HairBackControl_unk.h"
-// inferred: debug menu
-// lbl_8087EF10 (debug menu root) is declared in the headers
-
 
 namespace gmk {
 

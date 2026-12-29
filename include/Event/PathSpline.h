@@ -7,7 +7,6 @@
 #include "Event/PathCubic.h"
 #include "math/Constants_unk.h"
 
-
 namespace Event {
 
 // inferred: lengths of the segments: a class derived from std::vector<float> (its destructor has one more

@@ -7,7 +7,6 @@
 #include <stdlib.h>
 #include <math.h>
 
-
 #include "math/Color4f_unk.h"
 #include "gmk/GimmickMath_unk.h"
 #include "db/HairBackControl_unk.h"
@@ -20,7 +19,6 @@
 static float sBlendMin = 0.0f;
 #pragma pop
 static float sBlendMax = 1.0f;
-
 
 namespace gmk {
 

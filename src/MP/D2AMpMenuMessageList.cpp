@@ -16,8 +16,6 @@
 extern "C" int DWC_GetNumConnectionHost();
 extern "C" int fn_806A8E70();
 
-// inferred: debug text drawing
-
 static inline bool IsRepeated_unk(int button) {
     return (lbl_8087EF70 != 0 ? fn_800A55AC(lbl_8087EF70, 0, button) : 0) != 0;
 }
@@ -37,7 +35,6 @@ static inline int IsTriggered_unk(int button) {
 }
 
 namespace MP {
-
 
 // codegen: const (the store of the __sinit is scheduled after the reload of the return address)
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");

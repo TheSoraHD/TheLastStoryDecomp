@@ -13,14 +13,7 @@ inline int atn::net::PacketPack::vf0C() {
 extern "C" unsigned short OSCalcCRC16(const void* data, unsigned long len);
 extern "C" unsigned long fn_806B3C20();
 
-// inferred: engine memory manager (function-local static) and its free
-
 // inferred: global packet manager (lbl_8087F628) and packer (lbl_8087F62C)
-namespace atn {
-namespace net {
-class Manager;
-}
-}
 extern "C" atn::net::PacketPack* lbl_8087F62C;
 
 // codegen: getter of the packer, called out of line from about 200 places in the DOL (weak copy

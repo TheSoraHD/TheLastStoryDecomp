@@ -7,8 +7,6 @@
 #include "game/GameConfig_unk.h"
 #include "game/StartMotion_unk.h"
 
-
-
 namespace chr {
 
 // inferred: inline Chara_unk helper (name invented)

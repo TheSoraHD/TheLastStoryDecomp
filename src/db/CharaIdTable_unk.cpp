@@ -14,8 +14,6 @@ extern "C" int fn_805A52F4(const char* s);    // inferred: value of a name (hash
 extern "C" int fn_8006BA30();                 // inferred: language check (the short name is the long one)
 
 
-// inferred: loads a whole file / releases it
-
 typedef std::basic_string<wchar_t> WString_unk;
 
 

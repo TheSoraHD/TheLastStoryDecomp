@@ -17,15 +17,6 @@
 // end), as the Event::Behavior* ones. Class names from the RTTI; the order of the vtables is
 // Inertia, Motion, Focus, Setting, Shake, Effect, Mode.
 
-namespace atn {
-
-
-} // namespace atn
-
-namespace Event {
-
-} // namespace Event
-
 extern "C" atn::RenderConfig* lbl_8087EFA8; namespace atn {
 }
 
@@ -37,7 +28,6 @@ inline EventCamera_unk* GetCamera_unk(Section* section) {
 }
 
 } // namespace Event
-
 
 namespace Event {
 
@@ -278,8 +268,6 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
     }
     return 0;
 }
-
-// inferred: screen effect of the camera mode action (fade/flash: kind, two times and an ARGB color)
 
 int ActionCameraMode::vf08(Action* arg) {
     EventManager_unk* manager = arg->fn_805381C8();

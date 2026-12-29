@@ -14,8 +14,6 @@
 #include "sdk/cstdio_unk.h"
 
 
-// inferred: loads a whole file / releases it
-
 static const char* const sRanks[5] = {"\x81\x7C", "S", "A", "B", "C"};
 static const char sFileNameStr[] = "/boot/weapon_param.csv";
 static const char sTextFileNameStr[] = "/boot/weapon_param_text_xx.u16";

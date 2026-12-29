@@ -19,13 +19,6 @@
 #include "math/Constants_unk.h"
 #include "db/HairBackControl_unk.h"
 
-// inferred: motion length (m08->m10)
-// inferred: pose of the node `node` of the motion at `frame`
-
-
-// inferred: places the gimmicks of a part (pointers in gmk/ArenaFloor.cpp; references here, the
-// offset is a temporary)
-
 // inferred: column of a matrix (name invented)
 static inline atn::Vector3 Col_unk(const atn::Matrix3x4& m, int i) {
     return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);

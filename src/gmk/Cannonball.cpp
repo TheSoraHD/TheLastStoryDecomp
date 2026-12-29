@@ -82,7 +82,6 @@ inline float GameConfig_unk::fn_802F0998() const {
 extern "C" inline float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECDotProduct(&a, &b);
 }
-// inferred: model matrix helpers
 #include "game/TransMtx_unk.h"
 extern "C" void fn_800F80B8(MtxPtr mtx, const atn::Vector3* rot);
 extern "C" void fn_80316E38(atn::Model* model, MtxPtr mtx);

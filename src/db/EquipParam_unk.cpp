@@ -11,8 +11,6 @@
 #include "sdk/cstdio_unk.h"
 
 
-// inferred: loads a whole file / releases it
-
 static const char* const sKinds[5] = {"qu", "ql", "qg", "qw", "qs"};
 static const char* const sSlots[5] = {"up", "lo", "ga", "wa", "qs"};
 static const char sLetters[] = "ABDFGJLMWXY";

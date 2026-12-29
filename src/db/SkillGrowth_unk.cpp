@@ -7,9 +7,6 @@
 #include "game/CharaTask.h"
 
 
-struct HitInfo_unk;
-
-
 #include "db/SkillGrowth_unk.h"
 
 static const char sFileNameStr[] = "/boot/skill_growth.csv";

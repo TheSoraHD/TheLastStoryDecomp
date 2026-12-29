@@ -112,7 +112,6 @@ void InteractionSpot::Start() {
     fn_8042952C(0);
 }
 
-
 void InteractionSpot::vf10() {
     int cancel = vf60() == 0;
     if (!cancel) {

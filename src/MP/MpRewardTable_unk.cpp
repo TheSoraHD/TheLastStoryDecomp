@@ -22,7 +22,6 @@
 #include "db/CharaIdTable_unk.h"
 #include "db/VoiceLengthTable_unk.h"
 
-
 // ---------------------------------------------------------------------------------------------
 // inferred: rewards of the online mode ("begin" <id> ... "end" rows, "PVP"/"RAID" lists)
 

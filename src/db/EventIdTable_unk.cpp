@@ -7,9 +7,6 @@
 #include <string.h>
 #include <stdlib.h>
 
-
-// inferred: loads a whole file / releases it
-
 static const char sFileNameStr[] = "/boot/event_id_table.csv";
 static const char* const sFileName = sFileNameStr; // inferred: .rodata array + .sdata2 pointer
 

@@ -20,11 +20,8 @@
 
 #include "atn/TextTable_unk.h"
 #include "sdk/cstdio_unk.h"
-// inferred: cursor
-
 
 namespace MP {
-
 
 // inferred: name of the character that says a message (0 = none)
 static const wchar_t* GetSpeaker_unk(int category, int index) {
@@ -117,7 +114,6 @@ int D2AMpMenuSetMessage::vf0C() {
     }
     return 0;
 }
-
 
 void D2AMpMenuSetMessage::fn_804C8D80(int state) {
     if (mD8 != state && state >= 0) {

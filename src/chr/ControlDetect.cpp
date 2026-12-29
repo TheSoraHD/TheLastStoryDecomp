@@ -1,7 +1,6 @@
 #include "chr/ControlDetect.h"
 #include "game/StartMotion_unk.h"
 
-
 namespace chr {
 
 ControlDetect::ControlDetect(Chara_unk* chara, int arg) : ControlBase(chara), m08(arg) {

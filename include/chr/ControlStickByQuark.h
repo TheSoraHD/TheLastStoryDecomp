@@ -364,7 +364,6 @@ public:
     atn::Vector3 mDir; // 0x14
 };
 
-
 } // namespace chr
 
 #include "chr/ControlReflectLaser.h" // inferred: after the classes above (its vtable is the first one of the unit)

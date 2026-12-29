@@ -2,7 +2,6 @@
 #include <stdlib.h>
 #include "game/StartMotion_unk.h"
 
-
 namespace chr {
 
 ControlLookAround::ControlLookAround(Chara_unk* chara, int time) : ControlBase(chara), mTime(time) {

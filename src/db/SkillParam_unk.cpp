@@ -6,8 +6,6 @@
 #include <stdlib.h>
 #include "sdk/cstdio_unk.h"
 
-
-
 #include "db/SkillParam_unk.h"
 
 static const char sTextFileNameStr[] = "/boot/skill_param_text_xx.u16";

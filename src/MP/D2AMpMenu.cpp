@@ -28,10 +28,6 @@
 #include <stdlib.h>
 #include "sdk/cstdio_unk.h"
 
-
-// inferred: setters of the session rules (the last argument: 1 = default)
-// inferred: changes the state of the session (as atn/PacketPack.cpp)
-
 namespace MP {
 
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");
@@ -1315,8 +1311,6 @@ void D2AMpMenu::fn_804B3C78(int before, int after, int back) {
         Play_unk(m88, 0, -1.0f);
     }
 }
-
-// inferred: layout of a menu task (name invented)
 
 // inferred: fills the rows of the ranking with `count` entries of the list `list` from `first`
 void D2AMpMenu::fn_804B3EFC(int list, int first, int count) {

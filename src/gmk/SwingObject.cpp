@@ -28,8 +28,6 @@ extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 
 #include "math/Color4f_unk.h"
 #include "gmk/CameraDist_unk.h"
-// inferred: node chunk passed to the node callback (only the hash is read)
-
 
 // inferred: path of a gimmick file. @stringBase0 starts with this literal (followed by an extra
 // zero byte) before the literals of LoadSwing_unk, so a function placed before it used it and was

@@ -2,7 +2,6 @@
 #include "Event/Behavior.h"
 #include "game/CharaTask.h"
 
-
 // inferred: same helper as in game/CharaTask.cpp
 static inline float LengthSq_unk(const atn::Vector3& v) {
     return v.LengthSq_unk();

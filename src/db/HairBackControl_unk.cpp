@@ -9,10 +9,6 @@
 #include "atn/FileList.h"
 #include <string.h>
 
-// inferred: loads a resource synchronously (path relative to the data root)
-// fn_80473FCC is atn::LoadHandle::fn_80473FCC (atn/LoadHandle.h)
-
-
 // inferred: motion names: ids 0-569 (sNames) and 570- (sNames2), see fn_802180A8
 static const char* const sNames[570] = {
     "CH_WTG00",

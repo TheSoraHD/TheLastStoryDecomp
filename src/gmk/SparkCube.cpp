@@ -16,11 +16,6 @@
 #include "game/CharaListeners_unk.h"
 #include "gmk/GimmickEffect_unk.h"
 #include "db/HairBackControl_unk.h"
-// inferred: bullets
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
-
 
 // inferred: matrix of the named node, else the model matrix (name invented)
 inline MtxPtr GetMtx_unk(atn::Model* model, const char* name) {

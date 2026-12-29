@@ -14,21 +14,17 @@
 #include "game/MapTask.h"
 #include "game/StartMotion_unk.h"
 
-
-// inferred: arena mode object (lbl_8087F610, class unknown); slots of the cannons
 #include "MP/PPRequestData_unk.h"
 
 #include "atn/net/Manager.h"
 
 #include "game/Em208Queen.h"
 
-
 // inferred: offset of the point of the queen hit by the shots
 static atn::Vector3 sQueenOffset_unk(3.882f, 98.679f, 10.846f);
 // inferred: after sQueenOffset_unk, which goes before the local static of the listeners in .bss
 #include "game/CharaListeners_unk.h"
 #include "game/CharaPos_unk.h"
-
 
 // inferred: position of the point hit by the shots (name invented)
 inline atn::Vector3 GetQueenPoint_unk(Em208Queen* queen) {
@@ -62,7 +58,6 @@ inline atn::Vector3 GetFrontDir_unk(const chr::ControlBase* control) {
     PSMTXMultVec(mtx, &dir, &dir);
     return dir;
 }
-
 
 namespace chr {
 

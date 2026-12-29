@@ -33,7 +33,6 @@ struct WaitArea_unk {
     float mValue;     // 0x0C: inferred: minimum of CharaTask::m570 for type 3, frames for type 1
     float mAngle;     // 0x10: inferred: half angle of the view cone in degrees (0: all around)
 };
-// debug menu (see gmk/Cannon.cpp); lbl_8087EF10 is declared in the headers
 
 namespace gmk {
 

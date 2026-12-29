@@ -18,11 +18,9 @@
 #include <math.h>
 #include "math/Constants_unk.h"
 
-
 #include "atn/AABB_unk.h"
 #include "gmk/GimmickMath_unk.h"
 #include "math/RotationMtx_unk.h"
-
 
 // inferred: far away position and the 24 orientations of the room (x, y, z rotations)
 static atn::Vector3 sFar(5000.0f, 5000.0f, 5000.0f);
@@ -97,7 +95,6 @@ inline void RotaryRoom::UpdateColli_unk() {
     }
 }
 } // namespace gmk
-
 
 namespace gmk {
 

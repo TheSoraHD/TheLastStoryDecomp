@@ -7,7 +7,6 @@
 #include "atn/Util_unk.h"
 #include "db/CharaIdTable_unk.h"
 
-
 namespace atn {
 // inferred: degrees to radians (math/Vec.h has it inline; here it is called out of line and its
 // constant is not in this file's .sdata2, so it is only declared)
@@ -138,7 +137,6 @@ void BulletParam_unk::fn_8021A5F8(atn::CsvU* csv, int version, char* buf, wchar_
     *b = fn_802089C4(&mName, csv->fn_8005B9CC(), texts, *b);
     *b = fn_802089C4(&mText, csv->fn_8005B9CC(), texts, *b);
 }
-
 
 int BulletParam_unk::fn_8021A684() {
     return fn_8021A77C() || (fn_8021A888() && !fn_8021A9CC());

@@ -13,10 +13,7 @@
 #include "MP/D2AMpMenuMessageList.h"
 #include "sdk/cstdio_unk.h"
 
-
-
 namespace MP {
-
 
 D2AMpMenuFriendRoom* D2AMpMenuFriendRoom::sInstance;
 
@@ -76,7 +73,6 @@ int D2AMpMenuFriendRoom::vf0C() {
     }
     return 0;
 }
-
 
 // codegen: opens the dialog of state 8 with its text (0x100 with m90 of the network manager, 0x101 without); an
 // inline gives the registers of the original; name invented

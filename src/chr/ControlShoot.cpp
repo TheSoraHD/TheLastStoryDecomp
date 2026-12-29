@@ -5,10 +5,6 @@
 #include "game/BattleTask.h"
 #include "MP/Manager2.h"
 
-// inferred: the field task (lbl_8087F430)
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
 // inferred: shot speed ranges (arena and normal); .sdata of this unit
 float lbl_8087DA48 = 1.0f;
 float lbl_8087DA4C = 1.3f;

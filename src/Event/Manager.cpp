@@ -372,7 +372,6 @@ inline atn::Matrix3x4 Inverse_unk(const atn::Matrix3x4& m) {
 inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-// inferred: items of the debug menu (atn/MindowsCommon.h)
 
 namespace Event {
 
@@ -1633,7 +1632,6 @@ void Manager::fn_80481A20() {
         }
     }
 }
-// inferred: inverse of fn_8047C88C; only inlined (fn_80481B9C), so the linker strips it
 
 // inferred: adds the light settings of a map area to the event settings (callback, see 0x804834E4)
 void fn_80481B9C(MapArea* area, void* arg) {

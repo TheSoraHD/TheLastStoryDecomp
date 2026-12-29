@@ -13,11 +13,7 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 
-// inferred: next character of the player list (0x14AC)
-
 #include "math/Color4f_unk.h"
-
-// inferred: finds the place where `chara` stands in the route tables
 
 #include "game/GameUI.h"
 #include "chr/ControlHelpers_unk.h"

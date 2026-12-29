@@ -33,7 +33,6 @@ public:
     int m14;
 };
 
-
 } // namespace Event
 
 #endif

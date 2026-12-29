@@ -13,7 +13,6 @@
 #include "atn/SoundRef.h"
 #include "MP/SessionRef_unk.h"
 
-
 // inferred: the character of a player slot as this file sees it (PPPlayer_unk::mRef.mChara; with the
 // CharaTask of game/CharaTask.h its inline vf58 would be emitted here, which the original does not have)
 // inferred: character of a multiplayer player (only the virtual used here)
@@ -44,10 +43,7 @@ struct MpChara_unk {
     atn::Model mModel; // 0xB0: inferred: model (its node matrices at 0xEC)
 };
 
-
-
 namespace MP {
-
 
 D2AMpMenuCockpit* D2AMpMenuCockpit::sInstance;
 // inferred: message ids of fn_804B67E4
@@ -100,7 +96,6 @@ int D2AMpMenuCockpit::vf0C() {
     }
     return 0;
 }
-
 
 void D2AMpMenuCockpit::fn_804B50C0(int state) {
     if (m9C != state && state >= 0) {

@@ -10,7 +10,6 @@
 #include "game/PlayerManager.h"
 #include "db/HairBackControl_unk.h"
 
-
 namespace gmk {
 
 GimmickCommon* Trap::fn_80410A68(atn::Task* parent, GimmickDesc_unk* desc) {

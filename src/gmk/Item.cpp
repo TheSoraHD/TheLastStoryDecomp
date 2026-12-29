@@ -5,11 +5,9 @@
 #include "game/PlayerTask.h"
 #include "sdk/mtx.h"
 
-
 #include "atn/net/Manager.h"
 #include "game/CharaListeners_unk.h"
 #include "game/PlayerManager.h"
-
 
 namespace gmk {
 

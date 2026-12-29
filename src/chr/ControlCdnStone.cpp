@@ -13,12 +13,10 @@
 #include "game/BattleTask.h"
 #include "atn/Util_unk.h"
 
-
 #include "atn/TextTable_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "math/VecNegate_unk.h"
 #include "game/StartMotion_unk.h"
-
 
 namespace chr {
 

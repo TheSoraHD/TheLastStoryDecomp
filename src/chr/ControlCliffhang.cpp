@@ -14,10 +14,6 @@
 #include <stdlib.h>
 #include "game/CharaPos_unk.h"
 
-
-// inferred: pad (lbl_8087EF70); fn_800A55D4 tests a button of a player
-
-
 // inferred: linear interpolation with the product first (name invented)
 inline atn::Vector3 LerpCliff_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
     return (b - a) * t + a;
@@ -236,7 +232,6 @@ void ControlCliffhang::fn_801AB6B8(int route, int first, float angle) {
 static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECDotProduct(&a, &b);
 }
-
 
 int ControlCliffhang::fn_801AB9E4(int route) {
     atn::Vector3 normal;
