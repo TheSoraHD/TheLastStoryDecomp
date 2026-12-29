@@ -31,9 +31,10 @@
 #include "game/EnemySteps_unk.h"
 
 // inferred: character data by name (game/CharaTask.cpp declares it with an int id; same C symbol)
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 #include "math/Color4f_unk.h"
+#include "db/CharaIdTable_unk.h"
+#include "game/BattleEfp_unk.h"
 
 // inferred: PlayEffectB_unk with the manager as a parameter (loaded before the other arguments)
 static inline void PlayEffectMB_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
@@ -57,7 +58,6 @@ inline void ClearDoppel_unk(Em005DoppelGanger* self) {
 }
 
 // inferred: field events and the doppelganger helpers called by vf10 (classes unknown)
-extern "C" atn::EfpFile* fn_800EFC64(int id); // inferred: effect of a skill (game/BattleEfp_unk.cpp)
 
 
 Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, EnemyInfo_unk* info)
@@ -586,9 +586,9 @@ void Em005DoppelGanger::vf10() {
     if (!(m14BC != 2 && m14BC != 3)) {
         CopyRobotTask* robot = m14FC;
         if (robot != 0) {
-            mColli.m3C = robot->mColli.m3C;
-            mColli.m48 = robot->mColli.m48;
-            mColli.m54 = robot->mColli.m54;
+            mColli.mCapsule.mStart = robot->mColli.mCapsule.mStart;
+            mColli.mCapsule.mEnd = robot->mColli.mCapsule.mEnd;
+            mColli.mCapsule.mRadius = robot->mColli.mCapsule.mRadius;
         }
     }
     UpdateAi_unk(this);

@@ -8,11 +8,7 @@
 #include "game/BattleTask.h"
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
-
-// inferred: frame time (name invented)
-static inline float GetFrameTime_unk() {
-    return lbl_8087EFA8->m3A4;
-}
+#include "game/CocoonHelpers_unk.h"
 
 EnemyLizerdBlade::EnemyLizerdBlade(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(120), m14C4(205), m14C8(0), m14CC(120),
@@ -153,7 +149,7 @@ void EnemyLizerdBlade::fn_80333D68() {
             mC58.m2B0 = 0;
         }
     } else if (m14B8 == 1) {
-        m14D4 += GetFrameTime_unk();
+        m14D4 += FrameTime_unk();
         atn::Vector3 move(mPos);
         fn_8013CB68(mRot, 1, 1.0f, 1.8f);
         atn::Vector3 pos = mPos + GetFront_unk(this) * 14.0f;

@@ -15,6 +15,7 @@
 #include "atn/SoundRef.h"
 #include "std/string.h"
 #include "sdk/cstdio_unk.h"
+#include "std/stdio_unk.h"
 
 
 namespace MP {

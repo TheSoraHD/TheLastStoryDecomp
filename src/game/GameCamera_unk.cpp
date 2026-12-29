@@ -34,6 +34,7 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include <math.h>
 #include "MP/Manager2.h"
@@ -44,6 +45,7 @@
 #include "game/PlayerManager.h"
 #include "sdk/msl.h"
 #include "atn/ColliTest_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 struct ColliManager_unk;
 
@@ -78,33 +80,7 @@ float lbl_8087DD34 = 1.0f;
 class TownTask;
 
 
-// inferred: rotation matrix z, then y, then x (weak copy; as in game/Em309Ghoul.cpp)
-extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
-    atn::Matrix3x4 m;
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.y) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.x) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
+#include "math/RotationMtx_unk.h"
 
 // codegen: rotation matrix of a pitch and a yaw (name invented; the rotation vector is its temporary, so it goes
 // below the matrices of fn_800109E0 on the stack, as in the original)
@@ -1642,7 +1618,7 @@ void GameCamera::fn_80384188(const CharaTask* chara) {
     if (chara->m55C == 6 && chara->m560 == 29 && lbl_8087F048 != 0 && lbl_8087F0A8->mInput.fn_801231D0(0x24)) {
         m860 = lbl_8087F048->fn_801002DC(const_cast<CharaTask*>(chara), &pos, &dir, 1, 1000000.0f, 0.9424779f);
         if (m860 != 0) {
-            m840 = (m860->mColli.m3C + m860->mColli.m48) * 0.5f;
+            m840 = (m860->mColli.mCapsule.mStart + m860->mColli.mCapsule.mEnd) * 0.5f;
             m864 = 0.0f;
         }
     }
@@ -1886,7 +1862,7 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
     if (chara->m55C == 6 && chara->m560 == 29 && lbl_8087F048 != 0 && lbl_8087F0A8->mInput.fn_801231D0(0x24)) {
         m860 = lbl_8087F048->fn_801002DC(const_cast<CharaTask*>(chara), &pos, &dir, 1, 1000000.0f, 0.9424779f);
         if (m860 != 0) {
-            m840 = (m860->mColli.m3C + m860->mColli.m48) * 0.5f;
+            m840 = (m860->mColli.mCapsule.mStart + m860->mColli.mCapsule.mEnd) * 0.5f;
             m864 = 0.0f;
         }
     }
@@ -3559,8 +3535,6 @@ extern "C" inline ChaseManager* fn_803903C4() {
     return lbl_8087F098;
 }
 // inferred: settings (lbl_8087F0A8) and field (lbl_8087F430) accessors of other files
-extern "C" GameConfig_unk* fn_800F52F8(); // inferred: returns lbl_8087F0A8
-extern "C" GameTask* fn_80121F00(); // inferred: returns lbl_8087F430
 
 inline void GameCamera::fn_80390374() {
     fn_80389838(m804);

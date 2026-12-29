@@ -13,6 +13,7 @@
 #include "db/ReverbPresetParam_unk.h"
 #include "math/Constants_unk.h"
 #include "atn/PadRef_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 namespace std {
 // codegen: resize of the points of a curve (weak copy 0x8048A584, called by EffectLists_unk::Set_unk): the pieces of
@@ -347,7 +348,6 @@ extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sou
 extern "C" atn::Vector3 fn_80383728(Camera_unk* camera); // inferred: position looked at by the camera
 extern "C" atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t);
 extern "C" float fn_802A7964(float rad);
-extern "C" atn::RenderConfig* fn_802F0990();         // inferred: returns lbl_8087EFA8
 // inferred: weak copies, as in Event/Path.cpp and game/GameUI.cpp
 inline atn::SoundManager* GetSoundMgr_unk() {
     return lbl_8087EFE8;
@@ -545,7 +545,6 @@ Action* fn_8047BFF4(Sequence* seq) {
 
 } // namespace Event
 
-extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
 
 // inferred: euler angles to a quaternion (inlined here; same code as
 // atn::Quaternion_unk::fn_801498F0 of game/CharaTask.cpp)
@@ -624,7 +623,7 @@ void SceneSetting_unk::fn_8047CB74(atn::Scene* scene, float t) {
     *scene->fn_8047C778() = atn::Lerp_unk(m3C, *scene->fn_8047C778(), t);
     scene->fn_8047C780()->mColor = atn::Lerp_unk(mGodRay.mColor, scene->fn_8047C780()->mColor, t);
     scene->fn_8047C780()->mPos = atn::Lerp_unk<atn::Vector3>(mGodRay.mPos, scene->fn_8047C780()->mPos, t);
-    scene->fn_8047C780()->mRadialScale = fn_800F8524(&mGodRay.mRadialScale, &scene->fn_8047C780()->mRadialScale, t);
+    scene->fn_8047C780()->mRadialScale = fn_800F8524(mGodRay.mRadialScale, scene->fn_8047C780()->mRadialScale, t);
     *scene->fn_8047C7D4() = mShadow;
     for (unsigned int i = 0; i < 4; i++) {
         scene->fn_8047C7DC()->mRows[i] = atn::Lerp_unk(mColorMatrix.mRows[i], scene->fn_8047C7DC()->mRows[i], t);

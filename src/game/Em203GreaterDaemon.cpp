@@ -36,6 +36,9 @@
 #include "game/DaemonHelpers_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "gmk/GimmickMath_unk.h"
+#include "game/CharaFlags_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 // inferred: starts a rumble (weak copy 0x8028CFB8, also called by Em309Ghoul and EnemyQuarkSecond)
 // codegen: the empty asserts (release build) only count for the inline budget: with them fn_8028CB38 goes over
@@ -54,7 +57,6 @@ extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 // inferred: player manager accessor (weak copy 0x8000D9E8 of another file)
-extern "C" CharaManager<PlayerTask>* fn_8000D9E8();
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 // inferred: skill effect manager (class unknown, as in gmk/HealPoint.cpp)
 class SkillEffectManager;
@@ -63,7 +65,6 @@ extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* us
                                     const atn::Vector3* pos, const atn::Vector3* rot,
                                     boost::function<void(SkillEffect*)> callback, float rate);
 #include "game/U16Table_unk.h"
-extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
 // inferred: length in the xz plane (weak copy 0x801C3910, as in chr/ControlMoveCursor.cpp)
 extern "C" inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
@@ -80,36 +81,7 @@ extern "C" inline bool fn_800E0AB0(const IntVector_unk* v) {
     RELEASE_ASSERT100_UNK;
     return v->mSize == 0;
 }
-// std::vector<int>::operator[] is emitted out of line here (weak copy 0x8028B74C, also called by
-// Em203GreaterDaemonRed, EnemyQuarkSecond and GameScene)
-// inferred: rotation matrix from euler angles, z then y then x (weak copy 0x800109E0 of
-// Event/Puppeteer_CharaTask.cpp)
-extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
-    atn::Matrix3x4 m;
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.y) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.x) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
+#include "math/RotationMtx_unk.h"
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
@@ -124,7 +96,6 @@ extern "C" inline atn::EffectManager* fn_800F7FA0() {
 extern "C" inline void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg) {
     fn_80232B7C(owner, arg);
 }
-extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg);
 #include "math/Color4f_unk.h"
 
 Em203GreaterDaemon::Em203GreaterDaemon(atn::Task* parent, EnemyInfo_unk* info)
@@ -287,7 +258,6 @@ int Em203GreaterDaemon::vf0C() {
     }
     return 0;
 }
-
 
 // inferred: hit point ratio (name invented)
 inline float Em203GreaterDaemon::HpRate_unk() {
@@ -680,7 +650,7 @@ void Em203GreaterDaemon::fn_8028AA38(const atn::Vector3* points, float t) {
     float rc = c.ToRotation_unk().y;
     float d1 = atn::WrapAngle_unk(rb - ra);
     float d2 = atn::WrapAngle_unk(rc - rb);
-    float bank = fn_800F8524(&d1, &d2, t) * 0.8f; // inferred: not used here (Em310Gargoyle::fn_8030B74C turns with it)
+    float bank = fn_800F8524(d1, d2, t) * 0.8f; // inferred: not used here (Em310Gargoyle::fn_8030B74C turns with it)
     if (m58C == 7) {
         mRot.y = atn::WrapAngle_unk((m1978 - mPos).ToRotation_unk().y) - 1.5707964f;
     } else {
@@ -1058,7 +1028,7 @@ void Em203GreaterDaemon::fn_8028CB38() {
         if (m154C != 0) {
             float t = (mMotion.GetMotionFrame(0) - 75.0f) / 75.0f;
             atn::Vector3 dir(0.0f, -1.0f, 0.0f);
-            dir.fn_80011410(fn_8028CFB0(atn::DegToRad_unk(fn_800F8524(&lbl_8087DC38, &lbl_8087DC3C, t))));
+            dir.fn_80011410(fn_8028CFB0(atn::DegToRad_unk(fn_800F8524(lbl_8087DC38, lbl_8087DC3C, t))));
             dir.fn_80011410(fn_800109E0(mRot));
             m1580 = fn_800109E0(dir.ToRotation_unk());
             MtxPtr neck = mMotion.GetNodeMtx_unk("chin");
@@ -1508,10 +1478,7 @@ void Em203GreaterDaemon::fn_8028FA60() {
     m560 = 29;
     m590 = lbl_8087F048->fn_800F8548();
     m14B4 = 0;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14A, 1.0f, 0, 0, 1, 0.1f);
+    BlendMotion_unk(mMotion, 0x14A, 1.0f, 0, 0);
     fn_80292DB4();
     m15D0 = m14CC;
     if (m15D0 != 0) {
@@ -1608,11 +1575,6 @@ void Em203GreaterDaemon::fn_8029055C() {
     fn_80232B7C(0, 0);
     Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
     lbl_8087F3C0->fn_8023A8B4(&m1574, 0, 0, mPos, mRot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: position of a character (name invented)
-static inline const atn::Vector3& PosOf_unk(const CharaTask* chara) {
-    return chara->mPos;
 }
 
 // inferred: aims the breath: rotation from the head (10 units forward) to the target (m1534/m1538)
@@ -1762,11 +1724,6 @@ static inline void MulScaleV_unk(atn::Matrix3x4& m, const atn::Vector3& scale) {
 static inline void MulScale_unk(atn::Matrix3x4& m, float x, float y, float z) {
     MulScaleV_unk(m, atn::Vector3(x, y, z));
 }
-static inline void SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
-    m.m[0][3] = v.x;
-    m.m[1][3] = v.y;
-    m.m[2][3] = v.z;
-}
 
 // inferred: sets the hate line `index` from the spine of the daemon to the head of `chara` (kind:
 // nonzero for the red line) and starts its effects
@@ -1779,12 +1736,12 @@ void Em203GreaterDaemon::fn_802915F4(CharaTask* chara, int index, int kind) {
     m1674[index].m00 *= 30.0f;
     m1674[index].m0C.SetIdentity();
     MulRotZYX_unk(m1674[index].m0C, m1674[index].m00.ToRotation_unk());
-    SetTrans_unk(m1674[index].m0C, target);
+    __SetTrans_unk(m1674[index].m0C, target);
     atn::Vector3 dir = target - head;
     atn::Vector3 rot = dir.ToRotationZ_unk();
     float len = dir.Length_unk();
     m1674[index].m3C.SetIdentity();
-    SetTrans_unk(m1674[index].m3C, head);
+    __SetTrans_unk(m1674[index].m3C, head);
     MulRotZYX_unk(m1674[index].m3C, rot);
     MulScale_unk(m1674[index].m3C, 1.0f, 1.0f, len);
     fn_80232B7C(m1674, 0);
@@ -1831,9 +1788,9 @@ void Em203GreaterDaemon::fn_802921F8() {
         float len = dir.Length_unk() / 50.0f;
         m1674[i].m0C.SetIdentity();
         MulRotZYX_unk(m1674[i].m0C, m1674[i].m00.ToRotation_unk());
-        SetTrans_unk(m1674[i].m0C, target);
+        __SetTrans_unk(m1674[i].m0C, target);
         m1674[i].m3C.SetIdentity();
-        SetTrans_unk(m1674[i].m3C, head);
+        __SetTrans_unk(m1674[i].m3C, head);
         MulRotZYX_unk(m1674[i].m3C, rot);
         MulScale_unk(m1674[i].m3C, 3.0f, 3.0f, len);
         if (vfE4()) {

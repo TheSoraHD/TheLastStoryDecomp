@@ -8,6 +8,7 @@
 #include "atn/StringFormat_unk.h"
 #include "db/HairBackControl_unk.h"
 #include "sdk/cstdio_unk.h"
+#include "std/stdio_unk.h"
 
 namespace Event {
 

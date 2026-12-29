@@ -10,9 +10,9 @@
 #include "std/new.h"
 #include "sdk/os.h"
 #include "atn/FixedArray.h"
+#include "std/wchar_unk.h"
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 extern "C" unsigned char DWC_GetMyAID(); // inferred: own aid (DWC)
 extern "C" int fn_806A8E40();           // inferred: own aid (local play)

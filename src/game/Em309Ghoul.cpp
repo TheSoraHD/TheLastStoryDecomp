@@ -1,10 +1,12 @@
 #include "db/CharaIdTable_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/NumberFormat_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "game/Em309Ghoul.h"
+#include "game/WeakAccessors_unk.h"
 #include "game/GameTask.h"
 #include "atn/Keyboard.h"
 #include "atn/Camera_unk.h"
@@ -14,6 +16,7 @@
 #include "game/GimmickManager.h"
 #include "game/PlayerTask.h"
 #include "math/Vec.h"
+#include "std/stdio_unk.h"
 #include <string.h>
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
@@ -34,7 +37,8 @@
 #include "game/StartMotion_unk.h"
 #include "game/ShowMessage_unk.h"
 #include "game/EnemySteps_unk.h"
-
+#include "game/CocoonHelpers_unk.h"
+#include "game/HitUtil_unk.h"
 
 // codegen: [0,1] float channel to 0..255 (name invented; with `?:` the channels take the registers of
 // fn_80301DDC; by const float& the saved FPR of fn_80304B40 are those of the original)
@@ -51,22 +55,20 @@ inline unsigned int ColorU32_unk(const Color4f_unk& c) {
     unsigned int ua = GhoulToU8_unk(c.a);
     return (ua << 24) | (ur << 16) | (ug << 8) | ub;
 }
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name); // inferred: character data by name
 // inferred: accessors (weak copies of other files, as in game/Em310Gargoyle.cpp and gmk/Cannonball.cpp)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
-extern "C" inline CharaManager<PlayerTask>* fn_8000D9E8() {
+extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
-extern "C" inline CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr) {
+extern "C" inline CharaTask* fn_802A36B0(PlayerManager* mgr) {
     return mgr->mHead;
 }
 // inferred: length in the xz plane (weak copy 0x801C3910)
 extern "C" inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // codegen: GameScene::FindPlace_unk with the id first (register order; name invented)
 static inline gs::WarpPoint* GhoulFindPlaceId_unk(int id, GameScene* table) {
@@ -218,19 +220,6 @@ inline void Em309Ghoul::StartAttack_unk() {
     ShowCharaMessage_unk(this, 0x143);
 }
 
-// inferred: rotation z, y, x from the angles `rot` into `*p` (as MakeRotZYX_unk of game/HitUtil_unk.h; name invented)
-static inline void MakeRot_unk(atn::Matrix3x4* p, const atn::Vector3& rot) {
-    p->SetIdentity();
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'z', rot.z);
-    }
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'x', rot.x);
-    }
-}
 // inferred: back to the idle state 0 (name invented)
 inline void Em309Ghoul::ResetState_unk() {
     m14F0 = 0;
@@ -385,7 +374,7 @@ inline void Em309Ghoul::Die_unk(int motion, int flag) {
 // and start the rolling state 10 away from the attacker (bent towards the home place); other hits only do
 // damage while the ghoul is under the coffin (state 12)
 void Em309Ghoul::vf3C(HitMsg_unk* msg, int) {
-    int weak = *(int*)&msg->m3C[4]; // inferred: HitMsg_unk+0x40 (as in game/Em205Ogre.cpp)
+    int weak = msg->m40;
     if ((weak == 1 && m58C != 10) || msg->mData->mId == 0x134) {
         if (weak == 1) {
             lbl_8087F430->fn_80376254(3, 5);
@@ -534,23 +523,19 @@ void Em309Ghoul::vf44() {
     }
 }
 
-
 void Em309Ghoul::vf20() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     atn::Vector3 base(mPos.x, mPos.y, mPos.z);
     atn::Vector3 head;
     atn::VecAssign_unk(head, base);
-    head.y += 1.5f * m620;
-    float r = m620;
-    mColli.m3C = base;
-    mColli.m48 = head;
-    mColli.m54 = r;
+    head.y += 1.5f * m614.mRadius;
+    SetCapsule_unk(mColli, base, head, m614.mRadius);
 }
 
 void Em309Ghoul::fn_802FF6C4() {
-    mC58.mC8 = (int)mC58.mC4;
+    mC58.mC8 = mC58.mC4;
     if (fn_80304B40()) {
         m1524++;
     } else {
@@ -929,7 +914,6 @@ void Em309Ghoul::fn_80301200() {
     lbl_8087F430->fn_80370AE4(0xA3, 1);
 }
 
-
 #include "atn/Xsca_unk.h"
 
 // inferred: same at a world position (name invented)
@@ -939,12 +923,8 @@ inline void GhoulEffectAt_unk(atn::EffectManager* mgr, atn::EfpFile* efp, const 
     mgr->fn_8023A8B4(efp, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-static inline const Camera_unk& GameCam_unk(const GameTask* g) {
+static inline const Camera_unk& GhoulCam_unk(const GameTask* g) {
     return g->mCamera.m1F4;
-}
-
-static inline float Step_unk() {
-    return lbl_8087EFA8->m3A4;
 }
 
 // inferred: death: slow motion, effects and fall, then the event 0xD0; the camera follows the xsca curve
@@ -1020,7 +1000,7 @@ void Em309Ghoul::vfEC() {
         }
     }
     XsfCurveSet_unk* curve = ((Xsca_unk*)m1674[m1684].fn_804786F8())->fn_805BDCBC(0);
-    Camera_unk camera(GameCam_unk(lbl_8087F430));
+    Camera_unk camera(GhoulCam_unk(lbl_8087F430));
     atn::Vector3 eye;
     atn::Vector3 target;
     curve->fn_805BF410(m1688, &eye.x, 1, 2, 3);
@@ -1043,9 +1023,9 @@ void Em309Ghoul::vfEC() {
     } else {
         float f = mMotion.mTracks[0].m08;
         if (f > f) {
-            m1688 += Step_unk() * 0.5f;
+            m1688 += FrameTime_unk() * 0.5f;
         } else {
-            m1688 = m1688 + Step_unk();
+            m1688 = m1688 + FrameTime_unk();
         }
     }
     camera.mPos = eye;
@@ -1097,12 +1077,12 @@ void Em309Ghoul::fn_80301DDC() {
             atn::Matrix3x4 mb;
             Mtx rb;
             atn::Vector3 a(0.0f, 0.0f, m16AC);
-            MakeRot_unk(&ma, mRot);
+            MakeRotZYX_unk(&ma, mRot);
             PSMTXMultVec(ma.m, &a, &a);
             PSMTXRotRad(ra, 'y', 0.017453292f * (-m16A4 / 2.0f));
             PSMTXMultVec(ra, &a, &a);
             atn::Vector3 b(0.0f, 0.0f, m16AC);
-            MakeRot_unk(&mb, mRot);
+            MakeRotZYX_unk(&mb, mRot);
             PSMTXMultVec(mb.m, &b, &b);
             PSMTXRotRad(rb, 'y', 0.017453292f * (m16A4 / 2.0f));
             PSMTXMultVec(rb, &b, &b);
@@ -1130,7 +1110,7 @@ void Em309Ghoul::fn_803026F0() {
     } else if (m14F0 == 1) {
         atn::Matrix3x4 m;
         atn::Vector3 dir(0.0f, 0.0f, 5.0f);
-        MakeRot_unk(&m, mRot);
+        MakeRotZYX_unk(&m, mRot);
         PSMTXMultVec(m.m, &dir, &dir);
         if ((float)m14F4 > 30.0f) {
             m14F4 = 0;
@@ -1308,7 +1288,7 @@ void Em309Ghoul::fn_80302F94() {
         PSMTXMultVec(m2.m, &m15D8, &m15D8);
         int hit = 0;
         atn::ColliResult_unk res;
-        CharaTask::Sphere_unk sphere;
+        atn::Sphere sphere;
         sphere.mCenter = mPos;
         sphere.mCenter.y += 16.0f * (1.0f - scale);
         sphere.mRadius = m16E0;
@@ -1429,34 +1409,7 @@ extern "C" inline void fn_8028CFB8(GameCamera* input, int frames, float a, float
     input->mShake.mFrame = input->mShake.mFrame % 2;
     input->mShake.mHeight = b;
 }
-// inferred: rotation matrix from euler angles, z then y then x (weak copy 0x800109E0, as in
-// game/Em203GreaterDaemon.cpp)
-extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
-    atn::Matrix3x4 m;
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.y) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.x) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
+#include "math/RotationMtx_unk.h"
 // inferred: managers (weak copies 0x800F7FA0 and 0x8013A194 of other files)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
@@ -1688,15 +1641,15 @@ void Em309Ghoul::fn_80304FC0() {
     atn::Vector3 d0(0.0f, 0.0f, 10.0f);
     atn::Vector3 d1(0.0f, 0.0f, 10.0f);
     atn::Vector3 d2(0.0f, 0.0f, 10.0f);
-    MakeRot_unk(&m0, mRot);
+    MakeRotZYX_unk(&m0, mRot);
     PSMTXMultVec(m0.m, &d0, &d0);
     atn::Vector3 rot1(mRot);
     rot1.y += 0.1308997f;
-    MakeRot_unk(&m1, rot1);
+    MakeRotZYX_unk(&m1, rot1);
     PSMTXMultVec(m1.m, &d1, &d1);
     atn::Vector3 rot2(mRot);
     rot2.y += -0.1308997f;
-    MakeRot_unk(&m2, rot2);
+    MakeRotZYX_unk(&m2, rot2);
     PSMTXMultVec(m2.m, &d2, &d2);
     // inferred: d1 and d2 are scaled from d0 (the rotated d1/d2 are lost; as in the original)
     atn::VecAssign_unk(d0, d0 * (float)m15BC);

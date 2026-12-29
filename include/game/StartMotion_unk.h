@@ -21,4 +21,13 @@ static inline void StartMotionB_unk(atn::Model& model, int motion, int loop, int
     model.mTracks[0].m0C = speed;
 }
 
+// inferred: starts a motion with a blend already at `rate` (1.0f: at once), as StartMotion_unk
+static inline void BlendMotion_unk(atn::Model& model, int motion, float rate, int loop, int force,
+                                    float speed = 1.0f, float blend = 0.1f) {
+    model.m34C = 1;
+    model.mTracks[0].m20 = 1.0f;
+    model.mTracks[0].m0C = speed;
+    model.fn_80097C08(0, motion, rate, loop, force, 1, blend);
+}
+
 #endif

@@ -39,9 +39,9 @@ static inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
 
 // inferred: segment and radius of a capsule
 static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
-    c.m3C = a;
-    c.m48 = b;
-    c.m54 = r;
+    c.mCapsule.mStart = a;
+    c.mCapsule.mEnd = b;
+    c.mCapsule.mRadius = r;
 }
 
 // inferred: direction of the yaw `angle`, or of the rotation `rot`
@@ -190,6 +190,29 @@ static inline atn::Matrix3x4& MakeRotYXZ_unk(atn::Matrix3x4& rot, const atn::Vec
     rot.SetIdentity();
     RotateAxesYXZ_unk(rot, r);
     return rot;
+}
+
+// inferred: rotation matrix of the angles of `rot`, y, x and z
+static inline atn::Matrix3x4& SetRotYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+    m.SetIdentity();
+    if (0.0f != rot.y) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
+    }
+    if (0.0f != rot.x) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
+    }
+    if (0.0f != rot.z) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
+    }
+    return m;
+}
+
+// codegen: `m` turned by the angles of `r`, y, x and z (one more inline level: stack order)
+static inline void TurnMtxYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+    Mtx t;
+    atn::Matrix3x4 rot;
+    PSMTXConcat(m.m, MakeRotYXZ_unk(rot, r).m, t);
+    __MtxCopy(m.m, t);
 }
 
 #endif

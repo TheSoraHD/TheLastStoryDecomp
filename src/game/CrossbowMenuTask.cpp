@@ -12,6 +12,7 @@
 #include "game/PlayerTask.h"
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include "MP/Manager2.h"
 #include "game/MenuHelpers_unk.h"

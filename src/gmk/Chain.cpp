@@ -9,6 +9,7 @@
 #include "std/vector.h"
 #include "gmk/GimmickMath_unk.h"
 #include "sdk/mtx.h"
+#include "std/stdio_unk.h"
 #include <math.h>
 #include "game/PlayerManager.h"
 #include "sdk/cstdio_unk.h"

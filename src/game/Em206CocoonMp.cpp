@@ -1,4 +1,5 @@
 #include "game/EnemyManager.h"
+#include "game/VecHelpers_unk.h"
 #include "MP/Manager2.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/EffectManager.h"
@@ -35,6 +36,7 @@
 #include "game/CocoonHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/WeakAccessors_unk.h"
 // inferred: multiplayer session (lbl_8087F610, as in game/Em204MulueMp.cpp)
 namespace MP {
 }
@@ -186,9 +188,9 @@ void Em206CocoonMp::vf3C(HitMsg_unk* msg, int) {
     if (!down && !msg->mData->m90.Check(0x80000)) {
         msg->m0C |= 8;
     }
-    if (*(int*)&msg->m3C[4] == 1) {
+    if (msg->m40 == 1) {
         if (msg->m44 == 0) {
-            *(int*)&msg->m3C[4] = 0;
+            msg->m40 = 0;
         } else {
             msg->m0C |= 0x80000000;
             msg->m0C &= ~8;
@@ -295,11 +297,6 @@ void Em206CocoonMp::vf100(int state) {
 
 // codegen: helpers of the target lists, weak copies of game/Em203GreaterDaemonRedMp.cpp (called out of line
 // here: the function is over the inline budget)
-extern "C" CharaManager<PlayerTask>* fn_8000D9E8();
-extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr);   // inferred: first player
-extern "C" CharaTask* fn_802A4094(CharaTask* chara);                // inferred: next player
-extern "C" EnemyManager* fn_801A03E0();                  // inferred: enemy manager
-extern "C" EnemyTask* fn_801A03EC(EnemyTask* enemy);                // inferred: next enemy
 // inferred: the list of candidates is a std::vector<EnemyTask*>; its constructor is the weak copy 0x802A4170 and
 // its destructor the one named __dt__18NecroPlaceList_unkFv in symbols.txt (names of the relocations differ)
 extern "C" unsigned int fn_800E0AA8(const std::vector<EnemyTask*>* list); // inferred: size
@@ -316,7 +313,7 @@ extern "C" inline bool fn_800E0AB0(const std::vector<EnemyTask*>* list) {
 void Em206CocoonMp::vf104() {
     m14E0++;
     if (mC58.mC4 == 0) {
-        mC58.mC4 = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
+        mC58.mC4 = fn_8000D9E8()->GetHead_unk();
     }
     if (mC58.mC0 == 0 || mC58.mC4 == 0) {
         if (m58C == 2) {
@@ -508,9 +505,7 @@ void Em206CocoonMp::fn_802BC4EC(const atn::Vector3& target, float move, float sp
     }
     atn::ColliResult_unk result;
     atn::Vector3 oldPos = pos;
-    Sphere_unk sphere;
-    sphere.mCenter = m614;
-    sphere.mRadius = m620;
+    atn::Sphere sphere = m614;
     unsigned int mask = 0x80000000;
     mask |= fn_80179D44();
     lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, mask, &mColli, 0, sphere.mRadius);
@@ -555,15 +550,13 @@ inline void Em206CocoonMp::NotifyIce_unk() {
 }
 
 void Em206CocoonMp::vf20() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
-    atn::Vector3 a = m614;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
+    atn::Vector3 a = m614.mCenter;
     atn::Vector3 top = a;
     top.y += 15.0f;
-    mColli.m3C = a;
-    mColli.m48 = top;
-    mColli.m54 = m620;
+    SetCapsule_unk(mColli, a, top, m614.mRadius);
     int mask = m14F0 != 0 ? 0xE0 : 0;
     if (m58C == 10) {
         mask |= 4;
@@ -994,7 +987,7 @@ void Em206CocoonMp::fn_802BEE44() {
         vel.y = -6.0f;
     }
     atn::ColliResult_unk result;
-    Sphere_unk sphere = fn_80176548(pos);
+    atn::Sphere sphere = fn_80176548(pos);
     unsigned int mask = 0x80000000;
     mask |= fn_80179D44();
     lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, mask, &mColli, 0, sphere.mRadius);
@@ -1122,7 +1115,7 @@ void Em206CocoonMp::fn_802BF5C0() {
     // stack before fn_80176548 (0x802BFB3C, 0x802BFB44, 0x802BFB50)
     atn::Vector3 oldPos = pos;
     atn::ColliResult_unk result;
-    Sphere_unk sphere = fn_80176548(pos);
+    atn::Sphere sphere = fn_80176548(pos);
     unsigned int mask = 0x80000000;
     mask |= fn_80179D44();
     lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, mask, &mColli, 0, sphere.mRadius);

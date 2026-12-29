@@ -6,6 +6,7 @@
 #include "db/BulletParam_unk.h"
 #include "game/BattleCalc_unk.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "game/MslSort_unk.h"
 #include "game/BattleTask.h"
 #include "MP/Manager2.h"
@@ -91,15 +92,12 @@ extern "C" int fn_8021BE98(wchar_t* buf, SpEffect_unk* effect); // inferred: nam
 #include "game/BattleEfp_unk.h"
 #include "game/TownTask.h"
 #include "sdk/msl.h"
+#include "game/WeakAccessors_unk.h"
+#include "game/ModelCallbacks_unk.h"
 
 BattleTask* lbl_8087F048; // .sbss of this unit
 #include "db/HateParam_unk.h" // fn_80210220: row of the hate parameters
 
-// inferred: node callback of a model (as game/CharaTask.cpp: the functor manager uses the default allocator of
-// boost::function3, std::allocator<function_base>)
-typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
-                        std::allocator<boost::function_base> >
-    NodeCallback_unk;
 // inferred: sets the node callback of a model (weak copy 0x800F29D0 of an inline of atn::Model that the
 // other files call by this name; ModelBase::mB8 is declared with another signature)
 // inferred: sets the node callback of a model (ModelBase::mB8 is declared as boost::function<void()> in
@@ -784,7 +782,6 @@ struct DrawTexVertex_unk {
 };
 } // namespace atn
 
-extern "C" PlayerManager* fn_8000D9E8(); // inferred: player manager (weak copy of another file)
 // inferred: first player of the list (weak copy of another file)
 inline PlayerTask* PlayerManager::GetHead_unk() {
     return mHead;
@@ -805,7 +802,7 @@ inline const atn::Vector3* BattleCharaTask::fn_800F7FBC() {
     if (this->mFlagC31) {
         return &this->m148C;
     }
-    return &this->mColli.m48;
+    return &this->mColli.mCapsule.mEnd;
 }
 // inferred: radius of the collision
 inline float BattleCharaTask::fn_800F7FF8() {
@@ -856,7 +853,6 @@ inline atn::Vec2_unk operator+(const atn::Vec2_unk& a, const atn::Vec2_unk& b) {
 // inferred: these two, BattleMarkers_unk::fn_800F8538 and the constructor of LineEnds_unk are defined after
 // fn_800F72F4 (their weak copies 0x800F84D8-0x800F8544 are the last of its group)
 extern "C" inline atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t);
-extern "C" inline float fn_800F8524(const float* a, const float* b, float t);
 struct LineEnds_unk {
     LineEnds_unk();
     atn::Vector3 mStart;
@@ -1752,7 +1748,7 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         to = atn::Lerp_unk<atn::Vector3>(to, marker->m60, size);
         dir = to - from;
         scale = (dir.Length_unk() - 4.0f) / 50.0f;
-        scale = fn_800F8524(&scale, &marker->m6C, size);
+        scale = fn_800F8524(scale, marker->m6C, size);
         dir.Normalize_unk();
         rot = dir.ToRotation_unk();
         LineEnds_unk seg;
@@ -1835,8 +1831,8 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
 extern "C" inline atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t) {
     return (b - a) * t + a;
 }
-extern "C" inline float fn_800F8524(const float* a, const float* b, float t) {
-    return t * (*b - *a) + *a;
+extern "C" inline float fn_800F8524(const float& a, const float& b, float t) {
+    return t * (b - a) + a;
 }
 // inferred: weak copy 0x800F8538; name invented
 inline BattleMarker_unk* BattleMarkers_unk::fn_800F8538(int i) {
@@ -2671,7 +2667,7 @@ int BattleTask::fn_800FBE70(CharaTask* attacker, CharaTask* chara, HitInfo_unk* 
         }
         if (i == 0 && chara->mFlagB29) {
             // inferred: the capsule of the character is copied as one shape (as atn/atn_colli.cpp)
-            atn::ColliCapsuleShape_unk capsule(*(const atn::ColliCapsuleShape_unk*)&chara->mColli.m3C);
+            atn::ColliCapsuleShape_unk capsule(chara->mColli.mCapsule);
             atn::ColliSphereShape_unk sphere;
             sphere.mCenter = *pos;
             sphere.mRadius = data->m58 * scale;
@@ -2745,9 +2741,9 @@ int BattleTask::fn_800FC1D0(CharaTask* attacker, CharaTask* chara, HitInfo_unk* 
 inline atn::Vector3 HitCenterAt_unk(CharaTask* chara, int index) {
     atn::Vector3 center;
     if (index == 0 && chara->mFlagB29) {
-        atn::Vector3 start = chara->mColli.m3C;
-        atn::Vector3 end = chara->mColli.m48;
-        center = chara->mColli.m3C;
+        atn::Vector3 start = chara->mColli.mCapsule.mStart;
+        atn::Vector3 end = chara->mColli.mCapsule.mEnd;
+        center = chara->mColli.mCapsule.mStart;
         float half = 0.5f * (end.y - start.y);
         center.y += half;
     } else {
@@ -3715,7 +3711,7 @@ CharaTask* BattleTask::fn_801002DC(CharaTask* chara, const atn::Vector3* pos, co
         if (all == 0 && mTargets.mData[i]->IsPartyMember_unk()) {
             continue;
         }
-        atn::Vector3 center = (mTargets.mData[i]->mColli.m3C + mTargets.mData[i]->mColli.m48) * 0.5f;
+        atn::Vector3 center = (mTargets.mData[i]->mColli.mCapsule.mStart + mTargets.mData[i]->mColli.mCapsule.mEnd) * 0.5f;
         atn::Vector3 d = center - *pos;
         float dist = d.Length_unk();
         if (dist < 10.0f || dist > range) {
@@ -4324,7 +4320,7 @@ void BattleTask::fn_8010220C(int) {
 // codegen: hate left after a step, and scale of the effect of a stunned character. Normal functions always inlined
 // (the linker dropped them): their 0.8f and 5.0f are here in .sdata2 (0x80881598); names invented
 float FadeHate_unk(int value) { return 0.8f * (float)value; }
-float StunScale_unk(CharaTask* chara) { return MAX(1.0f, chara->mColli.m54 / 5.0f); }
+float StunScale_unk(CharaTask* chara) { return MAX(1.0f, chara->mColli.mCapsule.mRadius / 5.0f); }
 
 void BattleTask::fn_801027A4(CharaTask* chara) {
     if (FindChara_unk(chara) < 0) {
@@ -4524,7 +4520,7 @@ void BattleTask::fn_80103600(CharaTask* chara) {
         }
     }
     CharaTask* current = chara->mC58.mC4;
-    chara->mC58.mC8 = (int)current;
+    chara->mC58.mC8 = current;
     // inferred: only the characters in battle mode choose a target (BattleCharaTask::m1454)
     if (((BattleCharaTask*)chara)->m1454 != 1) {
         return;

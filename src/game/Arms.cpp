@@ -18,6 +18,7 @@
 #include "game/MtxHelpers_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "sdk/msl.h"
+#include "std/stdio_unk.h"
 
 extern "C" atn::Matrix3x4 lbl_807C7060;
 

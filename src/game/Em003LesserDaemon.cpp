@@ -373,7 +373,7 @@ inline void Em003LesserDaemon::ResetAction_unk() {
 void Em003LesserDaemon::vf10() {
     ClearHate_unk(this);
     m14B4 = 0;
-    mC58.mC8 = (int)mC58.mC4;
+    mC58.mC8 = mC58.mC4;
     if (m14DC != 0) {
         m1454 = 0;
         m14B0 = m14DC;
@@ -385,7 +385,7 @@ void Em003LesserDaemon::vf10() {
         m14B0 = lbl_8087F8A0->mHead;
     }
     mC58.mC4 = m14B0;
-    if ((CharaTask*)mC58.mC8 != m14B0) {
+    if (mC58.mC8 != m14B0) {
         m14B4 = 1;
     }
     if (m16C4 == 0 && m16CC >= 0 && lbl_8087F430->fn_80370174(m16CC) == 1) {
@@ -590,7 +590,7 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
                     }
                 }
                 if (((float*)&msg->mData->m74)[6] > 0.0f || pierce) {
-                    *(int*)msg->m78 = 6;
+                    msg->m78 = 6;
                     damage *= 2;
                 }
             }
@@ -1011,7 +1011,7 @@ void Em003LesserDaemon::fn_8024E7E4() {
         d.y *= MIN(dist, 5.0f);
         d.z *= MIN(dist, 5.0f);
         atn::ColliResult_unk result;
-        Sphere_unk sphere = fn_80176548(mPos);
+        atn::Sphere sphere = fn_80176548(mPos);
         lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &d, 0x80000000, &mColli, 0, sphere.mRadius);
         atn::Vector3 pos;
         __VecCopy(&pos.x, &result.m10.x);
@@ -1148,7 +1148,7 @@ void Em003LesserDaemon::fn_8024F1DC() {
         }
         atn::Vector3 hand = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("lefthand"))->GetTrans_unk();
         CharaTask* target = m14B0;
-        atn::Vector3 center = (target->mColli.m3C + target->mColli.m48) * 0.5f;
+        atn::Vector3 center = (target->mColli.mCapsule.mStart + target->mColli.mCapsule.mEnd) * 0.5f;
         atn::Vector3 diff = center - hand;
         atn::Vector3 rot = diff.ToRotationZ_unk();
         rot.x = MAX(-0.31415927f, MIN(0.31415927f, rot.x));
@@ -1256,12 +1256,12 @@ int Em003LesserDaemon::fn_8024F9B8() {
         if (colli2->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) != 0) {
             if ((float)__fabs(result.m04.y - mPos.y) < 5.0f) {
                 from = result.m04;
-                from.y += 0.5f + m620;
+                from.y += 0.5f + m614.mRadius;
                 atn::Vector3 move(0.0f, 0.0f, 0.0f);
                 ColliManager_unk* world = lbl_8087EE98;
-                int hit = world->fn_8004D388(&result, &from, &move, fn_80179D44() | 0x80000000, 0, 0, m620);
+                int hit = world->fn_8004D388(&result, &from, &move, fn_80179D44() | 0x80000000, 0, 0, m614.mRadius);
                 pos = result.m10;
-                pos.y -= 0.5f + m620;
+                pos.y -= 0.5f + m614.mRadius;
                 if (hit == 0) {
                     mWarpDest = pos;
                     return 1;

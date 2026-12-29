@@ -115,7 +115,7 @@ void HomingBullet::vf10() {
             mA0.mDelay -= dt;
         } else {
             CharaTask* target = mA0.mTarget;
-            atn::Vector3 pos = (target->mColli.m3C + target->mColli.m48) * 0.5f;
+            atn::Vector3 pos = (target->mColli.mCapsule.mStart + target->mColli.mCapsule.mEnd) * 0.5f;
             if (mA0.mNode != 0) {
                 atn::Model* model = target->GetModel_unk();
                 MtxPtr m = model->GetNodeMtx_unk(model->fn_800928B0(mA0.mNode, 0));

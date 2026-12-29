@@ -43,6 +43,7 @@
 #include "game/BurstHelpers_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/FieldHelpers_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 inline MapTask* GameTask::GetCurrentMap() {
     if (m10D8 != 0) {
@@ -56,7 +57,6 @@ extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 // inferred: route tables of the field, null without a field (name invented)
-extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 // inferred: player manager accessor (weak copy 0x8000D9E8, as in game/EnemyJill.cpp)
 extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
@@ -245,7 +245,6 @@ extern "C" inline void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg
 }
 // codegen: plays `efp` on `model` (weak copy 0x8026607C of game/Em201ZanGurgFinal.cpp; declared without
 // a body: its constants are in the pool of that unit, not in this one)
-extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg);
 #include "atn/EffectManager.h"
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
                             const atn::Vector3& rot, int a, int b, int c, float scale);
@@ -518,7 +517,7 @@ void EnemyQuarkSecond::vf3C(HitMsg_unk* msg, int) {
     }
     msg->m10 *= 0.0f;
     msg->m50 |= 0x10;
-    *(int*)&msg->m3C[4] = 0; // inferred: HitMsg_unk+0x40 (as in game/Em101ElderZesya.cpp)
+    msg->m40 = 0;
     switch (m14BC) {
     case 1:
         if (msg->mData->mId == 0x179A || msg->mData->mId == 0x2710) {
@@ -715,17 +714,17 @@ inline void EnemyQuarkSecond::fn_8033A7A0() {
 
 // inferred: moves the collision capsule start in front of the body (same code as EnemyQuarkStand::fn_803470F0)
 void EnemyQuarkSecond::fn_8033AB88() {
-    atn::ColliCapsuleShape_unk cap = QuarkGetCapsule_unk(mColli);
-    cap.mStart = m614 + QuarkFrontY_unk(this) * 10.0f;
+    atn::ColliCapsuleShape_unk cap = mColli.mCapsule;
+    cap.mStart = m614.mCenter + QuarkFrontY_unk(this) * 10.0f;
     cap.mStart.y -= 10.0f;
-    QuarkSetCapsule_unk(mColli, cap);
+    mColli.mCapsule = cap;
 }
 
 // inferred: damage spheres (same code as EnemyQuarkStand::vf50)
 void EnemyQuarkSecond::vf50() {
     Item14_unk item;
-    item.m04.mCenter = m614 + QuarkFrontOf_unk(this) * 10.0f;
-    item.m04.mRadius = m620;
+    item.m04.mCenter = m614.mCenter + QuarkFrontOf_unk(this) * 10.0f;
+    item.m04.mRadius = m614.mRadius;
     item.m04.mCenter.y -= 10.0f;
     m624.push_back(item);
     item.m04.mRadius = 10.0f;
@@ -745,8 +744,8 @@ void EnemyQuarkSecond::vf54() {
         return;
     }
     unsigned int i = 0;
-    m624[i].m04.mRadius = m620;
-    m624[i].m04.mCenter = m614 + QuarkFrontY_unk(this) * 10.0f;
+    m624[i].m04.mRadius = m614.mRadius;
+    m624[i].m04.mCenter = m614.mCenter + QuarkFrontY_unk(this) * 10.0f;
     m624[i++].m04.mCenter.y -= 10.0f;
     m624[i].m04.mRadius = 10.0f;
     m624[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
@@ -806,7 +805,7 @@ void EnemyQuarkSecond::vf24() {
 void EnemyQuarkSecond::fn_8033C3D8() {
     if (m55C != 6) {
         if (m55C == 7) {
-            if ((CharaTask*)mC58.mC8 != m14B0) {
+            if (mC58.mC8 != m14B0) {
                 fn_8016E970(3);
                 fn_80170A20(m14B0, -1.0f, 0);
             }

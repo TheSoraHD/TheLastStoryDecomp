@@ -1,4 +1,6 @@
 #include "game/Em202MothersSpider.h"
+#include "game/VecHelpers_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/ColliTest_unk.h"
 #include "db/BulletParam_unk.h"
@@ -28,8 +30,8 @@
 
 
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
-extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 #include "math/Color4f_unk.h"
+#include "game/SpecialEnemyBase.h"
 
 // inferred: vector copy, destination first (name invented)
 static inline void Assign_unk(atn::Vector3& d, const atn::Vector3& s) {
@@ -261,9 +263,7 @@ void Em202MothersSpider::vf10() {
     atn::Vector3 bottom = mPos;
     atn::Vector3 top = bottom;
     top.y = mPos.y + m5B0;
-    mColli.m3C = bottom;
-    mColli.m48 = top;
-    mColli.m54 = m5B0;
+    SetCapsule_unk(mColli, bottom, top, m5B0);
     m1500++;
     if (m1500 > 10 && (m58C == 6 || m58C == 16)) {
         fn_80277BC0();
@@ -389,7 +389,7 @@ int Em202MothersSpider::vf4C(void* attacker, HitInfo_unk* hit, int arg, const at
 }
 
 void Em202MothersSpider::vfF8() {
-    mC58.mC8 = (int)mC58.mC4;
+    mC58.mC8 = mC58.mC4;
     if (m58C - 9U <= 2) {
         m1454 = 0;
         m14D4 = m18E8;
@@ -517,7 +517,7 @@ void Em202MothersSpider::vf118() {
         m1908.push_back(m18EC);
         m18EC->fn_8016EB48(0, 0, 0);
         m18EC->mFlagB9 = 1;
-        m18EC->mF1C = (int)&m196C;
+        m18EC->mF1C = &m196C;
         m18EC->fn_8015495C(0, 1, 1, 1);
         m18EC = 0;
         fn_80279054();

@@ -8,6 +8,7 @@
 // are in the string pool)
 #include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
+#include "std/stdio_unk.h"
 #include <math.h>
 #include "sdk/gxvert.h"
 #include "atn/FileList.h"
@@ -15,7 +16,6 @@
 // inferred: font manager (file name unknown). Loads the font textures and their glyph tables
 // ("gly" files) and the SJIS/unicode conversion table, measures and draws text.
 
-extern "C" int sprintf(char* buf, const char* format, ...);
 
 using namespace atn;
 

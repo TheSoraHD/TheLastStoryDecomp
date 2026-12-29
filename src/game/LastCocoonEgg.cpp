@@ -1,8 +1,10 @@
 #include "atn/EffectManager.h"
 #include "atn/ColliTest_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/ReleaseAssert_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/LastCocoonEgg.h"
+#include "game/WeakAccessors_unk.h"
 #include "atn/RenderReset_unk.h"
 #include "game/PopupTask.h"
 #include "game/CharaManager.h"
@@ -87,18 +89,16 @@ LastCocoonEgg::LastCocoonEgg(atn::Task* parent, EnemyInfo_unk* info)
 
 LastCocoonEgg::~LastCocoonEgg() {}
 
-extern "C" GameTask* fn_80121F00();
 // inferred: weak copies of other files (as in game/TacView.cpp and game/EnemyQuarkSecond.cpp)
-extern "C" inline CharaManager<PlayerTask>* fn_8000D9E8() {
+extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
-extern "C" inline CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr) {
+extern "C" inline CharaTask* fn_802A36B0(PlayerManager* mgr) {
     return mgr->mHead;
 }
 extern "C" inline CharaTask* fn_802A4094(CharaTask* chara) {
     return ((PlayerTask*)chara)->mNext;
 }
-extern "C" atn::RenderConfig* fn_802F0990();                // inferred: returns lbl_8087EFA8
 // inferred: as in game/GameTask.cpp
 inline ColorMatrixParam_unk* atn::RenderConfig::GetColorMatrix_unk() {
     return &m324;
@@ -671,7 +671,7 @@ void LastCocoonEgg::fn_80455D80() {
 void LastCocoonEgg::fn_80455E20() {
     float best = 0.0f;
     CharaTask* target = 0;
-    mC58.mC8 = (int)mC58.mC4;
+    mC58.mC8 = mC58.mC4;
     for (unsigned int i = 0; i < m19A0.size(); i++) {
         atn::Vector3 d = m19A0[i].m00->mPos - mPos;
         float dist = d.LengthSq_unk();
@@ -703,16 +703,14 @@ void LastCocoonEgg::fn_80455F2C() {
 }
 
 void LastCocoonEgg::fn_804560A4() {
-    m620 = m5B0 * m14D0;
-    m614 = mPos + m5A4;
-    float radius = m620;
-    atn::Vector3 a = m614;
+    m614.mRadius = m5B0 * m14D0;
+    m614.mCenter = mPos + m5A4;
+    float radius = m614.mRadius;
+    atn::Vector3 a = m614.mCenter;
     atn::Vector3 b = a;
     float h = m14D0 * m5B4 - 2.0f * radius;
     b.y += h > 1.0f ? h : 1.0f;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = radius;
+    SetCapsule_unk(mColli, a, b, radius);
 }
 
 void LastCocoonEgg::fn_8045617C() {
@@ -792,8 +790,7 @@ void LastCocoonEgg::fn_804562E4() {
                     atn::ColliResult_unk result;
                     atn::VecAssign_unk(seg.mStart, from + atn::Vector3(dir) * 30.0f);
                     atn::VecAssign_unk(seg.mEnd, from);
-                    if (fn_80053BD0(&result, &seg,
-                                    (const atn::ColliCapsuleShape_unk*)&mColli.m3C) != 0) {
+                    if (fn_80053BD0(&result, &seg, &mColli.mCapsule) != 0) {
                         from = result.m04;
                     }
                     mgr = lbl_8087F048;
@@ -825,8 +822,7 @@ void LastCocoonEgg::fn_804562E4() {
                     atn::ColliResult_unk result;
                     atn::VecAssign_unk(seg.mStart, from + atn::Vector3(dir) * 50.0f);
                     atn::VecAssign_unk(seg.mEnd, from);
-                    if (fn_80053BD0(&result, &seg,
-                                    (const atn::ColliCapsuleShape_unk*)&mColli.m3C) != 0) {
+                    if (fn_80053BD0(&result, &seg, &mColli.mCapsule) != 0) {
                         from = result.m04;
                     }
                     mgr = lbl_8087F048;
@@ -900,25 +896,11 @@ void LastCocoonEgg::fn_80456F94() {
 }
 
 
-// inferred: rot = rotation(r) y, x, z, and self = self * that rotation (names invented)
-static inline atn::Matrix3x4& EggRotYXZ_unk(atn::Matrix3x4& rot, const atn::Vector3& r) {
-    rot.SetIdentity();
-    if (0.0f != r.y) {
-        atn::Matrix3x4::RotateAxis_unk(rot, 'y', r.y);
-    }
-    if (0.0f != r.x) {
-        atn::Matrix3x4::RotateAxis_unk(rot, 'x', r.x);
-    }
-    if (0.0f != r.z) {
-        atn::Matrix3x4::RotateAxis_unk(rot, 'z', r.z);
-    }
-    return rot;
-}
 
 static inline void EggTurn_unk(atn::Matrix3x4& self, const atn::Vector3& r) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 rot;
-    PSMTXConcat(self.m, EggRotYXZ_unk(rot, r).m, t.m);
+    PSMTXConcat(self.m, SetRotYXZ_unk(rot, r).m, t.m);
     self = t;
 }
 

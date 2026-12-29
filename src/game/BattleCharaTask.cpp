@@ -117,8 +117,8 @@ BattleCharaTask::BattleCharaTask(atn::Task* parent, int type, void* data)
             fn_8014F2B4(1, fn_8021446C(4, 1), -1);
         }
     }
-    m148C = mColli.m3C;
-    m1498 = mColli.m54;
+    m148C = mColli.mCapsule.mStart;
+    m1498 = mColli.mCapsule.mRadius;
     if (lbl_8087F610 != 0) {
         int free = 1;
         for (unsigned int i = 0; i < mParts.mSize; i++) {
@@ -1865,9 +1865,9 @@ void BattleCharaTask::fn_800E8688(int id, int b, CharaTask* target, const atn::V
         CharaTask* lock = mFC4 != 0 ? mFC4 : mFC0;
         if (lock != 0) {
             found = 1;
-            pos = lock->m614;
+            pos = lock->m614.mCenter;
             pos.y = lock->mPos.y;
-            radius = lock->m620;
+            radius = lock->m614.mRadius;
         }
     }
     if (!found && mFlag31) {
@@ -2584,9 +2584,9 @@ void BattleCharaTask::fn_800EB270(int id) {
     } else if (mC58.mC4 != 0) {
         pos = mC58.mC4->mPos;
         if (fn_80041A28(0, this, mC58.mC4) == 2 && mMotion.fn_80097D40(0x161)) {
-            fn_8015783C(fn_80219E6C(id), pos, mC58.mC4->m620);
+            fn_8015783C(fn_80219E6C(id), pos, mC58.mC4->m614.mRadius);
         } else {
-            fn_801562A0(fn_80219E6C(id), pos, 0, 0, 0, 0, mC58.mC4->m620);
+            fn_801562A0(fn_80219E6C(id), pos, 0, 0, 0, 0, mC58.mC4->m614.mRadius);
         }
     } else {
         fn_801561E4(fn_80219E6C(id));
@@ -2616,9 +2616,9 @@ void BattleCharaTask::fn_800EB4AC() {
             aim = dir;
         } else if (mC58.mC4 != 0) {
             CharaTask* target = mC58.mC4;
-            to = target->mColli.m48;
+            to = target->mColli.mCapsule.mEnd;
             dir = (to - from).GetNormalize();
-            aim = (target->mColli.m3C - mColli.m3C).GetNormalize();
+            aim = (target->mColli.mCapsule.mStart - mColli.mCapsule.mStart).GetNormalize();
         }
         mFA4 = aim;
         if (mC58.mStep == 2 && m640 <= 0 && mFB0 <= 0) {
@@ -2661,7 +2661,7 @@ void BattleCharaTask::fn_800EB7A0() {
         fn_80449448(&a, &b, player->mStatus.mParamA.m78, cap);
         a += b;
         int kind = 0;
-        atn::Vector3 pos = mColli.m3C + atn::Vector3(0.0f, 2.0f * m5B0, 0.0f);
+        atn::Vector3 pos = mColli.mCapsule.mStart + atn::Vector3(0.0f, 2.0f * m5B0, 0.0f);
         float rate = 1.0f;
         if (mC58.m11C.IsFlag_unk(4) || (!mC58.m11C.fn_8011D21C() && mC58.m11C.IsFlag_unk(2))) {
             kind = 2;

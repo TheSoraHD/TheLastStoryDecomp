@@ -103,9 +103,7 @@ public:
     atn::EfpFile m15A0; // inferred: "/effect/ef_sk013c.efp"
     std::vector<ShadeTarget_unk> m15AC;
     int m15B8;                  // inferred: "dead_type"
-    float m15BC;                // inferred: "dead_camera" (three values)
-    float m15C0;
-    float m15C4;
+    atn::Vector3 m15BC;                // inferred: "dead_camera"
     int m15C8;                  // inferred: nonzero hides the debug display (vf14)
     atn::EfpFile m15CC; // inferred: "/effect/ef_uc020d.efp"
     atn::EfpFile m15D8; // inferred: "/effect/ef_uc020a.efp"

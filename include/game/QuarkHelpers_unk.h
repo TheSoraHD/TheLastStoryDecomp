@@ -43,20 +43,6 @@ static inline atn::Vector3 QuarkFrontY_unk(CharaTask* c) {
     return dir;
 }
 
-// inferred: shape of a capsule
-static inline atn::ColliCapsuleShape_unk QuarkGetCapsule_unk(atn::ColliCapsule& c) {
-    atn::ColliCapsuleShape_unk cap;
-    cap.mStart = c.m3C;
-    cap.mEnd = c.m48;
-    cap.mRadius = c.m54;
-    return cap;
-}
-static inline void QuarkSetCapsule_unk(atn::ColliCapsule& c, const atn::ColliCapsuleShape_unk& cap) {
-    c.m3C = cap.mStart;
-    c.m48 = cap.mEnd;
-    c.m54 = cap.mRadius;
-}
-
 // inferred: the motion is within `frames` of its end
 static inline bool QuarkNearEnd_unk(atn::Model* model, float frames) {
     float end = model->fn_80097D7C(0);

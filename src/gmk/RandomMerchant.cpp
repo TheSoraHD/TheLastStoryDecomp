@@ -20,6 +20,8 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
+#include "std/wchar_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include "game/PlayerManager.h"
 #include "sdk/cstdio_unk.h"

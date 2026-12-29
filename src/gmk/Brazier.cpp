@@ -341,7 +341,7 @@ void Brazier::fn_80407D24() {
     }
     m6C += mDir * mSpeed;
     atn::ColliResult_unk res;
-    CharaTask::Sphere_unk sphere;
+    atn::Sphere sphere;
     sphere.mCenter = m6C;
     sphere.mCenter.y += mRadius;
     sphere.mRadius = mRadius;

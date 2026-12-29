@@ -11,7 +11,7 @@ ControlDraggingStart::ControlDraggingStart(Chara_unk* chara, int target) : Contr
     Motion_unk* motion = &mChara->mMotion;
     StartMotionB_unk(*motion, 0x218, 0, 0);
     mChara->fn_801446F0();
-    mChara->mF54 = target;
+    mChara->mF54 = (CharaTask*)target;
 }
 
 int ControlDraggingStart::vf0C() {

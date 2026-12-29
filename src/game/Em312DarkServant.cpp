@@ -12,11 +12,11 @@
 #include "atn/SoundRef.h"
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include "game/PlayEffect_unk.h"
 #include "game/EnemySteps_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 #include "math/Color4f_unk.h"
 // inferred: effect manager methods (as in game/CharaTask.cpp)
 BattleTask* fn_8013A194();
@@ -340,7 +340,7 @@ void Em312DarkServant::vf104() {
         }
         if (m58C != 9 && m14D8 == 0 && m14D4 != 0) {
             mC58.mC4 = m14D4->mC58.mC4;
-            mC58.mC8 = (int)mC58.mC4;
+            mC58.mC8 = mC58.mC4;
         }
         if (m14D4 != 0 && m14D4->mStatus.IsState_unk(0x20)) {
             vf100(2);
@@ -349,7 +349,7 @@ void Em312DarkServant::vf104() {
     if (CanAct_unk() && m58C != 6 && m58C != 11) {
         if (!vfF8()) {
             vf100(6);
-        } else if (mC58.mC4 != (CharaTask*)mC58.mC8) {
+        } else if (mC58.mC4 != mC58.mC8) {
             vf100(6);
         }
     }

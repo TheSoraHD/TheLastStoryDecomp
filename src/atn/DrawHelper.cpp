@@ -13,6 +13,7 @@
 #include "atn/Memory.h"
 #include "math/Vec.h"
 #include "std/string.h"
+#include "std/wchar_unk.h"
 #include <boost/scoped_array.hpp>
 #include "math/VecAssign_unk.h"
 
@@ -26,7 +27,6 @@
 #include "sdk/gxvert.h"
 #include "atn/Helpers_unk.h"
 
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 // inferred: material and vertex format of the render device (atn/GraphicsDevice.cpp)
 // inferred: advance of a character (atn/Font_unk.cpp)

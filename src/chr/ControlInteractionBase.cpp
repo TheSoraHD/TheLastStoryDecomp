@@ -1,4 +1,5 @@
 #include "chr/ControlInteractionBase.h"
+#include "atn/ColliTest_unk.h"
 #include "game/GameTask.h"
 #include "game/GameVoice.h"
 #include "game/CharaTask.h"

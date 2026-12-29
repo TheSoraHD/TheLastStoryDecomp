@@ -16,6 +16,8 @@
 // inferred: effects (as in game/Em002Skelton.cpp)
 #include "math/Color4f_unk.h"
 #include <stdlib.h>
+#include "game/CocoonHelpers_unk.h"
+#include "gmk/GimmickMath_unk.h"
 // codegen: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
 static inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
@@ -27,21 +29,11 @@ static inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 
-static inline float GetFrameTime_unk() {
-    return lbl_8087EFA8->m3A4;
-}
-
 #include "atn/Segment_unk.h"
 
 // inferred: sounds of the field (raised, weakened, broken)
 static const char* const sFieldSounds[] = {"SE_SP007_001", "SE_SP007_002", "SE_SP007_003"};
 
-// inferred: translation matrix and matrix product (names invented)
-static inline atn::Matrix3x4 TransMtx_unk(const atn::Vector3& v) {
-    atn::Matrix3x4 m;
-    PSMTXTrans(m.m, v.x, v.y, v.z);
-    return m;
-}
 static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
     atn::Matrix3x4 m;
     PSMTXConcat(a.m, b.m, m.m);
@@ -255,7 +247,7 @@ void EnemyFieldMagician::fn_8032D1F4() {
     m1610 = 0;
     float frame = mMotion.mTracks[0].m08;
     if (frame > 5.0f && frame < 20.0f) {
-        mPos.y += 1.5f * GetFrameTime_unk();
+        mPos.y += 1.5f * FrameTime_unk();
     }
     if (m1608 == 0 && mMotion.mTracks[0].m08 >= 20.0f) {
         m14B0[0].mFlags |= 1;

@@ -109,7 +109,7 @@ static inline atn::Vector3 Pos_unk(CharaTask* c) {
 }
 
 void Em202_01_BSpider::vf10() {
-    mC58.mC8 = (int)mC58.mC4; // inferred: previous target (mC8 is an int in the shared header)
+    mC58.mC8 = mC58.mC4; // inferred: previous target (mC8 is an int in the shared header)
     int state = m58C;
     if (state - 10U <= 2) {
         m1454 = 0;

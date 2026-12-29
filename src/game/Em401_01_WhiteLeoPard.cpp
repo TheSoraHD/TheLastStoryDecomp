@@ -1,4 +1,5 @@
 #include "atn/MotionBuffer.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/LH_Motion.h"
 #include "atn/ColliManager_unk.h"
 #include "game/GameConfig_unk.h"
@@ -30,6 +31,7 @@
 #include "game/CharaFlags_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "game/ModelCallbacks_unk.h"
 
 // inferred: event flags counted by fn_8031FE4C (lbl_80749898) and route places of the retreat
 // (lbl_807498A4)
@@ -62,11 +64,6 @@ Em401_01_WhiteLeoPard::Em401_01_WhiteLeoPard(atn::Task* parent, const EnemyInfo_
 Em401_01_WhiteLeoPard::~Em401_01_WhiteLeoPard() {}
 
 
-// inferred: node callbacks of the model (as in game/Em403WarLion.cpp)
-typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
-                        std::allocator<boost::function_base> >
-    NodeCallback_unk;
-extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 // inferred: sets the second node pose callback of a model (also called by game/Em403WarLion.cpp); weak copy, emitted after vf0C
 extern "C" inline void fn_8031F2A4(atn::Model* model, boost::function<void(atn::MotionBuffer*, int)> callback) {
     model->m35C = callback;
@@ -170,7 +167,7 @@ void Em401_01_WhiteLeoPard::vf14() {
 void Em401_01_WhiteLeoPard::fn_8031FAA4() {
     if (lbl_8087F430->fn_80370A78(0x3D) == 0) {
         if (lbl_8087F8A0->mHead->mFlag28) {
-            mC58.mC8 = (int)mC58.mC4;
+            mC58.mC8 = mC58.mC4;
             m1454 = 0;
             mC58.mC4 = lbl_8087F8A0->mHead;
         } else {
@@ -184,11 +181,11 @@ void Em401_01_WhiteLeoPard::fn_8031FAA4() {
             }
         }
         if (lbl_8087F8A0->mHead->mFlag28) {
-            mC58.mC8 = (int)mC58.mC4;
+            mC58.mC8 = mC58.mC4;
             m1454 = 0;
             mC58.mC4 = lbl_8087F8A0->mHead;
         } else if (held != 0) {
-            mC58.mC8 = (int)mC58.mC4;
+            mC58.mC8 = mC58.mC4;
             m1454 = 0;
             mC58.mC4 = held;
         } else {
@@ -196,7 +193,7 @@ void Em401_01_WhiteLeoPard::fn_8031FAA4() {
         }
     }
     lbl_8087F430->mCamera.m834 = 0;
-    if (mC58.mC4 != (CharaTask*)mC58.mC8) {
+    if (mC58.mC4 != mC58.mC8) {
         mRoute.fn_8012539C();
     }
 }
@@ -445,14 +442,6 @@ void Em401_01_WhiteLeoPard::vf34(const atn::Vector3& rot, int arg, float a, floa
     fn_803209E0(rot, 0, a, m568 * b);
 }
 
-// inferred: the ground test of the move (attribute 0x1A of the polygon hit); name invented
-inline bool WLPIsLanded_unk(const atn::ColliResult_unk& result) {
-    bool landed = false;
-    if (result.m34 != 0 && result.m34->mId == 0x1A) {
-        landed = true;
-    }
-    return landed;
-}
 // inferred: moves the leopard towards the rotation `target` (as Em403WarLion::fn_80324A38, plus the push
 // forward of the first 24 frames of the attack)
 void Em401_01_WhiteLeoPard::fn_803209E0(const atn::Vector3& target, int arg, float speed, float rate) {
@@ -539,7 +528,7 @@ void Em401_01_WhiteLeoPard::fn_803209E0(const atn::Vector3& target, int arg, flo
     int keepRot = 1;
     atn::Vector3 oldPos(pos);
     atn::ColliResult_unk result;
-    Sphere_unk sphere = fn_80176548(pos);
+    atn::Sphere sphere = fn_80176548(pos);
     unsigned int mask = arg != 0 ? 0x80000000 : 0;
     if (mType == 0) {
         mask |= 0x20;
@@ -556,7 +545,7 @@ void Em401_01_WhiteLeoPard::fn_803209E0(const atn::Vector3& target, int arg, flo
     if (hit != 0 && oldPos.y - pos.y < 0.95f * -move.y) {
         move.y = 0.0f;
     }
-    mFlag3 = WLPIsLanded_unk(result);
+    mFlag3 = BeastIsLanded_unk(result);
     float lean = 0.0f;
     atn::Vector3 vel(move + (pos - oldPos));
     if (vel.LengthSq_unk() > 0.001f && speed > 0.001f) {
@@ -717,20 +706,20 @@ void Em401_01_WhiteLeoPard::fn_80321900(atn::Matrix3x4* mtx, const atn::NodeChun
 
 // inferred: places the collision capsule along the body (own version of CharaTask::vf20; as Em403WarLion)
 void Em401_01_WhiteLeoPard::vf20() {
-    m620 = m5B0;
+    m614.mRadius = m5B0;
     if (mFlag13) {
         if (m648 != 0) {
             if (!IsFlag31_unk(this)) {
-                m620 += 2.0f;
+                m614.mRadius += 2.0f;
             }
         } else if (m570 > 2.0f * m500 && m508 > 2.005f * m500) {
-            m620 = 2.0f * ((m570 - 2.0f * m500) / (m508 - 2.0f * m500)) + m5B0;
+            m614.mRadius = 2.0f * ((m570 - 2.0f * m500) / (m508 - 2.0f * m500)) + m5B0;
         }
     }
-    m620 *= 1.5f;
-    m614 = mPos + m5A4;
-    m614.y += m620;
-    atn::Vector3 a(mPos.x, mPos.y + m620, mPos.z);
+    m614.mRadius *= 1.5f;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
+    atn::Vector3 a(mPos.x, mPos.y + m614.mRadius, mPos.z);
     atn::Vector3 b;
     int tail = mMotion.GetNodeNoByName("tale", 0);
     if (tail > -1) {
@@ -738,12 +727,9 @@ void Em401_01_WhiteLeoPard::vf20() {
         b.y -= 1.0f;
     } else {
         atn::VecAssign_unk(b, a);
-        b.y += m5B4 - 2.0f * m620;
+        b.y += m5B4 - 2.0f * m614.mRadius;
     }
-    float radius = m620;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = radius;
+    SetCapsule_unk(mColli, a, b, m614.mRadius);
     atn::VecAssign_unk(m148C, GetNodePos_unk(mMotion.GetNodeMtx_unk("neck")));
     m1498 = 3.0f;
 }
@@ -810,7 +796,7 @@ void Em401_01_WhiteLeoPard::fn_80322AD4() {
     m1588 = m1588 > 6.0f ? m1588 : 6.0f;
     atn::Vector3 move(m157C * (float)m1588);
     atn::ColliResult_unk result;
-    Sphere_unk sphere = fn_80176548(mPos);
+    atn::Sphere sphere = fn_80176548(mPos);
     lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000080, &mColli, 0, sphere.mRadius);
     mPos = result.m10;
     mPos -= m5A4;

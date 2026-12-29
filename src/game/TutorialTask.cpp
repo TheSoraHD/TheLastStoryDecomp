@@ -32,6 +32,7 @@
 
 #include "db/TutorialTable_unk.h"
 #include "game/MenuHelpers_unk.h"
+#include "game/WeakAccessors_unk.h"
 namespace atn {
 class Font_unk;
 }
@@ -197,7 +198,6 @@ inline void GameTask::SetFadeMode_unk(int mode) {
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
-extern "C" atn::RenderConfig* fn_802F0990(); // inferred: returns lbl_8087EFA8 (render settings)
 // inferred: fade object of the tutorial (m5B8)
 struct TutorialFade_unk {
     virtual void vf08(int mode);
@@ -242,7 +242,6 @@ inline atn::Vector3* CharaTask::GetScale_unk() {
 }
 void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s); // inferred: scales the matrix (game/GameTask.cpp)
 extern "C" void fn_80316E38(atn::Model* model, const atn::Matrix3x4* m); // inferred: sets the model matrix
-extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
 
 // inferred: quaternion of a yaw (weak copy 0x805BB50C; name invented)
 inline atn::Quaternion_unk YawQuat_unk(float yaw) {
@@ -287,12 +286,12 @@ void TutorialTask::vf10() {
             float lenA;
             float lenB = dir.Length_unk();
             lenA = camDir.Length_unk();
-            atn::Vector3 back(0.0f, 0.0f, fn_800F8524(&lenA, &lenB, rate));
+            atn::Vector3 back(0.0f, 0.0f, fn_800F8524(lenA, lenB, rate));
             back.fn_80011410(atn::Matrix3x4::fn_80147A08(qd));
             target = atn::Lerp_unk<atn::Vector3>(*mCamera.GetTarget_unk(), base + target, rate);
             pos = target - back;
             float fovy = mCamera.GetFovy_unk();
-            float f = fn_800F8524(&fovy, &page->mFovy, rate);
+            float f = fn_800F8524(fovy, page->mFovy, rate);
             mCamera2.SetPosition(pos);
             mCamera2.SetTarget_unk(target);
             mCamera2.fn_8037F688(f);

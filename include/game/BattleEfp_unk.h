@@ -3,6 +3,7 @@
 
 #include "atn/EfpHandle_unk.h"
 #include "atn/LH_Xsca.h"
+#include "atn/ResLoader_unk.h"
 
 #include "db/BattleEffSeTable_unk.h"
 // inferred: loaded resources of one row (0x48 bytes)
@@ -54,6 +55,10 @@ struct BattleEfpEntry_unk {
 // inferred: entry of row `id` (0x800EFB78), null if missing
 extern "C" BattleEfpEntry_unk* fn_800EFB78(int id);
 
+// inferred: resources of the row `id` (game/BattleEfp_unk.cpp)
+extern "C" atn::EfpFile* fn_800EFC64(int id);
+extern "C" atn::EffFile* fn_800EFD04(int id);
+extern "C" atn::EfpFile* fn_800EFDA0(int id);
 extern "C" const char* fn_800EFE3C(int id); // inferred: sound of row `id`
 extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
 extern "C" atn::EfpFile* fn_800EFDA0(int id); // inferred: skill effect of row `id`

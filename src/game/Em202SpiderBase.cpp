@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -21,6 +22,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/SpiderHelpers_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include <math.h>
 #include "game/StartMotion_unk.h"
@@ -28,7 +30,6 @@
 #include "game/EnemyCsv_unk.h"
 #include "game/EnemySteps_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 #include "math/Color4f_unk.h"
@@ -151,7 +152,7 @@ int Em202SpiderBase::vf0C() {
 
 void Em202SpiderBase::vf10() {
     atn::Vector3 pos;
-    mC58.mC8 = (int)mC58.mC4; // inferred: previous target (mC8 is an int in the shared header)
+    mC58.mC8 = mC58.mC4; // inferred: previous target (mC8 is an int in the shared header)
     if (m58C == 9) {
         m1454 = 0;
     } else {
@@ -251,16 +252,14 @@ void Em202SpiderBase::vf10() {
     if (m58C == 8) {
         atn::Vector3 off = FrontDir_unk(this) * 10.0f;
         pos += off;
-        m620 = m5B0;
-        m614 = pos;
-        m614.y += m620;
+        m614.mRadius = m5B0;
+        m614.mCenter = pos;
+        m614.mCenter.y += m614.mRadius;
     }
     atn::Vector3 top;
     atn::VecAssign_unk(top, pos);
     top.y = mPos.y + m5B0;
-    mColli.m3C = pos;
-    mColli.m48 = top;
-    mColli.m54 = m5B0;
+    SetCapsule_unk(mColli, pos, top, m5B0);
 }
 
 void Em202SpiderBase::vf14() {

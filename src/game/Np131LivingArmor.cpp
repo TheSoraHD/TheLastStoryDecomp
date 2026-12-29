@@ -289,7 +289,7 @@ void Np131LivingArmor::fn_80546B84() {
     shape.mEnd = mPos;
     shape.mEnd.y += 0.1f;
     shape.mRadius = 3.0f;
-    *mColli.fn_80315644() = shape;
+    mColli.mCapsule = shape;
     m624[0].m04.mCenter = mPos;
     m624[0].m04.mRadius = 3.0f;
 }

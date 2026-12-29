@@ -11,6 +11,7 @@
 #include "std/ios_init.h"
 #include "atn/Pad_unk.h"
 #include "sdk/msl.h"
+#include "std/stdio_unk.h"
 
 
 // inferred: defined here (between GameEventScript and GameLoadTask in .sdata/.sbss of the .dol)

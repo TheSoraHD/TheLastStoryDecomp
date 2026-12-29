@@ -29,6 +29,7 @@
 #include "game/MenuHelpers_unk.h"
 #include "game/PlayerManager.h"
 #include "sdk/msl.h"
+#include "std/stdio_unk.h"
 
 // First file of CosEditProtector (game/CosEditPalette_unk.cpp has the palette and part pages).
 struct GameTask;

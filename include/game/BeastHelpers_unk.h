@@ -53,4 +53,13 @@ static inline atn::Vector3 MultVec_unk(const Mtx m, const atn::Vector3& dir) {
     return v;
 }
 
+// inferred: the ground test of the move (attribute 0x1A of the polygon hit)
+inline bool BeastIsLanded_unk(const atn::ColliResult_unk& result) {
+    bool landed = false;
+    if (result.m34 != 0 && result.m34->mId == 0x1A) {
+        landed = true;
+    }
+    return landed;
+}
+
 #endif

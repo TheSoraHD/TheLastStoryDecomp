@@ -2,6 +2,8 @@
 #include "Event/EventSpVector_unk.h"
 #include "atn/FileList.h"
 #include "atn/Util_unk.h"
+#include "std/wchar_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include "atn/Se_unk.h"
 #include "atn/Font_unk.h"

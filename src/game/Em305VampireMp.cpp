@@ -22,8 +22,8 @@
 #include "game/EnemyCsv_unk.h"
 #include "game/ReadPlaces_unk.h"
 #include "game/EnemySteps_unk.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
 extern "C" double strtod(const char* str);
 // inferred: multiplayer session (lbl_8087F610)
 namespace MP {

@@ -5,6 +5,7 @@
 #include "game/EnemyManager.h"
 #include "game/NpcManager.h"
 #include "game/ResHandle.h"
+#include "std/stdio_unk.h"
 #include <boost/function.hpp>
 #include "game/MapManager.h"
 #include "atn/Util_unk.h"

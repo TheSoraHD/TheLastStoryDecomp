@@ -159,7 +159,7 @@ void PickTask::vf10() {
                 }
                 if (distSq < sight * sight) {
                     if (FacingDot_unk(a, &d) >= 0.5f && (!b->mFlag31 || FacingDot_unk(b, &d) > 0.0f) &&
-                        lbl_8087EE98->fn_8004ECC0(0, &a->mColli.m48, &b->mColli.m48, 0x80000000, 0, 0) == 0) {
+                        lbl_8087EE98->fn_8004ECC0(0, &a->mColli.mCapsule.mEnd, &b->mColli.mCapsule.mEnd, 0x80000000, 0, 0) == 0) {
                         m4C[i][j] |= 1;
                     }
                 }
@@ -205,7 +205,7 @@ void PickTask::vf10() {
                 for (unsigned int k = 0; k < table->mF4.mSize; k++) {
                     gs::AiArea* area = &table->mF4.mData[k];
                     if (area->m24 == label->m0C || area->m24 == label->m10) {
-                        CharaTask::Sphere_unk* sphere = (CharaTask::Sphere_unk*)&c->m614;
+                        atn::Sphere* sphere = &c->m614;
                         atn::ColliBoxShape_unk box;
                         box.mMtx.SetIdentity();
                         RotateY_unk(box.mMtx.m, area->m14);

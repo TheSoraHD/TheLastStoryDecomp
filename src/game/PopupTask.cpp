@@ -24,6 +24,7 @@
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Font_unk.h"
+#include "std/wchar_unk.h"
 #include <stdlib.h>
 #include "atn/D2A_Message.h"
 #include "game/MenuHelpers_unk.h"

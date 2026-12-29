@@ -3,11 +3,11 @@
 // atn::AudioDevice are opened from its stream folder ("stream") instead of their own path, and
 // external files are opened with their file size.
 #include "nw4r/snd/SoundArchive.h"
+#include "std/stdio_unk.h"
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 extern "C" char* strncat(char* dst, const char* src, unsigned long n);
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strrchr(const char* s, int c); // inferred: strrchr
 
 // inferred: atn::AudioDevice: one bit per file id for the files read from the stream folder,

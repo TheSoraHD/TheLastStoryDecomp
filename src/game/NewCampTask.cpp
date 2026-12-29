@@ -42,6 +42,7 @@
 #include "atn/Util_unk.h"
 #include "db/ReverbPresetParam_unk.h"
 #include "game/TownTask.h"
+#include "game/WeakAccessors_unk.h"
 
 class TownTask;
 #include "atn/Xsca_unk.h"
@@ -212,7 +213,6 @@ class Loader;
 atn::Loader* ResMgr_unk(); // inferred: loader of the game (lbl_8087F518)
 // inferred: debug menu (atn/MindowsCommon.h; arguments in the order of game/NewCampPartsBase.cpp)
 // inferred: gamma settings of the render settings (weak copy)
-extern "C" atn::RenderConfig* fn_802F0990();
 
 // inferred: loading of the camp: waits for its files, prepares the parts and the post effects and adds the debug
 // menu items
@@ -576,7 +576,6 @@ void NewCampTask::fn_8052CA6C() {
 
 // ---- fn_8052D468: camera of the camp (over the inlining budget: the accessors are weak copies) ----
 extern "C" atn::Vector3 fn_80383728(const atn::Camera* camera); // inferred: direction the camera looks at
-extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
 Pad_unk* GetPad_unk();
 // inferred: end of the lerp of the camera path (passed by address to fn_800F8524); name invented
 static float sCamPathEnd_unk = 1.0f;
@@ -613,7 +612,7 @@ void NewCampTask::fn_8052D468() {
         m1208 = *mCamera.GetTarget_unk();
     } else {
         if (m12AC == 1) {
-            m12D0 = fn_800F8524(&m12D0, &sCamPathEnd_unk, 0.3f);
+            m12D0 = fn_800F8524(m12D0, sCamPathEnd_unk, 0.3f);
             m12EC = m12B0.GetPos_unk(m12D0);
             m12F8 = m12B0.GetPos_unk(m12D0);
         } else {

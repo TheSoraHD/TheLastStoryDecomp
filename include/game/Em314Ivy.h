@@ -59,8 +59,7 @@ public:
     int m15A4;
     int m15A8;
     int m15AC;        // inferred: "Strong"
-    int m15B0;        // inferred: "CatchNotifyFlag" (SpecialFlag_unk)
-    int m15B4;
+    SpecialFlag_unk m15B0; // inferred: "CatchNotifyFlag"
     int m15B8; // inferred: DebugDisp
 };
 

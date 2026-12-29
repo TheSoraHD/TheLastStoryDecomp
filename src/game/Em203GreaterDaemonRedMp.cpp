@@ -1,4 +1,7 @@
 #include "game/EnemyManager.h"
+#include "game/ListClear_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "game/WeakAccessors_unk.h"
 #include "atn/ReleaseAssert_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/EffectManager.h"
@@ -73,7 +76,6 @@ struct RedBlur_unk {
 };
 // codegen: weak copies of other files, called out of line
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v);
-extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 // inferred: length in the xz plane (weak copy 0x801C3910, as in chr/ControlMoveCursor.cpp)
 static inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
@@ -110,8 +112,6 @@ inline void Em203GreaterDaemonRedMp::ToIdle_unk() {
     lbl_8087F3C0->fn_80239DAC(this, -2, 1);
 }
 
-// inferred: enemy manager (not inlined here)
-extern "C" EnemyManager* fn_801A03E0();
 
 Em203GreaterDaemonRedMp::Em203GreaterDaemonRedMp(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14D8(0), m14DC(0), m14E0(0), m14E4(2), m14E8(0), m14EC(0),
@@ -462,19 +462,16 @@ void Em203GreaterDaemonRedMp::vf40(HitMsg_unk* hit) {
 
 // inferred: as Em203GreaterDaemonRed::vfF8 (center/head through VecAssign_unk, radius in a local)
 void Em203GreaterDaemonRedMp::vf11C() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     atn::Vector3 center;
     atn::VecAssign_unk(center, (GetNodePos_unk(mMotion.GetNodeMtx_unk("leftfoot")) +
                                 GetNodePos_unk(mMotion.GetNodeMtx_unk("rightfoot"))) *
                                    0.5f);
     atn::Vector3 head;
     atn::VecAssign_unk(head, GetNodePos_unk(mMotion.GetNodeMtx_unk("head")));
-    float radius = m620;
-    mColli.m3C = center;
-    mColli.m48 = head;
-    mColli.m54 = radius;
+    SetCapsule_unk(mColli, center, head, m614.mRadius);
 }
 
 void Em203GreaterDaemonRedMp::vf50() {
@@ -821,10 +818,7 @@ void Em203GreaterDaemonRedMp::fn_8029FAC0() {
         float end = mMotion.mTracks[0].m08;
         if (end > mMotion.fn_80097D7C(0)) {
             m14D8 = 2;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.5f;
-            mMotion.fn_80097C08(0, 2, 1.0f, 1, 0, 1, 0.1f);
+            BlendMotion_unk(mMotion, 2, 1.0f, 1, 0, 1.5f);
             m14DC = 0;
         } else if (mMotion.mTracks[0].m08 >= 47.0f && mMotion.mTracks[0].m08 < 48.0f) {
             fn_802A3D80(0);
@@ -845,14 +839,6 @@ inline void Em203GreaterDaemonRedMp::StartState13_unk() {
     PlayMotion_unk(0x153, 1, 0, 1.0f);
 }
 
-// inferred: empties the list of bolts (size read by reference; name invented)
-static inline const unsigned int& BoltCount_unk(const std::vector<DaemonThunderMp_unk>& v) {
-    return v.mSize;
-}
-static inline void ClearBolts_unk(std::vector<DaemonThunderMp_unk>& v) {
-    unsigned int n = BoltCount_unk(v);
-    v.mSize = BoltCount_unk(v) - n;
-}
 
 // inferred: state 10 (thunder: m14D8 0 cast, 1 wait, 2 bolts around the target; as Red fn_8029795C)
 void Em203GreaterDaemonRedMp::fn_8029FD34() {
@@ -862,7 +848,7 @@ void Em203GreaterDaemonRedMp::fn_8029FD34() {
             m14D8 = 1;
             PlayMotion_unk(2, 1, 0, 1.5f);
             m14DC = 0;
-            ClearBolts_unk(m1600);
+            ClearList_unk(m1600);
         }
     } else if (m14D8 == 1) {
         if (m14DC >= m16C0) {
@@ -914,7 +900,7 @@ thunder.mFrame = m160C;
     int max = m16B8 * m16BC;
     if ((int)m1600.mSize >= max && m160C >= m16C4 + m1600[max - 1].mFrame + 30) {
         m14D8 = 0;
-        ClearBolts_unk(m1600);
+        ClearList_unk(m1600);
         ToIdle_unk();
         m160C = 0;
     }
@@ -1310,38 +1296,11 @@ void Em203GreaterDaemonRedMp::fn_802A35B0(int kind) {
 }
 
 // inferred: first player of the manager (0x802A36B0, as in gmk/Cannonball.cpp)
-extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr) {
+extern "C" CharaTask* fn_802A36B0(PlayerManager* mgr) {
     return mgr->mHead;
 }
 
-// inferred: rotation matrix from euler angles, z then y then x (weak copy 0x800109E0 of
-// Event/Puppeteer_CharaTask.cpp; inlined here, as in game/Em203GreaterDaemon.cpp)
-extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
-    atn::Matrix3x4 m;
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.y) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.x) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
+#include "math/RotationMtx_unk.h"
 
 // inferred: breath (m14F4): from frame 33 one bullet per frame along m15DC, each one shaking the camera
 // when its frame comes; nonzero when the breath is over (names invented)
@@ -1389,14 +1348,11 @@ int Em203GreaterDaemonRedMp::fn_802A3D6C(HitInfo_unk* skill) {
 }
 
 // codegen: weak copies called out of line here (the function is over the inline budget)
-extern "C" CharaManager<PlayerTask>* fn_8000D9E8();
-extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr);
-extern "C" EnemyTask* fn_801A03EC(EnemyTask* enemy);            // inferred: next enemy
 BattleTask* fn_8013A194(); // inferred: bullet manager (lbl_8087F048)
 
 // inferred: next EnemyTask link used by the daemon's homing target search.
-extern "C" inline EnemyTask* fn_802A4094(EnemyTask* enemy) {
-    return enemy->mNext;
+extern "C" inline CharaTask* fn_802A4094(CharaTask* enemy) {
+    return static_cast<PlayerTask*>(enemy)->mNext;
 }
 
 // inferred: random value between min and max (used by fn_802A3D80)
@@ -1439,9 +1395,9 @@ void Em203GreaterDaemonRedMp::fn_802A3D80(int single) {
     GetCount_unk((CharaManager<EnemyTask>*)fn_8000D9E8());
     std::vector<EnemyTask*> targets;
     if (single != 0) {
-        targets.push_back((EnemyTask*)((PlayerManager*)fn_8000D9E8())->GetHead_unk());
+        targets.push_back((EnemyTask*)fn_8000D9E8()->GetHead_unk());
     } else {
-        for (EnemyTask* p = (EnemyTask*)fn_802A36B0(fn_8000D9E8()); p != 0; p = fn_802A4094(p)) {
+        for (EnemyTask* p = (EnemyTask*)fn_802A36B0(fn_8000D9E8()); p != 0; p = (EnemyTask*)fn_802A4094(p)) {
             if (p->CanAct_unk()) {
                 targets.push_back(p);
             }
@@ -1570,7 +1526,7 @@ void Em203GreaterDaemonRedMp::vfFC() {
 void Em203GreaterDaemonRedMp::vf100(int state) {}
 
 // inferred: player manager accessors (weak copies 0x8000D9E8 and 0x802A36B0, as in gmk/Cannonball.cpp)
-extern "C" inline CharaManager<PlayerTask>* fn_8000D9E8() {
+extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
 

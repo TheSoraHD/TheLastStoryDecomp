@@ -3,6 +3,7 @@
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
+#include "std/stdio_unk.h"
 #include <string.h>
 #include "sdk/cstdio_unk.h"
 

@@ -45,7 +45,7 @@ ControlCaught::ControlCaught(Chara_unk* chara, int arg, int count, int motion, i
     m->fn_80097C08(0, mMotion, 0.0f, 1, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
     m08 = arg;
-    mChara->mF1C = arg;
+    mChara->mF1C = (atn::Matrix3x4*)arg;
 }
 
 int ControlCaught::vf0C() {

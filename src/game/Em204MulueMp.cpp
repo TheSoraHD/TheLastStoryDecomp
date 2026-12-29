@@ -31,23 +31,9 @@
 #include "game/StartMotion_unk.h"
 #include "game/EnemyCsv_unk.h"
 #include "game/EnemySteps_unk.h"
-extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
+#include "game/SpecialEnemyBase.h"
 
-// codegen: helpers of game/Em204Mulue.cpp (angle wrap to [-180, 180] and radians to degrees), called
-// out of line from fn_802B6F80
-extern "C" inline float fn_802A7910(float deg) {
-    float d = fmod(deg, 360.0);
-    if (d > 180.0f) {
-        d -= 360.0f;
-    }
-    if (d < -180.0f) {
-        d += 360.0f;
-    }
-    return d;
-}
-extern "C" inline float fn_802A7964(float rad) {
-    return 57.295776f * rad;
-}
+#include "game/AngleDeg_unk.h"
 
 // inferred: colors of the materials per mode (normal, fire, ice; filled by the static initializer)
 MulueMpMaterial_unk lbl_807860A0[6] = {
@@ -632,18 +618,17 @@ void Em204MulueMp::fn_802B475C() {
     fn_802B6F80();
 }
 
-// codegen: sets the segment and radius of a capsule (an inline: the node copies take the registers of
-// the original only through it; name invented)
+// inferred: collision sphere and capsules of the body, the limbs and the tail
 void Em204MulueMp::fn_802B4B08() {
     atn::Vector3 a;
     atn::Vector3 b;
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
-    a = m614;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
+    a = m614.mCenter;
     b = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     b.y -= 1.0f;
-    SetCapsule_unk(mColli, a, b, m620);
+    SetCapsule_unk(mColli, a, b, m614.mRadius);
     {
         float r = 7.0f;
         atn::VecAssign_unk(a, GetNodePos_unk(mMotion.GetNodeMtx_unk("leftforearm")));

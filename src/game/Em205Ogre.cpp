@@ -13,6 +13,7 @@
 #include "game/GimmickManager.h"
 #include "game/GimmickCommon.h"
 #include "game/CharaStatus.h"
+#include "std/stdio_unk.h"
 #include <boost/bind.hpp>
 #include "game/MapTask.h"
 #include "game/BattleTask.h"
@@ -22,7 +23,6 @@
 #include <stdlib.h>
 #include "game/EnemySteps_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 // inferred: hit point rate in percent, at least 1 while alive (name invented)
 inline int Em205Ogre::HpPercent_unk() {
     float rate = mStatus.mParamB.m84 > 0 ? mStatus.m04 / (float)mStatus.mParamB.m84 : 0.0f;
@@ -161,7 +161,7 @@ void Em205Ogre::vf14() {
 
 int Em205Ogre::vf10C(HitMsg_unk* msg) {
     m1510 = 0;
-    if (*(int*)&msg->m3C[4] == 1) {
+    if (msg->m40 == 1) {
         msg->m0C |= 0x80;
         m1510 = 1;
     } else if (m58C == 9 && m14BC <= 1) {
@@ -493,7 +493,7 @@ void Em205Ogre::vf108() {
                     }
                     atn::Vector3 dir = m14D8;
                     if (m14D4 != 0) {
-                        dir = m14D4->mColli.m48 - pos;
+                        dir = m14D4->mColli.mCapsule.mEnd - pos;
                         SafeNormalize_unk(&dir);
                     }
                     lbl_8087F048->fn_800F8574(this, skill, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
@@ -522,17 +522,17 @@ void Em205Ogre::fn_802B98B0() {
     if (ref != 0) {
         atn::VecAssign_unk(base, GetNodePos_unk(ref));
     }
-    m620 = m5B0;
-    m614 = base + m5A4;
-    m614.y += m620;
-    atn::Vector3 top = m614;
+    m614.mRadius = m5B0;
+    m614.mCenter = base + m5A4;
+    m614.mCenter.y += m614.mRadius;
+    atn::Vector3 top = m614.mCenter;
     if (m58C == 9 && m14BC >= 2) {
         MtxPtr left = mMotion.GetNodeMtx_unk("leftfoot");
         MtxPtr right = mMotion.GetNodeMtx_unk("rightfoot");
         if (left != 0 && right != 0) {
             float half = 0.5f;
             atn::VecAssign_unk(top, (GetNodePos_unk(left) + GetNodePos_unk(right)) * half);
-            top.y = m614.y;
+            top.y = m614.mCenter.y;
         }
     }
     atn::Vector3 head;
@@ -542,10 +542,10 @@ void Em205Ogre::fn_802B98B0() {
         head.y -= 1.0f;
     } else {
         atn::VecAssign_unk(head, top);
-        head.y += m5B4 - 2.0f * m620;
+        head.y += m5B4 - 2.0f * m614.mRadius;
     }
-    SetCapsule_unk(mColli, top, head, m620);
-    m1420 = 1.2f * (head.y - top.y + 2.0f * m620);
+    SetCapsule_unk(mColli, top, head, m614.mRadius);
+    m1420 = 1.2f * (head.y - top.y + 2.0f * m614.mRadius);
 }
 
 void Em205Ogre::vf30(atn::MindowsFolder* menu) {
@@ -594,11 +594,11 @@ void Em205Ogre::vf54() {
     if (m624.size() < 2) {
         return;
     }
-    m624[0].m04.mRadius = mColli.m54;
-    m624[0].m04.mCenter = mColli.m3C;
-    m624[1].m04.mRadius = 0.5f * mColli.m54;
-    m624[1].m04.mCenter = mColli.m48;
-    m624[1].m04.mCenter.y += 0.5f * mColli.m54;
+    m624[0].m04.mRadius = mColli.mCapsule.mRadius;
+    m624[0].m04.mCenter = mColli.mCapsule.mStart;
+    m624[1].m04.mRadius = 0.5f * mColli.mCapsule.mRadius;
+    m624[1].m04.mCenter = mColli.mCapsule.mEnd;
+    m624[1].m04.mCenter.y += 0.5f * mColli.mCapsule.mRadius;
 }
 
 int Em205Ogre::vfB0(atn::Vector3* out) {

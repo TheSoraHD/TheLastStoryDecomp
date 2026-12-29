@@ -209,7 +209,7 @@ int ControlGrappleThrown::vf0C() {
         RotZYX_unk(m, chara->mRot);
         PSMTXMultVec(m.m, &move, &move);
         atn::ColliResult_unk result;
-        Chara_unk::Sphere_unk sphere = mChara->fn_80176548(mChara->mPos);
+        atn::Sphere sphere = mChara->fn_80176548(mChara->mPos);
         lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, mChara->GetColli_unk(), 0, sphere.mRadius);
         atn::Vector3 pos = HitPos_unk(result);
         Chara_unk* c = mChara;

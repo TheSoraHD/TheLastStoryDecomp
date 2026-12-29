@@ -6,6 +6,7 @@
 #include "gmk/SeTable.h"
 #include "std/string.h"
 #include "std/string_members.h"
+#include "std/wchar_unk.h"
 #include <boost/tokenizer.hpp>
 #include "atn/Util_unk.h"
 #include "sdk/cstdio_unk.h"

@@ -141,7 +141,7 @@ static inline atn::Vector3 Front_unk(CharaTask* chara) {
 
 // inferred: matrix the character follows (CharaTask::mF1C holds its address; name invented)
 static inline atn::Matrix3x4* FollowMtx_unk(CharaTask* chara) {
-    return (atn::Matrix3x4*)chara->mF1C;
+    return chara->mF1C;
 }
 
 ControlStickByQuark::ControlStickByQuark(Chara_unk* chara, int quark)
@@ -207,7 +207,7 @@ void ControlStickByQuark::fn_80192FB4() {
     Motion_unk* m = &mChara->mMotion;
     StartMotionB_unk(*m, 0x217, 0, 0);
     m->mTracks[0].m08 = 28.0f;
-    mChara->mF1C = (int)mQuark->mMotion.GetNodeMtx_unk("rightwepoint");
+    mChara->mF1C = (atn::Matrix3x4*)mQuark->mMotion.GetNodeMtx_unk("rightwepoint");
 }
 
 
@@ -915,7 +915,7 @@ int ControlMatHoldPre::vf0C() {
 }
 
 // inferred: held by the mat (control id 0x6E); the player shakes the remote 20 times to break free
-ControlMatHold::ControlMatHold(Chara_unk* chara, int mtx) : ControlBase(chara), mMtx(mtx), mCount(20) {
+ControlMatHold::ControlMatHold(Chara_unk* chara, int mtx) : ControlBase(chara), mMtx((atn::Matrix3x4*)mtx), mCount(20) {
     chara->m58C = 0;
     mChara->SetControlId_unk(0x6E);
     mChara->fn_8016DA4C();
@@ -1042,7 +1042,7 @@ int ControlMatHoldDamage::vf0C() {
         RotateAxes_unk(rot, c->mRot);
         PSMTXMultVec(rot.m, &move, &move);
         atn::ColliResult_unk result;
-        CharaTask::Sphere_unk sphere = mChara->fn_80176548(mChara->mPos);
+        atn::Sphere sphere = mChara->fn_80176548(mChara->mPos);
         lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, mChara->GetColli_unk(), 0, sphere.mRadius);
         atn::Vector3 pos = HitPos_unk(result);
         pos -= ColliOffset_unk(mChara);
@@ -1168,7 +1168,7 @@ atn::Vector3 ControlThrown::vf14() const {
 
 // inferred: carried away on the matrix `mtx` for `frames` frames (control id 0x72)
 ControlThrownAway::ControlThrownAway(Chara_unk* chara, int mtx, int frames)
-    : ControlBase(chara), mMtx(mtx), mFrames(frames) {
+    : ControlBase(chara), mMtx((atn::Matrix3x4*)mtx), mFrames(frames) {
     chara->SetControlId_unk(0x72);
     mChara->mF1C = mMtx;
     Motion_unk* m = &mChara->mMotion;
@@ -1177,7 +1177,7 @@ ControlThrownAway::ControlThrownAway(Chara_unk* chara, int mtx, int frames)
 
 // inferred: the store goes through an inline (an inline call keeps the vtable store of the destructor)
 // inferred: name invented
-static inline void SetFollowMtx_unk(CharaTask* chara, int mtx) {
+static inline void SetFollowMtx_unk(CharaTask* chara, atn::Matrix3x4* mtx) {
     chara->mF1C = mtx;
 }
 
@@ -1213,7 +1213,7 @@ atn::Vector3 ControlThrownAway::vf14() const {
 
 // inferred: thrown and caught again on the matrix `mtx` (control id 0x73)
 ControlThrownAvoid::ControlThrownAvoid(Chara_unk* chara, int mtx, const atn::Vector3& dir)
-    : ControlBase(chara), mMtx(mtx), mDir(dir) {
+    : ControlBase(chara), mMtx((atn::Matrix3x4*)mtx), mDir(dir) {
     chara->SetControlId_unk(0x73);
     mChara->mF1C = mMtx;
     if (mChara->mF1C) {

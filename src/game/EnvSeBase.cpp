@@ -12,6 +12,7 @@
 #include "atn/DrawHelper.h"
 #include "game/GameTask.h"
 #include "atn/ColliBase.h"
+#include "atn/ColliTest_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "game/VecHelpers_unk.h"

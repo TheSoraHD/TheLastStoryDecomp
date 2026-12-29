@@ -9,6 +9,7 @@
 #include "atn/DrawHelper.h"
 #include "atn/Util_unk.h"
 #include "atn/Font_unk.h"
+#include "std/wchar_unk.h"
 
 // atn::TextAnimation (RTTI name): texts that appear character by character (Event/Dialog uses the
 // instance lbl_8087F008). Names of the functions are not known; the ones called from other files are
@@ -214,7 +215,6 @@ static void fn_800D993C(Vector3* out, float t) {
 
 namespace atn {
 }
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 namespace std {
 // inferred: one character in place of the contents (MSL inline, declared in std/string.h)

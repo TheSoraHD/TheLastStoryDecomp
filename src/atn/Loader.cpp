@@ -12,6 +12,7 @@
 #include "atn/PfsArchive_unk.h"
 #include "atn/FileList.h"
 #include "std/string_members.h"
+#include "std/stdio_unk.h"
 #include <string.h>
 #include "sdk/dvd.h"
 #include "atn/Pad_unk.h"
@@ -19,7 +20,6 @@
 #include "atn/Helpers_unk.h"
 #include "atn/D2A_TaskApi_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strrchr(const char* s, int c); // inferred: strrchr
 
 extern "C" _FILE_unk* fopen(const char* path, const char* mode);

@@ -14,6 +14,7 @@
 #include "game/MenuHelpers_unk.h"
 #include "game/ShopBase.h"
 #include "sdk/msl.h"
+#include "std/stdio_unk.h"
 
 
 // inferred: adds an item

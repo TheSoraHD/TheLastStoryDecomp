@@ -2,6 +2,7 @@
 #include "atn/EffectManager.h"
 #include "atn/ColliTest_unk.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/Color4f_unk.h"
 #include "game/GameCamera.h"
 #include "atn/RenderManager.h"
@@ -31,6 +32,7 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
+#include "std/wchar_unk.h"
 #include <stdlib.h>
 #include <math.h>
 #include "game/CharaFlags_unk.h"
@@ -38,11 +40,11 @@
 #include "game/StartMotion_unk.h"
 #include "game/EnemySteps_unk.h"
 #include "game/ThreadMatrix_unk.h"
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
+#include "game/PlayerList_unk.h"
 // inferred: name table of the field (lbl_8087F430 + 0x54F4) (as in game/CharaTask.cpp)
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 #include "math/Color4f_unk.h"
+#include "db/CharaIdTable_unk.h"
 
 // inferred: scale of the effects of the egg (initialized by the __sinit at 0x802C7BC8)
 static atn::Vector3 sEffectScale_unk(1.2f, 1.2f, 1.2f);
@@ -77,8 +79,8 @@ Em206EggMonster::Em206EggMonster(atn::Task* parent, void* data)
     m16C0 = -1.0f;
     m16C4.SetIdentity();
     m16F4.LoadRequest("/effect/ef_ui010b.eff");
-    m14BC = 1772.0f;
-    m14C0 = 1835.0f;
+    m14BC.x = 1772.0f;
+    m14BC.y = 1835.0f;
     m15D0[0] = 1330.76f;
     m15D0[1] = 1448.36f;
     m15D0[2] = 1358.57f;
@@ -167,11 +169,6 @@ static inline void ScaleBy_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
     ScaleMul_unk(m, s);
 }
 
-// inferred: first player of the list (name invented)
-static inline CharaTask* HeadPlayer_unk() {
-    return lbl_8087F8A0->mHead;
-}
-
 // inferred: state 3, throws the egg to the point `target` (names invented)
 static inline void Throw_unk(Em206EggMonster* e, atn::Vector3 target, CharaTask* chara) {
     lbl_8087F3C0->fn_80239DAC(e, 0x65, 1);
@@ -247,7 +244,7 @@ void Em206EggMonster::vf10() {
                 fn_8016E970(3);
                 lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
             } else if ((frame = mMotion.mTracks[0].m08, 90.0f <= frame) && frame <= 95.0f) {
-                m14C4 = m1528->mColli.m3C;
+                m14C4 = m1528->mColli.mCapsule.mStart;
             } else if (mMotion.mTracks[0].m08 >= 102.1f && mMotion.mTracks[0].m08 <= 103.0f) {
                 StartThrow_unk(this);
             }
@@ -318,7 +315,7 @@ void Em206EggMonster::vf10() {
             turn = 1;
             break;
         case 11: {
-            if (TargetDist_unk(this) < 70.0f || m1584 == HeadPlayer_unk()) {
+            if (TargetDist_unk(this) < 70.0f || m1584 == Leader_unk()) {
                 m58C = 0;
                 if (m55C == 6 && m560 == 4) {
                     fn_8016E970(3);
@@ -329,7 +326,7 @@ void Em206EggMonster::vf10() {
         default:
             if (m55C != 6) {
                 if (m55C == 7) {
-                    if (m1594 != 2 && m1584 != (CharaTask*)mC58.mC8) {
+                    if (m1594 != 2 && m1584 != mC58.mC8) {
                         fn_8016E970(3);
                         fn_80170A20(m1584, -1.0f, 0);
                     }
@@ -469,7 +466,7 @@ void Em206EggMonster::vf3C(HitMsg_unk* msg, int) {
         return;
     }
     msg->m10 *= 0.0f;
-    if (msg->mData->mKind == 1 && *(int*)&msg->m3C[4] == 1 && msg->mData->mId != 0x4E88) {
+    if (msg->mData->mKind == 1 && msg->m40 == 1 && msg->mData->mId != 0x4E88) {
         fn_8017A300(m1708);
         if (lbl_8087F430->fn_80370A78(0xFC) == 0 && m15F4 == 0) {
             msg->m0C |= 0x200000;
@@ -509,11 +506,11 @@ void Em206EggMonster::vf3C(HitMsg_unk* msg, int) {
             m15C4 = 0;
         }
     }
-    if (*(int*)&msg->m3C[4] == 1) {
+    if (msg->m40 == 1) {
         msg->m0C = 0x80000000;
         msg->m94 = 0x80000000;
     }
-    int part = *(int*)&msg->m3C[4];
+    int part = msg->m40;
     msg->m1C = m624[part].m04.mCenter;
     msg->m1C += msg->m28 * m624[part].m04.mRadius;
     msg->m1C.y += m624[part].m04.mRadius;
@@ -596,7 +593,7 @@ void Em206EggMonster::fn_802C2BCC() {
         }
         if (m1594 == 0) {
             atn::Vector2_unk pos(mPos.x, mPos.z);
-            atn::Vector2_unk d = Sub2_unk(pos, *(const atn::Vector2_unk*)&m14BC);
+            atn::Vector2_unk d = Sub2_unk(pos, m14BC);
             atn::Vector2_unk v(vel.x, vel.z);
             if ((float)sqrt(d.x * d.x + d.y * d.y) > 90.0f && d.x * v.x + d.y * v.y > 0.0f) {
                 speed = 0.0f;
@@ -790,7 +787,7 @@ atn::Vector3 Em206EggMonster::vf64(int center) {
 
 void Em206EggMonster::fn_802C3EDC() {
     if (m55C == 7) {
-        if (m1594 != 2 && mC58.mC4 != (CharaTask*)mC58.mC8) {
+        if (m1594 != 2 && mC58.mC4 != mC58.mC8) {
             fn_8016E970(3);
             fn_80170A20(m1584, -1.0f, 0);
         }
@@ -869,7 +866,7 @@ void Em206EggMonster::fn_802C4480() {
         m.SetRotationY_unk(mRot.y);
         PSMTXMultVec(m.m, &move, &move);
         atn::ColliResult_unk result;
-        CharaTask::Sphere_unk sphere = fn_80176548(mPos);
+        atn::Sphere sphere = fn_80176548(mPos);
         lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, &mColli, 0, sphere.mRadius);
         const atn::Vector3& hit = result.m10;
         atn::Vector3 pos = hit;
@@ -889,7 +886,6 @@ void Em206EggMonster::fn_802C4480() {
         lbl_8087F048->fn_800F8C6C(0, 0, this, data, m590, 0.0f, 30, -1);
     }
 }
-
 
 void Em206EggMonster::vfEC() {
     GameTask* field = lbl_8087F430;
@@ -1028,7 +1024,6 @@ void Em206EggMonster::vf54() {
     }
 }
 
-extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
 
 #include "game/AimResult_unk.h"
 
@@ -1044,7 +1039,7 @@ void Em206EggMonster::fn_802C5F5C() {
     GameCamera* cam;
     if (lbl_8087F430->fn_80370A78(0xFF) == 0 && m15B0 == 0) {
         GameTask* field = lbl_8087F430;
-        CharaTask::Sphere_unk sphere = m624[1].m04;
+        atn::Sphere sphere = m624[1].m04;
         AimResult_unk result;
         int prev = field->mCamera.m800;
         int mode = field->mCamera.m7FC;
@@ -1056,7 +1051,7 @@ void Em206EggMonster::fn_802C5F5C() {
             line.mEnd.Normalize_unk();
             line.mEnd *= 800.0f;
             line.mEnd += line.mStart;
-            CharaTask::Sphere_unk aim = sphere;
+            atn::Sphere aim = sphere;
             aim.mRadius *= 1.4f;
             float dist = AimDistance_unk(aim.mCenter, field->mCamera.mCamera.mPos);
             atn::Vector3 lo(-sphere.mRadius, -sphere.mRadius, 0.0f);
@@ -1163,9 +1158,8 @@ void Em206EggMonster::fn_802C6878(CharaTask* chara, atn::Vector3& pos) {
     }
 }
 
-
 // codegen: draws the two limits of the arena (debug) and tells whether the egg is between them: mPos
-// and the point (m14BC, m14C0) on different sides of the first line and on the same side of the second
+// and the point m14BC on different sides of the first line and on the same side of the second
 // codegen: noinline: the original calls it with bl
 __declspec(noinline) int Em206EggMonster::fn_802C69BC() {
     if (m1710 != 0) {
@@ -1180,7 +1174,7 @@ __declspec(noinline) int Em206EggMonster::fn_802C69BC() {
     }
     atn::Vector2_unk p(mPos.x, mPos.z);
     const atn::Vector2_unk* l = (const atn::Vector2_unk*)m15D0;
-    const atn::Vector2_unk& q = *(const atn::Vector2_unk*)&m14BC;
+    const atn::Vector2_unk& q = m14BC;
     if (Cross2_unk(Sub2_unk(l[1], l[0]), Sub2_unk(p, l[0])) * Cross2_unk(Sub2_unk(l[1], l[0]), Sub2_unk(q, l[0])) <
             0.0f &&
         Cross2_unk(Sub2_unk(l[3], l[2]), Sub2_unk(p, l[2])) * Cross2_unk(Sub2_unk(l[3], l[2]), Sub2_unk(q, l[2])) >
@@ -1189,7 +1183,6 @@ __declspec(noinline) int Em206EggMonster::fn_802C69BC() {
     }
     return 0;
 }
-
 
 // inferred: flight of the thrown egg (m14F4): it explodes after m14D8 frames, sticks to the character it
 // hits or stays where it falls on the ground

@@ -48,8 +48,7 @@ public:
     inline void StartRun_unk(); // inferred: starts state 10 (name invented)
 
     atn::Vector3 m14B0;   // inferred: point it runs to (state 10)
-    float m14BC;          // inferred: 1772.0f
-    float m14C0;          // inferred: 1835.0f
+    atn::Vector2_unk m14BC; // inferred: (1772, 1835)
     atn::Vector3 m14C4;   // inferred: position of the target taken at frames 90-95 of the attack
     int m14D0;
     int m14D4;

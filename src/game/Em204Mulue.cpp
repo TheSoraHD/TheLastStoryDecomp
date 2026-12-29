@@ -39,7 +39,7 @@
 #include "game/FieldHelpers_unk.h"
 #include "game/EnemyCsv_unk.h"
 #include "game/EnemySteps_unk.h"
-extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
+#include "game/SpecialEnemyBase.h"
 // inferred: pad input (lbl_8087EF70, as in game/CampSaveLoad.cpp)
 // inferred: hint of the HUD (GameUI::m764) built as a temporary (as in game/Em209SmallGolem.cpp)
 // inferred: the stores of the temporary of vf10 follow the original only with m08-m14 set first
@@ -66,21 +66,7 @@ struct MulueShot_unk : public BulletShot_unk {
     }
 };
 
-// codegen: angle helpers (names invented; out of line copies right after fn_802A74A4, also used by
-// game/Em403WarLion.cpp): wrap to [-180, 180] and radians to degrees
-extern "C" inline float fn_802A7910(float deg) {
-    float d = fmod(deg, 360.0);
-    if (d > 180.0f) {
-        d -= 360.0f;
-    }
-    if (d < -180.0f) {
-        d += 360.0f;
-    }
-    return d;
-}
-extern "C" inline float fn_802A7964(float rad) {
-    return 57.295776f * rad;
-}
+#include "game/AngleDeg_unk.h"
 
 // inferred: starts state `state` (names invented)
 inline void Em204Mulue::SetState_unk(int state) {
@@ -678,18 +664,17 @@ void Em204Mulue::fn_802A74A4() {
     fn_802AC0E0();
 }
 
-// codegen: sets the segment and radius of a capsule (an inline: the node copies take the registers of
-// the original only through it, with VecAssign_unk; as in the patch of Em204MulueMp; name invented)
+// inferred: collision sphere and capsules of the body, the limbs and the tail
 void Em204Mulue::fn_802A7970() {
     atn::Vector3 a;
     atn::Vector3 b;
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
-    a = m614;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
+    a = m614.mCenter;
     b = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     b.y -= 1.0f;
-    SetCapsule_unk(mColli, a, b, m620);
+    SetCapsule_unk(mColli, a, b, m614.mRadius);
     {
         float r = 7.0f;
         atn::VecAssign_unk(a, GetNodePos_unk(mMotion.GetNodeMtx_unk("leftforearm")));

@@ -1,4 +1,5 @@
 #include "atn/MotionBuffer.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/LH_Motion.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -37,6 +38,8 @@
 #include "game/StartMotion_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "game/WeakAccessors_unk.h"
+#include "game/ModelCallbacks_unk.h"
 
 // inferred: circuit of the war lion around the arena: place id and two flags (names invented)
 struct WarLionPlace_unk {
@@ -86,13 +89,7 @@ Em403WarLion::Em403WarLion(atn::Task* parent, void* data)
 
 Em403WarLion::~Em403WarLion() {}
 
-// inferred: node callbacks of the model (as in game/CharaTask.cpp and game/CharaFaceControl.cpp)
-typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
-                        std::allocator<boost::function_base> >
-    NodeCallback_unk;
-extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 // inferred: sets the node pose callback (game/Em401_01_WhiteLeoPard.cpp, not decompiled)
-extern "C" void fn_8031F2A4(atn::Model* model, boost::function<void(atn::MotionBuffer*, int)> callback);
 
 int Em403WarLion::vf0C() {
     int result = 1;
@@ -126,9 +123,7 @@ int Em403WarLion::vf0C() {
 }
 
 // inferred: setter of the state (weak copy 0x802657FC of game/Em201ZanGurgFinal.cpp)
-extern "C" void fn_802657FC(CharaTask* chara, int state);
 // inferred: next character of a manager list (weak copy 0x802A4094)
-extern "C" CharaTask* fn_802A4094(CharaTask* chara);
 // inferred: model matrix (weak copy 0x80266154)
 BattleTask* fn_8013A194();
 
@@ -463,14 +458,6 @@ void Em403WarLion::fn_803241E8() {
     fn_80324A38(rot, 0, a, b);
 }
 
-// inferred: the ground test of the move (attribute 0x1A of the polygon hit); name invented
-inline bool WarLionIsLanded_unk(const atn::ColliResult_unk& result) {
-    bool landed = false;
-    if (result.m34 != 0 && result.m34->mId == 0x1A) {
-        landed = true;
-    }
-    return landed;
-}
 // inferred: moves the war lion towards the rotation `target` (own version of CharaTask::fn_8013CB68)
 void Em403WarLion::fn_80324A38(const atn::Vector3& target, int arg, float speed, float rate) {
     atn::Vector3 pos(mPos);
@@ -551,7 +538,7 @@ void Em403WarLion::fn_80324A38(const atn::Vector3& target, int arg, float speed,
     int keepRot = 1;
     atn::Vector3 oldPos(pos);
     atn::ColliResult_unk result;
-    Sphere_unk sphere = fn_80176548(pos);
+    atn::Sphere sphere = fn_80176548(pos);
     unsigned int mask = arg != 0 ? 0x80000000 : 0;
     if (mType == 0) {
         mask |= 0x20;
@@ -568,7 +555,7 @@ void Em403WarLion::fn_80324A38(const atn::Vector3& target, int arg, float speed,
     if (hit != 0 && oldPos.y - pos.y < 0.95f * -move.y) {
         move.y = 0.0f;
     }
-    mFlag3 = WarLionIsLanded_unk(result);
+    mFlag3 = BeastIsLanded_unk(result);
     float lean = 0.0f;
     atn::Vector3 vel(move + (pos - oldPos));
     if (vel.LengthSq_unk() > 0.001f && speed > 0.001f) {
@@ -727,18 +714,18 @@ void Em403WarLion::fn_803258D4(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk)
     }
 }
 
-// inferred: copies through VecAssign_unk, the radius in a local and m620 doubled in place (as QuadrupedTask)
+// inferred: copies through VecAssign_unk, the radius in a local and m614.mRadius doubled in place (as QuadrupedTask)
 // inferred: places the collision capsule along the body (own version of CharaTask::vf20)
 void Em403WarLion::vf20() {
-    m620 = m5B0;
-    m620 *= 2.0f;
+    m614.mRadius = m5B0;
+    m614.mRadius *= 2.0f;
     atn::Vector3 ofs(0.0f, 0.0f, -10.0f);
     atn::Matrix3x4 m;
     SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &ofs, &ofs);
-    m614 = mPos + m5A4 + ofs;
-    m614.y += m620;
-    atn::Vector3 a(mPos.x, mPos.y + m620, mPos.z);
+    m614.mCenter = mPos + m5A4 + ofs;
+    m614.mCenter.y += m614.mRadius;
+    atn::Vector3 a(mPos.x, mPos.y + m614.mRadius, mPos.z);
     atn::Vector3 b;
     int tail = mMotion.GetNodeNoByName("tale", 0);
     if (tail > -1) {
@@ -746,33 +733,15 @@ void Em403WarLion::vf20() {
         b.y -= 1.0f;
     } else {
         atn::VecAssign_unk(b, a);
-        b.y += m5B4 - 2.0f * m620;
+        b.y += m5B4 - 2.0f * m614.mRadius;
     }
-    float radius = m620;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = radius;
+    SetCapsule_unk(mColli, a, b, m614.mRadius);
     mColli.mFlags &= ~0x80000000;
     atn::VecAssign_unk(m148C, GetNodePos_unk(mMotion.GetNodeMtx_unk("neck")));
     m1498 = 5.0f;
 }
 
-// codegen: helpers of game/Em204Mulue.cpp (not decompiled): angle wrap to [-180, 180] and radians to
-// degrees. Weak copies: fn_803267E8 (over the inline budget) calls them out of line, so their constants
-// are pooled right after its own.
-extern "C" inline float fn_802A7910(float deg) {
-    float d = fmod(deg, 360.0);
-    if (d > 180.0f) {
-        d -= 360.0f;
-    }
-    if (d < -180.0f) {
-        d += 360.0f;
-    }
-    return d;
-}
-extern "C" inline float fn_802A7964(float rad) {
-    return 57.295776f * rad;
-}
+#include "game/AngleDeg_unk.h"
 // codegen: stripped helper (only its constant -100 remains in .sdata2 right after 57.295776f); body and
 // name invented: what matters is the order of its literal
 extern "C" inline float WarLionStripped1_unk(float y) {
@@ -794,10 +763,10 @@ void Em403WarLion::vf50() {
 
 void Em403WarLion::vf54() {
     if (m624.size() != 0) {
-        m624[0].m04.mRadius = mColli.m54;
-        m624[0].m04.mCenter = mColli.m3C;
-        m624[1].m04.mRadius = mColli.m54;
-        m624[1].m04.mCenter = mColli.m48;
+        m624[0].m04.mRadius = mColli.mCapsule.mRadius;
+        m624[0].m04.mCenter = mColli.mCapsule.mStart;
+        m624[1].m04.mRadius = mColli.mCapsule.mRadius;
+        m624[1].m04.mCenter = mColli.mCapsule.mEnd;
     }
 }
 
@@ -832,7 +801,7 @@ void Em403WarLion::fn_803267E8() {
                     from.y += 10.0f;
                     atn::Vector3 to = from + d.GetNormalize() * 500.0f;
                     if (fn_801404F8()->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
-                        result.m04 -= d.GetNormalize() * m620;
+                        result.m04 -= d.GetNormalize() * m614.mRadius;
                         if ((result.m04 - from).Length_unk() > 80.0f) {
                             m1500 = result.m04;
                             m1500.y = mPos.y;
@@ -852,7 +821,7 @@ void Em403WarLion::fn_803267E8() {
                     from.y += 10.0f;
                     atn::Vector3 to = from + d.GetNormalize() * 500.0f;
                     if (fn_801404F8()->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
-                        result.m04 -= d.GetNormalize() * m620;
+                        result.m04 -= d.GetNormalize() * m614.mRadius;
                         if ((result.m04 - from).Length_unk() > 60.0f) {
                             m1500 = result.m04;
                             m1500.y = mPos.y;
@@ -1036,10 +1005,7 @@ void Em403WarLion::fn_80328270() {
     if (m14C4 == 0) {
         if (mMotion.mTracks[0].m08 >= 6.0f) {
             m14C4 = 1;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x140, 1.0f, 0, 0, 1, 0.1f);
+            BlendMotion_unk(mMotion, 0x140, 1.0f, 0, 0);
             atn::ColliResult_unk result;
             atn::Vector3 pos(-18.0f, 30.0f, 600.0f);
             gs::WarpPoint* place = fn_80121F00()->fn_8013C504()->FindPlace_unk(0x262);
@@ -1076,10 +1042,7 @@ void Em403WarLion::fn_8032853C() {
     if (m14C4 == 0) {
         if (mMotion.mTracks[0].m08 >= 6.0f) {
             m14C4 = 1;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x140, 1.0f, 0, 0, 1, 0.1f);
+            BlendMotion_unk(mMotion, 0x140, 1.0f, 0, 0);
             atn::ColliResult_unk result;
             atn::Vector3 pos(-18.0f, 30.0f, 600.0f);
             gs::WarpPoint* place = fn_80121F00()->fn_8013C504()->FindPlace_unk(0x262);
@@ -1434,7 +1397,7 @@ void Em403WarLion::fn_8032A3D4(atn::Vector3* pos, float* angle, const atn::Vecto
     atn::ColliResult_unk result;
     atn::Vector3 from = *target;
     dir.x = 0.0f;
-    from.y += m620;
+    from.y += m614.mRadius;
     dir.y = 0.0f;
     float best = 0.0f;
     float yaw = mRot.y;
@@ -1444,7 +1407,7 @@ void Em403WarLion::fn_8032A3D4(atn::Vector3* pos, float* angle, const atn::Vecto
         Mtx m;
         PSMTXRotRad(m, 'y', a);
         atn::Vector3 v = MultVec_unk(m, dir);
-        lbl_8087EE98->fn_8004D388(&result, &from, &v, 0x80000000, &mColli, 0, m620);
+        lbl_8087EE98->fn_8004D388(&result, &from, &v, 0x80000000, &mColli, 0, m614.mRadius);
         v = result.m10;
         atn::Vector3 d = v - from;
         float sq = d.LengthSq_unk();

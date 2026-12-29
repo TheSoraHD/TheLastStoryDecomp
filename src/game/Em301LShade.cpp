@@ -1,4 +1,5 @@
 #include "game/EnemyManager.h"
+#include "game/VecHelpers_unk.h"
 #include "db/CharaIdTable_unk.h"
 #include "db/BulletParam_unk.h"
 #include "atn/EffectManager.h"
@@ -46,6 +47,7 @@
 #include "game/ShowMessage_unk.h"
 #include "game/EnemyCsv_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 // inferred: camera settings block of the field (as CameraParam_unk of chr/ControlBreakOpen.cpp)
 struct ShadeCamera_unk {
@@ -64,8 +66,6 @@ inline void SetCamera_unk(GameTask* field, const ShadeCamera_unk& c) {
     field->mCamera.m514 = c.mFov;
     field->mCamera.m518 = c.mFlag;
 }
-extern "C" GameTask* fn_80121F00();
-extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 #include "math/Color4f_unk.h"
 
 
@@ -118,7 +118,7 @@ Em301LShade::Em301LShade(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14D8(0), m14DC(0), m14E0(1), m14E4(0), m14E8(0), m14EC(0),
       m14F0(10), m14F4(0), m14F8(900), m14FC(0), m1500(0), m1504(0), m1508(0), m150C(0), m152C(1), m1530(0x451),
       m1534(0x450), m1538(0), m1560(0), m1564(0.5f), m1568(0.1f), m156C(0.05f), m1570(0.0f, 0.0f, 0.0f),
-      m15B8(0), m15BC(2.0f), m15C0(45.0f), m15C4(33.0f), m15C8(0), m15E8(0), m15EC(0), m1620(0),
+      m15B8(0), m15BC(2.0f, 45.0f, 33.0f), m15C8(0), m15E8(0), m15EC(0), m1620(0),
       m1624(1), m1628(0), m16AC(0) {
     mFlag22 = 1;
     mStatus.mParamB.m9C |= 0x10;
@@ -221,9 +221,9 @@ int Em301LShade::vf0C() {
             } else if (strcmp(key, "dead_type") == 0) {
                 m15B8 = fn_800DC12C(csv.fn_8005B9CC());
             } else if (strcmp(key, "dead_camera") == 0) {
-                m15BC = fn_800DC288(csv.fn_8005B9CC());
-                m15C0 = fn_800DC288(csv.fn_8005B9CC());
-                m15C4 = fn_800DC288(csv.fn_8005B9CC());
+                m15BC.x = fn_800DC288(csv.fn_8005B9CC());
+                m15BC.y = fn_800DC288(csv.fn_8005B9CC());
+                m15BC.z = fn_800DC288(csv.fn_8005B9CC());
             }
         } while (csv.fn_8005BBF8());
     }
@@ -525,7 +525,7 @@ void Em301LShade::vf3C(HitMsg_unk* msg, int) {
     }
     // inferred: HitMsg_unk+0x40 is the index of the damage sphere hit (read with a cast, as in
     // game/Em101ElderZesya.cpp, to keep the shared header CharaTask.h unchanged)
-    int index = *(int*)&msg->m3C[4];
+    int index = msg->m40;
     atn::Vector3 saved = msg->m1C;
     msg->m1C = m624[index].m04.mCenter;
     atn::Vector3 d = msg->m28 * m624[index].m04.mRadius;
@@ -570,15 +570,13 @@ void Em301LShade::vf54() {
 }
 
 void Em301LShade::vf20() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
-    atn::Vector3 a = m614;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
+    atn::Vector3 a = m614.mCenter;
     atn::Vector3 b = a;
-    b.y += m5B4 - 2.0f * m620;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = m620;
+    b.y += m5B4 - 2.0f * m614.mRadius;
+    SetCapsule_unk(mColli, a, b, m614.mRadius);
 }
 
 atn::Vector3 Em301LShade::vf64(int center) {
@@ -1051,14 +1049,14 @@ void Em301LShade::fn_802D5020() {
 void Em301LShade::vfEC() {
     ShadeCamera_unk c;
     atn::Vector3 dir;
-    const atn::Vector3* cam = (const atn::Vector3*)&m15BC;
+    const atn::Vector3* cam = &m15BC;
     c.mPos = *cam;
     atn::Vector3 head = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     c.mTarget = head;
     c.mFov = 0.7853982f;
     c.mFlag = 0;
     SetCamera_unk(lbl_8087F430, c);
-    dir.Set_unk(m15BC - mPos.x, 0.0f, m15C4 - mPos.z);
+    dir.Set_unk(m15BC.x - mPos.x, 0.0f, m15BC.z - mPos.z);
     atn::Vector3 rot = dir.ToRotationZ_unk();
     mRot.y = rot.y;
     float frame = mMotion.mTracks[0].m08;
@@ -1097,11 +1095,6 @@ fn_80232B7C(this, 20);
     m14F4 = 0;
 }
 
-// codegen: time scale of the render settings through a setter (registers of the blur copy; name invented)
-static inline void SetTimeScale_unk(atn::RenderConfig* settings, float scale) {
-    settings->m3A4 = scale;
-}
-
 // inferred: plays an effect at a position on the model with a scale (name invented)
 inline void PlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos, float scale) {
     Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
@@ -1134,7 +1127,7 @@ void Em301LShade::fn_802D57B8() {
     m15EC = 0;
     ShadeCamera_unk c;
     atn::Vector3 dir;
-    c.mPos = *(atn::Vector3*)&m15BC;
+    c.mPos = m15BC;
     atn::Vector3 head = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     c.mTarget = head;
     c.mFov = 0.9599311f;
@@ -1145,7 +1138,8 @@ void Em301LShade::fn_802D57B8() {
     MotionBlurParam_unk blur = game->m240;
     blur.mEnabled = 1;
     game->m240 = blur;
-    SetTimeScale_unk(lbl_8087EFA8, 0.5f);
+    atn::RenderConfig* settings = lbl_8087EFA8;
+    settings->m3A4 = 0.5f;
     lbl_8087F430->fn_80370320(0xD0, 1, 0);
     dir.Set_unk(c.mTarget.x - mPos.x, 0.0f, c.mTarget.z - mPos.z);
     atn::Vector3 rot = dir.ToRotationZ_unk();

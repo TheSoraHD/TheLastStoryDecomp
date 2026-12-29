@@ -1,4 +1,5 @@
 #include "game/EnemyManager.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/NumberFormat_unk.h"
 #include "db/CharaIdTable_unk.h"
@@ -45,6 +46,7 @@
 #include "game/ShowMessage_unk.h"
 #include "game/EnemyCsv_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 // inferred: default command of fn_802DC8B0 (first object of .data)
 static KrakenCommand_unk sDefaultCommand_unk = {8, 0};
@@ -73,9 +75,6 @@ static int fn_802D73E4(const char* name) {
     return -1;
 }
 
-extern "C" GameTask* fn_80121F00();
-extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
-extern "C" void* fn_8020A81C(const char* name); // inferred: character data by name
 // inferred: element `i` of a vector (weak copy 0x802D8B6C, emitted after its definition below vf0C); name invented
 template <class T>
 T* At_unk(std::vector<T>* v, unsigned int i);
@@ -113,7 +112,7 @@ Em302Kraken::Em302Kraken(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(2), m14BC(2), m14C0(0), m14C4(0), m14C8(0),
       m14CC(-70.0f), m14D0(0), m14D4(0), m14D8(10), m14DC(-1), m14F8(0x450), m1514(0.5f), m1518(0.0f, 0.0f, 0.0f),
       m1560(0), m157C(0), m1580(0), m1584(0x712), m15C8(0.0f, 0.0f, 0.0f), m15D4(0), m15D8(-1),
-      m15DC(1420.0f), m15E0(20.0f), m15E4(-1720.0f), m1600(0), m1604(0), m1608(0x717), m1630(0), m1634(0),
+      m15DC(1420.0f, 20.0f, -1720.0f), m1600(0), m1604(0), m1608(0x717), m1630(0), m1634(0),
       m1638(0), m1654(0), m1658(0), m165C(0), m169C(0), m16A8(0) {
     mFlag22 = 1;
     mStatus.mParamB.m9C |= 0x210;
@@ -251,9 +250,9 @@ int Em302Kraken::vf0C() {
                     } else if (strcmp(key, "pos_y_offset") == 0) {
                         m14CC = fn_800DC288(csv.fn_8005B9CC());
                     } else if (strcmp(key, "explode_center") == 0) {
-                        m15DC = fn_800DC288(csv.fn_8005B9CC());
-                        m15E0 = fn_800DC288(csv.fn_8005B9CC());
-                        m15E4 = fn_800DC288(csv.fn_8005B9CC());
+                        m15DC.x = fn_800DC288(csv.fn_8005B9CC());
+                        m15DC.y = fn_800DC288(csv.fn_8005B9CC());
+                        m15DC.z = fn_800DC288(csv.fn_8005B9CC());
                     } else if (strcmp(key, "week_param") == 0) {
                         void* data = fn_8020A81C(csv.fn_8005B9CC());
                         if (data != 0) {
@@ -307,7 +306,7 @@ static inline void Idle_unk(Em302Kraken* self, const atn::Vector3& src) {
 }
 void Em302Kraken::vf10() {
     if (m58C != 8) {
-        mC58.mC8 = (int)mC58.mC4;
+        mC58.mC8 = mC58.mC4;
         CharaTask* leader = lbl_8087F8A0->mHead;
         if (leader->mFlag28 && !(leader->m55C == 6 && leader->m560 == 0x11)) {
             m1454 = 0;
@@ -494,16 +493,13 @@ void Em302Kraken::vf54() {
 }
 
 void Em302Kraken::vf20() {
-    m620 = m5B0;
+    m614.mRadius = m5B0;
     MtxPtr head = mMotion.GetNodeMtx_unk("head");
-    m614 = GetNodePos_unk(head) + m5A4;
-    atn::Vector3 a = m614;
+    m614.mCenter = GetNodePos_unk(head) + m5A4;
+    atn::Vector3 a = m614.mCenter;
     atn::Vector3 b = a;
     b.y += m5B4;
-    float r = m620;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = r;
+    SetCapsule_unk(mColli, a, b, m614.mRadius);
 }
 
 // inferred: point to aim at while the head is up (state kind 1): the first collision sphere raised
@@ -513,7 +509,7 @@ int Em302Kraken::vfB0(atn::Vector3* out) {
         return 0;
     }
     Item14_unk* it = m624.mData;
-    *out = it->m04.mCenter + atn::Vector3(0.0f, 1.0f, 0.0f) * mColli.m54 * 0.6f;
+    *out = it->m04.mCenter + atn::Vector3(0.0f, 1.0f, 0.0f) * mColli.mCapsule.mRadius * 0.6f;
     return 1;
 }
 
@@ -629,7 +625,7 @@ void Em302Kraken::fn_802DA174() {
                     m590 = lbl_8087F048->fn_800F8548();
                     m58C = 8;
                     fn_8016E970(3);
-                    fn_800C344C("SE_EM302_013", &m614, 0, -1, 1.0f);
+                    fn_800C344C("SE_EM302_013", &m614.mCenter, 0, -1, 1.0f);
                     m14D4 = 0;
                     m14D0++;
                 }
@@ -895,7 +891,7 @@ void Em302Kraken::fn_802DB534() {
     }
     if (m14C4 - 100U <= 14) {
         HitInfo_unk* skill = fn_80219E6C(m1584);
-        lbl_8087F048->fn_800FAB80(this, skill, m590, (atn::Vector3*)&m15DC, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+        lbl_8087F048->fn_800FAB80(this, skill, m590, &m15DC, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
         BreakPillars_unk(this);
     }
 }
@@ -971,7 +967,7 @@ void Em302Kraken::fn_802DBA3C() {
 void Em302Kraken::fn_802DBC68() {
     if (m14C4 == 50) {
         lbl_8087F430->fn_80370AE4(0x5C, 1);
-        fn_800C344C("SE_EM302_019", &m614, 0, -1, 1.0f);
+        fn_800C344C("SE_EM302_019", &m614.mCenter, 0, -1, 1.0f);
     }
     if (mMotion.mTracks[0].m00 == 0x14D) {
         float frame = mMotion.mTracks[0].m08;
@@ -1034,7 +1030,7 @@ void Em302Kraken::fn_802DC014() {
     mMotion.mTracks[0].m0C = -1.0f;
     mMotion.fn_80097C08(0, 0x2D, 0.0f, 0, 0, 1, 0.1f);
     mMotion.mTracks[0].m08 = mMotion.fn_80097D7C(0);
-    fn_800C344C("SE_EM302_014", &m614, 0, -1, 1.0f);
+    fn_800C344C("SE_EM302_014", &m614.mCenter, 0, -1, 1.0f);
     PlayEffectAt_unk(this, 21, &m1570, mPos + atn::Vector3(0.0f, 70.0f, 0.0f), 1.0f);
     ShowCharaMessage_unk(this, 0x135);
 }
@@ -1047,7 +1043,7 @@ void Em302Kraken::fn_802DC1C0() {
     m58C = 11;
     fn_8016E970(3);
     StartMotion_unk(mMotion, 0x145, 0, 0);
-    m1588 = fn_800C344C("SE_EM302_011", &m614, 0, -1, 1.0f);
+    m1588 = fn_800C344C("SE_EM302_011", &m614.mCenter, 0, -1, 1.0f);
     fn_80232B7C(this, 100);
     PlayEffect_unk(lbl_8087F3C0, &m158C, &mMotion);
     fn_80232B7C(this, 101);
@@ -1064,7 +1060,7 @@ void Em302Kraken::fn_802DC3D0() {
     m58C = 12;
     fn_8016E970(3);
     StartMotion_unk(mMotion, 0x147, 0, 0);
-    fn_800C344C("SE_EM302_012", &m614, 0, -1, 1.0f);
+    fn_800C344C("SE_EM302_012", &m614.mCenter, 0, -1, 1.0f);
     m1588.fn_800CB5C8(0, 0);
     lbl_8087F3C0->fn_80239DAC(this, 100, 1);
     fn_80232B7C(0, 0);

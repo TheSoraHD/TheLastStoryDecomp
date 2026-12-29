@@ -20,6 +20,8 @@
 #include "atn/FileList.h"
 #include "atn/FilePath_unk.h"
 #include "sdk/msl.h"
+#include <stdlib.h>
+#include "std/stdio_unk.h"
 
 extern "C" MiniMapTask* fn_804A7EA4(atn::Task* parent, const char* path); // inferred: creates the minimap (game/MiniMapTask.cpp)
 
@@ -245,7 +247,6 @@ inline TownPair_unk& TownTreeAt_unk(TownTree_unk* tree, const int& key, TownNode
     return *pair;
 }
 
-extern "C" int atoi(const char* s);
 extern "C" double strtod(const char* s); // inferred: called without the end pointer argument
 extern "C" int sscanf(const char* s, const char* format, ...);
 

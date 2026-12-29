@@ -310,9 +310,9 @@ void Em002_01BlackSkelton::fn_8024845C() {
         mRot = d.GetNormalize().ToRotation_unk();
         mRot.y += 3.1415927f;
     } else {
-        CharaTask* chara = (CharaTask*)mF54;
+        CharaTask* chara = mF54;
         chara->mStatus.fn_8012D8B8();
-        switch (fn_80219558(((CharaTask*)mF54)->m50)) {
+        switch (fn_80219558(mF54->m50)) {
         case 2:
             lbl_8087F430->fn_80370AE4(30, 1);
             break;
@@ -326,7 +326,7 @@ void Em002_01BlackSkelton::fn_8024845C() {
             lbl_8087F430->fn_80370AE4(33, 1);
             break;
         }
-        fn_80247C68((CharaTask*)mF54);
+        fn_80247C68(mF54);
         fn_80248A4C(0);
     }
 }

@@ -1,4 +1,5 @@
 #include "atn/Material_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "game/PlayerManager.h"
 #include "game/Em209SmallGolem.h"
 #include "game/BattleTask.h"
@@ -25,10 +26,10 @@
 #include "game/EnemySteps_unk.h"
 
 // inferred: character data by name (game/CharaTask.cpp declares it with an int id; same C symbol)
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 #include "math/Color4f_unk.h"
 
 #include "game/GameConfig_unk.h"
+#include "db/CharaIdTable_unk.h"
 // inferred: hint of the HUD (GameUI::m764) built as a temporary (name invented)
 struct GolemUIHint_unk : public GameUIElem1C_unk {
     GolemUIHint_unk(int a, int b) {
@@ -138,7 +139,7 @@ inline void Em209SmallGolem::StartRevive_unk(CharaTask* by) {
     vf98();
     mColli.mFlags |= 1;
     vf38(1);
-    m154C = (int)by;
+    m154C = by;
 }
 
 // inferred: throws the needle from the node `node` to m14D8 (name invented)
@@ -307,12 +308,12 @@ void Em209SmallGolem::vf3C(HitMsg_unk* msg, int) {
         msg->m6C = 0;
         msg->m70 = 0;
         msg->m74 = 0;
-        *(int*)&msg->m78[0] = -1;
+        msg->m78 = -1;
         msg->mFlag31 = 0;
         msg->mFlag30 = 0;
         msg->mFlag29 = 0;
         msg->mFlag28 = 0;
-        *(int*)&msg->m78[4] = -1;
+        msg->m7C = -1;
         msg->m64 = 3;
         msg->m90 = 0;
         return;
@@ -418,18 +419,16 @@ void Em209SmallGolem::vf84(int motion, float blend) {
 }
 
 void Em209SmallGolem::vf20() {
-    m620 = m5B0 / 2.0f;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = m5B0 / 2.0f;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     float radius = m5B0;
     atn::Vector3 a;
     atn::Vector3 b;
     b = a = mPos + m5A4;
     float h = m5B4 - 2.0f * radius;
     b.y += h > 1.0f ? h : 1.0f;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = radius;
+    SetCapsule_unk(mColli, a, b, radius);
 }
 
 void Em209SmallGolem::fn_802CF054() {
@@ -500,7 +499,7 @@ void Em209SmallGolem::fn_802CF3AC() {
 // inferred: turns back from stone (or to the color of a friend) and revives
 void Em209SmallGolem::fn_802CF728() {
     bool own = true;
-    if (m154C != 0 && ((CharaTask*)m154C)->mType != 2) {
+    if (m154C != 0 && m154C->mType != 2) {
         own = false;
     }
     float frame0 = mMotion.mTracks[0].m08;

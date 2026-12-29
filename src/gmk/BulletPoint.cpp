@@ -15,10 +15,9 @@
 #include "game/PlayerManager.h"
 #include "game/TargetTest_unk.h"
 #include "gmk/GimmickMath_unk.h"
+#include "game/BattleEfp_unk.h"
 
 // inferred: bullet pool (class unknown)
-extern "C" atn::EffFile* fn_800EFD04(int id);                   // inferred: effect resources of a bullet
-extern "C" atn::EfpFile* fn_800EFDA0(int id);
 // inferred: gravity per frame (names invented)
 static inline float Gravity_unk() {
     return -98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030);

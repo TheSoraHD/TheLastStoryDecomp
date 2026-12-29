@@ -10,10 +10,10 @@
 #include "atn/net/NetRanking.h"
 #include "sdk/os.h"
 #include "sdk/sc.h"
+#include "std/stdio_unk.h"
 #include <string.h>
 #include "sdk/dwc.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 
 // atn/PacketPack.cpp
 extern "C" atn::net::PacketPack* lbl_8087F62C;

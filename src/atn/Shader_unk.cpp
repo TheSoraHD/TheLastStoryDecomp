@@ -10,6 +10,7 @@
 #include "std/new.h"
 #include "atn/DebugMessages_unk.h"
 #include "atn/Util_unk.h"
+#include "std/stdio_unk.h"
 
 inline ShaderLODEntry_unk::ShaderLODEntry_unk() {}
 
@@ -20,7 +21,6 @@ ShaderLODEntry_unk* vector<ShaderLODEntry_unk>::__insert_one_unk(ShaderLODEntry_
                                                                  const bool& flag);
 } // namespace std
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 
 // inferred: std::less of the entries (the comparison is an operator< of the entry)

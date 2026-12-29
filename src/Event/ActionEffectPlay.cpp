@@ -20,6 +20,7 @@ inline unsigned long char_traits<char>::length(const char* s) {
 #include "atn/EffectManager.h"
 #include "atn/D2A_Data.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/TextAnimation.h"
 #include "atn/AudioDevice.h"
 #include "Event/Section.h"
@@ -33,6 +34,7 @@ inline unsigned long char_traits<char>::length(const char* s) {
 #include "atn/RenderSetting_unk.h"
 #include "atn/Bgm.h"
 #include "Event/Cut.h"
+#include "std/wchar_unk.h"
 #include <boost/bind.hpp>
 #include "game/MapManager.h"
 #include "game/EnvSeManager.h"

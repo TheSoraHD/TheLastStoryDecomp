@@ -135,9 +135,7 @@ public:
     atn::Vector3 m15C8;
     gs::WarpPoint* m15D4;      // inferred: "charge_point"
     int m15D8;
-    float m15DC;                // inferred: "explode_center" (three values)
-    float m15E0;
-    float m15E4;
+    atn::Vector3 m15DC;                // inferred: "explode_center"
     atn::EfpFile m15E8; // inferred: "/effect/ef_bd005.efp"
     atn::EfpFile m15F4; // inferred: "/effect/ef_bd004.efp"
     int m1600;

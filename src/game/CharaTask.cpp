@@ -1,3 +1,4 @@
+#include "std/stdio_unk.h"
 #include <boost/function.hpp>
 #include "atn/Task.h"
 #include "atn/ColliTest_unk.h"
@@ -10,6 +11,7 @@
 #include "db/ItemParam_unk.h"
 #include "atn/LH_Motion.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/Font_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "game/PlayerManager.h"
@@ -124,6 +126,8 @@
 #include "sdk/msl.h"
 #include "game/CharaFlags_unk.h"
 #include "game/PlayerList_unk.h"
+#include "game/WeakAccessors_unk.h"
+#include "game/ModelCallbacks_unk.h"
 
 
 // codegen: globals returned by accessors that are called out of line
@@ -231,11 +235,6 @@ inline int GetModelHeap_unk(atn::Task* parent, int id) {
 // inferred: projection of a point to the screen (as in GimmickCommon.cpp)
 // inferred: name invented
 
-// inferred: segment with a radius (name invented)
-// inferred: segment with a radius
-struct Capsule_unk : public Segment_unk {
-    float mRadius;
-};
 
 static inline bool IsArenaMode_unk(int mode) {
     bool result = true;
@@ -316,8 +315,8 @@ CharaTask::CharaTask(atn::Task* parent, int type, void* data)
     mColli.mFlags |= 0x80000000;
     mColli.m0C = this;
     m624.clear();
-    m614.Set_unk(0.0f, 0.0f, 0.0f);
-    m620 = 3.0f;
+    m614.mCenter.Set_unk(0.0f, 0.0f, 0.0f);
+    m614.mRadius = 3.0f;
     m500 = 0.2f;
     m504 = 0.8f;
     m508 = 1.0f;
@@ -402,12 +401,6 @@ inline void CreateCamera_unk(atn::Model* model) {
     model->m208.reset(new ((MemoryTag)6, "", "", 0) ModelCamera_unk());
 }
 
-// inferred: node callback of a model (the functor manager of the original uses the default allocator of
-// boost::function3, std::allocator<function_base>)
-typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
-                        std::allocator<boost::function_base> >
-    NodeCallback_unk;
-extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
 
 
@@ -899,7 +892,7 @@ atn::Vector3 CharaTask::vf64(int center) {
     if (center == 0) {
         result = mPos;
     } else {
-        result = LerpTo_unk(mColli.m3C, mColli.m48, 0.2f);
+        result = LerpTo_unk(mColli.mCapsule.mStart, mColli.mCapsule.mEnd, 0.2f);
     }
     return result;
 }
@@ -942,8 +935,6 @@ int CharaTask::fn_80138E1C(int arg) {
 
 AIManager* fn_80139EF4();
 BattleTask* fn_8013A194();
-extern "C" GameTask* fn_80121F00();
-extern "C" GameConfig_unk* fn_800F52F8();
 extern "C" void* fn_800F7F90();
 
 
@@ -2320,7 +2311,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
         atn::ColliResult_unk result;
         atn::Vector3 oldPos;
         atn::VecAssign_unk(oldPos, pos);
-        Sphere_unk sphere = fn_80176548(pos);
+        atn::Sphere sphere = fn_80176548(pos);
         if (mFlagB0) {
             arg = 1;
         }
@@ -2664,7 +2655,7 @@ void CharaTask::fn_80140588(const atn::Vector3* target, float a, float b) {
         atn::ColliResult_unk result;
         atn::Vector3 start;
         atn::VecAssign_unk(start, pos);
-        Sphere_unk sphere = fn_80176548(pos);
+        atn::Sphere sphere = fn_80176548(pos);
         unsigned int mask = fn_80179D44();
         bool town;
         if (mType == 0) {
@@ -2926,7 +2917,7 @@ void CharaTask::fn_80141674(const atn::Vector3* target, float a, float b) {
     atn::ColliResult_unk result;
     atn::Vector3 start(pos);
     atn::Vector3 fwd = fn_8014052C();
-    Sphere_unk sphere = fn_80176548(pos);
+    atn::Sphere sphere = fn_80176548(pos);
     sphere.mCenter -= fwd * 2.5f;
     sphere.mRadius = 3.0f;
     int hit = lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, fn_80179D44() | 0x80000000, &mColli, 0, sphere.mRadius);
@@ -2938,7 +2929,7 @@ void CharaTask::fn_80141674(const atn::Vector3* target, float a, float b) {
     atn::ColliResult_unk wall;
     unsigned int mask = fn_80179D44() | 0x40000000;
     sphere = fn_80176548(pos);
-    sphere.mRadius = mColli.m54;
+    sphere.mRadius = mColli.mCapsule.mRadius;
     sphere.mCenter += fwd * 2.0f;
     if (lbl_8087EE98->fn_8004D388(&wall, &sphere.mCenter, &atn::Vector3(0.0f, 0.0f, 0.0f), mask, &mColli, 0, sphere.mRadius)) {
         atn::VecAssign_unk(pos, wall.m10 - fwd * 2.0f);
@@ -3064,7 +3055,7 @@ void CharaTask::fn_801426A4(const atn::Vector3* target, float a, float b) {
         atn::ColliResult_unk result;
         atn::Vector3 start;
         atn::VecAssign_unk(start, pos);
-        Sphere_unk sphere = fn_80176548(pos);
+        atn::Sphere sphere = fn_80176548(pos);
         unsigned int mask = fn_80179D44();
         bool town;
         if (mType == 0) {
@@ -3556,7 +3547,7 @@ static inline void MtxScale_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
 void CharaTask::fn_80144710() {
     atn::Matrix3x4 mtx;
     if (mF1C != 0) {
-        mtx = *(atn::Matrix3x4*)mF1C;
+        mtx = *mF1C;
         mPos = mtx.GetTrans_unk();
         mtx.m[0][3] = 0.0f;
         mtx.m[1][3] = 0.0f;
@@ -3566,7 +3557,7 @@ void CharaTask::fn_80144710() {
         PSMTXMultVec(mtx.m, &dir, &dir);
         dir.y = 0.0f;
         mRot = dir.ToRotation_unk();
-        mtx = *(atn::Matrix3x4*)mF1C;
+        mtx = *mF1C;
     } else {
         if (__IsInfNan_unk(mPos.y) || __IsInfNan_unk(mPos.x) || __IsInfNan_unk(mPos.z)) {
             mPos = m550;
@@ -3821,9 +3812,7 @@ void CharaTask::fn_80145334() {
             if (PSVECDotProduct(&dir.GetNormalize(), &fn_8014052C()) > 0.5f) {
                 atn::ColliResult_unk result;
                 unsigned int mask = fn_80179D44() | 0x80000000;
-                Sphere_unk sphere;
-                sphere.mCenter = m614;
-                sphere.mRadius = m620;
+                atn::Sphere sphere = m614;
                 __SetSum_unk(sphere.mCenter, mPos, m5A4);
                 if (mStatus.mParamB.fn_801404E0(0x40)) {
                     sphere.mCenter.y -= sphere.mRadius;
@@ -4227,7 +4216,7 @@ void CharaTask::fn_80145334() {
         fn_80176E30();
         if (m12C4 > 0) {
             m12C4--;
-            if (mC58.mC4 != (CharaTask*)mC58.mC8) {
+            if (mC58.mC4 != mC58.mC8) {
                 m12C4 = 0;
             }
         }
@@ -4363,28 +4352,28 @@ static inline atn::Vector3 FrontOf_unk(const CharaTask* c) {
     return v;
 }
 
-void CharaTask::vf20() {    m620 = m5B0;
+void CharaTask::vf20() {    m614.mRadius = m5B0;
     if (Flag13Of_unk(this)) {
         if (m648 != 0) {
             if (!fn_8013C3A8() && !(m55C == 6 && m560 == 0)) {
-                m620 += 2.0f;
+                m614.mRadius += 2.0f;
             }
         } else if (mType == 0) {
             if (!IsWideField_unk(lbl_8087F430) && !fn_8013C3A8() && !(m55C == 6 && m560 == 0)) {
-                m620 += 2.0f;
+                m614.mRadius += 2.0f;
             }
         } else if (m570 > 2.0f * m500 && m508 > 2.005f * m500) {
-            m620 += MIN(2.0f, 2.0f * ((m570 - 2.0f * m500) / (m508 - 2.0f * m500)));
+            m614.mRadius += MIN(2.0f, 2.0f * ((m570 - 2.0f * m500) / (m508 - 2.0f * m500)));
         }
-        m620 = MAX(0.001f, m620);
+        m614.mRadius = MAX(0.001f, m614.mRadius);
     }
-    m614 = mPos + m5A4;
+    m614.mCenter = mPos + m5A4;
     if (mStatus.mParamB.fn_801404E0(0x40)) {
-        m614.y -= m620;
+        m614.mCenter.y -= m614.mRadius;
     } else {
-        m614.y += m620;
+        m614.mCenter.y += m614.mRadius;
     }
-    atn::Vector3 a(mPos.x, mPos.y + m620, mPos.z);
+    atn::Vector3 a(mPos.x, mPos.y + m614.mRadius, mPos.z);
     if (mFlag31) {
         switch (mC48) {
         case 1: {
@@ -4424,7 +4413,7 @@ void CharaTask::vf20() {    m620 = m5B0;
             atn::VecAssign_unk(a, GetNodePos_unk(hips));
         }
     }
-    float radius = m620;
+    float radius = m614.mRadius;
     atn::Vector3 b;
     if (m520 >= 0) {
         atn::VecAssign_unk(b, GetNodePos_unk(mMotion.GetNodeMtx_unk(m520)));
@@ -4449,9 +4438,9 @@ void CharaTask::vf20() {    m620 = m5B0;
     if (mType == 2 && IsArenaMode2_unk() && fn_80148334() && mFlag22 != 1) {
         radius += 1.0f;
     }
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = radius;
+    mColli.mCapsule.mStart = a;
+    mColli.mCapsule.mEnd = b;
+    mColli.mCapsule.mRadius = radius;
     if (mFlag12) {
         mColli.mFlags &= ~1;
     }
@@ -4774,7 +4763,7 @@ inline const wchar_t* SelectText_unk(int kind, const wchar_t* normal, const wcha
 }
 
 // inferred: names invented
-inline void DrawSphere_unk(const CharaTask::Sphere_unk sphere) {
+inline void DrawSphere_unk(const atn::Sphere sphere) {
     lbl_8087EEB0->fn_80063D3C(sphere.mCenter, sphere.mRadius, 0.0f, -1);
 }
 
@@ -4918,14 +4907,14 @@ void CharaTask::fn_80149A30() {
                         MtxPtr lupleg = mMotion.GetNodeMtx_unk("leftupleg");
                         if (head != 0 && neck != 0 && hips != 0 && rshoulder != 0 && rupleg != 0 &&
                             lshoulder != 0 && lupleg != 0) {
-                            Sphere_unk sphere;
+                            atn::Sphere sphere;
                             atn::VecAssign_unk(sphere.mCenter, GetNodePos_unk(head));
                             sphere.mCenter.y += 0.7f;
                             sphere.mRadius = 2.3f;
                             if ((cam - sphere.mCenter).LengthSq_unk() < sphere.mRadius * sphere.mRadius) {
                                 return;
                             }
-                            Capsule_unk capsule;
+                            atn::ColliCapsuleShape_unk capsule;
                             capsule.mStart = GetNodePos_unk(neck);
                             capsule.mStart.y -= 0.2f;
                             capsule.mEnd = GetNodePos_unk(hips);
@@ -5128,7 +5117,7 @@ void CharaTask::fn_80149A30() {
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(mPos);
         float y = screen.y - 40.0f;
         if (lbl_8087F0A8->mDrawCharaColli != 0 && dist < 62500.0f) {
-            lbl_8087EEB0->fn_80063D3C(m614, m620, 0.0f, 0xFFFFFF00);
+            lbl_8087EEB0->fn_80063D3C(m614.mCenter, m614.mRadius, 0.0f, 0xFFFFFF00);
             if (screen.z > 0.0f && screen.z < 1.0f) {
                 wchar_t text[256];
                 lbl_8087EEC8->fn_8006F2F0(text, fn_8017C904(), 256);
@@ -5254,7 +5243,7 @@ void CharaTask::fn_80149A30() {
         MP::Manager2* arena = lbl_8087F610;
         if (arena == 0 || IsArenaWaiting_unk(arena)) {
             if (((unsigned int)mStatus.m14 & 0x2000) == 0x2000) {
-                atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
+                atn::Vector3 pos = mColli.mCapsule.mEnd + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
                 const wchar_t* text;
                 if (mType == 2 && !mStatus.IsState_unk(0x100) && !mStatus.IsState_unk(0x10000) &&
                     !IsArenaActive_unk()) {
@@ -5270,7 +5259,7 @@ void CharaTask::fn_80149A30() {
                         0xA000FFFF, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
                 }
             } else if (mStatus.IsState_unk(1)) {
-                atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
+                atn::Vector3 pos = mColli.mCapsule.mEnd + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
                 const wchar_t* text = MsgText_unk(lbl_8087F1E4, 65);
                 float size = 12.0f;
                 float w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
@@ -5280,7 +5269,7 @@ void CharaTask::fn_80149A30() {
                         0xD0AA88AA, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
                 }
             } else if (mStatus.IsState_unk(0x400000)) {
-                atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
+                atn::Vector3 pos = mColli.mCapsule.mEnd + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
                 const wchar_t* text = MsgText_unk(lbl_8087F1E4, 97);
                 float size = 12.0f;
                 float w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
@@ -5299,7 +5288,7 @@ void CharaTask::fn_80149A30() {
             if (mC58.m11C.m01 == 2) {
                 return;
             }
-            atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
+            atn::Vector3 pos = mColli.mCapsule.mEnd + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
             float size = 30.0f * (0.4f * m12C8 + 1.0f);
             const wchar_t* text1 = MsgText_unk(lbl_8087F1E4, 121);
             const wchar_t* text2 = MsgText_unk(lbl_8087F1E4, 123);
@@ -5336,7 +5325,7 @@ void CharaTask::fn_80149A30() {
             if (mC58.m11C.m01 == 0) {
                 return;
             }
-            atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
+            atn::Vector3 pos = mColli.mCapsule.mEnd + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
             TextTable_unk& table = *lbl_8087F1E4;
             const wchar_t* text = SelectText_unk(mC58.m11C.m01, MsgText_unk(&table, 121), MsgText_unk(&table, 123));
             unsigned int color = (mC58.m11C.m01 == 1) ? 0xA0FF4040 : 0xA0FFC040;
@@ -5349,7 +5338,7 @@ void CharaTask::fn_80149A30() {
                     text, color, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
             }
         } else if (m55C == 6 && m560 == 96 && !mStatus.fn_80134290()) {
-            atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
+            atn::Vector3 pos = mColli.mCapsule.mEnd + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
             const wchar_t* text = MsgText_unk(lbl_8087F1E4, 121);
             float size = 30.0f * (0.4f * m12C8 + 1.0f);
             float w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
@@ -5860,7 +5849,7 @@ void CharaTask::fn_8014C540() {
     if (mType == 0 && FindHitBullet_unk() != 0) {
         HitInfo_unk* bullet = FindHitBullet_unk();
         if (bullet != 0 && lbl_8087F048 != 0) {
-            atn::Model::Sphere_unk sphere;
+            atn::Sphere sphere;
             sphere.mCenter = mPos;
             sphere.mRadius = bullet->m58;
             int id = bullet->m70 + 100000;
@@ -8102,7 +8091,7 @@ static void StartWallUp_unk(CharaTask* chara, const atn::Vector3& pos, const atn
 void CharaTask::fn_801591E8(const atn::Vector3& dir) {
     atn::ColliResult_unk result;
     atn::Vector3 from(mPos.x, 18.0f + mPos.y, mPos.z);
-    atn::Vector3 to = from + dir * m620 * 2.0f;
+    atn::Vector3 to = from + dir * m614.mRadius * 2.0f;
     if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000020, 0, 0)) {
         StartWallUp_unk(this, result.m04, -result.m28);
     }
@@ -9590,7 +9579,7 @@ bool CharaTask::fn_8016F67C() {
     float rotY = mRot.y;
     PSMTXRotRad(m, 'y', rotY);
     PSMTXMultVec(m, &dir, &dir);
-    dir *= 2.0f + m620;
+    dir *= 2.0f + m614.mRadius;
     atn::Vector3 from(mPos);
     atn::Vector3 to = mPos + dir;
     from.y += 3.0f;
@@ -9800,14 +9789,14 @@ int CharaTask::fn_801720AC(atn::Vector3* pos, atn::Vector3* vel) {
     atn::Vector3 to(*pos);
     from.y += 10.0f;
     to.y += 10.0f;
-    to += dir * (3.0f + m620);
+    to += dir * (3.0f + m614.mRadius);
     atn::ColliResult_unk result;
     if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) == 0) {
         from = *pos;
         to = *pos;
         from.y += 5.0f;
         to.y += 5.0f;
-        to += dir * (3.0f + m620);
+        to += dir * (3.0f + m614.mRadius);
         if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0 &&
             ((GameScene*)lbl_8087F430->m10D8)->fn_803CC198(pos, &dir, this)) {
             StartMountle_unk(this, dir);
@@ -9841,7 +9830,7 @@ int CharaTask::fn_801725EC(const atn::Vector3* pos, const atn::Vector3* vel, Cha
     atn::Vector3 to(*pos);
     from.y += 5.0f;
     to.y += 5.0f;
-    to += dir * (3.0f + m620);
+    to += dir * (3.0f + m614.mRadius);
     atn::ColliResult_unk result;
     if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0, &mColli, 0) != 0 && result.m38 != 0 &&
         (result.m38->mFlags & 2) == 2) {
@@ -9992,7 +9981,7 @@ int CharaTask::fn_80172EFC(atn::Vector3* pos, atn::Vector3* move) {
     atn::Vector3 to(*pos);
     from.y += 10.0f;
     to.y += 10.0f;
-    to += dir * (5.0f + (3.0f + m620));
+    to += dir * (5.0f + (3.0f + m614.mRadius));
     // codegen: in two steps (the original keeps 0x80000020 in a register)
     unsigned int group = 0x80000000;
     unsigned int mask = group + 0x20;
@@ -10017,7 +10006,7 @@ int CharaTask::fn_80172EFC(atn::Vector3* pos, atn::Vector3* move) {
                 to = *pos;
                 from.y += 10.0f;
                 to.y += 10.0f;
-                to += dir * (3.0f + m620);
+                to += dir * (3.0f + m614.mRadius);
                 if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, mask, 0, 0) != 0 &&
                     PSVECDotProduct(&result.m28, &normal) < 0.25881904f) {
                     blocked = true;
@@ -10064,7 +10053,7 @@ int CharaTask::fn_8017380C(const atn::Vector3* pos, const atn::Vector3* move) {
     atn::Vector3 to(*pos);
     from.y += 5.0f;
     to.y += 5.0f;
-    to += dir * (3.0f + m620);
+    to += dir * (3.0f + m614.mRadius);
     atn::ColliResult_unk result;
     if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000020, 0, 0) != 0 &&
         ((result.m3C & 0x400) == 0x400 || lbl_8087F0A8->mPlayer.mWallMountleTest != 0)) {
@@ -10112,7 +10101,7 @@ int CharaTask::fn_80174104(atn::Vector3* pos, atn::Vector3* move) {
     atn::Vector3 to(*pos);
     from.y += 5.0f;
     to.y += 5.0f;
-    to += dir * (1.154f * m620);
+    to += dir * (1.154f * m614.mRadius);
     atn::ColliResult_unk result;
     if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0 && (result.m3C & 4) != 4) {
         if ((result.m3C & 0x10) == 0x10) {
@@ -10208,7 +10197,7 @@ void CharaTask::Stripped7_unk() {
 }
 
 void CharaTask::fn_80175A38() {
-    CharaTask* other = (CharaTask*)mF54;
+    CharaTask* other = mF54;
     other->mMotion.m34C = 1;
     other->mMotion.mTracks[0].m20 = 1.0f;
     other->mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
@@ -10473,10 +10462,8 @@ int CharaTask::fn_80176428(int index) {
 }
 
 // inferred: collision sphere of the character at `pos` (inlined in fn_8013CB68)
-CharaTask::Sphere_unk CharaTask::fn_80176548(const atn::Vector3& pos) {
-    Sphere_unk sphere;
-    sphere.mCenter = m614;
-    sphere.mRadius = m620;
+atn::Sphere CharaTask::fn_80176548(const atn::Vector3& pos) {
+    atn::Sphere sphere = m614;
     sphere.mCenter = pos + m5A4;
     if (mStatus.mParamB.fn_801404E0(0x40)) {
         sphere.mCenter.y -= sphere.mRadius;
@@ -10856,12 +10843,12 @@ atn::Vector3 CharaTask::fn_80178088() {
 
 // inferred: top of the collision capsule
 atn::Vector3 CharaTask::fn_80178164() {
-    return mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
+    return mColli.mCapsule.mEnd + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
 }
 
 // inferred: center of the collision capsule
 atn::Vector3 CharaTask::fn_801781B0() {
-    return (mColli.m3C + mColli.m48) * 0.5f;
+    return (mColli.mCapsule.mStart + mColli.mCapsule.mEnd) * 0.5f;
 }
 
 void CharaTask::fn_80178208(chr::ControlBase* control) {
@@ -11423,7 +11410,7 @@ void CharaTask::fn_8017A300(chr::CharaData_unk* data) {
 void CharaTask::fn_8017A33C(CharaTask* rider, int release) {
     if (rider != 0) {
         mMotion.fn_80097C08(3, 0x1F3, 1.0f, 1, 0, 1, 0.1f);
-        rider->mF1C = (int)mMotion.GetNodeMtx_unk("spine");
+        rider->mF1C = (atn::Matrix3x4*)mMotion.GetNodeMtx_unk("spine");
         rider->mColli.mFlags &= ~1;
         rider->mFlag11 = 1;
     } else if (m139C != 0) {

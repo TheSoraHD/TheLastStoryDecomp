@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/ReleaseAssert_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
@@ -23,6 +24,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 // inferred: sets bits of CharaParam_unk::m9C (weak copy 0x802660FC, first emitted by game/Em201ZanGurgFinal)
 extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flag) {
@@ -270,22 +272,20 @@ static inline void LookAt_unk(CharaTask* self, CharaTask* target) {
 
 // inferred: collision capsule standing on the position (own version of CharaTask::vf20; name invented)
 inline void Em316LastLaser::UpdateColli_unk() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m5B0;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m5B0;
     atn::Vector3 a;
     atn::Vector3 b(mPos);
     a = b;
     b.y += 0.1f;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = m5B0;
+    SetCapsule_unk(mColli, a, b, m5B0);
 }
 
 // inferred: update: picks the nearest free player, runs the state and casts the laser forward
 void Em316LastLaser::vf10() {
     int state = m58C;
-    mC58.mC8 = (int)mC58.mC4;
+    mC58.mC8 = mC58.mC4;
     if (state - 7U > 2) {
         PickTarget_unk(this);
         m14A8 |= 0x04000000;
@@ -559,7 +559,6 @@ extern "C" inline void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, a
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 // inferred: translation matrix by value, rotation and scale (weak copies of another file, as in
 // game/BattleTask.cpp)
 #include "game/TransMtx_unk.h"

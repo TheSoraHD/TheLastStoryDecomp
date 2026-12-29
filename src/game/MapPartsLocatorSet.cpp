@@ -7,6 +7,7 @@
 #include "game/GimmickCommon.h"
 #include "std/string.h"
 #include "std/string_members.h"
+#include "std/stdio_unk.h"
 #include <boost/function.hpp>
 #include "atn/RenderManager.h"
 #include "atn/Util_unk.h"
@@ -266,9 +267,7 @@ void MapPartsLocatorSet::fn_8049B780(atn::Scene* scene) {
 void MapPartsLocatorSet::fn_8049B7CC(MapPartsArea* areas) {
     for (unsigned int i = 0; i < (unsigned int)mInstances.mSize; i++) {
         const atn::Sphere& bound = mInstances.mData[i]->mInst.mSphere;
-        atn::Sphere sphere;
-        sphere.mCenter = bound.mCenter;
-        sphere.mRadius = bound.mRadius;
+        atn::Sphere sphere = bound;
         MapArea* area = areas->fn_804962B0(&sphere);
         if (area != 0) {
             mInstances.mData[i]->mInst.m64 = &area->mScene;

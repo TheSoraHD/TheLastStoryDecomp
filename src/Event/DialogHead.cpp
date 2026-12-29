@@ -9,6 +9,7 @@
 #include "atn/Memory.h"
 #include "std/string.h"
 #include "macros.h"
+#include "std/stdio_unk.h"
 #include <boost/function.hpp>
 #include "std/string_substr.h"
 #include "chr/CharaEquip_unk.h"

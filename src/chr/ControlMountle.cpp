@@ -20,8 +20,8 @@
 #include "game/StartMotion_unk.h"
 #include "chr/ControlHelpers_unk.h"
 #include "math/TrigF_unk.h"
+#include "game/WeakAccessors_unk.h"
 
-extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 
 
 
@@ -100,7 +100,7 @@ int ControlMountle::vf0C() {
     float frame = m->mTracks[0].m08;
     if (frame <= m24) {
         atn::ColliResult_unk res;
-        float reach = mChara->m620;
+        float reach = mChara->m614.mRadius;
         atn::Vector3 from = mChara->mPos;
         atn::Vector3 pos = mChara->mPos;
         float ts = lbl_8087EFA8->m3A4;
@@ -204,7 +204,7 @@ int ControlGuardMountle::vf0C() {
     if (frame < m->fn_80097D7C(0)) {
         atn::ColliResult_unk res;
         if (m->mTracks[0].m08 < 19.0f) {
-            float reach = mChara->m620;
+            float reach = mChara->m614.mRadius;
             atn::Vector3 from = mChara->mPos;
             atn::Vector3 pos = mChara->mPos;
             float speed = m->mTracks[0].m0C;
@@ -229,7 +229,7 @@ int ControlGuardMountle::vf0C() {
         m24 += g * scale;
         move.y = m24 - 1.0f;
         atn::Vector3 old = mChara->mPos;
-        CharaTask::Sphere_unk sphere = mChara->fn_80176548(mChara->mPos);
+        atn::Sphere sphere = mChara->fn_80176548(mChara->mPos);
         unsigned int mask = mChara->fn_80179D44();
         int hit = lbl_8087EE98->fn_8004D388(&res, &sphere.mCenter, &move, mask, mChara->GetColli_unk(), 0, sphere.mRadius);
         Chara_unk* c = mChara;

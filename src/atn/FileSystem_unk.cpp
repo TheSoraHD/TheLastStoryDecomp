@@ -4,6 +4,7 @@
 #include "atn/FileList.h"
 #include "atn/LH_Binary.h"
 #include "atn/PfsArchive_unk.h"
+#include "std/stdio_unk.h"
 #include <string.h>
 #include <ctype.h>
 #include "std/string.h"
@@ -12,7 +13,6 @@
 #include "sdk/dvd.h"
 #include "atn/Helpers_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 
 
 // inferred: directory of the archive file table (0x18 bytes)

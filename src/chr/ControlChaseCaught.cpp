@@ -276,7 +276,7 @@ int ControlChaseCatch::vf0C() {
     scale[1][3] = pos.y;
     scale[2][3] = pos.z;
     if (m08->mF1C != 0) {
-        __MtxCopy(((atn::Matrix3x4*)m08->mF1C)->m, scale);
+        __MtxCopy(m08->mF1C->m, scale);
     }
     float frame = motion->mTracks[0].m08;
     if (frame >= motion->fn_80097D7C(0)) {
@@ -318,7 +318,7 @@ int ControlChaseHold::vf0C() {
         scale[1][3] = pos.y;
         scale[2][3] = pos.z;
         if (m08->mF1C != 0) {
-            __MtxCopy(((atn::Matrix3x4*)m08->mF1C)->m, scale);
+            __MtxCopy(m08->mF1C->m, scale);
         }
     }
     return done;

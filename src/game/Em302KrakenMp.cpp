@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/NumberFormat_unk.h"
 #include "MP/Manager2.h"
@@ -40,13 +41,12 @@
 #include "game/ShowMessage_unk.h"
 #include "game/EnemyCsv_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "game/WeakAccessors_unk.h"
 // inferred: multiplayer session (lbl_8087F610, as in game/Em305VampireMp.cpp)
 namespace MP {
 }
-extern "C" GameTask* fn_80121F00();
 
 // inferred: route tables of the field (as in gmk/FlamingArrow.cpp)
-extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 // inferred: element `i` of a vector (weak copy 0x802DEE18, emitted after its definition below vf0C); name invented
 template <class T>
 T* At_unk(std::vector<T>* v, unsigned int i);
@@ -104,7 +104,7 @@ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14DC(2), m14E0(2), m14E4(0), m14E8(0), m14EC(0), m14F0(-70.0f),
       m14F4(0), m14F8(0), m14FC(0), m1500(0x450), m151C(0), m1538(0), m153C(0), m1540(0), m1544(0), m1548(1),
       m154C(0), m1550(0), m1554(0), m1558(0), m155C(0x712), m15A0(0.0f, 0.0f, 0.0f), m15AC(0), m15B0(-1),
-      m15B4(1420.0f), m15B8(20.0f), m15BC(-1720.0f), m15D8(0), m15DC(0), m15E0(0), m15E4(0), m1608(0),
+      m15B4(1420.0f, 20.0f, -1720.0f), m15D8(0), m15DC(0), m15E0(0), m15E4(0), m1608(0),
       m1648(0), m164C(0), m1650(0), m165C(0) {
     mFlag22 = 1;
     mStatus.mParamB.m9C |= 0x210;
@@ -218,9 +218,9 @@ int Em302KrakenMp::vf0C() {
                     } else if (strcmp(key, "pos_y_offset") == 0) {
                         m14F0 = fn_800DC288(csv.fn_8005B9CC());
                     } else if (strcmp(key, "explode_center") == 0) {
-                        m15B4 = fn_800DC288(csv.fn_8005B9CC());
-                        m15B8 = fn_800DC288(csv.fn_8005B9CC());
-                        m15BC = fn_800DC288(csv.fn_8005B9CC());
+                        m15B4.x = fn_800DC288(csv.fn_8005B9CC());
+                        m15B4.y = fn_800DC288(csv.fn_8005B9CC());
+                        m15B4.z = fn_800DC288(csv.fn_8005B9CC());
                     } else if (strcmp(key, "anger_efp") == 0) {
                         m1588.LoadRequest(csv.fn_8005B9CC());
                     }
@@ -386,7 +386,7 @@ void Em302KrakenMp::vf100(int state) {
         m590 = lbl_8087F048->fn_800F8548();
         m58C = 8;
         fn_8016E970(3);
-        fn_800C344C("SE_EM302_013", &m614, 0, -1, 1.0f);
+        fn_800C344C("SE_EM302_013", &m614.mCenter, 0, -1, 1.0f);
         break;
     case 9:
         fn_802E1414();
@@ -541,16 +541,13 @@ void Em302KrakenMp::vf54() {
 }
 
 void Em302KrakenMp::vf20() {
-    m620 = m5B0 - 3.0f;
+    m614.mRadius = m5B0 - 3.0f;
     MtxPtr head = mMotion.GetNodeMtx_unk("head");
-    m614 = GetNodePos_unk(head) + m5A4;
-    atn::Vector3 a = m614;
+    m614.mCenter = GetNodePos_unk(head) + m5A4;
+    atn::Vector3 a = m614.mCenter;
     atn::Vector3 b = a;
     b.y += m5B4;
-    float r = m620;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = r;
+    SetCapsule_unk(mColli, a, b, m614.mRadius);
 }
 
 // inferred: point to aim at while the head is up (state kind 1): the first collision sphere raised
@@ -560,7 +557,7 @@ int Em302KrakenMp::vfB0(atn::Vector3* out) {
         return 0;
     }
     Item14_unk* it = m624.mData;
-    *out = it->m04.mCenter + atn::Vector3(0.0f, 1.0f, 0.0f) * mColli.m54 * 0.6f;
+    *out = it->m04.mCenter + atn::Vector3(0.0f, 1.0f, 0.0f) * mColli.mCapsule.mRadius * 0.6f;
     return 1;
 }
 
@@ -594,7 +591,7 @@ inline void NextAttack_unk(Em302KrakenMp* k) {
 // above the head (see vfB0)
 boost::function<void()> Em302KrakenMp::vfB4(CharaTask* chara) {
     Item14_unk* it = m624.mData;
-    atn::Vector3 target = it->m04.mCenter + atn::Vector3(0.0f, 1.0f, 0.0f) * mColli.m54 * 0.6f;
+    atn::Vector3 target = it->m04.mCenter + atn::Vector3(0.0f, 1.0f, 0.0f) * mColli.mCapsule.mRadius * 0.6f;
     chr::ControlWallSlash* next = new ((MemoryTag)0, "", "", 0) chr::ControlWallSlash(chara, target, 0);
     return boost::bind(&CharaTask::fn_80178208, chara, next);
 }
@@ -655,7 +652,7 @@ void Em302KrakenMp::fn_802E03F0() {
                     m590 = lbl_8087F048->fn_800F8548();
                     m58C = 8;
                     fn_8016E970(3);
-                    fn_800C344C("SE_EM302_013", &m614, 0, -1, 1.0f);
+                    fn_800C344C("SE_EM302_013", &m614.mCenter, 0, -1, 1.0f);
                     m14F8 = 0;
                     m14F4++;
                 }
@@ -814,7 +811,7 @@ void Em302KrakenMp::fn_802E0C60() {
     }
     if (m14E8 - 100U <= 14) {
         HitInfo_unk* skill = fn_80219E6C(m155C);
-        lbl_8087F048->fn_800FAB80(this, skill, m590, (atn::Vector3*)&m15B4, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+        lbl_8087F048->fn_800FAB80(this, skill, m590, &m15B4, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
         atn::Vector3 pos;
         pos.Set_unk(1530.0f, 20.0f, -1760.0f);
         lbl_8087F048->fn_800FAB80(this, skill, m590, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
@@ -827,7 +824,7 @@ void Em302KrakenMp::fn_802E0C60() {
 // inferred: state 10 (anger, as Em302Kraken::fn_802DBC68)
 void Em302KrakenMp::fn_802E0EC8() {
     if (m14E8 == 50) {
-        fn_800C344C("SE_EM302_019", &m614, 0, -1, 1.0f);
+        fn_800C344C("SE_EM302_019", &m614.mCenter, 0, -1, 1.0f);
     }
     if (mMotion.mTracks[0].m00 == 0x14D) {
         float frame = mMotion.mTracks[0].m08;
@@ -897,7 +894,7 @@ void Em302KrakenMp::fn_802E1290() {
     mMotion.mTracks[0].m0C = -2.0f;
     mMotion.fn_80097C08(0, 0x2D, 0.0f, 0, 0, 1, 0.1f);
     mMotion.mTracks[0].m08 = mMotion.fn_80097D7C(0);
-    fn_800C344C("SE_EM302_014", &m614, 0, -1, 1.0f);
+    fn_800C344C("SE_EM302_014", &m614.mCenter, 0, -1, 1.0f);
     PlayEffectAt_unk(0, 0, &m152C, mPos + atn::Vector3(0.0f, 70.0f, 0.0f), 1.0f);
     if (m14FC >= 150 && lbl_8087F610 != 0) {
         lbl_8087F610->fn_804DA48C(1);
@@ -912,7 +909,7 @@ void Em302KrakenMp::fn_802E1414() {
     m58C = 9;
     fn_8016E970(3);
     StartMotion_unk(mMotion, 0x145, 0, 0);
-    m1560 = fn_800C344C("SE_EM302_011", &m614, 0, -1, 1.0f);
+    m1560 = fn_800C344C("SE_EM302_011", &m614.mCenter, 0, -1, 1.0f);
     fn_80232B7C(this, 100);
     PlayEffect_unk(lbl_8087F3C0, &m1564, &mMotion);
     fn_80232B7C(this, 101);
@@ -932,7 +929,7 @@ void Em302KrakenMp::fn_802E1624() {
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x147, 0.0f, 0, 0, 1, 0.1f);
-    fn_800C344C("SE_EM302_012", &m614, 0, -1, 1.0f);
+    fn_800C344C("SE_EM302_012", &m614.mCenter, 0, -1, 1.0f);
     m1560.fn_800CB5C8(0, 0);
     lbl_8087F3C0->fn_80239DAC(this, 100, 1);
     fn_80232B7C(0, 0);

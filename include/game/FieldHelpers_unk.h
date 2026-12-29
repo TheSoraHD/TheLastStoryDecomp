@@ -56,6 +56,11 @@ static inline GameScene* Scene_unk() {
     return lbl_8087F430->m10D8;
 }
 
+// inferred: camera of the field
+static inline const atn::Camera& GameCam_unk(const GameTask* task) {
+    return task->mCamera.mCamera;
+}
+
 // codegen: target of the camera (named local: registers)
 static inline GameCameraTarget_unk* CamTargetOf_unk(GameTask* g) {
     GameCameraTarget_unk* t = &g->mCamera.mTarget;

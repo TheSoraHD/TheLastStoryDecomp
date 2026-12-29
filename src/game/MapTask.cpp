@@ -32,6 +32,7 @@
 #include "atn/FileList.h"
 #include "atn/FilePath_unk.h"
 #include "sdk/msl.h"
+#include "std/stdio_unk.h"
 
 // inferred: by-value operators of the 2D vector of the haze, used by Lerp_unk (as the ones of Vector2_unk in math/Vec.h)
 namespace atn {

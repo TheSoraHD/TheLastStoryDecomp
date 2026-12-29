@@ -1,6 +1,7 @@
 #ifndef GAME_EM308PARMCRAB_H
 #define GAME_EM308PARMCRAB_H
 
+#include "atn/ColorF_unk.h"
 #include "atn/EfpHandle_unk.h"
 #include "atn/LH_Binary.h"
 #include "atn/SoundRef.h"
@@ -99,10 +100,7 @@ public:
     int m15D8;
     int m15DC;
     float m15E0;
-    float m15E4;
-    float m15E8;
-    float m15EC;
-    float m15F0;
+    ColorF_unk m15E4;
     atn::EfpFile m15F4;
     atn::EfpFile m1600;
     atn::LH_Binary m160C;     // inferred: data file

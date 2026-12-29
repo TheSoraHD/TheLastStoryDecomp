@@ -448,7 +448,7 @@ int ControlPushedAvoid::vf0C() {
             seg.mEnd = m14;
             seg.mStart.y += 5.0f;
             seg.mEnd.y += 5.0f;
-            if (!fn_80053BD0(0, &seg, m34->mColli.fn_80315644())) {
+            if (!fn_80053BD0(0, &seg, &m34->mColli.mCapsule)) {
                 motion->fn_80097C08(0, mChara->m484[1], 0.0f, 1, 0, 1, 0.1f);
                 motion->m34C = 1;
                 motion->mTracks[0].m0C = 2.0f;

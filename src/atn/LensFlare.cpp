@@ -11,8 +11,8 @@
 #include "sdk/gxvert.h"
 #include "atn/ColorF_unk.h"
 #include "atn/Helpers_unk.h"
+#include "std/stdio_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // inferred: screen limits and alpha range (.sdata of this unit, values of the original; the zeros stay in .sdata
 // with explicit_zero_data)

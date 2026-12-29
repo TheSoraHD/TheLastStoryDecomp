@@ -40,10 +40,12 @@
 #include "game/StartMotion_unk.h"
 #include "game/EnemyCsv_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "game/CocoonHelpers_unk.h"
+#include "game/CharaFlags_unk.h"
+#include "game/WeakAccessors_unk.h"
 // inferred: shield of the arena (fn_800457A4 makes a part, as in game/CharaTask.cpp; fn_80206C50 returns the
 // weapon data of an item id, as in gmk/DropItem.cpp)
 extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
-extern "C" GameTask* fn_80121F00();
 #include "math/Color4f_unk.h"
 // inferred: small inline helpers whose weak copies are emitted in this file (other files call them by these
 // automatic names)
@@ -85,10 +87,6 @@ extern "C" inline void fn_80266174(GameCamera* input, int value) {
         input->mTarget.m04 = 0;
     }
 }
-extern "C" PlayerManager* fn_8000D9E8();
-extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
-extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg);
-extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 // inferred: weak copies kept in this file (accessors of CharaTask and of the shield)
 extern "C" inline void* fn_80266FAC(chr::CharaPart_unk* part) {
     return part->m274;
@@ -645,7 +643,7 @@ static inline bool IsTarget_unk(CharaTask* c) {
 
 void Em201ZanGurgFinal::fn_80266FC4() {
     if (m14C0 == 1) {
-        mC58.mC8 = (int)mC58.mC4;
+        mC58.mC8 = mC58.mC4;
         CharaTask* leader = lbl_8087F8A0->mHead;
         CharaTask* yurick = lbl_8087F8A0->fn_8054A33C(3);
         if (leader->mFlag28 || (m1630 != 0 && m1660 == 3)) {
@@ -977,9 +975,8 @@ void Em201ZanGurgFinal::fn_8026860C() {
     }
 }
 
-
 // inferred: puts the character on the result of the sweep test (name invented)
-inline void SetPos_unk(CharaTask* c, const atn::ColliResult_unk& result, const CharaTask::Sphere_unk& sphere) {
+inline void SetPos_unk(CharaTask* c, const atn::ColliResult_unk& result, const atn::Sphere& sphere) {
     atn::Vector3 pos = result.m10;
     pos -= c->m5A4;
     pos.y -= sphere.mRadius;
@@ -1022,7 +1019,7 @@ void Em201ZanGurgFinal::fn_80268CB4() {
     SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &move, &move);
     atn::ColliResult_unk result;
-    CharaTask::Sphere_unk sphere = fn_80176548(mPos);
+    atn::Sphere sphere = fn_80176548(mPos);
     lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, &mColli, 0, sphere.mRadius);
     SetPos_unk(this, result, sphere);
 }
@@ -1228,7 +1225,7 @@ void Em201ZanGurgFinal::fn_8026A010() {
     int fps = lbl_8087F0A8->m030;
     move.y += -98.1f / (float)(fps * fps);
     atn::ColliResult_unk result;
-    CharaTask::Sphere_unk sphere = fn_80176548(mPos);
+    atn::Sphere sphere = fn_80176548(mPos);
     lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, &mColli, 0, sphere.mRadius);
     SetPos_unk(this, result, sphere);
 }
@@ -1590,9 +1587,6 @@ static inline float Above_unk(const atn::Vector3& p, float h) {
 static inline void Asg_unk(atn::Vector3& d, const atn::Vector3& s) {
     d = s;
 }
-static inline const atn::Vector3& PosOf_unk(const CharaTask* c) {
-    return c->mPos;
-}
 // inferred: the shield leaves the hand: 0 = thrown at the target, 1 = dropped (taken by the leader when
 // it held it, mode 3)
 void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
@@ -1661,20 +1655,6 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
 // inferred: smaller of two values, as a macro (name invented)
 #define MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
 
-// inferred: m = rot_y * rot_x * rot_z (shield in flight)
-static inline atn::Matrix3x4& SetRotYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
-    }
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
-    }
-    return m;
-}
 static inline void MulRotYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 r;
@@ -1690,9 +1670,6 @@ static inline void MulRotX_unk(atn::Matrix3x4& m, float angle) {
 }
 static inline float LengthXZ_unk(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
-}
-static inline float FrameTime_unk() {
-    return lbl_8087EFA8->m3A4;
 }
 static inline int Minus_unk(int a, int b) {
     return a - b;
@@ -1957,12 +1934,6 @@ static inline void CopyVec_unk(atn::Vector3& dst, const atn::Vector3& src) {
     dst = src;
 }
 
-// codegen: position of the target read through an accessor (with the member read in place the target and the
-// temporary swap r3/r4)
-static inline const atn::Vector3& TargetPos_unk(CharaTask* c) {
-    return c->mPos;
-}
-
 // inferred: warp point `point` around the target (0/4/5 behind it at 25/50/20, 1 in front, 2 the center of the
 // arena, 6 the shield) put on the ground, and the rotation facing the target
 void Em201ZanGurgFinal::fn_8026F38C(int point, atn::Vector3* pos, float* rot) {
@@ -1978,11 +1949,11 @@ void Em201ZanGurgFinal::fn_8026F38C(int point, atn::Vector3* pos, float* rot) {
     }
     switch (point) {
     case 0:
-        *pos = TargetPos_unk(m14B8) + Neg_unk(d) * 25.0f;
+        *pos = PosOf_unk(m14B8) + Neg_unk(d) * 25.0f;
         pos->y += 10.0f;
         break;
     case 1:
-        *pos = TargetPos_unk(m14B8) + d * 25.0f;
+        *pos = PosOf_unk(m14B8) + d * 25.0f;
         pos->y += 10.0f;
         break;
     case 2:
@@ -1990,11 +1961,11 @@ void Em201ZanGurgFinal::fn_8026F38C(int point, atn::Vector3* pos, float* rot) {
         pos->y += 10.0f;
         break;
     case 4:
-        *pos = TargetPos_unk(m14B8) + Neg_unk(d) * 50.0f;
+        *pos = PosOf_unk(m14B8) + Neg_unk(d) * 50.0f;
         pos->y += 10.0f;
         break;
     case 5:
-        *pos = TargetPos_unk(m14B8) + Neg_unk(d) * 20.0f;
+        *pos = PosOf_unk(m14B8) + Neg_unk(d) * 20.0f;
         pos->y += 10.0f;
         break;
     case 6:
@@ -2007,7 +1978,7 @@ void Em201ZanGurgFinal::fn_8026F38C(int point, atn::Vector3* pos, float* rot) {
     if (lbl_8087EE98->fn_8004ED34(&result, pos, &to, 0x80000000, &mColli, 0)) {
         *pos = result.m10;
     }
-    *rot = (TargetPos_unk(m14B8) - *pos).ToRotationZ_unk().y;
+    *rot = (PosOf_unk(m14B8) - *pos).ToRotationZ_unk().y;
 }
 
 // inferred: shock wave in front (the node is not used)

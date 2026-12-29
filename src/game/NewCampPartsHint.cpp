@@ -16,6 +16,7 @@
 #include "game/MenuHelpers_unk.h"
 #include "game/MenuCommonTask.h"
 #include "sdk/msl.h"
+#include "std/stdio_unk.h"
 
 
 

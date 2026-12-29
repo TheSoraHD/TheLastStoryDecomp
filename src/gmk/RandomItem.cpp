@@ -3,6 +3,7 @@
 #include "atn/SoundRef.h"
 #include "atn/ColliTest_unk.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "game/CharaManager.h"
 #include "game/CharaTask.h"
 #include "atn/Csv.h"
@@ -27,7 +28,6 @@
 #include "gmk/ItemSlotAnime.h"
 #include "db/MapIdTable_unk.h"
 
-// inferred: sphere and oriented box of the collision tests
 #include "atn/Sphere.h"
 #include "gmk/ItemPickup_unk.h"
 // inferred: debug drawing (lbl_8087EEB0)
@@ -260,9 +260,7 @@ void RandomItem::fn_8043465C() {
     if ((m11C == 2 && m168 != 0) || m11C == 3) {
         return;
     }
-    atn::Sphere sphere;
-    sphere.mCenter = player->m614;
-    sphere.mRadius = player->m620;
+    atn::Sphere sphere = player->m614;
     RandomItemDrop_unk* prev = m144;
     m144 = 0;
     for (unsigned int i = 0; i < mDrops.size(); i++) {

@@ -26,12 +26,12 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/DamageCalc_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include "game/FieldHelpers_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/EnemySteps_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 #include "game/GameCameraSetMode_unk.h"
 
 EnemyQuarkFirst::EnemyQuarkFirst(atn::Task* parent, EnemyInfo_unk* info)

@@ -23,15 +23,14 @@
 #include "atn/Pad_unk.h"
 #include "game/PlayerManager.h"
 #include "game/VecHelpers_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include <math.h>
 #include "game/EnemySteps_unk.h"
+#include "game/WeakAccessors_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 BattleTask* fn_8013A194();                   // inferred: effect/bullet manager (weak copy of another file)
 ColliManager_unk* fn_801404F8();                         // inferred: collision world (weak copy of another file)
-extern "C" GameConfig_unk* fn_800F52F8();
 // inferred: weak copies emitted after vf108 (fn_802F0964 is also called by game/Em312DarkServant.cpp,
 // fn_802F0998 by gmk/Cannonball.cpp and gmk/FlamingArrow.cpp)
 extern "C" inline void fn_802F0964(BattleTask* mgr, CharaTask* owner, HitInfo_unk* bullet, int id, float f, int time,
@@ -130,7 +129,7 @@ int Em306GurgBeast::vf0C() {
         if (m14E8 != 0) {
             MtxPtr seat = mMotion.GetNodeMtx_unk("seatpoint");
             if (seat != 0) {
-                m14E8->mF1C = (int)seat;
+                m14E8->mF1C = (atn::Matrix3x4*)seat;
             }
             if (m1524 != 0) {
                 m1548 = 1;
@@ -168,10 +167,10 @@ void Em306GurgBeast::fn_802EE9A8(const char* text, int length) {
 
 // codegen: collision capsule from the feet to the node "tail" (name invented; stack order of vf10)
 static inline void UpdateColli_unk(Em306GurgBeast* self) {
-    self->m620 = self->m5B0;
-    self->m614 = self->mPos + self->m5A4;
-    self->m614.y += self->m620;
-    atn::Vector3 base(self->mPos.x, self->mPos.y + self->m620, self->mPos.z);
+    self->m614.mRadius = self->m5B0;
+    self->m614.mCenter = self->mPos + self->m5A4;
+    self->m614.mCenter.y += self->m614.mRadius;
+    atn::Vector3 base(self->mPos.x, self->mPos.y + self->m614.mRadius, self->mPos.z);
     atn::Vector3 top;
     int index = self->mMotion.GetNodeNoByName("tail", 0);
     if (index > -1) {
@@ -180,12 +179,9 @@ static inline void UpdateColli_unk(Em306GurgBeast* self) {
         top.y -= 1.0f;
     } else {
         atn::VecAssign_unk(top, base);
-        top.y += self->m5B4 - 2.0f * self->m620;
+        top.y += self->m5B4 - 2.0f * self->m614.mRadius;
     }
-    float radius = self->m620;
-    self->mColli.m3C = base;
-    self->mColli.m48 = top;
-    self->mColli.m54 = radius;
+    SetCapsule_unk(self->mColli, base, top, self->m614.mRadius);
 }
 
 void Em306GurgBeast::vf10() {
@@ -348,7 +344,7 @@ void Em306GurgBeast::vf100(int state) {
     case 16:
         m152C = lbl_8087F8A0->mHead;
         if (m152C != 0) {
-            m1530 = (int)mMotion.GetNodeMtx_unk("seatpoint");
+            m1530 = (atn::Matrix3x4*)mMotion.GetNodeMtx_unk("seatpoint");
             if (m1530 != 0) {
                 m152C->mF1C = m1530;
             }
@@ -697,10 +693,10 @@ void Em306GurgBeast::vf108() {
             atn::Vector3 move = m14D8 * k;
             move *= scale;
             atn::ColliResult_unk result;
-            fn_801404F8()->fn_8004D388(&result, &m614, &move, 0x80, &mColli, 0, m620);
+            fn_801404F8()->fn_8004D388(&result, &m614.mCenter, &move, 0x80, &mColli, 0, m614.mRadius);
             mPos = result.m10;
             mPos -= m5A4;
-            mPos.y -= m620;
+            mPos.y -= m614.mRadius;
             if ((result.m3C & 1) != 1) {
                 m14D8.y += fn_800F52F8()->fn_802F0998();
             } else {
@@ -799,7 +795,7 @@ void Em306GurgBeast::fn_802F09D4(const atn::Vector3* target, float rate) {
     }
     atn::Vector3 start(pos);
     atn::ColliResult_unk result;
-    Sphere_unk sphere = fn_80176548(pos);
+    atn::Sphere sphere = fn_80176548(pos);
     int hit = lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, fn_80179D44(), &mColli, 0, sphere.mRadius);
     pos = result.m10;
     pos -= m5A4;
@@ -882,7 +878,7 @@ void Em306GurgBeast::fn_802F1120() {
     m152C->mMotion.fn_80097C08(0, motion, 0.0f, 1, 0, 1, 0.1f);
     m152C->mF1C = m1530;
     CharaTask* rider = m152C;
-    rider->mPos = GetNodePos_unk((MtxPtr)m1530);
+    rider->mPos = m1530->GetTrans_unk();
     m152C->mRot = mRot;
     m152C->fn_80145334();
 }

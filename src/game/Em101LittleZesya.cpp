@@ -45,7 +45,7 @@
 Em101LittleZesya::Em101LittleZesya(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14D0(0), m14EC(0), m14F0(0), m14F4(0), m14F8(0),
       m1514(0), m151C(0), m1520(0), m1528(0), m152C(0), m1530(0), m1534(120), m1538(50), m1540(0.0f), m1548(0),
-      m154C(0.0f), m1550(0.0f), m1554(0.0f), m1558(0.0f), m155C(0.0f), m1560(0.0f), m1564(0.0f), m1568(0.05f),
+      m154C(0.0f, 0.0f, 0.0f), m1558(0.0f), m155C(0.0f), m1560(0.0f), m1564(0.0f), m1568(0.05f),
       m15C0(90), m15C4(9.0f), m15CC(0) {
     mFlag22 = 1;
     mFlagB11 = 1;
@@ -395,12 +395,9 @@ void Em101LittleZesya::fn_8025E100() {
         m14F4 = 0;
         m58C = 9;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x142, 1.0f, 0, 0, 1, 0.1f);
-        // inferred: m154C-m1554 hold the warp position (floats in the header)
-        atn::Vector3* dest = (atn::Vector3*)&m154C;
+        BlendMotion_unk(mMotion, 0x142, 1.0f, 0, 0);
+        // inferred: m154C.x-m154C.z hold the warp position (floats in the header)
+        atn::Vector3* dest = &m154C;
         CharaTask* target = m14B8;
         mMotion.mTracks[0].m08 = 0.0f;
         if (target != 0) {
@@ -418,7 +415,7 @@ void Em101LittleZesya::fn_8025E100() {
                 }
             }
         }
-        mPos = *(atn::Vector3*)&m154C;
+        mPos = m154C;
         mRot.y = m1558;
         m1540 = 0.0f;
     } else if (m1548 == 3) {

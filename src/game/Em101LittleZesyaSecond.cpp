@@ -40,7 +40,7 @@ static inline CharaManager<PlayerTask>* fn_8000D9E8() {
 
 Em101LittleZesyaSecond::Em101LittleZesyaSecond(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14CC(0), m14D0(2), m14D4(20),
-      m14D8(90), m14E8(0), m14EC(0.0f), m14F0(0.0f), m14F4(0.0f), m14F8(0.0f), m14FC(0.0f, 0.0f, 0.0f),
+      m14D8(90), m14E8(0), m14EC(0.0f, 0.0f, 0.0f), m14F8(0.0f), m14FC(0.0f, 0.0f, 0.0f),
       m1508(0.0f, 0.0f, 0.0f), m1514(0.0f, 0.0f, 0.0f), m1548(0), m154C(0),
       m1554(0) {
     mFlag22 = 1;
@@ -211,13 +211,10 @@ void Em101LittleZesyaSecond::vf10() {
                     ResetAction_unk();
                     m58C = 10;
                     fn_8016E970(3);
-                    mMotion.m34C = 1;
-                    mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x142, 1.0f, 0, 0, 1, 0.1f);
+                    BlendMotion_unk(mMotion, 0x142, 1.0f, 0, 0);
                     mMotion.mTracks[0].m08 = 0.0f;
-                    fn_802621D4((atn::Vector3*)&m14EC, &m14F8);
-                    mPos = *(atn::Vector3*)&m14EC;
+                    fn_802621D4(&m14EC, &m14F8);
+                    mPos = m14EC;
                     mRot.y = m14F8;
                     m1544 = 0.0f;
                 } else {
@@ -225,8 +222,8 @@ void Em101LittleZesyaSecond::vf10() {
                     m58C = 9;
                     fn_8016E970(3);
                     StartMotion_unk(mMotion, 0x1C4, 1, 0);
-                    fn_802621D4((atn::Vector3*)&m14EC, &m14F8);
-                    mPos = *(atn::Vector3*)&m14EC;
+                    fn_802621D4(&m14EC, &m14F8);
+                    mPos = m14EC;
                     mRot.y = m14F8;
                 }
             }

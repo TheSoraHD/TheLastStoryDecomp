@@ -10,6 +10,7 @@
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
 #include "atn/FilePath_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include "db/ParseUtil_unk.h"
 #include "db/EquipParam_unk.h"

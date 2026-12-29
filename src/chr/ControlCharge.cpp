@@ -17,6 +17,7 @@
 #include "atn/SoundRef.h"
 #include "game/SetConfig.h"
 #include "macros.h"
+#include "std/stdio_unk.h"
 #include <boost/bind.hpp>
 #include "game/Input_unk.h"
 #include "game/MapTask.h"
@@ -365,7 +366,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
                 count++;
             } else {
                 atn::Vector3 d = res.m04 - a;
-                target = from + dir * (d.Length_unk() - chara->m620);
+                target = from + dir * (d.Length_unk() - chara->m614.mRadius);
                 break;
             }
         }
@@ -391,7 +392,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
             atn::Vector3 d = res.m04 - a;
             float len = d.Length_unk();
             if (len < best) {
-                best = len - chara->m620;
+                best = len - chara->m614.mRadius;
             }
         }
     }
@@ -399,11 +400,11 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
         target = from + dir * best;
     }
     a = target;
-    a.y += chara->m620;
-    if (lbl_8087EE98->fn_8004D388(&res, &a, &lbl_807C7030, mask, 0, 0, chara->m620) != 0) {
+    a.y += chara->m614.mRadius;
+    if (lbl_8087EE98->fn_8004D388(&res, &a, &lbl_807C7030, mask, 0, 0, chara->m614.mRadius) != 0) {
         target.x = res.m10.x;
         target.z = res.m10.z;
-        target.y = MAX(target.y, res.m10.y - chara->m620);
+        target.y = MAX(target.y, res.m10.y - chara->m614.mRadius);
     }
     float low;
     float y = target.y;

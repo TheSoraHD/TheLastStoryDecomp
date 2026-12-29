@@ -52,7 +52,7 @@ public:
     int m1524;                 // inferred: "rideplayer"
     int m1528;                 // inferred: "reride"
     BattleCharaTask* m152C;    // inferred: rider from the player side (the leader) ("rideplayer")
-    int m1530;                 // inferred: seat node matrix (MtxPtr stored as int, as CharaTask::mF1C)
+    atn::Matrix3x4* m1530;     // inferred: seat node matrix
     int m1534;
     int m1538;
     int m153C;

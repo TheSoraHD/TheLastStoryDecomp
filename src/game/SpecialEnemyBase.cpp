@@ -5,6 +5,7 @@
 #include "atn/ColliTest_unk.h"
 #include "math/VecAssign_unk.h"
 #include "atn/ColliBase.h"
+#include "atn/ColliTest_unk.h"
 #include "game/GimmickCommon.h"
 #include "game/GimmickManager.h"
 #include "game/CharaManager.h"
@@ -72,17 +73,18 @@
 #include "atn/SoundRef.h"
 #include "game/PlayerManager.h"
 #include "db/CharaIdTable_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "gmk/GimmickMath_unk.h"
+#include "game/AimResult_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 // inferred: the field task (lbl_8087F430): event flags (fn_80370A78/fn_80370AE4), global flags
 // (fn_80370174/fn_80370320) and its camera (GameCamera::m7FC sub mode, mCamera position, target and
 // inverse view matrix)
 namespace atn {
 }
 typedef atn::Camera Camera_unk;
-extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
 
 // inferred: reference to a flag of the data files ("G" = global flag, else event flag); names invented
 // inferred: half size of the mark (passed to GameUI::fn_803E3050) and its screen center
@@ -312,10 +314,6 @@ static inline atn::Vector3 ToScreen_unk(const atn::Vector3& pos) {
     return r;
 }
 
-// inferred: name invented
-static inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return (a - b).Length_unk();
-}
 // inferred: aim of the crossbow at the enemy (same test as Em206EggMonster::fn_802C5F5C): marks it on the
 // HUD; 1 when the camera ray hits it
 int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
@@ -336,7 +334,7 @@ int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
         atn::VecAssign_unk(sphere.mCenter, ((const atn::Matrix3x4*)aim->mNode)->GetTrans_unk() + aim->mOffset);
         sphere.mRadius = aim->mRadius;
         atn::Sphere target = sphere;
-        float dist = Distance_unk(target.mCenter, field->mCamera.mCamera.mPos);
+        float dist = Dist_unk(target.mCenter, field->mCamera.mCamera.mPos);
         atn::Vector3 lo(-sphere.mRadius, -sphere.mRadius, 0.0f);
         atn::Vector3 hi(sphere.mRadius, sphere.mRadius, 0.0f);
         Mtx m;

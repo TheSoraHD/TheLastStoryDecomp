@@ -12,6 +12,7 @@
 #include "sdk/mtx.h"
 #include "sdk/gxvert.h"
 
+// inferred: tests against one triangle (atn/ColliTest_unk.cpp)
 namespace atn {
 
 ColliBase::ColliBase(int type)
@@ -60,7 +61,7 @@ int ColliSphere::vf10(ColliResult_unk* results, int max, const ColliCapsuleShape
 }
 
 int ColliSphere::vf14(ColliResult_unk* results, int max, const void* box, unsigned int mask, int arg) {
-    if (max > 0 && fn_800551BC(results, (const ColliCapsuleShape_unk*)box, &mSphere) != 0) {
+    if (max > 0 && fn_800551BC(results, static_cast<const ColliCapsuleShape_unk*>(box), &mSphere) != 0) {
         results->m34 = (const ColliAttr_unk*)&m1C;
         results->m38 = this;
         return 1;
@@ -79,10 +80,10 @@ void ColliSphere::vf1C(const ColliTreeBounds_unk* grid) {
 int ColliCapsule::vf0C(ColliResult_unk* results, int max, const ColliSphereShape_unk* sphere, unsigned int mask,
                        int arg) {
     if (max > 0) {
-        if ((mFlags & 2) == 2 && 3.0f * m54 < sphere->mRadius) {
+        if ((mFlags & 2) == 2 && 3.0f * mCapsule.mRadius < sphere->mRadius) {
             return 0;
         }
-        ColliCapsuleShape_unk capsule(*(const ColliCapsuleShape_unk*)&m3C);
+        ColliCapsuleShape_unk capsule(mCapsule);
         if ((mFlags & 0x80000000) == 0x80000000) {
             capsule.SetUpright_unk();
         }
@@ -99,14 +100,14 @@ int ColliCapsule::vf10(ColliResult_unk* results, int max, const ColliCapsuleShap
                        int arg) {
     if (max > 0) {
         if ((mask & 0x800000) == 0x800000 && (mFlags & 0x80000000) == 0x80000000) {
-            ColliCapsuleShape_unk upright(*(const ColliCapsuleShape_unk*)&m3C);
+            ColliCapsuleShape_unk upright(mCapsule);
             upright.SetUpright_unk();
             if (fn_80053BD0(results, capsule, &upright) != 0) {
                 results->m34 = (const ColliAttr_unk*)&m1C;
                 results->m38 = this;
                 return 1;
             }
-        } else if (fn_80053BD0(results, capsule, (const ColliCapsuleShape_unk*)&m3C) != 0) {
+        } else if (fn_80053BD0(results, capsule, &mCapsule) != 0) {
             results->m34 = (const ColliAttr_unk*)&m1C;
             results->m38 = this;
             return 1;
@@ -116,7 +117,7 @@ int ColliCapsule::vf10(ColliResult_unk* results, int max, const ColliCapsuleShap
 }
 
 int ColliCapsule::vf14(ColliResult_unk* results, int max, const void* box, unsigned int mask, int arg) {
-    if (max > 0 && fn_80055810(results, (const ColliCapsuleShape_unk*)box, (const ColliCapsuleShape_unk*)&m3C) != 0) {
+    if (max > 0 && fn_80055810(results, static_cast<const ColliCapsuleShape_unk*>(box), &mCapsule) != 0) {
         results->m34 = (const ColliAttr_unk*)&m1C;
         results->m38 = this;
         return 1;
@@ -125,19 +126,19 @@ int ColliCapsule::vf14(ColliResult_unk* results, int max, const void* box, unsig
 }
 
 void ColliCapsule::vf18(int a, int b, int c, int d) {
-    lbl_8087EEB0->fn_8006471C(m3C, m48, 0xFF00FF00, m54, 0.0f);
+    lbl_8087EEB0->fn_8006471C(mCapsule.mStart, mCapsule.mEnd, 0xFF00FF00, mCapsule.mRadius, 0.0f);
 }
 
 void ColliCapsule::vf1C(const ColliTreeBounds_unk* grid) {
     float size = grid->mCellSize;
-    Vector3 a = m3C - grid->mMin;
+    Vector3 a = mCapsule.mStart - grid->mMin;
     float inv = 1.0f / size;
-    Vector3 b = m48 - grid->mMin;
+    Vector3 b = mCapsule.mEnd - grid->mMin;
     Vector3 c = (a + b) * 0.5f;
     c *= inv;
     m10 = (int)c.x;
     m14 = (int)c.z;
-    m18 = (int)((m54 + (b - a).Length_unk()) / grid->mCellSize) + 1;
+    m18 = (int)((mCapsule.mRadius + (b - a).Length_unk()) / grid->mCellSize) + 1;
 }
 
 // inferred: mtx = mtx * rotation z * y * x, the axes without angle skipped (name invented)
@@ -254,7 +255,7 @@ int ColliBox::vf10(ColliResult_unk* results, int max, const ColliCapsuleShape_un
 }
 
 int ColliBox::vf14(ColliResult_unk* results, int max, const void* box, unsigned int mask, int arg) {
-    if (max > 0 && fn_800520F0((const ColliCapsuleShape_unk*)box, &m3C) != 0) {
+    if (max > 0 && fn_800520F0(static_cast<const ColliCapsuleShape_unk*>(box), &m3C) != 0) {
         int n = 0;
         for (int i = 0; i < 12; i++) {
             if (fn_8005691C(results, (const ColliCapsuleShape_unk*)box, &mTriangles[i]) != 0) {
@@ -332,7 +333,7 @@ int ColliObject::vf10(ColliResult_unk* results, int max, const ColliCapsuleShape
 }
 
 int ColliObject::vf14(ColliResult_unk* results, int max, const void* box, unsigned int mask, int arg) {
-    if (fn_80051C10((const ColliCapsuleShape_unk*)box, &mBound) == 0) {
+    if (fn_80051C10(static_cast<const ColliCapsuleShape_unk*>(box), &mBound) == 0) {
         return 0;
     }
     int n = fn_8005A5AC(results, max, (const ColliCapsuleShape_unk*)box, mObject, &mMtx, mask, arg);

@@ -3,6 +3,7 @@
 #include "db/ChapterList_unk.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
+#include "std/stdio_unk.h"
 #include <string.h>
 #include <stdlib.h>
 #include "db/WeaponParam_unk.h"

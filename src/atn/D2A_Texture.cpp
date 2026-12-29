@@ -9,13 +9,13 @@
 #include "std/string.h"
 #include "atn/DrawHelper.h"
 #include "std/string_substr.h"
+#include "std/stdio_unk.h"
 #include <string.h>
 #include "atn/FileList.h"
 #include "atn/Util_unk.h"
 #include "atn/ParseTree.h"
 #include "atn/Helpers_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strrchr(const char* s, int c);
 extern "C" const float lbl_80882CB4;
 

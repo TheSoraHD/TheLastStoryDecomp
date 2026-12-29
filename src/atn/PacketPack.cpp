@@ -15,6 +15,7 @@
 #include "sdk/dwc.h"
 #include "atn/PadRef_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/BattleEfp_unk.h"
 
 // inferred: reallocation of the push_back of the listeners of the characters (constructor of MP::Manager2). Declared before
 // MP/Manager2.h and defined at the end of the file: the "Memory allocation failure" literal of the listeners (0x80791748) is then
@@ -53,6 +54,7 @@ public:
 #include "atn/Model_unk.h"
 #include "atn/Keyboard.h"
 #include "game/CharaTask.h"
+#include "game/WeakAccessors_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/GameTask.h"
 
@@ -698,7 +700,6 @@ static inline MpFriendList_unk* PPFriendList_unk() {
 }
 extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* owner, int arg);
 extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int id);
-extern "C" atn::RenderConfig* fn_802F0990();
 extern "C" atn::Task* fn_8036635C();
 extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
@@ -706,7 +707,6 @@ extern "C" inline PlayerManager* fn_8000D9E8() {
 #include "db/WeaponParam_unk.h"
 #include "chr/CharaEquip_unk.h"
 #include "db/EquipParam_unk.h"
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 
 extern "C" void fn_804F60E0(int result, atn::net::NetRankData_unk* data);
 extern "C" int fn_804F7EC8(void* data, int size);
@@ -7552,7 +7552,6 @@ static inline CharaTask* GetHitChara_unk(MP::Manager2* mgr, const PPMsgCharaRef_
 }
 
 #include "game/Bullet.h"
-extern "C" atn::EffFile* fn_800EFD04(int id); // inferred: effect resources of a bullet (as gmk/BulletPoint.cpp)
 
 // inferred: half float of the messages (inverse of PackHalf_unk; 0 stays 0; as FromHalf_unk of game/ReplayBuffer)
 inline float UnpackHalf_unk(short h) {
@@ -7796,7 +7795,7 @@ static inline CharaTask* PPTargetOfId_unk(MP::Manager2* mgr, const PPId_unk* id)
 // inferred: target of a character that is not down (the previous one kept in mC8)
 static inline void PPSetTarget_unk(MpCharaRef_unk* ref, const PackedChara_unk* in) {
     if (ref->mChara != 0 && ((BattleCharaTask*)ref->mChara)->m1454 != 1) {
-        ref->mChara->mC58.mC8 = (int)ref->mChara->mC58.mC4;
+        ref->mChara->mC58.mC8 = ref->mChara->mC58.mC4;
         ref->mChara->mC58.mC4 = PPTargetOfId_unk(fn_800F7F90(), &in->m10);
     }
 }

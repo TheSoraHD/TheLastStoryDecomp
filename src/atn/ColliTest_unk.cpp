@@ -275,17 +275,20 @@ extern "C" int fn_80051684(Vector3* pts, const Segment_unk* segA, const ColliLin
 }
 
 // inferred: the two spheres touch
+extern "C" int fn_80051A88(const atn::Sphere* a, const atn::Sphere* b) {
 extern "C" int fn_80051A88(const Sphere* a, const Sphere* b) {
     Vector3 d = a->mCenter - b->mCenter;
     return d.LengthSq_unk() <= (a->mRadius + b->mRadius) * (a->mRadius + b->mRadius);
 }
 
 // inferred: the sphere touches the capsule
+extern "C" int fn_80051B14(const atn::Sphere* s, const ColliCapsuleShape_unk* c) {
 extern "C" int fn_80051B14(const Sphere* s, const ColliCapsuleShape_unk* c) {
     return fn_80050A1C(&s->mCenter, c, 0) <= (s->mRadius + c->mRadius) * (s->mRadius + c->mRadius);
 }
 
 // inferred: the segment of the capsule is in the sphere
+extern "C" int fn_80051B70(const Segment_unk* c, const atn::Sphere* s) {
 extern "C" int fn_80051B70(const Segment_unk* c, const Sphere* s) {
     return fn_80050A1C(&s->mCenter, c, 0) <= s->mRadius * s->mRadius;
 }
@@ -296,6 +299,7 @@ extern "C" int fn_80051BC4(const Segment_unk* seg, const ColliCapsuleShape_unk* 
 }
 
 // inferred: the swept sphere touches the sphere
+extern "C" int fn_80051C10(const ColliCapsuleShape_unk* b, const atn::Sphere* s) {
 extern "C" int fn_80051C10(const ColliCapsuleShape_unk* b, const Sphere* s) {
     return !(fn_80050A1C(&s->mCenter, b, 0) > (b->mRadius + s->mRadius) * (b->mRadius + s->mRadius));
 }
@@ -329,6 +333,7 @@ inline bool Overlap_unk(const AABB_unk& box, const ColliSphereShape_unk& s) {
 }
 
 // inferred: the sphere touches the oriented box (test in the space of the box)
+extern "C" int fn_80051CD8(const atn::Sphere* s, const ColliBoxShape_unk* box) {
 extern "C" int fn_80051CD8(const Sphere* s, const ColliBoxShape_unk* box) {
     Matrix3x4 inv;
     AABB_unk aabb;
@@ -425,6 +430,7 @@ extern "C" int fn_800520F0(const ColliCapsuleShape_unk* b, const ColliBoxShape_u
 
 // inferred: sphere s against sphere; on a hit fills the result: m04 point of the sphere surface
 // towards s, m10 the center of s pushed out, m1C the direction from the sphere to s
+extern "C" int fn_800523A0(ColliResult_unk* r, const atn::Sphere* s, const atn::Sphere* sphere) {
 extern "C" int fn_800523A0(ColliResult_unk* r, const Sphere* s, const Sphere* sphere) {
     if (r) {
         r->m00 = 0;
@@ -454,6 +460,7 @@ extern "C" int fn_800523A0(ColliResult_unk* r, const Sphere* s, const Sphere* sp
 
 // inferred: sphere s against capsule; on a hit: m04 point of the capsule surface towards s, m10
 // the center of s pushed out, m1C/m28 the direction from the capsule to s
+extern "C" int fn_8005256C(ColliResult_unk* r, const atn::Sphere* s, const ColliCapsuleShape_unk* c) {
 extern "C" int fn_8005256C(ColliResult_unk* r, const Sphere* s, const ColliCapsuleShape_unk* c) {
     if (r) {
         r->m00 = 0;
@@ -706,6 +713,7 @@ inline Vector3 Advance_unk(const Vector3& p, const Vector3& dir, const Vector3& 
 
 // inferred: segment (moving point) c against the sphere: m04/m10 the first point of the segment on
 // the sphere, m1C the normal there
+extern "C" int fn_8005361C(ColliResult_unk* r, const Segment_unk* c, const atn::Sphere* sphere) {
 extern "C" int fn_8005361C(ColliResult_unk* r, const Segment_unk* c, const Sphere* sphere) {
     if (r) {
         r->m00 = 0;
@@ -1063,6 +1071,7 @@ extern "C" int fn_8005454C(ColliResult_unk* r, const Segment_unk* c, const Colli
 
 // inferred: swept sphere b against the sphere: m04 the point of the sphere touched, m10 the center
 // of b there, m1C the normal
+extern "C" int fn_800551BC(ColliResult_unk* r, const ColliCapsuleShape_unk* b, const atn::Sphere* sphere) {
 extern "C" int fn_800551BC(ColliResult_unk* r, const ColliCapsuleShape_unk* b, const Sphere* sphere) {
     if (r) {
         r->m00 = 0;

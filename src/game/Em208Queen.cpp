@@ -1,4 +1,5 @@
 #include "atn/D2A_Task.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/NumberFormat_unk.h"
 #include "atn/D2A_Data.h"
 #include "atn/ColliManager_unk.h"
@@ -33,6 +34,7 @@
 #include <math.h>
 #include "game/StartMotion_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "MP/D2AMpMenu_unk.h"
 
 // inferred: debug menu entries (as in game/Em101LittleZesya.cpp)
 // inferred: kind and value of a damage record (inline; name invented)
@@ -63,12 +65,6 @@ inline void Em208Queen::FaceTarget_unk() {
     mRot = d.ToRotationZ_unk();
 }
 
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
 // inferred: the shots of the cannons (bullets 2000 and 2009); name invented
 inline bool IsCannonShot_unk(HitMsg_unk* msg) {
     bool result = true;
@@ -134,11 +130,7 @@ inline void SetRotY_unk(atn::Matrix3x4* m, float rad) {
     float zero = 0.0f;
     m->m[0][1] = m->m[0][2] = m->m[0][3] = m->m[1][0] = m->m[1][2] = m->m[1][3] = m->m[2][0] = m->m[2][1] = m->m[2][3] = zero;
     m->m[0][0] = m->m[1][1] = m->m[2][2] = 1.0f;
-    Mtx t;
-    Mtx r;
-    PSMTXRotRad(r, 'y', rad);
-    PSMTXConcat(m->m, r, t);
-    __MtxCopy(m->m, t);
+    atn::Matrix3x4::RotateAxis_unk(*m, 'y', rad);
 }
 
 // inferred: name invented
@@ -253,8 +245,6 @@ void Em208Queen::vf10() {
     m14BC++;
 }
 
-// inferred: layout of a task, through its data (names invented)
-static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) { return &task->mData.m10; }
 void Em208Queen::vf14() {
     fn_80149A30();
     if (mC58.mC0 != 0) {
@@ -275,13 +265,13 @@ void Em208Queen::vf14() {
             atn::Vector3 pos = GetNodePos_unk(head);
             pos.y += 2.0f;
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
-            SetPaneValue_unk(&m1540->mData.m10, "base_point", 0, screen.x);
-            SetPaneValue_unk(&m1540->mData.m10, "base_point", 1, screen.y);
+            MP::SetPaneValue_unk(&m1540->mData.m10, "base_point", 0, screen.x);
+            MP::SetPaneValue_unk(&m1540->mData.m10, "base_point", 1, screen.y);
             const wchar_t* text = lbl_8087F1E4->Get_unk(0x2DB);
             if (text != 0) {
-                SetPaneText_unk(LayoutOf_unk(m1540), "string0001(1)", text);
-                SetPaneText_unk(LayoutOf_unk(m1540), "string0005(1)", text);
-                SetPaneText_unk(LayoutOf_unk(m1540), "string0006(1)", text);
+                MP::SetPaneText_unk(LayoutOf_unk(m1540), "string0001(1)", text);
+                MP::SetPaneText_unk(LayoutOf_unk(m1540), "string0005(1)", text);
+                MP::SetPaneText_unk(LayoutOf_unk(m1540), "string0006(1)", text);
             }
         } else if (!m1540->IsFlag_unk(4)) {
             m1540->mFlags |= 4;
@@ -300,7 +290,7 @@ void Em208Queen::vf3C(HitMsg_unk* msg, int) {
         return;
     }
     msg->m10 *= 0.0f;
-    if (IsCannonShot_unk(msg) && *(int*)&msg->m3C[4] == 1 && m58C == 10) {
+    if (IsCannonShot_unk(msg) && msg->m40 == 1 && m58C == 10) {
         msg->m0C |= 0x880;
     }
     if (m58C == 14) {
@@ -329,7 +319,7 @@ void Em208Queen::vf40(HitMsg_unk* msg) {
         m14C8 = 1;
         m14C4++;
     }
-    if (IsCannonShot_unk(msg) && *(int*)&msg->m3C[4] == 1 && m58C == 10) {
+    if (IsCannonShot_unk(msg) && msg->m40 == 1 && m58C == 10) {
         fn_802CC39C();
     }
     if (mStatus.IsState_unk(0x20)) {
@@ -351,30 +341,27 @@ void Em208Queen::vf50() {
 
 void Em208Queen::vf54() {
     if (m624.size() != 0) {
-        m624[0].m04.mCenter = mColli.m3C;
-        m624[0].m04.mRadius = mColli.m54;
+        m624[0].m04.mCenter = mColli.mCapsule.mStart;
+        m624[0].m04.mRadius = mColli.mCapsule.mRadius;
         m624[1].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     }
 }
 
-
 void Em208Queen::vf20() {
-    m620 = m5B0;
+    m614.mRadius = m5B0;
     atn::Vector3 down(0.0f, 0.0f, -10.0f);
     atn::Matrix3x4 m;
     SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &down, &down);
-    m614 = mPos + m5A4 + down;
-    m614.y += m620;
+    m614.mCenter = mPos + m5A4 + down;
+    m614.mCenter.y += m614.mRadius;
     MtxPtr left = mMotion.GetNodeMtx_unk("leftleg");
     MtxPtr right = mMotion.GetNodeMtx_unk("rightleg");
     atn::Vector3 mid;
     atn::VecAssign_unk(mid, (GetNodePos_unk(left) + GetNodePos_unk(right)) * 0.5f);
     atn::Vector3 head;
     atn::VecAssign_unk(head, GetNodePos_unk(mMotion.GetNodeMtx_unk("neck")));
-    mColli.m3C = mid;
-    mColli.m48 = head;
-    mColli.m54 = 2.0f * m620;
+    SetCapsule_unk(mColli, mid, head, 2.0f * m614.mRadius);
     mColli.mFlags &= ~0x80000000;
 }
 
@@ -516,7 +503,7 @@ void Em208Queen::fn_802CA490() {
             int fps = lbl_8087F0A8->m030;
             move.y += -98.1f / (float)(fps * fps);
             atn::ColliResult_unk result;
-            CharaTask::Sphere_unk sphere = fn_80176548(mPos);
+            atn::Sphere sphere = fn_80176548(mPos);
             lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x20000000, &mColli, 0, sphere.mRadius);
             mPos = result.m10;
             mPos -= m5A4;
@@ -607,7 +594,7 @@ void Em208Queen::fn_802CA8C0() {
             if (g->m50 == 7 && g->m54 == 1) {
                 float dist = (g->m6C - center).LengthSqXZ_unk();
                 if (dist < 1225.0f && dist < best2) {
-                    m14D8 = (int)g;
+                    m14D8 = g;
                     best2 = dist;
                 }
             }
@@ -623,7 +610,7 @@ void Em208Queen::fn_802CA8C0() {
             msg.mVec = pos;
             msg.m10 = Leader_unk();
             msg.m04 = 0x76;
-            ((GimmickCommon*)m14D8)->vf40(&msg);
+            m14D8->vf40(&msg);
         } else if (m14D0 != 0) {
             atn::Matrix3x4 r;
             r.SetRotationY_unk(mRot.y);

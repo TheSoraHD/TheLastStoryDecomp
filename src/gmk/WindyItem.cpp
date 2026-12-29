@@ -4,6 +4,7 @@
 #include "atn/SoundRef.h"
 #include "atn/ColliTest_unk.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "game/CharaManager.h"
@@ -196,8 +197,8 @@ void WindyItem::vf10() {
     atn::Vector3& center = sphere.mCenter;
     CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
     if (player != 0) {
-        center = player->m614;
-        sphere.mRadius = player->m620;
+        center = player->m614.mCenter;
+        sphere.mRadius = player->m614.mRadius;
     } else {
         center = atn::RenderManager::instance_->mCamera.mPos;
         sphere.mRadius = 5.0f;
@@ -455,8 +456,8 @@ void gmk::WindyItem::fn_804392C0() {
         atn::Vector3& center = sphere.mCenter;
         CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
         if (player != 0) {
-            center = player->m614;
-            sphere.mRadius = player->m620;
+            center = player->m614.mCenter;
+            sphere.mRadius = player->m614.mRadius;
         } else {
             center = atn::RenderManager::instance_->mCamera.mPos;
             sphere.mRadius = 5.0f;

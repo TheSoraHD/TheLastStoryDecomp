@@ -1,10 +1,12 @@
 #include "game/GameTask.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/ReleaseAssert_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "game/Em309GhoulSimple.h"
 #include "atn/Csv.h"
 #include "chr/ControlStickByQuark.h"
+#include "std/stdio_unk.h"
 #include <boost/bind.hpp>
 #include "atn/Memory.h"
 #include "game/CharaManager.h"
@@ -26,7 +28,6 @@
 #include <stdlib.h>
 #include "game/EnemySteps_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 inline GhoulStr_unk& GhoulStr_unk::operator=(const char* str) {
     if (str != mStr) {
@@ -600,7 +601,7 @@ void Em309GhoulSimple::vf108() {
         } else if (m14C0 > 300) {
             mFlag31 = 1;
         } else {
-            Sphere_unk sphere = fn_80176548(mPos);
+            atn::Sphere sphere = fn_80176548(mPos);
             atn::ColliResult_unk result;
             float rate = 10.0f;
             atn::Vector3 move(m1540.x * rate, -5.0f, m1540.z * rate);
@@ -705,22 +706,19 @@ void Em309GhoulSimple::vf108() {
 
 
 void Em309GhoulSimple::vf20() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
-    atn::Vector3 top = m614;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
+    atn::Vector3 top = m614.mCenter;
     atn::Vector3 head;
     int spine = mMotion.GetNodeNoByName("spine1", 0);
     if (spine > -1) {
         atn::VecAssign_unk(head, GetNodePos_unk(mMotion.mMtx.mNodes[spine].m));
     } else {
         head = top;
-        head.y += m5B4 - 2.0f * m620;
+        head.y += m5B4 - 2.0f * m614.mRadius;
     }
-    float r = m620;
-    mColli.m3C = top;
-    mColli.m48 = head;
-    mColli.m54 = r;
+    SetCapsule_unk(mColli, top, head, m614.mRadius);
 
 }
 
@@ -740,11 +738,11 @@ void Em309GhoulSimple::vf54() {
     if (m624.size() < 2) {
         return;
     }
-    m624[0].m04.mRadius = mColli.m54;
-    m624[0].m04.mCenter = mColli.m3C;
-    m624[1].m04.mRadius = 0.5f * mColli.m54;
-    m624[1].m04.mCenter = mColli.m48;
-    m624[1].m04.mCenter.y += 0.5f * mColli.m54;
+    m624[0].m04.mRadius = mColli.mCapsule.mRadius;
+    m624[0].m04.mCenter = mColli.mCapsule.mStart;
+    m624[1].m04.mRadius = 0.5f * mColli.mCapsule.mRadius;
+    m624[1].m04.mCenter = mColli.mCapsule.mEnd;
+    m624[1].m04.mCenter.y += 0.5f * mColli.mCapsule.mRadius;
 }
 
 atn::Vector3 Em309GhoulSimple::vf64(int center) {
@@ -766,7 +764,7 @@ int Em309GhoulSimple::vfB0(atn::Vector3* out) {
     if (m55C != 2 || m58C == 12 || m624.size() < 2) {
         return 0;
     }
-    float r = mColli.m54;
+    float r = mColli.mCapsule.mRadius;
     *out = m624[1].m04.mCenter + FrontDir_unk(mRot.y) * r * 0.8f;
     return 1;
 }

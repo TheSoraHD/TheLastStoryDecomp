@@ -169,7 +169,7 @@ struct CharaC58_unk {
     int mBC;        // 0xD14: inferred: timer of mode 0 and 4
     int mC0;        // 0xD18 in CharaTask: inferred: nonzero stops chr::ControlRide (0x801C6FE8)
     CharaTask* mC4; // 0xD1C: inferred: another character (its status is read by CharaStatus::fn_8012DB04)
-    int mC8;
+    CharaTask* mC8; // inferred: the previous mC4
     CharaTask* mCC; // 0xD24: inferred: character followed in mode 9
     GimmickCommon* mD0; // 0xD28: inferred: gimmick (its position, vf54, is used by CharaTask::fn_80154488)
     TeamAI_unk* mD4; // 0xD2C: inferred: team of the character (TeamAI_unk::fn_805AE26C); the GameUI ring is
@@ -312,7 +312,8 @@ struct HitMsg_unk {
     atn::Vector3 m28; // inferred: direction of the attack
     int m34; // inferred: id recorded by fn_8015076C
     int m38;
-    unsigned char m3C[0x44 - 0x3C];
+    int m3C;
+    int m40; // inferred: index of the sphere that was hit
     int m44;
     int m48;
     int m4C; // inferred: cleared with m68 by Em203GreaterDaemon::vf3C
@@ -326,7 +327,8 @@ struct HitMsg_unk {
     int m6C;
     int m70;
     int m74; // inferred: combo count (CharaTask::mFE4)
-    unsigned char m78[0x80 - 0x78];
+    int m78;
+    int m7C;
     unsigned int mFlag31 : 1; // inferred: m28 is used as the knockback direction
     unsigned int mFlag30 : 1;
     unsigned int mFlag29 : 1;
@@ -698,7 +700,7 @@ public:
     typedef atn::Sphere Sphere_unk;
 
     void fn_801539E0();
-    Sphere_unk fn_80176548(const atn::Vector3& pos); // inferred
+    atn::Sphere fn_80176548(const atn::Vector3& pos); // inferred: bounding sphere
     void fn_801765D8(); // inferred: disables the character (mFlags 4)
     void fn_80155DAC(int arg);
     void fn_8016DA4C();
@@ -783,7 +785,7 @@ public:
             m04.mRadius = 5.0f;
         }
         int m00;
-        Sphere_unk m04; // inferred: drawn as a debug sphere (0x80149A30)
+        atn::Sphere m04; // inferred: drawn as a debug sphere (0x80149A30)
     };
     atn::SimpleVector<Item14_unk>* GetSpheres_unk() { return &m624; } // inferred: weak copy 0x803D6EB8
     Item14_unk* fn_80148B0C(int index);
@@ -1138,8 +1140,7 @@ public:
     float m5B4;
     atn::ColliCapsule mColli; // 0x5B8
     int m610;
-    atn::Vector3 m614;
-    float m620;
+    atn::Sphere m614;
     atn::SimpleVector<Item14_unk> m624;
     int m630;
     int m634;
@@ -1175,10 +1176,10 @@ public:
     CharaC58_unk mC58;
     int mF14;
     int mF18;
-    int mF1C;  // inferred: cleared when chr::ControlRide ends; address of a matrix the character follows (fn_80144710; chr::ControlCaught stores an int)
+    atn::Matrix3x4* mF1C;  // inferred: cleared when chr::ControlRide ends; the matrix the character follows (fn_80144710; chr::ControlCaught stores an int)
     atn::Matrix3x4 mF20;
     int mF50; // inferred: set by chr::ControlDraggedStart
-    int mF54; // inferred: set by chr::ControlDraggingStart
+    CharaTask* mF54; // inferred: the dragged character, set by chr::ControlDraggingStart
     int mF58;
     int mF5C;
     atn::Vector3 mF60; // inferred: set to the position by chr::ControlAppearSkelton

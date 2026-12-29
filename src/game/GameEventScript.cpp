@@ -22,6 +22,9 @@
 #include "db/CharaParam_unk.h"
 #include "db/HairBackControl_unk.h"
 #include "game/CharaFlags_unk.h"
+#include "game/WeakAccessors_unk.h"
+#include "game/AimResult_unk.h"
+#include "game/BattleEfp_unk.h"
 
 namespace std {
 // inferred: the destroy loop of the strings with the size and the data in locals (same form as game/MapPartsArea.cpp;
@@ -43,6 +46,7 @@ inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
 
 #include "db/CharaIdTable_unk.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/SoundManager.h"
 #include "atn/Memory.h"
 #include "atn/DrawHelper.h"
@@ -1405,8 +1409,7 @@ void GameEventScript::CharaMarkers_unk(Manager* manager, atn::SimpleArray<gs::Np
 // ground below (the same block in four functions; name invented)
 static inline PlayerTask* LeaderSphere_unk(atn::Sphere& sphere) {
     PlayerTask* leader = lbl_8087F8A0->mHead;
-    sphere.mCenter = leader->m614;
-    sphere.mRadius = leader->m620;
+    sphere = leader->m614;
     if (leader->m55C == 6 && leader->m560 == 11) {
         atn::ColliResult_unk result;
         atn::Vector3 to = sphere.mCenter + atn::Vector3(0.0f, -100.0f, 0.0f);
@@ -1618,7 +1621,6 @@ static inline int IsCameraStable_unk(int mode, int next, int wait) {
 }
 
 static inline bool CanLook_unk();
-extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
 
 // codegen: the events of the event spheres (as fn_80399148 for the boxes, with the kinds of the
 // character points: 3 looked at from 1200 units, 4 examined, 7 camera event after 90 or 30 frames). The
@@ -1973,16 +1975,15 @@ void GameEventScript::fn_8039AF50() {
 void GameEventScript::fn_8039B2BC() {
     atn::Sphere own;
     PlayerTask* leader = Leader_unk();
-    own.mCenter = leader->m614;
-    own.mRadius = leader->m620;
+    own = leader->m614;
     atn::Sphere near;
-    near.mCenter = leader->m614;
+    near.mCenter = leader->m614.mCenter;
     near.mRadius = 150.0f;
     atn::Sphere inner;
-    inner.mCenter = leader->m614;
+    inner.mCenter = leader->m614.mCenter;
     inner.mRadius = 30.0f;
     atn::Sphere view;
-    view.mCenter = leader->m614;
+    view.mCenter = leader->m614.mCenter;
     view.mRadius = 170.0f;
     GameScene* scene = mScene;
     for (unsigned int i = 0; i < scene->mE4.size(); i++) {
@@ -2101,8 +2102,8 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
             if (e == 0 || e->m0C != 7 || !CanLook_unk()) {
                 continue;
             }
-            atn::Vector3 line[2];
-            if (fn_803AC3D8(chara, line, 1, 80.0f)) {
+            Segment_unk line;
+            if (fn_803AC3D8(chara, &line.mStart, 1, 80.0f)) {
                 int own = e->m00;
                 const int& id = own;
                 list.push_back(ApproachEntry_unk(id, chara));
@@ -2251,8 +2252,8 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
                         break;
                     case 3:
                         if (CanLook_unk()) {
-                            atn::Vector3 line[2];
-                            if (fn_803AC3D8(chara, line, 1, 80.0f)) {
+                            Segment_unk line;
+                            if (fn_803AC3D8(chara, &line.mStart, 1, 80.0f)) {
                                 start = true;
                             }
                         }
@@ -2275,10 +2276,10 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
                     case 4: {
                         GameCamera& camera = lbl_8087F430->mCamera;
                         if (CanLook_unk()) {
-                            atn::Vector3 line[2];
-                            int seen = fn_803AC3D8(chara, line, 1, 1200.0f);
-                            atn::ColliCapsuleShape_unk capsule(chara->mColli.m3C, chara->mColli.m48,
-                                                               chara->mColli.m54);
+                            Segment_unk line;
+                            int seen = fn_803AC3D8(chara, &line.mStart, 1, 1200.0f);
+                            atn::ColliCapsuleShape_unk capsule(chara->mColli.mCapsule.mStart, chara->mColli.mCapsule.mEnd,
+                                                               chara->mColli.mCapsule.mRadius);
                             dist = Dist_unk(capsule.mEnd, camera.mCamera.mPos);
                             atn::Vector3 lo(-capsule.mRadius, -capsule.mRadius, 0.0f);
                             atn::Vector3 hi(capsule.mRadius, capsule.mRadius, 0.0f);
@@ -2303,7 +2304,7 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
                                 fn_803935FC(5, 1.0f);
                             }
                             if (!seen && dist < 1200.0f) {
-                                if (fn_803ABE54(&line[0], &capsule.mEnd, capsule.mRadius) ||
+                                if (fn_803ABE54(&line.mStart, &capsule.mEnd, capsule.mRadius) ||
                                     (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0xCE))) {
                                     atn::Vector3 at(center.x, center.y, p1.z);
                                     lbl_8087F490->fn_803E3050((capsule.mStart + capsule.mEnd) * 0.5f, at, size, dist);
@@ -2362,16 +2363,15 @@ inline bool& GameEventScript::Done_unk(const int& key) {
 void GameEventScript::fn_8039B7B0() {
     atn::Sphere own;
     PlayerTask* leader = Leader_unk();
-    own.mCenter = leader->m614;
-    own.mRadius = leader->m620;
+    own = leader->m614;
     atn::Sphere near;
-    near.mCenter = leader->m614;
+    near.mCenter = leader->m614.mCenter;
     near.mRadius = 150.0f;
     atn::Sphere inner;
-    inner.mCenter = leader->m614;
+    inner.mCenter = leader->m614.mCenter;
     inner.mRadius = 30.0f;
     atn::Sphere view;
-    view.mCenter = leader->m614;
+    view.mCenter = leader->m614.mCenter;
     view.mRadius = 170.0f;
     GameScene* scene = mScene;
     for (unsigned int i = 0; i < scene->mEC.size(); i++) {
@@ -4155,7 +4155,6 @@ struct ScriptPlaceArgs_unk : public ScriptCmd_unk {
     int m28;
 };
 
-extern "C" GameTask* fn_80121F00(); // inferred: field task (lbl_8087F430), weak copy
 extern "C" int fn_80267B20(CharaTask* chara); // inferred: returns m55C (game/GameTask.cpp)
 gs::AttentionPoint* FindAttention_unk(GameScene* scene, int id);
 
@@ -4860,8 +4859,6 @@ void GameEventScript::fn_803A49F4(ScriptResult_unk& result, const ScriptCmd_unk*
 }
 
 extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id` (game/BattleTask.cpp)
-extern "C" atn::EfpFile* fn_800EFC64(int id); // inferred: effect of a skill
-extern "C" atn::EfpFile* fn_800EFDA0(int id); // inferred: skill effect of row `id`
 
 // inferred: the member can be hit by a script skill (name invented)
 static inline bool IsTargetable_unk(CharaTask* chara) {
@@ -6951,17 +6948,17 @@ struct ColliManager_unk;
 // inferred: nothing blocks the line from `from` to `to` (stopped `radius` before it; only farther than
 // 1.5 times the radius); used by Em206EggMonster and SpecialEnemyBase
 extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius) {
-    atn::Vector3 line[2];
-    line[0] = *from;
-    line[1] = *to;
-    float dist = (line[1] - line[0]).Length_unk();
+    Segment_unk line;
+    line.mStart = *from;
+    line.mEnd = *to;
+    float dist = (line.mEnd - line.mStart).Length_unk();
     if (!((float)__fabs(dist) < 1.1920929e-7f)) {
-        line[1] -= line[0];
-        line[1].Normalize_unk();
-        line[1] *= dist - radius;
-        line[1] += line[0];
+        line.mEnd -= line.mStart;
+        line.mEnd.Normalize_unk();
+        line.mEnd *= dist - radius;
+        line.mEnd += line.mStart;
     }
-    if (dist > 1.5f * radius && lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000010, 0, 0) == 0) {
+    if (dist > 1.5f * radius && lbl_8087EE98->fn_8004ECC0(0, &line.mStart, &line.mEnd, 0x80000010, 0, 0) == 0) {
         return 1;
     }
     return 0;
@@ -6984,9 +6981,9 @@ int GameEventScript::fn_803AC088() {
         !lbl_8087F430->IsFlag_unk(2)) {
         return 0;
     }
-    atn::Vector3 pos = leader->mColli.m48;
+    atn::Vector3 pos = leader->mColli.mCapsule.mEnd;
     if (leader->m55C == 1 && lbl_8087F430->mCamera.m7FC == 0) {
-        pos = leader->mColli.m3C + atn::Vector3(0.0f, leader->m5B4, 0.0f);
+        pos = leader->mColli.mCapsule.mStart + atn::Vector3(0.0f, leader->m5B4, 0.0f);
     }
     float range = 500.0f;
     int count = CountCharas_unk(mScene->m80, m114, 1, leader, pos, 16, range);
@@ -7001,9 +6998,9 @@ int GameEventScript::fn_803AC230() {
         !lbl_8087F430->IsFlag_unk(2)) {
         return 0;
     }
-    atn::Vector3 pos = leader->mColli.m48;
+    atn::Vector3 pos = leader->mColli.mCapsule.mEnd;
     if (leader->m55C == 1 && lbl_8087F430->mCamera.m7FC == 0) {
-        pos = leader->mColli.m3C + atn::Vector3(0.0f, leader->m5B4, 0.0f);
+        pos = leader->mColli.mCapsule.mStart + atn::Vector3(0.0f, leader->m5B4, 0.0f);
     }
     float range = 500.0f;
     int count = CountCharas_unk(mScene->m80, m114, 1, leader, pos, 48, range);
@@ -7029,7 +7026,7 @@ int GameEventScript::CountCharas_unk(atn::SimpleArray<Point>& points,
             if (e != 0 && e->m0C == 4 && (e->mB8 & mask) == 0) {
                 CharaTask* chara = GetChara_unk(kind, point.mId);
                 if (chara != 0 && chara->CanAct_unk()) {
-                    atn::Vector3 target = chara->mColli.m48;
+                    atn::Vector3 target = chara->mColli.mCapsule.mEnd;
                     atn::Vector3 d = target - pos;
                     if (d.LengthSq_unk() < range * range) {
                         if (lbl_8087EE98->fn_8004ECC0(0, &pos, &target, 0x80000010, 0, 0) != 0 &&
@@ -7119,7 +7116,7 @@ int GameEventScript::fn_803AC3D8(CharaTask* chara, atn::Vector3* line, int wait,
     segment.mEnd *= range;
     segment.mEnd += segment.mStart;
     int result = 0;
-    atn::ColliCapsuleShape_unk capsule(*chara->mColli.fn_80315644());
+    atn::ColliCapsuleShape_unk capsule(chara->mColli.mCapsule);
     if (fn_80051BC4(&segment, &capsule) && fn_803ABE54(&segment.mStart, &capsule.mEnd, capsule.mRadius)) {
         int ok;
         if (lbl_8087F0A8->m0B0 != 0) {
@@ -7168,7 +7165,6 @@ int GameEventScript::fn_803AC708(CharaTask* chara) {
                 atn::ColliSphereShape_unk bounds;
                 bounds.mCenter = sphere.mPos;
                 bounds.mRadius = sphere.m14;
-                // the collision helper only reads the two ends of the line
                 if (fn_80051B70(&line, &bounds)) {
                     return 1;
                 }

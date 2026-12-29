@@ -7,6 +7,7 @@
 #include "atn/Csv.h"
 #include "game/EnemyManager.h"
 #include "math/Vec.h"
+#include "std/stdio_unk.h"
 #include <string.h>
 #include "atn/DrawHelper.h"
 #include "game/GameTask.h"
@@ -20,6 +21,7 @@
 #include "game/FieldHelpers_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "math/VecAssign_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 // inferred: per type data, indexed by type - 0x385
 // inferred: data of each type (.data of this unit; the offsets mOfs are zero in the original, so they are left out)
@@ -112,37 +114,10 @@ extern "C" inline GameTask* fn_80121F00() {
 extern "C" inline atn::DrawHelper* fn_800F7250() {
     return lbl_8087EEB0;
 }
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 namespace atn {
 // atn::Color4f_unk is atn::Color (atn/Color.h)
 } // namespace atn
-// inferred: rotation matrix from euler angles (weak copy 0x800109E0, as in game/Em203GreaterDaemon.cpp)
-extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
-    atn::Matrix3x4 m;
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.y) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.x) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
+#include "math/RotationMtx_unk.h"
 // inferred: radians to degrees (0x802A7964 of game/Em204Mulue.cpp; its constant is not in this file's pool)
 extern "C" float fn_802A7964(float rad);
 
@@ -155,7 +130,6 @@ extern "C" inline atn::Vector3 fn_8028AC70(const atn::Vector3& p0, const atn::Ve
     return (p0 * (-t3 + 2.0f * t2 - t) + p1 * (3.0f * t3 - 5.0f * t2 + 2.0f) + p2 * (-3.0f * t3 + 4.0f * t2 + t) +
             p3 * (t3 - t2)) * 0.5f;
 }
-extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
 #include "game/U16Table_unk.h"
 // inferred: fn_8010A308 moves a hit capsule (as in game/EnemySeaLizerd.cpp)
 // inferred: wraps an angle to [-180, 180] (0x802A7910 of game/Em204Mulue.cpp; constants not in this pool)
@@ -167,8 +141,8 @@ BattleTask* fn_8013A194();
 extern "C" inline EnemyManager* fn_801A03E0() {
     return EnemyManager::sInstance;
 }
-extern "C" inline CharaTask* fn_801A03EC(CharaTask* chara) {
-    return ((EnemyTask*)chara)->mNext;
+extern "C" inline EnemyTask* fn_801A03EC(EnemyTask* chara) {
+    return chara->mNext;
 }
 // inferred: accessor of the control data (weak copy 0x800F530C)
 // inferred: length in the xz plane (weak copy 0x801C3910, as in game/Em203GreaterDaemon.cpp)
@@ -204,8 +178,8 @@ extern "C" inline atn::Matrix3x4 fn_8030CA38(const atn::Vector3& rot) {
 }
 
 // inferred: a rider sits on the seat node `name` and plays the riding motion
-inline int Em310Gargoyle::SeatMtx_unk(const char* name) {
-    return (int)mMotion.GetNodeMtx_unk(name);
+inline atn::Matrix3x4* Em310Gargoyle::SeatMtx_unk(const char* name) {
+    return (atn::Matrix3x4*)mMotion.GetNodeMtx_unk(name);
 }
 
 // inferred: GameScene::FindPlace_unk through operator[] (as in Em401_01_WhiteLeoPard.cpp; name invented)
@@ -446,18 +420,13 @@ void Em310Gargoyle::fn_8030B74C(const atn::Vector3* points, float t) {
     float rc = c.ToRotation_unk().y;
     float d1 = atn::WrapAngle_unk(rb - ra);
     float d2 = atn::WrapAngle_unk(rc - rb);
-    float bank = -fn_800F8524(&d1, &d2, t);
+    float bank = -fn_800F8524(d1, d2, t);
     bank *= 0.8f;
     bank += m15D0;
     m15D0 *= 0.8f;
     mRot.x = rot.x;
     mRot.y = rot.y;
     mRot.z += (bank - mRot.z) * 0.1f;
-}
-
-// codegen: motion of the first track (its register in the test of fn_8030B92C is the one of an accessor); name invented
-static inline int FirstMotion_unk(const CharaTask* chara) {
-    return chara->mMotion.mTracks[0].m00;
 }
 
 // inferred: flies along the route from m1524 to m1528 (the speed m14C4 eases to 4); dives when the route
@@ -489,7 +458,7 @@ void Em310Gargoyle::fn_8030B92C() {
         m158C = m1588;
         m1588 = ids[2];
         m1590 = 0.0f;
-        if (FirstMotion_unk(this) == 0x14) {
+        if (mMotion.fn_80139F2C(0) == 0x14) {
             atn::Vector3 a = points[2] - points[1];
             atn::Vector3 b = points[3] - points[2];
             if (a.LengthSq_unk() > 0.001f && b.LengthSq_unk() > 0.001f) {
@@ -595,7 +564,7 @@ void Em310Gargoyle::fn_8030C490() {
             atn::Vector3 rot(mRot.x, mRot.y + 45.0f, mRot.z);
             atn::Matrix3x4 m = fn_8030CA38(mRot);
             int count = -3;
-            for (CharaTask* chara = fn_801A03E0()->fn_801A0408(); chara != 0; chara = fn_801A03EC(chara)) {
+            for (EnemyTask* chara = fn_801A03E0()->fn_801A0408(); chara != 0; chara = fn_801A03EC(chara)) {
                 if (chara->CanAct_unk() && chara->fn_800F530C()->mC0 != 0) {
                     count++;
                 }
@@ -743,9 +712,9 @@ void Em310Gargoyle::fn_8030D0D8() {
 
 // inferred: the capsule goes from the "hips" node one unit along the facing direction
 void Em310Gargoyle::vf20() {
-    m620 = m5B0;
-    m614 = GetNodePos_unk(mMotion.GetNodeMtx_unk("hips"));
-    atn::Vector3 from = m614;
+    m614.mRadius = m5B0;
+    m614.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("hips"));
+    atn::Vector3 from = m614.mCenter;
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 m;
     Mtx rz;
@@ -773,25 +742,23 @@ void Em310Gargoyle::vf20() {
     }
     PSMTXMultVec(m.m, &dir, &dir);
     dir += from;
-    SetCapsule_unk(mColli, from, dir, m620);
+    SetCapsule_unk(mColli, from, dir, m614.mRadius);
 }
 
 
 // inferred: one damage sphere on the collision sphere
 void Em310Gargoyle::vf50() {
     Item14_unk item;
-    item.m04.mCenter = m614;
-    item.m04.mRadius = m620;
+    item.m04 = m614;
     m624.push_back(item);
     mFlagB29 = 0;
 }
 
-// inferred: the damage sphere follows the collision sphere (m614/m620)
+// inferred: the damage sphere follows the collision sphere (m614.mCenter/m614.mRadius)
 void Em310Gargoyle::vf54() {
     if (m624.size() != 0) {
         Item14_unk* item = m624.mData;
-        item->m04.mCenter = m614;
-        item->m04.mRadius = m620;
+        item->m04 = m614;
     }
 }
 

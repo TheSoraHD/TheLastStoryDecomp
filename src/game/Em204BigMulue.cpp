@@ -1,7 +1,9 @@
 #include "game/Em204Mulue.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliTest_unk.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
@@ -24,6 +26,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include "game/CharaFlags_unk.h"
 #include "game/StartMotion_unk.h"
@@ -69,7 +72,6 @@ void vector<BigMulueSphere_unk>::__push_unk(size_type, const BigMulueSphere_unk&
 
 } // namespace std
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 // inferred: debug menu helpers (as in game/CharaTask.cpp)
 BattleTask* fn_8013A194(); // inferred: effect/bullet manager (weak copy of another file)
 #include "math/Color4f_unk.h"
@@ -309,7 +311,6 @@ inline void __destroy_sphere_unk(BigMulueSphere_unk* p) {
 
 } // namespace std
 
-
 void Em204BigMulue::vf14() {
     fn_80149A30();
 }
@@ -387,18 +388,16 @@ void Em204BigMulue::vf54() {
 }
 
 void Em204BigMulue::vf20() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     float radius = 0.1f * m5B0;
     atn::Vector3 a;
     atn::Vector3 b;
     atn::VecAssign_unk(a, GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1")));
     b = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
     b.y -= 1.0f;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = radius;
+    SetCapsule_unk(mColli, a, b, radius);
     for (unsigned int i = 0; i < m1558.size(); i++) {
         radius = m5B0 * m1558[i].mRadius;
         a = GetNodePos_unk(mMotion.GetNodeMtx_unk(m1558[i].mFrom.data()));
@@ -412,14 +411,10 @@ void Em204BigMulue::fn_802AE954() {
         if (g->m50 == 1 && g->vf5C() != 0) {
             atn::ColliSphere* colli = (atn::ColliSphere*)g->vf50();
             if (colli != 0) {
-                CharaTask::Sphere_unk s;
-                s.mCenter = colli->mSphere.mCenter;
-                s.mRadius = colli->mSphere.mRadius;
+                atn::Sphere s = colli->mSphere;
                 int hit = 0;
                 for (unsigned int i = 0; i < m1A34.size(); i++) {
-                    CharaTask::Sphere_unk c;
-                    c.mCenter = m624[i].m04.mCenter;
-                    c.mRadius = m624[i].m04.mRadius;
+                    atn::Sphere c = m624[i].m04;
                     if (fn_80051A88(&s, &c)) {
                         hit = 1;
                         break;
@@ -973,7 +968,7 @@ int Em204BigMulue::fn_802B0D90(atn::Vector3* out) {
     atn::Vector3 c;
     atn::Vector3 p;
     for (i = 0; i < 4; i++) {
-        CharaTask::Sphere_unk s = fn_80176548(mPos);
+        atn::Sphere s = fn_80176548(mPos);
         s.mCenter += mRot * s.mRadius;
         s.mRadius *= 0.5f;
         float yaw = mRot.y;
@@ -1037,11 +1032,6 @@ boost::function<void()> Em204BigMulue::vfB4(CharaTask* chara) {
     return boost::function<void()>();
 }
 
-// inferred: position by reference and the two results of fn_802B12D8 (an enum keeps the two `li` of the original; an
-// int folds them); names invented
-static inline const atn::Vector3& MuluePosOf_unk(const CharaTask* c) {
-    return c->mPos;
-}
 enum BigMulueTurn_unk { BIGMULUE_TURNED, BIGMULUE_TURNING };
 
 int Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float limit, float step) {
@@ -1052,7 +1042,7 @@ int Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float lim
     if (target != 0) {
         atn::VecAssign_unk(d, *target - mPos);
     } else {
-        atn::VecAssign_unk(d, MuluePosOf_unk(mC58.mC4) - mPos);
+        atn::VecAssign_unk(d, PosOf_unk(mC58.mC4) - mPos);
     }
     if (!((float)__fabs(d.LengthSq_unk()) < 1.1920929e-7f)) {
         d.Normalize_unk();
@@ -1106,7 +1096,6 @@ void Em204BigMulue::fn_802B1744(int motion, int loop, float speed, float blend) 
     }
     StartMotion_unk(mMotion, motion, loop, 0, speed, blend);
 }
-
 
 void Em204BigMulue::fn_802B17AC(float dist, float frames, float speed) {
     if (atn::Abs_unk(frames) < 1.1920929e-7f) {

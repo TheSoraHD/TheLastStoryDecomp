@@ -1,10 +1,12 @@
 #include "math/VecAssign_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/ReleaseAssert_unk.h"
 #include "atn/ColliTest_unk.h"
 #include "atn/NumberFormat_unk.h"
 #include "db/CharaIdTable_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "macros.h"
 #include "game/PlayerTask.h"
 #include "game/Em202ForestSpider.h"
@@ -47,12 +49,15 @@
 #include "game/EnemySteps_unk.h"
 #include "game/ThreadMatrix_unk.h"
 #include "atn/Se_unk.h"
+#include "game/QuarkHelpers_unk.h"
+#include "game/WeakAccessors_unk.h"
+#include "game/SpecialEnemyBase.h"
 
 
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
-extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 // inferred: zero vector
 #include "math/Color4f_unk.h"
+#include "atn/Se_unk.h"
 // inferred: effect `efp` on the model (shared with gmk/FlamingArrow, Em315Coffin and the Quark enemies)
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
                             const atn::Vector3& rot, int a5, int a6, int a7, float scale);
@@ -93,11 +98,8 @@ static inline int IsInactive_unk(CharaTask* c) {
 static inline bool CanMove_unk(CharaTask* c) {
     return !IsInactive_unk(c) && !c->mStatus.IsState_unk(0x20);
 }
-static inline int IsGrappled_unk(CharaTask* c) {
-    return c->m55C == 6 && c->m560 == 28;
-}
 static inline bool IsBindable_unk(CharaTask* c) {
-    return CanMove_unk(c) && IsGrappled_unk(c) == 0;
+    return CanMove_unk(c) && QuarkIsGrabbed_unk(c) == 0;
 }
 
 Em202ForestSpider::Em202ForestSpider(atn::Task* parent, EnemyInfo_unk* info)
@@ -197,7 +199,6 @@ int Em202ForestSpider::vf0C() {
     }
     return 0;
 }
-
 
 void Em202ForestSpider::vf10() {
     vfF8();
@@ -321,9 +322,7 @@ void Em202ForestSpider::vf10() {
     atn::Vector3 bottom = mPos;
     atn::Vector3 top = bottom;
     top.y = mPos.y + m5B0;
-    mColli.m3C = bottom;
-    mColli.m48 = top;
-    mColli.m54 = m5B0;
+    SetCapsule_unk(mColli, bottom, top, m5B0);
     m1500++;
     if (m1500 > 10 && (m58C == 6 || m58C == 16)) {
         fn_80277BC0();
@@ -408,7 +407,7 @@ void Em202ForestSpider::vf54() {
 }
 
 void Em202ForestSpider::vfF8() {
-    mC58.mC8 = (int)mC58.mC4;
+    mC58.mC8 = mC58.mC4;
     switch (m58C) {
     case 9:
     case 10:
@@ -1032,8 +1031,6 @@ int Em202ForestSpider::fn_80277B84(CharaTask* chara) {
 static const char* sArmNodes_unk[6] = {"leftbackarm2",  "leftmiddlearm2",  "leftfrontarm2",
                                        "rightbackarm2", "rightmiddlearm2", "rightfrontarm2"};
 
-// inferred: position of a character (name invented)
-static inline const atn::Vector3& PosOf_unk(const CharaTask* c) { return c->mPos; }
 void Em202ForestSpider::fn_80277BC0() {
     int played = 0;
     for (int i = 0; i < 6; i++) {
@@ -1258,13 +1255,9 @@ extern "C" inline int fn_80267B28(CharaTask* chara) {
     return chara->m560;
 }
 // codegen: weak copies of other files called out of line below
-extern "C" atn::EffectManager* fn_800F7FA0();
-extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg);
-extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg);
 extern "C" void fn_800F80B8(atn::Matrix3x4* mtx, const atn::Vector3* rot);
 extern "C" void fn_800F8290(atn::Matrix3x4* mtx, float x, float y, float z);
 ColliManager_unk* fn_801404F8(); // inferred: collision world
-extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 extern "C" int fn_801A03F4(atn::ColliBase* poly);           // inferred: the polygon belongs to a character
 
 // codegen: updates the four threads: a caught character drags the tip; a free tip flies on, breaks the webs of

@@ -4,9 +4,11 @@
 // copies of std::runtime_error, boost::bad_function_call and the std::tr1::shared_ptr deleter
 // (include/std/stdexcept.h; formerly the split std/runtime_error.cpp).
 #include "db/CharaIdTable_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "db/BulletParam_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/ColliTest_unk.h"
+#include "std/stdio_unk.h"
 #include <boost/function.hpp>
 #include <typeinfo>
 #include "game/AiTarget.h"
@@ -39,7 +41,6 @@
 #include <math.h>
 #include "game/CharaFlags_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" void fn_8001C1B4(); // inferred: AI/AI_archer_attack01.cpp (empty)
 extern "C" void fn_8001C1B8();
 extern "C" void fn_8001C1BC();

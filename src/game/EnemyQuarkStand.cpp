@@ -52,24 +52,19 @@
 
 // inferred: field (lbl_8087F430): camera taken by the boss (m8A0/m4D8/m97C, as in game/EnemyTrista.cpp)
 #include "game/GameCameraSetMode_unk.h"
-extern "C" GameTask* fn_80121F00(); // inferred: field accessor
+#include "game/DaemonHelpers_unk.h"
+#include "game/CharaFlags_unk.h"
+#include "game/WeakAccessors_unk.h"
 BattleTask* fn_8013A194(); // inferred: bullet manager (returns lbl_8087F048)
 extern "C" atn::EffFile* fn_800EFD04(int id); // inferred: effect resources of a bullet
 extern "C" atn::EfpFile* fn_800EFDA0(int id);
-extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
-extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
-extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg); // inferred: fn_80232B7C(owner, arg)
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int a, int b, int c, float scale);
 #include "atn/Xsca_unk.h"
 // codegen: weak copies of small inline helpers of other files, called out of line because vf0C is over
 // the inline budget (names kept)
-extern "C" PlayerManager* fn_8000D9E8();
 // codegen: more weak copies of small inline helpers called out of line by vf10 (names kept)
 extern "C" float fn_8029F3AC(CharaStatus* status);               // inferred: hit point ratio
-extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr); // inferred: first player
-extern "C" CharaTask* fn_802A4094(CharaTask* chara);             // inferred: next player
-extern "C" int fn_80267B28(CharaTask* chara);                    // inferred: returns m560
 
 // inferred: inline constructors of the helper members (weak copies 0x8034585C-0x803458E0)
 inline QuarkStandState_unk::QuarkStandState_unk()
@@ -461,7 +456,7 @@ void EnemyQuarkStand::vf3C(HitMsg_unk* msg, int) {
         msg->m10 *= 0.0f;
         msg->m50 |= 0x10;
         if (m14BC != 1) {
-            *(int*)&msg->m3C[4] = 0; // inferred: HitMsg_unk+0x40 (as in game/Em101ElderZesya.cpp)
+            msg->m40 = 0;
             fn_80151448(msg);
             vf40(msg);
         }
@@ -656,18 +651,18 @@ inline void EnemyQuarkStand::TurnTo_unk(float rate) {
 
 // inferred: moves the collision capsule start in front of the body
 void EnemyQuarkStand::fn_803470F0() {
-    atn::ColliCapsuleShape_unk cap = QuarkGetCapsule_unk(mColli);
-    cap.mStart = m614 + QuarkFrontY_unk(this) * 10.0f;
+    atn::ColliCapsuleShape_unk cap = mColli.mCapsule;
+    cap.mStart = m614.mCenter + QuarkFrontY_unk(this) * 10.0f;
     cap.mStart.y -= 10.0f;
-    QuarkSetCapsule_unk(mColli, cap);
+    mColli.mCapsule = cap;
 }
 
 // inferred: damage spheres: one in front of the capsule and three on the nodes "head", "spine" and
 // "spine1"
 void EnemyQuarkStand::vf50() {
     Item14_unk item;
-    item.m04.mCenter = m614 + QuarkFrontOf_unk(this) * 10.0f;
-    item.m04.mRadius = m620;
+    item.m04.mCenter = m614.mCenter + QuarkFrontOf_unk(this) * 10.0f;
+    item.m04.mRadius = m614.mRadius;
     item.m04.mCenter.y -= 10.0f;
     m624.push_back(item);
     item.m04.mRadius = 10.0f;
@@ -682,15 +677,14 @@ void EnemyQuarkStand::vf50() {
     mFlagB29 = 1;
 }
 
-
 // inferred: updates the damage spheres of vf50
 void EnemyQuarkStand::vf54() {
     if (m624.size() == 0) {
         return;
     }
     unsigned int i = 0;
-    m624[i].m04.mRadius = m620;
-    m624[i].m04.mCenter = m614 + QuarkFrontY_unk(this) * 10.0f;
+    m624[i].m04.mRadius = m614.mRadius;
+    m624[i].m04.mCenter = m614.mCenter + QuarkFrontY_unk(this) * 10.0f;
     m624[i++].m04.mCenter.y -= 10.0f;
     m624[i].m04.mRadius = 10.0f;
     m624[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
@@ -736,7 +730,6 @@ void EnemyQuarkStand::fn_80348568() {
         m14C0++;
     }
 }
-
 
 // inferred: range of the laser (lbl_8087DC80/84) and lerp ends passed by address to fn_800F8524
 // (lbl_8087DC88/8C); names invented
@@ -846,7 +839,7 @@ void EnemyQuarkStand::fn_80348FF4() {
                 bullet->fn_8010EE78(&shot, &pos, &m1654, this, m590, 0, -1.0f);
             }
             float t = QS_MAX_unk(0.0f, QS_MIN_unk(1.0f, (mMotion.GetMotionFrame(0) - 60.0f) / 20.0f));
-            float dist = fn_800F8524(&sBurstNear_unk, &sBurstFar_unk, t);
+            float dist = fn_800F8524(sBurstNear_unk, sBurstFar_unk, t);
             atn::Vector3 at = mPos + fn_8014052C() * dist;
             if (!m181C.full()) {
                 QuarkShot_unk item;
@@ -1039,11 +1032,6 @@ void EnemyQuarkStand::fn_8034A644() {
             fn_8034F41C();
         }
     }
-}
-
-// inferred: current frame of the first motion track (name invented)
-static inline float FrameOf_unk(const atn::Model& model) {
-    return model.mTracks[0].m08;
 }
 
 // inferred: the tackle hit with the battle manager read after the other arguments (name invented)
@@ -1415,18 +1403,6 @@ void EnemyQuarkStand::fn_8034DA0C() {
     }
 }
 
-// inferred: camera of the game task (as GameCam_unk of game/Em309Ghoul.cpp; name invented)
-static inline const Camera_unk& GameCam_unk(const GameTask* task) {
-    return task->mCamera.mCamera;
-}
-// codegen: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
-// invented)
-static inline void QuarkTurn_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    Mtx t;
-    atn::Matrix3x4 rot;
-    PSMTXConcat(m.m, MakeRotYXZ_unk(rot, r).m, t);
-    __MtxCopy(m.m, t);
-}
 // inferred: accessors of the frame of a track and of the end of the curves (names invented)
 static inline float FrameOf_unk(const atn::Model* model, int track) {
     return model->mTracks[track].m08;
@@ -1470,7 +1446,7 @@ void EnemyQuarkStand::fn_8034DE90() {
         }
         atn::Matrix3x4 m;
         PSMTXTrans(m.m, base->x, base->y, base->z);
-        QuarkTurn_unk(m, atn::Vector3(0.0f, mRot.y, 0.0f));
+        TurnMtxYXZ_unk(m, atn::Vector3(0.0f, mRot.y, 0.0f));
         PSMTXMultVec(m.m, &eye, &eye);
         PSMTXMultVec(m.m, &target, &target);
         Camera_unk camera(GameCam_unk(lbl_8087F430));
@@ -1939,7 +1915,6 @@ void EnemyQuarkStand::fn_80351AB8(CharaTask* chara, int kind) {
     }
 }
 
-
 // inferred: state 16 (down): the sword can be grabbed (m14BC = 1), sets the field flags 0xC9 and 0x389
 void EnemyQuarkStand::fn_803520D8() {
     fn_8034F384();
@@ -1980,7 +1955,6 @@ void EnemyQuarkStand::fn_8035223C() {
 void EnemyQuarkStand::fn_803524AC(int motion, int arg3, float speed) {
     QuarkPlayMotion_unk(&mMotion, motion, arg3, 0, speed);
 }
-
 
 // inferred: counts down the delayed explosions: each one fires LaserExplodeSkillID at its position, every
 // fourth plays "SE_MB003_003" and shakes the camera
@@ -2041,7 +2015,6 @@ void EnemyQuarkStand::fn_803526A8() {
     }
 }
 
-
 // inferred: out-of-line turn toward the target (the same body as TurnTo_unk)
 void EnemyQuarkStand::fn_80352938(float rate) {
     CharaTask* target = m14B0;
@@ -2093,7 +2066,6 @@ void EnemyQuarkStand::fn_80352C3C(int kind, int hit, float range, float angle) {
         }
     }
 }
-
 
 // inferred: shows the two direction arrows of the d2anime
 void EnemyQuarkStand::fn_80352EA4() {
@@ -2158,9 +2130,6 @@ static inline float QuarkOffsetXZ_unk(const atn::Vector3& to, const atn::Vector3
     atn::Vector3 d = to - from;
     return sqrt(d.x * d.x + d.z * d.z);
 }
-static inline const atn::Vector3& QuarkPosOf_unk(const CharaTask* c) {
-    return c->mPos;
-}
 
 // inferred: picks the character stuck by the sword: the target when it can be stuck (control 0x17), else the
 // nearest stuck player within 380 of the arena centre and 30 in height; the stuck control gets
@@ -2176,7 +2145,7 @@ void EnemyQuarkStand::fn_8035359C() {
                             m17E4 = p;
                             break;
                         }
-                        if (atn::Abs_unk(p->mPos.y - QuarkPosOf_unk(this).y) < 30.0f) {
+                        if (atn::Abs_unk(p->mPos.y - PosOf_unk(this).y) < 30.0f) {
                             atn::Vector3 e(p->mPos.x - mPos.x, p->mPos.y - mPos.y, p->mPos.z - mPos.z);
                             float dist = sqrt(e.x * e.x + e.z * e.z);
                             if (dist < best) {
@@ -2215,7 +2184,6 @@ void EnemyQuarkStand::fn_8035359C() {
         }
     }
 }
-
 
 int EnemyQuarkStand::vf78() {
     float frame;
@@ -2291,7 +2259,6 @@ atn::Vector3 EnemyQuarkStand::vfD0(float angle) {
     pos += dir;
     return pos;
 }
-
 
 atn::Vector3 EnemyQuarkStand::vfD8(CharaTask* target) {
     MtxPtr m = mMotion.GetNodeMtx_unk("head");

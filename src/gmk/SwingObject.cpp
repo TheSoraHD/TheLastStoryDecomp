@@ -7,6 +7,7 @@
 #include "atn/Memory.h"
 #include "gmk/Lemon.h"
 #include "gmk/SwingPart_unk.h"
+#include "std/stdio_unk.h"
 #include <boost/bind.hpp>
 #include <boost/function.hpp>
 #include "atn/RenderManager.h"
@@ -17,13 +18,9 @@
 #include "atn/EffectApi_unk.h"
 #include "sdk/cstdio_unk.h"
 #include "math/Constants_unk.h"
+#include "game/ModelCallbacks_unk.h"
 
 
-// inferred: node callback of a model (as in game/CharaTask.cpp)
-typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
-                        std::allocator<boost::function_base> >
-    NodeCallback_unk;
-extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 
 #include "math/Color4f_unk.h"
 #include "gmk/CameraDist_unk.h"

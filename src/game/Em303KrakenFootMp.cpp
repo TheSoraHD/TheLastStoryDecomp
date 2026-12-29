@@ -1,4 +1,5 @@
 #include "game/GameTask.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/EffectManager.h"
 #include "game/Em303KrakenFootMp.h"
 #include "math/VecAssign_unk.h"
@@ -14,12 +15,12 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include "game/StartMotion_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/EnemySteps_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 #include "math/Color4f_unk.h"
 
 Em303KrakenFootMp::Em303KrakenFootMp(atn::Task* parent, EnemyInfo_unk* info)
@@ -133,15 +134,13 @@ void Em303KrakenFootMp::UpdateColli_unk() {
     if (ref != 0) {
         atn::VecAssign_unk(base, GetNodePos_unk(ref));
     }
-    m620 = m5B0;
-    m614 = base + m5A4;
-    m614.y += m620;
-    atn::Vector3 a = m614;
+    m614.mRadius = m5B0;
+    m614.mCenter = base + m5A4;
+    m614.mCenter.y += m614.mRadius;
+    atn::Vector3 a = m614.mCenter;
     atn::Vector3 top = a;
-    top.y += m5B4 - 2.0f * m620;
-    mColli.m3C = a;
-    mColli.m48 = top;
-    mColli.m54 = m620;
+    top.y += m5B4 - 2.0f * m614.mRadius;
+    SetCapsule_unk(mColli, a, top, m614.mRadius);
 }
 
 void Em303KrakenFootMp::vf10() {
@@ -198,10 +197,7 @@ void Em303KrakenFootMp::vf100(int state) {
             mPos = m1504->mPos;
             mRot.y = m1504->m14;
         }
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x2D, 1.0f, 0, 1, 1, 0.1f);
+        BlendMotion_unk(mMotion, 0x2D, 1.0f, 0, 1);
         break;
     case 8: {
         SetState_unk(8);
@@ -547,10 +543,7 @@ void Em303KrakenFootMp::vf80(const atn::Vector3& pos, const atn::Vector3& offset
         mPos = m1504->mPos;
         mRot.y = m1504->m14;
     }
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2D, 1.0f, 0, 1, 1, 0.1f);
+    BlendMotion_unk(mMotion, 0x2D, 1.0f, 0, 1);
 }
 
 void Em303KrakenFootMp::vf110(SpecialState_unk* state) {

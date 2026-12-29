@@ -18,6 +18,7 @@
 #include "game/PlayerManager.h"
 #include "gmk/Lemon.h"
 #include "atn/Memory.h"
+#include "std/stdio_unk.h"
 #include <boost/bind.hpp>
 #include "game/Input_unk.h"
 #include "game/BattleTask.h"

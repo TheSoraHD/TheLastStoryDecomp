@@ -1,8 +1,10 @@
 #include "game/GameConfig_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/ReleaseAssert_unk.h"
 #include "atn/ColliTest_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/Em316LaserSphere.h"
 #include "atn/Csv.h"
@@ -542,7 +544,7 @@ void Em316LaserSphere::fn_803176D0() {
 void Em316LaserSphere::fn_80317EA0() {
     CharaTask* leader = lbl_8087F8A0->mHead;
     if (leader->mFlag28) {
-        mC58.mC8 = (int)mC58.mC4;
+        mC58.mC8 = mC58.mC4;
         m1454 = 0;
         m14B8 = leader;
         mC58.mC4 = leader;
@@ -632,16 +634,14 @@ void Em316LaserSphere::fn_80317EF8() {
 
 // inferred: bottom declared first and copied from top
 void Em316LaserSphere::fn_80318594() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     atn::Vector3 bottom;
     atn::Vector3 top(mPos);
     bottom = top;
     top.y += 0.1f;
-    mColli.m3C = bottom;
-    mColli.m48 = top;
-    mColli.m54 = m620;
+    SetCapsule_unk(mColli, bottom, top, m614.mRadius);
 }
 
 atn::Vector3 Em316LaserSphere::fn_80318648(CharaTask* chara) {
@@ -708,7 +708,7 @@ int Em316LaserSphere::fn_80318AA4(CharaTask* chara) {
                 line.mStart = chara->mPos;
                 line.mStart.y += 20.0f;
                 atn::VecAssign_unk(line.mEnd, line.mStart + magic->vf18() * 200.0f);
-                if (fn_80051BC4(&line, (atn::ColliCapsuleShape_unk*)&mColli.m3C)) {
+                if (fn_80051BC4(&line, &mColli.mCapsule)) {
                     return 1;
                 }
             }
@@ -734,7 +734,7 @@ int Em316LaserSphere::fn_80318AA4(CharaTask* chara) {
             Segment_unk line;
             line.mStart = from;
             atn::VecAssign_unk(line.mEnd, from + dir * 200.0f);
-            if (fn_80051BC4(&line, (atn::ColliCapsuleShape_unk*)&mColli.m3C)) {
+            if (fn_80051BC4(&line, &mColli.mCapsule)) {
                 return 1;
             }
         }
@@ -765,7 +765,7 @@ void Em316LaserSphere::vfEC() {
         fn_801765D8();
     } else {
         atn::ColliResult_unk result;
-        Sphere_unk sphere = fn_80176548(mPos);
+        atn::Sphere sphere = fn_80176548(mPos);
         unsigned int mask = 0x80000000;
         mask |= 0x80;
         int hit = lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &m1540, mask, &mColli, 0, sphere.mRadius);

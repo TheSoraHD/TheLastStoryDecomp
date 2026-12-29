@@ -13,11 +13,11 @@
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
 #include <stdlib.h>
+#include "game/BattleEfp_unk.h"
 
 // Everything below is inferred from the damage computation (0x8003EA3C..0x80041A80); names invented.
 
 
-extern "C" void* fn_800EFC64(int id);         // inferred: effect of a skill (game/BattleEfp_unk.cpp)
 
 // inferred: skill effect manager (as in gmk/HealPoint.cpp)
 class SkillEffect;

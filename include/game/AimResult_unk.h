@@ -1,6 +1,8 @@
 #ifndef GAME_AIMRESULT_UNK_H
 #define GAME_AIMRESULT_UNK_H
 
+#include "math/Vec.h"
+
 // codegen: result of a query (28 bytes: three -1 and four 0) that Em206EggMonster::fn_802C5F5C and
 // LastCocoonImago::fn_8045EDEC build and never read: the original keeps the seven dead stores
 // (0x802C5FD4-0x802C5FEC, 0x8045EE5C-0x8045EE74) and the bigger frame. Names invented
@@ -14,5 +16,8 @@ struct AimResult_unk {
     int m14;
     int m18;
 };
+
+// inferred: nothing blocks the line from `from` to `to`, stopped `radius` before it (game/GameEventScript.cpp)
+extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
 
 #endif

@@ -105,4 +105,9 @@ public:
     int m14D0;
 };
 
+// inferred: random point and direction around a character (defined in game/SpecialEnemyBase.cpp)
+extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
+// inferred: creates the special enemy of `info` (multiplayer; game/SpecialEnemyFactory_unk.cpp)
+extern "C" EnemyTask* fn_805A5374(atn::Task* parent, EnemyInfo_unk* info);
+
 #endif

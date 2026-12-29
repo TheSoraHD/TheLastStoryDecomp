@@ -26,9 +26,9 @@
 #include "game/ReadPlaces_unk.h"
 #include "game/EnemySteps_unk.h"
 #include "math/VecAssign_unk.h"
+#include <stdlib.h>
 
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" int atoi(const char* s);
 extern "C" double strtod(const char* str);
 
 #include "math/Color4f_unk.h"
@@ -390,9 +390,9 @@ void Em305Vampire::vf40(HitMsg_unk* msg) {
 void Em305Vampire::vf20() {
     m5A4.y = 3.0f;
     m5B0 = 10.0f;
-    m620 = 0.5f * m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = 0.5f * m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     atn::Matrix3x4 m(mMotion.GetNodeMtx_unk("center_chara"));
     atn::Matrix3x4* p = &m;
     if (p != 0) {
@@ -596,7 +596,7 @@ void Em305Vampire::fn_802EAF68() {
     } else if (m14F8 == 1) {
         int hit = 0;
         atn::ColliResult_unk result;
-        if (lbl_8087EE98->fn_8004D388(&result, &m614, &m1518, 0x80000000, &mColli, 0, m620) != 0) {
+        if (lbl_8087EE98->fn_8004D388(&result, &m614.mCenter, &m1518, 0x80000000, &mColli, 0, m614.mRadius) != 0) {
             hit = 1;
         }
         fn_80144710();

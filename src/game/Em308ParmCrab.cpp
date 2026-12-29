@@ -1,4 +1,5 @@
 #include "game/PlayerManager.h"
+#include "game/VecHelpers_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -10,6 +11,7 @@
 #include "atn/Csv.h"
 #include "std/string.h"
 #include "std/string_members.h"
+#include "std/stdio_unk.h"
 #include <boost/function.hpp>
 #include "math/VecAssign_unk.h"
 #include "atn/ColliBase.h"
@@ -32,7 +34,6 @@
 #include "game/ReadPlaces_unk.h"
 #include "game/EnemySteps_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 
 #include "math/Color4f_unk.h"
 #include "atn/ColorF_unk.h"
@@ -48,8 +49,7 @@ Em308ParmCrab::Em308ParmCrab(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14E8(60), m14EC(15), m14F0(70.0f), m14F8(180.0f),
       m152C(30.0f), m1534(179.0f), m1538(0), m1540(0), m1544(0.0f), m1548(0.0f), m1574(300), m157C(45),
       m1580(45), m1584(25.0f), m1588(50.0f), m158C(90.0f), m1590(0), m1594(0.5f), m15B8(0), m15BC(0),
-      m15C8(0), m15CC(0), m15D0(90), m15D4(90), m15DC(0), m15E0(1.0f), m15E4(1.0f), m15E8(1.0f),
-      m15EC(1.0f), m15F0(1.0f), m1618(0) {
+      m15C8(0), m15CC(0), m15D0(90), m15D4(90), m15DC(0), m15E0(1.0f), m15E4(1.0f, 1.0f, 1.0f, 1.0f), m1618(0) {
     std::string dir("database/chara/special/");
     std::string name("db_em308_00_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
@@ -184,7 +184,7 @@ struct GroundRay_unk {
 // inferred: state machine of the crab (as Em308InvertCrab::vf10)
 void Em308ParmCrab::vf10() {
     CharaTask* target = mC58.mC4;
-    mC58.mC8 = (int)target;
+    mC58.mC8 = target;
     if (m58C == 9) {
         m1454 = 0;
     } else {
@@ -322,7 +322,7 @@ void Em308ParmCrab::vf14() {
         if (IsDown_unk()) {
             target = lbl_807C8398;
         }
-        ColorF_unk& cur = *(ColorF_unk*)&m15E4;
+        ColorF_unk& cur = m15E4;
         ColorF_unk c = Lerp_unk(cur, target, 0.15f);
         cur = c;
         mMotion.fn_80092954("em202_body")->mColor = c.ToGX();
@@ -357,14 +357,12 @@ void Em308ParmCrab::vf20() {
         atn::VecAssign_unk(off, v);
     }
     pos += off;
-    m620 = 0.7f * m5B0;
-    m614 = pos;
+    m614.mRadius = 0.7f * m5B0;
+    m614.mCenter = pos;
     bottom = pos;
-    m614.y += 0.7f * m5B0;
+    m614.mCenter.y += 0.7f * m5B0;
     bottom.y = mPos.y + 0.7f * m5B0;
-    mColli.m3C = pos;
-    mColli.m48 = bottom;
-    mColli.m54 = m620;
+    SetCapsule_unk(mColli, pos, bottom, m614.mRadius);
 }
 
 // inferred: as Em308InvertCrab::vf3C: knockback only while down or from behind (guard angle m1534); in
@@ -508,7 +506,7 @@ void Em308ParmCrab::fn_802F93F0() {
         !m15BC->mFlag28) {
         fn_802FC2E0(m15BC);
     }
-    if ((unsigned int)m15BC != (unsigned int)mC58.mC8) {
+    if (m15BC != mC58.mC8) {
         fn_8016E970(3);
         m15D4 = m14F4 != 0 ? m14F4->m68 : 90;
         if (fn_802FBE00(m15BC, 6) != 0) {

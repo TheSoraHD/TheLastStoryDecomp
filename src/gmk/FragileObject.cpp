@@ -87,7 +87,7 @@ inline void FragileObject::UpdateColli_unk() {
     atn::Matrix3x4 mtx(mModelBefore.mMtx);
     mColliBefore.SetMtx_unk(mtx);
     mColliAfter.SetMtx_unk(mtx);
-    atn::ColliSphere::Sphere_unk sphere;
+    atn::Sphere sphere;
     atn::Matrix3x4 rot;
     atn::Vector3 base = mtx.GetTrans_unk();
     rot.SetRotationY_unk(m78.y);

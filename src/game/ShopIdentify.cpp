@@ -20,6 +20,7 @@
 #include "game/MenuHelpers_unk.h"
 #include "atn/D2A_TaskApi_unk.h"
 #include "sdk/msl.h"
+#include "std/stdio_unk.h"
 
 namespace std {
 // inferred: own copy of the insert of one element, see its definition below

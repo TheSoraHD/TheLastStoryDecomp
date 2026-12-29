@@ -19,6 +19,7 @@
 #include "atn/Scene.h"
 #include "atn/RenderSetting_unk.h"
 #include "std/new.h"
+#include "std/stdio_unk.h"
 #include <boost/bind.hpp>
 #include "nw4r/math/triangular.h"
 #include "atn/Light_unk.h"
@@ -40,7 +41,6 @@
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
 // inferred: base of the locked cache (scratch for the node matrices); name invented
 #define LOCKED_CACHE_UNK ((atn::Matrix3x4*)0xE0000000)
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 namespace atn { struct ModelBase; }
 extern "C" void fn_8008BD10(atn::ModelBase* model); // inferred: creates the materials (a ModelBase member in the original)
 
@@ -1831,7 +1831,7 @@ void Model::fn_80092A4C() {
     if (m20C_23_16 <= 1) {
         return;
     }
-    Sphere_unk sphere = fn_80094F98();
+    atn::Sphere sphere = fn_80094F98();
     const Camera& camera = RenderManager::instance_->mCamera;
     Vector3 d = sphere.mCenter - camera.mPos;
     float dist = d.Length_unk() - sphere.mRadius;
@@ -2243,7 +2243,7 @@ void Model::fn_80094F14(float u, float v) {
 
 // inferred: bounding sphere in world space: the center of the box through the world matrix, or the
 // matrix of the node mB0 (the middle of the nodes mB0 and mB4 if both are set)
-Model::Sphere_unk Model::fn_80094F98() const {
+atn::Sphere Model::fn_80094F98() const {
     Matrix3x4 mtx = mMtx;
     if (mB0 >= 0) {
         if (mB4 >= 0) {
@@ -2253,7 +2253,7 @@ Model::Sphere_unk Model::fn_80094F98() const {
         }
     }
     float scale = m54 * mAC;
-    Sphere_unk sphere;
+    atn::Sphere sphere;
     sphere.mCenter = MulPoint_unk(mtx, mSphere.mCenter);
     sphere.mRadius = mSphere.mRadius * scale;
     return sphere;

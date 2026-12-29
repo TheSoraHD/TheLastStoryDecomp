@@ -1,4 +1,6 @@
 #include "atn/Mindows_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "game/ListClear_unk.h"
 #include "atn/NumberFormat_unk.h"
 #include "db/CharaIdTable_unk.h"
 #include "atn/EffectManager.h"
@@ -36,6 +38,7 @@
 #include "game/StartMotion_unk.h"
 #include "game/ShowMessage_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 namespace std {
 
@@ -60,7 +63,6 @@ extern "C" inline GameTask* fn_80121F00() {
 // codegen: weak copies of other files, called out of line
 extern "C" bool fn_800E0AB0(const IntVector_unk* v);
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v);
-extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 // inferred: length in the xz plane (weak copy 0x801C3910, as in chr/ControlMoveCursor.cpp)
 static inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
@@ -615,19 +617,16 @@ void Em203GreaterDaemonRed::vf40(HitMsg_unk* hit) {
 // inferred: the feet points as temporaries, center/head assigned through VecAssign_unk (copies of the
 // original) and the radius read into a local before the capsule
 void Em203GreaterDaemonRed::vfF8() {
-    m620 = m5B0;
-    m614 = mPos + m5A4;
-    m614.y += m620;
+    m614.mRadius = m5B0;
+    m614.mCenter = mPos + m5A4;
+    m614.mCenter.y += m614.mRadius;
     atn::Vector3 center;
     atn::VecAssign_unk(center, (((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("leftfoot"))->GetTrans_unk() +
                                 ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("rightfoot"))->GetTrans_unk()) *
                                    0.5f);
     atn::Vector3 head;
     atn::VecAssign_unk(head, ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"))->GetTrans_unk());
-    float radius = m620;
-    mColli.m3C = center;
-    mColli.m48 = head;
-    mColli.m54 = radius;
+    SetCapsule_unk(mColli, center, head, m614.mRadius);
 }
 
 // inferred: damage spheres on the body
@@ -911,10 +910,7 @@ void Em203GreaterDaemonRed::fn_80297474() {
         if (end > mMotion.fn_80097D7C(0)) {
             m14B4 = 2;
             // inferred: blend 1.0f (the original passes the 1.0f of m20 in f1)
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.5f;
-            mMotion.fn_80097C08(0, 2, 1.0f, 1, 0, 1, 0.1f);
+            BlendMotion_unk(mMotion, 2, 1.0f, 1, 0, 1.5f);
             m14B8 = 0;
             lbl_8087F3C0->fn_80239DAC(this, 1002, 1);
             m14B4 = 2;
@@ -947,15 +943,6 @@ void Em203GreaterDaemonRed::fn_80297474() {
     }
 }
 
-// inferred: empties the list of bolts (size read by reference; name invented)
-static inline const unsigned int& BoltCount_unk(const std::vector<DaemonThunder_unk>& v) {
-    return v.mSize;
-}
-static inline void ClearBolts_unk(std::vector<DaemonThunder_unk>& v) {
-    unsigned int n = BoltCount_unk(v);
-    v.mSize = BoltCount_unk(v) - n;
-}
-
 // inferred: state 10 (thunder: m14B4 0 chant, 1 cast, 2 wait, 3 bolts around the target)
 void Em203GreaterDaemonRed::fn_8029795C() {
     if (m14C4 != 6) {
@@ -985,7 +972,7 @@ void Em203GreaterDaemonRed::fn_8029795C() {
                 // codegen: assigned again after the clear(); the original gives the 0 r3 and the size r0 (0x80297B24) with
                 // the store of m14B8 behind the one of the size
                 m14B8 = 0;
-                ClearBolts_unk(m15D4);
+                ClearList_unk(m15D4);
                 m14B8 = 0;
             }
         } else if (m14B4 == 2) {
@@ -1061,7 +1048,7 @@ thunder.mFrame = m15E0;
             lbl_8087F3C0->fn_80239DAC(this, i + 2000, 1);
             lbl_8087F3C0->fn_80239DAC(this, i + 1000, 0);
         }
-        ClearBolts_unk(m15D4);
+        ClearList_unk(m15D4);
         if (m14C4 == 6) {
             StartState12_unk();
         } else {
@@ -1511,34 +1498,7 @@ __declspec(noinline) void Em203GreaterDaemonRed::fn_8029B59C() {
     }
 }
 
-// inferred: rotation matrix from euler angles, z then y then x (weak copy 0x800109E0 of
-// Event/Puppeteer_CharaTask.cpp)
-static inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
-    atn::Matrix3x4 m;
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.y) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.x) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
+#include "math/RotationMtx_unk.h"
 
 // inferred: bolts of the ground breath (from frame 33 to 120); nonzero when they are over
 int Em203GreaterDaemonRed::fn_8029B704() {
