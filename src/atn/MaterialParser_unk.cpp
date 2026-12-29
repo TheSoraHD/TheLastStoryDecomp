@@ -190,7 +190,7 @@ TexStage_unk& TexStage_unk::operator=(const TexStage_unk& o) {
 extern "C" int fn_8007B078(const char* name);
 
 void TexStage_unk::fn_8007AB38(const atn::ShaderDesc_unk* desc, int index) {
-    mId = fn_8007B078(desc->mA4C[index]);
+    mId = fn_8007B078(desc->mTexNames[index]);
     SetScaleU(desc->mTexMtxs[index]->mScaleU);
     SetScaleV(desc->mTexMtxs[index]->mScaleV);
     SetRot(desc->mTexMtxs[index]->mRot);
@@ -1313,7 +1313,7 @@ void Material_unk::fn_80080584(const Material_unk& o) {
 // inferred: names of the stages from a shader description
 void Material_unk::fn_80080B34(atn::ShaderDesc_unk* desc) {
     for (int i = 0; i < m4A; i++) {
-        m0C[i].mName = desc->mA4C[i];
+        m0C[i].mName = desc->mTexNames[i];
     }
 }
 

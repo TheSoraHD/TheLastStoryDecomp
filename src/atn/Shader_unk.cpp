@@ -190,10 +190,10 @@ inline void SimpleArray<ShaderTexEntry_unk>::Resize_unk(int n, int heap) {
 
 // inferred: const parameter: its first field is read before the stores of the members
 ShaderTex_unk::ShaderTex_unk(void* model, const atn::ShaderDesc_unk* desc) : mDesc((atn::ShaderDesc_unk*)desc) {
-    mTextures.Resize_unk(desc->mA48, 6);
-    mOrder.Resize_unk(mDesc->mA48, 6, 0);
+    mTextures.Resize_unk(desc->mTexNames.size(), 6);
+    mOrder.Resize_unk(mDesc->mTexNames.size(), 6, 0);
     for (unsigned int i = 0; i < mTextures.size(); i++) {
-        const char* name = mDesc->mA4C[i];
+        const char* name = mDesc->mTexNames.mData[i];
         int id = fn_8007B078(name);
         if (id == -1) {
             char buf[0x100];
@@ -217,7 +217,7 @@ ShaderTex_unk::ShaderTex_unk(void* model, const atn::ShaderDesc_unk* desc) : mDe
     ShaderTexLess_unk comp;
     Sort_unk(mTextures.mData, mTextures.mData + mTextures.size(), comp);
     for (unsigned int i = 0; i < mTextures.size(); i++) {
-        mOrder[mTextures.mData[i].mIndex] = i;
+        mOrder[mTextures[i].mIndex] = i;
     }
 }
 
@@ -246,21 +246,21 @@ Material_unk* fn_800C4A90(ShaderTex_unk* shader) {
     mat->m14_20 = shader->mDesc->m07C != -1;
     mat->m14_19 = shader->mDesc->m064 == 2;
     mat->m4C = -1;
-    mat->m4A = shader->mDesc->m0E4;
-    int n = shader->mDesc->m0E4;
+    mat->m4A = shader->mDesc->mTexInfos.size();
+    int n = shader->mDesc->mTexInfos.size();
     mat->m0C = new ((MemoryTag)6, "", "", 0) TexStage_unk[n];
     for (int i = 0; i < mat->m4A; i++) {
         mat->m0C[i].fn_8007AB38(shader->mDesc, i);
     }
-    mat->m4E = shader->mDesc->m090;
-    mat->m4F = shader->mDesc->m0A8;
-    mat->m50 = shader->mDesc->m08C;
-    mat->m51 = shader->mDesc->m0A4;
+    mat->m4E = shader->mDesc->mChans[0].mMatSrc;
+    mat->m4F = shader->mDesc->mChans[1].mMatSrc;
+    mat->m50 = shader->mDesc->mChans[0].mAmbSrc;
+    mat->m51 = shader->mDesc->mChans[1].mAmbSrc;
     mat->m38.r = shader->mDesc->m18C[0];
     mat->m38.g = shader->mDesc->m18C[1];
     mat->m38.b = shader->mDesc->m18C[2];
     mat->m38.a = shader->mDesc->m18C[3];
-    mat->m3C = shader->mDesc->m054 / 255.0f;
+    mat->m3C = shader->mDesc->m054.r / 255.0f;
     mat->m14_12 = shader->mDesc->mA38 == 1;
     mat->m14_0 = fn_800D1C60(shader->mDesc->mA14) != 7;
     mat->m14_4 = shader->mDesc->mA18;

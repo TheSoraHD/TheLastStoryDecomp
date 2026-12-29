@@ -765,8 +765,8 @@ extern "C" void fn_80072F64(TevStats_unk* stats, const atn::ShaderDesc_unk* desc
     stats->mIndStages = 0;
     stats->mSwapTables = 0;
     stats->mKColors = 0;
-    stats->mTexMtxs = desc->m0E4;
-    for (int i = 0; i < desc->mTexGenCount; i++) {
+    stats->mTexMtxs = desc->mTexInfos.size();
+    for (int i = 0; i < desc->mTexGens.mSize; i++) {
         switch (desc->mTexMtxs[i]->mType) {
         case 0:
             stats->mCoords0++;
@@ -1391,7 +1391,7 @@ void atn::GraphicsDevice_unk::fn_80074EC8(const atn::ShaderDesc_unk* desc, int f
         int next0 = 0;
         int next13 = 4;
         int next4 = 6;
-        for (int i = 0; i < desc->mTexGenCount; i++) {
+        for (int i = 0; i < desc->mTexGens.mSize; i++) {
             switch (desc->mTexMtxs[i]->mType) {
             case 0:
                 used[next0] = 1;
@@ -1415,12 +1415,12 @@ void atn::GraphicsDevice_unk::fn_80074EC8(const atn::ShaderDesc_unk* desc, int f
             }
         }
     } else {
-        for (int i = 0; i < desc->mTexGenCount; i++) {
+        for (int i = 0; i < desc->mTexGens.mSize; i++) {
             coords[i] = i;
         }
     }
     int postMtx = 0x40;
-    for (int i = 0; i < desc->mTexGenCount; i++) {
+    for (int i = 0; i < desc->mTexGens.mSize; i++) {
         atn::ShaderTexMtx_unk texMtx = *desc->mTexMtxs[i];
         atn::ShaderTexGen_unk texGen = *desc->mTexGens[i];
         switch (texMtx.mType) {
@@ -1441,7 +1441,7 @@ void atn::GraphicsDevice_unk::fn_80074EC8(const atn::ShaderDesc_unk* desc, int f
             break;
         }
     }
-    GXSetNumChans(desc->mNumChans / 2);
+    GXSetNumChans(desc->mChanCount / 2);
     GXSetNumIndStages(desc->mIndStageCount);
     if (desc->mIndStageCount > 0) {
         for (int i = 0; i < desc->mIndStageCount; i++) {
