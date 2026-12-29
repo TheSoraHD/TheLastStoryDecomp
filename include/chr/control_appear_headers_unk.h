@@ -80,5 +80,6 @@
 #include "gmk/Chain.h"
 #include "MP/SoftKeyboard.h"
 #include "gmk/LottaSummon.h"
+#include "game/BattleResult.h"
 
 #endif
