@@ -39,6 +39,7 @@
 #include "game/StartMotion_unk.h"
 #include "game/EnemyCsv_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "game/VecHelpers_unk.h"
 
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" GameTask* fn_80121F00();
@@ -728,9 +729,7 @@ void Em001Necromancer::fn_80247258() {
             atn::Vector3 rot = mRot;
             atn::Vector3 off(0.0f, 0.0f, 14.0f);
             if (down > 1) {
-                Mtx m;
-                PSMTXRotRad(m, 'y', mRot.y - 1.2566371f + (float)i * (2.5132742f / (float)(down - 1)));
-                PSMTXMultVec(m, &off, &off);
+                RotateVec_unk(off, 'y', mRot.y - 1.2566371f + (float)i * (2.5132742f / (float)(down - 1)));
             }
             pos += off;
             atn::Vector3 from;

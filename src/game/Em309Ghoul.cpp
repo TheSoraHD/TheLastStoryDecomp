@@ -1624,9 +1624,7 @@ void Em309Ghoul::fn_80304718() {
         GameScene* table = lbl_8087F430->m10D8;
         atn::Vector3 step(0.0f, 0.0f, 50.0f / mMotion.fn_80097D7C(0));
         gs::WarpPoint* place = GhoulFindPlace_unk(table, 0x385);
-        Mtx m;
-        PSMTXRotRad(m, 'y', place->m14);
-        PSMTXMultVec(m, &step, &step);
+        RotateVec_unk(step, 'y', place->m14);
         mPos -= step;
     }
 }

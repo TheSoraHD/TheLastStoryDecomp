@@ -110,9 +110,7 @@ inline GimmickCommon* PickArmorStand_unk() {
 // original); names invented
 static inline void SetForwardSpeed_unk(Np131LivingArmor* armor) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', armor->mRot.y);
-    PSMTXMultVec(m, &v, &v);
+    RotateVec_unk(v, 'y', armor->mRot.y);
     armor->m6B8 = v * 3.0f;
 }
 static inline void JumpOff_unk(Np131LivingArmor* armor) {
@@ -334,9 +332,7 @@ void Np131LivingArmor::fn_80547468() {
         dir.y = 0.0f;
         if (best < 30.0f) {
             atn::Vector3 front(0.0f, 0.0f, 1.0f);
-            Mtx m;
-            PSMTXRotRad(m, 'y', player->mRot.y);
-            PSMTXMultVec(m, &front, &front);
+            RotateVec_unk(front, 'y', player->mRot.y);
             float dot = PSVECDotProduct(&dir, &front);
             if (dot > (float)cos(0.7853982f)) {
                 if (player->m55C == 6) {

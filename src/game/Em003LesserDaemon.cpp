@@ -1131,9 +1131,7 @@ static inline void FireFan_unk(Em003LesserDaemon* self, const atn::Vector3& hand
     atn::Vector3 d;
     for (int i = 0; i < count; i++) {
         atn::VecAssign_unk(d, dir);
-        Mtx rm;
-        PSMTXRotRad(rm, 'y', 0.7853982f * (((float)i - 0.5f * (float)n) / (0.5f * (float)n)));
-        PSMTXMultVec(rm, &d, &d);
+        RotateVec_unk(d, 'y', 0.7853982f * (((float)i - 0.5f * (float)n) / (0.5f * (float)n)));
         lbl_8087F048->fn_800F8574(self, self->m14D4, &hand, &d, 0, 0, 0, 0.0f, 1.0f);
     }
 }

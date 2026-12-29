@@ -348,9 +348,7 @@ bool ChaserNpc::fn_80182134() {
         atn::Vector3 target = player->mPos + up;
         atn::Vector3 dir = (target - eye).GetNormalize();
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', mRot.y + mLook.mRot.y);
-        PSMTXMultVec(m, &front, &front);
+        RotateVec_unk(front, 'y', mRot.y + mLook.mRot.y);
         float angle = acos(PSVECDotProduct(&front.GetNormalize(), &dir));
         if (angle < 0.5f * angleMax) {
             atn::ColliResult_unk result;

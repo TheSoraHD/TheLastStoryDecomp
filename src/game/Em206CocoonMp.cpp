@@ -686,9 +686,7 @@ void Em206CocoonMp::fn_802BD480() {
         float dist = dir.Length_unk();
         dir.Normalize_unk();
         atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', mRot.y);
-        PSMTXMultVec(m, &fwd, &fwd);
+        RotateVec_unk(fwd, 'y', mRot.y);
         float dot = PSVECDotProduct(&fwd, &dir);
         if (dot >= (float)cos(60.0)) {
             if (dist < 50.0f) {
@@ -857,9 +855,7 @@ void Em206CocoonMp::fn_802BE2A0() {
     if (mMotion.mTracks[0].m08 >= 28.0f && mMotion.mTracks[0].m08 <= 58.0f) {
         float k = mMotion.mTracks[0].m0C * lbl_8087EFA8->m3A4;
         atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', mRot.y);
-        PSMTXMultVec(m, &fwd, &fwd);
+        RotateVec_unk(fwd, 'y', mRot.y);
         float yaw = m152C.ToRotation_unk().y;
         float turn = k * (0.15f * (yaw - mRot.y));
         mRot.y = atn::WrapAngle_unk(mRot.y + turn);

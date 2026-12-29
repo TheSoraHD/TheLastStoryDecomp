@@ -11,6 +11,7 @@
 #include "game/PlayEffect_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "game/VecHelpers_unk.h"
 
 
 
@@ -264,9 +265,7 @@ void Em002_01BlackSkelton::fn_80247FB0() {
             if (m14C8 != 0 && mF54 != 0) {
                 m14B0 = 1;
                 atn::Vector3 pos(0.0f, 0.0f, 5.0f);
-                Mtx m;
-                PSMTXRotRad(m, 'y', m14C8->m78.y);
-                PSMTXMultVec(m, &pos, &pos);
+                RotateVec_unk(pos, 'y', m14C8->m78.y);
                 pos += m14C8->m6C;
                 fn_80170F20(&pos, 0, -1.0f * m14C8->m78.y, -1.0f);
             } else {

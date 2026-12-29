@@ -905,9 +905,7 @@ void Em301LShade::fn_802D4378() {
         }
         CharaTask* target = m1620;
         atn::Vector3 offset(0.0f, 0.0f, 1.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', target->mRot.y);
-        PSMTXMultVec(m, &offset, &offset);
+        RotateVec_unk(offset, 'y', target->mRot.y);
         m153C += offset;
         fn_80232B7C(this, 10);
         Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);

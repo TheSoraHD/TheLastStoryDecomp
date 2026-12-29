@@ -252,9 +252,7 @@ static inline void SetLook_unk(atn::Vector3* p, const atn::Vector3& pos) {
 // inferred: throws the player backwards (name invented)
 static inline void BlowAway_unk(CharaTask* player) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', player->mRot.y);
-    PSMTXMultVec(m, &dir, &dir);
+    RotateVec_unk(dir, 'y', player->mRot.y);
     atn::Vector3 back(-dir.x, -dir.y, -dir.z);
     player->fn_8015E7A0(back, -1, 0);
 }
@@ -586,9 +584,7 @@ void Em101ElderZesya::vf54() {
             m624[1].m04.mCenter.y += 30.0f;
             m624[1].m04.mCenter.y += -10.0f;
             atn::Vector3 off(0.0f, 0.0f, -1.0f);
-            Mtx m;
-            PSMTXRotRad(m, 'y', barrier->m04.mDesc->mRotY_unk);
-            PSMTXMultVec(m, &off, &off);
+            RotateVec_unk(off, 'y', barrier->m04.mDesc->mRotY_unk);
             m624[1].m04.mCenter += off;
             m624[1].m00 = 0;
             if (barrier->m04.mState == 2) {
@@ -980,15 +976,11 @@ void Em101ElderZesya::fn_80259AB4(int index, int state) {
     pos.y += -10.0f;
     atn::Vector3 rot(0.0f, c->mDesc->mRotY_unk, 0.0f);
     atn::Vector3 off(-sChantOffset_unk.x, 0.0f, -sChantOffset_unk.x);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rot.y);
-    PSMTXMultVec(m, &off, &off);
+    RotateVec_unk(off, 'y', rot.y);
     atn::Vector3 pos1 = pos + off;
     atn::Vector3 rot1(0.0f, c->mDesc->mRotY_unk - 1.5707964f, 0.0f);
     atn::Vector3 off2(sChantOffset_unk.x, 0.0f, -sChantOffset_unk.x);
-    Mtx m2;
-    PSMTXRotRad(m2, 'y', rot.y);
-    PSMTXMultVec(m2, &off2, &off2);
+    RotateVec_unk(off2, 'y', rot.y);
     atn::Vector3 pos2 = pos + off2;
     atn::Vector3 rot2(0.0f, 1.5707964f + c->mDesc->mRotY_unk, 0.0f);
     lbl_8087F3C0->fn_80239DAC(c, 0, 1);

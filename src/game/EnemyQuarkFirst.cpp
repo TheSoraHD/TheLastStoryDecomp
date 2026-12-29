@@ -451,9 +451,7 @@ inline int EnemyQuarkFirst::FindJumpPlace_unk() {
     ColliManager_unk* world; // inferred: read before the mask call in the original
     for (int i = 0; i < 8; i++) {
         atn::Vector3 d(0.0f, 0.0f, 12.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', 3.1415927f * (float)((i + 2) % 8) / 4.0f);
-        PSMTXMultVec(m, &d, &d);
+        RotateVec_unk(d, 'y', 3.1415927f * (float)((i + 2) % 8) / 4.0f);
         atn::VecAssign_unk(m14EC, atn::Vector3(target.x + d.x, target.y + d.y, target.z + d.z));
         atn::Vector3 from = target;
         from.y += 3.0f;

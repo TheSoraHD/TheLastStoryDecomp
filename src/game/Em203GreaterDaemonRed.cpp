@@ -1363,9 +1363,7 @@ void Em203GreaterDaemonRed::fn_8029A0A8() {
             mPos -= d * 0.5f;
             mPos.y += 2.5f;
             atn::Vector3 front(0.0f, 0.0f, 1.0f);
-            Mtx m;
-            PSMTXRotRad(m, 'y', mRot.y);
-            PSMTXMultVec(m, &front, &front);
+            RotateVec_unk(front, 'y', mRot.y);
             atn::VecAssign_unk(d, LerpTo_unk(front, d, 0.3f));
             if (frame > 10.0f) {
                 mMotion.mTracks[0].m0C = 0.25f;

@@ -1071,9 +1071,7 @@ void Em316LaserSphere::fn_8031A670(CharaTask* chara) {
     m1528 = line;
     m1538 = sAngle_unk * (float)DodgeSide_unk(this);
     dir = m1528;
-    Mtx m;
-    PSMTXRotRad(m, 'y', m1538);
-    PSMTXMultVec(m, &dir, &dir);
+    RotateVec_unk(dir, 'y', m1538);
     m1504 = mPos;
     atn::VecAssign_unk(m1510, fn_80318648(m14B8) + dir * 25.0f);
     m151C = 0.0f;

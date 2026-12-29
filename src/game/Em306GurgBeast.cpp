@@ -848,9 +848,7 @@ void Em306GurgBeast::fn_802F0F60() {
         atn::Vector3 move(m574.x, 0.0f, m574.z);
         move.Normalize_unk();
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', mRot.y);
-        PSMTXMultVec(m, &front, &front);
+        RotateVec_unk(front, 'y', mRot.y);
         float dot = PSVECDotProduct(&move, &front);
         if (dot < (float)cos(0.7853981852531433)) {
             mMotion.fn_80097C08(0, 0x144, 0.0f, 0, 0, 1, 0.1f);

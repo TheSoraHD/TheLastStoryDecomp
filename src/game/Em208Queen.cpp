@@ -691,9 +691,7 @@ void Em208Queen::fn_802CB1CC() {
         atn::Vector3 dir(1.0f, -3.0f, 1.0f);
         dir.Normalize_unk();
         dir *= 20.0f;
-        Mtx m;
-        PSMTXRotRad(m, 'y', mRot.y);
-        PSMTXMultVec(m, &dir, &dir);
+        RotateVec_unk(dir, 'y', mRot.y);
         atn::Vector3 from = mPos;
         from.y += 3.0f;
         atn::Vector3 to = m14D0->mPos;
@@ -969,9 +967,7 @@ void Em208Queen::fn_802CC834(atn::Vector3 pos, float radius, float angle, int ar
                 d.Normalize_unk();
                 atn::Vector3 front(0.0f, 0.0f, 1.0f);
                 GimmickHitMsg_unk msg;
-                Mtx m;
-                PSMTXRotRad(m, 'y', mRot.y);
-                PSMTXMultVec(m, &front, &front);
+                RotateVec_unk(front, 'y', mRot.y);
                 front.y = 0.0f;
                 if ((float)acos(PSVECDotProduct(&d, &front)) <= 0.5f * angle) {
                     memset(&msg, 0, sizeof(msg));

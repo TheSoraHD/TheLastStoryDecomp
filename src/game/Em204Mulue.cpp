@@ -295,9 +295,7 @@ static inline void Look_unk(Em204Mulue* self) {
     atn::Vector3 t = self->fn_801781B0();
     atn::Vector3 pos = t;
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', self->mRot.y);
-    PSMTXMultVec(m, &dir, &dir);
+    RotateVec_unk(dir, 'y', self->mRot.y);
     fn_805A5078(&pos, &dir, 100, 1.2f * self->m5B0, 3.1415927f);
 }
 // codegen: scales the rotation of the catchpoint matrix (an inline: stack slots of vf10; name invented)
@@ -915,9 +913,7 @@ void Em204Mulue::fn_802A94C8() {
         pos += atn::Vector3(0.0f, 15.0f, 0.0f);
         lbl_8087F048->fn_80108C10(&damage, pos, this, m1644, 0, 0);
         atn::Vector3 dir(0.0f, 0.0f, 10.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', mRot.y);
-        PSMTXMultVec(m, &dir, &dir);
+        RotateVec_unk(dir, 'y', mRot.y);
         atn::Vector3 from(mPos);
         from.y += 3.0f;
         atn::Vector3 to(m1644->mPos);
@@ -1161,9 +1157,7 @@ void Em204Mulue::vfEC() {
         if (motion == 46) {
             if (mMotion.mTracks[0].m08 < 70.0f) {
                 atn::Vector3 v(0.0f, 0.0f, -35.0f / mMotion.fn_80097D7C(0));
-                Mtx m;
-                PSMTXRotRad(m, 'y', mRot.y);
-                PSMTXMultVec(m, &v, &v);
+                RotateVec_unk(v, 'y', mRot.y);
                 mPos += v;
             }
             GameTask* field = lbl_8087F430;

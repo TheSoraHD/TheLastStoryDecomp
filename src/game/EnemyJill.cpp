@@ -422,9 +422,7 @@ int EnemyJill::fn_8032F314() {
     }
     for (i = 0; i < 8; i++) {
         atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', 0.7853982f * (float)i + base);
-        PSMTXMultVec(m, &dir, &dir);
+        RotateVec_unk(dir, 'y', 0.7853982f * (float)i + base);
         if (!(PSVECDotProduct(&dir, &to) > 0.8660254f)) {
             atn::Vector3 from(mPos);
             world = lbl_8087EE98;

@@ -1152,9 +1152,7 @@ void Em203GreaterDaemon::fn_8028CFE0() {
 
 // inferred: rotates `v` around z (name invented)
 static inline void RotateZ_unk(atn::Vector3& v, float angle) {
-    Mtx m;
-    PSMTXRotRad(m, 'z', angle);
-    PSMTXMultVec(m, &v, &v);
+    RotateVec_unk(v, 'z', angle);
 }
 
 // inferred: state 12 (drains Arganan: every AbsorbTime seconds a damage is applied to him and a

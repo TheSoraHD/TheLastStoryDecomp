@@ -483,9 +483,7 @@ struct HomingParam_unk;
 
 // inferred: dash attack in front; the position and the front vector come by value (names invented)
 inline void Em202Spider::Dash_unk(const atn::Vector3& rot, atn::Vector3 pos, atn::Vector3 fwd) {
-    Mtx m;
-    PSMTXRotRad(m, 'y', mRot.y);
-    PSMTXMultVec(m, &fwd, &fwd);
+    RotateVec_unk(fwd, 'y', mRot.y);
     fn_805A5078(&pos, &fwd, 20, m1514->m58, m1514->m50);
     lbl_8087F048->fn_800F8C6C(0, 0, this, m1514, m590, rot.y - mRot.y, 30, -1);
 }
@@ -699,9 +697,7 @@ void Em202Spider::fn_8027FA7C() {
             MtxPtr m = model->GetNodeMtx_unk("hips");
             atn::Vector3 pos = GetNodePos_unk(m);
             atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-            Mtx r;
-            PSMTXRotRad(r, 'y', mRot.y);
-            PSMTXMultVec(r, &dir, &dir);
+            RotateVec_unk(dir, 'y', mRot.y);
             lbl_8087F048->fn_800F8574(this, m1518, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
             break;
         }

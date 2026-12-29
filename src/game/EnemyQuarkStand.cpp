@@ -633,9 +633,7 @@ void EnemyQuarkStand::fn_8034701C(int kind) {
 // inferred: front direction for a rotation around y (name invented)
 inline atn::Vector3 FrontDir_unk(float rotY) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rotY);
-    PSMTXMultVec(m, &dir, &dir);
+    RotateVec_unk(dir, 'y', rotY);
     return dir;
 }
 
@@ -1363,9 +1361,7 @@ void EnemyQuarkStand::fn_8034D450() {
     QuarkWave_unk w;
     for (int i = 0; i < 4; i++) {
         atn::Vector3 v(0.0f, 0.0f, QuarkRand_unk(50.0f, 50.0f));
-        Mtx m;
-        PSMTXRotRad(m, 'y', QuarkRand_unk(-3.1415927f, 6.2831855f));
-        PSMTXMultVec(m, &v, &v);
+        RotateVec_unk(v, 'y', QuarkRand_unk(-3.1415927f, 6.2831855f));
         QuarkCopy_unk(w.m00, mPos + v);
         w.m0C = QuarkRandDelay_unk();
         w.m10 = 0;
@@ -1973,9 +1969,7 @@ void EnemyQuarkStand::fn_8035223C() {
         float step = 0.017453292f * (2.0f * (float)i);
         rot += step;
         rot = atn::WrapAngle_unk(rot);
-        Mtx m;
-        PSMTXRotRad(m, 'y', rot);
-        PSMTXMultVec(m, &off, &off);
+        RotateVec_unk(off, 'y', rot);
         lbl_8087F048->fn_800FAB80(this, m153C, m16EC, &(m16E0 + off), &atn::Vector3(0.0f, rot, 0.0f), 0, 30, -1,
                     -1, 3.0f, 1.0f);
         if (m1CC4 != 0) {

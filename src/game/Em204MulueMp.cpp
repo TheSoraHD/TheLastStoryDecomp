@@ -390,9 +390,7 @@ static inline void Look_unk(Em204MulueMp* self) {
     atn::Vector3 t = self->fn_801781B0();
     atn::Vector3 pos = t;
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', self->mRot.y);
-    PSMTXMultVec(m, &dir, &dir);
+    RotateVec_unk(dir, 'y', self->mRot.y);
     fn_805A5078(&pos, &dir, 100, 1.2f * self->m5B0, 3.1415927f);
 }
 // codegen: case 10, walks back to m15D4 firing stings (an inline: the stack slots of its locals follow the
@@ -796,12 +794,8 @@ void Em204MulueMp::fn_802B596C() {
                 lbl_8087F048->fn_800F8574(this, m1688, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
             } else {
                 atn::Vector3 dir(0.0f, -1.0f, 2.0f);
-                Mtx m1;
-                PSMTXRotRad(m1, 'y', 0.62831855f * m14E0);
-                PSMTXMultVec(m1, &dir, &dir);
-                Mtx m2;
-                PSMTXRotRad(m2, 'x', 0.09424778f * (rand() / 32767.0f) + -0.04712389f);
-                PSMTXMultVec(m2, &dir, &dir);
+                RotateVec_unk(dir, 'y', 0.62831855f * m14E0);
+                RotateVec_unk(dir, 'x', 0.09424778f * (rand() / 32767.0f) + -0.04712389f);
                 dir.Normalize_unk();
                 lbl_8087F048->fn_800F8574(this, m168C, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
             }
@@ -948,12 +942,8 @@ void Em204MulueMp::fn_802B6104() {
                     lbl_8087F048->fn_800F8574(this, m1518 == 1 ? m1690 : m1688, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
                 } else {
                     atn::Vector3 dir(0.0f, -1.0f, 2.0f);
-                    Mtx m1;
-                    PSMTXRotRad(m1, 'y', 0.62831855f * m14E0);
-                    PSMTXMultVec(m1, &dir, &dir);
-                    Mtx m2;
-                    PSMTXRotRad(m2, 'x', 0.09424778f * (rand() / 32767.0f) + -0.04712389f);
-                    PSMTXMultVec(m2, &dir, &dir);
+                    RotateVec_unk(dir, 'y', 0.62831855f * m14E0);
+                    RotateVec_unk(dir, 'x', 0.09424778f * (rand() / 32767.0f) + -0.04712389f);
                     dir.Normalize_unk();
                     lbl_8087F048->fn_800F8574(this, m1518 == 1 ? m1694 : m168C, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
                 }
@@ -988,9 +978,7 @@ void Em204MulueMp::vfEC() {
         m1434 = 55;
         if (mMotion.mTracks[0].m00 == 46 && mMotion.mTracks[0].m08 < 70.0f) {
             atn::Vector3 v(0.0f, 0.0f, -35.0f / mMotion.fn_80097D7C(0));
-            Mtx m;
-            PSMTXRotRad(m, 'y', mRot.y);
-            PSMTXMultVec(m, &v, &v);
+            RotateVec_unk(v, 'y', mRot.y);
             mPos += v;
         }
     }

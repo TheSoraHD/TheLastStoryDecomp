@@ -991,9 +991,7 @@ int Em204BigMulue::fn_802B0D90(atn::Vector3* out) {
         atn::Vector3 dir(0.0f, 0.0f, 300.0f);
         from = mPos;
         from.y += 20.0f;
-        Mtx m;
-        PSMTXRotRad(m, 'y', ang);
-        PSMTXMultVec(m, &dir, &dir);
+        RotateVec_unk(dir, 'y', ang);
         if (lbl_8087EE98->fn_8004D314(&hit, &from, &dir, 0x80000000, 0, 0, s.mRadius) == 0) {
             break;
         }

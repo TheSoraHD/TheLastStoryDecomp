@@ -762,9 +762,7 @@ static inline void SetNormal_unk(atn::Vector3& dst, const atn::Vector3& v) {
 }
 // inferred: turns `v` around y (name invented)
 static inline void EggTurnY_unk(atn::Vector3& v, float rad) {
-    Mtx r;
-    PSMTXRotRad(r, 'y', rad);
-    PSMTXMultVec(r, &v, &v);
+    RotateVec_unk(v, 'y', rad);
 }
 
 // inferred: mode 7: charges for 60 frames (effect m252C), then for 45 frames (effect m2538, sound) and shoots: one

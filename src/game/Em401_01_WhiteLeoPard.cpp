@@ -533,9 +533,7 @@ void Em401_01_WhiteLeoPard::fn_803209E0(const atn::Vector3& target, int arg, flo
     }
     if (m58C == 1 && mMotion.mTracks[0].m08 <= 24.0f) {
         atn::Vector3 push(0.0f, 0.0f, 0.8333333f);
-        Mtx r;
-        PSMTXRotRad(r, 'y', mRot.y);
-        PSMTXMultVec(r, &push, &push);
+        RotateVec_unk(push, 'y', mRot.y);
         move += push;
     }
     int keepRot = 1;
@@ -787,9 +785,7 @@ void Em401_01_WhiteLeoPard::fn_803227A0() {
         m157C = d;
     } else {
         atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-        Mtx r;
-        PSMTXRotRad(r, 'y', mRot.y);
-        PSMTXMultVec(r, &dir, &dir);
+        RotateVec_unk(dir, 'y', mRot.y);
         m157C = dir;
     }
     m157C.y = 0.0f;

@@ -171,4 +171,11 @@ static inline float LerpF_unk(const float& a, const float& b, float t) {
     return (b - a) * t + a;
 }
 
+// inferred: turns `v` around one axis
+static inline void RotateVec_unk(atn::Vector3& v, char axis, float angle) {
+    Mtx m;
+    PSMTXRotRad(m, axis, angle);
+    PSMTXMultVec(m, &v, &v);
+}
+
 #endif

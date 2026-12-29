@@ -21,6 +21,7 @@
 #include "math/Color4f_unk.h"
 #include "game/GameCameraSetMode_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/VecHelpers_unk.h"
 
 static const char* const sSounds[] = {"SE_BTCOM_026", "SE_BTCOM_040"};
 static const char* const sEffect0 = "/effect/ef_sp007a.efp";
@@ -158,9 +159,7 @@ inline void EnemyTrista::ResetCamera_unk() {
 inline void EnemyTrista::FireEvent_unk() {
     const atn::Vector3& rot = mC58.mC4->mRot;
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rot.y);
-    PSMTXMultVec(m, &dir, &dir);
+    RotateVec_unk(dir, 'y', rot.y);
     BattleTask* mgr = lbl_8087F048;
     atn::Vector3 pos = mC58.mC4->mPos + dir;
     mgr->fn_800FB4B0(this, m14F4, mgr->fn_800F8548(), &pos, 0, 30, -1, 1);
@@ -315,9 +314,7 @@ static inline bool IsJump_unk(EnemyTrista* self) {
 // inferred: front direction of the character (name invented)
 static inline atn::Vector3 Front1_unk(CharaTask* self) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', self->mRot.y);
-    PSMTXMultVec(m, &dir, &dir);
+    RotateVec_unk(dir, 'y', self->mRot.y);
     return dir;
 }
 

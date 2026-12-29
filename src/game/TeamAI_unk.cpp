@@ -14,6 +14,7 @@
 #include "sdk/mtx.h"
 #include <stdlib.h>
 #include "game/TargetTest_unk.h"
+#include "game/VecHelpers_unk.h"
 
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
@@ -336,9 +337,7 @@ int TeamAI_unk::fn_805AE7B4() {
 // inferred: direction behind a character (name invented)
 static inline atn::Vector3 Back_unk(const CharaTask* chara) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', chara->mRot.y);
-    PSMTXMultVec(m, &dir, &dir);
+    RotateVec_unk(dir, 'y', chara->mRot.y);
     return atn::Vector3(-dir.x, -dir.y, -dir.z);
 }
 // inferred: sets the HP of the members to `ratio` percent; the ones at 0 are knocked back

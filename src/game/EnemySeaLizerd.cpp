@@ -196,9 +196,7 @@ void EnemySeaLizerd::fn_80354EE4() {
 inline atn::Vector3 GetFrontPos_unk(CharaTask* const& chara) {
     CharaTask* c = chara;
     atn::Vector3 offset(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', c->mRot.y);
-    PSMTXMultVec(m, &offset, &offset);
+    RotateVec_unk(offset, 'y', c->mRot.y);
     return chara->mPos + offset;
 }
 

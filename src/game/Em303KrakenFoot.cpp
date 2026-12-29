@@ -721,9 +721,7 @@ void Em303KrakenFoot::fn_802E470C() {
         }
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
         Mtx r;
-        Mtx m;
-        PSMTXRotRad(m, 'y', mRot.y);
-        PSMTXMultVec(m, &front, &front);
+        RotateVec_unk(front, 'y', mRot.y);
         front.y = 0.0f;
         front.Normalize_unk();
         atn::Vector3 back = MulVec_unk(d.GetNormalize(), RotYMtx_unk(r, 3.1415927f));

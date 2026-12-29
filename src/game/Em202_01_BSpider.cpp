@@ -406,9 +406,7 @@ void Em202_01_BSpider::fn_80271104() {
             atn::Model* model = &mMotion;
             atn::Vector3 pos = GetNodePos_unk(model->GetNodeMtx_unk("hips"));
             atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-            Mtx r;
-            PSMTXRotRad(r, 'y', mRot.y);
-            PSMTXMultVec(r, &dir, &dir);
+            RotateVec_unk(dir, 'y', mRot.y);
             BattleTask* mgr = lbl_8087F048;
             mgr->fn_800F8574(this, fn_80219E6C(0x3F2), &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
         }

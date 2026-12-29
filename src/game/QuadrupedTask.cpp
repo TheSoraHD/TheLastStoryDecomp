@@ -196,9 +196,7 @@ void QuadrupedTask::fn_80566FB4() {
                 if (++mC58.m2B0 > 3) {
                     if (fn_8016F67C()) {
                         atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-                        Mtx m;
-                        PSMTXRotRad(m, 'y', mRot.y);
-                        PSMTXMultVec(m, &dir, &dir);
+                        RotateVec_unk(dir, 'y', mRot.y);
                         vf74(dir);
                     }
                 } else {
@@ -220,9 +218,7 @@ void QuadrupedTask::fn_80566FB4() {
                 atn::Abs_unk(prev.z) < 0.1f) {
                 if (++mC58.m2B0 > 3 && fn_8016F67C()) {
                     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-                    Mtx m;
-                    PSMTXRotRad(m, 'y', mRot.y);
-                    PSMTXMultVec(m, &dir, &dir);
+                    RotateVec_unk(dir, 'y', mRot.y);
                     vf74(dir);
                     mC58.m2B0 = 0;
                 }
@@ -493,9 +489,7 @@ void QuadrupedTask::fn_80567968(const atn::Vector3& target, int arg, float speed
     }
     if (m58C == 1 && mMotion.mTracks[0].m08 <= 24.0f) {
         atn::Vector3 push(0.0f, 0.0f, 0.8333333f);
-        Mtx r;
-        PSMTXRotRad(r, 'y', mRot.y);
-        PSMTXMultVec(r, &push, &push);
+        RotateVec_unk(push, 'y', mRot.y);
         move += push * mStatus.fn_8012DB04();
     }
     int keepRot = 1;

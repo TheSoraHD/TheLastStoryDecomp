@@ -1906,9 +1906,7 @@ void EnemyQuarkSecond::fn_803441AC() {
     for (int i = 0; i < 180; i++) {
         angle += atn::DegToRad_unk(2.0f * (float)i);
         angle = atn::WrapAngle_unk(angle);
-        Mtx m;
-        PSMTXRotRad(m, 'y', angle);
-        PSMTXMultVec(m, &dir, &dir);
+        RotateVec_unk(dir, 'y', angle);
         lbl_8087F048->fn_800FAB80(this, m14D8, m1658, &(m164C + dir), &atn::Vector3(0.0f, angle, 0.0f), 0, 30, -1, -1,
                     3.0f, 1.0f);
         if (m1760 != 0) {

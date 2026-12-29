@@ -127,9 +127,7 @@ void EnemyLizerdBlade::fn_80333C40() {
 // inferred: forward direction of a character (name invented)
 static inline atn::Vector3 GetFront_unk(CharaTask* c) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', c->mRot.y);
-    PSMTXMultVec(m, &v, &v);
+    RotateVec_unk(v, 'y', c->mRot.y);
     return v;
 }
 
