@@ -250,7 +250,6 @@ inline TownPair_unk& TownTreeAt_unk(TownTree_unk* tree, const int& key, TownNode
     return *pair;
 }
 
-extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab CSV)
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" double strtod(const char* s); // inferred: called without the end pointer argument
@@ -275,7 +274,6 @@ static void ReadBlockList_unk(TownTask* town, atn::CsvTab& csv, TownTree_unk* tr
 // inferred: reads the town description (minimap csv already loaded at 0x58)
 void TownTask::fn_805B7B24() {
     atn::CsvTab csv((const char*)GetBinary_unk()->fn_80470580(), GetBinary_unk()->fn_8047059C());
-    csv.fn_8005BCE8(lbl_8087D710);
     do {
         const char* key = csv.fn_8005B9CC();
         if (strcmp(key, "MAPS") == 0) {

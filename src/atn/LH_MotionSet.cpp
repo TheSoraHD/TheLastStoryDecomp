@@ -10,7 +10,6 @@
 #include "atn/Model_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
-extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab CSV)
 
 // inferred: one "MOTION" line of the set file: id given by the callback and motion path
 struct MotionSetLine_unk {
@@ -107,7 +106,6 @@ void LoadMotionSet::fn_80476ED4() {
     int size = (int)m50;
     const char* text = (const char*)m54;
     CsvTab csv(text, size);
-    csv.fn_8005BCE8(lbl_8087D710);
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {

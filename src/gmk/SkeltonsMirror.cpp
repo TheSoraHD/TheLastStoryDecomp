@@ -4,7 +4,6 @@
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
-extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab CSV)
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 #include "math/Color4f_unk.h"
@@ -32,7 +31,6 @@ int SkeltonsMirror::vf1C() {
 void SkeltonsMirror::vf20() {
     char path[256];
     atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
-    csv.fn_8005BCE8(lbl_8087D710);
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -53,7 +51,6 @@ void SkeltonsMirror::vf20() {
 
 void SkeltonsMirror::vf24() {
     atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
-    csv.fn_8005BCE8(lbl_8087D710);
     do {
         csv.fn_8005B9CC();
     } while (csv.fn_8005BBF8() != 0);

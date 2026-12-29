@@ -25,7 +25,7 @@ Event/Puppeteer_CharaTask.cpp:
 	.text       start:0x8000CBD0 end:0x800142C4
 	.rodata     start:0x8072F890 end:0x8072FA00
 	.data       start:0x807759B0 end:0x80775AE0
-	.sdata      start:0x8087D6C8 end:0x8087D6DC
+	.sdata      start:0x8087D6C8 end:0x8087D6E8
 	.sdata2     start:0x80880668 end:0x808806A0
 
 AI/AiUtil_unk.cpp:
@@ -38,6 +38,7 @@ game/AiTarget.cpp:
 	.rodata     start:0x8072FA00 end:0x8072FF50
 	.data       start:0x80775AE0 end:0x80775BE8
 	.bss        start:0x807C66C0 end:0x807C68C0
+	.sdata      start:0x8087D6E8 end:0x8087D6F0
 	.sbss       start:0x8087EE68 end:0x8087EE70
 	.sdata2     start:0x808806B8 end:0x80880760
 
@@ -72,7 +73,7 @@ game/AreaEffConfig.cpp:
 	.text       start:0x80041A80 end:0x8004318C
 	.rodata     start:0x80730C78 end:0x80730D48
 	.data       start:0x807772B0 end:0x80777358
-	.sdata      start:0x8087D6F8 end:0x8087D708
+	.sdata      start:0x8087D6F8 end:0x8087D710
 	.sdata2     start:0x80880830 end:0x80880838
 
 game/ArenaTask.cpp:
@@ -86,6 +87,7 @@ game/Arms.cpp:
 	.text       start:0x80043EAC end:0x800457A4
 	.rodata     start:0x80730E28 end:0x80730F08
 	.data       start:0x807773A8 end:0x807774F0
+	.sdata      start:0x8087D710 end:0x8087D718
 	.sdata2     start:0x80880858 end:0x80880868
 
 game/ArmsCreate_unk.cpp:
@@ -102,7 +104,7 @@ atn/AudioDevice.cpp:
 	.text       start:0x80046220 end:0x8004AD9C
 	.rodata     start:0x80730F38 end:0x80731028
 	.data       start:0x80777520 end:0x80777570
-	.sdata      start:0x8087D718 end:0x8087D720
+	.sdata      start:0x8087D718 end:0x8087D728
 	.sbss       start:0x8087EE80 end:0x8087EE98
 	.sdata2     start:0x80880870 end:0x80880890
 
@@ -145,6 +147,7 @@ atn/ColliCalc_unk.cpp:
 
 atn/Csv_unk.cpp:
 	.text       start:0x8005B3CC end:0x8005C248
+	.sbss       start:0x8087EEA8 end:0x8087EEB0
 
 atn/SinusCurve.cpp:
 	.text       start:0x8005C248 end:0x8005DD60
@@ -156,6 +159,7 @@ atn/DrawHelper.cpp:
 	.text       start:0x8005DD60 end:0x80068DB0
 	.rodata     start:0x80731140 end:0x80731390
 	.data       start:0x807777C0 end:0x80777B08
+	.sdata      start:0x8087D728 end:0x8087D730
 	.sbss       start:0x8087EEB0 end:0x8087EEB8
 	.sdata2     start:0x808809A0 end:0x808809E8
 
@@ -193,6 +197,7 @@ atn/Font_unk.cpp:
 atn/Geometry_unk.cpp:
 	.text       start:0x8006FAB0 end:0x80070E14
 	.rodata     start:0x807316A0 end:0x807316B8
+	.sbss       start:0x8087EED0 end:0x8087EED8
 	.sdata2     start:0x80880A58 end:0x80880A70
 
 atn/GraphicsDevice.cpp:
@@ -287,7 +292,7 @@ atn/ModelDraw_unk.cpp:
 	.text       start:0x8009B93C end:0x8009E1E4
 	.rodata     start:0x80732638 end:0x807326B8
 	.bss        start:0x807C7270 end:0x807C73A0
-	.sdata      start:0x8087D818 end:0x8087D81C
+	.sdata      start:0x8087D818 end:0x8087D820
 	.sbss       start:0x8087EF28 end:0x8087EF40
 	.sdata2     start:0x80880C48 end:0x80880C70
 
@@ -841,7 +846,8 @@ chr/ControlAppear.cpp:
 	.text       start:0x801880D0 end:0x80189634
 	.rodata     start:0x80738C48 end:0x80738EF8
 	.data       start:0x8077CD00 end:0x8077CF80
-	.bss        start:0x807C7B48 end:0x807C7B50
+	.bss        start:0x807C7B48 end:0x807C7B60
+	.sbss       start:0x8087F0B0 end:0x8087F0B8
 	.sdata2     start:0x80881E78 end:0x80881E90
 
 chr/ControlAttackBase.cpp:
@@ -901,7 +907,7 @@ chr/ControlChaseCaught.cpp:
 	.text       start:0x801A77BC end:0x801AAB64
 	.rodata     start:0x8073A4F8 end:0x8073A958
 	.data       start:0x8077F688 end:0x8077FB48
-	.bss        start:0x807C7C18 end:0x807C7C28
+	.bss        start:0x807C7C18 end:0x807C7C40
 	.sbss       start:0x8087F0E0 end:0x8087F0E8
 	.sdata2     start:0x80882230 end:0x80882290
 
@@ -933,6 +939,7 @@ chr/ControlDraggingStart.cpp:
 	.text       start:0x801B2888 end:0x801B2EDC
 	.rodata     start:0x8073AC30 end:0x8073AD30
 	.data       start:0x80780678 end:0x80780818
+	.bss        start:0x807C7C40 end:0x807C7C48
 	.sbss       start:0x8087F0E8 end:0x8087F0F0
 	.sdata2     start:0x80882410 end:0x80882420
 
@@ -946,6 +953,7 @@ chr/ControlGmkCoffinOpening.cpp:
 	.text       start:0x801B409C end:0x801B529C
 	.rodata     start:0x8073AD70 end:0x8073AEE0
 	.data       start:0x80780910 end:0x80780BA0
+	.bss        start:0x807C7C48 end:0x807C7C50
 	.sdata      start:0x8087DA08 end:0x8087DA10
 	.sbss       start:0x8087F0F0 end:0x8087F0F8
 	.sdata2     start:0x80882480 end:0x808824C0
@@ -954,6 +962,7 @@ chr/ControlJumpAt.cpp:
 	.text       start:0x801B529C end:0x801B73F0
 	.rodata     start:0x8073AEE0 end:0x8073B190
 	.data       start:0x80780BA0 end:0x80780ED0
+	.bss        start:0x807C7C50 end:0x807C7C68
 	.sbss       start:0x8087F0F8 end:0x8087F100
 	.sdata2     start:0x808824C0 end:0x808824F0
 
@@ -985,6 +994,7 @@ chr/ControlChant.cpp:
 	.text       start:0x801BC5B8 end:0x801C041C
 	.rodata     start:0x8073B3B4 end:0x8073B5D8
 	.data       start:0x80781708 end:0x807818F0
+	.bss        start:0x807C7C68 end:0x807C7C78
 	.sbss       start:0x8087F100 end:0x8087F108
 	.sdata2     start:0x808825E0 end:0x80882698
 
@@ -992,6 +1002,7 @@ chr/ControlMountle.cpp:
 	.text       start:0x801C041C end:0x801C3414
 	.rodata     start:0x8073B5D8 end:0x8073B718
 	.data       start:0x807818F0 end:0x80781B90
+	.bss        start:0x807C7C78 end:0x807C7C80
 	.sdata      start:0x8087DA10 end:0x8087DA40
 	.sbss       start:0x8087F108 end:0x8087F110
 	.sdata2     start:0x80882698 end:0x80882748
@@ -1011,7 +1022,6 @@ chr/ControlPushedDown.cpp:
 	.text       start:0x801C4738 end:0x801C6F90
 	.rodata     start:0x8073B778 end:0x8073B810
 	.data       start:0x80781D58 end:0x80781ED0
-	.bss        start:0x807C7C28 end:0x807C7C30
 	.sdata      start:0x8087DA40 end:0x8087DA48
 	.sdata2     start:0x808827A8 end:0x80882838
 
@@ -1400,6 +1410,7 @@ db/MapLink_unk.cpp:
 	.text       start:0x802150F0 end:0x80216AFC
 	.ctors      start:0x8072D304 end:0x8072D308
 	.rodata     start:0x8073FB28 end:0x8073FB80
+	.data       start:0x807830B8 end:0x807830C0
 	.bss        start:0x807C7FB0 end:0x807C7FF8
 	.sdata      start:0x8087DB80 end:0x8087DB90
 	.sbss       start:0x8087F258 end:0x8087F270
@@ -2058,7 +2069,7 @@ game/GameTask.cpp:
 	.rodata     start:0x8074DBC0 end:0x8074DDF8
 	.data       start:0x8078A070 end:0x8078A4B8
 	.bss        start:0x807C8458 end:0x807C84F0
-	.sdata      start:0x8087DCD0 end:0x8087DCE0
+	.sdata      start:0x8087DCC8 end:0x8087DCE0
 	.sbss       start:0x8087F430 end:0x8087F440
 	.sdata2     start:0x80885708 end:0x808857F8
 
@@ -3551,7 +3562,7 @@ atn/THPPlayer_unk.cpp:
 	.text       start:0x805B55A8 end:0x805B6C5C
 	.rodata     start:0x80763DD8 end:0x80763DE8
 	.data       start:0x807977C8 end:0x807978C8
-	.bss        start:0x807C9AA0 end:0x807C9F80
+	.bss        start:0x807C9AA0 end:0x807C9F80 align:32
 	.sbss       start:0x8087FA08 end:0x8087FA20
 	.sdata2     start:0x808883D8 end:0x808883E0
 
@@ -3795,7 +3806,7 @@ smg2/src/RVL_SDK/thp/THPDec.c:
 	.data       start:0x8079BCC8 end:0x8079BD10
 	.bss        start:0x807CAE00 end:0x807CAF50
 	.sdata      start:0x8087E718 end:0x8087E720
-	.sbss       start:0x8087FA40 end:0x8087FB68
+	.sbss       start:0x8087FA40 end:0x8087FB68 align:32
 	.sdata2     start:0x808884C8 end:0x808884E8
 
 smg2/src/RVL_SDK/thp/THPAudio.c:

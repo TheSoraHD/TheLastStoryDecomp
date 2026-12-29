@@ -214,6 +214,11 @@ void fn_8009E448(DrawEntry_unk* entry, DrawNode_unk* root);
 }
 
 static float sFogStart_unk = 0.8f; // inferred: start of the fog (ratio of its distance)
+// inferred: default m38 of a draw command (also in atn/RenderSystem_unk.cpp); zero inside .sdata in the original
+#pragma push
+#pragma explicit_zero_data on
+extern "C" float lbl_8087D81C = 0.0f;
+#pragma pop
 // inferred: explicitly zero-initialised (they come before the guards of fn_8009D1A4 in .sbss)
 static unsigned char sShadowRecv_unk = 0; // inferred: shadow receiver
 static unsigned char sSecondPass_unk = 0; // inferred: second pass of the transparent parts

@@ -18,7 +18,6 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
-extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab CSV)
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: hash of a name (as atn/MapModelCache_unk.h)
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
@@ -68,7 +67,6 @@ static inline int ParseAxis_unk(const char* axis) {
 static void LoadSwing_unk(const char* data, int size, gmk::SwingParam_unk* params, int* nodes,
                           atn::EfpFile* efp) {
     atn::CsvTab csv(data, size);
-    csv.fn_8005BCE8(lbl_8087D710);
     gmk::SwingParam_unk* param = params;
     int count = 0;
     do {
@@ -381,7 +379,6 @@ void SwingObject::vf14() {
 
 void SwingObject::vf20() {
     atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
-    csv.fn_8005BCE8(lbl_8087D710);
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] != ';' && strcmp(field, "MODEL") == 0) {
