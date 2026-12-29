@@ -516,7 +516,7 @@ void Em314Ivy::vf108() {
         }
         if (m14E4 == 0 && mC58.mC4 != 0) {
             atn::Vector3 d = mC58.mC4->mPos - mPos;
-            if (!((float)__fabs(d.LengthSq_unk()) < 1.1920929e-7f)) {
+            if (!(atn::Abs_unk(d.LengthSq_unk()) < 1.1920929e-7f)) {
                 d.Normalize_unk();
             }
             rot = d.ToRotation_unk();

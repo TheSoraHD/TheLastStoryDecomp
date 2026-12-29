@@ -110,7 +110,7 @@ inline void ChaserGuard::SwingHead_unk(const GameConfig4DC_unk* param) {
     atn::Vector3 off(0.0f, m1500 * param->mScanRate, 0.0f);
     atn::Vector3 rot = mLook.mRot + off;
     mLook.fn_80129954(rot, 0.3f);
-    if ((float)__fabs(rot.y) > mLook.mLimit.y) {
+    if (atn::Abs_unk(rot.y) > mLook.mLimit.y) {
         m1500 *= -1.0f;
     }
 }

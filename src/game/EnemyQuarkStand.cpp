@@ -640,7 +640,7 @@ inline void EnemyQuarkStand::TurnTo_unk(float rate) {
     float diff = atn::WrapAngle_unk(y - mRot.y);
     float step = 12.0f * rate;
     float abs = diff < 0.0f ? -diff : diff;
-    step = 0.017453292f * step;
+    step = atn::DegToRad_unk(step);
     if (abs <= step) {
         mMotion.fn_80097CCC(1, 0.0f);
         mRot.y = y;
@@ -1436,7 +1436,7 @@ void EnemyQuarkStand::fn_8034DE90() {
         camera.mTarget = target;
         float fov = curve->fn_805BF204(mMotion.mTracks[0].m08, 0);
         float aspect = camera.mAspect;
-        camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * (0.017453292f * fov)) / aspect);
+        camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * atn::DegToRad_unk(fov)) / aspect);
         camera.fn_8004B378();
         fn_8008B964()->SetCamera_unk(camera);
         if (done != 0 || FrameOf_unk(&mMotion, 0) >= EndOf_unk(curve)) {
@@ -1916,7 +1916,7 @@ void EnemyQuarkStand::fn_8035223C() {
     atn::Vector3 off(0.0f, 0.0f, m16DC);
     float rot = mRot.y;
     for (int i = 0; i < 180; i++) {
-        float step = 0.017453292f * (2.0f * (float)i);
+        float step = atn::DegToRad_unk(2.0f * (float)i);
         rot += step;
         rot = atn::WrapAngle_unk(rot);
         RotateVec_unk(off, 'y', rot);

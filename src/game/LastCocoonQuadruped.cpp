@@ -833,7 +833,7 @@ void LastCocoonQuadruped::fn_804635B4() {
 
 void LastCocoonQuadruped::fn_80463610() {
     if (mMotion.mTracks[0].m00 == 0x14A) {
-        if ((float)__fabs(mMotion.mTracks[0].m08 - 3.0f) < 1.1920929e-7f) {
+        if (atn::Abs_unk(mMotion.mTracks[0].m08 - 3.0f) < 1.1920929e-7f) {
             ShakeCamera_unk(lbl_8087F430, 60, 0.3f, 0.3f);
         }
         float frame = mMotion.mTracks[0].m08;
@@ -844,7 +844,7 @@ void LastCocoonQuadruped::fn_80463610() {
         }
     } else {
         float frame = mMotion.mTracks[0].m08;
-        if ((float)__fabs(frame - 50.0f) < 1.1920929e-7f) {
+        if (atn::Abs_unk(frame - 50.0f) < 1.1920929e-7f) {
             lbl_8087F430->fn_80370AE4(0x5B, 1);
         } else if (frame >= mMotion.fn_80097D7C(0)) {
             mFlag25 = 1;
@@ -887,8 +887,8 @@ void LastCocoonQuadruped::fn_804638A4() {
             atn::Vector3 d0 = target->mPos - mPos;
             atn::Vector3 rot = d0.GetNormalize().ToRotation_unk();
             float d = WrapDeg_unk(57.295776f * (rot.y - mRot.y));
-            if ((float)__fabs(d) > atn::DegToRad_unk(2.0f)) {
-                d = d / (float)__fabs(d) * atn::DegToRad_unk(2.0f);
+            if (atn::Abs_unk(d) > atn::DegToRad_unk(2.0f)) {
+                d = d / atn::Abs_unk(d) * atn::DegToRad_unk(2.0f);
             }
             mRot.y += d;
         }
@@ -1236,7 +1236,7 @@ void LastCocoonQuadruped::fn_804666D8() {
 }
 
 void LastCocoonQuadruped::fn_80466868() {
-    if ((float)__fabs(mMotion.mTracks[0].m08 - 3.0f) < 1.1920929e-7f) {
+    if (atn::Abs_unk(mMotion.mTracks[0].m08 - 3.0f) < 1.1920929e-7f) {
         ShakeCamera_unk(lbl_8087F430, 60, 0.3f, 0.3f);
     }
     float frame = mMotion.mTracks[0].m08;

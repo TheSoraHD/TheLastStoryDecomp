@@ -383,11 +383,11 @@ void Em206EggMonster::fn_802C1FEC() {
         larm = body;
     } else {
         if (m15F4 != 0) {
-            body = 0.6f * MIN(1.0f, 0.5f * (float)Sin_unk(0.017453292f * (16.0f * m15FC)) + 0.5f) + 0.2f;
+            body = 0.6f * MIN(1.0f, 0.5f * (float)Sin_unk(atn::DegToRad_unk(16.0f * m15FC)) + 0.5f) + 0.2f;
             rarm = body;
             larm = body;
         } else {
-            body = 0.6f * MIN(1.0f, 0.5f * (float)Sin_unk(0.017453292f * (4.0f * m15FC)) + 0.5f) + 0.2f;
+            body = 0.6f * MIN(1.0f, 0.5f * (float)Sin_unk(atn::DegToRad_unk(4.0f * m15FC)) + 0.5f) + 0.2f;
             rarm = body;
             larm = body;
         }

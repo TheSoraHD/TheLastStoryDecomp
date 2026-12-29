@@ -1177,7 +1177,7 @@ int AIManager::fn_80018D5C(const atn::Vector3* pos, float dir, int group, int ar
         atn::Vector3 front;
         front = atn::Vector3(0.0f, 0.0f, 1.0f);
         PSMTXMultVec(rot, &front, &front);
-        float limit = cos(0.017453292f * (0.5f * range));
+        float limit = cos(atn::DegToRad_unk(0.5f * range));
         int sum = 0;
         for (int i = 1; i <= scene->m74; i++) {
             gs::MovePoint& p = scene->m98[i - 1];
@@ -1264,7 +1264,7 @@ int AIManager::fn_80019254(int point, const atn::Vector3* pos, int group, int ar
         atn::Vector3 front;
         front = atn::Vector3(0.0f, 0.0f, 1.0f);
         PSMTXMultVec(rot, &front, &front);
-        float limit = cos(0.017453292f * (0.5f * range));
+        float limit = cos(atn::DegToRad_unk(0.5f * range));
         int sum = 0;
         for (int i = 1; i <= scene->m74; i++) {
             gs::MovePoint& p = scene->m98[i - 1];
@@ -1350,7 +1350,7 @@ static unsigned int sHideVisited_unk[0x80];
 
 // inferred: normalizes unless the vector is (almost) zero; name invented (as in game/Em006DarkMaster.cpp)
 static inline void SafeNormalize_unk(atn::Vector3* v) {
-    if (!((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f)) {
+    if (!(atn::Abs_unk(PSVECSquareMag(v)) < 1.1920929e-7f)) {
         PSVECNormalize(v, v);
     }
 }
@@ -1362,7 +1362,7 @@ static inline int GroupOf_unk(const CharaTask* c) {
 
 // inferred: cosine of an angle in degrees (name invented)
 static inline float CosDeg_unk(float angle) {
-    return cos(0.017453292f * angle);
+    return cos(atn::DegToRad_unk(angle));
 }
 
 // inferred: nearest hide point for `chara` in the cone `dir`/`angle` that hides it from its target (mC58.mC4;
@@ -1392,7 +1392,7 @@ int AIManager::fn_800197A4(atn::Vector3* out, int* kind, CharaTask* chara, const
     float limit = CosDeg_unk(angle);
     atn::Vector3 away = enemy - self;
     float enemyDist = away.LengthSq_unk();
-    if (!((float)__fabs(enemyDist) < 1.1920929e-7f)) {
+    if (!(atn::Abs_unk(enemyDist) < 1.1920929e-7f)) {
         away.Normalize_unk();
     }
     memset(sHideVisited_unk, 0, sizeof(sHideVisited_unk));
@@ -1404,7 +1404,7 @@ int AIManager::fn_800197A4(atn::Vector3* out, int* kind, CharaTask* chara, const
         if (chara->mFlag31 && link->mFrom + 1 == chara->mC38 && link->mTo + 1 == chara->mC3C) {
             continue;
         }
-        if ((float)__fabs(link->mMid.y - self.y) > 15.0f) {
+        if (atn::Abs_unk(link->mMid.y - self.y) > 15.0f) {
             continue;
         }
         gs::HidePoint* points[2];

@@ -808,7 +808,7 @@ void LastCocoonEgg::fn_804562E4() {
                 HitInfo_unk* data = fn_80219E6C(0x5AC);
                 for (int j = 0; j < data->m48; j++) {
                     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-                    float spread = 0.017453292f * mStatus.mParamB.m2C;
+                    float spread = atn::DegToRad_unk(mStatus.mParamB.m2C);
                     Mtx ry;
                     PSMTXRotRad(ry, 'y', spread * ((float)(rand() % 1001) / 1000.0f));
                     PSMTXMultVec(ry, &dir, &dir);
@@ -1037,7 +1037,7 @@ void LastCocoonEgg::fn_80457E98() {
             m14E8 = 0;
             m14E4 = 0;
         }
-        if ((float)__fabs(m14EC.mTracks[0].m08 - 24.0f) < 1.1920929e-7f && m1908 != 0) {
+        if (atn::Abs_unk(m14EC.mTracks[0].m08 - 24.0f) < 1.1920929e-7f && m1908 != 0) {
             float power = m2A48;
             atn::Vector3 dir;
             atn::Vector3 v(0.0f, 0.0f, 1.0f);

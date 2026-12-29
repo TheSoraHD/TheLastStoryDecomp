@@ -120,7 +120,7 @@ int Em308ParmCrab::vf0C() {
                         m1534 = 179.0f;
                     }
                 } else if (strcmp(key, "NeedleTheta") == 0) {
-                    m14F8 = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+                    m14F8 = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
                 } else if (strcmp(key, "BuildUpTime") == 0) {
                     m1574 = atoi(csv.fn_8005B9CC());
                 } else if (strcmp(key, "RecoverInterval") == 0) {

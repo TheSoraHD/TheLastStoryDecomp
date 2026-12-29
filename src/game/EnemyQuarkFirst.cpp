@@ -299,7 +299,7 @@ bool QuarkTurn_unk(EnemyQuarkFirst* self, float rate, float limit) {
         float diff = atn::WrapAngle_unk(y - self->mRot.y);
         self->mRot.y = y;
         atn::WrapAngle_unk(self->mRot.y);
-        if ((float)__fabs(57.295776f * diff) >= limit) {
+        if (atn::Abs_unk(57.295776f * diff) >= limit) {
             return true;
         }
     }

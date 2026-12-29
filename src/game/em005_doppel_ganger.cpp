@@ -232,7 +232,7 @@ static inline void Shoot_unk(Em005DoppelGanger* self) {
         self->ResetStep_unk();
         self->m58C = 0;
         self->fn_8016E970(3);
-    } else if ((float)__fabs(self->mMotion.mTracks[0].m08 - 58.0f) < 1.1920929e-7f) {
+    } else if (atn::Abs_unk(self->mMotion.mTracks[0].m08 - 58.0f) < 1.1920929e-7f) {
         HitInfo_unk* data = fn_80219E6C(0x6D6);
         atn::Vector3 pos = self->mPos;
         CopyRobotTask* robot = self->m14FC;
@@ -774,12 +774,12 @@ void Em005DoppelGanger::fn_802531F4() {
     if (m55C == 6) {
         Move_unk();
         if (m560 == 126) {
-            if ((float)__fabs(mMotion.mTracks[0].m08 - 43.0f) < 1.1920929e-7f) {
+            if (atn::Abs_unk(mMotion.mTracks[0].m08 - 43.0f) < 1.1920929e-7f) {
                 atn::EffectManager* mgr = lbl_8087F3C0;
                 PlayEffect_unk(mgr, &m14C8, &mMotion);
                 fn_800C344C("SE_EM005_010_1", &mPos, 0, -1, 1.0f);
             }
-            if ((float)__fabs(mMotion.mTracks[0].m08 - 55.0f) < 1.1920929e-7f) {
+            if (atn::Abs_unk(mMotion.mTracks[0].m08 - 55.0f) < 1.1920929e-7f) {
                 if (m152C != 0) {
                     mPos = m152C->mPos;
                 }
@@ -821,11 +821,11 @@ void Em005DoppelGanger::vfF0() {
         return;
     }
     m1434 = 30;
-    if ((float)__fabs(mMotion.mTracks[0].m08 - 40.0f) < 1.1920929e-7f) {
+    if (atn::Abs_unk(mMotion.mTracks[0].m08 - 40.0f) < 1.1920929e-7f) {
         PlayEffect_unk(&m14C8, &mMotion);
         fn_800C344C("SE_EM005_010_1", &mPos, 0, -1, 1.0f);
     }
-    if ((float)__fabs(mMotion.mTracks[0].m08 - 50.0f) < 1.1920929e-7f) {
+    if (atn::Abs_unk(mMotion.mTracks[0].m08 - 50.0f) < 1.1920929e-7f) {
         m14BC = 3;
         fn_8016E4C4(IsHiddenPhase_unk());
     }

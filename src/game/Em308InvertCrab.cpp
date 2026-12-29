@@ -109,7 +109,7 @@ int Em308InvertCrab::vf0C() {
                         m152C = 179.0f;
                     }
                 } else if (strcmp(key, "NeedleTheta") == 0) {
-                    m14F0 = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+                    m14F0 = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
                 } else if (strcmp(key, "TackleID") == 0) {
                     m1528 = fn_80219E6C(atoi(csv.fn_8005B9CC()));
                 } else if (strcmp(key, "NeedleID") == 0) {

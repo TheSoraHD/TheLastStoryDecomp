@@ -757,7 +757,7 @@ void Em206CocoonMp::fn_802BDA04() {
     }
     case 6:
     case 7: {
-        float fast = MIN(1.0f, 0.5f * (float)sin(0.017453292f * (16.0f * (float)m14EC)) + 0.5f);
+        float fast = MIN(1.0f, 0.5f * (float)sin(atn::DegToRad_unk(16.0f * (float)m14EC)) + 0.5f);
         body = 0.6f * fast + 0.2f;
         arm = body;
         leg = body;

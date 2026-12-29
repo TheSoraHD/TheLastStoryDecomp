@@ -525,7 +525,7 @@ void Em101LittleZesya::fn_8025EAE4() {
             angle = 360.0f / lbl_8087F8A0->mCount * i;
             atn::Vector3 dir(6.0f, 0.0f, 3.0f);
             Mtx rz;
-            PSMTXRotRad(rz, 'z', 0.017453292f * angle);
+            PSMTXRotRad(rz, 'z', atn::DegToRad_unk(angle));
             PSMTXMultVec(rz, &dir, &dir);
             atn::Matrix3x4 r;
             SetRotZYX_unk(r, mRot);

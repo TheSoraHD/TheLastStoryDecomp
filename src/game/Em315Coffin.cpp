@@ -150,7 +150,7 @@ void Em315Coffin::vf10() {
     }
     if (m58C != 9) {
         mRot.x *= 0.8f;
-        if ((float)__fabs(mRot.x) < 0.03141593f) {
+        if (atn::Abs_unk(mRot.x) < 0.03141593f) {
             mRot.x = 0.0f;
         }
     }
@@ -663,7 +663,7 @@ void Em315Coffin::fn_80315964() {
     atn::Vector3 to = mC58.mC4->mColli.mCapsule.mEnd;
     atn::Vector3 dir = to - from;
     float len = dir.Length_unk();
-    if (!((float)__fabs(len) < 1.1920929e-7f)) {
+    if (!(atn::Abs_unk(len) < 1.1920929e-7f)) {
         dir.Normalize_unk();
     }
     fn_80232B7C(this, 0);

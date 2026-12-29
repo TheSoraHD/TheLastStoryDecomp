@@ -334,7 +334,7 @@ void Em202MothersSpider::vf3C(HitMsg_unk* msg, int) {
         }
     }
     float len = msg->m10.LengthSq_unk();
-    if (!((float)__fabs(len) < 1.1920929e-7f) && len >= 25.0f) {
+    if (!(atn::Abs_unk(len) < 1.1920929e-7f) && len >= 25.0f) {
         msg->m10.Normalize_unk();
         msg->m10 *= 4.9f;
     }

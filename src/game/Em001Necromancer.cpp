@@ -299,7 +299,7 @@ void Em001Necromancer::vf10() {
         case 8: {
             float frame = mMotion.mTracks[0].m08;
             m638 = m1520[m152C];
-            if ((float)__fabs(frame - 30.0f) < 1.1920929e-7f) {
+            if (atn::Abs_unk(frame - 30.0f) < 1.1920929e-7f) {
                 fn_8059B66C(lbl_8087F9E8, m638, this, 0, &m1534, &mRot, boost::function<void(SkillEffect*)>(),
                             1.0f);
                 if (m152C == 1) {

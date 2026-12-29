@@ -240,7 +240,7 @@ void Em309GhoulSimple::vf40(HitMsg_unk* msg) {
     if (msg->mData != 0 && msg->mData->mId == 0xCB) {
         atn::Vector3 dir = msg->m10;
         dir.y = 0.0f;
-        if (!((float)__fabs(dir.LengthSq_unk()) < 1.1920929e-7f)) {
+        if (!(atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f)) {
             dir.Normalize_unk();
             mRot = dir.ToRotation_unk();
             mRot.y += 3.1415927f;

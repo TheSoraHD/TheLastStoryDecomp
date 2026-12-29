@@ -185,7 +185,7 @@ void Em101LittleZesyaSecond::vf10() {
             break;
         case 7: {
             float frame = mMotion.mTracks[0].m08;
-            if ((float)__fabs(frame - 24.0f) < 1.1920929e-7f) {
+            if (atn::Abs_unk(frame - 24.0f) < 1.1920929e-7f) {
                 lbl_8087F048->fn_800FAB80(this, fn_80219E6C(0x5E9), m590, &mPos, &mRot, 0, 30, -1, -1, 0.0f,
                             1.0f);
             } else if (frame >= mMotion.fn_80097D7C(0)) {

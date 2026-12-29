@@ -260,7 +260,7 @@ static inline bool HasTimer_unk(const Em301LShade* e) {
 // inferred: turns `rot` towards `target` by at most `step` (name invented)
 static inline void TurnY_unk(float& rot, const float& target, float step) {
     float d = atn::WrapAngle_unk(target - rot);
-    if ((float)__fabs(d) > step) {
+    if (atn::Abs_unk(d) > step) {
         if (d < 0.0f) {
             rot -= step;
         } else {

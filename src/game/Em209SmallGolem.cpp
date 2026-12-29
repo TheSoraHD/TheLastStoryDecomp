@@ -185,7 +185,7 @@ void Em209SmallGolem::vf10() {
             if (frame >= mMotion.fn_80097D7C(0)) {
                 SetState_unk(0);
             }
-            if ((float)__fabs(mMotion.mTracks[0].m08 - 28.0f) < 1.1920929e-7f) {
+            if (atn::Abs_unk(mMotion.mTracks[0].m08 - 28.0f) < 1.1920929e-7f) {
                 GolemThrow_unk(this, "rightwepoint");
             }
         } else if (m58C == 2) {
@@ -202,7 +202,7 @@ void Em209SmallGolem::vf10() {
                 if (frame >= mMotion.fn_80097D7C(0)) {
                     SetState_unk(0);
                 }
-                if ((float)__fabs(mMotion.mTracks[0].m08 - 28.0f) < 1.1920929e-7f) {
+                if (atn::Abs_unk(mMotion.mTracks[0].m08 - 28.0f) < 1.1920929e-7f) {
                     GolemThrow_unk(this, "rightwepoint");
                 }
             }

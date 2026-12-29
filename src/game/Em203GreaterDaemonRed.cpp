@@ -1560,7 +1560,7 @@ void Em203GreaterDaemonRed::fn_8029BE7C() {
         PSMTXRotRad(ry, 'y', 1.5707964f);
         PSMTXMultVec(ry, &dir, &dir);
         Mtx rz;
-        PSMTXRotRad(rz, 'z', 0.017453292f * (step * (float)i));
+        PSMTXRotRad(rz, 'z', atn::DegToRad_unk(step * (float)i));
         PSMTXMultVec(rz, &dir, &dir);
         atn::Matrix3x4 turn2 = fn_800109E0(mRot);
         PSMTXMultVec(turn2.m, &dir, &dir);
@@ -1578,7 +1578,7 @@ void Em203GreaterDaemonRed::fn_8029BE7C() {
         param.mAccel = 0.3f;
         param.mMaxSpeed = m1674;
         param.mTime = (float)m14D4[m14C8]->m5C;
-        param.mTurn = 0.017453292f * m1678;
+        param.mTurn = atn::DegToRad_unk(m1678);
         lbl_8087F048->fn_800F8574(this, m14D4[m14C8], &pos, &dir, &param, 0x504, 0, 0.0f, 1.0f);
         i++;
     }

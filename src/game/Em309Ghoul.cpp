@@ -1027,7 +1027,7 @@ void Em309Ghoul::vfEC() {
     camera.mTarget = target;
     float fov = curve->fn_805BF204(m1688, 0);
     float aspect = camera.mAspect;
-    camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * (0.017453292f * fov)) / aspect);
+    camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * atn::DegToRad_unk(fov)) / aspect);
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
     atn::Vector3 roll;
     curve->fn_805BF410(m1688, &roll.x, 4, 5, 6);
@@ -1074,12 +1074,12 @@ void Em309Ghoul::fn_80301DDC() {
             atn::Vector3 a(0.0f, 0.0f, m16AC);
             MakeRotZYX_unk(&ma, mRot);
             PSMTXMultVec(ma.m, &a, &a);
-            PSMTXRotRad(ra, 'y', 0.017453292f * (-m16A4 / 2.0f));
+            PSMTXRotRad(ra, 'y', atn::DegToRad_unk(-m16A4 / 2.0f));
             PSMTXMultVec(ra, &a, &a);
             atn::Vector3 b(0.0f, 0.0f, m16AC);
             MakeRotZYX_unk(&mb, mRot);
             PSMTXMultVec(mb.m, &b, &b);
-            PSMTXRotRad(rb, 'y', 0.017453292f * (m16A4 / 2.0f));
+            PSMTXRotRad(rb, 'y', atn::DegToRad_unk(m16A4 / 2.0f));
             PSMTXMultVec(rb, &b, &b);
             lbl_8087EEB0->fn_80063764(mPos, a + mPos, 100.0f, ColorU32_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)));
             lbl_8087EEB0->fn_80063764(mPos, b + mPos, 100.0f, ColorU32_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)));
