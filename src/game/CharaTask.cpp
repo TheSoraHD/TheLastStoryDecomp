@@ -3908,9 +3908,7 @@ void CharaTask::fn_80145334() {
             if (PSVECDotProduct(&dir.GetNormalize(), &fn_8014052C()) > 0.5f) {
                 atn::ColliResult_unk result;
                 unsigned int mask = fn_80179D44() | 0x80000000;
-                atn::Sphere sphere;
-                sphere.mCenter = m614.mCenter;
-                sphere.mRadius = m614.mRadius;
+                atn::Sphere sphere = m614;
                 __SetSum_unk(sphere.mCenter, mPos, m5A4);
                 if (mStatus.mParamB.fn_801404E0(0x40)) {
                     sphere.mCenter.y -= sphere.mRadius;
@@ -10586,9 +10584,7 @@ int CharaTask::fn_80176428(int index) {
 
 // inferred: collision sphere of the character at `pos` (inlined in fn_8013CB68)
 atn::Sphere CharaTask::fn_80176548(const atn::Vector3& pos) {
-    atn::Sphere sphere;
-    sphere.mCenter = m614.mCenter;
-    sphere.mRadius = m614.mRadius;
+    atn::Sphere sphere = m614;
     sphere.mCenter = pos + m5A4;
     if (mStatus.mParamB.fn_801404E0(0x40)) {
         sphere.mCenter.y -= sphere.mRadius;

@@ -662,9 +662,7 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& target, float move, float 
     }
     atn::ColliResult_unk result;
     atn::Vector3 oldPos = pos;
-    atn::Sphere sphere;
-    sphere.mCenter = m614.mCenter;
-    sphere.mRadius = m614.mRadius;
+    atn::Sphere sphere = m614;
     unsigned int mask = 0x80000000;
     mask |= fn_80179D44();
     lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, mask, &mColli, 0, sphere.mRadius);

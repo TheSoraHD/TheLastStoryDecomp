@@ -780,8 +780,7 @@ void Em310Gargoyle::vf20() {
 // inferred: one damage sphere on the collision sphere
 void Em310Gargoyle::vf50() {
     Item14_unk item;
-    item.m04.mCenter = m614.mCenter;
-    item.m04.mRadius = m614.mRadius;
+    item.m04 = m614;
     m624.push_back(item);
     mFlagB29 = 0;
 }
@@ -790,8 +789,7 @@ void Em310Gargoyle::vf50() {
 void Em310Gargoyle::vf54() {
     if (m624.size() != 0) {
         Item14_unk* item = m624.mData;
-        item->m04.mCenter = m614.mCenter;
-        item->m04.mRadius = m614.mRadius;
+        item->m04 = m614;
     }
 }
 

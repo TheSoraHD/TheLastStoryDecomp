@@ -412,14 +412,10 @@ void Em204BigMulue::fn_802AE954() {
         if (g->m50 == 1 && g->vf5C() != 0) {
             atn::ColliSphere* colli = (atn::ColliSphere*)g->vf50();
             if (colli != 0) {
-                atn::Sphere s;
-                s.mCenter = colli->mSphere.mCenter;
-                s.mRadius = colli->mSphere.mRadius;
+                atn::Sphere s = colli->mSphere;
                 int hit = 0;
                 for (unsigned int i = 0; i < m1A34.size(); i++) {
-                    atn::Sphere c;
-                    c.mCenter = m624[i].m04.mCenter;
-                    c.mRadius = m624[i].m04.mRadius;
+                    atn::Sphere c = m624[i].m04;
                     if (fn_80051A88(&s, &c)) {
                         hit = 1;
                         break;

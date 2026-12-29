@@ -1410,8 +1410,7 @@ void GameEventScript::CharaMarkers_unk(Manager* manager, atn::SimpleArray<gs::Np
 // ground below (the same block in four functions; name invented)
 static inline PlayerTask* LeaderSphere_unk(atn::Sphere& sphere) {
     PlayerTask* leader = lbl_8087F8A0->mHead;
-    sphere.mCenter = leader->m614.mCenter;
-    sphere.mRadius = leader->m614.mRadius;
+    sphere = leader->m614;
     if (leader->m55C == 6 && leader->m560 == 11) {
         atn::ColliResult_unk result;
         atn::Vector3 to = sphere.mCenter + atn::Vector3(0.0f, -100.0f, 0.0f);
@@ -1980,8 +1979,7 @@ void GameEventScript::fn_8039AF50() {
 void GameEventScript::fn_8039B2BC() {
     atn::Sphere own;
     PlayerTask* leader = Leader_unk();
-    own.mCenter = leader->m614.mCenter;
-    own.mRadius = leader->m614.mRadius;
+    own = leader->m614;
     atn::Sphere near;
     near.mCenter = leader->m614.mCenter;
     near.mRadius = 150.0f;
@@ -2369,8 +2367,7 @@ inline bool& GameEventScript::Done_unk(const int& key) {
 void GameEventScript::fn_8039B7B0() {
     atn::Sphere own;
     PlayerTask* leader = Leader_unk();
-    own.mCenter = leader->m614.mCenter;
-    own.mRadius = leader->m614.mRadius;
+    own = leader->m614;
     atn::Sphere near;
     near.mCenter = leader->m614.mCenter;
     near.mRadius = 150.0f;
