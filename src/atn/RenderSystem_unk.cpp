@@ -206,10 +206,10 @@ void atn::RenderManager::fn_800BC618(GXTexObj* texture, int offset) {
     for (unsigned int i = 0; i < 0x10000; ++i) {
         int value = (int)i + offset;
         value = ClampU16_unk(value);
-        unsigned int index0 = ((unsigned int)value & 3) << 2;
-        unsigned int index1 = (((unsigned int)value >> 2) & 0x3F) << 10;
-        unsigned int index2 = (((unsigned int)value >> 10) & 0x3F) << 4;
-        unsigned int index3 = ((unsigned int)value >> 8) & 3;
+        unsigned int index0 = (value & 3) << 2;
+        unsigned int index1 = ((value >> 2) & 0x3F) << 10;
+        unsigned int index2 = ((value >> 10) & 0x3F) << 4;
+        unsigned int index3 = (value >> 8) & 3;
         unsigned int index = (index0 + index1) + (index2 + index3);
         remap[index] = (unsigned short)i;
     }

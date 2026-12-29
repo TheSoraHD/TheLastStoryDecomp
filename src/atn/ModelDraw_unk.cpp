@@ -933,7 +933,7 @@ void fn_8009D58C(DrawEntry_unk* entry, DrawNode_unk* node, DrawPart_unk* part, i
             flags &= ~4;
         }
     }
-    flags &= (unsigned int)pass->m10;
+    flags &= pass->m10;
     if (entry->m58 != 0) {
         flags |= 0x40;
     }

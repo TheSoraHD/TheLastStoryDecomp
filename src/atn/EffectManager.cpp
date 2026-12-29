@@ -197,7 +197,7 @@ void EffectManager::fn_8023A184(const void* owner, int group, const EffectColor_
 void EffectManager::fn_8023A1F4(const void* owner, int group, const atn::Vector3* vec) {
     EffectEntry_unk* e;
     for (int i = 0; i < mEntries.mSize; i++) {
-        e = &mEntries[(unsigned int)i];
+        e = &mEntries[i];
         if (e->mOwner == owner && (e->mGroup == group || group == -2)) {
             e->m34 = *vec;
         }

@@ -170,10 +170,6 @@ extern "C" void fn_800AE568(GXTexObj* src, void* dst, int w, int h, int fmt, flo
     GXSetTevDirect(3);
 }
 
-// inferred: a plain texture object (the sizes as int; name invented)
-static inline void InitTex_unk(GXTexObj* obj, void* image, int w, int h, int fmt) {
-    GXInitTexObj(obj, image, w, h, fmt, 0, 0, 0);
-}
 // inferred: size and format of a texture (names invented)
 static inline int TexW_unk(const Texture_unk* t) {
     return GXGetTexObjWidth(&t->mObj);
@@ -196,8 +192,7 @@ extern "C" void fn_800AECD4(Texture_unk* tex, float value) {
     }
     data[w * h - 1] = 0xFF;
     fn_800C0D4C(tex->mImage, TexF_unk(tex), TexW_unk(tex), TexH_unk(tex));
-    InitTex_unk(&tex->mObj, tex->mImage, TexW_unk(tex), TexH_unk(tex),
-                TexF_unk(tex));
+    GXInitTexObj(&tex->mObj, tex->mImage, TexW_unk(tex), TexH_unk(tex), TexF_unk(tex), 0, 0, 0);
     GXInitTexObjLOD(&tex->mObj, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
 }
 

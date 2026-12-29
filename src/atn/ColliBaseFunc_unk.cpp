@@ -446,7 +446,7 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
                     flags |= 4;
                     continue;
                 }
-                if (prio < (unsigned int)results[i].m00) {
+                if (prio < results[i].m00) {
                     continue;
                 }
                 float dist = DistSq_unk(prev, results[i].m04);
@@ -455,7 +455,7 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
                         dist += 4.0f * (radius * radius);
                     }
                 }
-                if (prio > (unsigned int)results[i].m00 || best > dist) {
+                if (prio > results[i].m00 || best > dist) {
                     best = dist;
                     prio = results[i].m00;
                     bi = i;

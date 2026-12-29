@@ -246,7 +246,6 @@ Camera_unk LayerShadow::fn_800B7090(const AABB_unk& box, const Vector3& dir) {
 
 // inferred: camera written through an accessor (names invented)
 static inline void SetCam_unk(Camera_unk& d, const Camera_unk& s) { d = s; }
-static inline Camera_unk& ShadowCam_unk(atn::RenderManager* view) { return view->mShadowCamera; }
 static inline Camera_unk& LightCam_unk(LayerShadow* layer) { return layer->mLightCamera; }
 
 // codegen: one-line accessors used by vf10 (names invented). With the fields read and written directly the function goes over the
@@ -355,7 +354,7 @@ void LayerShadow::vf10(void* arg) {
     VecY_unk(mBox.mMax) += VecY_unk(m);
     VecZ_unk(mBox.mMax) += VecZ_unk(m);
     LightCam_unk(this) = fn_800B7090(mBox, dir);
-    SetCam_unk(ShadowCam_unk(View_unk()), mLightCamera);
+    SetCam_unk(View_unk()->mShadowCamera, mLightCamera);
     if (lbl_8087EFA8->m12C != 0) {
         unsigned int yellow = 0xFFFFFF00;
         mBox.fn_8006FE08(yellow);
@@ -451,14 +450,6 @@ void LayerShadow::vf1C() {
     GXSetCopyClear(clear8, 0xFFFFFF);
 }
 
-static inline int ConfigW_unk() {
-    return lbl_8087EFA8->m158;
-}
-
-static inline int ConfigH_unk() {
-    return lbl_8087EFA8->m15C;
-}
-
 static inline float GetTop_unk(const Camera_unk* c) { return c->mTop; }
 static inline float GetBottom_unk(const Camera_unk* c) { return c->mBottom; }
 static inline float GetLeft_unk(const Camera_unk* c) { return c->mLeft; }
@@ -470,8 +461,8 @@ static inline int ConfigDepth_unk() {
 }
 
 void LayerShadow::vf20() {
-    int w = ConfigW_unk();
-    int h = ConfigH_unk();
+    int w = lbl_8087EFA8->m158;
+    int h = lbl_8087EFA8->m15C;
     int width, height, y;
     if (ConfigDepth_unk() == 0) {
         void* depth = atn::RenderManager::instance_->m79C;

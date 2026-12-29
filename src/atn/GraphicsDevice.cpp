@@ -278,20 +278,15 @@ GraphicsDevice_unk::GraphicsDevice_unk()
       mCurrentXfb(0), mNextXfb(0), mShaderDesc(0), mShaderFlags(0), mShadow(0), mVtxFormat(0), mTexCache(0), mPrevRegionCallback(0) {}
 } // namespace atn
 
-// inferred: stores the viewport/scissor rectangle
-inline void SetViewRect_unk(GraphicsDevice_unk* device, int x, int y, int w, int h) {
-    device->mViewX = x;
-    device->mViewY = y;
-    device->mViewW = w;
-    device->mViewH = h;
-}
-
 
 // inferred: video and GX initialization
 int GraphicsDevice_unk::fn_800713D4(int width, int height) {
     this->mWidth = width;
     this->mHeight = height;
-    SetViewRect_unk(this, 0, 0, 0, 0);
+    this->mViewX = 0;
+    this->mViewY = 0;
+    this->mViewW = 0;
+    this->mViewH = 0;
     GXRenderModeObj* rm = 0;
     if (SCGetProgressiveMode() == 1 && VIGetDTVStatus() == 1) {
         switch (VIGetTvFormat()) {
@@ -485,17 +480,11 @@ inline void SetTexCache_unk(GraphicsDevice_unk* device, atn::ITextureCacheManage
 }
 
 // inferred: blend factors (indices of fn_800761A8); marks them dirty when they change
-inline void SetBlendSrc_unk(GraphicsDevice_unk* device, int src) {
+inline void SetBlendFactors_unk(GraphicsDevice_unk* device, int src, int dst) {
     device->mState.mBlendSrc = src;
     device->mDirty.mMask |= (device->mAppliedState.mBlendSrc != device->mState.mBlendSrc) << 4;
-}
-inline void SetBlendDst_unk(GraphicsDevice_unk* device, int dst) {
     device->mState.mBlendDst = dst;
     device->mDirty.mMask |= (device->mAppliedState.mBlendDst != device->mState.mBlendDst) << 5;
-}
-inline void SetBlendFactors_unk(GraphicsDevice_unk* device, int src, int dst) {
-    SetBlendSrc_unk(device, src);
-    SetBlendDst_unk(device, dst);
 }
 static void NextFrame_unk();
 
@@ -830,7 +819,7 @@ inline bool FitsTev_unk(const TevStats_unk* stats, int effect) {
         }
         return sTevCosts[(unsigned int)effect].mCoords4 +
                    (sTevCosts[(unsigned int)effect].mCoords13 +
-                    ((int)(unsigned int)stats->mTexMtxs + sTevCosts[(unsigned int)effect].mCoords0)) <= 8;
+                    ((int)stats->mTexMtxs + sTevCosts[(unsigned int)effect].mCoords0)) <= 8;
     }
     return false;
 }

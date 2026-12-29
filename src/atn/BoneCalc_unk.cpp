@@ -170,7 +170,7 @@ void ModelPose_unk::fn_8009A5CC(int joint, const atn::Matrix3x4* parent, const a
 
         if (this->m18) {
             for (unsigned int k = this->m48; k < this->m44; k++) {
-                if ((unsigned int)index == this->m40[k]) {
+                if (index == this->m40[k]) {
                     ModelNodeCallbackContext ctx;
                     ctx.mParent = &base;
                     ctx.mRot = &quat;
@@ -290,7 +290,7 @@ void ModelPose_unk::fn_8009ADA4(int joint, const atn::MotionBuffer* motion, cons
 
         if (this->m18) {
             for (unsigned int k = this->m48; k < this->m44; k++) {
-                if ((unsigned int)index == this->m40[k]) {
+                if (index == this->m40[k]) {
                     ModelNodeCallbackContext ctx;
                     ctx.mParent = &base;
                     ctx.mRot = &quat;

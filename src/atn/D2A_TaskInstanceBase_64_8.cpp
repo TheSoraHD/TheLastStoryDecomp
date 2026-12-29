@@ -33,9 +33,6 @@ inline void SetLayoutValue2_unk(atn::D2A_Task* task, unsigned int id, int index,
 inline void SetLayoutValue3_unk(atn::D2A_Task* task, unsigned int id, int index, float value) {
     task->mData.m10.fn_801FEDBC(id, index, value);
 }
-inline void SetLayoutInt_unk(atn::D2A_Task* task, unsigned int id, int value) {
-    task->mData.m10.fn_801FEEFC(id, value);
-}
 
 
 namespace atn {
@@ -198,7 +195,7 @@ void D2A_TaskInstanceBase<N, M>::Apply() {
             SetLayoutValue3_unk(mTask, p.mHash, p.mIndex, p.mValue.f);
             break;
         case 5:
-            SetLayoutInt_unk(mTask, p.mHash, p.mValue.i);
+            mTask->mData.m10.fn_801FEEFC(p.mHash, p.mValue.i);
             break;
         }
     }

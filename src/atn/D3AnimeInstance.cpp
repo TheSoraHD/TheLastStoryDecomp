@@ -17,10 +17,7 @@ extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
-// inferred: frustum of the camera of the render manager and sphere test (inlined; names invented)
-static inline Frustum_unk* GetFrustum_unk(atn::RenderManager* manager) {
-    return &manager->mCamera.mFrustum;
-}
+// inferred: sphere test (inlined; name invented)
 static inline bool IsCulled_unk(Frustum_unk* frustum, const atn::Sphere& sphere) {
     return frustum->fn_8004FF58(&sphere) == 0;
 }
@@ -130,7 +127,7 @@ inline float SafeInv_unk(float x) {
 inline bool IsVisible_unk(const Vector3& pos) {
     Sphere sphere;
     sphere.mCenter = pos + Vector3(300.0f, 300.0f, 0.0f);
-    ::Frustum_unk* frustum = GetFrustum_unk(RenderManager::instance_);
+    ::Frustum_unk* frustum = &RenderManager::instance_->mCamera.mFrustum;
     sphere.mRadius = sqrt(300.0f * 300.0f + 300.0f * 300.0f + 0.0f * 0.0f);
     return !IsCulled_unk(frustum, sphere);
 }
