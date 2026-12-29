@@ -1,6 +1,16 @@
 # Historial de lotes
 
-Una fila por rama mergeada en `main`. El detalle (resultado por unidad, decisiones, hallazgos) está en el documento de cada lote; el relato completo anterior a 2026-10-22, en `docs/archivo/CLAUDE_completo_2026-10-22.md` (sección "Estado actual").
+Una fila por rama mergeada en `main`. Las columnas cambiaron con los lotes; las filas nuevas van al final.
+
+**Las notas de cada lote** (resultado por unidad, decisiones, formas probadas) son de antes de llegar al 100 %. Las que ya no estén en `docs/` se leen del último commit que las tuvo todas, `1712148e` (etiqueta `notas-lotes-20261229`):
+
+```bash
+git show 1712148e:docs/<fichero>                      # una nota
+git grep -n 0x804A0F80 1712148e -- docs/              # buscar una dirección en todas
+git ls-tree --name-only 1712148e docs/                # la lista
+```
+
+Lo que sigue siendo útil de ellas está en `docs/formas-mwcc.md`, `docs/trucos-mwcc.md`, `docs/mwcc-blockers.md`, `docs/inlining.md` y `docs/classes.md`. El relato anterior a 2026-10-22, en `1712148e:docs/archivo/CLAUDE_completo_2026-10-22.md`.
 
 | Fecha | Rama | Merge | Funciones al 100% | Código / fuzzy | Enlazados | Detalle |
 |---|---|---|---|---|---|---|

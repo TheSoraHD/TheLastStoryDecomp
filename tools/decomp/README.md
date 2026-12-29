@@ -5,6 +5,11 @@ Helper scripts used while decompiling. All of them work on the repo that contain
 
 | Script | Use |
 |---|---|
+| `sobra.py [--kinds A,I,...] [--apply] <unit...>` | Removes, one form at a time, what the source does not need for the same object (empty asserts, noinline, specializations, one-use inlines, unread locals, casts...). The first thing to run on a unit. |
+| `raras.py [--lista] [--nivel N] [--md] [path...]` | Counts and lists the `// codegen:` forms (there only because of the compiler) by level. `--md` writes the table of `docs/formas-aprobadas.md`. |
+| `calidad.py [--tipos] [--firmas] [--largas]` | Readability figures of the source: repeated types, `extern "C"` with several signatures, long lines. |
+| `enumcount.py [--ajusta]` | Number of the anonymous enum of `chr/control_appear` (24281 in the original); it moves with any inline or parameter name of a header. |
+| `etiquetas.py` | Gives the `@N` labels of `symbols.txt` the numbers of the current build, read from `main.elf`. Run it after a build with `main.dol: OK` and build again. |
 | `targets.py` | List targets from `report.json`: unsourced split units <= 1 KB (`--max-unit`), or `--funcs N` small 0% functions in units with source; `--lib` includes libraries. |
 | `fasm.py <unit> <addr\|name>...` | Compact target asm of functions. |
 | `cmp.py <unit> [filter] [-v] [--nobuild]` | Compile the unit and compare every function (names/pools normalised). Does not compare branch targets: final check is objdiff/report.json. |

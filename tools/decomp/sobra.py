@@ -477,8 +477,9 @@ def unit(u, kinds, apply, limit):
                     t, g, m = asserts(u, t, lambda x: obj(x) == ref, names)
                     tot['B'] = [g, m]
                 continue
+            dead = set()
             for rnd in range(6):
-                C, rest = overlap(cands(t, k))
+                C, rest = overlap([c for c in cands(t, k) if k not in 'IL' or (c[2], c[1][-1][2]) not in dead])
                 if k == 'C':        # only of integers: an | with them has to compile
                     chk = lambda S: obj(put(t, [('C', [(c[2][0], c[2][0], '(('), (c[2][1], c[2][1], ')|0)')], '') for c in S])) is not None
                     def ints(S):
@@ -489,6 +490,7 @@ def unit(u, kinds, apply, limit):
                 if not C:
                     break
                 g = keep([], C)
+                dead |= {(c[2], c[1][-1][2]) for c in C if c not in g}
                 p = tot.setdefault(k, [0, 0])
                 p[1] += len(C) if not rnd else 0
                 p[0] += len(g)
