@@ -15,15 +15,11 @@
 #include <math.h>
 #include "atn/Util_unk.h"
 
-
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 extern "C" int fn_800D1C60(int mode); // inferred: converts a blend mode (atn/Shader_unk.cpp)
 extern "C" int fn_800D1CD4(int mode); // inferred: converts a blend factor
 extern "C" ShaderManager_unk* lbl_8087EFE0;
-
-// inferred: debug parameter menu (as in atn/Shader_unk.cpp)
-
 
 extern "C" {
 
@@ -31,8 +27,6 @@ void GXInitTexObjWrapMode(GXTexObj* obj, int wrapS, int wrapT);
 }
 
 extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path (atn/FileList)
-
-// inferred: loads the texture of `path` (atn/Texture_unk; the second one keeps the image)
 
 // codegen: compare of std/string.h with the length of memcmp in a local. The original passes the
 // arguments of memcmp from registers of their own in fn_8007C46C (0x8007E0B8 and 0x8007E1A8: lwz r5; mr r3,r6; mr r4,r18,

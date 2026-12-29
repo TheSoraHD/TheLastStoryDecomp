@@ -1,5 +1,4 @@
-// atn::Model / atn::ModelBase (0x800899DC-0x8009A5CC). Written in the order of the .dol; the
-// functions not written yet are missing from this file (the unit is not linked).
+// atn::Model / atn::ModelBase (0x800899DC-0x8009A5CC). Written in the order of the .dol.
 #include "atn/MotionSlot_unk.h"
 #include "atn/Texture_unk.h"
 #include "atn/ModelPose_unk.h"
@@ -1273,8 +1272,7 @@ namespace atn {
 // position `pos`; when `bounds` is given, writes the box of the caster: the box of the sphere for a small
 // model, else the boxes of the visible joints (fn_8008EEDC, which gets `view` unused)
 // codegen: the level of detail is kept as the model moved `level` entries of mLods (mLods[0] of it is
-// mLods[level]): the original adds only level * 0x58 to `this` (r31) and reads the entry with the offset of mLods;
-// about 120 plain forms put it below the parameters
+// mLods[level]): the original adds only level * 0x58 to `this` (r31) and reads the entry with the offset of mLods
 int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk* frustum, AABB_unk* bounds) {
     ModelBase* lod;
     Sphere sphere;
@@ -1535,8 +1533,8 @@ void ModelBase::fn_80091684(const Mtx m, const int* remap) {
     }
 }
 
-// codegen: matrix copy storing the last pair first (0x80091A90); asm approved 2026-12-13 (mixto4, D1 of mixto3),
-// only here: no C form gives this store order (the scheduler keeps the order of the asm stores)
+// codegen: matrix copy storing the last pair first (0x80091A90). Assembly, only here: no C
+// form gives this store order (the scheduler keeps the order of the asm stores)
 inline void __MtxCopyLastFirst_unk(register Mtx dst, register const Mtx src) {
     asm {
         psq_l fp1, 0x00(src), 0, 0
@@ -2995,12 +2993,12 @@ void Model::fn_80098C90(int node, int siblings, int replace, Res_unk* res, Track
     }
 }
 
-// inferred: remap table of a level of detail (name invented; read through an inline, Val_unk probe)
+// inferred: remap table of a level of detail (name invented)
 static inline const int* RemapOf_unk(const atn::ModelLod_unk& lod) { return lod.m10.mData; }
 
 // inferred: samples the fading track 3 from the "spine" node (an upper body motion); while it fades out
 // the previous motion is sampled
-// codegen: the remap read through RemapOf_unk (registers) and the pool order of patch mixto2-20261120 qM
+// codegen: the remap is read through RemapOf_unk (registers)
 void Model::fn_80098DD8(int advance) {
     Track_unk* t = &mTracks[3];
     Res_unk* res;

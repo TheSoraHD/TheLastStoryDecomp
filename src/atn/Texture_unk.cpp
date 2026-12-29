@@ -4,8 +4,6 @@
 #include "atn/PostFx.h"
 #include <string.h>
 
-// inferred: other units declare these as free functions taking the texture (Event/Dialog, game/StrapTask...)
-
 namespace atn {
 
 Texture::Texture() : mImage(0), m2C(0), m2D(0), m2E(0), m2F(0) {

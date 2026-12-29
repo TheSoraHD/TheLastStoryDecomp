@@ -14,9 +14,6 @@
 // D2A_Task of the file (shared by all the instances of the same path) before drawing it. Three
 // instantiations: <64, 8> (GameUI), <32, 8> (menus, D3AnimeInstance) and <8, 2> (GameUI).
 
-
-// inferred: functions of the d2anime layout at D2A_Data + 0x10 (automatic names)
-
 // codegen: setters of the layout of a task (names invented; the extra inline level gives the
 // order of the argument loads of the original)
 inline void SetLayoutValue_unk(atn::D2A_Task* task, unsigned int id, float value) {
@@ -31,7 +28,6 @@ inline void SetLayoutValue2_unk(atn::D2A_Task* task, unsigned int id, int index,
 inline void SetLayoutValue3_unk(atn::D2A_Task* task, unsigned int id, int index, float value) {
     task->mData.m10.fn_801FEDBC(id, index, value);
 }
-
 
 namespace atn {
 

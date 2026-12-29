@@ -7,8 +7,7 @@
 #include "std/vector.h"
 #include "atn/EffectSystem_unk.h"
 
-// The real file (0x80239798-0x8024373C, fused with the former std/char_traits_char_8023C080 and
-// atn/EffectManager_cont units) goes on after 0x8023B9D0 with the std:: template code it instantiates
+// The real file (0x80239798-0x8024373C) goes on after 0x8023B9D0 with the std:: template code it instantiates
 // (iostream facets, up to 0x802411B8) and the EfpInfoList loader, and ends with the this-adjusting
 // thunks of EffectManager for its IRender base (0x8024372C/0x80243734, emitted by MWCC at the end).
 

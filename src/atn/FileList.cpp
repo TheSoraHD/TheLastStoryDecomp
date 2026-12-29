@@ -12,7 +12,6 @@
 // buffers) and atn::FileList (files of a directory). Functions 0x8006A950-0x8006BBCC are free
 // functions called as extern "C" by the game; only some are reconstructed.
 
-
 #include "atn/LoadManager.h"
 #include "std/vector_object_unk.h"
 #include <string.h>
@@ -26,9 +25,6 @@ inline void vector<atn::FileList::Entry>::__push_unk(size_type, const atn::FileL
 }
 
 } // namespace std
-
-// inferred: resource manager (lbl_8087F518, atn::Loader): releases a buffer of fn_8046DC5C
-
 
 // inferred: language suffixes of the localised files, indexed by the language (0 Japanese)
 static const char* const sLangSuffix[7] = {"_jp", "_en", "_de", "_fr", "_es", "_it", "_xx"};
@@ -123,7 +119,6 @@ extern "C" std::string fn_8006AC08(const std::string& path) {
 // codegen: instantiated here too (its weak copy is the one of atn/FileUtil_unk.cpp, 0x80069BF4): its
 // "basic_string: out_of_range" follows the strings of fn_8006AC08 in the pool
 template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;
-
 
 // inferred: sets the extension of `path` to `ext` (replaces the current one or adds ".ext")
 extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext) {
@@ -260,7 +255,6 @@ inline typename basic_string<T, Tr, A>::size_type basic_string<T, Tr, A>::find(c
 }
 
 } // namespace std
-
 
 // inferred: copy of a path without the language suffixes ("_jp." -> ".") of the file language, of the text
 // language and "_xx"

@@ -12,7 +12,6 @@
 
 extern "C" int sprintf(char* s, const char* format, ...);
 
-
 #define OS_TIMER_CLOCK_UNK (*(unsigned int*)0x800000F8 / 4)
 #define OSMillisecondsToTicks_unk(msec) ((msec) * (OS_TIMER_CLOCK_UNK / 1000))
 #define OSMicrosecondsToTicks_unk(usec) (((usec) * (OS_TIMER_CLOCK_UNK / 125000)) / 8)
@@ -111,8 +110,6 @@ extern "C" void* fn_8050D500(int name, unsigned long size, int align);
 extern "C" void fn_8050D5B8(int name, void* p, unsigned long size);
 extern "C" void* fn_8050D67C(int name, long size);
 extern "C" void fn_8050D728(int name, void* p, long size);
-
-// atn/NetFriend_unk.cpp
 
 // atn/PacketPack.cpp
 extern "C" atn::net::PacketPack* lbl_8087F62C;
@@ -536,7 +533,6 @@ void Manager::fn_80509F08() {
     mBEC4 = 0;
     mBECC = 0;
 }
-
 
 // 0x80509F48
 int Manager::fn_80509F48() {
@@ -1200,7 +1196,6 @@ struct NetRankParam_unk {
     unsigned long mSince;
     unsigned long mFriends[64];
 };
-
 
 // inferred: the DWC_Rnk call succeeded
 static inline bool __RnkOk_unk(int error) {

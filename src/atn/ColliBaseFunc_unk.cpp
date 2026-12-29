@@ -13,7 +13,6 @@
 #include "sdk/mtx.h"
 #include <math.h>
 
-
 using atn::ColliBase;
 using atn::ColliCapsuleShape_unk;
 using atn::ColliResult_unk;
@@ -22,11 +21,9 @@ using atn::ColliTree;
 using atn::ColliTreeBounds_unk;
 using atn::Vector3;
 
-
 #include "atn/Segment_unk.h"
 
 ColliManager_unk* lbl_8087EE98;
-
 
 // inferred: creates the manager
 extern "C" void fn_8004C9B4() {
@@ -267,8 +264,6 @@ inline float Distance_unk(const Vector3& a, const Vector3& b) {
     return (a - b).Length_unk();
 }
 
-// inferred: flag of the side of a hit on a shape that is not a tree
-
 // inferred: a x b by value (name invented)
 static inline Vector3 Cross_unk(const Vector3& a, const Vector3& b) {
     Vector3 r;
@@ -355,7 +350,6 @@ static inline Vector3 Back_unk(const Vector3& n, float radius, float len) {
     return Vector3(n.x * COLLI_MIN_UNK(0.95f * len, 0.5f * radius), n.y * COLLI_MIN_UNK(0.95f * len, 0.5f * radius),
                    n.z * COLLI_MIN_UNK(0.95f * len, 0.5f * radius));
 }
-
 
 inline float DistSq_unk(const Vector3& a, const Vector3& b) {
     return (a - b).LengthSq_unk();

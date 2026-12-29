@@ -4,7 +4,6 @@
 #include "atn/SoundCore.h"
 #include "atn/DebugMessages_unk.h"
 
-
 // inferred: initial values of SoundCore::mEC/m10C/m12C (.sdata of this unit, 0x8087D930; 1, 0, 0).
 // explicit_zero_data (rule 2 exception): the two zeros are in .sdata in the original.
 float lbl_8087D930 = 1.0f;
@@ -14,12 +13,9 @@ float lbl_8087D934 = 0.0f;
 float lbl_8087D938 = 0.0f;
 #pragma pop
 
-// inferred: engine functions (atn::AudioDevice); names unknown
-
 inline atn::Sound3dActor::Sound3dActor()
     : mActor(lbl_8087EE90->mPlayer,
              lbl_8087EE90->m364) {}
-
 
 // inferred: nw4r::snd::SoundStartable::StartResult names
 static const char* const sSoundErrors[] = {

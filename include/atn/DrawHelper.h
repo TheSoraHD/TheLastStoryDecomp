@@ -38,7 +38,7 @@ public:
         }
     }
 
-    // codegen: a draw command placed in the buffer (inlined in every command of atn/ComDrawTexture);
+    // codegen: a draw command placed in the buffer (inlined in every command of atn/DrawHelper.cpp);
     // names invented. The size is rounded up as in NewArray_unk (ComDrawTextureMask: 0x1C on the stack of
     // MiniMapTask::vf10, 0x20 here)
     template <class U>
@@ -84,7 +84,7 @@ public:
 
     static void fn_8005DD60(); // inferred: creates the singleton
 
-    // Commands of atn/ComDrawTexture (vtables and RTTI there), nested: with the implicit destructors the weak copies at
+    // Commands of atn/DrawHelper.cpp (vtables and RTTI there), nested: with the implicit destructors the weak copies at
     // the end of atn/DrawHelper (0x80068B70 on) come out in the order of the original
     class DrawCommand : public IRender {
     public:
@@ -215,7 +215,7 @@ public:
         int m34;                         // inferred: blend type
     };
 
-    // Used only inside atn/ComDrawTexture.
+    // Used only inside atn/DrawHelper.cpp.
     void fn_8005E000(unsigned int color, GXTexObj* tex, int mode, int arg, float x, float y, float z, float w, float h,
                      float u0, float v0, float u1, float v1);
     void fn_8005EDF0(unsigned int color, void* tex, int arg, int flags, float x, float y, float z, float w, float h,
@@ -230,7 +230,7 @@ public:
     void fn_8005E40C(unsigned int color, void* tex, int arg, int flags, float x, float y, float z, float w, float h,
                      float u0, float v0, float u1, float v1);
 
-    // Drawing commands (atn/ComDrawTexture). Names and parameter names unknown (fn_<addr>);
+    // Drawing commands (atn/DrawHelper.cpp). Names and parameter names unknown (fn_<addr>);
     // codegen: parameter types and order fixed from the asm (r4.. / f1.. usage) and the
     // calls in the game; int and float arguments use separate registers, so only the order
     // inside each class matters for the ABI. Vectors by const reference: several callers pass

@@ -12,11 +12,6 @@
 #include "sdk/mtx.h"
 #include "sdk/gxvert.h"
 
-
-
-// inferred: debug drawing (atn::DrawHelper, lbl_8087EEB0)
-// inferred: queue the drawing of a collision object/tree (DrawHelper::ComDrawColliObject/Tree)
-
 // inferred: shape tests (atn/ColliTest_unk.cpp); nonzero on a hit, filling the result
 extern "C" int fn_800523A0(atn::ColliResult_unk* r, const atn::ColliSphereShape_unk* s,
                            const atn::ColliSphereShape_unk* sphere);
@@ -54,8 +49,6 @@ extern "C" int fn_8005AAD4(atn::ColliResult_unk* r, int max, const atn::ColliSph
 extern "C" int fn_8005AD74(atn::ColliResult_unk* r, int max, const atn::ColliCapsuleShape_unk* c, void* tree,
                            unsigned int mask, int arg);
 extern "C" int fn_8005B05C(atn::ColliResult_unk* r, int max, const void* b, void* tree, unsigned int mask, int arg);
-
-// inferred: bounding sphere of a loaded collision object (LH_ColliObject)
 
 namespace atn {
 

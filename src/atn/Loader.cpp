@@ -21,8 +21,6 @@ extern "C" char* strrchr(const char* s, int c); // inferred: strrchr
 extern "C" void fn_8006A9A4(std::string& path);    // inferred: path normalisation
 extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path
 
-// inferred: engine memory manager (see atn/DwcAllocator_unk.cpp)
-
 extern "C" void fn_8046C1C8();
 extern "C" _FILE_unk* fopen(const char* path, const char* mode);
 extern "C" int fclose(_FILE_unk* file);

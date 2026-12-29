@@ -10,7 +10,6 @@
 #include "sdk/os.h"
 #include "atn/FileList.h"
 
-
 // inferred: THP player of the SDK sample library (automatic names)
 extern "C" int fn_805B55A8(int audio);            // THPPlayerInit
 extern "C" int fn_805B5710(const char* name);     // THPPlayerOpen
@@ -32,7 +31,6 @@ extern "C" int fn_805B6C0C(void* self, float volume, int time); // inferred: rec
 extern "C" int fn_805B6AE0(int volume, int time); // THPPlayerSetVolume
 extern "C" int fn_805B6474(void* rmode, int x, int y, int w, int h); // THPPlayerDrawCurrentFrame
 
-
 // inferred: debug menu (atn::Mindows_unk); fn_8008937C adds a group, fn_800897D8 removes it
 #include "atn/Mindows_unk.h"
 
@@ -48,9 +46,6 @@ inline atn::MindowsFolder* DebugGroup_unk::Create(const char* name) {
     }
     return 0;
 }
-
-
-// inferred: global of unknown class
 
 namespace atn {
 

@@ -9,10 +9,7 @@
 #include "std/new.h"
 #include "std/string_members.h"
 
-// inferred: functions of other d2anime classes (automatic names)
-
 namespace atn {
-
 
 D2A_Data::D2A_Data() : mEndFrame(1.0f), m60(0.0f), m64(-1.0f), m9C(0), mA0(0), mA4(0) {}
 

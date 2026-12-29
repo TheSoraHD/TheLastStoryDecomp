@@ -16,8 +16,6 @@
 
 extern "C" atn::Vector3 lbl_807C7030;                // inferred: zero vector
 
-// inferred: debug menu entries and debug drawing
-
 // inferred: what the bones read of their atn::Model (accessors: the original loads the pose arguments right to
 // left; names invented)
 inline atn::Matrix3x4* NodeMtxOf_unk(atn::Model* model, int index) {
@@ -32,7 +30,6 @@ inline const atn::MotionBuffer* MotionOf_unk(atn::Model* model) {
 
 // inferred: rotation (x, y, z) that turns the z axis to dir
 void fn_800A73A4(atn::Vector3* rot, atn::Vector3* dir);
-
 
 // inferred: atan2 on floats (name invented)
 static inline float Atan2_unk(float y, float x) {
@@ -127,7 +124,6 @@ PBoneBasic::PBoneBasic()
       m68(0) {}
 
 PBoneBasic::~PBoneBasic() {}
-
 
 void PBoneBasic::vf0C() {
     Vector3 root;

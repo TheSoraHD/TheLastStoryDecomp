@@ -337,7 +337,6 @@ void EffectSystem_unk::fn_8022C3F0() {
     }
 }
 
-
 // inferred: length of a column of a matrix (name invented)
 static inline float EffectColLen_unk(const atn::Matrix3x4& m, int i) {
     float z = m.m[2][i];
@@ -586,9 +585,6 @@ int EffectInst_unk::fn_8022D328(int layer) {
     return 1;
 }
 
-
-// inferred: draws the slots of an instance with the camera matrices
-
 // inferred: draws the instances of a layer
 void EffectSystem_unk::fn_8022D478(int layer) {
     atn::Camera& camera = atn::RenderManager::instance_->mCamera;
@@ -645,7 +641,6 @@ void EffectSystem_unk::fn_8022D478(int layer) {
 void EffectFileEntry_unk::fn_8022D754() {
     this->m10C = this->m108 * this->mUV.w;
 }
-
 
 // inferred: moves the frame by the curve of the entry and the uv with it (name invented)
 static inline int Advance_unk(EffectUV_unk* uv, EffectFileEntry_unk* entry, int mode, float t, int index, int* last) {
@@ -1687,7 +1682,6 @@ void EffectSlot_unk::fn_80231508() {
     this->m80.z += dir.z;
 }
 
-
 // codegen: moves the slots of an instance and emits their particles
 void EffectInst_unk::fn_80231754(EffectSlot_unk* slot, float* mtx) {
     EffectParam_unk* param = this->mParam;
@@ -1735,7 +1729,6 @@ static inline Vector3 EffMul_unk(const atn::Matrix3x4& m, const Vector3& a) {
     PSMTXMultVec(m.m, &v, &v);
     return v;
 }
-
 
 // inferred: moves a slot one step: its texture frame, offset, position (velocity of the slot and of the
 // instance), size, direction, speed (curves or speed and damping; bounce on the ground), scale and color,
@@ -1986,7 +1979,6 @@ int EffectInst_unk::fn_8023193C(EffectParam_unk* param, EffectSlot_unk* slot, co
     }
     return 0;
 }
-
 
 // inferred: frame offset of the effects (game/GameTask.cpp)
 extern "C" void fn_802328DC(int frame) {

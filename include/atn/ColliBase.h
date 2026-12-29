@@ -94,8 +94,7 @@ struct ColliTriangle_unk {
     float mRadius;       // 0x3C
 };
 
-// inferred: one hit of a query (0x50 bytes, arrays of them are filled by the vf0C/vf10/vf14 tests;
-// other files declare their own copy as CollResult_unk)
+// inferred: one hit of a query (0x50 bytes, arrays of them are filled by the vf0C/vf10/vf14 tests)
 // (the constructor clears m34-m40: the results array of the collision manager and the local results
 // of atn/ColliBaseFunc_unk.cpp; the copies are member by member, the vectors with psq)
 struct ColliResult_unk {

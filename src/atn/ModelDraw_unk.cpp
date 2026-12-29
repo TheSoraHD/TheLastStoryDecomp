@@ -92,8 +92,6 @@ inline void atn::RenderManager::Push_unk(const DrawCmd_unk& cmd) {
     mCmds.push_back(cmd);
 }
 
-// inferred: default textures (lbl_8087EEB0)
-
 extern "C" unsigned char lbl_8087EFB0; // inferred: shadow pass
 extern "C" ShaderManager_unk* lbl_8087EFE0;
 

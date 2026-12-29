@@ -19,8 +19,6 @@ inline unsigned int FloatToU8_unk(float f) {
     return (unsigned int)(f * 255.0f + 0.5f);
 }
 
-// atn::Color4f_unk is atn::Color (atn/Color.h)
-
 typedef void (*D2A_DrawCallback_unk)(D2A_Window* window, D2A_DrawColor* color, Color4f_unk* outlineColor);
 
 // inferred: draw callback of the owner (D2A_Data::mA0)

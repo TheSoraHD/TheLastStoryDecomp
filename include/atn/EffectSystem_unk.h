@@ -333,7 +333,7 @@ struct EffectSlot_unk {
 
 // inferred: the effect system kept by the manager (0x88 bytes; its members are in other files)
 // inferred: two empty levels over std::vector (five null checks of `this` in the destructor); used
-// as a bitmap of the used blocks of EffectFadePool_unk
+// as a bitmap of the used blocks of EffectSystemPool_unk
 // (pointer elements: their resize clears the new words with memset as in fn_8022BEAC; the words are
 // read as unsigned int)
 typedef std::vector<void*> EffectPtrVectorBase_unk;

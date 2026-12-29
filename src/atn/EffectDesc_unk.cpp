@@ -15,9 +15,6 @@
 // 0x5C bytes) are queued by the effect system while it updates, bucket-sorted by view depth and
 // drawn afterwards, with a near fade ("Effect" debug menu: FadeNear, FadeNearWidth). Names invented.
 
-// inferred: debug menu entries (see atn/LensFlare.cpp)
-
-
 // inferred: renderer (automatic names)
 // inferred: the graphics device (atn/GraphicsDevice.h)
 typedef atn::GraphicsDevice_unk EffectRender_unk;
@@ -158,8 +155,6 @@ void SortByDepth_unk(T** buckets, T* items, unsigned int count, int bucketCount,
 extern "C" void fn_80236938(int count, EffectVertex_unk* verts, const float* color, const atn::Vector3* center,
                             int lit);
 
-// inferred: functions of the renderer and the camera (automatic names)
-
 // inferred: blend state of the renderer (bit fields set by fn_80234CD8, names invented)
 struct EffectBlend_unk {
     unsigned int m0 : 1;
@@ -191,7 +186,6 @@ inline bool IsFar_unk(atn::RenderManager* camera) {
 }
 
 #define EFFECT_MAX(a, b) ((a) > (b) ? (a) : (b))
-
 
 static inline GXColor Black_unk() {
     GXColor c;
@@ -269,7 +263,6 @@ static inline void DrawLit1_unk(const EffectStrip_unk* item) {
 static inline void DrawLit_unk(const EffectStrip_unk* item) {
     DrawLit1_unk(item);
 }
-
 
 // inferred: draws the queued models, then the queued strips (deferred ones go to sBuf)
 extern "C" void fn_80234CD8() {
@@ -487,13 +480,10 @@ inline GXColor ToGXColor_unk(const float* color) {
     return c;
 }
 
-
 // codegen: the flags of a queued strip by an accessor (its register follows the device in the original); name invented
 static inline unsigned int FlagsOf_unk(const EffectStrip_unk* item) {
     return item->mFlags;
 }
-
-// codegen: transparent black by value (its stack slot is the one of a temporary); name invented
 
 // codegen: four weights as a temporary (stack slot below the screen positions); name invented
 struct Weight4_unk {
@@ -685,7 +675,6 @@ void EffectSystem_unk::fn_802368B0(void* arg) {
     fn_80235BF8();
     lbl_8087EEE0->fn_80072914(0);
 }
-
 
 // codegen: copies `v` into `d` and normalizes it (the temporary of `v` stays in the caller: stack
 // slots of the original); name invented

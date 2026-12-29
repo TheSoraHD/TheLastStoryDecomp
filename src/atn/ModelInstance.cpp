@@ -24,8 +24,6 @@ struct InstSphere2_unk {
     float mRadius;
 };
 
-// inferred: axis-aligned box (min, max)
-
 // inferred: matrices saved while an instance draws the shared model
 static atn::Matrix3x4* lbl_8087EF40;
 
@@ -109,7 +107,7 @@ static inline int HasShadow_unk(ModelBase* model, const unsigned int& flags) {
     return shadow;
 }
 
-// codegen: data of an instance (names invented; read through an inline, found with the Val_unk probe; the second
+// codegen: data of an instance (names invented; read through an inline: registers of the first shadow test; the second
 // one keeps it in a local: registers of the second shadow test)
 static inline MapModelCache_unk* DataOf_unk(const ModelInstance* inst) {
     return inst->mData;
@@ -325,7 +323,7 @@ void ModelInstance::fn_8009EE30(const Matrix3x4& mtx) {
     mBox = mBox.fn_80070B60(mData->mModel.mAC);
 }
 
-// inferred: node matrices of the model (read through an inline, Val_unk probe; name invented)
+// inferred: node matrices of the model (name invented)
 static inline Matrix3x4* NodesOf_unk(const ModelBase* model) {
     return model->mMtx.mNodes.mData;
 }
@@ -342,8 +340,7 @@ void ModelInstance::fn_8009F448(ModelInstance* instance, ModelBase* model) {
     }
 }
 
-// inferred: the nodes read through GetNodes_unk (Val_unk probe) and the skinning built by the ModelBase method
-// (ModelBase is a view of the model)
+// inferred: skinning of the shared model with the matrix of the instance
 void ModelInstance::fn_8009F4AC(ModelBase* model) {
     Matrix3x4 base(mMtx);
     if ((mFlags & 0x400) == 0x400 && atn::RenderManager::instance_->m2F8 == 4) {

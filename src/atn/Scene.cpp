@@ -10,9 +10,6 @@
 #include "atn/Memory.h"
 #include "std/vector.h"
 
-
-// inferred: debug menu entries (see game/GimmickCommon.cpp)
-
 using namespace atn;
 
 CharaLightData_unk::CharaLightData_unk()
@@ -70,7 +67,6 @@ struct SceneLightData_unk {
     unsigned char m00[0x18];
     SceneTrack_unk mColor[4]; // 0x18
 };
-
 
 // inferred: value of a track at frame 0 (as in atn/LH_Scene.cpp)
 static inline float __EvalTrack_unk(SceneTrack_unk& track) {

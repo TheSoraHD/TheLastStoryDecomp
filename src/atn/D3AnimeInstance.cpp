@@ -8,17 +8,12 @@
 #include "sdk/mtx.h"
 #include <math.h>
 
-
-// inferred: d2anime task functions (automatic names)
-
-
 // inferred: sphere test (inlined; name invented)
 static inline bool IsCulled_unk(Frustum_unk* frustum, const atn::Sphere& sphere) {
     return frustum->fn_8004FF58(&sphere) == 0;
 }
 
 namespace atn {
-
 
 D3AnimeInstance* D3AnimeInstance::Create(Task* parent, const char* name, int load) {
     if (parent != 0) {

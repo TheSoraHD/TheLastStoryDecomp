@@ -6,8 +6,6 @@
 #include <boost/lambda/lambda.hpp>
 #include <boost/lambda/bind.hpp>
 
-// inferred: lookups used through a void* by SequenceControl (see include/atn/SequenceControl.h)
-
 namespace atn {
 
 // inferred: id of the sequence called `name` (0 if there is none)
@@ -133,6 +131,5 @@ SequenceHolder::SequenceUnitBase* SequenceHolder::fn_800C3FB0(int index) {
 Task* SequenceHolder::SequenceUnit::vf0C(Task* parent) {
     return mFunc(parent);
 }
-
 
 } // namespace atn

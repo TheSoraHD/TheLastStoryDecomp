@@ -12,16 +12,7 @@
 #include <math.h>
 
 
-// inferred: registers a debug toggle `name` bound to `flag` (see atn/Layer3D.h)
-
-// render settings (atn/RenderSetting_unk.cpp)
-
-
 extern "C" unsigned char lbl_8087EFB0; // inferred: z pre-pass active
-
-// inferred: debug drawing
-
-// inferred: box helpers of atn/Geometry_unk.cpp
 
 // inferred: texture matrix of a projection (atn/TextureDraw_unk.cpp)
 extern "C" void fn_800D5E18(float m[3][4], float t, float b, float l, float r, float scaleS, float scaleT,

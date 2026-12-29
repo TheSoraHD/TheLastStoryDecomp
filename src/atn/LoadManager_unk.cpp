@@ -9,9 +9,6 @@
 #include "atn/PfsArchive_unk.h"
 #include "sdk/os.h"
 
-
-// inferred: engine memory manager (see atn/DwcAllocator_unk.cpp)
-
 // codegen: decompression (whole buffer, and by parts with the CXUncompContextLZ of the SDK); the length is
 // slot->mLength, left in r5 by the comparison before the call
 #include "sdk/cx.h"

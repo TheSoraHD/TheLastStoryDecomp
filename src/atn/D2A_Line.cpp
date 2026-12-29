@@ -1,8 +1,6 @@
 #include "atn/D2A_Line.h"
 #include "atn/DrawHelper.h"
 
-// inferred: 2D renderer instance and its line drawing method (class unknown)
-
 namespace atn {
 
 // inferred: converts a [0,1] float channel to 0..255 (inline, name invented)

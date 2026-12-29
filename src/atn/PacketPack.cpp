@@ -171,8 +171,6 @@ extern "C" void fn_804CF374(PackedMotion_unk* out, atn::Model* model, int index)
     out->mLoop = slot.m18;
 }
 
-// inferred: slot with the largest weight
-
 extern "C" int fn_804CF424(atn::Model* model) {
     float max = 0.0f;
     int best = 0;
@@ -647,8 +645,6 @@ inline int atn::net::Manager::fn_804D6348() {
 #include "MP/D2AMpMenuCockpit.h"
 #include "MP/D2AMpMenuResult.h"
 
-// inferred: weak copies called by vf10 after fn_804D6688 (names invented)
-
 inline atn::Loader* ResMgr_unk() {
     return lbl_8087F518;
 }
@@ -763,8 +759,7 @@ inline T* PPNetMsg_unk<T, N>::GetData_unk() {
     return &mData;
 }
 
-// codegen: the same message inlined by the small senders (the drafts call PPNetMsg_unk out of line, see
-// the notes of s12h-20261109)
+// codegen: the same message inlined by the small senders
 template <class T, int N = sizeof(T)>
 struct NetMsgI_unk {
     NetMsgI_unk(unsigned short id) : mSize(2), mId(id) {
@@ -4288,8 +4283,6 @@ void PPManager2_unk::fn_804DDA04() {
     }
 }
 
-// inferred: state of the manager and the value set when a player slot is added (weak copies)
-
 // inferred: the server asks the other players for their state (message 0x1047)
 void PPManager2_unk::fn_804DDD50() {
     unsigned char aid = lbl_8087F628->GetMyAid_unk();
@@ -4701,8 +4694,8 @@ int PPManager2_unk::fn_804DF404() {
 
 #include "game/MslSort_unk.h"
 
-// codegen: order of the players by score (higher first): predicate of the std::sort at the end of fn_804DF4B8
-// (not written yet); defined after its user, so the sort calls it out of line (0x804E09AC). Name invented
+// codegen: order of the players by score (higher first): predicate of the std::sort at the end of fn_804DF4B8;
+// defined after its user, so the sort calls it out of line (0x804E09AC). Name invented
 struct PPScoreLess_unk {
     bool operator()(const PPPlayer_unk& a, const PPPlayer_unk& b) const { return a.mD58 > b.mD58; }
 };
@@ -7521,8 +7514,6 @@ void atn::net::PacketPack::fn_804EE4E8(unsigned int aid, unsigned short size) {}
 
 void atn::net::PacketPack::fn_804EE4EC(const void* data, unsigned short size) {}
 
-// inferred: listeners of the character events (inline in the original, as in game/BattleCharaTask.cpp)
-
 // inferred: calls the listeners of `id` (as in game/BattleCharaTask.cpp; name invented)
 static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
     if (listeners->mEnabled != 0) {
@@ -9429,8 +9420,6 @@ bool PPManager2_unk::fn_804F5A98(unsigned char a, int b, unsigned char c) {
     req->m15 = c;
     return true;
 }
-
-// inferred: ages the requests: after the timer a new request waits 150 more frames, an old one is freed
 
 PPRequestData_unk* PPManager2_unk::fn_804F5B08(unsigned int id) {
     PPRequest_unk* req = FindRequest_unk(this, id);

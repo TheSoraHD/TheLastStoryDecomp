@@ -13,10 +13,6 @@
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
-
-// inferred: debug menu entries
-
-
 // inferred: screen limits and alpha range (.sdata of this unit, values of the original; the zeros stay in .sdata
 // with explicit_zero_data)
 #pragma push
@@ -28,7 +24,6 @@ extern "C" float lbl_8087D74C = 0.0f;
 extern "C" float lbl_8087D750 = 0.0f;
 #pragma pop
 extern "C" float lbl_8087D754 = 1.0f;
-
 
 // inferred: sets the color of an element (its m0C-m18 fields)
 inline void LensSetColor_unk(atn::LensFlareElem* e, const ColorF_unk& c) {

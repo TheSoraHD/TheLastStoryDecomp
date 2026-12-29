@@ -16,8 +16,6 @@
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
 
-// inferred: string hash and file helpers (automatic names)
-
 // inferred: functions of the d2anime layout at D2A_Data + 0x10 (automatic names)
 extern "C" void fn_801FFA04(void* data, int size, atn::D2A_Data* d2a, void* textures, int arg);
 

@@ -100,8 +100,7 @@ extern "C" MapModelCache_unk* fn_8009F788(const char* path) {
     return model;
 }
 
-// codegen: the model through a const& alias of the slot (the original reloads it after the delete test;
-// regperm, mixto4-20261213)
+// codegen: the model through a const& alias of the slot (the original reloads it after the delete test)
 extern "C" void fn_8009FE24() {
     for (MapModelCache_unk** it = GetMapModels_unk().begin(); it != GetMapModels_unk().end(); it++) {
         MapModelCache_unk* const& m = *it;

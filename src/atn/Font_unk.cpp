@@ -256,8 +256,6 @@ static inline float Kerning_unk() {
     return k;
 }
 
-// inferred: text drawing with GX (0x1798 bytes)
-
 // inferred: writes a vertex to the FIFO (names invented)
 static inline void SendVertex3_unk(const FontVertex_unk& v) {
     GXPosition3f32(v.mPos.x, v.mPos.y, v.mPos.z);

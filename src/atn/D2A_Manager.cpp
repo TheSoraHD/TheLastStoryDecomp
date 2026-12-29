@@ -18,15 +18,11 @@
 
 extern "C" int wcsncmp(const wchar_t* a, const wchar_t* b, unsigned long n); // inferred: wcsncmp
 
-// inferred: setters of the layout at D2A_Data + 0x10 (automatic names)
-
-
 namespace atn {
 class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
 extern "C" float fn_8006F17C(atn::Font_unk* mgr, wchar_t c, int arg, int font, float size); // inferred: char width
-
 
 // inferred: definition of an icon tag ("$Bca"...): 0x34 bytes
 struct D2A_IconDef_unk {

@@ -618,7 +618,7 @@ void GraphicsDevice_unk::fn_80071E04() {
     fn_800761A8();
 }
 
-// inferred: blend presets (atn/ComDrawTexture)
+// inferred: blend presets (atn/DrawHelper.cpp)
 void GraphicsDevice_unk::fn_80072914(int mode) {
     switch (mode) {
     case 0:

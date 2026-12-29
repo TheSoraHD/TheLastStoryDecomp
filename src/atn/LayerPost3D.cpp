@@ -1,8 +1,6 @@
 #include "atn/LayerPost3D.h"
 #include "atn/RenderManager.h"
 
-// inferred: unknown member function of the object pointed to by atn::RenderManager::instance_
-
 namespace atn {
 
 LayerPost3D::LayerPost3D() : Layer3D("3DPost") {}
