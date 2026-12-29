@@ -5,7 +5,7 @@
 #include "atn/ReleaseAssert_unk.h"
 #include "std/string.h"
 #include "Event/EventSpVector_unk.h"
-#include "Event/PathCubic.h"
+#include "Event/PathVectors_unk.h"
 
 namespace std {
 // codegen: the long bit read through an inline function returning bool (0x8057DC74: cntlzw/srwi twice, with the first
@@ -25,73 +25,20 @@ inline string::basic_string(const string& str) {
 }
 
 namespace std {
-// codegen: copy of the vectors of Event::PathSpline_unk (as in Event/Sequence.cpp, 0x805455CC): the count goes through an
-// inline function returning int, as distance() of MSL (it gets its register after the new storage). Declared before
-// Event/PathSpline.h, whose implicit copy constructor uses them. Names invented.
-template <class T>
-inline int __copy_dist_unk(const T* first, const T* last) { return last - first; }
-template <class T>
-const T* __copy_begin_unk(const vector<T>& v) { return v.mData; }
-template <class T>
-const T* __copy_end_unk(const vector<T>& v) { return v.mData + v.mSize; }
-template <>
-inline void vector<Event::PathCubic_unk>::__init_unk(const Event::PathCubic_unk* first, const Event::PathCubic_unk* last) {
-    size_type n = __copy_dist_unk(first, last);
-    if (n != 0) {
-        __check_length_unk(n);
-        // codegen: stored through a reference: the storage takes its register in front of the constants of the loop
-        vector<Event::PathCubic_unk>& self = *this;
-        self.mData = __vec_alloc_sel_unk<Event::PathCubic_unk>::alloc(n);
-        self.mCap = n;
-        __construct_at_end_unk(first, last);
-    }
-}
+// codegen: copy of the vectors of Event::PathSpline_unk (as in Event/Sequence.cpp, 0x805455CC), with the ranges of Event/CopyRange_unk.h
 template <>
 inline vector<Event::PathCubic_unk>::vector(const vector<Event::PathCubic_unk>& x) {
     RELEASE_ASSERT10_UNK;
     RELEASE_ASSERT10_UNK;
     __init_unk(__copy_begin_unk(x), __copy_end_unk(x));
 }
-// codegen: the sum goes through an inline function (0x8057E800: the size in r3 and the count in r0)
-inline unsigned int __add_size_unk(unsigned int a, unsigned int b) { return a + b; }
-template <>
-inline void vector<float>::__construct_at_end_unk(const float*& first, const float* const& last) {
-    memmove(this->mData + this->mSize, first, (last - first) * sizeof(float));
-    this->mSize = __add_size_unk(this->mSize, __dist_unk(first, last));
-}
-template <>
-inline void vector<float>::__init_unk(const float* first, const float* last) {
-    size_type n = __copy_dist_unk(first, last);
-    if (n != 0) {
-        __check_length_unk(n);
-        vector<float>& self = *this;
-        self.mData = __vec_alloc_sel_unk<float>::alloc(n);
-        self.mCap = n;
-        __construct_at_end_unk(first, last);
-    }
-}
 template <>
 inline vector<float>::vector(const vector<float>& x) {
     __init_unk(__copy_begin_unk(x), __copy_end_unk(x));
 }
 }
-#include "Event/Path.h"
+#include "Event/PathPointAlloc_unk.h"
 namespace std {
-// codegen: the check of the new storage (its message is the weak string of __allocate). The callers reserve it: with
-// one body for both, either the copy of Event::Path (0x8057DC38) or the growth of push_back (ParsePOIN_unk) gets other registers.
-// Specialized members of std::vector and of its helper; the parameter holds the address.
-template <>
-inline Event::PathPoint_unk* vector<Event::PathPoint_unk>::__allocate(size_type n) {
-    if (n == 0) {
-        __msl_error("Memory allocation failure");
-    }
-    return (Event::PathPoint_unk*)n;
-}
-template <>
-inline Event::PathPoint_unk* __vec_word_sel_unk<Event::PathPoint_unk, 0>::alloc(unsigned int n) {
-    void* p = ::operator new(n * sizeof(Event::PathPoint_unk));
-    return vector<Event::PathPoint_unk>::__allocate((unsigned int)p);
-}
 // codegen: the new storage through one expression: it takes its register behind the counts of all the other vectors
 // (r25 at 0x8057DDEC) and in front of its own count (r16 at 0x8057E42C). Names invented.
 inline Event::PathPoint_unk* __copy_alloc_unk(unsigned int n) {

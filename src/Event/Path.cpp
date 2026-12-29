@@ -25,15 +25,9 @@ inline string::basic_string(const string& str) {
 }
 }
 
+#include "Event/CopyRange_unk.h"
 namespace std {
-// codegen: copies of the vectors of Event::Path (0x80113128): the ends of the range and the count go through inline
-// functions, as begin(), end() and distance() of MSL (order of the registers). Names invented.
-template <class T>
-unsigned int __copy_count_unk(const T* first, const T* last) { return last - first; }
-template <class T>
-const T* __copy_begin_unk(const vector<T>& v) { return v.mData; }
-template <class T>
-const T* __copy_end_unk(const vector<T>& v) { return v.mData + v.mSize; }
+// codegen: copies of the vectors of Event::Path (0x80113128), with the ranges of Event/CopyRange_unk.h
 template <>
 inline vector<Event::PathCubic_unk>::vector(const vector<Event::PathCubic_unk>& x) {
     __copy_init_unk(__copy_begin_unk(x), __copy_end_unk(x));
@@ -43,31 +37,8 @@ inline vector<Event::PathCubic_unk>::vector(const vector<Event::PathCubic_unk>& 
 #include "atn/RenderSetting_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/XsfCurveSet_unk.h"
-#include "Event/Path.h"
+#include "Event/PathPointAlloc_unk.h"
 namespace std {
-// codegen: the check of the new storage (its message is the weak string of __allocate). The callers reserve it: with
-// one body for both, either the copy of Event::Path (0x80113128) or the growth of push_back (fn_80112B64) gets other registers.
-// Specialized members of std::vector and of its helper; the parameter holds the address.
-template <>
-inline Event::PathPoint_unk* vector<Event::PathPoint_unk>::__allocate(size_type n) {
-    if (n == 0) {
-        __msl_error("Memory allocation failure");
-    }
-    return (Event::PathPoint_unk*)n;
-}
-template <>
-inline Event::PathPoint_unk* __vec_word_sel_unk<Event::PathPoint_unk, 0>::alloc(unsigned int n) {
-    void* p = ::operator new(n * sizeof(Event::PathPoint_unk));
-    return vector<Event::PathPoint_unk>::__allocate((unsigned int)p);
-}
-// codegen: the size in bytes and the new storage share one variable: in the copy the new storage takes its register
-// (r26 at 0x801132D0) behind the counts of all the other vectors. Name invented.
-template <class T>
-inline T* __copy_alloc_unk(unsigned int n) {
-    n = n * sizeof(T);
-    n = (unsigned int)::operator new(n);
-    return vector<T>::__allocate(n);
-}
 // codegen: the ends of the range are read again for the count (0x80113274: the end in r31, in front of the start in
 // r30; with one read it takes r25)
 template <>

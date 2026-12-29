@@ -18,52 +18,10 @@ typedef __vec_event_buf_unk<Event::Actor> __actor_buf_unk;
 typedef __vec_event_grow_unk<Event::Path> __path_grow_unk;
 typedef __vec_event_grow_unk<Event::Actor> __actor_grow_unk;
 }
-#include "Event/PathCubic.h"
+#include "Event/PathVectors_unk.h"
 
 namespace std {
-// codegen: copy of the vectors of Event::PathSpline_unk (0x805437E4): the count goes through an inline function,
-// as distance() of MSL (it gets its register after the new storage). Declared before Event/PathSpline.h, whose
-// implicit copy constructor uses them. Names invented.
-template <class T>
-unsigned int __copy_count_unk(const T* first, const T* last) { return last - first; }
-template <class T>
-const T* __copy_begin_unk(const vector<T>& v) { return v.mData; }
-template <class T>
-const T* __copy_end_unk(const vector<T>& v) { return v.mData + v.mSize; }
-// codegen: count of a range as a signed difference (distance() of MSL): in the move of vector<Event::Path> (0x805455CC)
-// the counts take their registers behind the ends of the ranges
-template <class T>
-int __copy_dist_unk(const T* first, const T* last) { return last - first; }
-template <>
-inline void vector<Event::PathCubic_unk>::__init_unk(const Event::PathCubic_unk* first, const Event::PathCubic_unk* last) {
-    size_type n = __copy_dist_unk(first, last);
-    if (n != 0) {
-        __check_length_unk(n);
-        // codegen: stored through a reference: the storage takes its register in front of the constants of the loop
-        vector<Event::PathCubic_unk>& self = *this;
-        self.mData = __vec_alloc_sel_unk<Event::PathCubic_unk>::alloc(n);
-        self.mCap = n;
-        __construct_at_end_unk(first, last);
-    }
-}
-// codegen: the sum goes through an inline function (0x80545B44: the size in r3 and the count in r0)
-inline unsigned int __add_size_unk(unsigned int a, unsigned int b) { return a + b; }
-template <>
-inline void vector<float>::__construct_at_end_unk(const float*& first, const float* const& last) {
-    memmove(this->mData + this->mSize, first, (last - first) * sizeof(float));
-    this->mSize = __add_size_unk(this->mSize, __dist_unk(first, last));
-}
-template <>
-inline void vector<float>::__init_unk(const float* first, const float* last) {
-    size_type n = __copy_dist_unk(first, last);
-    if (n != 0) {
-        __check_length_unk(n);
-        vector<float>& self = *this;
-        self.mData = __vec_alloc_sel_unk<float>::alloc(n);
-        self.mCap = n;
-        __construct_at_end_unk(first, last);
-    }
-}
+// codegen: copy of the vectors of Event::PathSpline_unk (0x805437E4), with the ranges of Event/CopyRange_unk.h
 template <>
 inline vector<float>::vector(const vector<float>& x) {
     RELEASE_ASSERT10_UNK;
@@ -86,7 +44,7 @@ inline vector<int>::vector(const vector<int>& x) {
     }
 }
 } // namespace std
-#include "Event/Path.h"
+#include "Event/PathPointAlloc_unk.h"
 namespace std {
 // codegen: copy of vector<PathPoint_unk> as in Event/Path.cpp: the size in bytes and the new storage share one variable
 // and __allocate only checks it (r17 at 0x8054577C, behind the constants of the loop)
@@ -94,19 +52,6 @@ template <class T>
 unsigned int __copy_count2_unk(const T* first, const T* last) {
     unsigned int n = last - first;
     return n;
-}
-template <>
-inline Event::PathPoint_unk* vector<Event::PathPoint_unk>::__allocate(size_type n) {
-    if (n == 0) {
-        __msl_error("Memory allocation failure");
-    }
-    return (Event::PathPoint_unk*)n;
-}
-template <class T>
-inline T* __copy_alloc_unk(unsigned int n) {
-    n = n * sizeof(T);
-    n = (unsigned int)::operator new(n);
-    return vector<T>::__allocate(n);
 }
 template <>
 inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& x) {
