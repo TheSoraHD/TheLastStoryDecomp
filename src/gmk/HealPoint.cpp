@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include "atn/EffectApi_unk.h"
 #include "game/PlayerManager.h"
+#include "game/PlayEffect_unk.h"
 
 
 
@@ -142,20 +143,7 @@ int HealPoint::vf40(GimmickMsg_unk* msg) {
         lbl_8087F3C0->mSystem.mLayer = 1;
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         fn_80232B7C(this, 0);
-        Color4f_unk color;
-        atn::Vector3 rot;
-        atn::Vector3 pos;
-        rot.x = 0.0f;
-        rot.y = 0.0f;
-        rot.z = 0.0f;
-        pos.x = 0.0f;
-        pos.y = 0.0f;
-        pos.z = 0.0f;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
-        lbl_8087F3C0->fn_8023A8B4(&mEfp, &mModel, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        PlayEffect_unk(&mEfp, &mModel);
         lbl_8087F3C0->mSystem.mLayer = 0;
         if (vf60() != 0 && mEffect == 0) {
             StartEffect_unk();

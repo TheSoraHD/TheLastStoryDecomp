@@ -19,11 +19,11 @@
 #include "atn/EffectApi_unk.h"
 #include "gmk/WindyItem.h"
 #include "game/PlayerManager.h"
+#include "game/PlayEffect_unk.h"
 
 
 #include "math/Color4f_unk.h"
 #include "gmk/GimmickMath_unk.h"
-#include "gmk/GimmickEffect_unk.h"
 #include "db/HairBackControl_unk.h"
 
 
@@ -439,9 +439,9 @@ void OnOff::fn_803F8F30(int on) {
         mgr->fn_8023A680(&mEff, -1, 5, &mMtx, 0, 0, 0, 0, -1, 1, 1.0f);
         CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
         if ((mFlags & 0x10) == 0x10 && player != 0) {
-            PlayEfp_unk(lbl_8087F3C0, &mEfp, player->GetModel_unk());
+            PlayEffect_unk(lbl_8087F3C0, &mEfp, player->GetModel_unk());
         } else if (vf38() != 0) {
-            PlayEfp_unk(lbl_8087F3C0, &mEfp, vf38());
+            PlayEffect_unk(lbl_8087F3C0, &mEfp, vf38());
         } else {
             atn::Vector3 pos(0.0f, 0.0f, 0.0f);
             atn::Vector3 rot(0.0f, 0.0f, 0.0f);

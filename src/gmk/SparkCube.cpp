@@ -10,11 +10,11 @@
 #include <stdlib.h>
 #include "atn/EffectApi_unk.h"
 #include "MP/Manager2.h"
+#include "game/PlayEffect_unk.h"
 
 
 #include "math/Color4f_unk.h"
 #include "game/CharaListeners_unk.h"
-#include "gmk/GimmickEffect_unk.h"
 #include "db/HairBackControl_unk.h"
 
 
@@ -215,7 +215,7 @@ int SparkCube::vf40(GimmickMsg_unk* msg) {
         if (mEfp[m54].mResource != 0) {
             lbl_8087F3C0->mSystem.mLayer = 2;
             fn_80232B7C(this, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfp[m54], &mModel);
+            PlayEffect_unk(lbl_8087F3C0, &mEfp[m54], &mModel);
             lbl_8087F3C0->mSystem.mLayer = 0;
         }
         m9C = 1;
@@ -224,7 +224,7 @@ int SparkCube::vf40(GimmickMsg_unk* msg) {
     case 2:
         if (mEfp[m54].mResource != 0) {
             fn_80232B7C(this, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfp[m54], &mModel);
+            PlayEffect_unk(lbl_8087F3C0, &mEfp[m54], &mModel);
         }
         mWait = GetWait_unk(m54);
         m9C = 1;
@@ -233,7 +233,7 @@ int SparkCube::vf40(GimmickMsg_unk* msg) {
     case 3: {
         if (mEfp[m54].mResource != 0) {
             fn_80232B7C(0, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfp[m54], &mModel);
+            PlayEffect_unk(lbl_8087F3C0, &mEfp[m54], &mModel);
         }
         atn::Model* model = vf38();
         if (model != 0 && model->fn_80097D40(1) != 0) {
@@ -262,7 +262,7 @@ int SparkCube::vf40(GimmickMsg_unk* msg) {
     case 4: {
         if (mEfp[m54].mResource != 0) {
             fn_80232B7C(this, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfp[m54], &mModel);
+            PlayEffect_unk(lbl_8087F3C0, &mEfp[m54], &mModel);
         }
         atn::Model* model = vf38();
         if (model != 0 && model->fn_80097D40(0) != 0) {

@@ -22,11 +22,11 @@
 #include "game/PlayerManager.h"
 #include "db/MapIdTable_unk.h"
 #include "macros.h"
+#include "game/PlayEffect_unk.h"
 
 
 #include "math/Color4f_unk.h"
 #include "game/CharaListeners_unk.h"
-#include "gmk/GimmickEffect_unk.h"
 #include "game/MatColor_unk.h"
 #include "db/HairBackControl_unk.h"
 #include "gmk/GimmickSwitches_unk.h"
@@ -464,7 +464,7 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         if (mEfpWait.mResource != 0) {
             fn_80232B7C(this, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfpWait, &mModelBefore);
+            PlayEffect_unk(lbl_8087F3C0, &mEfpWait, &mModelBefore);
         }
         if (m9C == 0) {
             m9C = 1;
@@ -483,7 +483,7 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         if (mEfpBefore.mResource != 0) {
             fn_80232B7C(this, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfpBefore, &mModelBefore);
+            PlayEffect_unk(lbl_8087F3C0, &mEfpBefore, &mModelBefore);
         }
         break;
     case 4:
@@ -498,7 +498,7 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         if (mEfp.mResource != 0) {
             fn_80232B7C(this, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfp, &mModelAfter);
+            PlayEffect_unk(lbl_8087F3C0, &mEfp, &mModelAfter);
         }
         break;
     case 5:
@@ -531,15 +531,7 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         mBlendBefore.mUp = 0;
         break;
     }
-    CharaListeners_unk* listeners = fn_8014F8F4();
-    if (listeners->mEnabled != 0) {
-        for (int i = 0; i < (int)listeners->mList.size(); i++) {
-            CharaListener_unk& listener = listeners->mList[i];
-            if (listener.mId == -1 || listener.mId == 11) {
-                listener.mFunc(11, (CharaTask*)this, msg);
-            }
-        }
-    }
+    NotifyListeners_unk(fn_8014F8F4(), 11, this, msg);
     return m54;
 }
 

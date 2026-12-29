@@ -10,9 +10,9 @@
 #include "game/BattleTask.h"
 #include "atn/Util_unk.h"
 #include "atn/SoundRef.h"
-#include "gmk/GimmickEffect_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayerManager.h"
+#include "game/PlayEffect_unk.h"
 
 
 #include "math/Color4f_unk.h"
@@ -178,7 +178,7 @@ void Coffin::vf10() {
         }
         if (mKind == 0 && mTimer > 0 && --mTimer == 0) {
             fn_80232B7C(0, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfp, &mModel);
+            PlayEffect_unk(lbl_8087F3C0, &mEfp, &mModel);
         }
         {
             float frame = mModel.mTracks[0].m08;
@@ -279,7 +279,7 @@ int Coffin::vf40(GimmickMsg_unk* msg) {
             mModel.fn_80097C08(0, 2, 0.0f, 0, 1, 1, 0.1f);
         }
         mModel.mTracks[0].m0C = 1.0f;
-        PlayEfp_unk(lbl_8087F3C0, &mOpenEfp[mSide], &mModel);
+        PlayEffect_unk(lbl_8087F3C0, &mOpenEfp[mSide], &mModel);
         switch (mKind) {
         case 1:
             GetUp_unk();

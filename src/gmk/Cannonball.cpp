@@ -21,9 +21,9 @@
 #include "game/MapTask.h"
 #include "math/VecAssign_unk.h"
 #include "game/CharaListeners_unk.h"
-#include "gmk/GimmickEffect_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
 
 
 #include "math/Color4f_unk.h"
@@ -418,7 +418,7 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
         if (mTimer > 0 && skip == 0) {
             lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             fn_80232B7C(this, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfpFuse, &mModel);
+            PlayEffect_unk(lbl_8087F3C0, &mEfpFuse, &mModel);
         }
         if (mId % 1000 != 1) {
             fn_800C344C(sSe[0], &m6C, 0, -1, 1.0f);

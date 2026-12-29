@@ -16,10 +16,10 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayerManager.h"
 #include "gmk/WindyItem.h"
+#include "game/PlayEffect_unk.h"
 
 
 #include "math/Color4f_unk.h"
-#include "gmk/GimmickEffect_unk.h"
 #include "db/HairBackControl_unk.h"
 
 
@@ -123,7 +123,7 @@ void MotionObject::vf10() {
             }
             fn_80232B7C(this, 0);
             if (mHasModel[m54] != 0) {
-                PlayEfp_unk(lbl_8087F3C0, &efp->mEfp, &mModels[m54]);
+                PlayEffect_unk(lbl_8087F3C0, &efp->mEfp, &mModels[m54]);
             } else {
                 PlayEfpAt_unk(lbl_8087F3C0, &efp->mEfp, m6C, m78, m90.x);
             }

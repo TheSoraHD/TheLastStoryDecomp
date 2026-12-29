@@ -2,6 +2,7 @@
 #include "gmk/SkeltonsMirror.h"
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
 
 
 #include "math/Color4f_unk.h"
@@ -105,20 +106,7 @@ int SkeltonsMirror::vf40(GimmickMsg_unk* msg) {
     case 4:
         fn_80232B7C(this, 1);
         {
-            Color4f_unk color;
-            atn::Vector3 rot;
-            atn::Vector3 pos;
-            rot.x = 0.0f;
-            rot.y = 0.0f;
-            rot.z = 0.0f;
-            pos.x = 0.0f;
-            pos.y = 0.0f;
-            pos.z = 0.0f;
-            color.r = 1.0f;
-            color.g = 1.0f;
-            color.b = 1.0f;
-            color.a = 1.0f;
-            lbl_8087F3C0->fn_8023A8B4(&mEfp, &mModel, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            PlayEffect_unk(&mEfp, &mModel);
         }
         break;
     }

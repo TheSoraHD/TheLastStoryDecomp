@@ -4,11 +4,11 @@
 #include "atn/SoundRef.h"
 #include <stdlib.h>
 #include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
 
 
 #include "atn/EffectManager.h"
 #include "math/Color4f_unk.h"
-#include "gmk/GimmickEffect_unk.h"
 #include "db/HairBackControl_unk.h"
 
 namespace gmk {
@@ -184,7 +184,7 @@ int Cannon::vf40(GimmickMsg_unk* msg) {
         }
         lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         fn_80232B7C(this, 1);
-        PlayEfp_unk(lbl_8087F3C0, &mEfpShoot, &mModel);
+        PlayEffect_unk(lbl_8087F3C0, &mEfpShoot, &mModel);
         lbl_8087F3C0->fn_8023A1F4(this, 1, &mWindDirection);
         fn_800C344C(mSeShoot.c_str(), &m6C, 0, -1, 1.0f);
         break;
@@ -192,7 +192,7 @@ int Cannon::vf40(GimmickMsg_unk* msg) {
         lbl_8087F3C0->mSystem.mLayer = 1;
         lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         fn_80232B7C(this, 1);
-        PlayEfp_unk(lbl_8087F3C0, &mEfpCrush, &mModelCrush);
+        PlayEffect_unk(lbl_8087F3C0, &mEfpCrush, &mModelCrush);
         lbl_8087F3C0->mSystem.mLayer = 0;
         fn_800C344C(mSeCrush.c_str(), &m6C, 0, -1, 1.0f);
         break;
@@ -201,7 +201,7 @@ int Cannon::vf40(GimmickMsg_unk* msg) {
             lbl_8087F3C0->mSystem.mLayer = 1;
             lbl_8087F3C0->fn_80239DAC(this, 1, 1);
             fn_80232B7C(this, 1);
-            PlayEfp_unk(lbl_8087F3C0, &mEfpCrush, &mModelCrush);
+            PlayEffect_unk(lbl_8087F3C0, &mEfpCrush, &mModelCrush);
             lbl_8087F3C0->mSystem.mLayer = 0;
         }
         break;

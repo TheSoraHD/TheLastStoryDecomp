@@ -13,12 +13,12 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
 
 
 #include "math/Color4f_unk.h"
 
 #include "atn/ModelCamera_unk.h"
-#include "gmk/GimmickEffect_unk.h"
 #include "math/SafeNormalize_unk.h"
 #include "db/HairBackControl_unk.h"
 #include "game/CreateCamera_unk.h"
@@ -554,7 +554,7 @@ void AutomaticDoor::fn_803F6448(int from, int to, int loop, float speed, float f
     }
     lbl_8087F3C0->fn_80239DAC(this, 1, 1);
     fn_80232B7C(this, 1);
-    PlayEfp_unk(lbl_8087F3C0, &param->mEfp[to], &mModel);
+    PlayEffect_unk(lbl_8087F3C0, &param->mEfp[to], &mModel);
     if (to == 0 && from == to) {
         lbl_8087F3C0->mSystem.mLayer = 0;
     }

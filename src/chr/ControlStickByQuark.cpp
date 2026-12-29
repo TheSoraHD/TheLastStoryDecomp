@@ -27,7 +27,6 @@
 #include "game/GameTask.h"
 #include "game/DamageCalc_unk.h"
 #include "game/GameConfig_unk.h"
-#include "gmk/GimmickEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Pad_unk.h"
@@ -40,6 +39,7 @@
 #include "sdk/msl.h"
 #include "chr/ControlHelpers_unk.h"
 #include "game/Bullet.h"
+#include "game/PlayEffect_unk.h"
 
 // inferred: starts a shake of the field camera (GameCamera::mShake, name invented); the frame keeps its parity
 static inline void Shake_unk(GameTask* task, int time, float a, float b) {
@@ -418,7 +418,7 @@ ControlThrustForKraken::ControlThrustForKraken(Chara_unk* chara, int kraken, con
     chara->m58C = 0;
     mChara->SetControlId_unk(0x4D);
     if (k->m60->m24 == 0x1E) {
-        PlayEfp_unk(lbl_8087F3C0, &k->m15F4, (atn::Model*)&mChara->m648->mModel);
+        PlayEffect_unk(lbl_8087F3C0, &k->m15F4, (atn::Model*)&mChara->m648->mModel);
     }
     mTarget = target;
     mTarget.y = 70.0f + k->mPos.y;
@@ -784,20 +784,7 @@ int ControlStickSwordSp::vf0C() {
             BulletShot_unk shot = mAttack->GetShot_unk();
             atn::EfpFile* efp = fn_800EFBC4(shot.m0C->mId);
             if (efp) {
-                Color4f_unk color;
-                atn::Vector3 rot;
-                atn::Vector3 pos;
-                rot.x = 0.0f;
-                rot.y = 0.0f;
-                rot.z = 0.0f;
-                pos.x = 0.0f;
-                pos.y = 0.0f;
-                pos.z = 0.0f;
-                color.r = 1.0f;
-                color.g = 1.0f;
-                color.b = 1.0f;
-                color.a = 1.0f;
-                lbl_8087F3C0->fn_8023A8B4(efp, m, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                PlayEffect_unk(efp, m);
             }
             mAttack->vf0C(0, 1);
             mState = 1;
