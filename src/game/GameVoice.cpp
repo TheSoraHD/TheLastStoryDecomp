@@ -165,7 +165,7 @@ void GameVoice::vf10() {
                 }
                 request->mChannel->mSound.fn_800CB504();
                 if (request->mChannel->mSound.mPtr != 0) {
-                    ((atn::SoundCore*)request->mChannel->mSound.mPtr)->fn_800CA144(0);
+                    request->mChannel->mSound.Core_unk()->fn_800CA144(0);
                 }
                 if (request->mChara != 0 && request->mChannel->mFile.fn_80470580() != 0) {
                     request->mChannel->mLipSync.fn_8007A530((const char*)request->mChannel->mFile.fn_80470580(),

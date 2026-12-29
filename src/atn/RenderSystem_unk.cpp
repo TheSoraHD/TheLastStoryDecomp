@@ -1247,18 +1247,18 @@ void atn::RenderManager::AddResolveTexture(atn::Texture_unk* tex, int format) {
     pair.texture = tex;
     pair.format = format;
     int* count = &mResolveCount;
-    unsigned char* entry = (unsigned char*)&mResolve[*count];
+    ResolveCommand* entry = &mResolve[*count];
     if (entry != 0) {
-        *(void**)entry = tex;
-        *(int*)(entry + sizeof(void*)) = format;
+        entry->mTex = tex;
+        entry->mFormat = format;
     }
     ++*count;
 }
 
 float atn::RenderManager::fn_800C169C(const atn::AABB_unk* bounds) {
-    void* pass = *(void**)this;
+    atn::LayerOcclusionCPU* pass = static_cast<atn::LayerOcclusionCPU*>(mLayers[0]);
     if (pass != 0) {
-        return ((atn::LayerOcclusionCPU*)pass)->fn_800B6218(bounds);
+        return pass->fn_800B6218(bounds);
     }
     return 0.0f;
 }

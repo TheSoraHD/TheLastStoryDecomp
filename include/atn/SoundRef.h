@@ -12,6 +12,7 @@ class BasicSound;
 namespace atn {
 
 struct SoundCategory_unk;
+class SoundCore;
 class Vector3;
 
 // inferred: object holding a sound (its 0x04 field is stopped with
@@ -58,6 +59,9 @@ public:
     const Vector3* fn_800CB6C4(); // inferred: position of the sound (zero vector without sound)
     void fn_800CB6E4(const Vector3*); // inferred: moves the sound
     int fn_800CB6F8();
+
+    // inferred: the sound with its own class (atn/SoundCore.h; SoundObject is the name in the symbol of operator=)
+    SoundCore* Core_unk() const { return (SoundCore*)mPtr; }
 
     SoundObject* mPtr;
 };

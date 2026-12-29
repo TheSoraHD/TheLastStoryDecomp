@@ -2465,7 +2465,7 @@ void MP::Manager2::vf10() {
                 }
                 for (int j = 0; j < 4; j++) {
                     (player->mRef.mChara->GetStatus_unk())->fn_803396FC(j,
-                        *(const CharaStatusPair_unk*)((char*)player->mRef.mChara->fn_804D63D8() + j * 8 + 0xE8));
+                        player->mRef.mChara->fn_804D63D8()->mE8[j]);
                 }
                 player->mRef.mChara->GetStatus_unk()->fn_8012B3E8();
                 player->mRef.mChara->GetStatus_unk()->fn_8012B988();
@@ -7649,7 +7649,7 @@ void PPPlayer_unk::fn_804EE834() {
         void* data = fn_804AE3BC()->GetWorkBuffer_unk();
         CharaTask* chara = this->mRef.mChara;
         if (chara != 0) {
-            fn_804CF198((PackedMotion_unk*)((unsigned char*)data + 0x2C), chara->GetModel_unk(), 0);
+            fn_804CF198(&((PPCharaState_unk*)data)->mMotion, chara->GetModel_unk(), 0);
             this->mRef.mChara->mMotion.m34C = 1;
         }
     }
@@ -8601,13 +8601,12 @@ extern "C" void fn_804F2258() {
     }
 }
 
-// inferred: data of the messages of the location of an enemy (state of the character, index and motion); names
-// invented
+// inferred: data of the messages of the location of an enemy (state of the character and index; the motion
+// behind them is read as PPCharaState2_unk, which is packed); names invented
 struct PPMsgEnemyLoc_unk {
     PPMsgCharaState_unk mState; // 0x00
     int mIndex;                 // 0x2C: network id of a team player, or index of the character list
     unsigned char mIsEntry;     // 0x30
-    unsigned char mMotion[1];   // 0x31: packed motion (fn_804CF198)
 };
 
 // inferred: location of an enemy received from the server (only in the game, state 30): the character of a team
@@ -8622,7 +8621,7 @@ extern "C" void fn_804F2450(unsigned int type) {
             fn_804AE3BC()->fn_8050E62C(player != 0, "enemy_update_loc(%x)(%x)(%x)\n", data->mIndex, mgr->m5C0,
                                        mgr->mStateVar);
             if (player->fn_804EE4F0(fn_804AE3BC()->GetWorkBuffer_unk()) == 1) {
-                fn_804CF198((PackedMotion_unk*)((PPMsgEnemyLoc_unk*)fn_804AE3BC()->GetWorkBuffer_unk())->mMotion,
+                fn_804CF198(&((PPCharaState2_unk*)fn_804AE3BC()->GetWorkBuffer_unk())->mMotion,
                             player->mRef.mChara->GetModel_unk(), 0);
                 player->mRef.mChara->mMotion.m34C = 1;
             }
@@ -8646,7 +8645,7 @@ extern "C" void fn_804F2450(unsigned int type) {
                 chara->mFA4 = dir;
                 chara->mFlag1 = 1;
                 if (type == 29) {
-                    fn_804CF198((PackedMotion_unk*)((PPMsgEnemyLoc_unk*)fn_804AE3BC()->GetWorkBuffer_unk())->mMotion,
+                    fn_804CF198(&((PPCharaState2_unk*)fn_804AE3BC()->GetWorkBuffer_unk())->mMotion,
                                 chara->GetModel_unk(), 0);
                     chara->mMotion.m34C = 1;
                     if (chara->mMotion.mTracks[0].m18 == 0 && chara->mMotion.mTracks[0].m00 != chara->m1220.m04 &&

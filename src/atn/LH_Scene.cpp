@@ -23,6 +23,8 @@ public:
     virtual ~LoadScene();
     virtual void vf0C();
     void fn_804778DC(SceneHeader_unk* header); // inferred: builds the cameras and lights
+    // inferred: header of the data, behind the one of the file (name invented)
+    SceneHeader_unk* Header_unk() const { return (SceneHeader_unk*)((char*)m54 + 0x10); }
 
     int m5C;
     SimpleArray<Light_unk> mLights;   // 0x60
@@ -37,7 +39,7 @@ void LoadScene::vf0C() {
         Loader_unk loader;
         loader.fn_804714A4();
         loader.fn_804714B0(m54, m50, LoaderCallback_unk(), 0);
-        fn_804778DC((SceneHeader_unk*)((char*)m54 + 0x10));
+        fn_804778DC(Header_unk());
     }
 }
 
@@ -135,7 +137,7 @@ int atn::LH_Scene::fn_80477FF8() {
 // inferred: number of light records of the file (header at 0x10 of the data)
 int atn::LH_Scene::fn_80478014() {
     if (mCore != 0) {
-        return ((SceneHeader_unk*)((char*)((atn::LoadScene*)mCore)->m54 + 0x10))->m18;
+        return ((atn::LoadScene*)mCore)->Header_unk()->m18;
     }
     return 0;
 }
@@ -143,7 +145,7 @@ int atn::LH_Scene::fn_80478014() {
 // inferred: light records of the file
 void** atn::LH_Scene::fn_80478034() {
     if (mCore != 0) {
-        return ((SceneHeader_unk*)((char*)((atn::LoadScene*)mCore)->m54 + 0x10))->m1C;
+        return ((atn::LoadScene*)mCore)->Header_unk()->m1C;
     }
     return 0;
 }
