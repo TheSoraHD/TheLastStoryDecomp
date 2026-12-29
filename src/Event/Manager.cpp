@@ -9,6 +9,7 @@
 #include "atn/SoundRef.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 namespace std {
 // codegen: resize of the points of a curve (weak copy 0x8048A584, called by EffectLists_unk::Set_unk): the pieces of
@@ -350,7 +351,6 @@ extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sou
 extern "C" atn::Vector3 fn_80383728(Camera_unk* camera); // inferred: position looked at by the camera
 extern "C" atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t);
 extern "C" float fn_802A7964(float rad);
-extern "C" atn::RenderConfig* fn_802F0990();         // inferred: returns lbl_8087EFA8
 struct Pad_unk;
 // inferred: weak copies, as in Event/Path.cpp and game/GameUI.cpp
 inline Pad_unk* GetPad_unk() {
@@ -553,7 +553,6 @@ Action* fn_8047BFF4(Sequence* seq) {
 
 } // namespace Event
 
-extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
 
 // inferred: euler angles to a quaternion (inlined here; same code as
 // atn::Quaternion_unk::fn_801498F0 of game/CharaTask.cpp)

@@ -15,6 +15,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/InputOf_unk.h"
+#include "game/WeakAccessors_unk.h"
 namespace std {
 // codegen: copies of the vectors of Event::Path (0x80113128), with the ranges of Event/CopyRange_unk.h
 template <>
@@ -77,10 +78,8 @@ inline Pad_unk* GetPad_unk() {
     return lbl_8087EF70;
 }
 
-extern "C" GameConfig_unk* fn_800F52F8(); // inferred: returns lbl_8087F0A8 (weak copy of another file)
 
 // inferred: lerp of two floats
-extern "C" float fn_800F8524(const float* a, const float* b, float t);
 // inferred: rotation matrix from angles (x, y, z)
 extern "C" atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot);
 

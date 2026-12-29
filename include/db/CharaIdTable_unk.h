@@ -32,4 +32,10 @@ extern "C" CharaIdEntry_unk* fn_80209294(int index);
 extern "C" int fn_802092C0(char* dst, const char* name);
 extern "C" unsigned int fn_802092F8();
 
+namespace chr {
+struct CharaData_unk;
+}
+// inferred: parameters of the character `name` (db/CharaParam_unk.cpp)
+extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
+
 #endif

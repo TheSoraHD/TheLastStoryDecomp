@@ -31,7 +31,7 @@
 #include "game/StartMotion_unk.h"
 #include "game/EnemyCsv_unk.h"
 #include "game/EnemySteps_unk.h"
-extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
+#include "game/SpecialEnemyBase.h"
 
 // codegen: helpers of game/Em204Mulue.cpp (angle wrap to [-180, 180] and radians to degrees), called
 // out of line from fn_802B6F80

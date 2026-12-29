@@ -28,9 +28,9 @@
 
 
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
-extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 // inferred: segment against sphere test (fn_80050A1C <= radius^2; radius at 0xC, 0x80051B98)
 #include "math/Color4f_unk.h"
+#include "game/SpecialEnemyBase.h"
 
 // inferred: vector copy, destination first (name invented)
 static inline void Assign_unk(atn::Vector3& d, const atn::Vector3& s) {

@@ -39,7 +39,7 @@
 #include "game/FieldHelpers_unk.h"
 #include "game/EnemyCsv_unk.h"
 #include "game/EnemySteps_unk.h"
-extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
+#include "game/SpecialEnemyBase.h"
 // inferred: pad input (lbl_8087EF70, as in game/CampSaveLoad.cpp)
 // inferred: hint of the HUD (GameUI::m764) built as a temporary (as in game/Em209SmallGolem.cpp)
 // inferred: the stores of the temporary of vf10 follow the original only with m08-m14 set first

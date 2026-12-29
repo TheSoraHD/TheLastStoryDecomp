@@ -37,6 +37,7 @@
 #include "game/StartMotion_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 // inferred: circuit of the war lion around the arena: place id and two flags (names invented)
 struct WarLionPlace_unk {
@@ -126,9 +127,7 @@ int Em403WarLion::vf0C() {
 }
 
 // inferred: setter of the state (weak copy 0x802657FC of game/Em201ZanGurgFinal.cpp)
-extern "C" void fn_802657FC(CharaTask* chara, int state);
 // inferred: next character of a manager list (weak copy 0x802A4094)
-extern "C" CharaTask* fn_802A4094(CharaTask* chara);
 // inferred: model matrix (weak copy 0x80266154)
 BattleTask* fn_8013A194();
 

@@ -37,6 +37,7 @@
 #include "game/HomingBullet.h"
 #include <math.h>
 #include "game/StartMotion_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 // inferred: nodes of the hit spheres (vf50, vf54)
 static const char* const sSphereNodes_unk[3] = {"head", "waist", "spine"};
@@ -162,7 +163,6 @@ int LastCocoonQuadruped::vf0C() {
     return 0;
 }
 
-extern "C" GameTask* fn_80121F00();
 // inferred: the camera of the mode is a switch (cases 6, 15-16, 17, 18 and default, in that order)
 void LastCocoonQuadruped::vf10() {
     fn_804617A4();

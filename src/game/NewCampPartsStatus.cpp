@@ -20,6 +20,7 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include "std/stdio_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 
 // inferred: pane setters of a page task (names invented)
@@ -40,9 +41,7 @@ extern "C" void fn_80511D9C(atn::D2AInstance_unk* task, CharaStatus* status, int
 #include "db/TutorialTable_unk.h" // fn_8021F09C: the help of a skill is a tutorial
 
 // inferred: characters (fn_8000D9E8 returns the manager lbl_8087F8A0)
-extern "C" void* fn_8000D9E8();
 extern "C" int fn_80219544(int chara);
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);
 // inferred: message reference (weak copy of the getter 0x805282B8)

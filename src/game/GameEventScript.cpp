@@ -16,6 +16,8 @@
 #include <string.h>
 #include "atn/FilePath_unk.h"
 #include <stdlib.h>
+#include "game/WeakAccessors_unk.h"
+#include "game/AimResult_unk.h"
 
 namespace std {
 // inferred: the destroy loop of the strings with the size and the data in locals (same form as game/MapPartsArea.cpp;
@@ -1627,7 +1629,6 @@ static inline int IsCameraStable_unk(int mode, int next, int wait) {
 }
 
 static inline bool CanLook_unk();
-extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
 
 // codegen: the events of the event spheres (as fn_80399148 for the boxes, with the kinds of the
 // character points: 3 looked at from 1200 units, 4 examined, 7 camera event after 90 or 30 frames). The
@@ -4159,7 +4160,6 @@ struct ScriptPlaceArgs_unk : public ScriptCmd_unk {
     int m28;
 };
 
-extern "C" GameTask* fn_80121F00(); // inferred: field task (lbl_8087F430), weak copy
 extern "C" int fn_80267B20(CharaTask* chara); // inferred: returns m55C (game/GameTask.cpp)
 gs::AttentionPoint* FindAttention_unk(GameScene* scene, int id);
 
@@ -6763,7 +6763,6 @@ void GameEventScript::fn_803AAA74(ScriptResult_unk& result, const ScriptCmd_unk*
     result.SetNext_unk(cmd);
 }
 
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);    // inferred: character data
 
 // inferred: gives the party the experience of defeating the character m08 (its level and experience; scaled
 // by the difficulty for characters that grow, and by the chapter when the field has one)

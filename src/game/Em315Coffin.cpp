@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include "game/EnemySteps_unk.h"
 #include "gmk/GimmickMath_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 extern "C" CharaRes_unk* fn_80204E04(int type, int arg);
 // codegen: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
@@ -28,13 +29,8 @@ extern "C" inline atn::EffectManager* fn_800F7FA0() {
 }
 
 #include "game/GameConfig_unk.h"
-extern "C" GameConfig_unk* fn_800F52F8();
 BattleTask* fn_8013A194();
 extern "C" int fn_80267B20(CharaTask* chara); // inferred: returns m55C
-extern "C" int fn_80267B28(CharaTask* chara); // inferred: returns m560
-extern "C" atn::RenderConfig* fn_802F0990(); // inferred: returns lbl_8087EFA8
-extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
-extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg); // inferred: fn_80232B7C(owner, arg)
 #include "math/Color4f_unk.h"
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int a, int b, int c, float scale);

@@ -35,6 +35,7 @@
 #include "game/CocoonHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/WeakAccessors_unk.h"
 // inferred: multiplayer session (lbl_8087F610, as in game/Em204MulueMp.cpp)
 namespace MP {
 }
@@ -295,11 +296,7 @@ void Em206CocoonMp::vf100(int state) {
 
 // codegen: helpers of the target lists, weak copies of game/Em203GreaterDaemonRedMp.cpp (called out of line
 // here: the function is over the inline budget)
-extern "C" CharaManager<PlayerTask>* fn_8000D9E8();
 extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr);   // inferred: first player
-extern "C" CharaTask* fn_802A4094(CharaTask* chara);                // inferred: next player
-extern "C" EnemyManager* fn_801A03E0();                  // inferred: enemy manager
-extern "C" EnemyTask* fn_801A03EC(EnemyTask* enemy);                // inferred: next enemy
 // inferred: the list of candidates is a std::vector<EnemyTask*>; its constructor is the weak copy 0x802A4170 and
 // its destructor the one named __dt__18NecroPlaceList_unkFv in symbols.txt (names of the relocations differ)
 extern "C" unsigned int fn_800E0AA8(const std::vector<EnemyTask*>* list); // inferred: size

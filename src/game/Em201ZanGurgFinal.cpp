@@ -42,10 +42,10 @@
 #include "game/EnemySteps_unk.h"
 #include "game/CocoonHelpers_unk.h"
 #include "game/CharaFlags_unk.h"
+#include "game/WeakAccessors_unk.h"
 // inferred: shield of the arena (fn_800457A4 makes a part, as in game/CharaTask.cpp; fn_80206C50 returns the
 // weapon data of an item id, as in gmk/DropItem.cpp)
 extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
-extern "C" GameTask* fn_80121F00();
 #include "math/Color4f_unk.h"
 // inferred: small inline helpers whose weak copies are emitted in this file (other files call them by these
 // automatic names)
@@ -87,10 +87,6 @@ extern "C" inline void fn_80266174(GameCamera* input, int value) {
         input->mTarget.m04 = 0;
     }
 }
-extern "C" PlayerManager* fn_8000D9E8();
-extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
-extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg);
-extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 // inferred: weak copies kept in this file (accessors of CharaTask and of the shield)
 extern "C" inline void* fn_80266FAC(chr::CharaPart_unk* part) {
     return part->m274;

@@ -76,6 +76,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "gmk/GimmickMath_unk.h"
+#include "game/AimResult_unk.h"
 
 // inferred: the field task (lbl_8087F430): event flags (fn_80370A78/fn_80370AE4), global flags
 // (fn_80370174/fn_80370320) and its camera (GameCamera::m7FC sub mode, mCamera position, target and
@@ -84,7 +85,6 @@ namespace atn {
 }
 typedef atn::Camera Camera_unk;
 // inferred: segment against sphere test; the segment is the camera eye and its point at 800 (contiguous in the original)
-extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
 
 // inferred: reference to a flag of the data files ("G" = global flag, else event flag); names invented
 // inferred: half size of the mark (passed to GameUI::fn_803E3050) and its screen center

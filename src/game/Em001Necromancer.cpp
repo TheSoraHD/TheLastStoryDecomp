@@ -41,10 +41,9 @@
 #include "game/EnemySteps_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "MP/D2AMpMenu_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" GameTask* fn_80121F00();
-extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 // inferred: skill effects (as in gmk/HealPoint.cpp); the callback is empty here
 class SkillEffect;
 class SkillEffectManager;

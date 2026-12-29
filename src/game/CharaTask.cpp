@@ -114,6 +114,7 @@
 #include "atn/NumberFormat_unk.h"
 #include <string.h>
 #include <math.h>
+#include "game/WeakAccessors_unk.h"
 // inferred: squared distance from a point to a segment; the closest point goes to `out` if given
 // (0x80050A1C)
 
@@ -199,7 +200,6 @@ static const ModelName_unk sModelNames_unk[] = {
 };
 
 extern "C" int fn_802092C0(char* path, const char* name);
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 extern "C" CharaRes_unk* fn_80204E04(int type, int arg);
 extern "C" VoiceEntry_unk* fn_8021FC00(const char* name); // inferred: voice entry of the voice name m28 (atn/ptr_string_base_char_0.cpp)
 extern "C" unsigned char* fn_80218260(void* p); // inferred: callback (db/HairBackControl_unk.cpp)
@@ -956,8 +956,6 @@ int CharaTask::fn_80138E1C(int arg) {
 
 AIManager* fn_80139EF4();
 BattleTask* fn_8013A194();
-extern "C" GameTask* fn_80121F00();
-extern "C" GameConfig_unk* fn_800F52F8();
 extern "C" void* fn_800F7F90();
 
 

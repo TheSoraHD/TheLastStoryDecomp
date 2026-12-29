@@ -40,13 +40,12 @@
 #include "game/ShowMessage_unk.h"
 #include "game/EnemyCsv_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "game/WeakAccessors_unk.h"
 // inferred: multiplayer session (lbl_8087F610, as in game/Em305VampireMp.cpp)
 namespace MP {
 }
-extern "C" GameTask* fn_80121F00();
 
 // inferred: route tables of the field (as in gmk/FlamingArrow.cpp)
-extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 // inferred: element `i` of a vector (weak copy 0x802DEE18, emitted after its definition below vf0C); name invented
 template <class T>
 T* At_unk(std::vector<T>* v, unsigned int i);

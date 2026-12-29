@@ -80,11 +80,12 @@
 #include "atn/FilePath_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/WeakAccessors_unk.h"
+#include "game/BattleEfp_unk.h"
 
 BattleTask* lbl_8087F048; // .sbss of this unit
 #include "db/HateParam_unk.h" // fn_80210220: row of the hate parameters
 extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
-extern "C" atn::EfpFile* fn_800EFDA0(int id); // inferred: skill effect of row `id`
 extern "C" const char* fn_800EFE3C(int id);   // inferred: sound of row `id`
 
 // inferred: node callback of a model (as game/CharaTask.cpp: the functor manager uses the default allocator of
@@ -778,7 +779,6 @@ struct DrawTexVertex_unk {
 };
 } // namespace atn
 
-extern "C" PlayerManager* fn_8000D9E8(); // inferred: player manager (weak copy of another file)
 // inferred: first player of the list (weak copy of another file)
 inline PlayerTask* PlayerManager::GetHead_unk() {
     return mHead;
@@ -850,7 +850,6 @@ inline atn::Vec2_unk operator+(const atn::Vec2_unk& a, const atn::Vec2_unk& b) {
 // inferred: these two, BattleMarkers_unk::fn_800F8538 and the constructor of LineEnds_unk are defined after
 // fn_800F72F4 (their weak copies 0x800F84D8-0x800F8544 are the last of its group)
 extern "C" inline atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t);
-extern "C" inline float fn_800F8524(const float* a, const float* b, float t);
 struct LineEnds_unk {
     LineEnds_unk();
     atn::Vector3 mStart;
@@ -1868,7 +1867,6 @@ int BattleTask::fn_800F8548() {
 }
 
 extern "C" const char* fn_800EFF04(int id);       // inferred: firing sound of row `id`
-extern "C" atn::EffFile* fn_800EFD04(int id);     // inferred: bullet effect of row `id`
 // inferred: adds to a 0-1 rate, clamped at 1 (name invented)
 static inline float AddRate_unk(float rate, float add) {
     float t = rate + add;

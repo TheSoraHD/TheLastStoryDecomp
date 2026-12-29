@@ -23,6 +23,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 // inferred: sets bits of CharaParam_unk::m9C (weak copy 0x802660FC, first emitted by game/Em201ZanGurgFinal)
 extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flag) {
@@ -559,7 +560,6 @@ extern "C" inline void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, a
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 // inferred: translation matrix by value, rotation and scale (weak copies of another file, as in
 // game/BattleTask.cpp)
 #include "game/TransMtx_unk.h"

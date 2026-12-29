@@ -17,8 +17,8 @@
 #include "game/CharaPos_unk.h"
 #include "math/VecNegate_unk.h"
 #include "atn/ColliManagerRef_unk.h"
+#include "game/WeakAccessors_unk.h"
 
-extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 
 
 

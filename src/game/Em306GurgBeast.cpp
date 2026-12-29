@@ -27,11 +27,10 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/EnemySteps_unk.h"
+#include "game/WeakAccessors_unk.h"
 
-extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 BattleTask* fn_8013A194();                   // inferred: effect/bullet manager (weak copy of another file)
 ColliManager_unk* fn_801404F8();                         // inferred: collision world (weak copy of another file)
-extern "C" GameConfig_unk* fn_800F52F8();
 // inferred: weak copies emitted after vf108 (fn_802F0964 is also called by game/Em312DarkServant.cpp,
 // fn_802F0998 by gmk/Cannonball.cpp and gmk/FlamingArrow.cpp)
 extern "C" inline void fn_802F0964(BattleTask* mgr, CharaTask* owner, HitInfo_unk* bullet, int id, float f, int time,

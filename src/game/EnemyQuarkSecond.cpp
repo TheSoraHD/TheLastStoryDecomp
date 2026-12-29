@@ -43,6 +43,7 @@
 #include "game/BurstHelpers_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/FieldHelpers_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 inline MapTask* GameTask::GetCurrentMap() {
     if (m10D8 != 0) {
@@ -56,7 +57,6 @@ extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 // inferred: route tables of the field, null without a field (name invented)
-extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 // inferred: player manager accessor (weak copy 0x8000D9E8, as in game/EnemyJill.cpp)
 extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
@@ -245,7 +245,6 @@ extern "C" inline void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg
 }
 // codegen: plays `efp` on `model` (weak copy 0x8026607C of game/Em201ZanGurgFinal.cpp; declared without
 // a body: its constants are in the pool of that unit, not in this one)
-extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg);
 #include "atn/EffectManager.h"
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
                             const atn::Vector3& rot, int a, int b, int c, float scale);

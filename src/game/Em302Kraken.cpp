@@ -75,7 +75,6 @@ static int fn_802D73E4(const char* name) {
 
 extern "C" GameTask* fn_80121F00();
 extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
-extern "C" void* fn_8020A81C(const char* name); // inferred: character data by name
 // inferred: element `i` of a vector (weak copy 0x802D8B6C, emitted after its definition below vf0C); name invented
 template <class T>
 T* At_unk(std::vector<T>* v, unsigned int i);

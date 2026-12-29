@@ -191,7 +191,6 @@ int lbl_8087F438;
 extern "C" HeapInfo_unk* lbl_8087F534;
 extern "C" int lbl_8087DD64;
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name); // inferred: character data by name
 extern "C" int fn_80214394(int level, int magic); // inferred: weapon of the level
 extern "C" int fn_8021446C(int level, int magic); // inferred: second weapon of the level
 extern "C" int fn_802143EC(int level, int magic, int seed); // inferred: protector of the level

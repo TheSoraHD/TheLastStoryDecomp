@@ -38,6 +38,7 @@
 #include "game/EnemyCsv_unk.h"
 #include "gmk/GimmickMath_unk.h"
 #include "game/CharaFlags_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 // inferred: starts a rumble (weak copy 0x8028CFB8, also called by Em309Ghoul and EnemyQuarkSecond)
 // codegen: the empty asserts (release build) only count for the inline budget: with them fn_8028CB38 goes over
@@ -56,7 +57,6 @@ extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 // inferred: player manager accessor (weak copy 0x8000D9E8 of another file)
-extern "C" CharaManager<PlayerTask>* fn_8000D9E8();
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 // inferred: skill effect manager (class unknown, as in gmk/HealPoint.cpp)
 class SkillEffectManager;
@@ -65,7 +65,6 @@ extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* us
                                     const atn::Vector3* pos, const atn::Vector3* rot,
                                     boost::function<void(SkillEffect*)> callback, float rate);
 #include "game/U16Table_unk.h"
-extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
 // inferred: length in the xz plane (weak copy 0x801C3910, as in chr/ControlMoveCursor.cpp)
 extern "C" inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
@@ -126,7 +125,6 @@ extern "C" inline atn::EffectManager* fn_800F7FA0() {
 extern "C" inline void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg) {
     fn_80232B7C(owner, arg);
 }
-extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg);
 #include "math/Color4f_unk.h"
 
 Em203GreaterDaemon::Em203GreaterDaemon(atn::Task* parent, EnemyInfo_unk* info)

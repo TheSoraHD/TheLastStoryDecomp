@@ -21,6 +21,7 @@
 #include <stdlib.h>
 #include "game/StartMotion_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 // inferred: work area of the damage computation (as in game/EnemyTask.cpp)
 extern "C" char lbl_807C6B90[0x18];
@@ -553,7 +554,6 @@ inline int TashaHitWall_unk(EnemyTasha* e) {
 
 
 // inferred: state setter (weak copy 0x802657FC of game/Em201ZanGurgFinal.cpp)
-extern "C" void fn_802657FC(CharaTask* chara, int state);
 // inferred: parameters and result of fn_8003EA3C (as in game/Em002Skelton.cpp)
 extern "C" void fn_8003EA3C(TashaDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
                             unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot);

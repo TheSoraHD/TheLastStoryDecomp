@@ -40,6 +40,7 @@
 #include "atn/Lerp_unk.h"
 #include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 class TownTask;
 extern "C" TownTask* lbl_8087FA20; // inferred: town task
@@ -211,7 +212,6 @@ class Loader;
 atn::Loader* ResMgr_unk(); // inferred: loader of the game (lbl_8087F518)
 // inferred: debug menu (atn/MindowsCommon.h; arguments in the order of game/NewCampPartsBase.cpp)
 // inferred: gamma settings of the render settings (weak copy)
-extern "C" atn::RenderConfig* fn_802F0990();
 
 // inferred: loading of the camp: waits for its files, prepares the parts and the post effects and adds the debug
 // menu items
@@ -579,7 +579,6 @@ void NewCampTask::fn_8052CA6C() {
 
 // ---- fn_8052D468: camera of the camp (over the inlining budget: the accessors are weak copies) ----
 extern "C" atn::Vector3 fn_80383728(const atn::Camera* camera); // inferred: direction the camera looks at
-extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
 Pad_unk* GetPad_unk();
 // inferred: end of the lerp of the camera path (passed by address to fn_800F8524); name invented
 static float sCamPathEnd_unk = 1.0f;

@@ -47,9 +47,10 @@
 #include "game/EnemySteps_unk.h"
 #include "game/ThreadMatrix_unk.h"
 #include "game/QuarkHelpers_unk.h"
+#include "game/WeakAccessors_unk.h"
+#include "game/SpecialEnemyBase.h"
 
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
-extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 // inferred: segment against sphere test (fn_80050A1C <= radius^2; radius at 0xC, 0x80051B98)
 // inferred: zero vector
 extern "C" int fn_800C3118(const char* group); // inferred: nonzero when the sound group is loaded
@@ -1253,13 +1254,9 @@ extern "C" inline int fn_80267B28(CharaTask* chara) {
     return chara->m560;
 }
 // codegen: weak copies of other files called out of line below
-extern "C" atn::EffectManager* fn_800F7FA0();
-extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg);
-extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg);
 extern "C" void fn_800F80B8(atn::Matrix3x4* mtx, const atn::Vector3* rot);
 extern "C" void fn_800F8290(atn::Matrix3x4* mtx, float x, float y, float z);
 ColliManager_unk* fn_801404F8(); // inferred: collision world
-extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 extern "C" int fn_801A03F4(atn::ColliBase* poly);           // inferred: the polygon belongs to a character
 
 // codegen: updates the four threads: a caught character drags the tip; a free tip flies on, breaks the webs of

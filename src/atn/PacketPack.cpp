@@ -706,7 +706,6 @@ extern "C" inline void* fn_8000D9E8() {
 #include "db/WeaponParam_unk.h"
 #include "chr/CharaEquip_unk.h"
 #include "db/EquipParam_unk.h"
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 extern "C" void fn_80506D94(void* obj, void* data, int size);
 extern "C" void fn_804F60E0(int result, atn::net::NetRankData_unk* data);
 extern "C" void fn_8050E618(int kind);

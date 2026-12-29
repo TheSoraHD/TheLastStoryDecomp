@@ -54,4 +54,9 @@ struct BattleEfpEntry_unk {
 // inferred: entry of row `id` (0x800EFB78), null if missing
 extern "C" BattleEfpEntry_unk* fn_800EFB78(int id);
 
+// inferred: resources of the row `id` (game/BattleEfp_unk.cpp)
+extern "C" atn::EfpFile* fn_800EFC64(int id);
+extern "C" atn::EffFile* fn_800EFD04(int id);
+extern "C" atn::EfpFile* fn_800EFDA0(int id);
+
 #endif

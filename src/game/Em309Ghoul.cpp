@@ -53,7 +53,6 @@ inline unsigned int ColorU32_unk(const Color4f_unk& c) {
     unsigned int ua = GhoulToU8_unk(c.a);
     return (ua << 24) | (ur << 16) | (ug << 8) | ub;
 }
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name); // inferred: character data by name
 // inferred: accessors (weak copies of other files, as in game/Em310Gargoyle.cpp and gmk/Cannonball.cpp)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;

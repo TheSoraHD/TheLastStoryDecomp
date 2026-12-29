@@ -40,10 +40,10 @@
 #include "game/EnemySteps_unk.h"
 #include "game/ThreadMatrix_unk.h"
 #include "game/PlayerList_unk.h"
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 // inferred: name table of the field (lbl_8087F430 + 0x54F4) (as in game/CharaTask.cpp)
 
 #include "math/Color4f_unk.h"
+#include "db/CharaIdTable_unk.h"
 
 // inferred: scale of the effects of the egg (initialized by the __sinit at 0x802C7BC8)
 static atn::Vector3 sEffectScale_unk(1.2f, 1.2f, 1.2f);
@@ -1024,7 +1024,6 @@ void Em206EggMonster::vf54() {
 }
 
 // inferred: segment against sphere test; the segment is the camera eye and its point at 800 (contiguous in the original)
-extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
 
 #include "game/AimResult_unk.h"
 
