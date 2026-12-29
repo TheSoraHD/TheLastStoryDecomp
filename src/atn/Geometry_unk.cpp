@@ -14,6 +14,10 @@ extern "C" void PSMTX44MultVecArray(const float m[4][4], const atn::Vector3* src
                             unsigned long n); // inferred: PSMTX44MultVecArray
 
 
+// inferred: profile layer (debug menu "Profile Layer" of game/GameConfig_unk.cpp, its only user). Defined here because its .sbss is between
+// those of atn/Font_unk and atn/GraphicsDevice, and this is the only file linked between them
+extern "C" int lbl_8087EED0 = 0;
+
 // inferred: point of a ray at distance t (name invented)
 static inline atn::Vector3 At_unk(const atn::Vector3& o, const atn::Vector3& d, float t) {
     return d * t + o;

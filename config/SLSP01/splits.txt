@@ -145,6 +145,7 @@ atn/ColliCalc_unk.cpp:
 
 atn/Csv_unk.cpp:
 	.text       start:0x8005B3CC end:0x8005C248
+	.sbss       start:0x8087EEA8 end:0x8087EEB0
 
 atn/SinusCurve.cpp:
 	.text       start:0x8005C248 end:0x8005DD60
@@ -193,6 +194,7 @@ atn/Font_unk.cpp:
 atn/Geometry_unk.cpp:
 	.text       start:0x8006FAB0 end:0x80070E14
 	.rodata     start:0x807316A0 end:0x807316B8
+	.sbss       start:0x8087EED0 end:0x8087EED8
 	.sdata2     start:0x80880A58 end:0x80880A70
 
 atn/GraphicsDevice.cpp:
@@ -287,7 +289,7 @@ atn/ModelDraw_unk.cpp:
 	.text       start:0x8009B93C end:0x8009E1E4
 	.rodata     start:0x80732638 end:0x807326B8
 	.bss        start:0x807C7270 end:0x807C73A0
-	.sdata      start:0x8087D818 end:0x8087D81C
+	.sdata      start:0x8087D818 end:0x8087D820
 	.sbss       start:0x8087EF28 end:0x8087EF40
 	.sdata2     start:0x80880C48 end:0x80880C70
 
@@ -2063,7 +2065,7 @@ game/GameTask.cpp:
 	.rodata     start:0x8074DBC0 end:0x8074DDF8
 	.data       start:0x8078A070 end:0x8078A4B8
 	.bss        start:0x807C8458 end:0x807C84F0
-	.sdata      start:0x8087DCD0 end:0x8087DCE0
+	.sdata      start:0x8087DCC8 end:0x8087DCE0
 	.sbss       start:0x8087F430 end:0x8087F440
 	.sdata2     start:0x80885708 end:0x808857F8
 
