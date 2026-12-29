@@ -594,7 +594,7 @@ void Em208Queen::fn_802CA8C0() {
             if (g->m50 == 7 && g->m54 == 1) {
                 float dist = (g->m6C - center).LengthSqXZ_unk();
                 if (dist < 1225.0f && dist < best2) {
-                    m14D8 = (int)g;
+                    m14D8 = g;
                     best2 = dist;
                 }
             }
@@ -610,7 +610,7 @@ void Em208Queen::fn_802CA8C0() {
             msg.mVec = pos;
             msg.m10 = Leader_unk();
             msg.m04 = 0x76;
-            ((GimmickCommon*)m14D8)->vf40(&msg);
+            m14D8->vf40(&msg);
         } else if (m14D0 != 0) {
             atn::Matrix3x4 r;
             r.SetRotationY_unk(mRot.y);

@@ -78,8 +78,8 @@ Em206EggMonster::Em206EggMonster(atn::Task* parent, void* data)
     m16C0 = -1.0f;
     m16C4.SetIdentity();
     m16F4.LoadRequest("/effect/ef_ui010b.eff");
-    m14BC = 1772.0f;
-    m14C0 = 1835.0f;
+    m14BC.x = 1772.0f;
+    m14BC.y = 1835.0f;
     m15D0[0] = 1330.76f;
     m15D0[1] = 1448.36f;
     m15D0[2] = 1358.57f;
@@ -592,7 +592,7 @@ void Em206EggMonster::fn_802C2BCC() {
         }
         if (m1594 == 0) {
             atn::Vector2_unk pos(mPos.x, mPos.z);
-            atn::Vector2_unk d = Sub2_unk(pos, *(const atn::Vector2_unk*)&m14BC);
+            atn::Vector2_unk d = Sub2_unk(pos, m14BC);
             atn::Vector2_unk v(vel.x, vel.z);
             if ((float)sqrt(d.x * d.x + d.y * d.y) > 90.0f && d.x * v.x + d.y * v.y > 0.0f) {
                 speed = 0.0f;
@@ -1158,7 +1158,7 @@ void Em206EggMonster::fn_802C6878(CharaTask* chara, atn::Vector3& pos) {
 }
 
 // codegen: draws the two limits of the arena (debug) and tells whether the egg is between them: mPos
-// and the point (m14BC, m14C0) on different sides of the first line and on the same side of the second
+// and the point m14BC on different sides of the first line and on the same side of the second
 // codegen: noinline: the original calls it with bl
 __declspec(noinline) int Em206EggMonster::fn_802C69BC() {
     if (m1710 != 0) {
@@ -1173,7 +1173,7 @@ __declspec(noinline) int Em206EggMonster::fn_802C69BC() {
     }
     atn::Vector2_unk p(mPos.x, mPos.z);
     const atn::Vector2_unk* l = (const atn::Vector2_unk*)m15D0;
-    const atn::Vector2_unk& q = *(const atn::Vector2_unk*)&m14BC;
+    const atn::Vector2_unk& q = m14BC;
     if (Cross2_unk(Sub2_unk(l[1], l[0]), Sub2_unk(p, l[0])) * Cross2_unk(Sub2_unk(l[1], l[0]), Sub2_unk(q, l[0])) <
             0.0f &&
         Cross2_unk(Sub2_unk(l[3], l[2]), Sub2_unk(p, l[2])) * Cross2_unk(Sub2_unk(l[3], l[2]), Sub2_unk(q, l[2])) >

@@ -49,8 +49,7 @@ Em308ParmCrab::Em308ParmCrab(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14E8(60), m14EC(15), m14F0(70.0f), m14F8(180.0f),
       m152C(30.0f), m1534(179.0f), m1538(0), m1540(0), m1544(0.0f), m1548(0.0f), m1574(300), m157C(45),
       m1580(45), m1584(25.0f), m1588(50.0f), m158C(90.0f), m1590(0), m1594(0.5f), m15B8(0), m15BC(0),
-      m15C8(0), m15CC(0), m15D0(90), m15D4(90), m15DC(0), m15E0(1.0f), m15E4(1.0f), m15E8(1.0f),
-      m15EC(1.0f), m15F0(1.0f), m1618(0) {
+      m15C8(0), m15CC(0), m15D0(90), m15D4(90), m15DC(0), m15E0(1.0f), m15E4(1.0f, 1.0f, 1.0f, 1.0f), m1618(0) {
     std::string dir("database/chara/special/");
     std::string name("db_em308_00_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
@@ -323,7 +322,7 @@ void Em308ParmCrab::vf14() {
         if (IsDown_unk()) {
             target = lbl_807C8398;
         }
-        ColorF_unk& cur = *(ColorF_unk*)&m15E4;
+        ColorF_unk& cur = m15E4;
         ColorF_unk c = Lerp_unk(cur, target, 0.15f);
         cur = c;
         mMotion.fn_80092954("em202_body")->mColor = c.ToGX();

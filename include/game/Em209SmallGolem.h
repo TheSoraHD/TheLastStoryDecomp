@@ -60,7 +60,7 @@ public:
     chr::CharaData_unk* m1544; // inferred: "FriendsParam"
     unsigned char m1548; // inferred: "NoneRevive" is 0
     unsigned char m1549;
-    int m154C;
+    CharaTask* m154C;
     ResHandle m1550; // inferred: debug menu group
     int m1554;
 };

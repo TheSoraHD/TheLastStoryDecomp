@@ -139,7 +139,7 @@ inline void Em209SmallGolem::StartRevive_unk(CharaTask* by) {
     vf98();
     mColli.mFlags |= 1;
     vf38(1);
-    m154C = (int)by;
+    m154C = by;
 }
 
 // inferred: throws the needle from the node `node` to m14D8 (name invented)
@@ -499,7 +499,7 @@ void Em209SmallGolem::fn_802CF3AC() {
 // inferred: turns back from stone (or to the color of a friend) and revives
 void Em209SmallGolem::fn_802CF728() {
     bool own = true;
-    if (m154C != 0 && ((CharaTask*)m154C)->mType != 2) {
+    if (m154C != 0 && m154C->mType != 2) {
         own = false;
     }
     float frame0 = mMotion.mTracks[0].m08;

@@ -42,7 +42,7 @@ Em314Ivy::Em314Ivy(atn::Task* parent, EnemyInfo_unk* info)
 
       m14E0(1e16f), m14E4(0), m14EC(0),
       m14F0(0), m14F4(0), m14F8(0), m14FC(0.0f), m1500(0.0f), m1504(0.0f), m1508(0.0f), m150C(0), m15A0(1), m15A4(0),
-      m15A8(0), m15AC(0), m15B0(-1), m15B4(0), m15B8(0) {
+      m15A8(0), m15AC(0), m15B8(0) {
     char name[0x100];
     char path[0x100];
     if (fn_805A3D68(name, info->m2C)) {
@@ -164,7 +164,7 @@ void Em314Ivy::fn_80310C64(const char* text, int length) {
         } else if (strcmp(key, "Strong") == 0) {
             m15AC = atoi(csv.fn_8005B9CC());
         } else if (strcmp(key, "CatchNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m15B0, &csv);
+            fn_805A4980(&m15B0, &csv);
         }
     } while (csv.fn_8005BBF8());
 }
@@ -657,7 +657,7 @@ void Em314Ivy::fn_8031319C(CharaTask* target) {
             }
         }
         if (lbl_8087F430 != 0 && m14E4->mType != 2) {
-            fn_805A4A1C((SpecialFlag_unk*)&m15B0, m14E4->mType == 0 ? -1 : m14E4->m58);
+            fn_805A4A1C(&m15B0, m14E4->mType == 0 ? -1 : m14E4->m58);
         }
         fn_80310314(0, &m14E4->mPos);
         if (lbl_8087F498 != 0) {

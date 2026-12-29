@@ -46,7 +46,7 @@ static float sZero_unk = 0.0f;
 static float sOne_unk = 1.0f;
 
 Em315Coffin::Em315Coffin(atn::Task* parent, EnemyInfo_unk* info)
-    : SpecialEnemyBase(parent, info), m15B8(90), m162C(-1), m1630(0), m1634(0), m1638(sZero_unk, sZero_unk) {
+    : SpecialEnemyBase(parent, info), m15B8(90), m1634(0), m1638(sZero_unk, sZero_unk) {
     char name[0x100];
     char path[0x100];
     if (fn_805A3D68(name, info->m2C)) {
@@ -121,7 +121,7 @@ void Em315Coffin::fn_80313AAC(const char* text, int length) {
         } else if (strcmp(key, "BattleMoveRange") == 0) {
             m14D4.m30 = fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(key, "CatchNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m162C, &csv);
+            fn_805A4980(&m162C, &csv);
         } else if (strcmp(key, "StableStart") == 0) {
             m1634 = atoi(csv.fn_8005B9CC());
             if (m1634 != 0) {
@@ -330,7 +330,7 @@ void Em315Coffin::vf104() {
             CharaTask* target = mC58.mC4;
             if (!(target->m55C == 6 && target->m560 == 0x7A)) {
                 target->fn_80164168(m15B8, m15E8.mId);
-                fn_805A4A1C((SpecialFlag_unk*)&m162C, mC58.mC4->mType == 0 ? -1 : mC58.mC4->m58);
+                fn_805A4A1C(&m162C, mC58.mC4->mType == 0 ? -1 : mC58.mC4->m58);
             }
             mC58.mC4->fn_8016F530(this);
             vf100(10);
