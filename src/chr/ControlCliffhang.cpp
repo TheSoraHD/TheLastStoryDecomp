@@ -8,7 +8,7 @@
 #include "game/CharaTask.h"
 #include "atn/Memory.h"
 #include <boost/bind.hpp>
-#include "chr/ControlMath_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Pad_unk.h"
 #include <stdlib.h>

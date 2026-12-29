@@ -280,7 +280,8 @@ public:
             pos1 = sz;
         }
         size_type rlen = __min(sz - pos1, n1);
-        int r = memcmp(p + pos1, s, __min(rlen, n2) * sizeof(T));
+        size_type len = __min(rlen, n2);
+        int r = memcmp(p + pos1, s, len * sizeof(T));
         if (r == 0) {
             if (rlen < n2) {
                 return -1;

@@ -9,7 +9,7 @@
 #include "atn/LoadHandle.h"
 #include "macros.h"
 #include "game/BattleTask.h"
-#include "chr/ControlMath_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "sdk/mtx.h"
 #include <stdlib.h>
 #include <math.h>

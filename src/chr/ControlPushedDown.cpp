@@ -23,7 +23,7 @@ float lbl_8087DA40 = 1.5f; // inferred: side step speed at the start (.sdata, gl
 float lbl_8087DA44 = 0.5f; // inferred: side step speed at the end (.sdata, global)
 
 #include "atn/Segment_unk.h"
-#include "chr/ControlMath_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "game/CharaPos_unk.h"
 // inferred: segment against capsule test (nonzero on a hit)
 extern "C" int fn_80053BD0(void* out, const Segment_unk* seg, const atn::Vector3* capsule);

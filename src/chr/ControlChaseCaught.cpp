@@ -10,7 +10,7 @@
 #include "game/GameTask.h"
 #include "math/VecAssign_unk.h"
 #include "game/GameUI.h"
-#include "chr/ControlMath_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "sdk/mtx.h"
 #include <math.h>
 #include "game/CharaPos_unk.h"

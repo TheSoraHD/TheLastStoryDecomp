@@ -2,6 +2,7 @@
 #define GAME_VECHELPERS_UNK_H
 
 #include "atn/ColliBase.h"
+#include "math/SafeNormalize_unk.h"
 #include "math/Vec.h"
 #include <math.h>
 
@@ -130,14 +131,6 @@ static inline void RotateAxesYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     if (r.z != 0.0f) {
         atn::Matrix3x4::RotateAxis_unk(m, 'z', r.z);
     }
-}
-
-// inferred: `v` made unit unless it is almost zero
-static inline void SafeNormalize_unk(atn::Vector3* v) {
-    if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
-        return;
-    }
-    PSVECNormalize(v, v);
 }
 
 // inferred: angle in degrees between -180 and 180, and the difference of two angles in radians as one

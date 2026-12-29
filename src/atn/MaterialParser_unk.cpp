@@ -28,40 +28,6 @@ void GXInitTexObjWrapMode(GXTexObj* obj, int wrapS, int wrapT);
 
 extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path (atn/FileList)
 
-// codegen: compare of std/string.h with the length of memcmp in a local. The original passes the
-// arguments of memcmp from registers of their own in fn_8007C46C (0x8007E0B8 and 0x8007E1A8: lwz r5; mr r3,r6; mr r4,r18,
-// with the result of strlen still in r3); the plain expression is evaluated in place (cmplw r17; no mr). The other
-// functions of this file give the same code with both.
-template <>
-inline int std::basic_string<char, std::char_traits<char>, std::allocator<char> >::__compare_unk(
-    size_type pos1, size_type n1, const char* s, const size_type n2) const {
-    const char* p;
-    size_type sz;
-    if (!is_long()) {
-        p = (const char*)this + 1;
-        sz = mShort.mSize & 0x7F;
-    } else {
-        p = mLong.mData;
-        sz = mLong.mSize;
-    }
-    if (pos1 > sz) {
-        pos1 = sz;
-    }
-    size_type rlen = __min(sz - pos1, n1);
-    size_type len = __min(rlen, n2);
-    int r = memcmp(p + pos1, s, len);
-    if (r == 0) {
-        if (rlen < n2) {
-            return -1;
-        } else if (rlen == n2) {
-            return 0;
-        } else {
-            return 1;
-        }
-    }
-    return r;
-}
-
 // inferred: keys of a material block
 static const char* const sMaterialKeys[] = {
     "Name",     "Shader",   "MatColor",   "AmbColor",  "MatSrc",    "SpecSrc",   "AmbSrc",    "SpecColor",

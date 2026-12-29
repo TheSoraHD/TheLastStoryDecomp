@@ -15,9 +15,8 @@
 
 
 #include "atn/TextTable_unk.h"
-#include "chr/ControlMath_unk.h"
-#include "math/VecNegate_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "math/VecNegate_unk.h"
 
 
 namespace chr {

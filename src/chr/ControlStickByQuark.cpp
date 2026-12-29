@@ -28,7 +28,7 @@
 #include "game/DamageResult_unk.h"
 #include "game/GameConfig_unk.h"
 #include "gmk/GimmickEffect_unk.h"
-#include "chr/ControlMath_unk.h"
+#include "game/VecHelpers_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Pad_unk.h"
 #include <stdlib.h>

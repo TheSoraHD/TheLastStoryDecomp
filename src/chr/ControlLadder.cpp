@@ -11,7 +11,7 @@
 #include "game/PlayerTask.h"
 #include "atn/ColliBase.h"
 #include "atn/Pad_unk.h"
-#include "chr/ControlMath_unk.h"
+#include "game/VecHelpers_unk.h"
 #include <stdlib.h>
 
 
