@@ -8,6 +8,7 @@
 #include "game/MapPartsGimmickLoc_unk.h"
 #include "game/MapPartsLocatorSet.h"
 #include "game/MapPartsModel.h"
+#include "gmk/GimmickMath_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
@@ -16,7 +17,6 @@ extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: a macro (the inner maximum is evaluated twice)
-#define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 // inferred: sets the translation of a matrix (name invented)
 static inline void __SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
     m.m[0][3] = v.x;
@@ -24,19 +24,6 @@ static inline void __SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
     m.m[2][3] = v.z;
 }
 
-// inferred: length of a column of a matrix (name invented)
-static inline float ColLen_unk(const atn::Matrix3x4& mtx, int i) {
-    atn::Vector3 v(mtx.m[0][i], mtx.m[1][i], mtx.m[2][i]);
-    return PSVECMag(&v);
-}
-// inferred: largest scale of the axes of a matrix (name invented)
-static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
-    float sz = ColLen_unk(mtx, 2);
-    float sy = ColLen_unk(mtx, 1);
-    float sx = ColLen_unk(mtx, 0);
-    atn::Vector3 s(sx, sy, sz);
-    return __MAX_unk(s.x, __MAX_unk(s.y, s.z));
-}
 
 namespace gmk {
 

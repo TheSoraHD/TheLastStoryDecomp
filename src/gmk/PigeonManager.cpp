@@ -9,6 +9,7 @@
 #include "game/CharaManager.h"
 #include "game/CharaTask.h"
 #include "atn/RenderManager.h"
+#include "gmk/GimmickMath_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
@@ -38,49 +39,6 @@ static inline void __SetTrans3_unk(atn::Matrix3x4& m, float x, float y, float z)
 // inferred: float wrapper of atan2 (name invented; it loads x before y)
 static inline float Atan2_unk(float y, float x) {
     return atan2(y, x);
-}
-#define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
-// inferred: rotation matrix z * y * x (as in gmk/Bat.cpp)
-static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-}
-static inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
-    return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
-}
-// inferred: largest scale axis of a matrix (as in gmk/Bat.cpp)
-static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
-    atn::Vector3 s;
-    atn::Vector3 az = GetCol_unk(mtx, 2);
-    float sz = PSVECMag(&az);
-    atn::Vector3 ay = GetCol_unk(mtx, 1);
-    float sy = PSVECMag(&ay);
-    atn::Vector3 ax = GetCol_unk(mtx, 0);
-    float sx = PSVECMag(&ax);
-    s.x = sx;
-    s.y = sy;
-    s.z = sz;
-    return __MAX_unk(s.x, __MAX_unk(s.y, s.z));
 }
 
 

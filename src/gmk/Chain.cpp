@@ -7,6 +7,7 @@
 #include "game/NpcManager.h"
 #include "atn/RenderManager.h"
 #include "std/vector.h"
+#include "gmk/GimmickMath_unk.h"
 
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
@@ -26,24 +27,6 @@ static inline float SqLength_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
 
-#define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
-static inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
-    return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
-}
-// inferred: largest scale axis of a matrix (as in gmk/Bat.cpp)
-static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
-    atn::Vector3 s;
-    atn::Vector3 az = GetCol_unk(mtx, 2);
-    float sz = PSVECMag(&az);
-    atn::Vector3 ay = GetCol_unk(mtx, 1);
-    float sy = PSVECMag(&ay);
-    atn::Vector3 ax = GetCol_unk(mtx, 0);
-    float sx = PSVECMag(&ax);
-    s.x = sx;
-    s.y = sy;
-    s.z = sz;
-    return __MAX_unk(s.x, __MAX_unk(s.y, s.z));
-}
 // inferred: m = m * translation(v) (name invented)
 #include "math/VecAssign_unk.h"
 static inline void Translate_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
