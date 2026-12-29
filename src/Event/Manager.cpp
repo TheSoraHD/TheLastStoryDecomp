@@ -338,7 +338,6 @@ float lbl_8087E088 = 0.05f;
 float lbl_8087E08C = -0.6f;
 extern "C" atn::Vec2_unk lbl_807C7028;    // inferred: zero 2D vector
 #include "Event/ActionProcessors_unk.h"
-extern "C" Event::Manager* fn_8000DB1C();        // inferred: returns lbl_8087F540
 // inferred: .sbss of the unit (0x8087F540-0x8087F550): the manager and the instances of the two
 // sequence roots created by it
 Event::Manager* lbl_8087F540;

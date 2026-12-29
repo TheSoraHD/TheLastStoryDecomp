@@ -61,7 +61,6 @@ inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& 
 #include "math/VecAssign_unk.h"
 #include "atn/Lerp_unk.h"
 
-extern "C" Event::Manager* fn_8000DB1C(); // inferred: returns lbl_8087F540 (weak copy of another file)
 
 #include "atn/Xsca_unk.h"
 #include "Event/PathPointPush_unk.h"

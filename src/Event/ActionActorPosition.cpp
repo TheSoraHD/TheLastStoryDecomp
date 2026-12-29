@@ -21,6 +21,7 @@
 #include "Event/PathSplineInl_unk.h"
 #include "math/RotationMtx_unk.h"
 #include "Event/SequenceFind_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 // Actor actions of the events: processors with vf08 (per frame) and vf0C (phase), as in
 // Event/ActionCameraMode. Class names from the RTTI; vtables in the order Material, Wind, Setting,
@@ -97,7 +98,6 @@ void ScaleStep_unk(atn::Vector3& v, float frames) {
 namespace Event {
 
 // inferred: getters compiled in another file (weak copies in Event/DebugInfo_unk)
-extern "C" Manager* fn_8000DB1C();              // inferred: returns lbl_8087F540
 
 // inferred: the event manager by reference and its time step (the original reads the global again between the
 // step and the call of the curve). Names invented.

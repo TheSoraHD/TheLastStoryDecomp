@@ -14,6 +14,7 @@
 #include "atn/D2A_TaskApi_unk.h"
 #include "game/GameTask.h"
 #include "game/MenuCommonTask.h"
+#include "db/SpText_unk.h"
 
 
 static const char sPathStr[] = "/data/d2a/ui_item_pop2.d2a";
@@ -70,7 +71,6 @@ int Popup::vf0C() {
     return 0;
 }
 
-extern "C" int fn_8021C6A4(wchar_t* out, const void* param); // inferred: text of the item type
 
 static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
@@ -242,7 +242,7 @@ void Popup::vf10() {
         }
         wchar_t type[0x100];
         memset(type, 0, sizeof(type));
-        fn_8021C6A4(type, item->mC4);
+        fn_8021C6A4(type, (SpEffect_unk*)item->mC4);
         SetPaneText_unk(&task->mData.m10, "string0016(1)", type);
         SetPaneAlpha_unk(&task->mData.m10, "type", 0.0f);
         task->mFlags &= ~4;
