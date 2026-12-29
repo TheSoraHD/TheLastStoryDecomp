@@ -27,13 +27,11 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include "game/MenuHelpers_unk.h"
+#include "game/PlayerManager.h"
+#include "sdk/msl.h"
 
 // First file of CosEditProtector (game/CosEditPalette_unk.cpp has the palette and part pages).
-extern "C" int sprintf(char* s, const char* format, ...);
 struct GameTask;
-extern "C" int fn_80117214(int index); // inferred: palette slot of a colour index
-extern "C" int fn_8020BE40(int id);    // inferred: cell of a palette colour
-extern "C" int fn_8020BF20(int mark);  // inferred: cell of a colour mark
 // inferred: the wide literals of this file (L"", L"???", four U+2015 bars) go to .sdata (@wstringBase0)
 // inferred: texture rectangle (as ShopUV_unk in game/ShopIdentify.cpp)
 typedef atn::Vector4_unk CosEditUV_unk;
@@ -537,9 +535,6 @@ inline bool HasDye_unk(int kind) {
 }
 #include "db/PaletteTable_unk.h"
 #include "db/CharaIdTable_unk.h"
-extern "C" CharaIdEntry_unk* fn_802091E8(int id); // inferred: character entry of a party member
-extern "C" void fn_80511ADC(atn::D2A_Task* task, CharaStatus* status, int chara, int full); // inferred: status board
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: the character is not a party member (its status is its own)
 inline int IsGuest_unk(CharaTask* chara) {
     return chara != 0 && !chara->IsPartyMember_unk();

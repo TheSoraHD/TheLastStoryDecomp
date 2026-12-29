@@ -43,4 +43,9 @@ public:
     static GameSoundControl* sInstance; // 0x8087F480
 };
 
+extern "C" int fn_803CE160(int area, int room, int sub); // inferred: the map uses the town BGM groups
+extern "C" int fn_803CE148();
+extern "C" int fn_803CE278(int area, int room, int sub);
+extern "C" int fn_803CE154();
+
 #endif

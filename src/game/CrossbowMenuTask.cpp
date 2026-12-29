@@ -14,21 +14,19 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include "game/MenuHelpers_unk.h"
+#include "MP/Manager2.h"
+#include "game/PlayerManager.h"
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 
 class GameTask;
 #include "db/ArrowSet_unk.h"
-extern "C" HitInfo_unk* fn_80219EB4(); // inferred: skill/bullet table (db/SkillParam_unk)
-extern "C" int fn_80219EBC();
 // inferred: id of the last entry (0x19C, the bolt item of CharaSub_unk; .sdata of this unit)
 extern "C" int lbl_8087DAA0 = 0x19C;
 // inferred: bullet data (db/SkillParam_unk)
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (null out of the multiplayer mode)
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 static CrossbowIcon_unk sIcons_unk[7] = {
     {0, CrossbowColor_unk(0.74509805f, 0.39215687f, 0.9411765f, 1.0f)},

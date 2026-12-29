@@ -4,6 +4,7 @@
 #include "game/GameTask.h"
 #include "game/TeamAIManager.h"
 #include "atn/Memory.h"
+#include "db/ReverbPresetParam_unk.h"
 
 PlayerManager* lbl_8087F8A0; // .sbss of this unit (0x8087F8A0)
 
@@ -18,7 +19,6 @@ class MapTask;
 
 // inferred: list of objects of 0x37C bytes updated when the leader changes (lbl_8087FA00)
 
-extern "C" int fn_80219544(int member); // inferred: character id of a party member
 
 PlayerManager* PlayerManager::fn_80549D8C(atn::Task* parent) {
     if (parent != 0 && lbl_8087F8A0 == 0) {

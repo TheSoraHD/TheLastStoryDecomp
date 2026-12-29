@@ -441,7 +441,6 @@ void TutorialTask::vf14() {
     }
 }
 
-extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path
 extern "C" std::string fn_8006B46C(const std::string& path); // inferred
 extern "C" int fn_8006BA30(); // inferred: language
 extern "C" const char* fn_8006BA38(); // inferred: language code

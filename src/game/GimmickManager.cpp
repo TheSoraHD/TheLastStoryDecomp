@@ -14,8 +14,8 @@
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
 #include "atn/FilePath_unk.h"
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" GimmickCommon* fn_804093B4(atn::Task* parent, int id, int arg);
 
 

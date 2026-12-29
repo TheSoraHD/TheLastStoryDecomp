@@ -13,12 +13,12 @@
 #include "sdk/mtx.h"
 #include "atn/FileList.h"
 #include <math.h>
+#include "atn/EffectApi_unk.h"
+#include "db/ReverbPresetParam_unk.h"
 
 
-extern "C" int fn_80219544(int member); // inferred: character id of a party member
 
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group);
 
 
 static atn::Vector3 sFront_unk(0.0f, 0.0f, 1.0f);

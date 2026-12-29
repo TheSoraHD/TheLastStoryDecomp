@@ -19,8 +19,8 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include "game/MtxHelpers_unk.h"
+#include "db/PlayerParam_unk.h"
 
-extern "C" void* fn_8021946C(int chara, int a, int b);
 // debug menu (see game/CosEditBase.cpp)
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);

@@ -16,9 +16,9 @@
 #include <string.h>
 #include <stdlib.h>
 #include "game/MenuHelpers_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 
 // inferred: texture rectangle (as MenuUV_unk in game/MenuCommonTask.cpp)
 typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle

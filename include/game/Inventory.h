@@ -181,4 +181,6 @@ public:
     static Inventory* instance_;
 };
 
+extern "C" int fn_80444CF8(wchar_t* text, int code, int count, int rare); // inferred: item name
+
 #endif

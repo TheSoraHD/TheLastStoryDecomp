@@ -231,4 +231,8 @@ static inline void SetVisible_unk(NewCampPartsEntry_unk& entry, int visible) {
     }
 }
 
+class CharaStatus;
+extern "C" void fn_80511ADC(atn::D2A_Task* task, CharaStatus* status, int chara, int full); // inferred: status board
+extern "C" void fn_80511D9C(atn::D2A_TaskInstanceBase<32, 8>* task, CharaStatus* status, int chara, int full);
+
 #endif

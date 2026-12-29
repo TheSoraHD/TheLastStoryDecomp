@@ -9,9 +9,9 @@
 #include "atn/DrawHelper.h"
 #include "atn/Util_unk.h"
 #include "atn/Font_unk.h"
+#include "db/TutorialTable_unk.h"
+#include "sdk/msl.h"
 
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 
 // inferred: field (lbl_8087F430)
 class GameTask;

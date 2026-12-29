@@ -30,7 +30,6 @@ extern "C" int WPADProbe(int chan, unsigned long* type);
 
 
 #include "atn/WPad_unk.h"
-extern "C" WPad_unk* lbl_8087F018; // inferred: input manager
 
 static const char* const sHbmDir_unk = "/hbm/HomeButton2";
 

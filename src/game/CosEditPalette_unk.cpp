@@ -25,7 +25,6 @@
 // Second file of CosEditProtector (game/CosEditProtector.cpp has the rest): the palette and part
 // pages of the costume menu.
 
-extern "C" int fn_80117214(int index);                             // inferred: palette slot of a colour index
 class GameTask;
 
 // Layout of the palettes: atn::D2A_TaskInstanceBase<32, 8> (atn/D2A_TaskInstanceC.h). The
@@ -51,7 +50,6 @@ inline void SetPos_unk(const char* name, D2A_TaskInstance32_unk* inst, const atn
 
 
 #include "db/CharaIdTable_unk.h"
-extern "C" CharaIdEntry_unk* fn_802091E8(int id); // inferred: character entry (its face icon)
 
 
 // inferred: not used by this file (only its __sinit is left)

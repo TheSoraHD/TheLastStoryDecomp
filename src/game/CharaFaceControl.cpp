@@ -11,8 +11,8 @@
 #include "nw4r/math/triangular.h"
 #include "atn/Util_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "db/HairBackControl_unk.h"
 
-extern "C" int fn_802180A8(const char* name);       // inferred: motion id from its name
 // inferred: reads a node edit from a "NODE_EDIT" line (as in game/EquipItemData.cpp)
 extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);
 // inferred: node pose helpers of the engine (names unknown)

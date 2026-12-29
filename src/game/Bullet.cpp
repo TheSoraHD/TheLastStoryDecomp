@@ -33,6 +33,7 @@
 #include <stdlib.h>
 #include "game/CharaListeners_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "atn/EffectApi_unk.h"
 
 Bullet::Bullet()
     : m04(0), m08(0.0f, 0.0f, 0.0f), m14(0.0f, 0.0f, 0.0f), m20(0.0f, 0.0f, 0.0f), m5C(0.1f), m60(0), m64(0),
@@ -43,7 +44,6 @@ Bullet::Bullet()
 Bullet::~Bullet() {}
 
 
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: sets the owner of the next effects
 
 
 struct ColliManager_unk;

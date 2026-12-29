@@ -39,9 +39,10 @@
 #include "game/MtxHelpers_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "math/SafeNormalize_unk.h"
+#include "MP/Manager2.h"
+#include "game/PlayerManager.h"
+#include "sdk/msl.h"
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 struct ColliManager_unk;
 
 // .sdata of this unit (values of the original; the zeros need explicit_zero_data, so that they stay in .sdata and not in .sbss)
@@ -653,7 +654,6 @@ inline void atn::Camera::SetUpVector(const atn::Vector3& v) {
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session (only tested against 0 here)
 
 // inferred: the stick s left the direction of one of the last three frames (name invented)
 static inline bool StickTurned_unk(const atn::Vector2_unk& s, const atn::Vector2_unk* last) {

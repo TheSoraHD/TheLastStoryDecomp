@@ -70,9 +70,9 @@
 #include <stdlib.h>
 #include "gmk/GimmickMath_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 #include "game/GameConfig_unk.h"
+#include "sdk/msl.h"
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 #define __MIN_unk(a, b) ((a) < (b) ? (a) : (b))

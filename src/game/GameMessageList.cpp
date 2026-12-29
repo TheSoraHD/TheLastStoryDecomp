@@ -8,8 +8,9 @@
 #include "game/CharaTask.h"
 #include "std/string_replace_unk.h"
 #include "atn/Util_unk.h"
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" unsigned int fn_80209120(const char* name);        // inferred: id of a character name
+#include "db/CharaIdTable_unk.h"
+#include "game/Inventory.h"
+#include "sdk/msl.h"
 
 // inferred: parses the message CSV: a first pass counts the messages and the text length, the second
 // one fills them (the texts lose the "\r" that are not followed by a line feed)
@@ -142,10 +143,8 @@ int GameMessageList::fn_803B3CA8() {
 }
 
 // inferred: item tables of fn_8021E444 (names invented; game/TreasureBox reads the same entries)
-extern "C" void itow(int value, wchar_t* buf, int radix);
 #include "db/TreasureBoxTable_unk.h"
 #include "db/ItemParam_unk.h"
-extern "C" int fn_80444CF8(wchar_t* buf, int id, int count, int arg); // inferred: text of an item
 
 // inferred: converts the tags of a message text (LogMessageTask calls it): "$X[n]" becomes the value
 // `n` (X = V), the name of the item `n` (I) or the text of the first item of the table `n` (T); "[Ln]"

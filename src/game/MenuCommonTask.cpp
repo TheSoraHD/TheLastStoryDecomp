@@ -25,11 +25,11 @@
 #include "atn/Pad_unk.h"
 #include "atn/Font_unk.h"
 #include "game/MenuHelpers_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "sdk/msl.h"
 
-extern "C" MenuD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: creates a D2A anime
 extern "C" void fn_805115D0(MenuD2A_unk* anime, int arg1, int arg2, float a, float b);
 extern "C" void fn_805114D4(atn::Task* anime, int arg1, int arg2, float a, float b);
-extern "C" int sprintf(char* s, const char* format, ...);
 #include "atn/D2APoint_unk.h"
 
 MenuCommonTask* MenuCommonTask::sInstance;
@@ -583,7 +583,6 @@ extern "C" void fn_804A4934(MenuLayout_unk* layout, int pos, int count, int page
     }
 }
 
-extern "C" CharaIdEntry_unk* fn_802091E8(int id); // inferred: character entry of a party member (db/CharaIdTable_unk.cpp)
 
 // inferred: texture rectangle (u0, v0, u1, v1); passed by value to the setters (names invented)
 typedef atn::Vector4_unk MenuUV_unk; // inferred: texture rectangle

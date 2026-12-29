@@ -20,10 +20,10 @@
 #include <stdlib.h>
 #include "game/VecHelpers_unk.h"
 
-extern "C" const char* fn_80218218(int motion);     // inferred: motion name
 
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group);
+#include "atn/EffectApi_unk.h"
+#include "db/HairBackControl_unk.h"
 
 inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;

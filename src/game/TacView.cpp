@@ -36,6 +36,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/MenuHelpers_unk.h"
+#include "db/PlayerParam_unk.h"
 TacView* lbl_8087F9F8; // .sbss of this unit: the instance
 
 // inferred: sector (0 ahead, 1-7 clockwise, 8 none) of the direction `dir` seen from above
@@ -1378,7 +1379,6 @@ void TacView::fn_805AB828(int mode) {
     }
 }
 
-extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int kind); // db/PlayerParam_unk.cpp
 
 // inferred: the gauge of `chara` is full (players only check the ratio; nonzero 0x4 state never) (name invented)
 static inline bool IsMpFull_unk(CharaTask* chara) {
@@ -1598,7 +1598,6 @@ void TacView::fn_805ABE74() {
     }
 }
 
-extern "C" void fn_804A4AEC(atn::D2A_Task* task, CharaIdEntry_unk* info, int cols, int rows); // inferred: name pane size
 extern "C" void fn_803DDD54(atn::D2A_TaskInstanceBase<32, 8>* inst, int job); // inferred: job icon (game/GameUI.cpp)
 namespace atn {
 class Font_unk;

@@ -16,14 +16,14 @@
 #include "atn/FilePath_unk.h"
 #include "game/MtxHelpers_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" atn::Matrix3x4 lbl_807C7060;
 
 #include "db/WeaponEffect_unk.h"
 
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group);
 
 Arms::Arms(int kind, int id, int arg0C, CharaTask* chara, int arg5)
     : m04(kind), m08(id), m0C(arg0C), mModel(0x505), m224(0), m258(0.0f, 0.0f, 0.0f), m264(1.0f, 1.0f, 1.0f),

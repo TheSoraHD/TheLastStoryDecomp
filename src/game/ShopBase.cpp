@@ -25,6 +25,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include "game/MenuHelpers_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "sdk/msl.h"
 
 // inferred: TextTable_unk::GetPair_unk written with an if (as the original allocates it here)
 inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
@@ -34,8 +36,6 @@ inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
     return &lbl_808813D0;
 }
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 struct GameTask;
 // Only the members used here (the full class is in atn/D2A_Task.h, whose extern "C" declarations
 // clash with the local ones of this file).
@@ -43,10 +43,6 @@ struct GameTask;
 // inferred: texture rectangle (as in game/ShopIdentify.cpp)
 typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle
 extern "C" int fn_8021C6A4(wchar_t* out, const ArmsCond_unk* skill); // inferred: name of a skill
-extern "C" int fn_8021150C(int code);           // inferred: index of an item code in the bag
-extern "C" int fn_8011728C(int kind, ItemParamEntry_unk* item); // inferred: the shop of kind `kind` deals the item
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
 // In an unnamed namespace
 // (local linkage: its L"%s" goes to the file pool @wstringBase0 + 0x12 as in the original). The std::sort
 // code of the list (0x80582598-0x80584174) is game/MslSort_unk.h (both sorts at 100%)

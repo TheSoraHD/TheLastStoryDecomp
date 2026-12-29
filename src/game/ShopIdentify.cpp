@@ -17,6 +17,8 @@
 #include "atn/Pad_unk.h"
 #include "atn/Font_unk.h"
 #include "game/MenuHelpers_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "sdk/msl.h"
 
 namespace std {
 // inferred: own copy of the insert of one element, see its definition below
@@ -26,9 +28,6 @@ ShopIdentifyEntry_unk* vector<ShopIdentifyEntry_unk>::__insert_one_unk(ShopIdent
                                                                               const bool& flag);
 } // namespace std
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-extern "C" const wchar_t* fn_801170C8(int a, int id, const wchar_t* arg); // inferred: formatted message text
 
 namespace atn {
 struct D2A_TextParam_unk;

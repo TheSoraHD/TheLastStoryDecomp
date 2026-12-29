@@ -29,18 +29,18 @@
 #include "db/WeaponParam_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "db/EquipParam_unk.h"
+#include "game/MenuCommonTask.h"
+#include "game/PlayerManager.h"
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 namespace atn {
 struct GraphicsDevice_unk;
 }
 namespace atn {
 class Loader;
 }
-extern "C" atn::SoundRef fn_80117228(int id);      // inferred: plays a system sound effect
 class BattleTask;
-extern "C" EquipParamEntry_unk* fn_8020ED84(int kind, int id);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 #include "atn/D2APoint_unk.h"
 

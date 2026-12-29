@@ -48,7 +48,6 @@ extern "C" char* strtok(char* s, const char* delim);
 // inferred: items of the debug menu (atn/MindowsCommon.h; the folder is a ResHandle here)
 // fn_80087994 (AddBool) is declared in atn/Layer3D.h
 
-extern "C" WPad_unk* lbl_8087F018;
 extern "C" int fn_803B8AC4(const char* path); // inferred: the save file exists
 
 #include "game/ErrorManager.h"

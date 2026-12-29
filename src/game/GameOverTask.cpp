@@ -24,26 +24,24 @@
 #include "atn/Pad_unk.h"
 #include "atn/Font_unk.h"
 #include "game/MenuHelpers_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 namespace atn {
 class Font_unk;
 }
 
 // inferred: d2anime task (made by fn_801F3FF8; the view of game/MenuCommonTask.h)
 typedef MenuD2A_unk GameOverD2A_unk;
-extern "C" GameOverD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 // inferred: 2D point of a d2anime pane (0x14 bytes)
 // inferred: the draw rectangle of a pane (atn::D2A_DrawRect)
 typedef atn::D2A_DrawRect GameOverPoint_unk;
 
-extern "C" int lbl_8087DCCC;
-extern "C" int lbl_8087F434;
 #include "atn/SequenceBoot_unk.h"
 #include "atn/RenderManager.h"
 #include "atn/TextTable_unk.h"
 #include "game/GameConfig_unk.h"
-extern "C" GameSaveData_unk* lbl_8087F460;
 // inferred: effects
 namespace atn {
 class EffectManager;
@@ -52,7 +50,6 @@ class EffectManager;
 static inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
-extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: weak copy 0x802F0990 of another file (as in game/NewCampTask.cpp)
 static inline atn::RenderConfig* fn_802F0990() {
     return lbl_8087EFA8;

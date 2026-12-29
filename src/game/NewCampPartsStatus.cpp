@@ -21,26 +21,25 @@
 #include "atn/Pad_unk.h"
 #include "game/MenuHelpers_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "db/CharaParam_unk.h"
+#include "db/ReverbPresetParam_unk.h"
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 
 // inferred: pane setters of a page task (names invented)
 inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value);
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 // inferred: functions on the d2anime task of a page (names unknown)
 extern "C" void fn_803DD160(atn::D2A_Task* task, chr::CharaData_unk* data);
 
 
 // inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
-extern "C" void fn_80511D9C(atn::D2AInstance_unk* task, CharaStatus* status, int chara, int arg);
 
 // inferred: tutorial entry (fn_8021F09C)
 #include "db/TutorialTable_unk.h" // fn_8021F09C: the help of a skill is a tutorial
 
 // inferred: characters (fn_8000D9E8 returns the manager lbl_8087F8A0)
 extern "C" void* fn_8000D9E8();
-extern "C" int fn_80219544(int chara);
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);
 // inferred: message reference (weak copy of the getter 0x805282B8)
@@ -58,7 +57,6 @@ struct NewCampStatusSkillInfo_unk {
 };
 extern "C" NewCampStatusSkillInfo_unk* fn_8021AF50(int id);
 
-extern "C" void fn_804A4AEC(atn::D2A_Task* task, CharaIdEntry_unk* item, int cols, int rows);
 
 static const NewCampPartsFile_unk sFiles[8] = {
     {"option_board01_0001", "status_logo.d2a", 0},

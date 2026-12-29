@@ -117,6 +117,10 @@
 #include "game/MtxHelpers_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "gmk/GimmickMath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "db/CharaParam_unk.h"
+#include "db/HairBackControl_unk.h"
+#include "sdk/msl.h"
 // inferred: squared distance from a point to a segment; the closest point goes to `out` if given
 // (0x80050A1C)
 extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);
@@ -202,12 +206,8 @@ static const ModelName_unk sModelNames_unk[] = {
     {"em102_00_bs00.model", "em102_00_bs01.model"},
 };
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int fn_802092C0(char* path, const char* name);
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 extern "C" CharaRes_unk* fn_80204E04(int type, int arg);
 extern "C" VoiceEntry_unk* fn_8021FC00(const char* name); // inferred: voice entry of the voice name m28 (atn/ptr_string_base_char_0.cpp)
-extern "C" unsigned char* fn_80218260(void* p); // inferred: callback (db/HairBackControl_unk.cpp)
 
 // inferred: nonzero in town fields (name invented)
 inline bool IsTownField_unk() {
@@ -249,7 +249,6 @@ static inline bool IsArenaMode_unk(int mode) {
 namespace atn {
 class Font_unk;
 }
-extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
 extern "C" int fn_8021BE98(char* name, ArmsCond_unk* entry);  // inferred: name of an entry
 
 
@@ -411,8 +410,6 @@ inline void CreateCamera_unk(atn::Model* model) {
     model->m208.reset(new ((MemoryTag)6, "", "", 0) ModelCamera_unk());
 }
 
-extern "C" int fn_802180A8(const char* name); // inferred: motion name to id
-extern "C" int fn_8020EE8C(const char* name); // inferred: equipment slot by name
 // inferred: node callback of a model (the functor manager of the original uses the default allocator of
 // boost::function3, std::allocator<function_base>)
 typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
@@ -3668,7 +3665,6 @@ void CharaTask::fn_80144F4C(int a, void* b, float y0, float y1) {
 
 // inferred: sphere cast against the collision (hit in `result`, nonzero on a hit)
 extern "C" gmk::Ocean* fn_80418318(); // inferred: the ocean (ground follow) used by gmk::Ocean::fn_804188A0
-extern "C" int fn_802185FC(const char* name);
 
 // codegen: WrapAngle_unk with the period as a float constant (the pool of this file holds
 // (double)6.2831855f, not 6.283185307179586); name invented
@@ -5527,7 +5523,6 @@ void CharaTask::fn_8014C228() {
 }
 
 extern "C" bool fn_80051A88(const atn::Model::Sphere_unk* sphere, const atn::Vector3* point); // inferred: point in sphere
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the effects (a matrix or an EfpFile)
 
 
 // inferred: next character of the player lists (PlayerTask::mNext)
@@ -7669,7 +7664,6 @@ void CharaTask::fn_80154654(int type, int arg) {
     fn_80154C08();
 }
 
-extern "C" int fn_80208748(const char* name);
 
 void CharaTask::fn_801546F4(int arg, atn::Vector3 pos, float rot) {
     int kind = fn_8015487C();

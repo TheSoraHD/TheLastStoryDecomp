@@ -3,8 +3,8 @@
 #include "atn/Memory.h"
 #include "game/CharaManager.h"
 #include "game/FriendArganan.h"
+#include "game/PlayerManager.h"
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 PlayerTask* PlayerTask::fn_8054A3DC(atn::Task* parent, int type, void* data) {
     if (parent != 0) {

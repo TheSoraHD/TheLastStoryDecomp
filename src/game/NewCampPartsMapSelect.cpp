@@ -32,11 +32,11 @@
 #include "game/MenuHelpers_unk.h"
 #include "game/MtxHelpers_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "atn/EffectApi_unk.h"
 
 
 // inferred: debug menu (atn/MindowsCommon.h; arguments in the order of game/NewCampPartsBase.cpp)
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: plays an effect with the default color and scale (name invented)
 static inline void PlayEfp_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
     lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, pos, rot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
@@ -76,8 +76,6 @@ inline void SetEntryScale_unk(NewCampPartsEntry_unk* entry, float scale) {
     }
 }
 #include "db/MapLink_unk.h" // fn_80216544: route data of the map table
-extern "C" int fn_80216988();                // inferred: number of routes of the table
-extern "C" int fn_80216954(int index);       // inferred: id of a route
 extern "C" const char* fn_80216700(int id, int chapter, int flag); // inferred: state of the route
 // inferred: the camp maps of Lazulis (the map select opens there with route 201); name invented
 static inline int IsCastleCamp_unk(int type, int id) {
@@ -358,7 +356,6 @@ void NewCampPartsMapSelect::vf1C(NewCampScene_unk* scene) {
     vf3C(0);
 }
 
-extern "C" const wchar_t* fn_802168BC(int id);                // inferred: name of a map point
 namespace atn {
 class Font_unk;
 }

@@ -13,9 +13,10 @@
 #include "atn/TextTable_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "db/ReverbPresetParam_unk.h"
+#include "sdk/msl.h"
 
 
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" SelectMemberAnim_unk* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
 // inferred: plays a system sound effect
 // inferred: pad input (lbl_8087EF70)
@@ -25,7 +26,6 @@ typedef atn::D2A_DrawRect SelectMemberPoint_unk;
 extern "C" unsigned char* fn_80216544(int type, int progress, int value);
 #include "game/PlayerManager.h"
 #include "game/PlayerTask.h"
-extern "C" int fn_80219544(int name); // inferred: character id of a name id
 #include "db/CharaIdTable_unk.h"
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);

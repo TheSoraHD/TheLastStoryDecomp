@@ -23,6 +23,7 @@
 #include "sdk/os.h"
 #include "sdk/sc.h"
 #include "atn/Pad_unk.h"
+#include "db/ChapterList_unk.h"
 
 extern "C" void OSInit();
 extern "C" void DVDInit();
@@ -45,7 +46,6 @@ extern "C" void fn_80363CE4(); // inferred: creates the ErrorManager singleton
 
 #include "atn/LoadManager.h"
 
-extern "C" WPad_unk* lbl_8087F018;
 
 
 #include "atn/PostFxManager.h"
@@ -65,7 +65,6 @@ extern "C" void fn_800A5508();
 extern "C" void fn_800463A8();
 extern "C" void fn_801F0D80(atn::Task* root);
 extern "C" void fn_800A2C48(atn::Task* root);
-extern "C" void fn_80207F80();
 
 // inferred: inline setters of the callbacks run around the frame (weak copies here)
 inline void atn::RenderManager::fn_80479EA0(boost::function<void(void*)> func, int arg) {

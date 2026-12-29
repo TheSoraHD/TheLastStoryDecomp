@@ -27,6 +27,9 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include "game/MenuHelpers_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "db/ReverbPresetParam_unk.h"
+#include "sdk/msl.h"
 
 namespace std {
 // inferred: push_back of the entries (0x805969D4): the fast path goes through the base class, the reallocation through
@@ -43,15 +46,11 @@ inline void vector<ShopUpGradeEntry_unk>::__push_unk(size_type n, const ShopUpGr
 }
 } // namespace std
 
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" wchar_t* wcsstr(const wchar_t* s, const wchar_t* sub);
-extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 namespace atn {
 class Loader;
 }
-extern "C" int fn_80219544(int member); // inferred: character id of a party member
 class BattleTask;
-extern "C" void fn_804A4CE4(atn::Task* task, int face, int a, int b); // inferred: sets the face of a member
 // inferred: texture rectangle (as MenuUV_unk in game/MenuCommonTask.cpp)
 typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle
 // inferred: the first parameters of a weapon or protector row (same prefix in both tables)
@@ -67,7 +66,6 @@ struct ShopUpGradeParams_unk {
     int mWeapon[3];
     int mArmor[3];
 };
-extern "C" const wchar_t* fn_80211770(int id, int slot); // inferred: name of an upgraded item
 extern "C" int fn_8021C6A4(wchar_t* out, const void* skill); // inferred: name of a skill
 
 // inferred: message ids of the parameters and the parameters shown for weapons and protectors
@@ -942,8 +940,6 @@ inline bool operator<(const ShopSortIter_unk<T>& x, const ShopSortIter_unk<T>& y
 template <class T>
 inline bool operator!=(const ShopSortIter_unk<T>& x, const ShopSortIter_unk<T>& y) { return x.mPtr != y.mPtr; }
 
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
 
 // codegen: in an unnamed namespace (local linkage: the L"%s" of the predicates goes to the file pool
 // @wstringBase0 as in the original, not to a weak @STRING@)

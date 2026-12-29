@@ -12,7 +12,6 @@
 #include "game/VecHelpers_unk.h"
 
 extern "C" unsigned int fn_800119B8(); // inferred: number of equipment slots
-extern "C" void fn_804A4CE4(atn::Task* task, int face, int a, int b);
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 

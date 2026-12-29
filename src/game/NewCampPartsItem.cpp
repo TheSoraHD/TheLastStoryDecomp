@@ -20,13 +20,12 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include "game/MenuHelpers_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "sdk/msl.h"
 
 // inferred: creates a d2anime task (atn/D2A_Task.h declares it with the D2A_Task type; not included: its
 // D2A_Data.h gives a warning)
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
-extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
-extern "C" const wchar_t* fn_8011745C(int category); // inferred: name of a sort category
 
 static const NewCampPartsFile_unk sFiles[12] = {
     {"shop_board01_0001", "item_logo.d2a", 0},
@@ -329,10 +328,6 @@ void NewCampPartsItem::vf30() {
     fn_8051B164();
 }
 
-extern "C" int fn_8011728C(int category, ItemParamEntry_unk* item); // inferred: the item is in the category
-extern "C" int fn_8021150C(int id);                                   // inferred: order of the item in its table
-extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 
 // codegen: copies a name without its "+n" suffix (name invented; inlined by -ipa file, the linker drops it:
 // its L"%s\0" goes into @wstringBase0 like in the original, an inline member would give it its own @STRING@)

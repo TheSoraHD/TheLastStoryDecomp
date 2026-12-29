@@ -25,6 +25,8 @@
 #include "atn/Util_unk.h"
 #include "atn/Font_unk.h"
 #include "game/MenuHelpers_unk.h"
+#include "game/MenuCommonTask.h"
+#include "sdk/msl.h"
 
 
 // inferred: creates a d2anime task playing `path` (returns the task)
@@ -42,11 +44,8 @@ static inline bool IsRepeated_unk(int button) {
 
 
 // inferred: plays a system sound effect
-extern "C" atn::SoundRef fn_80117228(int id);
 // inferred: creates a message window task
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 
 // inferred: slot chosen in the save menu (-1: none); read by 0x8039BDB4
 extern "C" int lbl_8087D990;
@@ -165,8 +164,6 @@ CampSaveLoad::~CampSaveLoad() {
 
 // inferred: map of a save slot (db/MapIdTable_unk)
 // inferred: plays a d2anime (as in game/MenuCommonTask.cpp)
-extern "C" void fn_804A3AF0(atn::Task* anime, int arg1, int repeat, float frame, float speed);
-extern "C" void fn_804A3B60(atn::Task* layout, int arg1, int repeat, float frame, float speed);
 // inferred: sets the value of the pane `name` of the layout of `anime` (name invented)
 inline void SetPane_unk(atn::D2A_Task* anime, const char* name, float value) {
     anime->mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
@@ -475,7 +472,6 @@ void CampSaveLoad::vf1C() {}
 
 void CampSaveLoad::vf20() {}
 
-extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: system text
 // inferred: the "delete" button of the current pad (name invented)
 inline int IsDeleteTriggered_unk() {
     if (lbl_8087EF70 == 0) {
@@ -630,7 +626,6 @@ void CampSaveLoad::fn_8011979C() {
 }
 
 // inferred: out-of-line destructor of the save elements (weak copy, emitted here)
-extern "C" GameSaveData_unk* lbl_8087F460; // inferred: current save data (game/GameSaveData_unk)
 
 
 // inferred: state 5: waits for the save, load or delete (m16C) of the slot m128

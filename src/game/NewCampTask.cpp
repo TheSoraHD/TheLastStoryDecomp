@@ -40,9 +40,10 @@
 #include "atn/Lerp_unk.h"
 #include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "db/ReverbPresetParam_unk.h"
+#include "game/TownTask.h"
 
 class TownTask;
-extern "C" TownTask* lbl_8087FA20; // inferred: town task
 #include "atn/Xsca_unk.h"
 
 
@@ -380,7 +381,6 @@ void NewCampTask::vf14() {
     }
 }
 
-extern "C" int fn_80219544(int member); // inferred: character id of a party member
 #include "atn/PostFxManager.h"
 
 extern "C" atn::PostFxManager* fn_804ABF20(); // inferred: post effect manager

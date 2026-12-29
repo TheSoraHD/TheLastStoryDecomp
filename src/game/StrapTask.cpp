@@ -7,12 +7,11 @@
 #include "sdk/sc.h"
 #include "atn/Pad_unk.h"
 #include "atn/Font_unk.h"
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 
 
 #include "atn/WPad_unk.h"
-extern "C" WPad_unk* lbl_8087F018;
 #include "atn/SequenceBoot_unk.h"
 #include "atn/DrawHelper.h"
 #include "game/ResetShutdown.h"

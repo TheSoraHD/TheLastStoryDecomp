@@ -83,12 +83,16 @@
 #include "gmk/GimmickMath_unk.h"
 #include "game/MenuHelpers_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "db/PaletteTable_unk.h"
+struct SpEffect_unk;
+extern "C" int fn_8021BE98(wchar_t* buf, SpEffect_unk* effect); // inferred: name of an entry
+#include "db/TreasureBoxTable_unk.h"
+#include "game/BattleEfp_unk.h"
+#include "game/TownTask.h"
+#include "sdk/msl.h"
 
 BattleTask* lbl_8087F048; // .sbss of this unit
 #include "db/HateParam_unk.h" // fn_80210220: row of the hate parameters
-extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
-extern "C" atn::EfpFile* fn_800EFDA0(int id); // inferred: skill effect of row `id`
-extern "C" const char* fn_800EFE3C(int id);   // inferred: sound of row `id`
 
 // inferred: node callback of a model (as game/CharaTask.cpp: the functor manager uses the default allocator of
 // boost::function3, std::allocator<function_base>)
@@ -367,7 +371,6 @@ int BattleTask::vf0C() {
 
 // BattleMarker_unk and BattleMarkers_unk are in game/BattleTask.h (BattleTask::mMarkers)
 
-extern "C" const char* fn_8020BD78(int index); // inferred: name of an effect palette
 
 // inferred: load requests of the battle effects, once (m3E394); fn_800F3170 releases them. Called by
 // GameTask.
@@ -523,7 +526,6 @@ void BattleTask::fn_800F3170() {
     lbl_8087F9E8->fn_8059B0F0();
 }
 
-extern "C" int fn_800EF91C(); // inferred: nonzero while the effects of game/BattleEfp_unk load
 
 // inferred: nonzero while the battle effects (the same as fn_800F3170 releases), the models of mSlots, the stun
 // effects or the skill effect files load
@@ -948,7 +950,6 @@ inline BattleShots_unk::iterator BattleShots_unk::erase(iterator it) {
 }
 
 
-extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
 
 // inferred: an enemy that notices the leader in the field plays the "alert" sound once (inlined in vf10;
 // name invented)
@@ -1858,8 +1859,6 @@ int BattleTask::fn_800F8548() {
     return id;
 }
 
-extern "C" const char* fn_800EFF04(int id);       // inferred: firing sound of row `id`
-extern "C" atn::EffFile* fn_800EFD04(int id);     // inferred: bullet effect of row `id`
 // inferred: adds to a 0-1 rate, clamped at 1 (name invented)
 static inline float AddRate_unk(float rate, float add) {
     float t = rate + add;
@@ -3048,7 +3047,6 @@ void BattleTask::fn_800FDE60(CharaTask* attacker, CharaTask* chara, const atn::V
 }
 
 
-extern "C" int fn_8021E48C(int item, int arg); // inferred: count of the item given at once
 
 #include "atn/TextTable_unk.h"
 
@@ -6035,7 +6033,6 @@ void BattleTask::fn_80109828(const wchar_t* text) {
     }
 }
 
-extern "C" bool fn_8021BE98(wchar_t* buf, SpEffect_unk* effect); // inferred: text of a status effect
 
 // inferred: log message "<character> <effect>" (format 0x8B of the message table)
 void BattleTask::fn_80109864(SpEffect_unk* effect, CharaTask* chara) {
@@ -6573,7 +6570,6 @@ inline CharaTask* GetCharaAt_unk(BattleTask* mgr, int i) {
     return mgr->mCharas[i].mChara;
 }
 
-extern "C" atn::Task* lbl_8087FA20; // inferred: town task (null outside the towns; as game/GameTask.cpp)
 
 // inferred: weapon of `chara` used by the attack (the left one in the double attack control), as in fn_80101CDC
 // (name invented)

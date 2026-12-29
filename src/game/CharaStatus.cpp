@@ -22,6 +22,8 @@
 #include "game/DamageResult_unk.h"
 #include "game/GameConfig_unk.h"
 #include <stdlib.h>
+#include "db/CharaParam_unk.h"
+#include "db/SkillGrowth_unk.h"
 
 struct RandomPick_unk {
     int mThreshold;
@@ -53,9 +55,6 @@ inline float GetCurve_unk(db::GrowthParse& curve, float x) {
 }
 extern "C" float fn_80040588(void* obj, CharaStatus* status, int arg);
 
-extern "C" PlayerParam_unk* fn_80219160(int kind, int level); // db/PlayerParam_unk.cpp
-extern "C" int fn_8021AF98(int slot);
-extern "C" HitInfo_unk* fn_8021AFF4(int slot);
 
 // inferred: name invented
 inline int SumRefs_unk(FixedArray_unk<CharaStatusRef_unk, 8>& refs, int id) {
@@ -754,7 +753,6 @@ int CharaStatus::fn_8012E534() {
     return (m0C >> 12) & 1;
 }
 
-extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int slot);
 
 inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
@@ -1713,7 +1711,6 @@ bool CharaStatus::fn_801342B0() {
 }
 
 
-extern "C" void* fn_8021AF50(int stat);
 
 void CharaStatus::fn_801342D0(const ItemParamEntry_unk* item, int stat) {
     float value = 0.0f;
@@ -1857,7 +1854,6 @@ bool CharaStatus::fn_801347C8(int index) {
     return false;
 }
 
-extern "C" chr::CharaData_unk* fn_8020A888(int id);
 
 // inferred: item in slot (kind, index), replaced by the candidate items A or B (equipment preview)
 inline int PickItem_unk(int item, int kind, int index, int kindA, int indexA, int itemA, int kindB, int indexB,

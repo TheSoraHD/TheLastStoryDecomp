@@ -14,6 +14,8 @@
 #include "game/MapTask.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "db/MapEnvSeTable_unk.h"
+#include "game/SongManager.h"
 
 // Everything below is inferred from EnvSeManager (0x8035DF48..0x80360C5C); names are invented.
 
@@ -27,12 +29,7 @@ inline atn::AudioDevice* GetEngine_unk() {
 extern "C" int fn_800C3184(const char* group); // inferred: loads a sound group
 extern "C" int fn_800C31E4();                  // inferred: a sound group is loading
 extern "C" void fn_800C31EC();                 // inferred: releases the sound group
-extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready
 // inferred: loading sounds (db/MapEnvSeTable_unk.cpp)
-extern "C" LoadingEnvSe_unk* fn_80214ED4(int a, int b, int c, int d);
-extern "C" LoadingEnvSe_unk* fn_80214F38(unsigned int se);
-extern "C" bool fn_80215018(LoadingEnvSe_unk* entry, char* buf);
-extern "C" bool fn_80215084(LoadingEnvSe_unk* entry, char* buf);
 
 // inferred: the singleton (.sbss of this file)
 EnvSeManager* lbl_8087F418;

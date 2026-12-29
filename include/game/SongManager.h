@@ -106,4 +106,6 @@ public:
     static SongManager* sInstance;
 };
 
+extern "C" int fn_805A38F0(const char* name, int type, int arg); // inferred: the sound is ready
+
 #endif

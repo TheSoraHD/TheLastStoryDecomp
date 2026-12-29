@@ -31,10 +31,10 @@
 #include "game/GameSceneFind_unk.h"
 #include <stdlib.h>
 #include "game/FieldHelpers_unk.h"
+#include "db/TutorialTable_unk.h"
 
 extern "C" unsigned int fn_800DC500(const void* data, unsigned long len); // inferred: checksum
 extern "C" int lbl_8087DD64;                   // inferred: format of the loaded save data
-extern "C" int fn_8021150C(int code);                     // inferred: index of an item code in the bag
 
 // inferred: inline members of include/game/GameSaveData.h (defined here so that the units that include
 // the header keep their label numbering)
@@ -752,7 +752,6 @@ MP::SaveElemB_unk::SaveElemB_unk() : m000(-1), m004(-1), m008(-1) {
     m294 = 0;
 }
 
-extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 
 // inferred: the game task (name invented)
 static inline GameTask* const& Game_unk() { return lbl_8087F430; }
@@ -808,7 +807,6 @@ void GameSaveInventory_unk::fn_803BB584() {
     }
 }
 
-extern "C" void fn_80212790();                                     // inferred: clears the found items
 
 // inferred: restores the inventory: money, bag (format 10: 8-byte items, older: 0xC-byte items), and from
 // format 3 the costume sets, the shown equipment and the upgraded equipment; then the equipment (the

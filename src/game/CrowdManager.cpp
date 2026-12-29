@@ -14,6 +14,7 @@
 #include "atn/RenderManager.h"
 #include <stdlib.h>
 #include "atn/ColliManagerRef_unk.h"
+#include "sdk/msl.h"
 
 
 struct ColliManager_unk;
@@ -114,7 +115,6 @@ void CrowdManager::vf10() {
 namespace atn {
 class Font_unk;
 }
-extern "C" int sprintf(char* dst, const char* format, ...);
 
 // inferred: float colour (names invented)
 struct CrowdColor_unk {

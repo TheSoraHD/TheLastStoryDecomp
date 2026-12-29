@@ -39,4 +39,8 @@ public:
     Unk_803CE3B8 mHeader; // 0x180
 };
 
+extern "C" int lbl_8087F434;
+extern "C" int lbl_8087DCCC; // inferred: the first slot is used
+extern "C" int lbl_8087DCC8; // inferred: some slot after the first one is used
+
 #endif

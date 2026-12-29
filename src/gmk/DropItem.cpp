@@ -25,7 +25,6 @@
 #include "game/CharaListeners_unk.h"
 #include <stdlib.h>
 
-extern "C" void fn_80444CF8(wchar_t* text, int item, int count, int rare); // inferred: item name
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: the field task (lbl_8087F430)

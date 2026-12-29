@@ -14,4 +14,6 @@ std::string fn_8006B2D8(const std::string& path);               // inferred: nam
 void* fn_8006BA8C(const char* path, unsigned long* size, int own); // inferred: loads a file
 }
 
+extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path
+
 #endif

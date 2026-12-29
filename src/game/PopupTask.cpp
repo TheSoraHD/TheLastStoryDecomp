@@ -27,11 +27,13 @@
 #include <stdlib.h>
 #include "game/MenuHelpers_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "game/PlayerManager.h"
+#include "sdk/msl.h"
 
 
 extern "C" void* __construct_array(void* block, void (*ctor)(), void (*dtor)(), unsigned long size,
                                    unsigned long n);
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
 // inferred: sets the value `index` of the pane `name` (as in game/MenuCommonTask.cpp)
 PopupTask* lbl_8087F8A8; // inferred: the instance (.sbss of this unit, 0x8087F8A8)
 
@@ -291,8 +293,6 @@ static inline void PopupPlace_unk(PopupEntry_unk* e, PopupAnime_unk* PopupEntry_
     SetPaneValue_unk(&(e->*anime)->mTask->mData.m10, "basePoint", 3, sy);
     SetPaneValue_unk(&(e->*anime)->mTask->mData.m10, "basePoint", 4, z);
 }
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 namespace atn {
 class Font_unk;
 }

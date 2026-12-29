@@ -59,6 +59,12 @@
 #include "atn/ColliManagerRef_unk.h"
 #include "game/MtxHelpers_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "db/HairBackControl_unk.h"
+#include "db/LevelEquipTable_unk.h"
+#include "db/PlayerParam_unk.h"
+#include "db/SkillGrowth_unk.h"
+#include "game/PlayerManager.h"
+#include "sdk/msl.h"
 
 // inferred: effect manager (lbl_8087F048, as in game/CharaTask.cpp)
 // inferred: colour as four floats (as in game/CharaTask.cpp)
@@ -74,19 +80,14 @@ static inline bool IsGrappledB_unk(CharaTask* c) {
 }
 // inferred: target in front of the character within radius/theta
 // inferred: target searches of the effect manager (in front / around)
-extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int arg);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: experience of a kill (as in gmk/FlyObjManager.cpp)
 extern "C" void fn_804491F4(int* a, int* b, int level, int exp, int arg4, float rate);
 extern "C" void fn_80449448(int* a, int* b, int level, int cap);
 // inferred: popup texts (lbl_8087F8A8, as in gmk/FlyObjManager.cpp)
-extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
-extern "C" bool* fn_802185F4(); // inferred: motions in use
 // inferred: multiplayer session (lbl_8087F610)
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" int fn_8021446C(int index, int arg); // inferred: entry of the level equipment table
 
 // inferred: sound effects of the battle (names invented; 0 lock-on, 2 death, 4 crossbow selection)
 static const char sSe009_unk[] = "SE_BTCOM_009";
@@ -1099,8 +1100,6 @@ void BattleCharaTask::fn_800E610C() {
     }
 }
 
-extern "C" int fn_8021921C(CharaTask* chara, int slot); // inferred: magic of the slot (db/PlayerParam_unk.cpp)
-extern "C" int fn_8021AF98(int id); // inferred: skill id of a skill growth entry (db/SkillGrowth_unk)
 
 
 // inferred: hit point rate of a character (name invented)

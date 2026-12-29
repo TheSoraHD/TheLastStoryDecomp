@@ -18,6 +18,8 @@
 #include <stdlib.h>
 #include "game/FieldHelpers_unk.h"
 #include "gmk/GimmickMath_unk.h"
+#include "db/CharaParam_unk.h"
+#include "db/HairBackControl_unk.h"
 
 namespace std {
 // inferred: the destroy loop of the strings with the size and the data in locals (same form as game/MapPartsArea.cpp;
@@ -112,7 +114,6 @@ inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
 #include "std/locale_late_unk.h"
 
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 // inferred: adds an item (as in game/BattleResult.cpp)
 // inferred: value of an argument (type 1: the flag `value` of the field, 2: fn_80370174, 3: a random
 // number in [1, value], else the value itself; 0 without a field) (name invented)
@@ -6763,7 +6764,6 @@ void GameEventScript::fn_803AAA74(ScriptResult_unk& result, const ScriptCmd_unk*
     result.SetNext_unk(cmd);
 }
 
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);    // inferred: character data
 
 // inferred: gives the party the experience of defeating the character m08 (its level and experience; scaled
 // by the difficulty for characters that grow, and by the chapter when the field has one)

@@ -46,13 +46,15 @@
 #include "atn/FilePath_unk.h"
 #include "game/MtxHelpers_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "MP/Manager2.h"
+#include "db/ReverbPresetParam_unk.h"
+#include "game/GameSoundControl.h"
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
 struct ColliManager_unk;
 struct GameTask;
 extern "C" int fn_80051CD8(const atn::ColliSphereShape_unk* sphere, const atn::ColliBoxShape_unk* box); // inferred: sphere in box
-extern "C" int fn_80219544(int member); // inferred: character id of a party member
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v); // inferred: size (weak copy)
 
 // inferred: Boost 1.34 lexical_cast, defined (weak copy 0x80393BEC) in game/GameEventScript.cpp
@@ -63,13 +65,10 @@ template <>
 std::string lexical_cast<std::string, int>(const int&); // inferred: specialised in game/GameEventScript.cpp
 } // namespace boost
 extern "C" GameEventScript* fn_80393610(atn::Task* parent, const char* path, int area, int map); // inferred: event script
-extern "C" int fn_803CE160(int area, int map, int sub); // inferred: the map uses the town BGM groups
 extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group
 extern "C" int fn_800C3118(const char* group); // inferred: the sound group is loaded
 extern "C" void fn_800C317C();
 extern "C" void fn_800C31EC();
-extern "C" void fn_803EC374(atn::Task* parent, gs::Gimmick* gimmick); // inferred: creates a gimmick of the scene
-extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index); // inferred: creates a gimmick
 #include "game/GameSaveData.h"
 
 #include "game/ErrorManager.h"
@@ -102,7 +101,6 @@ void __vec_object_links_unk<T>::Push(vector<T>& v, unsigned int, const T& x) {
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session
 
 // codegen: element of a list of the scene for the functions before vf14: a member defined out of its class template and
 // not `inline` (MWCC inlines it), so that these uses of SimpleArray::operator[] do not count as the first ones: the
@@ -2067,7 +2065,7 @@ void GameScene::fn_803CA0F4() {
 void GameScene::fn_803CA530() {
     if (m64 != 0) {
         for (unsigned int i = 0; i < m104.size(); i++) {
-            fn_803EC374(this, &m104[i]);
+            fn_803EC374(this, (GimmickDesc_unk*)&m104[i]);
         }
         if (m64->mType == 1 && lbl_8087F430 != 0) {
             if (m64->mId != 3) {

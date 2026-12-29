@@ -3,8 +3,8 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include <math.h>
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 MapPartsOcean* MapPartsOcean::fn_8049C8DC(atn::Task* parent, int type, atn::CsvTab* csv) {
     if (parent != 0) {

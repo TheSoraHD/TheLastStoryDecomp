@@ -16,9 +16,8 @@
 #include "atn/Pad_unk.h"
 #include <string.h>
 #include "game/MenuHelpers_unk.h"
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group
 extern "C" void fn_800C3124(const char* group); // inferred: releases a sound group

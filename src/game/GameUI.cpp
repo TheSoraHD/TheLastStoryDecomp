@@ -23,6 +23,9 @@
 #include "atn/Font_unk.h"
 #include "game/MenuHelpers_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "db/MapLink_unk.h"
+#include "sdk/msl.h"
 
 // inferred: d2anime task with an end frame (GameUI 0x3EC); names invented
 struct GameUIDuration_unk : public atn::D2A_Task {
@@ -66,7 +69,6 @@ struct GameUIGauge_unk : public atn::D2A_Task {};
 #include "atn/RenderSetting_unk.h"
 #include "db/PlayerParam_unk.h"
 #include "atn/Lerp_unk.h"
-extern "C" int sprintf(char* s, const char* format, ...);
 
 // inferred: sounds of the HUD and their table (.rodata of this unit, as in the original)
 extern "C" {
@@ -86,14 +88,12 @@ extern const char* const lbl_80750618[14] = {lbl_80750558, lbl_80750568, lbl_807
     lbl_807505B8, lbl_807505C8, lbl_807505D8, lbl_807505E8, lbl_807505E8, lbl_807505E8, lbl_807505F8, lbl_80750608};
 }
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 // inferred: message table (lbl_8087F1E4, as in game/MenuCommonTask.cpp)
 #include "atn/TextTable_unk.h"
 // inferred: item data of an id, null for 0 (name invented)
 inline ItemParamEntry_unk* GetItem_unk(int id) {
     return id > 0 ? fn_80211480(id) : 0;
 }
-extern "C" void fn_80444CF8(wchar_t* text, int item, int count, int rare); // inferred: item name
 #include "MP/Manager2.h"
 
 // inferred: bit `i` of `mask` is set (name invented)
@@ -1407,8 +1407,6 @@ inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
 }
 // inferred: names of the places (db/MapLink_unk.cpp)
-extern "C" const wchar_t* fn_802168BC(int place);
-extern "C" int fn_80216908(int place);
 namespace atn {
 class Font_unk;
 }
@@ -2823,8 +2821,6 @@ void GameUI::fn_803D8344() {
 
 #include "db/SkillGrowth_unk.h" // fn_8021AF50: skill of a status bit
 #include "std/string_members.h"
-extern "C" PlayerParam_unk* fn_80219160(int member, int level); // db/PlayerParam_unk.cpp
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: starts the effects of owner
 extern "C" bool fn_803E4DD4(CharaTask* chara); // inferred: filter of the enemies with icons
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: message of each skill icon (.rodata of this unit; defined here, after the double of the functions
@@ -4734,7 +4730,6 @@ void GameUI::fn_803E0D84() {
     ClearListEntries_unk(m30C);
 }
 
-extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int kind); // inferred: skill of a kind of a party member
 // inferred: magic points of a character as a rate (name invented)
 inline float GetMpRate_unk(CharaTask* c) {
     return c->mStatus.mParamB.m88 > 0 ? c->mStatus.m08 / (float)c->mStatus.mParamB.m88 : 0.0f;

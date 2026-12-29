@@ -16,6 +16,8 @@
 #include "game/CharaManager.h"
 #include "sdk/mtx.h"
 #include <math.h>
+#include "game/GameSoundControl.h"
+#include "game/PlayerManager.h"
 
 
 // inferred: methods of the interpolated value (only this file uses them)
@@ -82,12 +84,10 @@ inline void SongInterp_unk<T>::Update_unk() {
 // inferred: atn::SoundRef helpers (names keep the address, as in game/GameBgm.cpp)
 
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 
 // inferred: sound engine and field (as in game/GameBgm.cpp)
 class GameTask;
 class MapTask;
-extern "C" int fn_803CE160(int a, int b, int c);
 
 // inferred: limit of the sounds of kind 8
 static inline int __Limit_unk() {

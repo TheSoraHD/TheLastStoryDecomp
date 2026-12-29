@@ -7,10 +7,10 @@
 #include "game/GimmickCommon.h"
 #include "game/GameSceneFind_unk.h"
 #include <stdlib.h>
+#include "game/PlayerManager.h"
 
 // inferred: collision world and its ray test (as in gmk/Cannonball.cpp)
 struct ColliManager_unk;
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: route tables of the field, null without a field (inlined everywhere; name invented)
 static inline GameScene* GetGameScene() {

@@ -908,7 +908,6 @@ void ItemSlotAnime::fn_8044F96C() {
 
 } // namespace gmk
 
-extern "C" void fn_80444CF8(wchar_t* text, int item, int count, int rare); // inferred: item name
 
 namespace gmk {
 

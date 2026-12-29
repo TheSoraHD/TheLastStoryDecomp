@@ -26,6 +26,8 @@
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "db/ReverbPresetParam_unk.h"
+#include "sdk/msl.h"
 
 // Third file of CosEditProtector (inferred file name, game/CosEditProtector.cpp and
 // game/CosEditPalette_unk.cpp have the rest): the equipment lists of the costume menu (states 0, 2,
@@ -424,7 +426,6 @@ void CosEditProtector::fn_801D9388() {
     vf34(0);
 }
 
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 
 typedef MslIter_unk<CosEditItem_unk> CosEditItemIter_unk;
 // codegen: release asserts (empty). The original is over the inlining budget (R3) in the sorts with the two
@@ -441,7 +442,6 @@ inline CosEditWeaponIter_unk CosEditEnd_unk(std::vector<CosEditWeaponItem_unk>& 
 // codegen: predicates of the std::sort of the lists: by kind (out of line, below), for the members who wear
 // armour (physical defence first) and for the others (magic defence first); the members' own pieces first,
 // then by value and name
-extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
 
 namespace {
 // inferred: in an anonymous namespace (its L"%s" goes to the @wstringBase0 pool of the file, as ShopBase)
@@ -790,7 +790,6 @@ inline CosEditItemIter_unk CosEditEnd_unk(std::vector<CosEditItem_unk>& list) {
     return CosEditItemIter_unk(list.end());
 }
 
-extern "C" int fn_80219544(int member); // inferred: character id of a party member
 
 
 // codegen: equips the equipment entry on the member (a: puts the old one back in the inventory, b:
@@ -1798,13 +1797,11 @@ void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
     }
 }
 
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" int fn_8021C6A4(wchar_t* out, const CosEditStat_unk* skill); // inferred: name of a skill
 
 // inferred: stats of a member with an equipment changed (as in game/NewCampPartsBase.cpp)
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);
-extern "C" const char* fn_80117200(int stat); // inferred: layout parameters of a d2anime task by name (as in game/GameUI.cpp)
 inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, float value) {
     mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
 }

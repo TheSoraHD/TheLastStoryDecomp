@@ -20,9 +20,10 @@
 #include "atn/Pad_unk.h"
 #include <stdlib.h>
 #include "game/MenuHelpers_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "db/ReverbPresetParam_unk.h"
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 
 
 // inferred: texture rectangle (as MenuUV_unk in game/MenuCommonTask.cpp)
@@ -32,7 +33,6 @@ static inline void SetUV_unk(atn::D2A_Task* anime, const char* name, const ShopU
     anime->SetParam2_unk(name, uv);
 }
 
-extern "C" int fn_80219544(int member); // inferred: character id
 
 // inferred: message ids of the parameters (weapon: 0, 4, 2; armour: 1, 3, 2)
 static const int sParamMsg[5] = {0x13, 0x16, 0x15, 0x14, 0x12};

@@ -358,7 +358,6 @@ struct CsvSet_unk {
     static void SetM630_unk(C& csv, int v) { csv.m630 = v; }
 };
 
-extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int id, int index); // inferred: creates a gimmick
 extern "C" MapTask* fn_803830A0();                                           // inferred: current map
 extern "C" unsigned int fn_800E0AA8(const std::vector<MapLocator_unk*>* v);  // inferred: size (weak copy)
 extern "C" atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot);              // inferred: rotation matrix

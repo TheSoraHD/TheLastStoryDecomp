@@ -22,12 +22,10 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
+#include "MP/Manager2.h"
+#include "db/PaletteTable_unk.h"
 
-extern "C" const char* fn_8020BD3C(int index); // inferred: name of the group of a colour (db/PaletteTable_unk)
-extern "C" const char* fn_8020BD78(int index); // inferred: name of an effect palette
-extern "C" const char* fn_8020BDAC(int index); // inferred: name of an inverted palette
 
-extern "C" int fn_8021150C(int code); // inferred: index of an item code in the bag
 
 // inferred: the bag of items, the money and the equipment of the party
 Inventory* Inventory::instance_;
@@ -51,7 +49,6 @@ void Inventory::fn_80442F68() {
 // rates below)
 extern const int lbl_80754650[7][4];
 extern const int lbl_807546C0[7][4];
-extern "C" int* fn_8020C000(int slot); // inferred: colours of the default costume of a player (db/PaletteTable_unk)
 
 // inferred: sets the count of the item at `index` of the bag (separate compares of the bounds); name invented
 static inline void SetCount_unk(Inventory* inventory, int index, int count) {
@@ -333,7 +330,6 @@ class BattleTask;
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610;                              // inferred: multiplayer session
 // inferred: shows a damage on the battle UI (game/BattleTask)
 // inferred: message of an item got (game/BattleTask; 1 item, 2 weapon, 3 money)
 extern "C" int fn_80444EFC(CharaTask* chara);
@@ -1087,8 +1083,6 @@ AddCandidate_unk(list, num, id, item);
     return 1;
 }
 
-extern "C" ChapterEntry_unk* fn_80208714(int index); // db/ChapterList_unk: chapter by index
-extern "C" int fn_80208740();                       // db/ChapterList_unk: number of chapters
 
 // inferred: the place `map` ("any", "dgNNN" or "dgNNN_PP") matches the current map (or the map of the item
 // being added); `from` ("any", "dgNNN", "to_dgNNN") limits it to the chapters reached before (fn_80445F44)

@@ -24,9 +24,10 @@
 #include "atn/Pad_unk.h"
 #include "atn/Font_unk.h"
 #include "game/MenuHelpers_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "game/PlayerManager.h"
 
 
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 // inferred: text parameter of a d2anime message (fn_801FEC74)
 namespace atn {
 struct D2A_TextParam_unk;
@@ -38,8 +39,6 @@ class Font_unk;
 
 
 
-extern "C" GameSaveData_unk* lbl_8087F460;
-extern "C" atn::Task* lbl_8087F8A0;
 #include "game/EnemyManager.h"
 #include "game/NpcManager.h"
 #include "game/GameBgm.h"
@@ -48,9 +47,6 @@ extern "C" atn::Task* lbl_8087F8A0;
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
 #include "game/MenuCommonTask.h"
-extern "C" int lbl_8087DCCC;
-extern "C" int lbl_8087DCC8;
-extern "C" int lbl_8087F434;
 
 static const NewCampPartsFile_unk sFile = {"menu_board01_0001", "main_menu.d2a", 0};
 static const char* const sBoard = "board01_01_01";

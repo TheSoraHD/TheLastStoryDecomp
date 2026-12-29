@@ -19,6 +19,7 @@
 #include "game/GameTask.h"
 #include "atn/FileList.h"
 #include "atn/FilePath_unk.h"
+#include "sdk/msl.h"
 
 extern "C" MiniMapTask* fn_804A7EA4(atn::Task* parent, const char* path); // inferred: creates the minimap (game/MiniMapTask.cpp)
 
@@ -495,7 +496,6 @@ inline bool TownInside_unk(const atn::Vector3& pos, float minX, float maxX, floa
     return false;
 }
 
-extern "C" int sprintf(char* s, const char* format, ...);
 
 // codegen: loads the blocks around the player (all of them with the debug setting); `reload` is set by
 // vf0C on the first frame (the NPC loaders do not wait for the map part then)

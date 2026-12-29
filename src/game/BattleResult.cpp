@@ -13,11 +13,10 @@
 #include "atn/Util_unk.h"
 #include "game/MenuHelpers_unk.h"
 #include "game/ShopBase.h"
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 
 // inferred: adds an item
-extern "C" void fn_80444CF8(char* text, int a, int b, int c); // inferred: item name
 #include "game/LogMessageTask.h"
 
 // inferred: plays `anime`; at its end it shows `next` instead (name invented)
@@ -308,11 +307,11 @@ void BattleResult::fn_800F0D14(int mode) {
             if ((Inventory::instance_)->fn_80444020(mItems[j], 1, -1, 0, 0, &a, &b, &c)) {
                 char name[16];
                 sprintf(name, "item%02d", j);
-                char text[0x80];
+                wchar_t text[0x40];
                 memset(text, 0, sizeof(text));
                 fn_80444CF8(text, a, b, c);
-                mItemOp->SetText_unk(name, (const wchar_t*)text);
-                mItemLoop->SetText_unk(name, (const wchar_t*)text);
+                mItemOp->SetText_unk(name, text);
+                mItemLoop->SetText_unk(name, text);
                 if (shown >= 1) {
                     mItemA = a;
                     mItemB = b;
@@ -327,11 +326,11 @@ void BattleResult::fn_800F0D14(int mode) {
     }
     if (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0x11B) > 0 && mItemCount == 1) {
         Inventory::instance_->AddItem(0x143, 5, 1, 0, 0, 1, 1);
-        char text[0x80];
+        wchar_t text[0x40];
         memset(text, 0, sizeof(text));
         fn_80444CF8(text, 0x143, 5, 1);
-        mItemOp->SetText_unk("item01", (const wchar_t*)text);
-        mItemLoop->SetText_unk("item01", (const wchar_t*)text);
+        mItemOp->SetText_unk("item01", text);
+        mItemLoop->SetText_unk("item01", text);
         shown++;
     }
     mItemOp->SetValue0_unk("multiItem", shown >= 2 ? 1.0f : 0.0f);

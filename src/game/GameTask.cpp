@@ -104,8 +104,11 @@
 #include "atn/FilePath_unk.h"
 #include <stdlib.h>
 #include "atn/ColliManagerRef_unk.h"
+#include "db/CharaParam_unk.h"
+#include "db/HairBackControl_unk.h"
+#include "db/LevelEquipTable_unk.h"
+#include "db/ReverbPresetParam_unk.h"
 
-extern "C" int lbl_8087F434;
 // inferred: the instance and a flag of the save screens (.sbss of this unit, 0x8087F430/0x8087F434)
 GameTask* lbl_8087F430;
 int lbl_8087F434;
@@ -166,14 +169,7 @@ public:
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" WPad_unk* lbl_8087F018;
-extern "C" GameSaveData_unk* lbl_8087F460; // inferred: pending save data
 
-extern "C" void fn_80212790();
-extern "C" int fn_803CE160(int type, int map, int sub);
-extern "C" int fn_803CE154();
-extern "C" int fn_803CE148();
-extern "C" void fn_800EF588(int type, int map);
 extern "C" atn::Task* fn_8052A888(atn::Task* parent);
 
 #include "db/TutorialTable_unk.h"
@@ -185,18 +181,11 @@ extern "C" int VIEnableDimming(int enable);
 #include "game/TownTask.h"
 #include "game/MiniMapTask.h"
 #include "MP/Manager2.h"
-extern "C" void fn_800EFA18(int type, int map);
 extern "C" atn::Task* lbl_8087F440;
 extern "C" int lbl_8087F438; // inferred: the loading time is being measured
 int lbl_8087F438;
 extern "C" HeapInfo_unk* lbl_8087F534;
 extern "C" int lbl_8087DD64;
-extern "C" int fn_80219544(int member); // inferred: character id of a party member
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name); // inferred: character data by name
-extern "C" int fn_80214394(int level, int magic); // inferred: weapon of the level
-extern "C" int fn_8021446C(int level, int magic); // inferred: second weapon of the level
-extern "C" int fn_802143EC(int level, int magic, int seed); // inferred: protector of the level
-extern "C" void fn_80218268(int type, int map, int sub);
 
 // codegen: the field of the option has no party (no battle reset; also tested by the constructor)
 // codegen: noinline: the original calls it with bl
@@ -474,7 +463,6 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     fn_8037177C();
 }
 
-extern "C" void fn_800EF8DC(); // inferred: game/BattleEfp_unk.cpp
 
 inline DamageEffectParam_unk* atn::RenderConfig::GetDamage_unk() {
     return &m374;
@@ -4096,7 +4084,6 @@ void GameTask::fn_8037177C() {
 // inferred: helpers defined further down (inline)
 inline void RotateYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot);
 extern "C" inline void fn_80316E38(atn::Model* model, const atn::Matrix3x4* mtx);
-extern "C" PlayerParam_unk* fn_80219160(int kind, int level); // db/PlayerParam_unk.cpp
 
 // inferred: *this = *this * rot_y * rot_x * rot_z, with the three turns in an inline of their own (as
 // Matrix3x4::RotateZYX_unk; names invented)
@@ -4714,7 +4701,6 @@ void GameTask::fn_803737C0() {
     lbl_8087EFA8->m3A4 = m55C0;
 }
 
-extern "C" const char* fn_800EFE3C(int id); // inferred: sound name of a voice
 // inferred: render settings (accessor; name invented)
 static inline atn::RenderConfig* Render_unk() {
     return lbl_8087EFA8;
@@ -5079,7 +5065,6 @@ void GameTask::fn_80374964(int kind) {
     lbl_8087F490->fn_803E0D84();
 }
 
-extern "C" PlayerParam_unk* fn_80219074(PlayerTask* player); // inferred: skill parameters of a player
 
 // inferred: sets the global flags of the skills learnt by the party (tutorials of the skills)
 void GameTask::fn_80374D64() {

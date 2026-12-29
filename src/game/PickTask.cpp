@@ -13,6 +13,7 @@
 #include "sdk/mtx.h"
 #include "gmk/GimmickMath_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/PlayerManager.h"
 
 // inferred: accessor of the control data (weak copy 0x800F530C, as in game/Em310Gargoyle.cpp)
 
@@ -26,7 +27,6 @@ inline CharaTask* const& At_unk(BattleChara_unk* charas, int i) {
     return s[i].mChara;
 }
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;     // inferred: player manager
 struct ColliManager_unk;
 // inferred: oriented box (half size, then the matrix)
 struct PickBox_unk {

@@ -15,6 +15,7 @@
 #include <math.h>
 #include "game/CharaListeners_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/PlayerManager.h"
 
 
 // inferred: float cosine (name invented)
@@ -23,7 +24,6 @@ static inline float CosF_unk(float x) {
 }
 
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 class BattleTask;
 
