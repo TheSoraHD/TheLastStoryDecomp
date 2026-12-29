@@ -904,11 +904,6 @@ static inline void QuarkTurnTo_unk(EnemyQuarkSecond* self, CharaTask* t) {
     QuarkTurnBy12_unk(self, t);
 }
 
-// inferred: plays an effect at the origin of the model (name invented)
-static inline void QuarkPlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
-}
 
 static inline void QuarkTurnMtx_unk(atn::Matrix3x4& self, const atn::Vector3& rot) {
     atn::Matrix3x4 t;
@@ -928,7 +923,7 @@ void EnemyQuarkSecond::fn_8033C490() {
             m14B4++;
             lbl_8087F3C0->fn_80239DAC(this, 0x3E8, 1);
             fn_80232B7C(this, 0x3E8);
-            QuarkPlayEffect_unk(&m15BC, &mMotion);
+            PlayEffectZero_unk(&m15BC, &mMotion);
         }
     } else if (m14B4 == 1) {
         if (mMotion.mTracks[0].m08 >= 75.0f) {
@@ -1742,12 +1737,6 @@ void EnemyQuarkSecond::fn_80341EE4() {
     PlayMotion_unk(2, 1, 1.0f);
 }
 
-// inferred: plays an effect on the model at the origin (as EnemyQuarkStand; name invented)
-static inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-    atn::EffectManager* mgr = lbl_8087F3C0;
-    mgr->fn_8023A8B4(efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
-}
 
 // inferred: starts attack 5 (state 6, motion 0x147): laser from the "spine" of the target toward the "head" (as
 // EnemyQuarkStand::fn_8034F53C)
@@ -1757,7 +1746,7 @@ void EnemyQuarkSecond::fn_80342004() {
     m58C = 6;
     fn_80232B7C(this, 0x3E8);
     PlayMotion_unk(0x147, 0, 2.0f);
-    QuarkPlayEffectAt_unk(&m15B0, &mMotion);
+    PlayEffectZeroB_unk(&m15B0, &mMotion);
     atn::Vector3 spine = GetNodePos_unk(m14B0->mMotion.GetNodeMtx_unk("spine"));
     atn::Vector3 head = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     m15D4 = spine - head;

@@ -552,23 +552,10 @@ void Em316LaserSphere::fn_80317EA0() {
 inline float LaserRand_unk(float lo, float hi) {
     return lo + (hi - lo) * ((float)rand() / 32767.0f);
 }
-// inferred: rotation matrix y, x, z (as SetRotZYX_unk of game/VecHelpers_unk.h; name invented)
-inline void LaserRotYXZ_unk(atn::Matrix3x4* p, const atn::Vector3& rot) {
-    p->SetIdentity();
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'x', rot.x);
-    }
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'z', rot.z);
-    }
-}
 
 // inferred: same from three angles (name invented)
 inline void LaserRotAngles_unk(atn::Matrix3x4* p, float x, float y, float z) {
-    LaserRotYXZ_unk(p, atn::Vector3(x, y, z));
+    SetRotYXZ_unk(*p, atn::Vector3(x, y, z));
 }
 // inferred: random place around `t` at m1500 (zero without a target); name invented
 inline atn::Vector3 LaserMovePlace_unk(Em316LaserSphere* self, CharaTask* t) {
