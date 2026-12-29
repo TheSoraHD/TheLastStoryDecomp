@@ -11,11 +11,6 @@
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strstr(const char* s, const char* sub);
-
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 

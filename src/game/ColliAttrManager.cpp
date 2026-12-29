@@ -10,10 +10,7 @@
 #include "atn/Scene.h"
 #include "math/VecAssign_unk.h"
 #include "atn/ColliBase.h"
-#include "atn/Se_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int rand();
 
 #include "db/ColliAttrTable_unk.h"

@@ -27,8 +27,9 @@
 #include "std/vector_object_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
-#include "atn/NumberFormat_unk.h"
-#include "atn/Se_unk.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/VecHelpers_unk.h"
 
 namespace std {
 
@@ -45,11 +46,8 @@ inline void vector<DaemonBoltMp_unk>::__push_unk(size_type, const DaemonBoltMp_u
 
 } // namespace std
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" void* memset(void* dst, int c, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" double sqrt(double x);
 extern "C" double sin(double x);
@@ -57,20 +55,10 @@ extern "C" double sin(double x);
 
 extern "C" int rand();
 
-extern "C" GameTask* lbl_8087F430;
 // inferred: field accessor (weak copy 0x80121F00 of another file)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: player manager
-extern "C" atn::Vector3 lbl_807C7030;   // inferred: zero vector
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 // inferred: frame time and the motion blur parameters (lbl_8087EFA8, as in atn/PostFxMotionBlur.cpp)
 struct RedBlur_unk {
@@ -84,8 +72,6 @@ struct RedBlur_unk {
     float m1C;
     float m20;
 };
-extern "C" SkillEffectManager* lbl_8087F9E8;
-struct ColliManager_unk;
 // codegen: weak copies of other files, called out of line
 extern "C" bool fn_800E0AB0(const IntVector_unk* v);
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v);
@@ -129,16 +115,6 @@ inline void Em203GreaterDaemonRedMp::ToIdle_unk() {
     fn_8016E970(3);
     PlayMotion_unk(2, 1, 0, 1.5f);
     lbl_8087F3C0->fn_80239DAC(this, -2, 1);
-}
-
-// inferred: translation of a node matrix (name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
-// inferred: linear interpolation (name invented)
-inline atn::Vector3 LerpV_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
 }
 
 // inferred: enemy manager (not inlined here)
@@ -774,7 +750,7 @@ int Em203GreaterDaemonRedMp::fn_8029F3F4() {
 // inferred: one frame of the hover to the route point m1570 (name invented)
 static inline void Hover_unk(Em203GreaterDaemonRedMp* self) {
     float t = 0.5f * (1.0f + (float)sin(3.1415927f * self->m155C - 1.5707964f));
-    self->mPos = LerpV_unk(self->m159C, self->m1570->mPos, t);
+    self->mPos = LerpTo_unk(self->m159C, self->m1570->mPos, t);
 }
 
 // inferred: state 6/7 (hovers to the route point m1570)
@@ -899,15 +875,6 @@ void Em203GreaterDaemonRedMp::fn_8029FAC0() {
     } else if (m14D8 == 2) {
         ToIdle_unk();
     }
-}
-
-// inferred: unit vector rotated around y (name invented)
-static inline atn::Vector3 Front_unk(const float& angle) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(angle);
-    PSMTXMultVec(m.m, &front, &front);
-    return front;
 }
 
 // inferred: camera shake (as in game/Em203GreaterDaemonRed.cpp)
@@ -1049,7 +1016,7 @@ void Em203GreaterDaemonRedMp::fn_802A0818() {
     if ((mMotion.mTracks[0].m08 > 36.0f && mMotion.mTracks[0].m08 < 40.0f) ||
                (mMotion.mTracks[0].m08 > 56.0f && mMotion.mTracks[0].m08 < 60.0f)) {
         atn::Vector3 spine = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
-        spine += Front_unk(mRot.y) * 35.0f;
+        spine += FrontDir_unk(mRot.y) * 35.0f;
         lbl_8087F048->fn_800F8C6C(0, 0, this, m14F0, m590, 0.0f, 30, -1);
     } else {
         m590 = lbl_8087F048->fn_800F8548();
@@ -1076,7 +1043,7 @@ void Em203GreaterDaemonRedMp::fn_802A0B00() {
     if (frame > 21.0f && frame <= 38.0f) {
         mRot.y += atn::WrapAngle_unk(m1578 - m1574) / 17.0f;
         if (m1594 != 0) {
-            mPos = LerpV_unk(m157C, m1588, (frame - 21.0f) / 17.0f);
+            mPos = LerpTo_unk(m157C, m1588, (frame - 21.0f) / 17.0f);
         } else if (dist < 85.0f) {
             mPos += dir * -85.0f * 0.2f;
         }
@@ -1111,7 +1078,7 @@ void Em203GreaterDaemonRedMp::fn_802A118C() {
         m15C4 = 33;
         m15CC = lbl_8087F048->fn_800F8548();
         atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("chin"));
-        pos += Front_unk(mRot.y) * 20.0f;
+        pos += FrontDir_unk(mRot.y) * 20.0f;
         pos.y = 0.0f;
         m15D0 = pos;
         m15DC = mRot;
@@ -1141,7 +1108,7 @@ static inline float FrameOf_unk(const atn::Model& model) {
 // (Val_unk probe)
 void Em203GreaterDaemonRedMp::fn_802A17CC() {
     float t = mMotion.mTracks[0].m08 / 54.0f;
-    mPos = LerpV_unk(m157C, m1588, 1.0f < t ? 1.0f : t);
+    mPos = LerpTo_unk(m157C, m1588, 1.0f < t ? 1.0f : t);
     if (FrameOf_unk(mMotion) > 70.0f && FrameOf_unk(mMotion) < 80.0f) {
         mMotion.mTracks[0].m08 = 190.0f;
     }

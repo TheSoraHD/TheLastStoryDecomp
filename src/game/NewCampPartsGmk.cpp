@@ -13,7 +13,6 @@
 #include "atn/CameraVector_unk.h"
 #include "atn/Util_unk.h"
 
-extern "C" char* strstr(const char* s, const char* sub);
 
 
 // inferred: name invented (an inline: the value is set after the manager is loaded, 0x80512CF4)

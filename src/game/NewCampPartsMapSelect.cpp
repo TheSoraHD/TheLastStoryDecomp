@@ -28,7 +28,6 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 
-extern "C" GameTask* lbl_8087F430; // inferred: the field
 
 static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
     return (atn::D2A_Task*)anime->GetTask();
@@ -36,22 +35,15 @@ static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
 static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-static inline atn::ModelInstance* ModelOf_unk(NewCampPartsModel_unk* m) {
-    return m == 0 ? 0 : static_cast<atn::ModelInstance*>(m);
-}
 // codegen: accessors of the panes and the model (levels of inline from the original; names invented)
-static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* d) {
-    return &d->m10;
-}
 static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* t) {
-    return LayoutOf1_unk(&t->mData);
+    return &t->mData.m10;
 }
 static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 // inferred: debug menu (atn/MindowsCommon.h; arguments in the order of game/NewCampPartsBase.cpp)
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: plays an effect with the default color and scale (name invented)
@@ -77,9 +69,7 @@ struct MapSelectRouteEffect_unk {
     int mMin;
     int mMax;
 };
-extern "C" atn::SoundRef fn_80117228(int id);                   // inferred: plays a system sound effect
 // inferred: changes the map
-struct Pad_unk;
 // inferred: mtx = mtx * scale(s) (same helper as game/Arms.cpp; name invented)
 static inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
     atn::Matrix3x4 t;
@@ -107,7 +97,6 @@ inline void SetEntryScale_unk(NewCampPartsEntry_unk* entry, float scale) {
 extern "C" int fn_80216988();                // inferred: number of routes of the table
 extern "C" int fn_80216954(int index);       // inferred: id of a route
 extern "C" const char* fn_80216700(int id, int chapter, int flag); // inferred: state of the route
-extern "C" PlayerManager* lbl_8087F8A0;
 // inferred: the camp maps of Lazulis (the map select opens there with route 201); name invented
 static inline int IsCastleCamp_unk(int type, int id) {
     int ret;
@@ -118,9 +107,6 @@ static inline int IsCastleCamp_unk(int type, int id) {
     }
     return ret;
 }
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" unsigned long strlen(const char* s);
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" void fn_805115D0(atn::Task* task, int a, int b, float c, float d);
 extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d);
 extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, float d);
@@ -137,15 +123,6 @@ static const char* const sBattle = "map_board01_select_battle.d2a";
 static const char* const sGo = "map_board01_select_go.d2a";
 // inferred: offset of the board (constructed by __sinit 0x80521DF8)
 static atn::Vector3 sOffset(-1820.0f, 0.0f, -1432.0f);
-
-// inferred: sets the texture `name` on the pane `pane` of the task of `anime` (vf20)
-static inline void SetTexture_unk(NewCampPartsBase* parts, int i, const char* pane, MapSelectPoint_unk& point) {
-    if (strncmp(point.mThumbnail, "\0", 1) != 0) {
-        char path[0x80];
-        sprintf(path, "data/texture/%s.texture", point.mThumbnail);
-        ((atn::D2A_Task*)parts->m50[i].mAnime->GetTask())->fn_801F4D80(pane, path);
-    }
-}
 
 // inferred: clears the model of an entry (vf1C)
 inline void ResetEntry_unk(NewCampPartsEntry_unk& entry) {
@@ -533,7 +510,7 @@ void NewCampPartsMapSelect::vf10() {
             }
         }
         m18FC += 0.2f;
-        m18F0 = ModelOf_unk(cur->m18->mModel)->mMtx.GetTrans_unk();
+        m18F0 = (cur->m18->mModel == 0 ? 0 : static_cast<atn::ModelInstance*>(cur->m18->mModel))->mMtx.GetTrans_unk();
         m18F0 += atn::Vector3(-10.0f * m18FC, 0.0f, 0.0f);
     } else {
         m18FC -= 0.2f;
@@ -833,7 +810,11 @@ void NewCampPartsMapSelect::vf20() {
             if (m50[i].mAnime != 0 && m50[i].mAnime->GetTask() != 0) {
                 MapSelectPoint_unk& point = mPoints.mData[(unsigned int)i];
                 const char* pane = "thumbnail";
-                SetTexture_unk(this, i, pane, point);
+                if (strncmp(point.mThumbnail, "\0", 1) != 0) {
+                    char path[0x80];
+                    sprintf(path, "data/texture/%s.texture", point.mThumbnail);
+                    ((atn::D2A_Task*)m50[i].mAnime->GetTask())->fn_801F4D80(pane, path);
+                }
             }
         }
         if (((NewCampTask*)m48)->m11F0 != this) {
@@ -1401,7 +1382,7 @@ void NewCampPartsMapSelect::fn_80520B04() {
     for (MapSelectRoute_unk* it = mRoutes.begin(); it != mRoutes.end();) {
         if (it->m08 == 0) {
             Bytes_unk offset = (Bytes_unk)((char*)it - (char*)mRoutes.mData);
-            index = (int)offset / 28;
+            index = offset / 28;
             for (; index < mRoutes.mSize - 1; index++) {
                 mRoutes.mData[index] = mRoutes.mData[index + 1];
             }
@@ -1461,11 +1442,8 @@ inline atn::Vector3 GetPointPos_unk(MapSelectPoint_unk* point, const atn::Vector
     z = m.m[2][3];
     return atn::Vector3(x - origin.x, y - origin.y, z - origin.z);
 }
-static inline atn::ModelInstance* PointModel_unk(NewCampPartsModel_unk* model) {
-    return model == 0 ? 0 : static_cast<atn::ModelInstance*>(model);
-}
 static inline atn::Vector3 GetFoundPos_unk(MapSelectPoint_unk* point, const atn::Vector3& origin) {
-    const atn::Matrix3x4& m = PointModel_unk(point->m18->mModel)->mMtx;
+    const atn::Matrix3x4& m = (point->m18->mModel == 0 ? 0 : static_cast<atn::ModelInstance*>(point->m18->mModel))->mMtx;
     atn::Vector3 pos = m.GetTrans_unk();
     pos.x -= origin.x;
     pos.y -= origin.y;

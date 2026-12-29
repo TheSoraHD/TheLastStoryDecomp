@@ -35,12 +35,8 @@ static_string<32, wchar_t, std::char_traits<wchar_t> >::operator=(const static_s
 } // namespace atn
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int wcsncmp(const wchar_t* a, const wchar_t* b, unsigned long n);
-extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" const wchar_t* fn_80116EB8(const NewCampOptionText_unk* ref); // inferred: message text of a reference
-extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system sound effect
-struct Pad_unk;
 namespace atn {
 class Font_unk;
 }
@@ -59,10 +55,6 @@ inline NewCampOptionInst_unk* GetInst_unk(atn::D3AnimeInstance* anime) {
 extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d);
 extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, float d);
 extern "C" void fn_805115D0(atn::Task* anime, int a, int b, float c, float d);
-
-extern "C" GameTask* lbl_8087F430;
-
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 static const NewCampPartsFile_unk sFiles[7] = {
     {"option_board01_0001", "option_logo.d2a", 0},
@@ -417,9 +409,6 @@ inline int GetBoard_unk(int page) {
 
 // inferred: world matrix of the "reference" node of the model of `entry` (the matrix fn_805118B4 builds);
 // vf14 computes it before placing the cursor and does not use it (name invented)
-static inline MtxPtr RefNodeMtx_unk(const char* name, atn::Model* model) {
-    return model->GetNodeMtx_unk(name);
-}
 static inline void RefMtx_unk(NewCampPartsBase* parts, int i) {
     NewCampPartsModel_unk* entry = parts->m50[i].mModel;
     atn::Model* model;
@@ -428,7 +417,7 @@ static inline void RefMtx_unk(NewCampPartsBase* parts, int i) {
     } else {
         model = (atn::Model*)&entry->mData->mModel;
     }
-    atn::Matrix3x4 mtx(RefNodeMtx_unk("reference", model));
+    atn::Matrix3x4 mtx(model->GetNodeMtx_unk("reference"));
     PSMTXConcat(parts->m50[i].GetInstance_unk()->mMtx.m, mtx.m, mtx.m);
 }
 // inferred: layout of a d2anime (name invented)

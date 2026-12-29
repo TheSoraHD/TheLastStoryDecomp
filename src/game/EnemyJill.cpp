@@ -18,16 +18,15 @@
 #include "game/GameChoiceWindow.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
-extern "C" HitInfo_unk* fn_80219E6C(int id);
-// inferred: debug menu entries (as in gmk/SwingObject.cpp)
 #include "atn/RenderSetting_unk.h"
 #include "atn/Lerp_unk.h"
 #include "chr/ControlAttackBase.h"
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 // codegen: const info (the load of info->m20 is scheduled into the prologue only through a const pointer)
 EnemyJill::EnemyJill(atn::Task* parent, const EnemyInfo_unk* info)
@@ -160,32 +159,9 @@ void EnemyJill::fn_8032E3DC() {
     } while (csv.fn_8005BBF8());
 }
 
-extern "C" GameTask* lbl_8087F430;
 
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
-// inferred: plays an effect on the model (name invented, as in game/Em002Skelton.cpp)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 
 // codegen: accessors kept out of line (weak copies of other files; C names)
@@ -204,7 +180,6 @@ extern "C" inline void fn_80266174(GameCamera* input, int value) {
 extern "C" inline void fn_8032EC94(int* p) {
     *p = 0;
 }
-extern "C" PlayerManager* lbl_8087F8A0;
 extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
@@ -405,7 +380,6 @@ int EnemyJill::fn_8032F0EC() {
 }
 
 // inferred: collision world and its ray test (as in game/EnemyTrista.cpp)
-struct ColliManager_unk;
 
 int EnemyJill::fn_8032F204() {
     if (mC58.mC4 == 0) {
@@ -487,7 +461,6 @@ float EnemyJill::Stripped1_unk() {
     return 57.295776f * (rot.y - y);
 }
 
-extern "C" GameUI* lbl_8087F490;
 
 void EnemyJill::fn_8032F6A8() {
     if (m15B4.mCount == 0) {
@@ -869,32 +842,6 @@ void EnemyJill::fn_80331094() {
     }
 }
 
-// inferred: identity rotated by z, y and x (name invented, as in game/ChaserNpc.cpp)
-inline void JillRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (rot.z != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.y != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.x != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-}
-
 // inferred: fires the hit `data` (names invented)
 inline void EnemyJill::FireHit_unk(HitInfo_unk* data) {
     lbl_8087F048->fn_800F8C6C(0, 0, this, data, m590, 0.0f, 10, m594);
@@ -903,7 +850,7 @@ inline void EnemyJill::FireHit_unk(HitInfo_unk* data) {
 void EnemyJill::fn_8033135C() {
     atn::Vector3 move(0.0f, 0.0f, 5.0f / mMotion.fn_80097D7C(0));
     atn::Matrix3x4 m;
-    JillRotZYX_unk(m, mRot);
+    SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &move, &move);
     mPos += move;
     if (m55C == 6) {

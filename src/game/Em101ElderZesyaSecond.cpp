@@ -21,46 +21,20 @@
 #include "atn/TextTable_unk.h"
 #include "atn/FileList.h"
 #include "atn/Util_unk.h"
-#include "atn/Se_unk.h"
-#include "atn/NumberFormat_unk.h"
+#include "atn/SoundRef.h"
+#include "game/PlayerManager.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" GameTask* lbl_8087F430;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 extern "C" int rand();
-struct ColliManager_unk;
 extern "C" int atoi(const char* s);
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" atn::Vector3 lbl_807C7030;              // inferred: zero vector
-// inferred: skill effect manager (lbl_8087F9E8, as in gmk/HealPoint.cpp); nonzero while the magic is active
 
 // inferred: sound effects of the barrier
 static const char* const sSounds_unk[] = {"SE_SP007_001", "SE_SP007_003"};
-
-// inferred: plays an effect on the model (locals in the order of game/Em305Vampire.cpp)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14CC(0), m14D0(0), m14D4(0), m14D8(0), m14DC(0), m14E0(0), m1504(0),
@@ -161,32 +135,9 @@ int Em101ElderZesyaSecond::vf0C() {
     return 0;
 }
 
-// inferred: same as PlayEffect_unk with the manager as a parameter (name invented)
-static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
 // inferred: plays a colored effect on the model (name invented)
 inline void PlayColorEffect_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const Color4f_unk& color) {
     mgr->fn_8023A8B4(efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: translation of a node matrix (name invented)
-static inline atn::Vector3 GetTrans_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
 // codegen: number of players within `dist` (name invented; as an inline the FPRs f28-f31 match)
@@ -352,7 +303,7 @@ void Em101ElderZesyaSecond::vf10() {
                     mMotion.mTracks[0].m0C = 1.0f;
                     mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
                     fn_80232B7C(this, 101);
-                    PlayEffectM_unk(lbl_8087F3C0, &m1530, &mMotion);
+                    PlayEffect_unk(lbl_8087F3C0, &m1530, &mMotion);
                 } else if (m14D0 != 0) {
                     int kind = 1;
                     SkillEffectManager* mgr = lbl_8087F9E8;
@@ -380,7 +331,7 @@ void Em101ElderZesyaSecond::vf10() {
     }
     sphere.mRadius = 20.0f;
     if (m1554 != 0) {
-        atn::Vector3 c = GetTrans_unk(mMotion.GetNodeMtx_unk("spine"));
+        atn::Vector3 c = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
         atn::VecAssign_unk(sphere.mCenter, c);
     } else {
         atn::Vector3 c(0.0f, -10000.0f, 0.0f);

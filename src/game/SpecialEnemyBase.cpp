@@ -68,22 +68,18 @@
 #include "game/Np131LivingArmor.h"
 #include "atn/RenderManager.h"
 #include "sdk/mtx.h"
-#include "atn/Se_unk.h"
+#include "atn/SoundRef.h"
+#include "game/PlayerManager.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int atoi(const char* s);
 extern "C" double cos(double x);
 extern "C" double acos(double x);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;  // inferred: player manager
 extern "C" CharaIdEntry_unk* fn_8020924C(int id);
-// inferred: debug menu entries (as in gmk/SwingObject.cpp)
 // inferred: the field task (lbl_8087F430): event flags (fn_80370A78/fn_80370AE4), global flags
 // (fn_80370174/fn_80370320) and its camera (GameCamera::m7FC sub mode, mCamera position, target and
 // inverse view matrix)
-extern "C" GameTask* lbl_8087F430;
 namespace atn {
 struct Camera;
 }

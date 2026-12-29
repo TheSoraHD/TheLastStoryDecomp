@@ -20,28 +20,13 @@ extern "C" int atoi(const char* s);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
+#include "gmk/GimmickEffect_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" atn::Matrix3x4 lbl_807C7060;
 struct ColliManager_unk;
 
-static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 // inferred: plays an effect at a position (name invented)
 static inline void PlayEfpAt_unk(atn::EffectManager* mgr, atn::EfpFile* efp, const atn::Vector3& pos,
@@ -245,10 +230,10 @@ void MotionObject::fn_804137F4() {
 __declspec(noinline) void MotionObject::fn_804139D8() {
     atn::Model* model = vf38();
     if (model != 0) {
-        for (unsigned int i = 0; i < (unsigned int)mFades[m54].mSize; i++) {
+        for (unsigned int i = 0; i < mFades[m54].mSize; i++) {
             mFades[m54][i].fn_803EBE74(model);
         }
-        for (unsigned int i = 0; i < (unsigned int)mSwitches[m54].mSize; i++) {
+        for (unsigned int i = 0; i < mSwitches[m54].mSize; i++) {
             mSwitches[m54][i].fn_803EC0F8(model);
         }
     }

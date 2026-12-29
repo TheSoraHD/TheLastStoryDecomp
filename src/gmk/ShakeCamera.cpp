@@ -4,7 +4,6 @@
 #include "atn/SoundRef.h"
 #include "game/ResHandle.h"
 #include "game/GameTask.h"
-#include "atn/Se_unk.h"
 
 extern "C" int rand();
 extern "C" double sqrt(double x);

@@ -121,13 +121,6 @@ int D2AMpMenuSetMessage::vf0C() {
     return 0;
 }
 
-// inferred: layout of a menu task through two accessors, as the original takes it in some calls (names invented)
-static inline atn::D2A_Layout_unk* LayoutOfData_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
-static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
-    return LayoutOfData_unk(&task->mData);
-}
 
 void D2AMpMenuSetMessage::fn_804C8D80(int state) {
     if (mD8 != state && state >= 0) {

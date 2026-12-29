@@ -9,7 +9,6 @@
 #include "game/CharaTask.h"
 #include "game/TownTask.h"
 
-extern "C" atn::Vector3 lbl_807C7030;
 // inferred: clears the marker of the game UI if it shows `chara` (inlined; as GameUI::fn_803CF74C); name invented
 static inline void ClearMarker_unk(GameUI* ui, atn::Task* chara) {
     if (ui->mD40.m10 == chara) {
@@ -23,8 +22,6 @@ static inline void ClearMarker_unk(GameUI* ui, atn::Task* chara) {
     }
 }
 
-extern "C" GameTask* lbl_8087F430;
-extern "C" GameUI* lbl_8087F490;
 
 
 TownTpcLoader* TownTpcLoader::fn_805B9B08(atn::Task* parent, int cellX, int cellZ, atn::Task* wait) {

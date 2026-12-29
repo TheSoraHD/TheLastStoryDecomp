@@ -12,8 +12,6 @@ extern "C" int sprintf(char* s, const char* format, ...);
 
 #include "atn/WPad_unk.h"
 extern "C" WPad_unk* lbl_8087F018;
-struct Pad_unk;
-extern "C" int fn_800A5920(void* obj, int a, int b); // inferred: a button was pressed
 #include "atn/SequenceBoot_unk.h"
 #include "atn/DrawHelper.h"
 #include "game/ResetShutdown.h"
@@ -109,7 +107,6 @@ void StrapTask::vf10() {
 }
 
 // inferred: message table (lbl_8087F1E4, see game/CharaTask.cpp)
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 #include "atn/TextTable_unk.h"
 namespace atn {
 class Font_unk;

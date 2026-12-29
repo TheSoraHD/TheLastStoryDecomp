@@ -10,7 +10,6 @@
 #include "game/GimmickCommon.h"
 #include "game/GimmickManager.h"
 #include "game/BattleTask.h"
-#include "atn/Se_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" unsigned long strlen(const char* s);

@@ -10,13 +10,13 @@
 #include <boost/bind.hpp>
 #include "game/TownTask.h"
 #include "game/BattleTask.h"
-#include "atn/Se_unk.h"
-#include "atn/NumberFormat_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 #include "atn/TextTable_unk.h"
+#include "chr/ControlMath_unk.h"
 extern "C" const wchar_t lbl_808813D0; // inferred: empty text (shared by the text tables, as in MP/Text.cpp)
 
 // inferred: vector rotated by a matrix (by value; name invented, as in chr/ControlDropDown.cpp)
@@ -31,14 +31,6 @@ inline atn::Vector3 atn::Vector3::operator-() const {
     return atn::Vector3(-x, -y, -z);
 }
 
-// inferred: facing direction of the rotation `rot` (name invented)
-static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx mtx;
-    PSMTXRotRad(mtx, 'y', rot.y);
-    PSMTXMultVec(mtx, &v, &v);
-    return v;
-}
 
 namespace chr {
 

@@ -7,7 +7,6 @@
 #include "sdk/sc.h"
 
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 SetConfig* SetConfig::sInstance;
 

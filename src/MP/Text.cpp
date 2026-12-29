@@ -12,7 +12,7 @@
 #include "MP/Text.h"
 #include "MP/MpReward_unk.h"
 #include "game/GameSaveData.h"
-#include "atn/NumberFormat_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" int atoi(const char* s);
 extern "C" int strcmp(const char* a, const char* b);

@@ -17,7 +17,6 @@
 #include "atn/EffectManager.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
-#include "atn/Se_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
@@ -110,7 +109,6 @@ void WindyItem::Start() {
 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: point of a segment of a path at `u` (0..1); name invented
 inline atn::Vector3 Point_unk(const gmk::WindyPath_unk& path, int i, float u) {
             if (i < 0) {
@@ -141,7 +139,7 @@ inline atn::Vector3 Eval_unk(const gmk::WindyPath_unk& path, float t) {
     }
     float d = path.mScale * t;
     for (int i = 0; i < path.mCount - 1; i++) {
-        const float* length = &path.mLength[(unsigned int)i];
+        const float* length = &path.mLength[i];
         float len = *length;
         if (d <= len) {
             float u;

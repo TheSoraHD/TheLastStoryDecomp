@@ -11,10 +11,8 @@
 #include "game/GameTask.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/Util_unk.h"
-#include "atn/Se_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" ResultD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 // inferred: sets the value `index` of the pane `name` (name invented, as in game/MenuCommonTask.cpp)
 static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
@@ -22,7 +20,6 @@ static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* nam
 
 // inferred: adds an item
 extern "C" void fn_80444CF8(char* text, int a, int b, int c); // inferred: item name
-extern "C" GameTask* lbl_8087F430;
 #include "game/LogMessageTask.h"
 
 // inferred: wrapper of D2A_TaskInstanceBase<32, 8>::Create (the paths given to it are hoisted out of the loops); name invented

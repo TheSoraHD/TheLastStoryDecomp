@@ -11,22 +11,16 @@
 #include "game/GameTask.h"
 #include "sdk/mtx.h"
 #include "atn/Pad_unk.h"
-#include "atn/Se_unk.h"
+#include "atn/SoundRef.h"
+#include "atn/EffectApi_unk.h"
 
 extern "C" int rand();
 extern "C" double cos(double x);
-extern "C" void fn_80232B7C(const void* owner, int group);
-// inferred: bullets (as in gmk/LandMine.cpp)
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: field (lbl_8087F430); the event flags are read with fn_80370A78 and written with fn_80370AE4
-extern "C" GameTask* lbl_8087F430;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 namespace atn {
 struct Camera;
 }
 typedef atn::Camera Camera_unk;
-extern "C" PlayerManager* lbl_8087F8A0;
-extern "C" GameUI* lbl_8087F490;
 struct Pad_unk;
 
 // inferred: colors of the fade of the death sequence (names invented)

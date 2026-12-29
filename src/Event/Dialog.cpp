@@ -26,7 +26,6 @@
 #include "game/GameConfig_unk.h"
 #include "atn/FileList.h"
 #include "atn/Pad_unk.h"
-#include "atn/Se_unk.h"
 
 // Everything below is inferred from Event::Dialog (0x802280B4..0x80229DF0); names are invented.
 

@@ -20,8 +20,8 @@
 #include <boost/bind.hpp>
 #include "game/BattleTask.h"
 #include "math/VecAssign_unk.h"
+#include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
-#include "atn/Se_unk.h"
 #include "atn/FileList.h"
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
@@ -46,21 +46,6 @@ inline atn::Vector3 atn::Vector3::operator-() const {
     return atn::Vector3(-x, -y, -z);
 }
 
-// inferred: facing direction of the rotation `rot` (name invented, as in chr/ControlCdnStone.cpp)
-static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 mtx;
-    mtx.SetRotationY_unk(rot.y);
-    PSMTXMultVec(mtx.m, &v, &v);
-    return v;
-}
-
-// inferred: a x b by value (name invented, as in chr/ControlChaseCaught.cpp)
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
 
 // inferred: sounds of the knockdown and of the broken guard
 static const char* const sSe[4] = {"SE_BTCOM_016", "SE_BTCOM_017", "SE_BTCOM_018"};

@@ -33,7 +33,6 @@ inline atn::static_string<N, C, Tr>::static_string() {
 template <int N, class C, class Tr>
 inline atn::static_string<N, C, Tr>::~static_string() {}
 
-extern "C" int rand();
 // inferred: random number in [0, n) (0 when n is not positive)
 static inline int Random_unk(int n) {
     return n > 0 ? rand() % n : 0;
@@ -64,7 +63,6 @@ MapPartsGimmickLoc::~MapPartsGimmickLoc() {
     }
 }
 
-extern "C" int strcmp(const char* a, const char* b);
 
 // inferred: options of the part from the csv: POSITION x y z (a colour), HIDE_BIRDVIEW (hidden from the bird
 // view) and HIDE_BIRDVIEW_Y y (hidden below y)

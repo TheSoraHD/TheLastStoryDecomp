@@ -44,9 +44,6 @@ inline Vec2_unk operator*(const Vec2_unk& a, float s) {
 }
 } // namespace atn
 
-
-extern "C" GameTask* lbl_8087F430; // inferred: the field
-
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" void fn_8009FE24(); // inferred: atn/Motion_unk.cpp
 
@@ -271,7 +268,6 @@ MapTask::~MapTask() {
     fn_8009FE24();
     m60.fn_80473F88();
 }
-// inferred: debug menu items (atn/MindowsCommon.h; the folder is the handle mC8)
 
 // inferred: limits of the rain drop count of the areas (only used here)
 extern "C" {
@@ -464,7 +460,6 @@ void MapTask::vf10() {
     }
 }
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 void MapTask::vf14() {
     if (lbl_8087F0A8->mDrawMapBounds != 0) {
         mBox.fn_8006FE08(0xFF00FFFFu);
@@ -523,7 +518,6 @@ void MapTask::fn_8049ED90() {
     }
     CreateParts(csv, 0);
 }
-extern "C" int strcmp(const char* a, const char* b);
 
 // inferred: adds a part at the end of the list
 inline void MapTask::AddPart_unk(MapPartsBase* part) {

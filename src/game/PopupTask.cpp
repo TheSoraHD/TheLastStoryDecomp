@@ -22,16 +22,11 @@
 #include "game/CharaManager.h"
 #include "atn/TextTable_unk.h"
 #include "atn/Util_unk.h"
-#include "atn/NumberFormat_unk.h"
-#include "atn/Se_unk.h"
 
 extern "C" int rand();
-extern "C" GameTask* lbl_8087F430;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 extern "C" void* __construct_array(void* block, void (*ctor)(), void (*dtor)(), unsigned long size,
                                    unsigned long n);
-extern "C" void __destroy_arr(void* block, void (*dtor)(), unsigned long size, unsigned long n);
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
 // inferred: sets the value `index` of the pane `name` (as in game/MenuCommonTask.cpp)
 PopupTask* lbl_8087F8A8; // inferred: the instance (.sbss of this unit, 0x8087F8A8)
@@ -364,7 +359,7 @@ void PopupTask::vf14() {
         size *= mul;
         int value;
         unsigned int alpha = 0xFF000000;
-        if (((unsigned int)e->m14 & 0x40000) == 0x40000) {
+        if ((e->m14 & 0x40000) == 0x40000) {
             // inferred: kept inside the screen
             atn::Vector3 center(0.5f * (float)lbl_8087EEE0->mWidth, 0.5f * (float)lbl_8087EEE0->mHeight, 0.0f);
             float radius = 0.5f * (0.9f * (float)lbl_8087EEE0->mWidth);
@@ -392,7 +387,7 @@ void PopupTask::vf14() {
         switch (e->m10) {
         case 0:
         case 1:
-            if (((unsigned int)e->m14 & 8) != 8) {
+            if ((e->m14 & 8) != 8) {
                 alpha = (unsigned int)(255.0f * PopupFade_unk(e, 10.0f)) << 24;
             } else {
                 alpha = (unsigned int)(255.0f * PopupFade_unk(e, 10.0f)) << 24;
@@ -654,7 +649,7 @@ void PopupTask::vf14() {
             e->mAC->mTask->fn_801F465C(1);
             y -= 20.0f;
         }
-        if (((unsigned int)e->m14 & 0x400) == 0x400) {
+        if ((e->m14 & 0x400) == 0x400) {
             wcscpy(text, Txt_unk(0x6B));
             float s = 0.6f * size;
             float width = fn_8006EF48(lbl_8087EEC8, s, text, 1, 1, 0.0f);
@@ -665,13 +660,13 @@ void PopupTask::vf14() {
             lbl_8087EEB0->fn_80061824(x, y, z, s, s, text, alpha | 0xFFC040, 1, 4, 0.0f, 0, 0, 0.0f, 0.0f,
                 0xFF000000);
         }
-        if (((unsigned int)e->m14 & 1) != 1 && (((unsigned int)e->m14 & 8) == 8 || ((unsigned int)e->m14 & 0x8000) == 0x8000 ||
-                                  ((unsigned int)e->m14 & 0x40000000) == 0x40000000 || ((unsigned int)e->m14 & 0x100) == 0x100)) {
-            if (((unsigned int)e->m14 & 0x8000) == 0x8000) {
+        if ((e->m14 & 1) != 1 && ((e->m14 & 8) == 8 || (e->m14 & 0x8000) == 0x8000 ||
+                                  (e->m14 & 0x40000000) == 0x40000000 || (e->m14 & 0x100) == 0x100)) {
+            if ((e->m14 & 0x8000) == 0x8000) {
                 wcscpy(text, Txt_unk(0x73));
-            } else if (((unsigned int)e->m14 & 0x40000000) == 0x40000000) {
+            } else if ((e->m14 & 0x40000000) == 0x40000000) {
                 wcscpy(text, Txt_unk(0x83));
-            } else if (((unsigned int)e->m14 & 0x100) == 0x100) {
+            } else if ((e->m14 & 0x100) == 0x100) {
                 wcscpy(text, Txt_unk(0x85));
             } else {
                 wcscpy(text, Txt_unk(0x6F));
@@ -691,7 +686,7 @@ void PopupTask::vf14() {
             lbl_8087EEB0->fn_80061824(x, y, z, s, s, text, alpha | 0xFFC040, 1, 4, 0.0f, 0, 0, 0.0f, 0.0f,
                 0xFF000000);
         }
-        if (((unsigned int)e->m14 & 0x4000) == 0x4000) {
+        if ((e->m14 & 0x4000) == 0x4000) {
             wcscpy(text, Txt_unk(0x75));
             float s = 0.6f * size;
             float width = fn_8006EF48(lbl_8087EEC8, s, text, 1, 1, 0.0f);
@@ -702,7 +697,7 @@ void PopupTask::vf14() {
             lbl_8087EEB0->fn_80061824(x, y, z, s, s, text, alpha | 0xFFC040, 1, 4, 0.0f, 0, 0, 0.0f, 0.0f,
                 0xFF000000);
         }
-        if (((unsigned int)e->m14 & 0x200000) == 0x200000) {
+        if ((e->m14 & 0x200000) == 0x200000) {
             wcscpy(text, Txt_unk(0x77));
             float width = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
             y -= 1.2f * size;

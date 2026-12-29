@@ -8,7 +8,7 @@
 #include "game/MapInstance_unk.h"
 #include "game/MapPartsLocatorSet.h"
 #include "atn/Util_unk.h"
-#include "atn/Se_unk.h"
+#include "gmk/GimmickMath_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
@@ -32,31 +32,6 @@ extern "C" GameTask* lbl_8087F430;
 static const char sSeName_unk[] = "SE_DG040_008";
 static const char* const sSe_unk = sSeName_unk;
 
-// inferred: rotation matrix z * y * x (same as GimmickCommon.cpp)
-static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-}
 
 // inferred: colour with float components converted to a GXColor (names invented)
 struct PassColor_unk {

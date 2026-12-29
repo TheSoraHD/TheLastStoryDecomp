@@ -95,9 +95,8 @@ inline Event::PathPoint_unk* __vec_word_sel_unk<Event::PathPoint_unk, 0>::alloc(
 }
 // codegen: the new storage through one expression: it takes its register behind the counts of all the other vectors
 // (r25 at 0x8057DDEC) and in front of its own count (r16 at 0x8057E42C). Names invented.
-inline unsigned int __copy_bytes_unk(unsigned int n) { return n * sizeof(Event::PathPoint_unk); }
 inline Event::PathPoint_unk* __copy_alloc_unk(unsigned int n) {
-    return vector<Event::PathPoint_unk>::__allocate((unsigned int)::operator new(__copy_bytes_unk(n)));
+    return vector<Event::PathPoint_unk>::__allocate((unsigned int)::operator new(n * sizeof(Event::PathPoint_unk)));
 }
 // codegen: the ends of the range go through inline functions, as begin() and end() of MSL; the start is read again for
 // the count (r26 at 0x8057DDA0, r19 at 0x8057E3F4). Name invented.
@@ -140,7 +139,6 @@ inline void __vec_event_buf_unk<Event::Path>::__append_n_unk(unsigned int n, con
 }
 #include "Event/Cut.h"
 #include "Event/Action.h"
-#include "Event/Path.h"
 #include "Event/MotionData.h"
 #include "std/string_members.h"
 #include "Event/EffectListsSet_unk.h"

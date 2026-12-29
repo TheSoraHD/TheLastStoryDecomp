@@ -3,7 +3,6 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" double sin(double x);
 

@@ -33,7 +33,6 @@ typedef void (*FinishMenuCallback_unk)(void* arg);
 // inferred: collision world (lbl_8087EE98)
 struct ColliManager_unk;
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 #include "atn/Xsca_unk.h"
 
@@ -44,14 +43,10 @@ float lbl_8087DCE8 = 1.0f;
 float lbl_8087DCEC = 0.3f;
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameUI* lbl_8087F490;
-extern "C" GameVoice* lbl_8087F498;
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session (only tested against 0 here)
-struct Pad_unk;
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" double sin(double x);
 extern "C" double tan(double x);
 extern "C" double atan(double x);

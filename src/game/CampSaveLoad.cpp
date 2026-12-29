@@ -22,23 +22,14 @@
 #include "std/string_substr.h"
 #include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
-#include "atn/NumberFormat_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 
 // inferred: creates a d2anime task playing `path` (returns the task)
 // inferred: creates a d2anime task (other variant of fn_801F3FF8, no extra argument)
 
-
-extern "C" GameTask* lbl_8087F430;
-
-extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings
-
 extern "C" int fn_803BEB54(SaveSlot_unk* slot); // inferred: nonzero if the slot is empty
 
 // inferred: pad input (lbl_8087EF70); names invented
-struct Pad_unk;
 static inline int IsTriggered_unk(int button) {
     return lbl_8087EF70 != 0 ? fn_800A555C(lbl_8087EF70, 0, button) : 0;
 }
@@ -176,8 +167,6 @@ CampSaveLoad::~CampSaveLoad() {
 }
 
 // inferred: map of a save slot (db/MapIdTable_unk)
-extern "C" MapId_unk* fn_8021771C(int type, int map, int point);
-extern "C" int strcmp(const char* a, const char* b);
 // inferred: plays a d2anime (as in game/MenuCommonTask.cpp)
 extern "C" void fn_804A3AF0(atn::Task* anime, int arg1, int repeat, float frame, float speed);
 extern "C" void fn_804A3B60(atn::Task* layout, int arg1, int repeat, float frame, float speed);
@@ -186,12 +175,9 @@ inline void SetPane_unk(atn::D2A_Task* anime, const char* name, float value) {
     anime->mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
 }
 
-// inferred: layout of a task through two accessors (allocated after the text of the same call); names invented
-static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
+// inferred: layout of a task (allocated after the text of the same call); name invented
 static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return LayoutOf1_unk(&task->mData);
+    return &task->mData.m10;
 }
 // inferred: sets a float value of the pane `name` of a layout (name invented)
 inline void SetLayoutFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
@@ -762,7 +748,6 @@ void CampSaveLoad::fn_8011999C() {
 MP::SaveElemB_unk::~SaveElemB_unk() {}
 
 extern "C" int fn_8006BA30(); // inferred: language of the game
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 
 // codegen: sets a text of a layout with every argument by reference (name invented; approved by the user
 // 2026-12-01 only for the am/pm text of fn_80119F0C: no hand-written inline gives its registers)

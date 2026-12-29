@@ -27,29 +27,6 @@ class D2A_Task;
 }
 
 // codegen: assertions compiled out (they only count for the inlining budget)
-#define SEQ_ASSERT_UNK(x) ((void)0)
-#define SEQ_ASSERT10_UNK                                                                                          \
-    SEQ_ASSERT_UNK(0);                                                                                              \
-    SEQ_ASSERT_UNK(0);                                                                                              \
-    SEQ_ASSERT_UNK(0);                                                                                              \
-    SEQ_ASSERT_UNK(0);                                                                                              \
-    SEQ_ASSERT_UNK(0);                                                                                              \
-    SEQ_ASSERT_UNK(0);                                                                                              \
-    SEQ_ASSERT_UNK(0);                                                                                              \
-    SEQ_ASSERT_UNK(0);                                                                                              \
-    SEQ_ASSERT_UNK(0);                                                                                              \
-    SEQ_ASSERT_UNK(0)
-#define SEQ_ASSERT100_UNK                                                                                         \
-    SEQ_ASSERT10_UNK;                                                                                               \
-    SEQ_ASSERT10_UNK;                                                                                               \
-    SEQ_ASSERT10_UNK;                                                                                               \
-    SEQ_ASSERT10_UNK;                                                                                               \
-    SEQ_ASSERT10_UNK;                                                                                               \
-    SEQ_ASSERT10_UNK;                                                                                               \
-    SEQ_ASSERT10_UNK;                                                                                               \
-    SEQ_ASSERT10_UNK;                                                                                               \
-    SEQ_ASSERT10_UNK;                                                                                               \
-    SEQ_ASSERT10_UNK
 
 
 namespace Event {
@@ -70,9 +47,6 @@ public:
     // codegen: the assertions put the destructor of Event::Sequence over the inlining budget (it calls
     // the member destructors out of line)
     ~DataList_unk() {
-        SEQ_ASSERT100_UNK;
-        SEQ_ASSERT100_UNK;
-        SEQ_ASSERT100_UNK;
     }
     // inferred: entry with the id `id` (template member emitted at the end of Event/ActionActorPosition.cpp,
     // 0x8055A400; defined there)
@@ -170,7 +144,6 @@ struct EffectLists_unk {
     // codegen: the copy is in an inline helper over the inline budget: Set_unk keeps its tiny members
     // (size, operator[]) and calls Clear_unk, the two resize and fn_8048A968 (docs/inlining.md, R5)
     void Set_unk(const std::vector<atn::Vector3>& points) {
-        SEQ_ASSERT100_UNK;
         Set_unk(points.size(), &points[0]);
     }
     inline void Set_unk(int n, const atn::Vector3* src); // inferred: defined in Event/EffectListsSet_unk.h

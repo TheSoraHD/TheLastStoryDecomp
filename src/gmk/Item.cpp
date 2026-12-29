@@ -8,16 +8,9 @@
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 #include "atn/net/Manager.h"
+#include "game/CharaListeners_unk.h"
 extern "C" atn::net::Manager* lbl_8087F628;
 
-// inferred: inlined here (the local static is shared with the out-of-line copy in CharaTask.cpp).
-// All functions of this file match, but the unit cannot be linked: this object defines the local
-// static and its guard (common symbols), while the original only references the ones of
-// CharaTask.cpp, so .bss/.sbss move.
-inline CharaListeners_unk* fn_8014F8F4() {
-    static CharaListeners_unk sListeners;
-    return &sListeners;
-}
 
 namespace gmk {
 

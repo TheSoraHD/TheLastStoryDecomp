@@ -17,10 +17,8 @@
 #include "atn/D2A_TaskApi_unk.h"
 #include "atn/D2A_TaskInstance.h"
 #include "sdk/mtx.h"
-#include "atn/Se_unk.h"
-#include "atn/Util_unk.h"
-#include "atn/NumberFormat_unk.h"
 #include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
 
 // inferred: d2anime task with an end frame (GameUI 0x3EC); names invented
 struct GameUIDuration_unk : public atn::D2A_Task {
@@ -66,7 +64,7 @@ struct GameUIGauge_unk : public atn::D2A_Task {};
 #include "atn/Lerp_unk.h"
 extern "C" int sprintf(char* s, const char* format, ...);
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
+extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 // inferred: sounds of the HUD and their table (.rodata of this unit, as in the original)
 extern "C" {
 extern const char lbl_80750558[] = "SE_UI001_012";
@@ -84,19 +82,16 @@ extern const char lbl_80750608[] = "SE_UI001_008";
 extern const char* const lbl_80750618[14] = {lbl_80750558, lbl_80750568, lbl_80750578, lbl_80750588, lbl_80750598, lbl_807505A8, lbl_807505B8, lbl_807505C8, lbl_807505D8, lbl_807505E8, lbl_807505E8, lbl_807505E8, lbl_807505F8, lbl_80750608};
 }
 
-extern "C" GameTask* lbl_8087F430;
-extern "C" SkillEffectManager* lbl_8087F9E8;
+extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
+extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 // inferred: message table (lbl_8087F1E4, as in game/MenuCommonTask.cpp)
-extern "C" const wchar_t lbl_808813D0;
 #include "atn/TextTable_unk.h"
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: item data of an id, null for 0 (name invented)
 inline ItemParamEntry_unk* GetItem_unk(int id) {
     return id > 0 ? fn_80211480(id) : 0;
 }
 extern "C" void fn_80444CF8(wchar_t* text, int item, int count, int rare); // inferred: item name
 #include "MP/Manager2.h"
-extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session (MP/Manager2.h)
 // inferred: sets one component of a layout parameter by name (name invented)
 inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
@@ -1333,7 +1328,6 @@ void GameUI::fn_803D2194() {
 }
 
 // ---- objects read by GameUI::fn_803D2A6C (views; names invented) ----
-extern "C" unsigned int fn_80372574(const void* array); // inferred: size of a fixed array (count at +0, weak copy of game/GameTask.cpp)
 
 // inferred: layout parameters of a d2anime task by name (declared inline in atn/D2A_Task.h)
 inline void* atn::D2A_Task::GetTrack_unk(const char* name) {
@@ -1384,7 +1378,6 @@ extern "C" GameConfig_unk* fn_800F52F8();        // inferred: returns lbl_8087F0
 inline SetConfig* GetSetConfig_unk() {
     return SetConfig::sInstance;
 }
-struct Pad_unk;
 inline Pad_unk* GetPad_unk() {
     return lbl_8087EF70;
 }
@@ -1392,10 +1385,8 @@ inline Pad_unk* GetPad_unk() {
 // inferred: other managers
 extern "C" Event::Manager* fn_8000DB1C();                   // inferred: returns lbl_8087F540
 extern "C" CharaManager<PlayerTask>* fn_8000D9E8();         // inferred: returns lbl_8087F8A0
-extern "C" CharaTask* fn_8000DCF4(CharaManager<PlayerTask>* mgr); // inferred: the leader
 extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr); // inferred: first character
 extern "C" CharaTask* fn_802A4094(CharaTask* chara);        // inferred: next character (+0x14AC)
-extern "C" int fn_8000D9F8(CharaTask* chara);               // inferred: character id (+0x50)
 extern "C" EnemyManager* fn_801A03E0();                     // inferred: EnemyManager::sInstance
 extern "C" CharaTask* fn_801A03EC(CharaTask* chara);        // inferred: next enemy (+0x14AC)
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
@@ -1411,7 +1402,6 @@ extern "C" float lbl_8087DEE8 = -0.25f;
 extern "C" float lbl_8087DEEC = -1.0f;
 extern "C" float fn_802A7964(float rad);  // inferred: to degrees
 extern "C" float fn_802A7910(float deg);  // inferred: wraps an angle
-extern "C" BattleTask* lbl_8087F048;
 inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
 }
@@ -1426,10 +1416,6 @@ inline atn::Font_unk* GetFont_unk() {
     return lbl_8087EEC8;
 }
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float space); // inferred: width
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" double sin(double x);
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int fn_803CE854(int frames); // inferred: minutes of a time
 extern "C" int fn_803CE8A8(int frames); // inferred: seconds of a time
 inline TacView* GetTacView_unk() { // inferred: weak copy 0x803D7184
@@ -2842,12 +2828,12 @@ void GameUI::fn_803D8344() {
 static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
-extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings (line colours of the hate display)
 #include "db/SkillGrowth_unk.h" // fn_8021AF50: skill of a status bit
 #include "std/string_members.h"
 extern "C" PlayerParam_unk* fn_80219160(int member, int level); // db/PlayerParam_unk.cpp
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: starts the effects of owner
 extern "C" bool fn_803E4DD4(CharaTask* chara); // inferred: filter of the enemies with icons
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: message of each skill icon (.rodata of this unit; defined here, after the double of the functions
 // above, as in the original)
 extern "C" {
@@ -4509,8 +4495,6 @@ __declspec(noinline) void GameUI::fn_803DF5B4() {
     }
 }
 
-extern "C" int fn_80219558(int id); // inferred: party member of a character id (negative for the others)
-
 // inferred: order of the HUD windows of the characters: the party members first (by member), then the
 // others by character id (name invented)
 struct GameUIWindowLess_unk {
@@ -4764,7 +4748,6 @@ void GameUI::fn_803E0D84() {
     ClearListEntries_unk(m30C);
 }
 
-extern "C" ChaseManager* lbl_8087F098;
 extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int kind); // inferred: skill of a kind of a party member
 // inferred: magic points of a character as a rate (name invented)
 inline float GetMpRate_unk(CharaTask* c) {

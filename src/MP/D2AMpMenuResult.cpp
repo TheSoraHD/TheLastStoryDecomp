@@ -4,7 +4,6 @@
 #include "MP/D2AMpMenu.h"
 #include "MP/D2AMpMenuCockpit.h"
 #include "MP/D2AMpMenuResult.h"
-#include "MP/D2AMpMenu_unk.h"
 #include "atn/TextTable_unk.h"
 #include "MP/MpLevel_unk.h"
 #include "game/Inventory.h"
@@ -13,7 +12,7 @@
 #include "db/ItemParam_unk.h"
 #include "MP/Manager2.h"
 #include "game/CharaTask.h"
-#include "atn/Se_unk.h"
+#include "atn/SoundRef.h"
 
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
@@ -489,13 +488,6 @@ void D2AMpMenuResult::fn_804C7408() {
     }
 }
 
-// codegen: layout of a task (two levels: register of the layout in the calls that set a text)
-static inline atn::D2A_Layout_unk* LayoutOfData_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
-static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
-    return LayoutOfData_unk(&task->mData);
-}
 // inferred: experience of the next level, read through the session manager (MpLevelTable_unk::GetNext_unk)
 static inline int NextExp_unk(MP::Manager2* m, int exp) {
     return m->m610.fn_80507610(exp) != 0 ? m->m610.fn_80507610(exp)->mNext : m->m610.mLevels.mData->mExp;

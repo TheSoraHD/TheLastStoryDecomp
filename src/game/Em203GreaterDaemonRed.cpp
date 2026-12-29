@@ -24,8 +24,10 @@
 #include "std/vector_object_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
-#include "atn/NumberFormat_unk.h"
-#include "atn/Se_unk.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 namespace std {
 
@@ -42,34 +44,19 @@ inline void vector<DaemonBolt_unk>::__push_unk(size_type, const DaemonBolt_unk& 
 
 } // namespace std
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" void* memset(void* dst, int c, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" double sqrt(double x);
 extern "C" double sin(double x);
 
 extern "C" int rand();
 
-extern "C" GameTask* lbl_8087F430;
 // inferred: field accessor (weak copy 0x80121F00 of another file)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: player manager
-extern "C" atn::Vector3 lbl_807C7030;   // inferred: zero vector
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" SkillEffectManager* lbl_8087F9E8;
-struct ColliManager_unk;
 // codegen: weak copies of other files, called out of line
 extern "C" bool fn_800E0AB0(const IntVector_unk* v);
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v);
@@ -645,11 +632,6 @@ void Em203GreaterDaemonRed::vf40(HitMsg_unk* hit) {
     }
 }
 
-// inferred: translation of a node matrix (name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 // inferred: the feet points as temporaries, center/head assigned through VecAssign_unk (copies of the
 // original) and the radius read into a local before the capsule
 void Em203GreaterDaemonRed::vfF8() {
@@ -871,12 +853,9 @@ void Em203GreaterDaemonRed::fn_80296B8C(int wait) {
 }
 
 // inferred: position between a and b by the fraction t; one frame of the hover to m1540 (names invented)
-static inline atn::Vector3 LerpV_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 static inline void Hover_unk(Em203GreaterDaemonRed* self) {
     float t = 0.5f * (1.0f + (float)sin(3.1415927f * self->m152C - 1.5707964f));
-    self->mPos = LerpV_unk(self->m154C, self->m1540->mPos, t);
+    self->mPos = LerpTo_unk(self->m154C, self->m1540->mPos, t);
 }
 
 // inferred: state 6/7 (hovers to the route point m1540)
@@ -935,24 +914,6 @@ void Em203GreaterDaemonRed::fn_80297114() {
     }
 }
 
-// inferred: unit vector rotated around y (name invented)
-// inferred: same rotation with the angle by value (the angle is loaded before the node position is
-// stored; name invented)
-static inline atn::Vector3 FrontV_unk(float angle) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', angle);
-    PSMTXMultVec(m, &front, &front);
-    return front;
-}
-static inline atn::Vector3 Front_unk(const float& angle) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(angle);
-    PSMTXMultVec(m.m, &front, &front);
-    return front;
-}
-
 // inferred: shakes the camera (name invented)
 static inline void ShakeCamera_unk(int frames, float a, float b) {
     GameTask* field = lbl_8087F430;
@@ -962,23 +923,6 @@ static inline void ShakeCamera_unk(int frames, float a, float b) {
     field->mCamera.mShake.mHeight = b;
 }
 
-// inferred: effect on the model with no offset (name invented)
-static inline void StartEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 // inferred: effect at a skill effect (name invented)
 static inline void HitEffect_unk(atn::EfpFile* efp, SkillEffect* skill) {
     Color4f_unk c;
@@ -1033,7 +977,7 @@ void Em203GreaterDaemonRed::fn_80297474() {
             lbl_8087F048->fn_80109828(text);
             lbl_8087F3C0->fn_80239DAC(this, 1002, 1);
             fn_80232B7C(this, 1002);
-            StartEffect_unk(&m15C8, &mMotion);
+            PlayEffect_unk(&m15C8, &mMotion);
             fn_8029BE7C();
             for (int i = 0; i < 32; i++) {
                 SkillEffect* skill = BulletAt_unk(lbl_8087F9E8, i);
@@ -1216,7 +1160,7 @@ void Em203GreaterDaemonRed::fn_80298850() {
     } else if ((mMotion.mTracks[0].m08 > 36.0f && mMotion.mTracks[0].m08 < 40.0f) ||
                (mMotion.mTracks[0].m08 > 56.0f && mMotion.mTracks[0].m08 < 60.0f)) {
         atn::Vector3 spine = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
-        spine += Front_unk(mRot.y) * 20.0f;
+        spine += FrontDir_unk(mRot.y) * 20.0f;
         lbl_8087F048->fn_800F8C6C(0, 0, this, m14E4[m14C8], m590, 0.0f, 30, -1);
     } else {
         m590 = lbl_8087F048->fn_800F8548();
@@ -1263,7 +1207,7 @@ void Em203GreaterDaemonRed::fn_80298E98() {
         m1580 = 33;
         m1588 = lbl_8087F048->fn_800F8548();
         atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("chin"));
-        pos += Front_unk(mRot.y) * 20.0f;
+        pos += FrontDir_unk(mRot.y) * 20.0f;
         pos.y = 0.0f;
         m158C = pos;
         m1598 = mRot;
@@ -1421,26 +1365,17 @@ void Em203GreaterDaemonRed::fn_80299A7C() {
     }
 }
 
-// inferred: linear interpolation of two positions (name invented)
-static inline atn::Vector3 LerpPos_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
-// inferred: state 2 (dead: falls to the ground, then state 22); the fall through LerpPos_unk
+// inferred: state 2 (dead: falls to the ground, then state 22); the fall through LerpTo_unk
 void Em203GreaterDaemonRed::vfEC() {
     float end = mMotion.mTracks[0].m08;
     if (end >= mMotion.fn_80097D7C(0)) {
         StartState22_unk();
     } else if (mMotion.GetMotionFrame(0) < mMotion.fn_80097D7C(0) - 10.0f) {
         float t = mMotion.GetMotionFrame(0) / (mMotion.fn_80097D7C(0) - 10.0f);
-        mPos = LerpPos_unk(m163C, m1648, t);
+        mPos = LerpTo_unk(m163C, m1648, t);
     }
 }
 
-// inferred: interpolation from a to b, written (b - a) * t + a (name invented)
-static inline atn::Vector3 RedMix_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 // inferred: state 23 (finished by `m1638`: slow motion and motion blur, then the event 0x15)
 void Em203GreaterDaemonRed::fn_8029A0A8() {
     if (m14B4 >= 2) {
@@ -1493,7 +1428,7 @@ void Em203GreaterDaemonRed::fn_8029A0A8() {
             Mtx m;
             PSMTXRotRad(m, 'y', mRot.y);
             PSMTXMultVec(m, &front, &front);
-            atn::VecAssign_unk(d, RedMix_unk(front, d, 0.3f));
+            atn::VecAssign_unk(d, LerpTo_unk(front, d, 0.3f));
             if (frame > 10.0f) {
                 mMotion.mTracks[0].m0C = 0.25f;
                 speed = 0.75f;
@@ -1834,7 +1769,7 @@ atn::Vector3 Em203GreaterDaemonRed::vfD0(float angle) {
 atn::Vector3 Em203GreaterDaemonRed::vfD8(CharaTask* target) {
     atn::Vector3 pos = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"))->GetTrans_unk();
     pos.y += 10.0f;
-    pos += Front_unk(mRot.y) * 10.0f;
+    pos += FrontDir_unk(mRot.y) * 10.0f;
     return pos;
 }
 

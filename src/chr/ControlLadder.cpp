@@ -11,6 +11,7 @@
 #include "game/PlayerTask.h"
 #include "atn/ColliBase.h"
 #include "atn/Pad_unk.h"
+#include "chr/ControlMath_unk.h"
 
 struct ColliManager_unk;
 
@@ -61,10 +62,6 @@ static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3&
     return (b - a) * t + a;
 }
 
-// inferred: -v component by component (name invented)
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
 
 // inferred: front of the character (z axis turned by its yaw; name invented)
 static inline atn::Vector3 Front_unk(CharaTask* chara) {

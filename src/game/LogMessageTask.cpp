@@ -7,9 +7,6 @@
 #include "atn/SoundRef.h"
 #include "atn/DrawHelper.h"
 #include "std/string_members.h"
-#include "atn/Se_unk.h"
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: text of the buffer; the copy of an entry goes through it (0x80478978). Defined here so that the @N labels
 // of the other files that include the header do not move
@@ -84,7 +81,6 @@ void LogMessageTask::vf10() {
     }
 }
 
-extern "C" GameTask* lbl_8087F430;
 extern "C" double sin(double x);
 
 inline bool HasFlag_unk(unsigned int flags, unsigned int flag) {

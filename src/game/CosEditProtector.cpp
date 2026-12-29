@@ -30,7 +30,6 @@
 // First file of CosEditProtector (game/CosEditPalette_unk.cpp has the palette and part pages).
 extern "C" int sprintf(char* s, const char* format, ...);
 struct GameTask;
-extern "C" GameTask* lbl_8087F430; // inferred: field
 extern "C" int fn_80117214(int index); // inferred: palette slot of a colour index
 extern "C" int fn_8020BE40(int id);    // inferred: cell of a palette colour
 extern "C" int fn_8020BF20(int mark);  // inferred: cell of a colour mark
@@ -40,15 +39,9 @@ static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name
 // inferred: the wide literals of this file (L"", L"???", four U+2015 bars) go to .sdata (@wstringBase0)
 // inferred: texture rectangle (as ShopUV_unk in game/ShopIdentify.cpp)
 typedef atn::Vector4_unk CosEditUV_unk;
-inline void SetUV_unk(atn::D2A_Task* task, const char* name, const CosEditUV_unk& uv) {
-    task->SetParam2_unk(name, uv);
-}
 extern "C" const char* fn_8020BD78(int index); // inferred: name of a colour
 extern "C" int fn_8020BDE0(int index);         // inferred: palette id of a colour cell
 extern "C" int fn_8020BE10(int index);         // inferred: part id of a part cell
-extern "C" atn::Vector3 lbl_807C7030;          // inferred: zero vector
-struct Pad_unk;
-extern "C" atn::SoundRef fn_80117228(int id);                 // inferred: plays a system sound effect
 static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
@@ -548,8 +541,6 @@ inline void SetTaskColor_unk(void* task, const char* name, int index, float valu
 inline void SetText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
     (&((atn::D2A_Task*)task)->mData.m10)->fn_801FEE08(fn_800DC6B4(name), text);
 }
-extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: system text
-extern "C" const wchar_t lbl_808813D0;             // inferred: empty text
 // inferred: number of dye items of a kind (as in game/CosEditPalette_unk.cpp)
 static inline int GetDyeCount_unk(int kind) {
     Inventory* inv = Inventory::instance_;
@@ -936,7 +927,7 @@ void CosEditProtector::vf64() {
         } else {
             SetTaskFloat_unk(mSortBase->GetTask(), "sortID", 0.0f);
             SetTaskFloat_unk(mSortBase->GetTask(), "sortSub", 1.0f);
-            for (unsigned int i = 0; i < (unsigned int)mSetCount; i++) {
+            for (unsigned int i = 0; i < mSetCount; i++) {
                 fn_801D77A0(Inventory::instance_->mEquipSetB[mSets[i].mId].mIds, mBB8[i], &m50[mB8C],
                             (atn::D3AnimeInstance*)mLists[1].mItems[i], mSets[i].m04);
             }
@@ -1505,7 +1496,7 @@ void CosEditProtector::fn_801D4E74(int member, atn::D2A_Task* task, int mode) {
             }
         }
         SetItemText_unk(task, "item01", name.data());
-        SetUV_unk((atn::D2A_Task*)task, "iconUv01", uv);
+        task->SetParam2_unk("iconUv01", uv);
     }
 }
 

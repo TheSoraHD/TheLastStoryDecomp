@@ -34,7 +34,6 @@
 
 #include "atn/MemoryMode_unk.h"
 #include "atn/Material_unk.h"
-#include "atn/Light_unk.h"
 #include "std/vector_object_cap_unk.h"
 namespace std {
 // inferred: push_back of elements with their own copy (std/vector_object_cap_unk.h, as in Event/Manager)

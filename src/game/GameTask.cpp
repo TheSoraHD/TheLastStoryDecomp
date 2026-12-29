@@ -96,18 +96,14 @@
 #include "game/ReplayBuffer.h"
 #include "atn/PostFxManager.h"
 #include "sdk/mtx.h"
-#include "atn/Se_unk.h"
 #include "atn/FileList.h"
 #include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
-#include "atn/NumberFormat_unk.h"
 
-extern "C" GameTask* lbl_8087F430;
 extern "C" int lbl_8087F434;
 // inferred: the instance and a flag of the save screens (.sbss of this unit, 0x8087F430/0x8087F434)
 GameTask* lbl_8087F430;
 int lbl_8087F434;
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 
 #include "game/CampSaveLoad.h"
 
@@ -165,11 +161,6 @@ public:
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session (null in single player)
-extern "C" atn::SoundManager* lbl_8087EFE8;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle task
-extern "C" int fn_80219558(int id);
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" WPad_unk* lbl_8087F018;
 extern "C" GameSaveData_unk* lbl_8087F460; // inferred: pending save data
 
@@ -179,32 +170,24 @@ extern "C" int fn_803CE154();
 extern "C" int fn_803CE148();
 extern "C" void fn_800EF588(int type, int map);
 extern "C" atn::Task* fn_8052A888(atn::Task* parent);
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 #include "db/TutorialTable_unk.h"
 extern "C" void fn_802328DC(int frame); // inferred: effect system frame
 extern "C" void fn_80450B28();         // inferred: freezes the item slot animations
 extern "C" void fn_80450B44(); // inferred: resumes the item slot animations
-extern "C" void fn_800A5B30(void* pad, int arg); // inferred: pad reset (atn/Pad_unk.cpp)
 extern "C" int VISetTimeToDimming(int type);
 extern "C" int VIEnableDimming(int enable);
-extern "C" TacView* lbl_8087F9F8; // inferred: the tactical view
 #include "game/TownTask.h"
 #include "game/MiniMapTask.h"
 #include "MP/Manager2.h"
 extern "C" void fn_800EFA18(int type, int map);
-struct Pad_unk;
-extern "C" atn::Vector3 lbl_807C7030;
 extern "C" atn::Task* lbl_8087F440;
-extern "C" double floor(double x);
 extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, int a, int b, float f2);
 extern "C" int lbl_8087F438; // inferred: the loading time is being measured
 int lbl_8087F438;
 extern "C" HeapInfo_unk* lbl_8087F534;
-extern "C" EnvSeManager* lbl_8087F418;
 extern "C" int lbl_8087DD64;
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
-extern "C" CharaIdEntry_unk* fn_8020924C(int id);
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name); // inferred: character data by name
 extern "C" int fn_80214394(int level, int magic); // inferred: weapon of the level
 extern "C" int fn_8021446C(int level, int magic); // inferred: second weapon of the level
@@ -212,8 +195,6 @@ extern "C" int fn_802143EC(int level, int magic, int seed); // inferred: protect
 extern "C" void fn_80218268(int type, int map, int sub);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" unsigned long strlen(const char* s);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 
 // codegen: the field of the option has no party (no battle reset; also tested by the constructor)
 // codegen: noinline: the original calls it with bl
@@ -4363,7 +4344,6 @@ void GameTask::fn_803727DC() {
 
 
 // inferred: multiplayer session (lbl_8087F610; layout from MP/D2AMpMenuResult.cpp); names invented
-extern "C" SkillEffectManager* lbl_8087F9E8;
 // codegen: global accessors (weak copies of other files, called out of line by fn_803729B4)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;

@@ -11,25 +11,20 @@
 #include "atn/Lerp_unk.h"
 #include "atn/EffectManager.h"
 #include "sdk/mtx.h"
-#include "atn/Se_unk.h"
+#include "atn/SoundRef.h"
 #include "atn/Util_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" CharaRes_unk* fn_80204E04(int type, int arg);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
 // codegen: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
 
 class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 #include "game/GameConfig_unk.h"
 extern "C" GameConfig_unk* fn_800F52F8();
 BattleTask* fn_8013A194();
@@ -38,7 +33,6 @@ extern "C" int fn_80267B28(CharaTask* chara); // inferred: returns m560
 extern "C" atn::RenderConfig* fn_802F0990(); // inferred: returns lbl_8087EFA8
 extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
 extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg); // inferred: fn_80232B7C(owner, arg)
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int a, int b, int c, float scale);
@@ -405,38 +399,6 @@ void Em315Coffin::vf104() {
     }
 }
 
-// inferred: node position (name invented, as in game/Em205Ogre.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
-// inferred: identity rotated by z, y and x (name invented, as in game/ChaserNpc.cpp)
-inline atn::Matrix3x4& CoffinRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (rot.z != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.y != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.x != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
-
 // inferred: the segment and radius of the capsule as a capsule shape (weak copy 0x80315644, as in gmk/Cannonball.cpp)
 // inferred: sets the owner of the next effects (weak copy; name keeps the address)
 
@@ -680,7 +642,7 @@ void Em315Coffin::fn_80315654() {
     atn::VecAssign_unk(head, center);
     atn::Vector3 off(0.0f, m5B4 - 2.0f * m620, 0.0f);
     atn::Matrix3x4 m;
-    CoffinRotZYX_unk(m, mRot);
+    SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &off, &off);
     head += off;
     CoffinSet_unk(mColli, center, head, m620);
@@ -714,7 +676,7 @@ inline atn::Matrix3x4 CoffinTrans_unk(const atn::Vector3& v) {
 inline void CoffinMulRot_unk(atn::Matrix3x4* m, const atn::Vector3& rot) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 r;
-    PSMTXConcat(m->m, CoffinRotZYX_unk(r, rot).m, t.m);
+    PSMTXConcat(m->m, SetRotZYX_unk(r, rot).m, t.m);
     *m = t;
 }
 inline void CoffinMulScale_unk(atn::Matrix3x4* m, const atn::Vector3& v) {

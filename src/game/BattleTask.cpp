@@ -72,27 +72,17 @@
 #include "std/string_members.h"
 #include "atn/Lerp_unk.h"
 #include "sdk/mtx.h"
-#include "atn/Se_unk.h"
 #include "atn/Util_unk.h"
-#include "atn/NumberFormat_unk.h"
 #include "atn/Pad_unk.h"
 #include "atn/FileList.h"
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 BattleTask* lbl_8087F048; // .sbss of this unit
-extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "db/HateParam_unk.h" // fn_80210220: row of the hate parameters
-extern "C" PlayerManager* lbl_8087F8A0;
-extern "C" GameTask* lbl_8087F430;
 extern "C" int rand();
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
 extern "C" atn::EfpFile* fn_800EFDA0(int id); // inferred: skill effect of row `id`
 extern "C" const char* fn_800EFE3C(int id);   // inferred: sound of row `id`
-extern "C" int fn_80219558(int id); // inferred: party member kind of a character id
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 // inferred: node callback of a model (as game/CharaTask.cpp: the functor manager uses the default allocator of
 // boost::function3, std::allocator<function_base>)
 typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
@@ -371,8 +361,6 @@ int BattleTask::vf0C() {
 // BattleMarker_unk and BattleMarkers_unk are in game/BattleTask.h (BattleTask::mMarkers)
 
 extern "C" const char* fn_8020BD78(int index); // inferred: name of an effect palette
-extern "C" int sprintf(char* s, const char* format, ...);
-
 
 // inferred: load requests of the battle effects, once (m3E394); fn_800F3170 releases them. Called by
 // GameTask.
@@ -2278,9 +2266,6 @@ int BattleTask::fn_800F8C6C(HitResult_unk* out, int outCount, CharaTask* chara, 
 }
 
 
-// inferred: damage of the bullet `data` to the sphere `index` of `chara`
-extern "C" void* memset(void* dst, int c, unsigned long n);
-
 // inferred: push of the debug ring (drops the oldest record when full)
 inline void BattleShots_unk::Push_unk(const BattleShot_unk& shot) {
     mItems[(mHead + mCount) & 31] = shot;
@@ -2422,7 +2407,6 @@ inline CharaListeners_unk* fn_8014F8F4() {
     static CharaListeners_unk sListeners;
     return &sListeners;
 }
-extern "C" atn::EfpFile* fn_800EFDA0(int id);
 // inferred: casts a skill (SkillEffectManager, lbl_8087F9E8; as gmk/HealPoint.cpp)
 extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
                                     const atn::Vector3* pos, const atn::Vector3* rot,
@@ -2606,7 +2590,6 @@ inline bool IsSkipped_unk(const HitInfo_unk* data, const CharaTask::Item14_unk* 
 }
 
 extern "C" double acos(double x);
-extern "C" double sqrt(double x);
 // inferred: squared distance (name invented)
 inline float SquareDist_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 d = a - b;
@@ -3115,9 +3098,7 @@ void BattleTask::fn_800FDE60(CharaTask* attacker, CharaTask* chara, const atn::V
 }
 
 
-extern "C" double cos(double x);
 extern "C" int fn_8021E48C(int item, int arg); // inferred: count of the item given at once
-extern "C" int rand();
 
 #include "atn/TextTable_unk.h"
 
@@ -3913,8 +3894,6 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
     return 1;
 }
 
-extern "C" GameUI* lbl_8087F490;
-
 // inferred: character of a list entry (names invented)
 struct CharaRef_unk {
     CharaRef_unk(CharaTask* chara) : mChara(chara) {}
@@ -4322,7 +4301,6 @@ void BattleTask::fn_801021B4(atn::ColliBase* obj, int a, int b) {
     }
 }
 
-struct Pad_unk;
 extern "C" atn::Vector2_unk lbl_807C7028; // inferred: zero 2D vector (atn/Math_unk.cpp)
 // inferred: playing with less than 5 ... (m50C) in multiplayer (inlined; name invented)
 static inline int StateOf_unk(const MP::Manager2* arena) { return arena->mStateVar.mValue; }
@@ -5842,7 +5820,6 @@ void BattleTask::fn_80108A5C(CharaTask* chara, const atn::Vector3* dir) {
 }
 
 // inferred: the early return as !(a) || !(b) gives the bne over a blr of the original
-extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
 
 // inferred: the kind of damage has a popup (inlined); name invented
 inline bool IsPopupKind_unk(int kind) {
@@ -5990,7 +5967,6 @@ void BattleTask::fn_80108F38(const atn::Vector3* pos, int status) {
 }
 
 #include "db/SkillGrowth_unk.h"
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 // inferred: battle log message `id` about `chara` (formats of the message table, pairs of 8 bytes); `value` is the
 // item, weapon, skill or status, `arg` a count. The level flag is set for the items, the weapons, the money and the
@@ -7149,7 +7125,6 @@ int BattleTask::fn_8010CD3C(int kind, CharaTask* chara, CharaTask* other) {
     return 0;
 }
 
-extern "C" int fn_8021E48C(int item, int arg); // inferred: count of the item given at once
 
 // inferred: the three steps of the knock back (kind 5) of fn_8010CF28: the push away from the front of the
 // character, the effect 0x2331 on its model and the position of its sound (names invented)

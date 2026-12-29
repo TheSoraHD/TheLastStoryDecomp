@@ -15,7 +15,6 @@
 #include "atn/FileList.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" GimmickCommon* fn_804093B4(atn::Task* parent, int id, int arg);
 

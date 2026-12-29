@@ -12,9 +12,8 @@
 
 #include "atn/NandManager.h"
 #include "atn/Pad_unk.h"
-extern "C" atn::NandManager* lbl_8087EF68;
-struct Pad_unk;
 #include "atn/WPad_unk.h"
+#include "atn/Pad_unk.h"
 extern "C" WPad_unk* lbl_8087F018;
 extern "C" void KPADEnableDPD(int chan); // inferred: per controller channel (stops the rumble?)
 #include "game/ResetShutdown.h"

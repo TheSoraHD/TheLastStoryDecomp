@@ -10,13 +10,8 @@
 #include "game/TacView.h"
 #include "atn/Pad_unk.h"
 
-struct Pad_unk;
 
-extern "C" GameTask* lbl_8087F430;
-extern "C" TacView* lbl_8087F9F8; // inferred: tactics view
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // codegen: weak copies of another file (the original calls them out of line)
 inline atn::Camera* atn::RenderManager::fn_800F7258() {

@@ -7,36 +7,10 @@
 #include "game/FriendManager.h"
 #include "game/GimmickCommon.h"
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-// inferred: field (lbl_8087F430); the event flags are read with fn_80370A78 and written with fn_80370AE4
-extern "C" GameTask* lbl_8087F430;
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
+#include "game/PlayEffect_unk.h"
 
-// inferred: plays an effect on the model (name invented)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
-// inferred: next character of the player lists (PlayerTask::mNext)
-static inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext;
-}
 
 // inferred: event flags set for each character carried to a mirror ({flag, character id}, one table
 // per value of the flag 206)
@@ -246,7 +220,7 @@ void Em002_01BlackSkelton::fn_80247DA4() {
         return;
     }
     CharaTask* target = 0;
-    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
+    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = static_cast<PlayerTask*>(c)->mNext) {
         int carried = 0;
         for (unsigned int i = 0; i < m14BC.size(); i++) {
             if (m14BC[i] == c) {

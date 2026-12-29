@@ -9,10 +9,10 @@
 #include "atn/RenderManager.h"
 #include "game/GameTask.h"
 #include "atn/TextTable_unk.h"
+#include "game/PlayerManager.h"
+#include "atn/FilePath_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameTask* lbl_8087F430;
 // inferred: debug drawing (lbl_8087EEB0) and the font used to measure the text (lbl_8087EEC8)
 namespace atn {
 class Font_unk;
@@ -23,9 +23,7 @@ namespace atn {
 struct Camera;
 }
 typedef atn::Camera Camera_unk;
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); // inferred: a + b
 
 // codegen: over the inlining budget (R3 of docs/inlining.md): every candidate is called out of line
 // (std::string, tokenizer and iterator members, LH_Binary and ResHandle ctors); the ResHandle

@@ -12,7 +12,6 @@
 #include "atn/SoundRef.h"
 #include "std/string_substr.h"
 #include "atn/D2A_TaskInstanceC.h"
-#include "atn/Se_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 
@@ -26,16 +25,10 @@ extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int arg4
 extern "C" void fn_804A4930(MenuLayout_unk* layout, int pos, int count, int page);
 extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group
 extern "C" void fn_800C3124(const char* group); // inferred: releases a sound group
-extern "C" atn::SoundRef fn_80117228(int id);
-struct Pad_unk;
 namespace atn {
 class Font_unk;
 }
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
-
-// inferred: event flags of the field
-extern "C" GameTask* lbl_8087F430;
-
 
 // inferred: parameters of the text (debug menu "Library"; .sdata of this unit, values of the original)
 extern "C" float lbl_8087E030 = 14.0f; // FontW
@@ -55,12 +48,9 @@ inline void SetLayoutValueAt_unk(atn::D2A_Layout_unk* layout, const char* name, 
 static inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-// inferred: layout of a task through two accessors (the layout is allocated after the text); names invented
-static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
+// inferred: layout of a task (allocated after the text of the same call); name invented
 static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return LayoutOf1_unk(&task->mData);
+    return &task->mData.m10;
 }
 inline bool IsEnd_unk(atn::D2A_Task* task) {
     float last = task->mData.mEndFrame;

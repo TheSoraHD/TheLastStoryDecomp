@@ -10,6 +10,7 @@
 #include "game/GameTask.h"
 #include "math/VecAssign_unk.h"
 #include "game/GameUI.h"
+#include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
@@ -19,21 +20,7 @@ class GameTask;
 extern "C" GameTask* lbl_8087F430; // inferred: field state
 extern "C" double sqrt(double x);
 
-// inferred: facing direction of the rotation `rot` (name invented, as in chr/ControlCdnStone.cpp)
-static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx mtx;
-    PSMTXRotRad(mtx, 'y', rot.y);
-    PSMTXMultVec(mtx, &v, &v);
-    return v;
-}
 
-// inferred: a x b by value (name invented)
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
 
 // inferred: *this = *this * rot(axis, rad) (name invented, as in game/CharaTask.cpp)
 static inline void Rotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {

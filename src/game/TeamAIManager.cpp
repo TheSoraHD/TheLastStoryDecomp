@@ -13,6 +13,7 @@
 #include "game/GameScene.h"
 #include "game/CharaTask.h"
 #include "atn/Pad_unk.h"
+#include "game/PlayerManager.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
@@ -20,9 +21,6 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 // inferred: line from `from` to `to`
 struct Pad_unk;
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-
-extern "C" GameTask* lbl_8087F430; // inferred: the field
 
 // inferred: group of a point list of the scene by id (GameScene::m158/m160/m168; inlined); name invented
 template <class G>

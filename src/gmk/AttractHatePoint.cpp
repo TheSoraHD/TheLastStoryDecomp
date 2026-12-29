@@ -9,7 +9,6 @@
 #include "atn/Memory.h"
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
-#include "atn/Se_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 

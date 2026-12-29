@@ -17,16 +17,10 @@
 #include "db/ItemParam_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "atn/Util_unk.h"
-#include "atn/NumberFormat_unk.h"
 #include "atn/Pad_unk.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-struct Pad_unk;
 extern "C" void fn_804A436C(int* cursor, int count, int wrap, int step, int arg); // inferred: moves a cursor
-extern "C" atn::SoundRef fn_80117228(int id);                // inferred: plays a system sound effect
 extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int a, int b); // inferred: moves a list cursor
-extern "C" const wchar_t* fn_80116FC0(int a, int id);       // inferred: message text
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: creates a d2anime task (atn/D2A_Task.h declares it with the D2A_Task type; not included: its
 // D2A_Data.h gives a warning)
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
@@ -357,12 +351,10 @@ void NewCampPartsItem::vf30() {
     fn_8051B164();
 }
 
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 extern "C" int fn_8011728C(int category, ItemParamEntry_unk* item); // inferred: the item is in the category
 extern "C" int fn_8021150C(int id);                                   // inferred: order of the item in its table
 extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" unsigned long wcslen(const wchar_t* s);
 
 // codegen: copies a name without its "+n" suffix (name invented; inlined by -ipa file, the linker drops it:
 // its L"%s\0" goes into @wstringBase0 like in the original, an inline member would give it its own @STRING@)

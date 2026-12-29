@@ -9,7 +9,7 @@
 #include "game/GameVoice.h"
 #include "math/Vec.h"
 #include "atn/Model_unk.h"
-#include "atn/Se_unk.h"
+#include "atn/SoundRef.h"
 
 
 // inferred: the character of a player slot as this file sees it (PPPlayer_unk::mRef.mChara; with the
@@ -106,13 +106,6 @@ int D2AMpMenuCockpit::vf0C() {
     return 0;
 }
 
-// inferred: layout of a menu task through two accessors, as the original takes it in some calls (names invented)
-static inline atn::D2A_Layout_unk* LayoutOfData_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
-static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
-    return LayoutOfData_unk(&task->mData);
-}
 
 void D2AMpMenuCockpit::fn_804B50C0(int state) {
     if (m9C != state && state >= 0) {

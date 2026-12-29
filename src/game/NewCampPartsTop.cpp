@@ -19,13 +19,9 @@
 #include "game/GameLoadBackground.h"
 #include "game/GameLoadTask.h"
 #include "string.h"
-#include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
-extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system sound effect
 
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 // inferred: text parameter of a d2anime message (fn_801FEC74)
@@ -46,7 +42,6 @@ extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, 
 extern "C" void fn_805115D0(atn::Task* anime, int a, int b, float c, float d);
 
 
-extern "C" GameTask* lbl_8087F430;
 extern "C" GameSaveData_unk* lbl_8087F460;
 extern "C" atn::Task* lbl_8087F8A0;
 #include "game/EnemyManager.h"
@@ -58,7 +53,6 @@ extern "C" atn::Task* lbl_8087F8A0;
 #include "atn/TextTable_unk.h"
 #include "game/MenuCommonTask.h"
 extern "C" void fn_804A436C(int* cursor, int count, int wrap, int step, int arg); // inferred: moves a cursor
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 extern "C" int lbl_8087DCCC;
 extern "C" int lbl_8087DCC8;
 extern "C" int lbl_8087F434;

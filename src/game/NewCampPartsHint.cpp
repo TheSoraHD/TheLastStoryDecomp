@@ -19,7 +19,6 @@ extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system
 extern "C" void fn_804A436C(int* cursor, int count, int wrap, int step, int arg); // inferred: moves a cursor
 extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int a, int b); // inferred: moves a list cursor
 extern "C" void fn_804A4930(atn::Task* task, int top, int count, int page); // inferred: scroll bar
-struct Pad_unk;
 
 
 static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
@@ -33,11 +32,8 @@ extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, 
 
 
 // inferred: field (lbl_8087F430)
-extern "C" GameTask* lbl_8087F430;
 extern "C" int fn_8021F094();                      // inferred: number of tutorials
 #include "db/TutorialTable_unk.h"
-
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 
 // inferred: category of the list (kind of tutorial and message id)
 struct NewCampHintCategory_unk {
@@ -227,18 +223,12 @@ void NewCampPartsHint::vf14() {
     }
 }
 
-// inferred: clear() of the list with the size read through a const reference, as the MSL accessor (the
-// original keeps `size - size`); names invented
-static inline const unsigned int& SizeOf_unk(const NewCampTutorialList_unk& list) { return list.mSize; }
-static inline void ClearList_unk(NewCampTutorialList_unk& list) {
-    unsigned int n = SizeOf_unk(list);
-    list.mSize = SizeOf_unk(list) - n;
-}
-
 // inferred: rebuilds the list of the tutorials of the current category
 inline void NewCampPartsHint::ReadList_unk() {
     int kind = sCategories[mCategory].mKind;
-    ClearList_unk(mList);
+    const unsigned int& size = mList.mSize;
+    unsigned int n = size;
+    mList.mSize = size - n;
     int count = fn_8021F094();
     for (int i = 0; i < count; i++) {
         TutorialEntry_unk* tutorial = fn_8021F0D4(i);

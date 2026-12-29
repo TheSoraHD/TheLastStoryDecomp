@@ -64,4 +64,8 @@ public:
 
 } // namespace atn
 
+// inferred: play a sound effect by name (atn/Se_unk.cpp); fn_800C344C at the position `pos`
+extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
+extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
+
 #endif

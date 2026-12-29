@@ -13,7 +13,6 @@ extern "C" void fn_802144A8();                                               // 
 extern "C" int fn_803CE148();
 
 #include "game/GameConfig_unk.h"
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: creator of the boot sequence (registered as "BootTask" by atn/SequenceUnitParam1_const_int)
 atn::Task* fn_8010EB58(atn::Task* const parent) {

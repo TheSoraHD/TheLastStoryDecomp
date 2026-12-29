@@ -10,7 +10,6 @@
 #include "game/CharaManager.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
-#include "atn/Se_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);

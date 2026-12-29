@@ -12,8 +12,6 @@
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strstr(const char* s, const char* sub);
 extern "C" int sprintf(char* s, const char* format, ...);
 std::string fn_8006B0C8(const std::string& path);            // inferred: directory of a path
 
@@ -23,7 +21,6 @@ std::string fn_8006B0C8(const std::string& path);            // inferred: direct
 #include "game/GameConfig_unk.h"
 
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 
 MapPartsLocatorSet* MapPartsLocatorSet::SetTask(atn::Task* parent, int type, atn::CsvTab& csv) {

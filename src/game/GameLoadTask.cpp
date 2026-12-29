@@ -11,10 +11,8 @@
 #include "std/ios_init.h"
 #include "atn/Pad_unk.h"
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 
-struct Pad_unk;
 // inferred: defined here (between GameEventScript and GameLoadTask in .sdata/.sbss of the .dol)
 extern "C" {
 GameSaveData_unk* lbl_8087F460; // inferred: current save data (game/GameSaveData_unk)

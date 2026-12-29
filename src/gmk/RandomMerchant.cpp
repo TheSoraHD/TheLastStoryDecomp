@@ -14,10 +14,10 @@
 #include "game/BattleTask.h"
 #include "db/ItemParam_unk.h"
 #include "atn/DebugMessages_unk.h"
+#include "gmk/GimmickMath_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
-#include "atn/Se_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
@@ -31,38 +31,12 @@ extern "C" bool fn_8021DECC(void* lot, int* item, int* num, int* price);  // inf
 typedef ItemParamEntry_unk MerchantItem_unk; // inferred: item definition (db/ItemParam_unk.h)
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" void itow(int value, wchar_t* buf, int radix);
-extern "C" void fn_800DD8A8(wchar_t* buf, const wchar_t* format, int count, ...); // inferred: formats a message
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: item manager and shop (classes unknown)
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" GameUI* lbl_8087F490;
 
-// inferred: rotation matrix z * y * x (same as GimmickCommon.cpp)
-static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-}
 
 namespace gmk {
 

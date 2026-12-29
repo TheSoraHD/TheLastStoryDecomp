@@ -25,25 +25,18 @@
 #include "atn/Lerp_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
-#include "atn/Se_unk.h"
 #include "atn/Pad_unk.h"
 #include "atn/FileList.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 #include "db/TutorialTable_unk.h"
-extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float spacing); // inferred: text width
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-
 
 #include "game/GameConfig_unk.h"
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: weak copy 0x80116BAC
 inline Input_unk* GameConfig_unk::fn_80116BAC() {
     return &mInput;
@@ -52,7 +45,6 @@ inline Input_unk* GameConfig_unk::fn_80116BAC() {
 extern "C" inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
-struct Pad_unk;
 
 // HomeButtonMenu: game/HomeButtonMenu.h
 
@@ -215,7 +207,6 @@ void TutorialTask::fn_805BA934() {
 inline void GameTask::SetFadeMode_unk(int mode) {
     m563C = mode;
 }
-extern "C" GameTask* lbl_8087F430;
 // inferred: accessor of the field (weak copy 0x80121F00 of another file)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
@@ -369,7 +360,7 @@ void TutorialTask::vf10() {
                     SetVideoState4_unk(page->mVideo);
                 }
                 if (page->mVideoLayout != 0) {
-                    page->mVideoLayout->SetFrame_unk((float)(unsigned int)page->mVideo->vf30());
+                    page->mVideoLayout->SetFrame_unk((float)page->mVideo->vf30());
                 }
             }
             if (end) {

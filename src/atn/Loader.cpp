@@ -37,7 +37,6 @@ class Font_unk;
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
 struct Pad_unk;
-extern "C" int fn_800A5B38(void* pad); // inferred: battery level
 namespace atn {
 class NandManager;
 }

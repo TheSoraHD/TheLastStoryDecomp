@@ -6,12 +6,8 @@
 #include "game/EnemyManager.h"
 #include "game/BattleTask.h"
 #include "game/AiTarget.h" // AIManager::fn_80018D5C (route search)
-#include "atn/Se_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" GameTask* lbl_8087F430;
 
 #include "game/Em312DarkServant.h" // the servants (enemies of kind 42), their master at m14D4
 

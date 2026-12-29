@@ -217,7 +217,7 @@ extern "C" EquipParamEntry_unk* fn_8020ED84(int kind, int id) {
             }
         }
     }
-    for (unsigned int i = 0; i < (unsigned int)sCount; i++) {
+    for (unsigned int i = 0; i < sCount; i++) {
         if (kind == sEntries[i].mKind && id == sEntries[i].mId) {
             return &sEntries[i];
         }

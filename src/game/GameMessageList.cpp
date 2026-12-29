@@ -106,8 +106,6 @@ static const GameMessageAlias_unk sAliases_unk[6] = {
     {0x3B06, 0x3B09, 0xC8}, {0x3B07, 0x3B0A, 0xC9}, {0x3B08, 0x3B0B, 0xCA},
 };
 
-extern "C" GameTask* lbl_8087F430;
-
 GameMessage* GameMessageList::fn_803B3B38(int id) const {
     if (lbl_8087F430 != 0) {
         const GameMessageAlias_unk* alias = sAliases_unk;

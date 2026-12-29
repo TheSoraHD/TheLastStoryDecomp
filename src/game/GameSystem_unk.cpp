@@ -23,10 +23,6 @@ extern "C" void HBMStartBlackOut();     // inferred: HBM library (stops the HOME
 namespace atn {
 class NandManager;
 }
-extern "C" atn::NandManager* lbl_8087EF68; // inferred: save manager
-struct Pad_unk;
-extern "C" int fn_800A5920(void* pad, int port, int all); // inferred: a button was pressed
-extern "C" int fn_800A59F0(void* pad, int port);          // inferred: a stick was moved
 extern "C" atn::Task* lbl_8087F530; // inferred: root task (parent of the fade)
 
 #include "game/ErrorManager.h"
@@ -35,9 +31,6 @@ extern "C" atn::Task* lbl_8087F530; // inferred: root task (parent of the fade)
 extern "C" {
 ResetShutdown* lbl_8087F9A0;
 }
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
 
 // inferred: stops the game while the request is handled (name invented)
 inline void StopGame_unk() {

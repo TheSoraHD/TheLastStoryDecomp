@@ -9,7 +9,6 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "sdk/mtx.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" unsigned int fn_800119B8(); // inferred: number of equipment slots
 extern "C" void fn_804A4CE4(atn::Task* task, int face, int a, int b);
 

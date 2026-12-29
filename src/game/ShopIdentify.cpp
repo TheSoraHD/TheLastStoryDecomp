@@ -26,10 +26,7 @@ ShopIdentifyEntry_unk* vector<ShopIdentifyEntry_unk>::__insert_one_unk(ShopIdent
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound effect
-extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" const wchar_t* fn_801170C8(int a, int id, const wchar_t* arg); // inferred: formatted message text
-struct Pad_unk;
 
 namespace atn {
 struct D2A_TextParam_unk;
@@ -63,9 +60,6 @@ static inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* pa
     return D2A_TaskInstance32_unk::Create(parent, path);
 }
 
-extern "C" ItemParamEntry_unk* fn_80211480(int id);
-extern "C" WeaponParamEntry_unk* fn_80206C50(int id);
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" void fn_804A39EC(ShopD2A_unk* anime, int arg1, int repeat, float frame, float speed);
 extern "C" void fn_804A3A68(ShopLayout_unk* layout, int arg1, int repeat, float frame, float speed);
 ShopIdentify* ShopIdentify::sInstance;
@@ -562,11 +556,8 @@ static inline const wchar_t* Ptr_unk(TextTable_unk* t, int i) {
 static inline const wchar_t* TypeName_unk(TextTable_unk* table, int type) {
     return Ptr_unk(table, type) != 0 ? Ptr_unk(table, type) : &lbl_808813D0;
 }
-static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
 static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return LayoutOf1_unk(&task->mData);
+    return &task->mData.m10;
 }
 void ShopIdentify::fn_8058A0F0(ShopIdentifyEntry_unk* entry) {
     mResult->mFlags &= ~4;

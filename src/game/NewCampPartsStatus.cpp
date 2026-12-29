@@ -21,10 +21,6 @@
 #include "atn/Pad_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
-extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system sound effect
-struct Pad_unk;
 
 // inferred: pane setters of a page task (names invented)
 inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value);
@@ -45,9 +41,6 @@ extern "C" void fn_80511D9C(atn::D2AInstance_unk* task, CharaStatus* status, int
 
 // inferred: tutorial entry (fn_8021F09C)
 #include "db/TutorialTable_unk.h" // fn_8021F09C: the help of a skill is a tutorial
-
-// inferred: field (lbl_8087F430)
-extern "C" GameTask* lbl_8087F430;
 
 // inferred: characters (fn_8000D9E8 returns the manager lbl_8087F8A0)
 extern "C" void* fn_8000D9E8();
@@ -71,8 +64,6 @@ struct NewCampStatusSkillInfo_unk {
 extern "C" NewCampStatusSkillInfo_unk* fn_8021AF50(int id);
 
 extern "C" void fn_804A4AEC(atn::D2A_Task* task, CharaIdEntry_unk* item, int cols, int rows);
-
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 static const NewCampPartsFile_unk sFiles[8] = {
     {"option_board01_0001", "status_logo.d2a", 0},
@@ -355,7 +346,7 @@ void NewCampPartsStatus::vf2C() {
     case 0:
         fn_805289A8();
         if (fn_8050FD20() && ((NewCampTask*)m48)->m11F8 != 1 && mPage >= 0 &&
-            (unsigned int)mPage < (unsigned int)mSets.mSize && mSets[mPage].mSkills.mSize != 0) {
+            mPage < (unsigned int)mSets.mSize && mSets[mPage].mSkills.mSize != 0) {
             (MenuCommonTask::sInstance)->fn_804A5E40(0xF, atn::Vector3(lbl_807C7030), 0);
         }
         break;

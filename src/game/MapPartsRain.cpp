@@ -2,7 +2,6 @@
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 // codegen: minimum and maximum rain drop count (.sdata 0x8087E0D0/0x8087E0D4). The original keeps the zero in
 // .sdata, which MWCC only does with explicit_zero_data (approved exception, only around the zero definition).
 extern "C" {

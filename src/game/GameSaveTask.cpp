@@ -4,10 +4,7 @@
 #include "atn/DrawHelper.h"
 #include "atn/Pad_unk.h"
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 
-struct Pad_unk;
 namespace atn {
 class Loader;
 }

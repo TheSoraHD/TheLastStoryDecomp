@@ -11,7 +11,6 @@
 #include "nw4r/math/triangular.h"
 #include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int fn_802180A8(const char* name);       // inferred: motion id from its name
 // inferred: reads a node edit from a "NODE_EDIT" line (as in game/EquipItemData.cpp)
 extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);
@@ -86,9 +85,6 @@ static inline void SetPos_unk(Event::PoseKey_unk& e, const atn::Vector3& v) {
 static inline void SetRot_unk(Event::PoseKey_unk& e, const atn::Vector3& v) {
     e.m14 = v;
 }
-static inline void SetScale_unk(Event::PoseKey_unk& e, const atn::Vector3& v) {
-    e.m20 = v;
-}
 void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
     fn_8011E200(&m04[!m5C], &m44[!m5C], -1.0f);
     fn_8011E200(&m04[m5C], &m44[m5C], -1.0f);
@@ -129,7 +125,7 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
                 if (edits.begin()[j].m00 == m44[m5C][i].m00) {
                     SetPos_unk(edit, LerpV_unk(edits[j].m08, edit.m08, m04[m5C].m08));
                     SetRot_unk(edit, LerpV_unk(edits[j].m14, edit.m14, m04[m5C].m08));
-                    SetScale_unk(edit, LerpV_unk(edits[j].m20, edit.m20, m04[m5C].m08));
+                    edit.m20 = LerpV_unk(edits[j].m20, edit.m20, m04[m5C].m08);
                     edits[j] = edit;
                     found = true;
                     break;
@@ -307,19 +303,13 @@ void CharaFaceControl::SetMotion(int motion, bool eyes, bool head, bool hair,
 static inline int NodeCount_unk(const atn::SimpleArray<int>& nodes) {
     return nodes.mSize;
 }
-static inline void ResizeNodes_unk(atn::SimpleArray<int>& nodes, int n) {
-    nodes.Resize_unk(n, 0);
-}
-static inline void CopyNodes_unk(atn::SimpleArray<int>& dst, const atn::SimpleArray<int>& src) {
-    for (unsigned int i = 0; i < dst.mSize; i++) {
-        dst.mData[i] = src[i];
-    }
-}
 static inline void CopyKey_unk(CharaFaceControl::MotionPart& dst, const CharaFaceControl::MotionPart& src) {
     dst.m00 = src.m00;
     dst.m04 = src.m04;
-    ResizeNodes_unk(dst.m08, NodeCount_unk(src.m08));
-    CopyNodes_unk(dst.m08, src.m08);
+    dst.m08.Resize_unk(NodeCount_unk(src.m08), 0);
+    for (unsigned int i = 0; i < dst.m08.mSize; i++) {
+        dst.m08.mData[i] = src.m08[i];
+    }
 }
 static inline void SetKeys_unk(atn::SimpleArray<CharaFaceControl::MotionPart>& dst,
                                const atn::SimpleArray<CharaFaceControl::MotionPart>& src) {

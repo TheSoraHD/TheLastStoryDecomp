@@ -43,7 +43,7 @@ inline EventCamera_unk* GetCamera_unk(Section* section) {
 inline Path* EventManager_unk::FindPath_unk(int id) {
     std::vector<Path>& list = m154;
     for (int i = 0; i < (int)list.size(); i++) {
-        Path* path = &list[(unsigned int)i];
+        Path* path = &list[i];
         if (id == path->m14) {
             return path;
         }
@@ -63,10 +63,6 @@ inline void EventCamera_unk::SetFront_unk(atn::Vector3 dir) {
     m274 = dir;
 }
 
-// inferred: matrix of the node `name` of the model of an actor (name invented)
-static inline MtxPtr ActorNodeMtx_unk(Actor* actor, const char* name) {
-    return actor->fn_8001296C()->GetNodeMtx_unk(name);
-}
 // inferred: integer value of a parameter (as in Event/ActionEffectPlay.cpp)
 static inline int IntL_unk(const ActionParam_unk* param) {
     int v = param->m04.i;
@@ -99,8 +95,8 @@ static inline float Div_unk(const Action* a, float v) {
 static inline Actor* FindActor2_unk(EventManager_unk* m, int id) {
     std::vector<Actor>& list = m->m164;
     for (int i = 0; i < (int)list.size(); i++) {
-        if (id == IdOf_unk(list[(unsigned int)i])) {
-            return &list[(unsigned int)i];
+        if (id == IdOf_unk(list[i])) {
+            return &list[i];
         }
     }
     return 0;
@@ -108,8 +104,8 @@ static inline Actor* FindActor2_unk(EventManager_unk* m, int id) {
 static inline Path* FindPath2_unk(EventManager_unk* m, int id) {
     std::vector<Path>& list = m->m154;
     for (int i = 0; i < (int)list.size(); i++) {
-        if (id == IdOf_unk(list[(unsigned int)i])) {
-            return &list[(unsigned int)i];
+        if (id == IdOf_unk(list[i])) {
+            return &list[i];
         }
     }
     return 0;
@@ -179,7 +175,7 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
             camera->m640 = head;
             if (head != 0) {
                 atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-                atn::Matrix3x4 m(*(atn::Matrix3x4*)ActorNodeMtx_unk(eyeActor, "head"));
+                atn::Matrix3x4 m(*(atn::Matrix3x4*)eyeActor->fn_8001296C()->GetNodeMtx_unk("head"));
                 m.m[0][3] = 0.0f;
                 m.m[1][3] = 0.0f;
                 m.m[2][3] = 0.0f;
@@ -606,11 +602,6 @@ int ActionCameraEffect::vf0C(Action* arg, int phase) {
 
 // inferred: 0 to 1 over the fade in (m18 frames from the start), 1 to 0 over the fade out (m1C frames
 // before the end), 1 in between
-// codegen: read through a function (its register comes after the one of the action, vf08 of ActionCameraEffect)
-inline int FadeOut_unk(const Action* arg) {
-    return arg->m1C;
-}
-
 inline float FadeRate_unk(Action* arg, float now, int start, int end) {
     float rate;
     if (start <= now && now <= start + arg->m18) {
@@ -660,7 +651,7 @@ int ActionCameraEffect::vf08(Action* arg) {
     float now;
     fadeIn = arg->m18;
     now = manager->m198;
-    int fadeOut = FadeOut_unk(arg);
+    int fadeOut = arg->m1C;
     start = arg->m10;
     end = arg->m14;
     switch (arg->GetParam_unk(0)->m04.i) {

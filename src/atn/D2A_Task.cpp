@@ -14,7 +14,6 @@
 #include "atn/Color.h"
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
-#include "atn/NumberFormat_unk.h"
 
 // inferred: string hash and file helpers (automatic names)
 

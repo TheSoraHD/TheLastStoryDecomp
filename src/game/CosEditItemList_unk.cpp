@@ -24,18 +24,12 @@
 #include "db/ItemParam_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "atn/Util_unk.h"
-#include "atn/NumberFormat_unk.h"
 #include "atn/Pad_unk.h"
 
 // Third file of CosEditProtector (inferred file name, game/CosEditProtector.cpp and
 // game/CosEditPalette_unk.cpp have the rest): the equipment lists of the costume menu (states 0, 2,
 // 3, 11-13), their item lists and the std::sort copies of the lists.
 
-extern "C" int sprintf(char* s, const char* format, ...);
-struct Pad_unk;
-extern "C" atn::SoundRef fn_80117228(int id);                 // inferred: plays a system sound effect
-extern "C" const wchar_t* fn_80116FC0(int a, int id);         // inferred: system text
-extern "C" GameTask* lbl_8087F430;                            // inferred: field
 // inferred: not used by this file (only its __sinit is left; as game/CosEditPalette_unk.cpp)
 static atn::Vector3 sHidePos(0.0f, -600.0f, 0.0f);
 
@@ -153,7 +147,6 @@ void CosEditProtector::fn_801D80BC() {
 }
 
 extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int a, int b); // inferred: moves a list cursor
-extern "C" const wchar_t lbl_808813D0;
 #include "atn/TextTable_unk.h"
 #include "db/CharaIdTable_unk.h" // fn_8020924C: character data (its name and face icon)
 #include "std/vector_podbuf_unk.h"
@@ -165,7 +158,6 @@ static inline CosEditWeaponItem_unk* NewWeaponItems_unk(unsigned int n) {
 }
 
 STD_VECTOR_PODBUF_PUSH_UNK(CosEditItem_unk)
-extern "C" int fn_80219558(int id);            // inferred: party member of a character id
 
 // inferred: puts the cursor of the list `list` on the entry of `item`, keeping its row on the page (the protector
 // list has its own function, CosEditProtector::fn_801E7098); name invented
@@ -458,7 +450,6 @@ inline CosEditWeaponIter_unk CosEditEnd_unk(std::vector<CosEditWeaponItem_unk>& 
 // armour (physical defence first) and for the others (magic defence first); the members' own pieces first,
 // then by value and name
 extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
-extern "C" unsigned long wcslen(const wchar_t* s);
 
 namespace {
 // inferred: in an anonymous namespace (its L"%s" goes to the @wstringBase0 pool of the file, as ShopBase)
@@ -734,7 +725,7 @@ void CosEditProtector::fn_801D94D0() {
                     }
                 }
                 if (pick >= 0 && pick < (int)m1C0C.size()) {
-                    found = m1C0C[(unsigned int)pick];
+                    found = m1C0C[pick];
                     m1C0C.erase(m1C0C.begin() + (unsigned int)pick);
                 }
             }
@@ -1322,9 +1313,6 @@ void CosEditProtector::fn_801DD26C(int member) {
     }
 }
 
-extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" unsigned long wcslen(const wchar_t* s);
 
 // inferred: order of the equipment list (std::sort predicate): items worn first (by member), then
 // by name without the "+n" suffix, the shorter name first; names invented
@@ -1818,7 +1806,6 @@ void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
     }
 }
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" int fn_8021C6A4(wchar_t* out, const CosEditStat_unk* skill); // inferred: name of a skill
 

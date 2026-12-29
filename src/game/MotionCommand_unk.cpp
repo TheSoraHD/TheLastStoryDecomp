@@ -11,15 +11,12 @@
 #include "db/MotionCommandCommon.h"
 #include "atn/Csv.h"
 #include "atn/LH_Motion.h"
-#include "std/vector_string.h"
 #include "std/vector_string_push_unk.h"
 #include "std/string_members.h"
 #include "game/MapTask.h"
 #include "atn/EffectManager.h"
 #include "atn/Util_unk.h"
-#include "atn/Se_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
 extern "C" const char* fn_80218218(int motion);     // inferred: motion name
@@ -38,7 +35,6 @@ static inline void SetShake_unk(GameTask* task, int type, int frames, float powe
     shake.mWidth = power;
     shake.mHeight = speed;
 }
-extern "C" GameTask* lbl_8087F430;
 
 // inferred: names of the command types and the areas (rodata tables 0x807370E8 and 0x80737118)
 static const char* const sTypeNames[8] = {"EFF_ATR", "EFF", "EFP", "EFP_LOOP", "SE_ATR", "SE", "SE_LOOP", "SHAKE"};

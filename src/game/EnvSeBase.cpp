@@ -14,14 +14,9 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int atoi(const char* s);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector (.bss, 0x10 bytes)
 
 
-extern "C" GameTask* lbl_8087F430;
-extern "C" Event::Manager* lbl_8087F540;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: debug drawing and camera
 

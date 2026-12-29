@@ -35,9 +35,7 @@
 #include "atn/Pad_unk.h"
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" GameTask* lbl_8087F430; // inferred: the field
 struct ColliManager_unk;
 
 // .sdata of this unit (values of the original; the zeros need explicit_zero_data, approved 2026-11-19 for
@@ -70,7 +68,6 @@ float lbl_8087DD34 = 1.0f;
 }
 #pragma pop
 class TownTask;
-extern "C" TownTask* lbl_8087FA20; // inferred: town task (game/TownTask.h)
 
 extern "C" double sin(double x);
 extern "C" double cos(double x);
@@ -302,7 +299,6 @@ void GameCamera::fn_8037DD00() {
 }
 
 extern "C" int atoi(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
 
 // inferred: reads the camera csv of the map (lines "camera, gun|sword, mode, 13 parameters" Length..AutoLockOnSpeed,
 // then LockOnLength, LockOnReleaseLength, LockOnTheta): m34 (OffsetRotY) is not in the csv and keeps its 0.0f
@@ -641,7 +637,6 @@ void GameCameraParam_unk::fn_8037F830(const GameCameraParam_unk& a, const GameCa
     m34 = v34;
 }
 
-struct Pad_unk;
 
 // inferred: interpolation (b - a) * t + a (as in RedMp)
 static inline atn::Vector3 LerpV_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
@@ -681,7 +676,6 @@ namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session (only tested against 0 here)
-extern "C" atn::Vector3 lbl_807C7030;   // inferred: zero vector
 
 // inferred: the stick s left the direction of one of the last three frames (name invented)
 static inline bool StickTurned_unk(const atn::Vector2_unk& s, const atn::Vector2_unk* last) {
@@ -1575,7 +1569,6 @@ extern "C" void fn_80383F7C(float* angle, atn::Vector3* pos, const atn::Vector3*
     }
 }
 
-extern "C" BattleTask* lbl_8087F048; // inferred: battle manager
 // inferred: closest point of the line (point, direction) to `p`
 #include "atn/ColliLine_unk.h"
 extern "C" float fn_80050900(const atn::Vector3* p, const ColliLine_unk* line, atn::Vector3* out); // inferred: squared distance to a line (atn/ColliTest_unk)
@@ -2230,7 +2223,6 @@ static inline void AddViewHeight_unk(atn::Vector3* p) {
     }
 }
 
-struct Pad_unk;
 
 // inferred: attribute (id) of the floor under `pos` (ray of 5 up and down, else a sphere of 20), -1 without it
 static inline int FloorId_unk(const atn::Vector3& pos) {

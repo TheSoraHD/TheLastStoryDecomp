@@ -7,7 +7,6 @@
 #include "game/ResHandle.h"
 #include "game/GameTask.h"
 #include "game/CharaTask.h"
-#include "atn/Se_unk.h"
 
 extern "C" char* strcpy(char* dst, const char* src);
 // inferred: plays the sound `name` at `pos`

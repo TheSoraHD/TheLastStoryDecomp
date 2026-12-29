@@ -9,7 +9,6 @@
 #include "atn/SoundRef.h"
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
-#include "atn/Se_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager

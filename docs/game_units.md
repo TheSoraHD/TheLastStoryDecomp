@@ -1,6 +1,6 @@
 # Unidades del juego (inferidas)
 
-Unidades de traducción del código del juego deducidas automáticamente. Todas están en `NonMatching` (ensamblador) hasta que se descompilen.
+Unidades de traducción del código del juego deducidas automáticamente. Así se hizo el primer reparto (octubre de 2026); los límites actuales están en `config/SLSP01/splits.txt`, y todas las unidades salen ya del fuente.
 
 ## Método
 

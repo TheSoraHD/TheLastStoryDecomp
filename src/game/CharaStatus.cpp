@@ -42,9 +42,6 @@ static const FixedLevel_unk sFixedLevels[15] = {
     {0xAAEC5, 38, 38}, {0xAAEC7, 65, 65}, {0xAAEC6, 77, 77}, {0xAAEC4, 99, 99}, {0xAAECB, 90, 90},
 };
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
-extern "C" GameTask* lbl_8087F430;
 extern "C" float fn_800A6BDC(const unsigned char* code); // inferred: evaluates a compiled atn::ParseTree
 
 #include "db/GrowthParseGlobal.h"
@@ -53,12 +50,8 @@ inline float GetCurve_unk(db::GrowthParse& curve, float x) {
     curve.m08 = x;
     return fn_800A6BDC(curve.m04.m00);
 }
-extern "C" db::GrowthEntry_unk* fn_8020FCE8(int id);
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" float fn_80040588(void* obj, CharaStatus* status, int arg);
 
-extern "C" int fn_80219558(int kind);
 extern "C" PlayerParam_unk* fn_80219160(int kind, int level); // db/PlayerParam_unk.cpp
 extern "C" int fn_8021AF98(int slot);
 extern "C" HitInfo_unk* fn_8021AFF4(int slot);
@@ -106,8 +99,6 @@ CharaStatusBase::CharaStatusBase() {
 }
 
 CharaStatusBase::~CharaStatusBase() {}
-
-extern "C" double pow(double x, double y);
 
 int CharaStatus::fn_8012B028() {
     int level = mParamA.m78 > 69 ? 69 : mParamA.m78;

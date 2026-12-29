@@ -6,8 +6,6 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path
 extern "C" int fn_802180A8(const char* name);        // inferred: motion id
 

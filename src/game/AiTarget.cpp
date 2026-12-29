@@ -31,16 +31,14 @@
 #include "game/TeamAIManager.h"
 #include "math/VecAssign_unk.h"
 #include "sdk/mtx.h"
+#include "game/PlayerManager.h"
 // inferred: route table of the game task through a getter that takes the task (as in game/Em203GreaterDaemonRed.cpp;
 // name invented)
 static inline GameScene* TableOf_unk(GameTask* task) {
     return task->m10D8;
 }
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
 extern "C" void fn_8001C1B4(); // inferred: AI/AI_archer_attack01.cpp (empty)
 extern "C" void fn_8001C1B8();
 extern "C" void fn_8001C1BC();
@@ -60,9 +58,6 @@ static inline CharaTask* NextChara_unk(CharaTask* chara) {
 inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
 }
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" BattleTask* lbl_8087F048;
-extern "C" GameTask* lbl_8087F430;
 
 // inferred: names shown by AIManager::vf14 (file statics addressed from the start of .rodata): states of
 // CharaC58_unk::m00, modes of CharaC58_unk::mMode and kinds of character (AIManager::m78)

@@ -7,11 +7,10 @@
 #include "game/GimmickCommon.h"
 #include "macros.h"
 #include "atn/DrawHelper.h"
+#include "atn/Util_unk.h"
 
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
-extern "C" float fn_800DC3CC(const wchar_t* s); // inferred: wide string to float
 
 // inferred: field (lbl_8087F430)
 class GameTask;

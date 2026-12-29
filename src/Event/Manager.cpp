@@ -6,7 +6,7 @@
 #include "math/Vec.h"
 #include "std/vector_object_unk.h"
 #include "sdk/mtx.h"
-#include "atn/Se_unk.h"
+#include "atn/SoundRef.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 
@@ -163,7 +163,6 @@ inline void __vec_storage_unk<Event::PathCubic_unk>::__shrink_unk(unsigned int n
 } // namespace std
 
 #include "db/MapIdTable_unk.h"
-#include "atn/SoundRef.h"
 #include "atn/D2A_Data.h"
 #include "atn/TextAnimation.h"
 #include "atn/AudioDevice.h"
@@ -219,7 +218,6 @@ inline void __vec_storage_unk<Event::PathCubic_unk>::__shrink_unk(unsigned int n
 #include "atn/SceneColorMatrix_unk.h"
 #include "atn/Lerp_unk.h"
 #include "nw4r/math/triangular.h"
-#include "std/string_members.h"
 #include "Event/EffectListsSet_unk.h"
 #include "std/vector_object_cap_unk.h"
 #include "Event/DebugInfoColumnInl_unk.h"

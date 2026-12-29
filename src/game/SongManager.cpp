@@ -17,7 +17,6 @@
 #include "sdk/mtx.h"
 
 extern "C" double sqrt(double x);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 // inferred: methods of the interpolated value (only this file uses them)
 template <class T>
@@ -87,9 +86,7 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 
 // inferred: sound engine and field (as in game/GameBgm.cpp)
 class GameTask;
-extern "C" GameTask* lbl_8087F430;
 class MapTask;
-extern "C" Event::Manager* lbl_8087F540;
 extern "C" int fn_803CE160(int a, int b, int c);
 
 // inferred: limit of the sounds of kind 8

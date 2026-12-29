@@ -29,10 +29,8 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
 #include "std/string_members.h"
-#include "atn/Se_unk.h"
 #include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
-#include "atn/NumberFormat_unk.h"
 TacView* lbl_8087F9F8; // .sbss of this unit: the instance
 
 // inferred: sector (0 ahead, 1-7 clockwise, 8 none) of the direction `dir` seen from above
@@ -187,14 +185,6 @@ int TacView::vf0C() {
 }
 
 extern "C" double sqrt(double x);
-extern "C" GameTask* lbl_8087F430;
-extern "C" PlayerManager* lbl_8087F8A0;
-struct Pad_unk;
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" bool fn_800A55FC(void* pad, int port, int button); // inferred: button released
-extern "C" int fn_80219558(int id); // inferred: party member of a character id
-// inferred: not written yet; they take the view as first argument (symbols without a C++ name)
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 // inferred: closes the view (body of fn_805AA734, inlined by vf10; name invented)
 static inline void TacViewClose_unk(TacView* v) {
@@ -681,7 +671,6 @@ void TacView::vf10() {
 
 void TacView::vf14() {}
 
-extern "C" atn::Vector3 lbl_807C7030;          // inferred: zero vector
 // inferred: gives `chara` the command of the direction `dir` of the character entry m54: target, skill and AI
 // order; skills that are aimed (areas, sub bullets) start the aiming of the view
 // (each aim is written in place: the original has no common helper; the AI commands 6-11 compare cmd - 6)
@@ -1009,9 +998,6 @@ void TacView::fn_805AA4C8(SkillEffect* effect) {
     user->fn_80178864(effect->m04, user);
 }
 
-extern "C" GameTask* lbl_8087F430;
-extern "C" PlayerManager* lbl_8087F8A0;
-struct Pad_unk;
 
 void TacView::fn_805AA4E4() {
     if (mA70 != 0) {
@@ -1631,7 +1617,6 @@ class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float space); // inferred: width
-extern "C" unsigned long wcslen(const wchar_t* s);
 
 
 // inferred: name of the character in the face window (name invented)
@@ -1914,9 +1899,6 @@ void TacView::fn_805AE034(SkillEffect* target) {
         mAim.mCursor.mTarget = 0;
     }
 }
-
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" void* memset(void* dst, int c, unsigned long n);
 
 atn::Vector3 TacViewChara_unk::fn_805AE138() const {
     if (mType == 0) {

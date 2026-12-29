@@ -74,10 +74,6 @@ D2AMpMenuMessageList::~D2AMpMenuMessageList() {
     }
 }
 
-// inferred: layout of a task
-static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* t) {
-    return &t->mData.m10;
-}
 // inferred: the texts of the button marks (body of fn_804C38C0, inlined in the open state)
 static inline void ShowTexts_unk(D2AMpMenuMessageList* list, int show) {
     if (SetConfig::sInstance->mControl.mInTacviewType == 0) {
@@ -121,10 +117,6 @@ int D2AMpMenuMessageList::vf0C() {
     return 0;
 }
 
-// inferred: texts of the open state
-static inline void Open_unk(D2AMpMenuMessageList* list) {
-    ShowTexts_unk(list, 1);
-}
 void D2AMpMenuMessageList::fn_804C35F0(int state) {
     if (m94 != state && state >= 0) {
         int prev = m94;
@@ -137,7 +129,7 @@ void D2AMpMenuMessageList::fn_804C35F0(int state) {
         case 1:
             vf1C();
             Play_unk(m48, 0, 1.0f);
-            Open_unk(this);
+            ShowTexts_unk(this, 1);
             mB0 = 0.0f;
             break;
         case 3:

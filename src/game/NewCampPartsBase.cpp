@@ -19,10 +19,6 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system sound effect
-struct Pad_unk;
 extern "C" void* fn_8021946C(int chara, int a, int b);
 // debug menu (see game/CosEditBase.cpp)
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
@@ -59,10 +55,6 @@ inline atn::Matrix3x4 NodeWorld_unk(NewCampPartsEntry_unk* entry, const char* no
     PSMTXConcat(entry->mModel->mMtx.m, mtx.m, mtx.m);
     return mtx;
 }
-// inferred: componentwise reciprocal (name invented)
-inline atn::Vector3 Recip_unk(const atn::Vector3& v) {
-    return atn::Vector3(1.0f / v.x, 1.0f / v.y, 1.0f / v.z);
-}
 static inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& v) {
     atn::Matrix3x4 m;
     PSMTXScale(m.m, v.x, v.y, v.z);
@@ -70,7 +62,7 @@ static inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& v) {
 }
 // inferred: scale matrix by the reciprocal of `s`, removing the scale of a matrix (name invented)
 inline atn::Matrix3x4 InvScaleMtx_unk(const atn::Vector3& s) {
-    return ScaleMtx_unk(Recip_unk(s));
+    return ScaleMtx_unk(atn::Vector3(1.0f / s.x, 1.0f / s.y, 1.0f / s.z));
 }
 static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
     atn::Matrix3x4 m;

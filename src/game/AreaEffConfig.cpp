@@ -6,7 +6,6 @@
 #include "std/string_members.h"
 #include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 
 // inferred: the constructor (0x80042740) and destructor (0x80041C0C) are emitted here as weak
 // copies (other files call these copies)

@@ -21,13 +21,11 @@
 #include "game/GameConfig_unk.h"
 #include "atn/D2A_Manager.h"
 #include "atn/Util_unk.h"
-#include "atn/NumberFormat_unk.h"
 #include "atn/Pad_unk.h"
 
 extern "C" MenuD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: creates a D2A anime
 extern "C" void fn_805115D0(MenuD2A_unk* anime, int arg1, int arg2, float a, float b);
 extern "C" void fn_805114D4(atn::Task* anime, int arg1, int arg2, float a, float b);
-extern "C" atn::SoundRef fn_80117228(int id);
 extern "C" int sprintf(char* s, const char* format, ...);
 #include "atn/D2APoint_unk.h"
 // inferred: sets the value `index` of the pane `name` (name invented)
@@ -424,12 +422,9 @@ float MenuCommonTask::fn_804A4280() {
     return m1C8->mFrame / 10.0f;
 }
 
-// inferred: layout of a task through two accessors (allocated after the text of the same call); names invented
-static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
+// inferred: layout of a task (allocated after the text of the same call); name invented
 static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return LayoutOf1_unk(&task->mData);
+    return &task->mData.m10;
 }
 static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
@@ -822,7 +817,7 @@ void MenuCommonTask::fn_804A5824(atn::D2A_Task* anime, const char* name, int end
     }
     if (id != 0 && (unsigned int)menu->m9C < 4) {
         MenuCommonNewEntry_unk entry;
-        entry.m00 = (int)id;
+        entry.m00 = id;
         if (name != 0) {
             strcpy(entry.m08.mText, name);
         }
@@ -890,9 +885,6 @@ static const MenuButtonInfo_unk lbl_80757110[17] = {
     {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"a", 0, 23},
     {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"a", 51, 10079},
 };
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" const wchar_t* fn_80116FC0(int group, int id); // inferred: message text
 
 // inferred: sets the text of a pane of a menu anime (layout taken inside)
 inline void SetMenuText_unk(MenuD2A_unk* task, const char* name, const wchar_t* const& text) {
@@ -1057,7 +1049,7 @@ void MenuCommonTask::fn_804A660C(void* anime, atn::D2A_Common* element, atn::D2A
                     found = 1;
                 }
             } else {
-                hash = (unsigned int)event->m04;
+                hash = event->m04;
                 if (hash == fn_800DC6B4(entry->m08.mText)) {
                     found = 1;
                 }
@@ -1092,7 +1084,7 @@ void MenuCommonTask::fn_804A71F0(void* layout, atn::D2A_Common* element, atn::D2
                     found = 1;
                 }
             } else {
-                hash = (unsigned int)event->m04;
+                hash = event->m04;
                 if (hash == fn_800DC6B4(entry->m08.mText)) {
                     found = 1;
                 }

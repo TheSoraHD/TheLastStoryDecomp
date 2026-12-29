@@ -53,17 +53,12 @@
 #include "math/VecAssign_unk.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
-#include "atn/Se_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" GameTask* lbl_8087F430;
 // inferred: effect manager (lbl_8087F048, as in game/CharaTask.cpp)
-extern "C" BattleTask* lbl_8087F048;
 // inferred: colour as four floats (as in game/CharaTask.cpp)
 typedef EffectColor_unk Color4f_unk;
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: state checks of CharaTask written with a result flag (the original materializes each bool);
 // names invented
 static inline bool IsGrappledB_unk(CharaTask* c) {
@@ -83,10 +78,6 @@ static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
 }
 // inferred: target in front of the character within radius/theta
 // inferred: target searches of the effect manager (in front / around)
-extern "C" double cos(double x);
-extern "C" double sin(double x);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" int fn_80041A28(int arg, CharaTask* chara, CharaTask* target); // inferred: kind of attack
 extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int arg);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: experience of a kill (as in gmk/FlyObjManager.cpp)
@@ -101,7 +92,6 @@ extern "C" bool* fn_802185F4(); // inferred: motions in use
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610;
 extern "C" int fn_8021446C(int index, int arg); // inferred: entry of the level equipment table
 
 // inferred: sound effects of the battle (names invented; 0 lock-on, 2 death, 4 crossbow selection)
@@ -470,7 +460,6 @@ static inline atn::Vector3 NodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-struct Pad_unk;
 // inferred: target in front of the character for the cover actions (game/BattleTask.cpp, BattleAim_unk)
 
 // inferred: button of the cover attack (2 with the attack type A); name invented

@@ -21,7 +21,6 @@
 #include "game/CharaManager.h"
 #include "std/vector_object_unk.h"
 #include "atn/Util_unk.h"
-#include "atn/Se_unk.h"
 
 namespace std {
 
@@ -33,14 +32,11 @@ inline void vector<GimmickMotionCmd_unk>::__push_unk(size_type, const GimmickMot
 
 } // namespace std
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" int sprintf(char* buf, const char* format, ...);
 extern "C" int fn_802180A8(const char* name);         // inferred: motion id from its name
 extern "C" const char* fn_8021823C(int id);           // inferred: motion name from its id
 extern "C" bool fn_80216AFC(const char* id, int* type, int* map, int* point); // inferred: parses a map id
-extern "C" GameTask* lbl_8087F430;
 // inferred: accessor (weak copy 0x80121F00 kept from another file)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
@@ -52,8 +48,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 // inferred: bullets
 struct HitInfo_unk;
 class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
 // inferred: debug menu
 
 // inferred: iterator over a std::vector (weak copies 0x803EFDB4, 0x803F05F0-0x803F0688; name invented)

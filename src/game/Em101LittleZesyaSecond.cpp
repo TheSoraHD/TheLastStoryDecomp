@@ -16,33 +16,25 @@
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
 #include "atn/FileList.h"
+#include "game/PlayerManager.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-// inferred: debug menu entry (as in game/Em101ElderZesya.cpp)
 #include "game/GameCameraSetMode_unk.h"
-extern "C" GameTask* lbl_8087F430;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: weak copy 0x8013A194 (fn_8013A194__Fv)
 static inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
 }
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: weak copy 0x8000D9E8 (as in gmk/Cannonball.cpp)
 static inline CharaManager<PlayerTask>* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
 extern "C" int rand();
-struct ColliManager_unk;
 
 Em101LittleZesyaSecond::Em101LittleZesyaSecond(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14CC(0), m14D0(2), m14D4(20),
@@ -159,15 +151,6 @@ inline void Em101LittleZesyaSecond::Cast_unk() {
             lbl_8087F048->fn_800F8C6C(0, 0, this, m638, m590, 0.0f, 30, -1);
         }
     }
-}
-
-// inferred: front direction of a rotation (name invented)
-static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rot.y);
-    PSMTXMultVec(m, &dir, &dir);
-    return dir;
 }
 
 // inferred: state 12, warp slash along the front between frames 17 and 25 (name invented)
@@ -379,25 +362,6 @@ void Em101LittleZesyaSecond::vf40(HitMsg_unk* hit) {
     }
 }
 
-// inferred: plays an effect on the model (locals in the order of Em003LesserDaemon's PlayEffectM_unk; name
-// invented)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
 // codegen: the two status tests written on the mask (with CharaStatus::IsState_unk the bool and the mask
 // swap r0/r3/r4) and the attack range computed before them
 // inferred: chooses the next action: warp after 5 hits, the warp attacks every m14D0 actions, the normal
@@ -431,7 +395,7 @@ void Em101LittleZesyaSecond::fn_80261078() {
         mMotion.mTracks[0].m0C = 1.0f;
         mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
         fn_80232B7C(this, 101);
-        PlayEffect_unk(&m1520, &mMotion);
+        PlayEffectB_unk(&m1520, &mMotion);
         m14E8 = 0;
         m14CC = m14D0 + 1;
         m1548 = 0;
@@ -456,7 +420,7 @@ void Em101LittleZesyaSecond::fn_80261078() {
                 mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
                 mMotion.mTracks[0].m0C = 2.0f;
                 fn_80232B7C(this, 102);
-                PlayEffect_unk(&m152C, &mMotion);
+                PlayEffectB_unk(&m152C, &mMotion);
             }
             m14CC = 0;
         }
@@ -493,7 +457,7 @@ void Em101LittleZesyaSecond::fn_80261078() {
             mMotion.mTracks[0].m0C = 1.0f;
             mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
             fn_80232B7C(this, 101);
-            PlayEffect_unk(&m1520, &mMotion);
+            PlayEffectB_unk(&m1520, &mMotion);
             m14E8 = 1;
         }
     }
@@ -530,19 +494,15 @@ void Em101LittleZesyaSecond::fn_80261948() {
     fn_80139560();
 }
 
-static inline atn::Vector3 GetTrans_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 void Em101LittleZesyaSecond::fn_80261A50() {
     if (m14C4 == 0) {
         if (mMotion.mTracks[0].m08 > 60.0f) {
             m12CC = 1.0f;
-            atn::Vector3 hips = GetTrans_unk(mMotion.GetNodeMtx_unk("hips"));
+            atn::Vector3 hips = GetNodePos_unk(mMotion.GetNodeMtx_unk("hips"));
             for (PlayerTask* p = fn_8000D9E8()->mHead; p != 0; p = p->mNext) {
                 if (p->CanAct_unk()) {
                     atn::Model* model = &p->mMotion;
-                    atn::Vector3 target = GetTrans_unk(model->GetNodeMtx_unk("hips"));
+                    atn::Vector3 target = GetNodePos_unk(model->GetNodeMtx_unk("hips"));
                     atn::Vector3 dir = (target - hips).GetNormalize();
                     atn::Vector3 pos = hips + dir * 15.0f;
                     HomingParam_unk param;
@@ -640,11 +600,6 @@ void Em101LittleZesyaSecond::fn_802620A8() {
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
-}
-
-// inferred: negated vector (name invented)
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
 }
 
 // inferred: warp destination: behind the target at attack range (m14E8 == 1) or 60 from the warp center on

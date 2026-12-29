@@ -21,9 +21,6 @@
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound effect
-extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
-struct Pad_unk;
 extern "C" int abs(int x);
 
 
@@ -47,7 +44,6 @@ static inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* pa
 }
 
 extern "C" int fn_80219544(int member); // inferred: character id
-extern "C" GameTask* lbl_8087F430;
 extern "C" void fn_804A39EC(ShopD2A_unk* anime, int arg1, int repeat, float frame, float speed);
 
 // inferred: message ids of the parameters (weapon: 0, 4, 2; armour: 1, 3, 2)
@@ -505,12 +501,9 @@ void ShopBuySell::fn_80586620(int id) {
     }
 }
 
-// inferred: layout of a task through two levels of accessors (names invented)
-static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
+// inferred: layout of a task (name invented)
 static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return LayoutOf1_unk(&task->mData);
+    return &task->mData.m10;
 }
 void ShopBuySell::fn_805866F4(int id, int member, int slot) {
     ShopPoint_unk pos;

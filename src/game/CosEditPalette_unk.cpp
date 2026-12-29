@@ -17,22 +17,15 @@
 #include "macros.h"
 #include "chr/CharaEquip_unk.h"
 #include "atn/TextTable_unk.h"
-#include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 
 // Second file of CosEditProtector (game/CosEditProtector.cpp has the rest): the palette and part
 // pages of the costume menu.
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" atn::SoundRef fn_80117228(int id);                      // inferred: plays a system sound effect
 extern "C" int fn_80117214(int index);                             // inferred: palette slot of a colour index
-extern "C" const wchar_t* fn_80116FC0(int a, int id);              // inferred: system text
-extern "C" const wchar_t lbl_808813D0;                          // inferred: empty text
 extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int a, int b); // inferred: moves a list cursor
 class GameTask;
-extern "C" GameTask* lbl_8087F430; // inferred: field
-extern "C" int fn_80219558(int id); // inferred: party member of a character id
 
 // Layout of the palettes: atn::D2A_TaskInstanceBase<32, 8> (atn/D2A_TaskInstanceC.h). The
 // rectangle is passed by reference (the same local twice without a copy) and the UV by value.

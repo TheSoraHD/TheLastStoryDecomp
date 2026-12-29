@@ -15,31 +15,19 @@
 #include "game/GameSceneFind_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
-#include "atn/Se_unk.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
 extern "C" double strtod(const char* str);
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" GameTask* lbl_8087F430;
-// inferred: arena of the multiplayer mode (lbl_8087F490); fn_803E6850 shows the arrows left
-extern "C" GameUI* lbl_8087F490;
 // inferred: multiplayer session (lbl_8087F610)
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610;
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-struct ColliManager_unk;
 
 #include "atn/ColorF_unk.h"
 
@@ -53,22 +41,6 @@ inline bool HasTarget_unk(CharaTask* chara) {
         result = false;
     }
     return result;
-}
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: size of a list by reference, and clear() of MSL written with it (names invented)

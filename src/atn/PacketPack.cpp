@@ -7,7 +7,7 @@
 #include "sdk/os.h"
 #include "sdk/sc.h"
 #include <stdlib.h>
-#include "atn/Se_unk.h"
+#include "atn/SoundRef.h"
 #include "atn/Pad_unk.h"
 
 // inferred: reallocation of the push_back of the listeners of the characters (constructor of MP::Manager2). Declared before
@@ -38,13 +38,11 @@ public:
 
 
 #include "db/CharaIdTable_unk.h"
-#include "atn/SoundRef.h"
 #include "db/BulletParam_unk.h"
 #include "atn/Font_unk.h"
 #include "atn/ColliBase.h"
 #include "atn/LoadManager.h"
 #include "MP/MpReward_unk.h"
-#include "atn/Task.h"
 #include "atn/AudioDevice.h"
 #include "math/VecAssign_unk.h"
 #include "atn/Model_unk.h"
@@ -731,7 +729,6 @@ extern "C" void fn_8026607C(void* mgr, void* efp, void* owner, int arg);
 extern "C" void fn_800F7FA8(void* mgr, void* owner, int id);
 extern "C" atn::RenderConfig* fn_802F0990();
 extern "C" atn::Task* fn_8036635C();
-extern "C" void* lbl_8087F8A0;
 extern "C" inline void* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
@@ -5012,7 +5009,6 @@ int PPManager2_unk::fn_804E4C5C() const {
     return 3;
 }
 
-extern "C" int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_unk* player);
 
 // inferred: value of a player (m2B80.m6AFC for the players marked m30)
 int PPManager2_unk::fn_804E4D70(PPPlayer_unk* player) {
@@ -7595,8 +7591,6 @@ static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, vo
     }
 }
 
-#include "game/BattleTask.h"
-extern "C" BattleTask* lbl_8087F048; // inferred: battle manager (as game/BattleCharaTask.cpp)
 
 
 // inferred: keeps a status entry of a message in a character status (name invented)
@@ -8612,7 +8606,6 @@ void PPPlayer_unk::fn_804F1F34() {
     mgr2->m99F4[this->mAid & 0xF] = 1;
 }
 
-#include "game/SpecialEnemyBase.h"
 
 // inferred: slot of the team player of network id `aid` (none for a main player id), searched in the manager in use
 // (kept in a local, as the original); name invented
@@ -10218,7 +10211,6 @@ void PPManager2_unk::fn_804FB530() {
     this->m976C = 1;
 }
 
-extern "C" int fn_800A5920(void* pad, int port, int all);
 extern "C" int fn_800A59F0(void* pad, int port);
 extern "C" int fn_800A5AA4(void* pad, int port);
 // inferred: marks the inputs of the player (button, stick, other) once they were used

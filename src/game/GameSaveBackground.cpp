@@ -3,9 +3,6 @@
 #include "game/GameSaveBackground.h"
 #include "atn/Memory.h"
 
-extern "C" char* strcpy(char* dst, const char* src);
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "atn/LoadManager.h"
 extern "C" int lbl_8087DCC8;
 extern "C" int lbl_8087DCCC;
