@@ -14,8 +14,8 @@
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
 #include "atn/FilePath_unk.h"
+#include "std/stdio_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" atn::Matrix3x4 lbl_807C7060;
 
 #include "db/WeaponEffect_unk.h"

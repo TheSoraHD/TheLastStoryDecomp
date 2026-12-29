@@ -34,11 +34,11 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include <math.h>
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 struct ColliManager_unk;
 
 // .sdata of this unit (values of the original; the zeros need explicit_zero_data, so that they stay in .sdata and not in .sbss)

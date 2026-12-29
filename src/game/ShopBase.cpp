@@ -22,6 +22,7 @@
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "std/stdio_unk.h"
 #include <string.h>
 #include <stdlib.h>
 
@@ -33,7 +34,6 @@ inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
     return &lbl_808813D0;
 }
 
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 // codegen: as in game/ShopIdentify.cpp (the inline keeps the path in a register across the loop)
 static inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {

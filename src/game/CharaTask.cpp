@@ -1,3 +1,4 @@
+#include "std/stdio_unk.h"
 #include <boost/function.hpp>
 #include "atn/Task.h"
 #include "db/CharaIdTable_unk.h"
@@ -197,7 +198,6 @@ static const ModelName_unk sModelNames_unk[] = {
     {"em102_00_bs00.model", "em102_00_bs01.model"},
 };
 
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int fn_802092C0(char* path, const char* name);
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 extern "C" CharaRes_unk* fn_80204E04(int type, int arg);

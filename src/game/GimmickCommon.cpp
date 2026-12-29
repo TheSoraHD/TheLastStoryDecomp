@@ -67,9 +67,9 @@
 #include "game/TownTask.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 #include "game/GameConfig_unk.h"
 

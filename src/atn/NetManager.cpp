@@ -8,9 +8,9 @@
 #include "atn/net/NetRanking.h"
 #include "sdk/os.h"
 #include "sdk/sc.h"
+#include "std/stdio_unk.h"
 #include <string.h>
 
-extern "C" int sprintf(char* s, const char* format, ...);
 
 #define OS_TIMER_CLOCK_UNK (*(unsigned int*)0x800000F8 / 4)
 #define OSMillisecondsToTicks_unk(msec) ((msec) * (OS_TIMER_CLOCK_UNK / 1000))

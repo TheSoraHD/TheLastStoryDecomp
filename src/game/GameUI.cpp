@@ -21,6 +21,7 @@
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Font_unk.h"
+#include "std/stdio_unk.h"
 
 // inferred: d2anime task with an end frame (GameUI 0x3EC); names invented
 struct GameUIDuration_unk : public atn::D2A_Task {
@@ -64,7 +65,6 @@ struct GameUIGauge_unk : public atn::D2A_Task {};
 #include "atn/RenderSetting_unk.h"
 #include "db/PlayerParam_unk.h"
 #include "atn/Lerp_unk.h"
-extern "C" int sprintf(char* s, const char* format, ...);
 
 // inferred: sounds of the HUD and their table (.rodata of this unit, as in the original)
 extern "C" {

@@ -7,6 +7,7 @@
 #include "atn/Memory.h"
 #include "std/string.h"
 #include "std/string_members.h"
+#include "std/stdio_unk.h"
 #include <boost/bind.hpp>
 #include <boost/function.hpp>
 #include <boost/tokenizer.hpp>
@@ -15,7 +16,6 @@
 #include "atn/FileList.h"
 #include "atn/FilePath_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" GimmickCommon* fn_804093B4(atn::Task* parent, int id, int arg);
 
 

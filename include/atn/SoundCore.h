@@ -6,6 +6,7 @@
 // atn::SoundObject (atn/SoundRef.h) and cast.
 
 #include "math/Vec.h"
+#include "std/stdio_unk.h"
 
 // Minimal declarations of the NW4R classes used here (the game build does not include the NW4R
 // headers).
@@ -83,7 +84,6 @@ public:
 } // namespace nw4r
 
 // NW4R functions without a symbol name yet
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // codegen: initial values of the three SoundCore fades (.sdata: 1.0f, 0.0f, 0.0f). They are left
 // outside the split: MWCC places zero-initialised variables in .sbss, not in .sdata.

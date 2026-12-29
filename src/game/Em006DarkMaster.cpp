@@ -8,8 +8,8 @@
 #include "game/AiTarget.h" // AIManager::fn_80018D5C (route search)
 #include "game/VecHelpers_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "std/stdio_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 #include "game/Em312DarkServant.h" // the servants (enemies of kind 42), their master at m14D4
 

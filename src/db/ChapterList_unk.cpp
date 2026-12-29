@@ -3,10 +3,10 @@
 #include "db/ChapterList_unk.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
+#include "std/stdio_unk.h"
 #include <string.h>
 #include <stdlib.h>
 
-extern "C" int sprintf(char* dst, const char* fmt, ...);
 
 
 // inferred: loaders of the other /boot tables (db/*_unk.cpp)

@@ -5,12 +5,12 @@
 #include "std/ios_init.h"
 #include "math/DegToRad_unk.h"
 #include "atn/Util_unk.h"
+#include "std/stdio_unk.h"
 
 // Effect sequences (.efp text files: "EffectSequencer", "EffectLine", "Effect" blocks with
 // Frame/Pos/Rot/Scl/Color/Parent and "Throw" sub-blocks). Name of the file invented (its pool
 // starts with "EffectSequencer").
 
-extern "C" int sprintf(char* buf, const char* format, ...);
 
 #include "atn/TextParser_unk.h"
 

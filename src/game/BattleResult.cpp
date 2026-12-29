@@ -11,8 +11,8 @@
 #include "game/GameTask.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/Util_unk.h"
+#include "std/stdio_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: sets the value `index` of the pane `name` (name invented, as in game/MenuCommonTask.cpp)
 static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);

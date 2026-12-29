@@ -7,6 +7,7 @@
 #include "atn/Csv.h"
 #include "game/EnemyManager.h"
 #include "math/Vec.h"
+#include "std/stdio_unk.h"
 #include <string.h>
 #include "atn/DrawHelper.h"
 #include "game/GameTask.h"
@@ -112,7 +113,6 @@ extern "C" inline GameTask* fn_80121F00() {
 extern "C" inline atn::DrawHelper* fn_800F7250() {
     return lbl_8087EEB0;
 }
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 namespace atn {
 // atn::Color4f_unk is atn::Color (atn/Color.h)
 } // namespace atn

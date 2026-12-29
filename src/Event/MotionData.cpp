@@ -15,8 +15,8 @@
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskApi_unk.h"
 #include "atn/FileList.h"
+#include "std/stdio_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 // inferred: reads the poses of a binary file
 extern "C" void fn_8008A00C(atn::SimpleVector<Event::PoseKey_unk>* poses, void* data, int size);
 // inferred: debug text

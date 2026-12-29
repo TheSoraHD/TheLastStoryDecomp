@@ -4,6 +4,7 @@
 #include "atn/FileList.h"
 #include "atn/LH_Binary.h"
 #include "atn/PfsArchive_unk.h"
+#include "std/stdio_unk.h"
 #include <string.h>
 #include <ctype.h>
 #include "std/string.h"
@@ -11,7 +12,6 @@
 #include "atn/DebugMessages_unk.h"
 #include "sdk/dvd.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" std::string fn_8006AC08(const std::string& path);     // inferred: extension of a path
 
 

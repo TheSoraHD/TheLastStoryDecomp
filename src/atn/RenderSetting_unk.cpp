@@ -5,8 +5,8 @@
 #include "atn/RenderSetting_unk.h"
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
+#include "std/stdio_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 #include "atn/Mindows_unk.h" // inferred: the debug menu (lbl_8087EF10; its root at 0x10)
 

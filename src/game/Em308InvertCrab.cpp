@@ -10,6 +10,7 @@
 #include "math/Vec.h"
 #include "std/string.h"
 #include "std/string_members.h"
+#include "std/stdio_unk.h"
 #include <boost/function.hpp>
 #include "atn/DrawHelper.h"
 #include "game/BattleTask.h"
@@ -33,7 +34,6 @@
 #include "game/ReadPlaces_unk.h"
 #include "game/EnemySteps_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 #include "math/Color4f_unk.h"
 // inferred: skill effect manager (lbl_8087F9E8, as in gmk/HealPoint.cpp); fn_8059C6DC tests whether the

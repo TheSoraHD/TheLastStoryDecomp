@@ -9,11 +9,11 @@
 #include "std/string.h"
 #include "atn/DrawHelper.h"
 #include "std/string_substr.h"
+#include "std/stdio_unk.h"
 #include <string.h>
 #include "atn/FileList.h"
 #include "atn/Util_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strrchr(const char* s, int c);
 extern "C" float fn_800A6BD4(const unsigned char* code, float value);
 extern "C" int fn_801F03AC(void* table, int key);

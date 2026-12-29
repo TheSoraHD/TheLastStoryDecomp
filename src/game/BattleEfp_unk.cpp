@@ -6,9 +6,9 @@
 #include "atn/LH_Xsca.h"
 #include "atn/ResLoader_unk.h"
 #include "game/BattleEfp_unk.h"
+#include "std/stdio_unk.h"
 #include <string.h>
 
-extern "C" int sprintf(char* dst, const char* fmt, ...);
 
 
 int lbl_8087D968 = 2;                 // inferred: load mode (1: flagged rows, 2: rows of the level)

@@ -29,8 +29,8 @@
 #include "db/WeaponParam_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "std/stdio_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 namespace atn {
 struct GraphicsDevice_unk;
 }

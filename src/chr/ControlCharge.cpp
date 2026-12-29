@@ -17,6 +17,7 @@
 #include "atn/SoundRef.h"
 #include "game/SetConfig.h"
 #include "macros.h"
+#include "std/stdio_unk.h"
 #include <boost/bind.hpp>
 #include "game/Input_unk.h"
 #include "game/MapTask.h"
@@ -50,7 +51,6 @@ static inline bool IsInArena_unk() {
 
 struct Pad_unk;
 #include "game/TacView.h"
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 #include "game/VoiceEntry_unk.h"
 
 

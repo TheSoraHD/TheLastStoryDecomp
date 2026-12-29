@@ -13,6 +13,7 @@
 #include "atn/Memory.h"
 #include "math/Vec.h"
 #include "std/string.h"
+#include "std/wchar_unk.h"
 #include <boost/scoped_array.hpp>
 #include "math/VecAssign_unk.h"
 
@@ -27,7 +28,6 @@
 
 extern "C" void fn_8006C7FC();
 extern "C" void fn_8006C858(); // inferred: destroys the font manager (atn/Font_unk.cpp)
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" int fn_800760E8(int n, int arg); // inferred: vertex format of the 3D texture commands
 
 // inferred: material and vertex format of the render device (atn/GraphicsDevice.cpp)

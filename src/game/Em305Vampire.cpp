@@ -26,9 +26,9 @@
 #include "game/ReadPlaces_unk.h"
 #include "game/EnemySteps_unk.h"
 #include "math/VecAssign_unk.h"
+#include <stdlib.h>
 
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" int atoi(const char* s);
 extern "C" double strtod(const char* str);
 
 #include "math/Color4f_unk.h"

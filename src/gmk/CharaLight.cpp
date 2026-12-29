@@ -5,6 +5,7 @@
 #include "game/EnemyManager.h"
 #include "game/NpcManager.h"
 #include "game/ResHandle.h"
+#include "std/stdio_unk.h"
 #include <boost/function.hpp>
 #include "game/MapManager.h"
 #include "atn/Util_unk.h"
@@ -14,7 +15,6 @@
 #include "atn/RenderManager.h"
 #include <math.h>
 
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: name invented (the id is loaded before the manager)
 inline PlayerTask* FindPlayer_unk(int id) {

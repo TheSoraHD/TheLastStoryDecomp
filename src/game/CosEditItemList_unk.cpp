@@ -26,6 +26,7 @@
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "std/wchar_unk.h"
 
 // Third file of CosEditProtector (inferred file name, game/CosEditProtector.cpp and
 // game/CosEditPalette_unk.cpp have the rest): the equipment lists of the costume menu (states 0, 2,
@@ -1806,7 +1807,6 @@ void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
     }
 }
 
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" int fn_8021C6A4(wchar_t* out, const CosEditStat_unk* skill); // inferred: name of a skill
 
 // inferred: stats of a member with an equipment changed (as in game/NewCampPartsBase.cpp)

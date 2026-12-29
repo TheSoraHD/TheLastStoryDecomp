@@ -10,8 +10,8 @@
 #include "game/GimmickCommon.h"
 #include "game/GimmickManager.h"
 #include "game/BattleTask.h"
+#include "std/stdio_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // inferred: RGBA colour (names invented)
 typedef EffectColor_unk Color4f_unk;

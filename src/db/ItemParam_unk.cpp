@@ -11,10 +11,10 @@
 #include "gmk/SeTable.h"
 #include "game/GameTask.h"
 #include "atn/Util_unk.h"
+#include "std/wchar_unk.h"
 #include <stdlib.h>
 
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
 
 

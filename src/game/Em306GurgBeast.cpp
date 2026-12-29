@@ -23,11 +23,11 @@
 #include "atn/Pad_unk.h"
 #include "game/PlayerManager.h"
 #include "game/VecHelpers_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include <math.h>
 #include "game/EnemySteps_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 BattleTask* fn_8013A194();                   // inferred: effect/bullet manager (weak copy of another file)
 ColliManager_unk* fn_801404F8();                         // inferred: collision world (weak copy of another file)

@@ -19,15 +19,15 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
+#include "std/wchar_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 
-extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: creates the gimmick of an item (kind 10) as a child of parent
 extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index);
 extern "C" void* fn_8021DE88(int level);                                  // inferred: next lot (null when none is left)
 extern "C" bool fn_8021DECC(void* lot, int* item, int* num, int* price);  // inferred: item of the lot
 typedef ItemParamEntry_unk MerchantItem_unk; // inferred: item definition (db/ItemParam_unk.h)
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" void itow(int value, wchar_t* buf, int radix);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 

@@ -29,6 +29,7 @@
 #include "math/VecAssign_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/FilePath_unk.h"
+#include "std/stdio_unk.h"
 
 namespace std {
 
@@ -445,7 +446,6 @@ void MapPartsArea::fn_80494354() {
 
 
 // inferred: debug menu items (atn/MindowsCommon.h; folders are void* as in the other users)
-extern "C" int sprintf(char* buf, const char* format, ...);
 
 // inferred: element of the array of a vector (name invented)
 static inline MapArea*& AreaAt_unk(MapArea** areas, unsigned int i) {

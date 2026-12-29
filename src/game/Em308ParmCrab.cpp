@@ -10,6 +10,7 @@
 #include "atn/Csv.h"
 #include "std/string.h"
 #include "std/string_members.h"
+#include "std/stdio_unk.h"
 #include <boost/function.hpp>
 #include "math/VecAssign_unk.h"
 #include "atn/ColliBase.h"
@@ -32,7 +33,6 @@
 #include "game/ReadPlaces_unk.h"
 #include "game/EnemySteps_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 
 #include "math/Color4f_unk.h"
 #include "atn/ColorF_unk.h"

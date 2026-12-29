@@ -18,6 +18,7 @@
 #include "game/PlayerManager.h"
 #include "gmk/Lemon.h"
 #include "atn/Memory.h"
+#include "std/stdio_unk.h"
 #include <boost/bind.hpp>
 #include "game/Input_unk.h"
 #include "game/BattleTask.h"
@@ -52,7 +53,6 @@ extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTa
 extern "C" void fn_8003F030(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, const atn::Vector3* pos,
                             const atn::Vector3* rot, int flags);
 #include "game/VoiceEntry_unk.h"
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 // inferred: tactics manager (TacView, as in game/CharaTask.cpp)
 // inferred: party manager (as in game/CharaTask.cpp)
 extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int slot);

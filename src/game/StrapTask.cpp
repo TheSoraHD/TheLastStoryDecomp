@@ -7,8 +7,8 @@
 #include "sdk/sc.h"
 #include "atn/Pad_unk.h"
 #include "atn/Font_unk.h"
+#include "std/stdio_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 
 
 #include "atn/WPad_unk.h"

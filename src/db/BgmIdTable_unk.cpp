@@ -1,9 +1,9 @@
 #include "atn/Csv.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 
-extern "C" int sprintf(char* dst, const char* fmt, ...);
 
 
 // inferred: one row of /boot/bgm_id_table.csv (0x28 bytes, no constructor: __nwa without

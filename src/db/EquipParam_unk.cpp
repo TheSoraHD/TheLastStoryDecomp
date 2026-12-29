@@ -6,10 +6,10 @@
 #include "gmk/SeTable.h"
 #include "std/string.h"
 #include "std/string_members.h"
+#include "std/wchar_unk.h"
 #include <boost/tokenizer.hpp>
 #include "atn/Util_unk.h"
 
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 // inferred: loads a whole file / releases it
 

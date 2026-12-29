@@ -31,6 +31,7 @@ inline unsigned long char_traits<char>::length(const char* s) {
 #include "atn/RenderSetting_unk.h"
 #include "atn/Bgm.h"
 #include "Event/Cut.h"
+#include "std/wchar_unk.h"
 #include <boost/bind.hpp>
 #include "game/MapManager.h"
 #include "game/EnvSeManager.h"
@@ -172,7 +173,6 @@ inline AudioEntry_unk* FindAudio_unk(EventManager_unk* manager, int id) {
 
 // inferred: text of the dialog balloons (atn, lbl_8087F008); the type is the one of Event/Dialog.cpp
 extern "C" wchar_t* fn_800DC3C8(wchar_t* s, const wchar_t* delim, wchar_t** context); // inferred: wcstok
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 namespace Event {
 

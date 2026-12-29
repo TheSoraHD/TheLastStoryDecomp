@@ -72,11 +72,11 @@
 #include "atn/SoundRef.h"
 #include "game/PlayerManager.h"
 #include "db/CharaIdTable_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include <math.h>
 #include "gmk/GimmickMath_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 // inferred: the field task (lbl_8087F430): event flags (fn_80370A78/fn_80370AE4), global flags
 // (fn_80370174/fn_80370320) and its camera (GameCamera::m7FC sub mode, mCamera position, target and
 // inverse view matrix)

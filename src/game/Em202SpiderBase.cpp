@@ -21,6 +21,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/SpiderHelpers_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include <math.h>
 #include "game/StartMotion_unk.h"
@@ -28,7 +29,6 @@
 #include "game/EnemyCsv_unk.h"
 #include "game/EnemySteps_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 #include "math/Color4f_unk.h"

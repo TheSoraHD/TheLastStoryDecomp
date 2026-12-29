@@ -3,10 +3,10 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
+#include "std/wchar_unk.h"
 #include <string.h>
 #include <stdlib.h>
 
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 
 // inferred: splits a map id into its kind and two numbers (db/MapIdTable_unk.cpp)

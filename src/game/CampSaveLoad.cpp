@@ -24,6 +24,7 @@
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Font_unk.h"
+#include "std/stdio_unk.h"
 
 
 // inferred: creates a d2anime task playing `path` (returns the task)
@@ -44,7 +45,6 @@ static inline bool IsRepeated_unk(int button) {
 extern "C" atn::SoundRef fn_80117228(int id);
 // inferred: creates a message window task
 
-extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: 2D point of a d2anime pane (names invented)
 // inferred: position of the pane `hash` of `layout`
 // inferred: sets the value `index` of the pane `name` (name invented)

@@ -4,6 +4,7 @@
 #include "std/vector.h"
 #include "atn/ColorF_unk.h"
 #include "atn/Util_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include "math/VecNegate_unk.h"
 #include "math/RotationMtx_unk.h"
@@ -46,7 +47,6 @@ void AppendName_unk(std::string& s, const char* p) {
     s.replace(0, 1, p, p + 1);
 }
 
-extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: motion resource info (as in game/CharaTask.cpp: fn_802096A8 looks it up by the motion name)
 #include "db/CharaMotionParam_unk.h"
 

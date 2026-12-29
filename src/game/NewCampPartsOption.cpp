@@ -16,6 +16,7 @@
 #include "game/MenuCommonTask.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "std/stdio_unk.h"
 
 namespace atn {
 // inferred: inline empty destructor (as in game/PopupTask.h): the swap temporary of fn_80522DD8 is not destroyed
@@ -34,7 +35,6 @@ static_string<32, wchar_t, std::char_traits<wchar_t> >::operator=(const static_s
 }
 } // namespace atn
 
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int wcsncmp(const wchar_t* a, const wchar_t* b, unsigned long n);
 extern "C" const wchar_t* fn_80116EB8(const NewCampOptionText_unk* ref); // inferred: message text of a reference
 namespace atn {

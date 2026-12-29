@@ -5,6 +5,7 @@
 #include "game/Em309GhoulSimple.h"
 #include "atn/Csv.h"
 #include "chr/ControlStickByQuark.h"
+#include "std/stdio_unk.h"
 #include <boost/bind.hpp>
 #include "atn/Memory.h"
 #include "game/CharaManager.h"
@@ -26,7 +27,6 @@
 #include <stdlib.h>
 #include "game/EnemySteps_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 inline GhoulStr_unk& GhoulStr_unk::operator=(const char* str) {
     if (str != mStr) {

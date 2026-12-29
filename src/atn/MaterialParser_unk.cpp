@@ -12,10 +12,10 @@
 #include "std/string.h"
 #include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
+#include "std/stdio_unk.h"
 #include <math.h>
 #include "atn/Util_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 extern "C" int fn_800D1C60(int mode); // inferred: converts a blend mode (atn/Shader_unk.cpp)
 extern "C" int fn_800D1CD4(int mode); // inferred: converts a blend factor

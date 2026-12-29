@@ -10,6 +10,7 @@
 #include "std/new.h"
 #include "atn/DebugMessages_unk.h"
 #include "atn/Util_unk.h"
+#include "std/stdio_unk.h"
 
 inline ShaderLODEntry_unk::ShaderLODEntry_unk() {}
 
@@ -20,7 +21,6 @@ ShaderLODEntry_unk* vector<ShaderLODEntry_unk>::__insert_one_unk(ShaderLODEntry_
                                                                  const bool& flag);
 } // namespace std
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 extern "C" int fn_8007B078(const char* name);         // inferred: texture id by name, -1 if unknown
 extern "C" const char* fn_80081C34(int id);         // inferred: path of the default texture of an id

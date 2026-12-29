@@ -13,6 +13,7 @@
 #include "game/GameUI.h"
 #include "game/GameConfig_unk.h"
 #include "chr/ControlStickByQuark.h"
+#include "std/wchar_unk.h"
 #include <boost/tokenizer.hpp>
 #include "std/string_members.h"
 #include "std/string.h"
@@ -39,7 +40,6 @@
 #include "game/StartMotion_unk.h"
 #include "game/EnemySteps_unk.h"
 
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 // inferred: the three attacks of the imago: nodes, two values, a radius and the wait before the first one
 // (names invented)

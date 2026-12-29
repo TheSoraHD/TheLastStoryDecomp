@@ -26,6 +26,7 @@
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "std/stdio_unk.h"
 
 namespace std {
 // inferred: push_back of the entries (0x805969D4): the fast path goes through the base class, the reallocation through
@@ -42,7 +43,6 @@ inline void vector<ShopUpGradeEntry_unk>::__push_unk(size_type n, const ShopUpGr
 }
 } // namespace std
 
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" wchar_t* wcsstr(const wchar_t* s, const wchar_t* sub);
 extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 namespace atn {

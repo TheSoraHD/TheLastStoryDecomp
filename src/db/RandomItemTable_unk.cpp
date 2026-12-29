@@ -4,9 +4,9 @@
 #include "atn/Memory.h"
 #include "gmk/SeTable.h"
 #include "atn/Util_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 
-extern "C" int sprintf(char* dst, const char* fmt, ...);
 
 
 // inferred: MIN/MAX macros (the clamped value is computed twice)

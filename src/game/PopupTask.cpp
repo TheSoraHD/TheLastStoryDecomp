@@ -24,6 +24,7 @@
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Font_unk.h"
+#include "std/wchar_unk.h"
 #include <stdlib.h>
 
 
@@ -292,7 +293,6 @@ static inline void PopupPlace_unk(PopupEntry_unk* e, PopupAnime_unk* PopupEntry_
     SetPaneValue_unk(&(e->*anime)->mTask->mData.m10, "basePoint", 3, sy);
     SetPaneValue_unk(&(e->*anime)->mTask->mData.m10, "basePoint", 4, z);
 }
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 namespace atn {
 class Font_unk;

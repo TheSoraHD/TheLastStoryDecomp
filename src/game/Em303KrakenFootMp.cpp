@@ -14,12 +14,12 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include "game/StartMotion_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/EnemySteps_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 #include "math/Color4f_unk.h"
 
 Em303KrakenFootMp::Em303KrakenFootMp(atn::Task* parent, EnemyInfo_unk* info)

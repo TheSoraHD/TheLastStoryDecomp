@@ -6,12 +6,12 @@
 #include "std/new.h"
 #include "std/tree.h"
 #include "atn/AudioMap_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include "atn/Util_unk.h"
 
 // The real file reads /boot/voice_table.csv: per character id, 43 voice names and 8 parameters.
 
-extern "C" int sprintf(char* s, const char* format, ...);
 
 #include "atn/LoadManager.h"
 

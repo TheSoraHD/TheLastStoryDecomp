@@ -12,12 +12,12 @@
 #include "std/msl_common.h"
 #include "atn/DebugMessages_unk.h"
 #include "sdk/mtx.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include "game/TargetTest_unk.h"
 #include "game/VecHelpers_unk.h"
 
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // inferred: std::map<float, int> of MSL (<map> is not available here), laid out by hand as the trees of
 // include/game/GameEventScript.h: Move_unk sorts the members and the points by their position along a

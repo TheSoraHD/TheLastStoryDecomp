@@ -19,8 +19,8 @@
 #include "atn/D2A_Task.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "std/stdio_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 
 // inferred: pane setters of a page task (names invented)
 inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value);

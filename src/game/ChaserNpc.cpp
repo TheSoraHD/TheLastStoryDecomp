@@ -17,12 +17,12 @@
 #include "game/PlayerManager.h"
 #include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include <math.h>
 #include "game/ChaserHelpers_unk.h"
 #include "game/StartMotion_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 #include "game/U16Table_unk.h"
 
 #include "math/Color4f_unk.h"

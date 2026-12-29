@@ -9,6 +9,7 @@
 #include "atn/Memory.h"
 #include "std/string.h"
 #include "macros.h"
+#include "std/stdio_unk.h"
 #include <boost/function.hpp>
 #include "std/string_substr.h"
 #include "chr/CharaEquip_unk.h"
@@ -26,7 +27,6 @@ static inline GameConfig_unk* fn_800F52F8() {
 // inferred: graphics device (lbl_8087EEE0, atn/GraphicsDevice.cpp)
 extern "C" std::string fn_800DC980(const char* format, ...); // inferred: formatted string
 extern "C" int fn_802180A8(const char* name);                // inferred: motion id from its name
-extern "C" int sprintf(char* s, const char* format, ...);
 
 // inferred: frames per second of the fade in (the only .sdata value of the file)
 float lbl_8087DBB0 = 30.0f;

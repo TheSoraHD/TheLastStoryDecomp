@@ -12,9 +12,9 @@
 #include "game/PlayerTask.h"
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 
-extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: sets the value of the pane `name` (name invented)
 static inline void SetPaneValue2_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);

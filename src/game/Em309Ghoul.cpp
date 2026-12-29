@@ -14,6 +14,7 @@
 #include "game/GimmickManager.h"
 #include "game/PlayerTask.h"
 #include "math/Vec.h"
+#include "std/stdio_unk.h"
 #include <string.h>
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
@@ -67,7 +68,6 @@ extern "C" inline CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr) {
 extern "C" inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // codegen: GameScene::FindPlace_unk with the id first (register order; name invented)
 static inline gs::WarpPoint* GhoulFindPlaceId_unk(int id, GameScene* table) {

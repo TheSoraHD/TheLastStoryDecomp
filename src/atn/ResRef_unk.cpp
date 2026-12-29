@@ -3,8 +3,8 @@
 // .rodata object after the FileSystem_unk string pool. Name invented.
 #include "atn/PfsArchive_unk.h"
 #include "atn/DebugMessages_unk.h"
+#include "std/stdio_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 
 void ResRef_unk::fn_80470364(const char* name, int a, int b, int c) {
     if (mRes != 0) {

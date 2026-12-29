@@ -22,10 +22,10 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // inferred: db/OptionParts_unk.cpp
 struct OptionColorOut_unk;

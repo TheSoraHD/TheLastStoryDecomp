@@ -13,6 +13,7 @@
 #include "atn/Memory.h"
 #include "atn/SoundRef.h"
 #include "std/string.h"
+#include "std/stdio_unk.h"
 
 
 namespace MP {
@@ -30,7 +31,6 @@ extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 
 extern "C" MP::MpD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound
 #include "atn/Pad_unk.h"

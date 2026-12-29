@@ -11,12 +11,12 @@
 #include "atn/PfsArchive_unk.h"
 #include "atn/FileList.h"
 #include "std/string_members.h"
+#include "std/stdio_unk.h"
 #include <string.h>
 #include "sdk/dvd.h"
 #include "atn/Pad_unk.h"
 
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strrchr(const char* s, int c); // inferred: strrchr
 extern "C" void fn_8006A9A4(std::string& path);    // inferred: path normalisation
 extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path

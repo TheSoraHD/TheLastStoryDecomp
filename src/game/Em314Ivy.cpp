@@ -18,11 +18,11 @@
 #include "atn/SoundRef.h"
 #include "game/PlayerManager.h"
 #include "game/VecHelpers_unk.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include "game/EnemySteps_unk.h"
 #include "math/VecAssign_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 // inferred: color as four floats (name invented)
 typedef EffectColor_unk IvyColor_unk;
 // inferred: path of a route point (8 bytes; as in gmk/MeetingSpot.cpp)

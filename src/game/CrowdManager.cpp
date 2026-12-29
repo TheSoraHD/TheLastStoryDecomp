@@ -12,6 +12,7 @@
 #include "std/vector.h"
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
+#include "std/stdio_unk.h"
 #include <stdlib.h>
 
 
@@ -113,7 +114,6 @@ void CrowdManager::vf10() {
 namespace atn {
 class Font_unk;
 }
-extern "C" int sprintf(char* dst, const char* format, ...);
 
 // inferred: float colour (names invented)
 struct CrowdColor_unk {

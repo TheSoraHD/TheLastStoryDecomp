@@ -19,6 +19,7 @@
 #include "atn/Scene.h"
 #include "atn/RenderSetting_unk.h"
 #include "std/new.h"
+#include "std/stdio_unk.h"
 #include <boost/bind.hpp>
 #include "nw4r/math/triangular.h"
 #include "atn/Light_unk.h"
@@ -39,7 +40,6 @@
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
 // inferred: base of the locked cache (scratch for the node matrices); name invented
 #define LOCKED_CACHE_UNK ((atn::Matrix3x4*)0xE0000000)
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 namespace atn { struct ModelBase; }
 extern "C" void fn_8008BD10(atn::ModelBase* model); // inferred: creates the materials (a ModelBase member in the original)
 extern "C" ShaderManager_unk* lbl_8087EFE0; // inferred: shader manager
