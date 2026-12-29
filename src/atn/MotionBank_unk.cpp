@@ -19,7 +19,7 @@ typedef unsigned long long MotionKey_unk;
 // inferred: node indices of a bank and their reference count
 struct MotionBank_unk {
     MotionBank_unk() : mData(0), mRef(0) {}
-    MotionBank_unk(short* const& data, const int& ref) : mData(data), mRef(ref) {}
+    MotionBank_unk(short* data, int ref) : mData(data), mRef(ref) {}
     short* mData;
     int mRef;
 };

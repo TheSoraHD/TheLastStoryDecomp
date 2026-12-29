@@ -1493,10 +1493,10 @@ inline void Manager::Cleanup_unk() {
 }
 
 // codegen: accessors of the manager and of the id of its match (the original reloads both); names invented
-static inline Manager* const& NetRef_unk() {
+static inline Manager* NetRef_unk() {
     return lbl_8087F628;
 }
-static inline const int& PidOf_unk(const Manager* m) {
+static inline int PidOf_unk(const Manager* m) {
     return m->m260;
 }
 inline int Manager::Match_unk() {

@@ -88,7 +88,7 @@ public:
     // codegen: std::pair<iterator, bool> of insert (the bool bound to a const reference: true and false are read from
     // .sdata, 0x8021F904). With a destructor: the original keeps the stores of the result, which nobody reads
     struct InsertResult_unk {
-        InsertResult_unk(Node* const& f, const bool& s) : first(f), second(s) {}
+        InsertResult_unk(Node* f, const bool& s) : first(f), second(s) {}
         ~InsertResult_unk() {}
         Node* first;
         bool second;

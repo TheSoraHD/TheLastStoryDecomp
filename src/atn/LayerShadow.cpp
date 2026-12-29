@@ -221,9 +221,9 @@ static inline Camera_unk& LightCam_unk(LayerShadow* layer) { return layer->mLigh
 static inline float& VecX_unk(Vector3& v) { return v.x; }
 static inline float& VecY_unk(Vector3& v) { return v.y; }
 static inline float& VecZ_unk(Vector3& v) { return v.z; }
-static inline const float& VecX_unk(const Vector3& v) { return v.x; }
-static inline const float& VecY_unk(const Vector3& v) { return v.y; }
-static inline const float& VecZ_unk(const Vector3& v) { return v.z; }
+static inline float VecX_unk(const Vector3& v) { return v.x; }
+static inline float VecY_unk(const Vector3& v) { return v.y; }
+static inline float VecZ_unk(const Vector3& v) { return v.z; }
 static inline const Vector3& CamPos_unk(const Camera_unk& c) { return c.mPos; }
 static inline const Vector3& CamTarget_unk(const Camera_unk& c) { return c.mTarget; }
 static inline const float& CamTop_unk(const Camera_unk& c) { return c.mTop; }
@@ -235,8 +235,6 @@ static inline Vector3& Corner_unk(Vector3* corners, int i) { return corners[i]; 
 static inline void SetMin_unk(AABB_unk& box, const Vector3& v) { box.mMin = v; }
 static inline void SetMax_unk(AABB_unk& box, const Vector3& v) { box.mMax = v; }
 static inline void Transform_unk(const Matrix3x4& m, Vector3& v) { PSMTXMultVec(m.m, &v, &v); }
-// inferred: the world bounds of the frustum as a box (same layout, see atn/Camera_unk.h)
-static inline const AABB_unk& BoxOf_unk(const Frustum_unk& f) { return *(const AABB_unk*)&f.mBounds; }
 
 void LayerShadow::vf10(void* arg) {
     if (arg == 0) {
@@ -282,7 +280,8 @@ void LayerShadow::vf10(void* arg) {
             node->mObj = 0;
         }
     }
-    AABB_unk fbox(BoxOf_unk(frustum));
+    // inferred: the world bounds of the frustum as a box (same layout, see atn/Camera_unk.h)
+    AABB_unk fbox(*(const AABB_unk*)&frustum.mBounds);
     s = lbl_8087EFA8;
     int fixed = s->m140;
     if (fixed != 0) {
@@ -341,7 +340,7 @@ void LayerShadow::vf10(void* arg) {
         const float& farLeft = scale * left;
         float near = mLightCamera.mNear;
         const float& nearZ = -near;
-        const float& farBottom = scale * bottom;
+        float farBottom = scale * bottom;
         Vector3 corners[8];
         VecX_unk(Corner_unk(corners, 0)) = left;
         VecY_unk(Corner_unk(corners, 0)) = top;

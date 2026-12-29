@@ -97,14 +97,11 @@ int EffectManager::fn_80239D58(const void* owner, int group) {
 static inline EffectEntry_unk* DataOf_unk(EffectEntry_unk* const& data) {
     return data;
 }
-static inline unsigned int SizeOf_unk(unsigned int size) {
-    return size;
-}
 
 void EffectManager::fn_80239DAC(const void* owner, int group, int flag) {
     int found = 0;
     EffectEntry_unk* it = this->mEntries.mData;
-    while (it != DataOf_unk(this->mEntries.mData) + SizeOf_unk(this->mEntries.size())) {
+    while (it != DataOf_unk(this->mEntries.mData) + this->mEntries.size()) {
         if (it->mOwner == owner && (it->mGroup == group || group == -2)) {
             if (flag == 0) {
                 it = this->Erase_unk(it);

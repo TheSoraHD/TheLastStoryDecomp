@@ -864,7 +864,7 @@ inline void BindTexObj_unk(GraphicsDevice_unk* device, const GXTexObj* obj, int 
 // codegen: a counter of the texture coordinates and the shadow debug flag read through accessors that return a
 // reference (registers of fn_800742C8; names invented)
 static inline const int& Coords4_unk(const TevStats_unk* stats) { return stats->mCoords4; }
-static inline const int& ShadowDebug_unk(const atn::RenderConfig* rc) { return rc->m12C; }
+static inline int ShadowDebug_unk(const atn::RenderConfig* rc) { return rc->m12C; }
 // codegen: the loads of the shadow textures go through a second inline level with reference parameters (the
 // device + map address is added in the order of the original); names invented
 inline void LoadTexObj_unk(GraphicsDevice_unk* const& device, const GXTexObj* obj, int map) {

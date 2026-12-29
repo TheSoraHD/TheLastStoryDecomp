@@ -59,21 +59,13 @@ void AABBTree::Node::fn_80045C88(void* frustum, int* visible) {
     }
 }
 
-// codegen: center of the box through an interpolation (the one of `mid` in fn_80045D7C has one more inlined level than
-// the others); names invented
-static inline Vector3 LerpPoint_unk(const Vector3& a, const Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-static inline Vector3 CenterOf_unk(const AABB_unk& box) {
-    return LerpPoint_unk(box.mMin, box.mMax, 0.5f);
-}
 
 AABBTree::Node* AABBTree::Node::fn_80045D7C(const AABB_unk* box, int depth) {
     mBounds = mBounds.Merge_unk(*box);
     if (depth == 10) {
         return this;
     }
-    Vector3 mid = CenterOf_unk(mArea);
+    Vector3 mid = (mArea.mMax - mArea.mMin) * 0.5f + mArea.mMin;
     Vector3 offset = box->mMax - mid;
     AABB_unk areas[4];
     int count = 0;

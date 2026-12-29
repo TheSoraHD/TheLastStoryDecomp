@@ -57,16 +57,11 @@ inline void Kill_unk(EffectInst_unk* inst) {
     }
 }
 
-// codegen: word of the bitmap of the pool for a block (name invented)
-static inline unsigned int& UsedWord_unk(EffectSystemPool_unk& pool, unsigned int i) {
-    return *(unsigned int*)&pool.mUsed[i >> 5];
-}
-
 // inferred: releases the fade item of a slot (name invented)
 static inline void ReleaseSlot_unk(EffectSystemPool_unk& pool, EffectSlot_unk* slot) {
     if (slot->m1A8 != 0) {
         unsigned int block = (unsigned int)(slot->m1A8 - pool.mItems.mData) / pool.mBlockSize;
-        UsedWord_unk(pool, block) &= ~(1 << (block & 31));
+        *(unsigned int*)&pool.mUsed[block >> 5] &= ~(1 << (block & 31));
     }
     slot->m1A8 = 0;
     slot->m1B4 = 0;
@@ -1532,10 +1527,7 @@ extern "C" int fn_80230780(const EffectAnimData_unk* data, EffectInst_unk* inst,
 
 // inferred: largest of two values (a macro: the operands are evaluated again)
 #define EFFECT_MAX_UNK(a, b) ((a) > (b) ? (a) : (b))
-static inline float EffectMax_unk(float a, float b) {
-    return a > b ? a : b;
-}
-#define EFFECT_MAX3_UNK(a, b, c) EFFECT_MAX_UNK(a, EffectMax_unk(b, c))
+#define EFFECT_MAX3_UNK(a, b, c) EFFECT_MAX_UNK(a, (b) > (c) ? (b) : (c))
 
 // inferred: length of the vector (m[i], m[i + 4], m[i + 8]) of a matrix with rows of four floats (name
 // invented; its vector is a local of the inline)

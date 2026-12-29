@@ -1613,9 +1613,6 @@ inline void EraseEdit_unk(SimpleVector<Model::NodeEdit_unk>& v, Model::NodeEdit_
 }
 
 // inferred: appends a bone to the fixed array (name invented)
-inline void PushBone_unk(Model* model, PBoneInterface* bone) {
-    model->m384.push_back(bone);
-}
 
 } // namespace atn
 
@@ -1634,7 +1631,7 @@ static inline void Swap_unk(T& a, T& b) {
 // inferred: passed as LessU_unk& (Sort_unk<unsigned int, LessU_unk&>, like LessCache_unk of game/GameTask):
 // the callers pass the address of an uninitialized local and the recursion forwards it
 struct LessU_unk {
-    bool operator()(const unsigned int& a, const unsigned int& b) const { return a < b; }
+    bool operator()(unsigned int a, unsigned int b) const { return a < b; }
 };
 
 template <class T, class C>
@@ -2442,11 +2439,11 @@ void Model::fn_800973C0(CsvTab* csv) {
         if (type == 0) {
             PBoneInterface* bone = new ((MemoryTag)6, "", "", 0) PBoneBasic;
             bone->vf1C(this, csv);
-            PushBone_unk(this, bone);
+            m384.push_back(bone);
         } else if (type == 1) {
             PBoneInterface* bone = new ((MemoryTag)6, "", "", 0) PBoneOutForce;
             bone->vf1C(this, csv);
-            PushBone_unk(this, bone);
+            m384.push_back(bone);
         }
     }
 }
