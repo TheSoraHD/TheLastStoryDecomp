@@ -10,8 +10,8 @@
 #include "atn/net/Manager.h"
 #include "sdk/os.h"
 #include "atn/Util_unk.h"
+#include "atn/NandManager.h"
 
-extern "C" unsigned int fn_800DC500(const void* data, unsigned long len); // inferred: hash
 extern "C" int DWC_CheckDirtyFlag(void* data);
 extern "C" unsigned long long DWC_CreateFriendKey(void* userData);
 extern "C" int DWC_GetFriendDataType(void* friendData);
@@ -139,7 +139,6 @@ extern "C" int DWC_CanChangeFriendList();
 extern "C" void DWC_DeleteBuddyFriendData(void* friendData);
 extern "C" void DWC_ClearDirtyFlag(void* data);
 // inferred: writes `size` bytes at `offset` of a save file (atn/NandManager.cpp)
-extern "C" int fn_800A5218(const char* path, int offset, const void* data, int size);
 extern "C" int DWC_CheckFriendKey(void* userData, unsigned long long key);
 extern "C" void DWC_CreateFriendKeyToken(DWCFriendData_unk* token, unsigned long long key);
 extern "C" int DWC_IsEqualFriendData(const void* a, const void* b);

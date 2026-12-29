@@ -131,10 +131,11 @@ static const unsigned int sCrcTable_unk[256] = {
 };
 
 // inferred: CRC-32 of `len` bytes
-extern "C" unsigned int fn_800DC500(const char* data, unsigned long len) {
+extern "C" unsigned int fn_800DC500(const void* data, unsigned long len) {
+    const char* p = (const char*)data;
     unsigned int crc = 0xFFFFFFFF;
     for (unsigned long i = 0; i < len; i++) {
-        unsigned int idx = ((crc >> 24) ^ data[i]) & 0xFF;
+        unsigned int idx = ((crc >> 24) ^ p[i]) & 0xFF;
         crc <<= 8;
         crc ^= sCrcTable_unk[idx];
     }

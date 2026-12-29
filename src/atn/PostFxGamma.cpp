@@ -1,6 +1,7 @@
 // atn/PostFxGamma.cpp: gamma (tone) post effect: averages the luminance of the last frames on a 1x1
 // texture and maps the frame through a gamma ramp chosen by that luminance.
 #include "atn/PostFx.h"
+#include "atn/RenderSystem_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/PostFxGamma.h"
 #include "atn/Texture_unk.h"
@@ -12,7 +13,6 @@
 #include "atn/Color.h"
 
 
-extern "C" void fn_800C0D4C(void* image, int format, int width, int height); // inferred: converts to texture tiles
 
 
 // inferred: limits of the ramp values (writable globals in .sdata; names invented)
@@ -127,7 +127,7 @@ static inline void ConvertImage_unk(void* image, const GXTexObj* obj) {
     int width;
     int height = GXGetTexObjHeight(obj);
     width = GXGetTexObjWidth(obj);
-    fn_800C0D4C(image, GXGetTexObjFmt(obj), width, height);
+    fn_800C0D4C((unsigned char*)image, GXGetTexObjFmt(obj), width, height);
 }
 // codegen: builds the ramp texture (one row per exponent)
 // codegen: noinline: the original calls it with bl

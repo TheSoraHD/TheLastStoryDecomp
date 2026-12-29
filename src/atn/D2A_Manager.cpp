@@ -350,7 +350,7 @@ extern "C" float fn_801F14FC(const wchar_t* text, float size, int arg, int font,
         }
         float w = fn_801F1418(c, &p, size);
         if (w < 0.0f) {
-            w = fn_8006F17C(lbl_8087EEC8, c, arg, font, size);
+            w = fn_8006F17C(lbl_8087EEC8, c, arg, size, font);
         }
         width += w;
         width += spacing;

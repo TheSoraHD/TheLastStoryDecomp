@@ -32,7 +32,6 @@ extern "C" int fn_800760E8(int n, int arg); // inferred: vertex format of the 3D
 
 // inferred: material and vertex format of the render device (atn/GraphicsDevice.cpp)
 // inferred: advance of a character (atn/Font_unk.cpp)
-extern "C" float fn_8006F17C(atn::Font_unk* font, wchar_t c, int bold, float size, int style);
 // inferred: draws a text with the font manager (atn/Font_unk.cpp, not matched there yet: the second
 // argument is the view in this call)
 

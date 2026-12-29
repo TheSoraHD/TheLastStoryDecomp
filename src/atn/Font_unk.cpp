@@ -489,7 +489,7 @@ static inline float Quot_unk(float a, float b) {
 }
 
 // inferred: width of one character
-extern "C" float fn_8006F17C(Font_unk* self, unsigned int c, int proportional, int font, float size) {
+extern "C" float fn_8006F17C(Font_unk* self, unsigned int c, int proportional, float size, int font) {
     float w = 0.0f;
     if (proportional) {
         FontGlyphRef_unk ref;

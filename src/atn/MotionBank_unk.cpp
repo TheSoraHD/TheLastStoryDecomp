@@ -6,6 +6,7 @@
 #include "atn/MotionModelRes_unk.h"
 #include "atn/LH_Motion.h"
 #include "atn/Memory.h"
+#include "atn/Util_unk.h"
 #include "std/tree.h"
 
 extern "C" void fn_800A09D0(short* out, atn::Model* model, atn::LH_Motion* motion); // atn/Motion_unk
@@ -231,7 +232,6 @@ struct MotionBankRef_unk {
     MotionKey_unk mKey;
 };
 extern "C" MotionBankRef_unk fn_800A130C(MotionBankCache_unk* cache, atn::Model* model, atn::LH_Motion* motion);
-extern "C" unsigned int fn_800DC500(const void* data, unsigned long len); // inferred: checksum
 
 // codegen: drops the use of the pair (model, motion) of the command and its bank with the last use. Written
 // in both functions: through an inline member the two iterators swap registers

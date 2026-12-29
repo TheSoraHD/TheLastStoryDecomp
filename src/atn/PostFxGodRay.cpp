@@ -1,6 +1,7 @@
 // atn/PostFxGodRay.cpp: light shaft post effect (radial blur of the bright parts of the frame from the
 // screen position of the light).
 #include "atn/PostFx.h"
+#include "atn/RenderSystem_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/PostFxGodRay.h"
 #include "math/VecAssign_unk.h"
@@ -16,7 +17,6 @@
 #include "sdk/mtx.h"
 
 
-extern "C" void fn_800C0D4C(void* image, int format, int width, int height); // inferred: converts to texture tiles
 
 using namespace atn;
 
@@ -175,7 +175,7 @@ extern "C" void fn_800AECD4(Texture_unk* tex, float value) {
         }
     }
     data[w * h - 1] = 0xFF;
-    fn_800C0D4C(tex->mImage, TexF_unk(tex), TexW_unk(tex), TexH_unk(tex));
+    fn_800C0D4C((unsigned char*)tex->mImage, TexF_unk(tex), TexW_unk(tex), TexH_unk(tex));
     GXInitTexObj(&tex->mObj, tex->mImage, TexW_unk(tex), TexH_unk(tex), TexF_unk(tex), 0, 0, 0);
     GXInitTexObjLOD(&tex->mObj, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
 }

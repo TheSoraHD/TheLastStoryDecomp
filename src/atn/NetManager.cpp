@@ -1,5 +1,6 @@
 // inferred: network manager of the Wi-Fi Connection (atn::net::Manager), its worker thread and the
 // ranking client of the game (DWC_Rnk). File name inferred from the class.
+#include "atn/DwcAllocator_unk.h"
 #include "atn/net/Manager.h"
 #include "atn/MemoryManager.h"
 #include "atn/net/PacketPack.h"
@@ -104,12 +105,6 @@ extern "C" int DWCi_IsMatchingSuspended();
 extern "C" void fn_806CE060(unsigned long value);
 
 // atn/DwcAllocator_unk.cpp
-extern "C" void fn_8050D3E8();
-extern "C" void fn_8050D484();
-extern "C" void* fn_8050D500(int name, unsigned long size, int align);
-extern "C" void fn_8050D5B8(int name, void* p, unsigned long size);
-extern "C" void* fn_8050D67C(int name, long size);
-extern "C" void fn_8050D728(int name, void* p, long size);
 
 // atn/PacketPack.cpp
 extern "C" atn::net::PacketPack* lbl_8087F62C;

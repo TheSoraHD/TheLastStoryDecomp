@@ -52,7 +52,7 @@ extern "C" void fn_8050D5B8(int name, void* p, unsigned long size) {
 }
 
 // inferred: alloc callback of another library (32-byte aligned)
-extern "C" void* fn_8050D67C(int arg, unsigned long size) {
+extern "C" void* fn_8050D67C(int arg, long size) {
     lbl_8087F628->fn_80509A88();
     void* p = lbl_8087F878->vf0C(size, 0x20, 5, "DWCAlloc");
     lbl_8087F628->fn_80509A90();

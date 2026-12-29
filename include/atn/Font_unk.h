@@ -126,7 +126,7 @@ extern "C" atn::Font_unk* lbl_8087EEC8;
 extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, int proportional, int kind, float spacing);
 
 // inferred: width of one character
-extern "C" float fn_8006F17C(atn::Font_unk* font, unsigned int c, int proportional, int kind, float size);
+extern "C" float fn_8006F17C(atn::Font_unk* font, unsigned int c, int proportional, float size, int kind);
 extern "C" void fn_8006C7FC(); // inferred: creates the font manager
 extern "C" void fn_8006C858(); // inferred: destroys the font manager
 

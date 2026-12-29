@@ -188,11 +188,11 @@ std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float maxWidth, floa
         if (measure != 0) {
             float w = measure(c, &p, size);
             if (w < 0.0f) {
-                w = fn_8006F17C(lbl_8087EEC8, c, a, b, size);
+                w = fn_8006F17C(lbl_8087EEC8, c, a, size, b);
             }
             width += w;
         } else {
-            width += fn_8006F17C(lbl_8087EEC8, c, a, b, size);
+            width += fn_8006F17C(lbl_8087EEC8, c, a, size, b);
         }
         width += spacing;
         if (width > maxWidth) {

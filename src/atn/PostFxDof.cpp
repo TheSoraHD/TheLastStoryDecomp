@@ -2,13 +2,13 @@
 #include "atn/RenderSetting_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/PostFx.h"
+#include "atn/RenderSystem_unk.h"
 #include "atn/PostFxDof.h"
 #include "atn/MemoryManager.h"
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "sdk/os.h"
 
-extern "C" void fn_800C0D4C(void* image, int format, int width, int height); // inferred: converts to texture tiles
 
 namespace atn {
 
@@ -156,7 +156,7 @@ void PostFxDof::fn_800ACCB8() {
             }
         }
         unsigned int size = GXGetTexBufferSize(0x100, 0x100, 1, 0, 0);
-        fn_800C0D4C(mTable, 1, 0x100, 0x100);
+        fn_800C0D4C((unsigned char*)mTable, 1, 0x100, 0x100);
         DCFlushRange(mTable, size);
         m6C = d0;
         m70 = d1;
