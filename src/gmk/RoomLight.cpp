@@ -5,8 +5,7 @@
 #include "game/MapManager.h"
 #include "atn/RenderManager.h"
 #include "atn/Util_unk.h"
-
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
+#include "math/Constants_unk.h"
 
 typedef atn::Camera Camera_unk;
 
@@ -88,7 +87,7 @@ int RoomLight::vf1C() {
 }
 
 void RoomLight::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {

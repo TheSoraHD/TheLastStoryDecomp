@@ -49,7 +49,6 @@ struct FixedString_unk {
 
 } // namespace atn
 
-
 namespace gmk {
 
 // The name is in the DOL (boost::_mfi::mf1<void, GimmickManager, const gmk::SeTable &>, 0x80751EA0).

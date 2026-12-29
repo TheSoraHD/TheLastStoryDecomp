@@ -6,8 +6,6 @@
 #include "atn/WordWrap_unk.h"
 #include "std/string_members.h"
 
-// inferred: splits a text in lines (see game/MenuCommonTask.cpp)
-
 namespace MP {
 
 inline float GetFrame_unk(MpD2A_unk* task) { return task->mFrame; }

@@ -7,7 +7,7 @@
 #include "atn/Util_unk.h"
 #include "game/CharaListeners_unk.h"
 #include <stdlib.h>
-
+#include "gmk/GimmickMath_unk.h"
 
 namespace gmk {
 
@@ -26,7 +26,7 @@ int Banana::vf1C() {
 
 void Banana::vf20() {
     char path[256];
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -42,7 +42,7 @@ void Banana::vf20() {
 }
 
 void Banana::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         csv.fn_8005B9CC();
     } while (csv.fn_8005BBF8() != 0);
@@ -109,11 +109,11 @@ int Banana::vf40(GimmickMsg_unk* msg) {
     m54 = msg->mType;
     if (m54 == 3) {
         mVel.x = 2.0f * (rand() % 1001 / 1000.0f) - 1.0f;
-        mVel.z = 2.0f * (rand() % 1001 / 1000.0f) - 1.0f;
+        mVel.z = 2.0f * Rand_unk() - 1.0f;
         mVel.y = 1.0f;
-        mRotVel.x = 0.62831855f * (rand() % 1001 / 1000.0f);
-        mRotVel.y = 0.62831855f * (rand() % 1001 / 1000.0f);
-        mRotVel.z = 0.62831855f * (rand() % 1001 / 1000.0f);
+        mRotVel.x = 0.62831855f * Rand_unk();
+        mRotVel.y = 0.62831855f * Rand_unk();
+        mRotVel.z = 0.62831855f * Rand_unk();
     }
     CharaListeners_unk* listeners = fn_8014F8F4();
     if (listeners->mEnabled != 0) {

@@ -18,37 +18,20 @@
 #include <math.h>
 #include "atn/EffectApi_unk.h"
 #include "MP/Manager2.h"
+#include "db/CharaIdTable_unk.h"
+#include "game/PlayerManager.h"
+#include "db/MapIdTable_unk.h"
+#include "macros.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" int fn_80208748(const char* name); // inferred: character type from its id string
 
 #include "math/Color4f_unk.h"
 #include "game/CharaListeners_unk.h"
 #include "gmk/GimmickEffect_unk.h"
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
+#include "game/MatColor_unk.h"
+#include "db/HairBackControl_unk.h"
+#include "gmk/GimmickSwitches_unk.h"
 // inferred: map id test of the "IF" blocks (see game/GimmickStateCommand.cpp)
-extern "C" bool fn_80216AFC(const char* id, int* type, int* map, int* point);
 // debug menu (see gmk/Cannon.cpp)
-#define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
-#define __MIN_unk(a, b) ((a) < (b) ? (a) : (b))
-
-// inferred: float color (as in game/GimmickCommon.cpp)
-struct FragileColor_unk {
-    FragileColor_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
-    GXColor ToGX() const {
-        GXColor c;
-        c.r = (unsigned char)(255.0f * r);
-        c.g = (unsigned char)(255.0f * g);
-        c.b = (unsigned char)(255.0f * b);
-        c.a = (unsigned char)(255.0f * a);
-        return c;
-    }
-    float r, g, b, a;
-};
-
 
 namespace gmk {
 
@@ -101,7 +84,7 @@ inline void FragileObject::UpdateColli_unk() {
     if (vf38() != 0) {
         fn_803ED0D4(vf38(), 1);
     }
-    atn::Matrix3x4 mtx(*(atn::Matrix3x4*)mModelBefore.mMtx.m);
+    atn::Matrix3x4 mtx(mModelBefore.mMtx);
     mColliBefore.SetMtx_unk(mtx);
     mColliAfter.SetMtx_unk(mtx);
     atn::ColliSphere::Sphere_unk sphere;
@@ -136,11 +119,6 @@ inline void UpdateGlows_unk(atn::SimpleArray<FragileGlow_unk>& glows, atn::Model
 inline void UpdateFades_unk(atn::SimpleArray<GimmickMaterialFade_unk>& fades, atn::Model* model) {
     for (unsigned int i = 0; i < fades.size(); i++) {
         fades[i].fn_803EBE74(model);
-    }
-}
-inline void UpdateSwitches_unk(atn::SimpleArray<GimmickMotionSwitch_unk>& switches, atn::Model* model) {
-    for (unsigned int i = 0; i < switches.size(); i++) {
-        switches[i].fn_803EC0F8(model);
     }
 }
 
@@ -280,7 +258,7 @@ int FragileObject::vf1C() {
 }
 
 void FragileObject::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     unsigned int fades = 0;
     unsigned int switches = 0;
@@ -368,7 +346,7 @@ inline void FragileGlow_unk::Read_unk(atn::CsvTab* csv, atn::Model* model) {
 }
 
 void FragileObject::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     const char* flag = csv.mField;
     unsigned int fade = 0;
     unsigned int sw = 0;
@@ -680,11 +658,11 @@ void FragileGlow_unk::fn_803F42C8(atn::Model* model) {
     if (nearest != 0) {
         float dist = GlowSqrt_unk(best) - GlowRadius_unk(nearest);
         if (mRange > 0.0f) {
-            t = __MIN_unk(__MAX_unk(1.0f - dist / mRange, 0.0f), 1.0f);
+            t = MIN(MAX(1.0f - dist / mRange, 0.0f), 1.0f);
         }
     }
     float a = mFrom + t * (mTo - mFrom);
-    FragileColor_unk color(mMaterial->mColor);
+    MatColor_unk color(mMaterial->mColor);
     color.a = a;
     mMaterial->mColor = color.ToGX();
     if (a < 0.99f) {

@@ -5,10 +5,7 @@
 #include "db/PlayerParam_unk.h"
 #include "atn/Memory.h"
 #include <stdlib.h>
-
-extern "C" int fn_8021AF98(int id); // inferred: skill id of a skill growth entry (db/SkillGrowth_unk)
-extern "C" HitInfo_unk* fn_8021AFF4(int id); // inferred: skill data of a skill growth entry
-
+#include "db/SkillGrowth_unk.h"
 
 // inferred: the constructor is emitted out of line (fn_80219018) for __construct_new_array
 inline PlayerParam_unk::PlayerParam_unk() : mPlayer(-1), mLevel(0) {
@@ -85,7 +82,6 @@ extern "C" void fn_80218BD4() {
     lbl_8087F518->fn_8046DD20(data);
 }
 
-extern "C" PlayerParam_unk* fn_80219160(int player, int level);
 
 // inferred: skills of a chara at its level
 extern "C" PlayerParam_unk* fn_80219074(CharaTask* chara) {

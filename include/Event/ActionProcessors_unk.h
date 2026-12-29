@@ -333,4 +333,8 @@ public:
 
 } // namespace Event
 
+// inferred: creates and deletes the action processors (Event/ActionActorBehavior.cpp)
+extern "C" void fn_8054E574();
+extern "C" void fn_8054F380();
+
 #endif

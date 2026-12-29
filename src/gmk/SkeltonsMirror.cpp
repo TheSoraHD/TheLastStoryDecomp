@@ -27,7 +27,7 @@ int SkeltonsMirror::vf1C() {
 
 void SkeltonsMirror::vf20() {
     char path[256];
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -47,7 +47,7 @@ void SkeltonsMirror::vf20() {
 }
 
 void SkeltonsMirror::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         csv.fn_8005B9CC();
     } while (csv.fn_8005BBF8() != 0);
@@ -66,7 +66,7 @@ void SkeltonsMirror::Start() {
         fn_803ED0D4(vf38(), 1);
     }
     m54 = 1;
-    mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+    mColli.SetMtx_unk(mModel.mMtx);
     mColli.mFlags &= ~1;
 }
 

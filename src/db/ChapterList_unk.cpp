@@ -5,55 +5,49 @@
 #include "atn/Memory.h"
 #include <string.h>
 #include <stdlib.h>
+#include "db/WeaponParam_unk.h"
+#include "db/PaletteTable_unk.h"
+#include "db/OptionParts_unk.h"
+#include "db/ArrowSet_unk.h"
+#include "db/CharaIdTable_unk.h"
+#include "db/CharaMotionParam_unk.h"
+#include "db/ColliAttrTable_unk.h"
+#include "db/EquipParam_unk.h"
+#include "db/GrowthParseGlobal.h"
+#include "db/HateParam_unk.h"
+#include "db/InitSetting_unk.h"
+#include "db/ItemParam_unk.h"
+#include "db/MapLink_unk.h"
+#include "db/MapIdTable_unk.h"
+#include "db/MemberList_unk.h"
+#include "db/PlayerParam_unk.h"
+#include "db/SkillParam_unk.h"
+#include "db/SkillGrowth_unk.h"
+#include "db/StrategyAiTable_unk.h"
+#include "db/TreasureBoxTable_unk.h"
+#include "db/TreasureList_unk.h"
+#include "db/TutorialTable_unk.h"
+#include "db/SpText_unk.h"
+#include "db/RandomItemTable_unk.h"
+#include "db/AiTable_unk.h"
+#include "db/BgmIdTable_unk.h"
+#include "db/CharaParam_unk.h"
+#include "db/ChaseParam_unk.h"
+#include "db/ItemRare_unk.h"
+#include "db/LevelEquipTable_unk.h"
+#include "db/MapEnvSeTable_unk.h"
+#include "db/MarketPrice_unk.h"
+#include "db/HairBackControl_unk.h"
+#include "db/PlayerPriority_unk.h"
+#include "db/ReverbPresetParam_unk.h"
+#include "db/VoiceLengthTable_unk.h"
+#include "sdk/cstdio_unk.h"
 
-extern "C" int sprintf(char* dst, const char* fmt, ...);
 
 
 // inferred: loaders of the other /boot tables (db/*_unk.cpp)
-extern "C" void fn_80204958();
-extern "C" void fn_80204E54();
-extern "C" void fn_80206F44();
-extern "C" void fn_80207310();
 extern "C" void fn_802078C4();
-extern "C" void fn_80207CC0();
 extern "C" void fn_80208144();
-extern "C" void fn_80208BE0();
-extern "C" void fn_80209300();
-extern "C" void fn_80209960();
-extern "C" void fn_8020A90C();
-extern "C" void fn_8020AFF4();
-extern "C" void fn_8020B2BC();
-extern "C" void fn_8020BB0C();
-extern "C" void fn_8020D688();
-extern "C" void fn_8020DB58();
-extern "C" void fn_8020DF88();
-extern "C" void fn_8020F84C();
-extern "C" void fn_8020FDEC();
-extern "C" void fn_80210244();
-extern "C" void fn_80210ACC();
-extern "C" void fn_802130BC();
-extern "C" void fn_8021414C();
-extern "C" void fn_802144A8();
-extern "C" void fn_802150F0();
-extern "C" void fn_80216CD0();
-extern "C" void fn_80217778();
-extern "C" void fn_802179FC();
-extern "C" void fn_80217E18();
-extern "C" void fn_802189EC();
-extern "C" void fn_80218BD4();
-extern "C" void fn_802196D0();
-extern "C" void fn_8021996C();
-extern "C" void fn_8021AAB8();
-extern "C" void fn_8021B060();
-extern "C" void fn_8021B2F8();
-extern "C" void fn_8021C3F4();
-extern "C" void fn_8021CCC4();
-extern "C" void fn_8021CF8C();
-extern "C" void fn_8021DBEC();
-extern "C" void fn_8021E0B0();
-extern "C" void fn_8021EB04();
-extern "C" void fn_8021ED08();
-extern "C" void fn_8021F100();
 extern "C" void fn_8021F47C();
 
 #include "atn/TextTable_unk.h" // inferred: table of the game texts (atn/ptr_string_base_wchar_t_0.cpp)
@@ -138,8 +132,8 @@ extern "C" void fn_8020805C(const char* id, int* type, int* map, int* point) {
 extern "C" void fn_80208144() {
     if (sEntries == 0) {
         unsigned long size;
-        void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
-        atn::Csv csv((const char*)data, size);
+        char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+        atn::Csv csv(data, size);
         for (int i = 0; i < 7; i++) {
             csv.fn_8005BBF8();
         }
@@ -172,7 +166,7 @@ extern "C" void fn_80208144() {
         sprintf(first->mName, "debug");
         first->m54 = 0x14;
         first->m58 = 0x10;
-        csv.SetData((const char*)data, size);
+        csv.SetData(data, size);
         for (int i = 0; i < 7; i++) {
             csv.fn_8005BBF8();
         }

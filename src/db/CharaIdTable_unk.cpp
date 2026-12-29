@@ -7,15 +7,11 @@
 #include "std/string_members.h"
 #include "atn/Util_unk.h"
 #include <string.h>
+#include "db/ReverbPresetParam_unk.h"
+#include "sdk/cstdio_unk.h"
 
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" wchar_t* wcsncpy(wchar_t* dst, const wchar_t* src, unsigned long n);
-extern "C" int sprintf(char* dst, const char* fmt, ...);
 extern "C" int fn_805A52F4(const char* s);    // inferred: value of a name (hash or id)
-extern "C" int fn_80219544(int member);       // inferred: character id of a party member
 
-
-// inferred: loads a whole file / releases it
 
 typedef std::basic_string<wchar_t> WString_unk;
 
@@ -98,8 +94,8 @@ extern "C" void fn_80208BE0() {
 // line. The sizes of the first loop are reused as the write positions of the second one.
 extern "C" void fn_80208BE8(const char* path) {
     unsigned long size = 0;
-    void* data = fn_8006BA8C(path, &size, 0);
-    atn::CsvU csv((const wchar_t*)data, size / 2);
+    const wchar_t* data = (const wchar_t*)fn_8006BA8C(path, &size, 0);
+    atn::CsvU csv(data, size / 2);
     char id[0x20];
     char text[0x100];
     unsigned int count = 0;
@@ -134,7 +130,7 @@ extern "C" void fn_80208BE8(const char* path) {
     }
     sEntries = new ((MemoryTag)3, "", "", 0) CharaIdEntry_unk[count];
     sCount = count;
-    csv.SetData((const wchar_t*)data, size / 2);
+    csv.SetData(data, size / 2);
     sWideTexts = new ((MemoryTag)3, "", "", 0) wchar_t[wideSize];
     sTexts = new ((MemoryTag)3, "", "", 0) char[textSize];
     wideSize = 0;

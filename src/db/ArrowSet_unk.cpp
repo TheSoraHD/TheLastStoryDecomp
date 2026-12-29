@@ -5,7 +5,6 @@
 #include "std/vector.h"
 #include "atn/Util_unk.h"
 
-
 #include "db/ArrowSet_unk.h"
 #include <stdlib.h>
 
@@ -36,13 +35,13 @@ static inline unsigned int __int_grow_unk(__int_cap_unk old, unsigned int n) {
 }
 template <>
 inline void vector<int>::__insert_realloc_unk(size_type n, const int& x) {
-    __vec_split_unk<int> buf(&this->mCap);
+    __vec_split_unk<int> buf(&mCap);
     __int_cap_unk old;
-    old.mCap = this->mCap;
-    size_type cap = __int_grow_unk(old, this->mSize + n - old.mCap);
+    old.mCap = mCap;
+    size_type cap = __int_grow_unk(old, mSize + n - old.mCap);
     buf.mData = __vec_alloc_sel_unk<int>::alloc(cap);
     buf.mCap = cap;
-    buf.mStart = this->mSize;
+    buf.mStart = mSize;
     buf.__append_copies_unk(n, x);
     __swap_out_unk(buf);
 }
@@ -62,8 +61,8 @@ static int sCount;
 extern "C" void fn_80207310() {
     if (sEntries == 0) {
         unsigned long size;
-        void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
-        atn::Csv csv((const char*)data, size);
+        char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+        atn::Csv csv(data, size);
         while (csv.fn_8005BBF8() != 0) {
             const char* field = csv.fn_8005B9CC();
             if (*field == '\0' || *field == ';') {
@@ -72,7 +71,7 @@ extern "C" void fn_80207310() {
             sCount++;
         }
         sEntries = new ((MemoryTag)3, "", "", 0) ArrowSetEntry_unk[sCount];
-        csv.SetData((const char*)data, size);
+        csv.SetData(data, size);
         int i = 0;
         while (csv.fn_8005BBF8() != 0) {
             const char* field = csv.fn_8005B9CC();

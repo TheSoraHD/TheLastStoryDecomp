@@ -15,10 +15,8 @@
 #include "macros.h"
 #include "sdk/mtx.h"
 #include <stdlib.h>
-
-
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-
+#include "game/StartMotion_unk.h"
+#include "game/PlayerManager.h"
 
 float lbl_8087DA40 = 1.5f; // inferred: side step speed at the start (.sdata, global)
 float lbl_8087DA44 = 0.5f; // inferred: side step speed at the end (.sdata, global)
@@ -26,6 +24,7 @@ float lbl_8087DA44 = 0.5f; // inferred: side step speed at the end (.sdata, glob
 #include "atn/Segment_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/CharaPos_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 // codegen: flag read through an accessor (the flag word is loaded again before it is cleared);
 // name invented
@@ -34,14 +33,6 @@ inline unsigned int GetFlag5_unk(const CharaTask* chara) {
 }
 
 
-// inferred: front direction of the character (name invented)
-static inline atn::Vector3 GetFrontDir_unk(CharaTask* chara) {
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx mtx;
-    PSMTXRotRad(mtx, 'y', chara->mRot.y);
-    PSMTXMultVec(mtx, &dir, &dir);
-    return dir;
-}
 
 static const char* const sSe[] = {"SE_BTCOM_041"};
 
@@ -242,10 +233,7 @@ int ControlPushedDown::vf0C() {
             if (AbsF_unk(a) < lim) {
                 m08 = mChara->mRot;
                 m38 = 2;
-                motion->m34C = 1;
-                motion->mTracks[0].m20 = 1.0f;
-                motion->mTracks[0].m0C = 1.0f;
-                motion->fn_80097C08(0, 0x95, 0.0f, 0, 1, 1, 0.1f);
+                StartMotion_unk(*motion, 0x95, 0, 1);
             }
         } else {
             m38 = 3;
@@ -422,7 +410,7 @@ ControlPushedAvoid::ControlPushedAvoid(Chara_unk* chara, const atn::Vector3& dir
 int ControlPushedAvoid::vf0C() {
     int ret = 0;
     float time = lbl_8087EFA8->m3A4;
-    m30 = m30 + time;
+    m30 += time;
     Motion_unk* motion = &mChara->mMotion;
     switch (m2C) {
     case 0: {
@@ -507,7 +495,7 @@ void ControlPushedAvoid::vf1C() {
 boost::function<void()> ControlPushedAvoid::vf10() const {
     if (m38) {
         ControlChaseFollow* next = new ((MemoryTag)0, "", "", 0) ControlChaseFollow(mChara);
-        return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+        return boost::bind(&CharaTask::fn_80178208, mChara, next);
     }
     return ControlBase::vf10();
 }

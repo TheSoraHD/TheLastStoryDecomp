@@ -26,6 +26,8 @@
 #include "game/GameConfig_unk.h"
 #include "atn/FileList.h"
 #include "atn/Pad_unk.h"
+#include "atn/Font_unk.h"
+#include "macros.h"
 
 // Everything below is inferred from Event::Dialog (0x802280B4..0x80229DF0); names are invented.
 
@@ -34,18 +36,6 @@
 #include "atn/Font_unk.h"
 
 // inferred: parameters of a text (fn_800DAB68)
-struct DialogColor_unk {
-    DialogColor_unk(unsigned int color) {
-        r = (1.0f / 255.0f) * (float)((color >> 16) & 0xFF);
-        g = (1.0f / 255.0f) * (float)((color >> 8) & 0xFF);
-        b = (1.0f / 255.0f) * (float)(color & 0xFF);
-        a = (1.0f / 255.0f) * (float)(color >> 24);
-    }
-    float r, g, b, a;
-};
-struct DialogColor4_unk {
-    float r, g, b, a;
-};
 struct DialogText_unk {
     DialogText_unk() {}
     int mSlot;
@@ -55,13 +45,14 @@ struct DialogText_unk {
     int mAlign;
     int mKind;
     int m24;
-    DialogColor4_unk mColor;
+    ColorF_unk mColor;
     float mSize;
     float m3C;
     int m40;
 };
 
 #include "atn/PostFxManager.h"
+#include "atn/ColorF_unk.h"
 
 // inferred: fog and bloom targets of the dialog (.sdata of this unit, values of the original; the zero stays in
 // .sdata with explicit_zero_data)
@@ -78,11 +69,6 @@ extern "C" float lbl_8087DBD0 = 0.0f;
 extern "C" float lbl_8087DBD4 = 0.3f;
 extern "C" wchar_t lbl_8087DBD8[2] = L"\x3000"; // inferred: one ideographic space
 
-// inferred: pad and font, as declared by the menus of MP/D2AMpMenu_unk.h
-struct Pad_unk;
-namespace atn {
-class Font_unk;
-}
 
 
 namespace Event {
@@ -327,11 +313,7 @@ void Dialog::fn_80228CA0(int slot, const wchar_t* text, int align, int size, int
         break;
     }
     param.m24 = 1;
-    DialogColor_unk c(color);
-    param.mColor.r = c.r;
-    param.mColor.g = c.g;
-    param.mColor.b = c.b;
-    param.mColor.a = c.a;
+    param.mColor = ColorF_unk(color);
     param.mSize = fontSize;
     param.m3C = f2;
     param.m40 = offset;
@@ -508,7 +490,6 @@ int Dialog::vf0C() {
     return 1;
 }
 
-#define DIALOG_MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
 
 // inferred: a + t * (b - a) with the target by reference (name invented)
 static inline float LerpF_unk(float a, const float& b, float t) {
@@ -553,7 +534,7 @@ void Dialog::fn_802297AC() {
         lbl_8087F0A8->mInput.fn_80122330(0);
     }
     if (m150 >= 0 && ++m150 <= 30) {
-        float t = DIALOG_MIN_UNK(1.0f, m150 / 30.0f);
+        float t = MIN(1.0f, m150 / 30.0f);
         FadeFog_unk(mFog, t);
         ColorMatrixParam_unk bloom = Render_unk()->m324;
         bloom.mEnabled = 1;
@@ -567,7 +548,7 @@ void Dialog::vf14() {
     if (m150 >= 0) {
         float w = lbl_8087EEE0->mWidth;
         float h = lbl_8087EEE0->mHeight;
-        float t = DIALOG_MIN_UNK(1.0f, m150 / 30.0f);
+        float t = MIN(1.0f, m150 / 30.0f);
         atn::Color c(0.0f, 0.0f, 0.0f, 0.75f * t);
         lbl_8087EEB0->fn_8005E7F4(c.ToU32(), 0, &m120, 0.0f, h - 256.0f, 100.0f, w, 256.0f, 0.0f, 0.0f, 1.0f, 1.0f);
     }

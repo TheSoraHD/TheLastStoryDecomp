@@ -11,15 +11,14 @@
 #include "game/GameTask.h"
 #include "math/VecAssign_unk.h"
 #include "atn/EffectApi_unk.h"
+#include "game/PlayerManager.h"
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-// inferred: next character of the player list (0x14AC)
 
 #include "math/Color4f_unk.h"
 
-// inferred: finds the place where `chara` stands in the route tables
 
 #include "game/GameUI.h"
+#include "chr/ControlHelpers_unk.h"
 
 
 // inferred: plays an effect at the gimmick (name invented)
@@ -37,8 +36,6 @@ inline void PlayEfp2_unk(GimmickCommon* owner, atn::EfpFile* efp, int arg) {
     lbl_8087F3C0->mSystem.mLayer = 0;
 }
 
-// inferred: names invented
-static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }
 // inferred: direction behind a rotation around y (name invented)
 inline atn::Vector3 Back_unk(CharaTask* chara) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
@@ -179,7 +176,7 @@ int LottaSummon::vf1C() {
 }
 
 void LottaSummon::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     int count = 1;
     do {
         const char* field = csv.fn_8005B9CC();

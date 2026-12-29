@@ -13,8 +13,8 @@
 
 #include "math/Color4f_unk.h"
 #include "atn/EffectApi_unk.h"
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 #include "game/GameUI.h"
+#include "game/PlayerManager.h"
 
 namespace gmk {
 
@@ -40,7 +40,7 @@ int AttractHatePoint::vf1C() {
 }
 
 void AttractHatePoint::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {

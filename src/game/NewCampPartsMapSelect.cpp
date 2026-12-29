@@ -97,7 +97,6 @@ inline void SetEntryScale_unk(NewCampPartsEntry_unk* entry, float scale) {
 #include "db/MapLink_unk.h" // fn_80216544: route data of the map table
 extern "C" int fn_80216988();                // inferred: number of routes of the table
 extern "C" int fn_80216954(int index);       // inferred: id of a route
-extern "C" const char* fn_80216700(int id, int chapter, int flag); // inferred: state of the route
 // inferred: the camp maps of Lazulis (the map select opens there with route 201); name invented
 static inline int IsCastleCamp_unk(int type, int id) {
     int ret;
@@ -1290,10 +1289,10 @@ void NewCampPartsMapSelect::fn_80520B04() {
     for (int i = 0; i < fn_80216988(); i++) {
         int id = fn_80216954(i);
         MapLinkJump_unk* data = fn_80216544(id, chapter, flag);
-        const char* text = fn_80216700(id, chapter, flag);
-        if (id > 0 && data != 0 && text != 0) {
-            state = *text;
-            if (*text != 0 && id < 500) {
+        MapLinkDisp_unk* disp = fn_80216700(id, chapter, flag);
+        if (id > 0 && data != 0 && disp != 0) {
+            state = disp->mKind;
+            if (disp->mKind != 0 && id < 500) {
                 MapSelectPoint_unk* point = FindPoint_unk(id);
                 if (state == 2 && lbl_8087F430 != 0) {
                     if (lbl_8087F430->fn_80375184() != 0 || lbl_8087F430->m54E4 == 3 ||

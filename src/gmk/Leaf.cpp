@@ -15,9 +15,9 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/PlayerManager.h"
+#include "math/TrigF_unk.h"
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;      // inferred: player manager
-// inferred: debug menu
 
 // inferred: debug switches (names invented)
 static int sUpdate = 1;
@@ -25,12 +25,6 @@ static unsigned int sBlow = 1;
 
 // inferred: random value in [0, 1] and float trigonometry (names invented)
 #define Rand01_unk() ((float)(rand() % 1001) / 1000.0f)
-static inline float Sin_unk(float x) {
-    return sin(x);
-}
-static inline float Cos_unk(float x) {
-    return cos(x);
-}
 
 // inferred: rotation matrix z * y * x from euler angles (as in game/MapPartsModel.cpp; names invented)
 static inline atn::Matrix3x4& __MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
@@ -185,7 +179,7 @@ void Leaf::fn_80400D08() {
     __MtxRotateZYX_unk(mtx, m78);
     PSMTXMultVec(mtx.m, &mWindDir, &mWindDir);
     for (i = 0; i < mNumLeaf; i++) {
-        float angle = 0.017453292f * (float)(rand() % 361);
+        float angle = atn::DegToRad_unk(rand() % 361);
         atn::Vector3 pos(Cos_unk(angle) * (mSize * Rand01_unk()),
                          (float)(rand() % (int)mSize) - mSize / 2.0f,
                          Sin_unk(angle) * (mSize * Rand01_unk()));
@@ -198,7 +192,7 @@ void Leaf::fn_80400D08() {
     }
     if (mType != 2) {
         for (i = 0; i < mNumLeaf; i++) {
-            float angle = 0.017453292f * (float)(rand() % 361);
+            float angle = atn::DegToRad_unk(rand() % 361);
             mLeaves[i].mPos.x = Cos_unk(angle) * (mSize * Rand01_unk()) + mWindDir.x * (mFlowLength * Rand01_unk());
             mLeaves[i].mPos.y = mWindDir.y * (mFlowLength * Rand01_unk());
             mLeaves[i].mPos.z = Sin_unk(angle) * (mSize * Rand01_unk()) + mWindDir.z * (mFlowLength * Rand01_unk());
@@ -210,7 +204,7 @@ void Leaf::fn_80400D08() {
 void Leaf::vf20() {
     int i;
     char name[256];
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     memset(name, 0, sizeof(name));
     do {
         const char* field = csv.fn_8005B9CC();
@@ -229,7 +223,7 @@ void Leaf::vf20() {
             }
             mFlowLength = fn_800DC288(csv.fn_8005B9CC());
             mSize = fn_800DC288(csv.fn_8005B9CC());
-            mSize = mSize > 0.1f ? mSize : 0.1f;
+            mSize = MAX(mSize, 0.1f);
         }
     } while (csv.fn_8005BBF8() != 0);
     mLeaves.Resize_unk(mNumLeaf, 0);
@@ -248,7 +242,7 @@ void Leaf::fn_8040161C() {
         mLeaves[i].mPos += mWindDir * speed;
         atn::Vector3 d = m6C - (m6C + mLeaves[i].mPos);
         if (d.LengthSq_unk() > mFlowLength * mFlowLength) {
-            float angle = 0.017453292f * (float)(rand() % 361);
+            float angle = atn::DegToRad_unk(rand() % 361);
             mLeaves[i].mPos.x = Cos_unk(angle) * (mSize * Rand01_unk());
             mLeaves[i].mPos.y = mSize * Rand01_unk();
             mLeaves[i].mPos.z = Sin_unk(angle) * (mSize * Rand01_unk());

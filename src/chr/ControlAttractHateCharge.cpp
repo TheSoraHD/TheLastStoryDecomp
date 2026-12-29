@@ -11,16 +11,13 @@
 #include "game/GimmickManager.h"
 #include "game/BattleTask.h"
 #include "MP/Manager2.h"
+#include "game/StartMotion_unk.h"
+#include "sdk/cstdio_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // inferred: RGBA colour (names invented)
 typedef EffectColor_unk Color4f_unk;
 #include "game/VoiceEntry_unk.h"
-// inferred: party manager (as in game/CharaTask.cpp)
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
 
 // inferred: sound effects of chr::ControlAttractHateCharge (start and end)
 static const char* const sSe[] = {"SE_BTCOM_026", "SE_BTCOM_040"};
@@ -31,10 +28,7 @@ ControlAttractHateCharge::ControlAttractHateCharge(Chara_unk* chara) : ControlBa
     chara->m560 = 0x2E;
     Motion_unk* motion = &mChara->mMotion;
     mChara->fn_8015495C(0, 1, 1, 1);
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->mTracks[0].m0C = 1.0f;
-    motion->fn_80097C08(0, 0x173, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(*motion, 0x173, 0, 0);
     mTime = motion->fn_80097D7C(0);
     fn_800C344C(sSe[0], &mChara->mPos, 0, -1, 1.0f);
     mChara->fn_801446F0();
@@ -97,10 +91,7 @@ ControlOverdrive::ControlOverdrive(Chara_unk* chara, int skill)
     : ControlBase(chara), mSkill(skill), mFired(0), mEffectDone(0) {
     chara->m560 = 0x84;
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->mTracks[0].m0C = 1.0f;
-    motion->fn_80097C08(0, 0x17C, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(*motion, 0x17C, 0, 0);
     mChara->fn_801446F0();
     mChara->fn_8015495C(0, 1, 1, 1);
     mChara->mFlag5 = 0;
@@ -113,9 +104,9 @@ ControlOverdrive::ControlOverdrive(Chara_unk* chara, int skill)
             lbl_8087F048->fn_801070C8(hit->mB0, 0, 0, &mChara->mMotion, &lbl_807C7030, &lbl_807C7030, &color, 1.0f);
         }
     }
-    if (mChara->m7C != 0 && ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(0x24) != 0) {
+    if (mChara->m7C != 0 && mChara->m7C->fn_8021FD7C(0x24) != 0) {
         char buf[0x100];
-        sprintf(buf, "%s", ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(0x24));
+        sprintf(buf, "%s", mChara->m7C->fn_8021FD7C(0x24));
         buf[strlen(buf) - 1] = 0;
         fn_800C31F4(buf, 0, -1, 1.0f);
     }

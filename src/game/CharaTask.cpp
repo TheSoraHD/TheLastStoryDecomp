@@ -1572,7 +1572,7 @@ int CharaTask::fn_8013A4E8(float* a, atn::Vector3* rot, float* b) {
                 if (data != 0 && (int)data->m02 == 4) {
                     mC58.m10C = this;
                 }
-                atn::Vector3 pos(chr::lbl_807C7030);
+                atn::Vector3 pos(lbl_807C7030);
                 if (mC58.m10C != 0) {
                     pos = *mC58.m10C->fn_8013C38C();
                 }
@@ -4159,13 +4159,13 @@ void CharaTask::fn_80145334() {
         chr::CharaEquip_unk* coat = m680[0];
         if (coat != 0 && __Series_unk(coat->m004) == 46) {
             if (m648 != 0 || m55C == 8) {
-                mMotion.fn_80093F1C("leftcoat1", chr::lbl_807C7030, chr::lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f),
+                mMotion.fn_80093F1C("leftcoat1", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f),
                                     8);
-                mMotion.fn_80093F1C("leftcoat2", chr::lbl_807C7030, chr::lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f),
+                mMotion.fn_80093F1C("leftcoat2", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f),
                                     8);
-                mMotion.fn_80093F1C("rightcoat1", chr::lbl_807C7030, chr::lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f),
+                mMotion.fn_80093F1C("rightcoat1", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f),
                                     8);
-                mMotion.fn_80093F1C("rightcoat2", chr::lbl_807C7030, chr::lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f),
+                mMotion.fn_80093F1C("rightcoat2", lbl_807C7030, lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f),
                                     8);
             } else {
                 mMotion.fn_80094778("leftcoat1");
@@ -8601,7 +8601,7 @@ void CharaTask::fn_8016034C() {
     mFlagB8 = 0;
     mFB8 = 0.0f;
     mFBC = 0.0f;
-    vf8C(chr::lbl_807C7030);
+    vf8C(lbl_807C7030);
 }
 
 void CharaTask::fn_801603CC(int b, float f) {
@@ -10397,7 +10397,7 @@ void CharaTask::fn_80175B18(float distSq) {
     }
     CharaTask* target = mFC4 != 0 ? (CharaTask*)mFC4 : mFC0;
     if (mType == 0 && target != 0 && target->GetModel_unk()->GetNodeMtx_unk("neck") != 0) {
-        mLook.fn_80129978(&target->mMotion, "neck", chr::lbl_807C7030, 0.3f);
+        mLook.fn_80129978(&target->mMotion, "neck", lbl_807C7030, 0.3f);
         return;
     }
     if (m139C != 0) {
@@ -10441,7 +10441,7 @@ void CharaTask::fn_80175B18(float distSq) {
             }
         }
         if (best < 900.0f) {
-            mLook.fn_80129978(&target->mMotion, "neck", chr::lbl_807C7030, 0.3f);
+            mLook.fn_80129978(&target->mMotion, "neck", lbl_807C7030, 0.3f);
             return;
         }
     }
@@ -10505,7 +10505,7 @@ void CharaTask::fn_80175B18(float distSq) {
                 }
                 if (mode != 1) {
                     if (mode >= 2) {
-                        mLook.fn_80129978(&player->mMotion, "neck", chr::lbl_807C7030, 0.3f);
+                        mLook.fn_80129978(&player->mMotion, "neck", lbl_807C7030, 0.3f);
                         found = 1;
                     } else {
                         atn::Vector3 head = GetNodePos_unk(&mMotion, m520);

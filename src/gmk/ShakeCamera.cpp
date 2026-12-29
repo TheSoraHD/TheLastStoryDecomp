@@ -6,7 +6,7 @@
 #include "game/GameTask.h"
 #include <stdlib.h>
 #include <math.h>
-
+#include "gmk/GimmickMath_unk.h"
 
 // inferred: starts a shake of the field camera (GameCamera::mShake, name invented); the frame keeps its parity
 static inline void Shake_unk(GameTask* task, int frame, float x, float y) {
@@ -21,13 +21,9 @@ static inline void Shake_unk(GameTask* task, int frame, float x, float y) {
 inline float SqrtF_unk(float x) {
     return (float)sqrt(x);
 }
-// inferred: random float in [0, 1] (name invented)
-static inline float Rand01_unk() {
-    return (float)(rand() % 1001) / 1000.0f;
-}
 // inferred: random float between min and max (name invented)
 static inline float RandRange_unk(float min, float max) {
-    return min + (max - min) * Rand01_unk();
+    return min + (max - min) * Rand_unk();
 }
 
 namespace gmk {
@@ -80,7 +76,7 @@ void ShakeCamera::vf10() {
                                    : 1.5f;
                 atn::SoundRef sound = fn_800C31F4("SE_DGCOM_008", 0, -1, volume);
                 atn::SoundManager* cfg = lbl_8087EFE8;
-                sound.fn_800CB688(1.0f + (cfg->mRandomPitch * ((float)(rand() % 1001) / 1000.0f) - 0.5f * cfg->mRandomPitch), 0);
+                sound.fn_800CB688(1.0f + (cfg->mRandomPitch * (rand() % 1001 / 1000.0f) - 0.5f * cfg->mRandomPitch), 0);
             }
         }
     }

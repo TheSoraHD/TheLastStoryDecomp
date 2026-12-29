@@ -11,7 +11,7 @@
 #include "math/Vec.h"
 #include "atn/Model_unk.h"
 #include "atn/SoundRef.h"
-
+#include "MP/SessionRef_unk.h"
 
 // inferred: the character of a player slot as this file sees it (PPPlayer_unk::mRef.mChara; with the
 // CharaTask of game/CharaTask.h its inline vf58 would be emitted here, which the original does not have)
@@ -43,15 +43,7 @@ struct MpChara_unk {
     atn::Model mModel; // 0xB0: inferred: model (its node matrices at 0xEC)
 };
 
-// inferred: information of the player `i` of the network manager (lbl_8087F628; name invented)
-inline atn::net::NetPlayerInfo_unk* GetInfo_unk(atn::net::Manager* mgr, int i) {
-    return &mgr->mPlayers[i];
-}
-
-
-
 namespace MP {
-
 
 D2AMpMenuCockpit* D2AMpMenuCockpit::sInstance;
 // inferred: message ids of fn_804B67E4
@@ -104,7 +96,6 @@ int D2AMpMenuCockpit::vf0C() {
     }
     return 0;
 }
-
 
 void D2AMpMenuCockpit::fn_804B50C0(int state) {
     if (m9C != state && state >= 0) {
@@ -228,9 +219,6 @@ void D2AMpMenuCockpit::vf14() {
 // the loops, not in an inline (the vector temporaries keep the order of the original); the mode is
 // read before the team (register order of the two loads).
 // The on-screen test is written in each if (an inline bool function leaves its result in a register).
-// codegen: typed reference to the session (the original reloads lbl_8087F610 at the top of the player loop
-// body; as SessionRef_unk of MP/D2AMpMenuLobby.cpp)
-static inline MP::Manager2*& SessionRef_unk() { return *(MP::Manager2**)&lbl_8087F610; }
 
 void D2AMpMenuCockpit::fn_804B5B10() {
     if (lbl_8087F610->fn_804EB870() == 0) {
@@ -244,7 +232,7 @@ void D2AMpMenuCockpit::fn_804B5B10() {
         PPRanking_unk* ranking = &session->m2B80.m08;
         PPPlayer_unk* prev = 0;
         int rank = 1;
-        for (unsigned int i = 0; i < ranking->mSize; i++) {
+        for (unsigned int i = 0; i < ranking->size(); i++) {
             PPPlayer_unk* player = &ranking->mData[i];
             if (player->mRef.mChara == 0) {
                 continue;
@@ -280,7 +268,7 @@ void D2AMpMenuCockpit::fn_804B5B10() {
     if (lbl_8087F610->mMode == 1) {
         for (int i = 0; i < (int)lbl_8087F610->mPlayers.size(); i++) {
             PPPlayer_unk* player = SessionRef_unk()->GetPlayer_unk(i);
-            atn::net::NetPlayerInfo_unk* info = GetInfo_unk(lbl_8087F628, i);
+            atn::net::NetPlayerInfo_unk* info = &lbl_8087F628->mPlayers[i];
             if (info != 0 && player != 0 && team == player->mFlags.m22) {
                 float (*mtx)[4] = ((MpChara_unk*)player->mRef.mChara)->mModel.GetNodeMtx_unk("neck");
                 atn::Vector3 pos = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() + atn::Vector3(0.0f, 3.0f, 0.0f)

@@ -1,3 +1,4 @@
+#include "db/RandomItemTable_unk.h"
 #include "std/msl_size.h"
 #include "gmk/WindyItem.h"
 #include "atn/SoundRef.h"
@@ -21,15 +22,13 @@
 #include <stdlib.h>
 #include "gmk/ItemPickup_unk.h"
 #include "atn/EffectApi_unk.h"
+#include "db/TreasureBoxTable_unk.h"
+#include "db/ItemParam_unk.h"
+#include "game/PlayerManager.h"
+#include "gmk/ItemSlotAnime.h"
+#include "db/MapIdTable_unk.h"
+#include "gmk/GimmickMath_unk.h"
 
-extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
-extern "C" int fn_80450B60(int item);
-extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data
-extern "C" bool fn_80216AFC(const char* name, int* type, int* map, int* point); // inferred: parses a map id
-struct WindTable_unk; // db/RandomItemTable_unk.cpp: a "begin,Wind" block of random_item_table.csv
-extern "C" WindTable_unk* fn_8021D990(int level); // inferred: random table of the wind items
-extern "C" bool fn_8021D9D4(WindTable_unk* table, int* item, char* name, int index); // inferred: random item
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 extern "C" {
 // inferred: names of the sound effects of the wind (.rodata of this unit)
@@ -155,7 +154,7 @@ static inline void UpdateSlots_unk(WindyItem* self) {
 }
 inline int CanSee_unk(const atn::Vector3& eye, const atn::Sphere& sphere) {
     Segment_unk line;
-    VecPut_unk(line.mStart, eye);
+    line.mStart = eye;
     line.mEnd = sphere.mCenter;
     atn::Vector3 d = line.mEnd - line.mStart;
     float radius = sphere.mRadius;
@@ -195,7 +194,7 @@ void WindyItem::vf10() {
     mArea = 0;
     atn::Sphere sphere;
     atn::Vector3& center = sphere.mCenter;
-    CharaTask* player = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
+    CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
     if (player != 0) {
         center = player->m614;
         sphere.mRadius = player->m620;
@@ -227,7 +226,7 @@ void WindyItem::vf10() {
         }
     }
     UpdateSlots_unk(this);
-    player = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
+    player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
     GameTask* field = lbl_8087F430;
     if (field != 0 && player != 0 && IsLook2_unk(field->mCamera.m7FC)) {
         float range = 600.0f;
@@ -398,7 +397,7 @@ int WindyItem::vf1C() {
 }
 
 void WindyItem::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -409,7 +408,7 @@ void WindyItem::vf20() {
             area.mPos.x = fn_800DC288(csv.fn_8005B9CC());
             area.mPos.y = fn_800DC288(csv.fn_8005B9CC());
             area.mPos.z = fn_800DC288(csv.fn_8005B9CC());
-            area.mRotY = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+            area.mRotY = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
             area.mSizeX = fn_800DC288(csv.fn_8005B9CC());
             area.mSizeY = fn_800DC288(csv.fn_8005B9CC());
             area.mSizeZ = fn_800DC288(csv.fn_8005B9CC());
@@ -454,7 +453,7 @@ void gmk::WindyItem::fn_804392C0() {
     if (lbl_8087F3C0 != 0) {
         atn::Sphere sphere;
         atn::Vector3& center = sphere.mCenter;
-        CharaTask* player = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
+        CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
         if (player != 0) {
             center = player->m614;
             sphere.mRadius = player->m620;
@@ -565,7 +564,7 @@ void gmk::WindyItem::fn_80439574(WindySlot_unk* slot) {
     slot->mState = 1;
     slot->m184 = mArea;
     slot->mPath.m58 = rand() % 5 * 30 - 75;
-    CharaTask* player = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
+    CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
     atn::Vector3 eye;
     if (player != 0) {
         eye = player->mPos;
@@ -581,7 +580,7 @@ void gmk::WindyItem::fn_80439574(WindySlot_unk* slot) {
     atn::Vector3 pts[12];
     for (int i = 0; i < n; i++) {
         pts[i] = base + mArea->mDir * (1000.0f / n) * i;
-        atn::Vector3 v(sx * (rand() % 1001 / 1000.0f) - 0.5f * sx, sy * (rand() % 1001 / 1000.0f) + 5.0f, 0.0f);
+        atn::Vector3 v(sx * Rand_unk() - 0.5f * sx, sy * Rand_unk() + 5.0f, 0.0f);
         PSMTXMultVec(rot, &v, &v);
         pts[i] += v;
     }
@@ -615,7 +614,7 @@ void gmk::WindyItem::fn_8043A08C(WindySlot_unk* slot) {
             slot->mPath.m58 = 0;
             if (lbl_8087F3C0 != 0) {
                 fn_80232B7C(slot, 0);
-                lbl_8087F3C0->fn_8023A680(&mEff, -1, 5, (atn::Model*)&slot->mMtx, 0, 0, 0, 0, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A680(&mEff, -1, 5, &slot->mMtx, 0, 0, 0, 0, -1, 1, 1.0f);
             }
         }
         break;
@@ -677,20 +676,20 @@ inline int SeeFrom_unk(const atn::Vector3& eye, const atn::Vector3& center, floa
 // unknown)
 // inferred: const: the loads of the position and of mEF4 do not depend on the stores to the ray (order at 0x8043A5F8)
 int gmk::WindyItem::fn_8043A530() const {
-    if (this->mActive <= 0 || this->mGust <= 0) {
+    if (mActive <= 0 || mGust <= 0) {
         return 0;
     }
-    CharaTask* player = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
+    CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
     if (player == 0) {
         return 0;
     }
     atn::Vector3 eye = player->fn_801781B0();
     int count = 0;
     for (int i = 0; i < 8; i++) {
-        const gmk::WindySlot_unk& slot = this->mSlots[i];
+        const gmk::WindySlot_unk& slot = mSlots[i];
         if ((slot.mState == 1 && slot.mPath.m58 < 90) || slot.mState == 2) {
             atn::Vector3 pos(slot.mMtx.m[0][3], slot.mMtx.m[1][3], slot.mMtx.m[2][3]);
-            if (SeeFrom_unk(eye, pos, this->mEF4)) {
+            if (SeeFrom_unk(eye, pos, mEF4)) {
                 count++;
             }
         }

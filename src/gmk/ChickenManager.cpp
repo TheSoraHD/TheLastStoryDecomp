@@ -11,16 +11,13 @@
 #include "sdk/mtx.h"
 #include <stdlib.h>
 #include <math.h>
-
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
+#include "game/PlayerManager.h"
+#include "db/HairBackControl_unk.h"
 
 // inferred: sound effects (calm and scared flock)
 static const char* const sSe[] = {"SE_TWGIM_007", "SE_TWGIM_008"};
 
-
 static const double sAngle_unk = 0.7853981852531433; // inferred: 45 degrees (float precision)
-
 
 namespace gmk {
 
@@ -102,8 +99,8 @@ void Chicken_unk::fn_8040BC38() {
     float r = (float)sqrt(mRadius * mRadius / 2.0f);
     mPos.x = mCenter.x + (2.0f * r * ((float)(rand() % 1001) / 1000.0f) - r);
     mPos.y = mCenter.y;
-    mPos.z = mCenter.z + (2.0f * r * ((float)(rand() % 1001) / 1000.0f) - r);
-    m3E0.y = 0.017453292f * (float)(rand() % 360);
+    mPos.z = mCenter.z + (2.0f * r * Rand_unk() - r);
+    m3E0.y = atn::DegToRad_unk(rand() % 360);
     m3EC.x = (float)sin(m3E0.y);
     m3EC.z = (float)cos(-m3E0.y);
     m3EC.Normalize_unk();
@@ -130,7 +127,7 @@ void Chicken_unk::fn_8040BE88() {
         mModel.mTracks[0].m0C = 0.6f;
         m430 = 1;
     }
-    fn_8040CD2C((CharaTask*)lbl_8087F8A0->mHead);
+    fn_8040CD2C(lbl_8087F8A0->mHead);
     if (m41C == 0) {
         m430 = 0;
         if (rand() % 2 == 0) {
@@ -146,8 +143,8 @@ void Chicken_unk::fn_8040BE88() {
         } else {
             m41C = rand() % 60 + 30;
         }
-        float d = 0.017453292f * (float)(rand() % 10 - 5);
-        m3E0.y = m3E0.y + d;
+        float d = atn::DegToRad_unk(rand() % 10 - 5);
+        m3E0.y += d;
         m3EC.x = (float)sin(m3E0.y);
         m3EC.z = (float)cos(-m3E0.y);
     }
@@ -161,11 +158,11 @@ void Chicken_unk::fn_8040C058() {
     m3F8 = mPos;
     if (Dist_unk(next, mCenter) > mRadius) {
         if (m420 == 1) {
-            float d = 0.017453292f * (-1.0f * (float)(rand() % 5));
-            m3E0.y = m3E0.y + d;
+            float d = atn::DegToRad_unk(-1.0f * (float)(rand() % 5));
+            m3E0.y += d;
         } else {
-            float d = 0.017453292f * (float)(rand() % 5);
-            m3E0.y = m3E0.y + d;
+            float d = atn::DegToRad_unk(rand() % 5);
+            m3E0.y += d;
         }
         m3EC.x = (float)sin(m3E0.y);
         m3EC.z = (float)cos(-m3E0.y);
@@ -181,16 +178,16 @@ void Chicken_unk::fn_8040C058() {
         float dot = m3EC.x * n.x + m3EC.z * n.z;
         if (dot > (float)cos(sAngle_unk)) {
             if (m420 == 1) {
-                float d = 0.017453292f * (-1.0f * (float)(rand() % 5));
-            m3E0.y = m3E0.y + d;
+                float d = atn::DegToRad_unk(-1.0f * (float)(rand() % 5));
+            m3E0.y += d;
             } else {
-                float d = 0.017453292f * (float)(rand() % 5);
-            m3E0.y = m3E0.y + d;
+                float d = atn::DegToRad_unk(rand() % 5);
+            m3E0.y += d;
             }
             mPos = m3F8;
         }
     }
-    fn_8040CD2C((CharaTask*)lbl_8087F8A0->mHead);
+    fn_8040CD2C(lbl_8087F8A0->mHead);
     if (m41C == 0) {
         m430 = 0;
         if (rand() % 2 == 0) {
@@ -202,11 +199,11 @@ void Chicken_unk::fn_8040C058() {
             m41C = rand() % 60 + 30;
         }
         if (m420 == 1) {
-            float d = 0.017453292f * (float)(rand() % 15 - 15);
-            m3E0.y = m3E0.y + d;
+            float d = atn::DegToRad_unk(rand() % 15 - 15);
+            m3E0.y += d;
         } else {
-            float d = 0.017453292f * (float)(rand() % 15);
-            m3E0.y = m3E0.y + d;
+            float d = atn::DegToRad_unk(rand() % 15);
+            m3E0.y += d;
         }
         m3EC.x = (float)sin(m3E0.y);
         m3EC.z = (float)cos(-m3E0.y);
@@ -221,11 +218,11 @@ void Chicken_unk::fn_8040C610() {
     m3F8 = mPos;
     if (Dist_unk(next, mCenter) > mRadius) {
         if (m420 == 1) {
-            float d = 0.017453292f * (-1.0f * (float)(rand() % 5));
-            m3E0.y = m3E0.y + d;
+            float d = atn::DegToRad_unk(-1.0f * (float)(rand() % 5));
+            m3E0.y += d;
         } else {
-            float d = 0.017453292f * (float)(rand() % 5);
-            m3E0.y = m3E0.y + d;
+            float d = atn::DegToRad_unk(rand() % 5);
+            m3E0.y += d;
         }
         m3EC.x = (float)sin(m3E0.y);
         m3EC.z = (float)cos(-m3E0.y);
@@ -241,16 +238,16 @@ void Chicken_unk::fn_8040C610() {
         float dot = m3EC.x * n.x + m3EC.z * n.z;
         if (dot > (float)cos(sAngle_unk)) {
             if (m420 == 1) {
-                float d = 0.017453292f * (-1.0f * (float)(rand() % 5));
-            m3E0.y = m3E0.y + d;
+                float d = atn::DegToRad_unk(-1.0f * (float)(rand() % 5));
+            m3E0.y += d;
             } else {
-                float d = 0.017453292f * (float)(rand() % 5);
-            m3E0.y = m3E0.y + d;
+                float d = atn::DegToRad_unk(rand() % 5);
+            m3E0.y += d;
             }
             mPos = m3F8;
         }
     }
-    CharaTask* player = (CharaTask*)lbl_8087F8A0->mHead;
+    CharaTask* player = lbl_8087F8A0->mHead;
     fn_8040CD2C(player);
     atn::Vector3 dp = player->mPos - mPos;
     dp.y = 0.0f;
@@ -258,11 +255,11 @@ void Chicken_unk::fn_8040C610() {
     float dot2 = m3EC.x * dp.x + m3EC.z * dp.z;
     if (dot2 > (float)cos(sAngle_unk)) {
         if (m420 == 1) {
-            float d = 0.017453292f * (-1.0f * (float)(rand() % 10));
-            m3E0.y = m3E0.y + d;
+            float d = atn::DegToRad_unk(-1.0f * (float)(rand() % 10));
+            m3E0.y += d;
         } else {
-            float d = 0.017453292f * (float)(rand() % 10);
-            m3E0.y = m3E0.y + d;
+            float d = atn::DegToRad_unk(rand() % 10);
+            m3E0.y += d;
         }
         mPos = m3F8;
     }
@@ -285,11 +282,11 @@ void Chicken_unk::fn_8040C610() {
             }
         }
         if (m420 == 1) {
-            float d = 0.017453292f * (float)(rand() % 15 - 15);
-            m3E0.y = m3E0.y + d;
+            float d = atn::DegToRad_unk(rand() % 15 - 15);
+            m3E0.y += d;
         } else {
-            float d = 0.017453292f * (float)(rand() % 15);
-            m3E0.y = m3E0.y + d;
+            float d = atn::DegToRad_unk(rand() % 15);
+            m3E0.y += d;
         }
         m3EC.x = (float)sin(m3E0.y);
         m3EC.z = (float)cos(-m3E0.y);
@@ -306,11 +303,11 @@ void Chicken_unk::fn_8040CD2C(CharaTask* player) {
         m414 = 1.0f;
         mState = 4;
         if (m420 == 1) {
-            float a = 0.017453292f * (-1.0f * (float)(rand() % 10));
-            m3E0.y = m3E0.y + a;
+            float a = atn::DegToRad_unk(-1.0f * (float)(rand() % 10));
+            m3E0.y += a;
         } else {
-            float a = 0.017453292f * (float)(rand() % 10);
-            m3E0.y = m3E0.y + a;
+            float a = atn::DegToRad_unk(rand() % 10);
+            m3E0.y += a;
         }
         m3EC.x = (float)sin(m3E0.y);
         m3EC.z = (float)cos(-m3E0.y);
@@ -341,7 +338,6 @@ void Chicken_unk::fn_8040CD2C(CharaTask* player) {
         m42C++;
     }
 }
-
 
 GimmickCommon* ChickenManager::fn_8040D1D0(atn::Task* parent, GimmickDesc_unk* desc) {
     if (parent != 0) {
@@ -391,9 +387,9 @@ int ChickenManager::vf0C() {
         if (!mLoaded) {
             for (int i = 0; i < mCount; i++) {
                 mChickens[i].mOwner = this;
-                (&mChickens[i].mModel)->fn_8008AD4C(mModelName, 0);
+                mChickens[i].mModel.fn_8008AD4C(mModelName, 0);
                 for (int j = 0; j < 3; j++) {
-                    (&mChickens[i].mModel)->fn_80097A88(mMotionId[j], mMotionName[j]);
+                    mChickens[i].mModel.fn_80097A88(mMotionId[j], mMotionName[j]);
                 }
                 mChickens[i].SetArea_unk(mCenter, mRadius);
             }
@@ -469,7 +465,7 @@ void ChickenManager::vf10() {
         }
         mState = 0;
     }
-    float dist = (((CharaTask*)lbl_8087F8A0->mHead)->mPos - mCenter).Length_unk();
+    float dist = (lbl_8087F8A0->mHead->mPos - mCenter).Length_unk();
     switch (mState) {
     case 0:
         if (dist > 300.0f) {
@@ -497,7 +493,7 @@ void ChickenManager::vf14() {
 }
 
 void ChickenManager::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     int n = 0;
     do {
         const char* field = csv.fn_8005B9CC();

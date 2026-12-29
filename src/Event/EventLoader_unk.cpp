@@ -9,8 +9,6 @@
 #include "Event/Cut.h"
 #include "Event/Action.h"
 
-
-
 #include "Event/Manager.h"
 
 namespace Event {

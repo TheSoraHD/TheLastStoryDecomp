@@ -5,7 +5,6 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 
-
 static const char sFileNameStr[] = "/boot/growth_curve.csv";
 static const char* const sFileName = sFileNameStr; // inferred: .rodata array + .sdata2 pointer
 
@@ -29,8 +28,8 @@ atn::BaseNode* GrowthParseGlobal::vf0C(const char* name) {
 
 extern "C" void fn_8020F84C() {
     unsigned long size = 0;
-    void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
-    atn::Csv csv((const char*)data, size);
+    char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+    atn::Csv csv(data, size);
     int count = 0;
     db::GrowthParseGlobal tree;
     if (sEntries == 0) {
@@ -45,7 +44,7 @@ extern "C" void fn_8020F84C() {
         }
         sEntries = new ((MemoryTag)3, "", "", 0) db::GrowthEntry_unk[count];
         sCount = count;
-        csv.SetData((const char*)data, size);
+        csv.SetData(data, size);
         csv.fn_8005BBF8();
         int i = 0;
         while (csv.fn_8005BBF8() != 0) {

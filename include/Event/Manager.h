@@ -153,8 +153,6 @@ struct Curve_unk {
     EffectLists_unk* m0C;
 };
 
-
-
 // codegen: the next four are members with their own constructor: each one moves the scheduling window of the
 // constants of the manager constructor (0x8047CF7C)
 // inferred: debug menu switches of the manager (Manager::m1A40); name invented

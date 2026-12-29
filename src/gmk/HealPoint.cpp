@@ -10,9 +10,9 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include "atn/EffectApi_unk.h"
+#include "game/PlayerManager.h"
 
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: skill effect manager (class unknown); fn_8059B66C casts a skill and returns its effect,
 // the callback is called when the effect ends; fn_805991E0 stops an effect
@@ -60,7 +60,7 @@ void HealPoint::Start() {
     if (vf38() != 0) {
         fn_803ED0D4(vf38(), 1);
     }
-    mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+    mColli.SetMtx_unk(mModel.mMtx);
     mColli.mFlags |= 1;
     mWait = 0;
     GimmickMsg_unk msg(2);
@@ -86,7 +86,7 @@ void HealPoint::vf10() {
     if (vf38() != 0) {
         fn_803ED0D4(vf38(), 1);
     }
-    mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+    mColli.SetMtx_unk(mModel.mMtx);
 }
 
 void HealPoint::vf14() {
@@ -106,7 +106,7 @@ int HealPoint::vf1C() {
 }
 
 void HealPoint::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char name[0x100];
     do {
         const char* field = csv.fn_8005B9CC();

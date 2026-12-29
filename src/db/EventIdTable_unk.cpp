@@ -7,9 +7,6 @@
 #include <string.h>
 #include <stdlib.h>
 
-
-// inferred: loads a whole file / releases it
-
 static const char sFileNameStr[] = "/boot/event_id_table.csv";
 static const char* const sFileName = sFileNameStr; // inferred: .rodata array + .sdata2 pointer
 
@@ -40,13 +37,13 @@ static inline int ParseMode_unk(const char* mode) {
 // inferred: loads /boot/event_id_table.csv
 void EventIdTable_unk::fn_8020F248() {
     unsigned long size = 0;
-    void* data = fn_8006BA8C(sFileName, &size, 0);
+    char* data = (char*)fn_8006BA8C(sFileName, &size, 0);
     if (data == 0) {
         return;
     }
     atn::Csv csv;
     int count = 0;
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     while (csv.fn_8005BBF8() != 0) {
         const char* field = csv.fn_8005B9CC();
         if (*field == '\0' || *field == '#') {
@@ -57,7 +54,7 @@ void EventIdTable_unk::fn_8020F248() {
     mEntries.Resize_unk(count, 4);
     int i = 0;
     EventIdEntry_unk entry;
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     while (csv.fn_8005BBF8() != 0) {
         const char* field = csv.fn_8005B9CC();
         if (*field == '\0' || *field == '#') {
@@ -81,7 +78,7 @@ void EventIdTable_unk::fn_8020F248() {
         mEntries[i] = entry;
         i++;
     }
-    atn::FileFreeBuffer((char*)data, false);
+    atn::FileFreeBuffer(data, false);
 }
 
 EventIdEntry_unk* EventIdTable_unk::fn_8020F71C(int id) {

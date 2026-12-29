@@ -7,10 +7,10 @@
 #include <stdlib.h>
 #include <math.h>
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-
 #include "math/Color4f_unk.h"
 #include "gmk/GimmickMath_unk.h"
+#include "db/HairBackControl_unk.h"
+#include "game/CopyString_unk.h"
 
 // inferred: limits of the wave blend factor (.sdata; the zero needs explicit_zero_data, approved 2026-11-19 for the
 // units that need it to link)
@@ -19,13 +19,6 @@ extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 static float sBlendMin = 0.0f;
 #pragma pop
 static float sBlendMax = 1.0f;
-
-// inferred: copies a string unless it is the destination itself (name invented)
-static inline void CopyString_unk(char* dst, const char* src) {
-    if (src != dst) {
-        memcpy(dst, src, strlen(src) + 1);
-    }
-}
 
 namespace gmk {
 
@@ -116,7 +109,7 @@ int FallingTower::vf1C() {
 }
 
 void FallingTower::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     do {
         const char* field = csv.fn_8005B9CC();
@@ -145,7 +138,7 @@ void FallingTower::vf20() {
             if (index <= 1) {
                 mWaves[state][index].mAmp = fn_800DC288(csv.fn_8005B9CC());
                 mWaves[state][index].mSpeed = fn_800DC288(csv.fn_8005B9CC());
-                mWaves[state][index].mPhase = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+                mWaves[state][index].mPhase = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
             }
         } else if (strcmp(field, "WAVEBLEND") == 0) {
             int index = fn_800DC12C(csv.fn_8005B9CC());
@@ -159,7 +152,7 @@ void FallingTower::Start() {
     if (vf38() != 0) {
         fn_803ED0D4(vf38(), 1);
     }
-    mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+    mColli.SetMtx_unk(mModel.mMtx);
     GimmickMsg_unk msg(1);
     vf40(&msg);
 }
@@ -210,7 +203,7 @@ int FallingTower::vf40(GimmickMsg_unk* msg) {
         if (vf38() != 0) {
             fn_803ED0D4(vf38(), 1);
         }
-        mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+        mColli.SetMtx_unk(mModel.mMtx);
         if (vf38() != 0) {
             fn_803ED5D0(vf38());
         }

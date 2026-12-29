@@ -9,9 +9,9 @@
 #include "gmk/ItemSlotAnime.h"
 #include "std/vector.h"
 #include "Event/PathSpline.h"
+#include "math/Constants_unk.h"
 
 extern "C" int rand();
-extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 
 namespace gmk {
 

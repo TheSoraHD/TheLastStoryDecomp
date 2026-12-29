@@ -9,6 +9,7 @@
 #include "Event/PathVectors_unk.h"
 #include "Event/StringCopy_unk.h"
 #include "atn/FileUtil_unk.h"
+#include "db/HairBackControl_unk.h"
 
 namespace std {
 // codegen: copy of the vectors of Event::PathSpline_unk (as in Event/Sequence.cpp, 0x805455CC), with the ranges of Event/CopyRange_unk.h
@@ -62,10 +63,10 @@ namespace std {
 inline void __copy_construct_unk(Event::Path* p, const Event::Path& x) { new (p) Event::Path(x); }
 template <>
 inline void __vec_event_buf_unk<Event::Path>::__append_n_unk(unsigned int n, const Event::Path& x) {
-    Event::Path* p = mStart + this->mData + this->mSize;
+    Event::Path* p = mStart + mData + mSize;
     for (; n != 0; n--, p++) {
         __copy_construct_unk(p, x);
-        this->mSize++;
+        mSize++;
     }
 }
 }
@@ -76,7 +77,6 @@ inline void __vec_event_buf_unk<Event::Path>::__append_n_unk(unsigned int n, con
 #include "Event/EffectListsSet_unk.h"
 #include "Event/PathPointPush_unk.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 namespace std {
 

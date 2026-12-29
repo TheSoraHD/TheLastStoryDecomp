@@ -23,22 +23,15 @@
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
 #include <stdlib.h>
+#include "sdk/cstdio_unk.h"
+#include "game/CreateCamera_unk.h"
+#include "macros.h"
 
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-
-// inferred: db/OptionParts_unk.cpp
-struct OptionColorOut_unk;
-extern "C" void fn_8020C4C8(int* palettes, OptionParts_unk* parts, OptionColorOut_unk* out);
-extern "C" void fn_8020CC64(atn::Model* model, OptionParts_unk* parts, OptionColorOut_unk* out);
 
 // inferred: model of the parts every character wears under the item (slots 0 and 1 of a costume)
 static const char* const sBaseModels[4] = {"pc101_up_z.chr", "pc101_lo_z.chr", "", ""};
 
-// inferred: same inline as game/CharaTask.cpp (its literals are @STRING@ objects in .sdata)
-inline void CreateCamera_unk(atn::Model* model) {
-    model->m208.reset(new ((MemoryTag)6, "", "", 0) ModelCamera_unk());
-}
 
 namespace chr {
 
@@ -441,11 +434,10 @@ void CharaEquip_unk::fn_805659B4() {
     }
 }
 
-#define EQUIP_MAX(a, b) ((a) > (b) ? (a) : (b))
 
 // inferred: largest component (the largest scale of a matrix); name invented
 inline float MaxScale_unk(const atn::Vector3& scale) {
-    return EQUIP_MAX(scale.x, EQUIP_MAX(scale.y, scale.z));
+    return MAX(scale.x, MAX(scale.y, scale.z));
 }
 
 // inferred: scene of a model (its own, else the one of the renderer); name invented

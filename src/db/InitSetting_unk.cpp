@@ -3,7 +3,6 @@
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
 
-
 #include "db/InitSetting_unk.h"
 #include <string.h>
 #include <stdlib.h>

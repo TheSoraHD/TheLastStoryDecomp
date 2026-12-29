@@ -35,6 +35,4 @@ struct MpRewardTable_unk {
     atn::FixedArray_unk<int, 16> mRaid[6];          // 0x221C
 };
 
-// inferred: MP/Text.cpp
-
 #endif

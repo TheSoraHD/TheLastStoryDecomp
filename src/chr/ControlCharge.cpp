@@ -27,6 +27,8 @@
 #include "atn/Pad_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/StartMotion_unk.h"
+#include "sdk/cstdio_unk.h"
 
 // inferred: the session is in mode 0 or 1, and there is a session in one of them (as in game/CharaStatus.cpp;
 // names invented)
@@ -48,9 +50,7 @@ static inline bool IsInArena_unk() {
     return IsInArena1_unk();
 }
 
-struct Pad_unk;
 #include "game/TacView.h"
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 #include "game/VoiceEntry_unk.h"
 
 
@@ -128,10 +128,7 @@ ControlCharge::ControlCharge(Chara_unk* chara, int a, const atn::Vector3* target
         }
         m38 = 0;
     }
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x173, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x173, 0, 0);
     atn::ColliResult_unk res;
     atn::Vector3 from(m14);
     atn::Vector3 to(m14);
@@ -295,23 +292,23 @@ boost::function<void()> ControlCharge::vf10() const {
     if (m30 != 0) {
         HitInfo_unk* hit = mChara->m638;
         if (hit->mKind == 1) {
-            return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara,
+            return boost::bind(&CharaTask::fn_80178208, mChara,
                                new ((MemoryTag)0, "", "", 0) ControlChargeAttack(mChara, m08, m38 == 0));
         }
         if ((hit->mId == 0x1788 || hit->mId == 0x1791) && (hit->mAC & 0x40000) == 0x40000) {
             ControlQuarkSeirenAttack* next =
                 new ((MemoryTag)0, "", "", 0) ControlQuarkSeirenAttack(mChara, m08, 150.0f, m38 == 0);
-            return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+            return boost::bind(&CharaTask::fn_80178208, mChara, next);
         }
         int id = mChara->m50;
         if (id == 700001 || id == 700002 || id == 700013 || id == 700014) {
             ControlHighJumpAttack* next =
                 new ((MemoryTag)0, "", "", 0) ControlHighJumpAttack(mChara, m08, 10.0f, m38 == 0);
-            return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+            return boost::bind(&CharaTask::fn_80178208, mChara, next);
         }
         ControlHighJumpAttack* next =
             new ((MemoryTag)0, "", "", 0) ControlHighJumpAttack(mChara, m08, 150.0f, m38 == 0);
-        return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+        return boost::bind(&CharaTask::fn_80178208, mChara, next);
     }
     return ControlBase::vf10();
 }
@@ -372,7 +369,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
     while (loop) {
         loop = false;
         if (lbl_8087EE98->fn_8004ED34(&res, a, b, mask, 0, 0) != 0) {
-            if (((GameScene*)lbl_8087F430->m10D8)->fn_803CC1A4(&res.m04, 6.0f, 0.25881904f, &dir) != 0) {
+            if (lbl_8087F430->m10D8->fn_803CC1A4(&res.m04, 6.0f, 0.25881904f, &dir) != 0) {
                 a = res.m04 + dir * 0.1f;
                 loop = (a - b).LengthSq_unk() > 1.0f;
             } else if (PSVECDotProduct(&res.m28, &atn::Vector3(0.0f, 1.0f, 0.0f)) > 0.70710677f) {
@@ -547,10 +544,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(Chara_unk* chara, const atn::Vector
     m2C = speed;
     mChara->SetControlId_unk(0xE);
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x1D2, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 0.5f;
+    StartMotionB_unk(*motion, 0x1D2, 0, 0, 0.5f);
     motion->mTracks[0].m08 = 12.0f;
     mChara->fn_801446F0();
     if (adjust != 0) {
@@ -656,10 +650,7 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(Chara_unk* chara, const atn::
     m2C = speed;
     mChara->SetControlId_unk(0xE);
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x179, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x179, 0, 0);
     motion->mTracks[0].m08 = 0.0f;
     mChara->fn_801446F0();
     if (adjust != 0) {
@@ -688,10 +679,10 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(Chara_unk* chara, const atn::
         rot.y = mChara->mC58.mC4->vfE0(d);
     }
     mChara->mRot = rot;
-    if (mChara->m7C != 0 && ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(0x24) != 0) {
+    if (mChara->m7C != 0 && mChara->m7C->fn_8021FD7C(0x24) != 0) {
         char buf[0x100];
         // codegen: the string pool has an extra NUL after the format, written as an explicit "\0"
-        sprintf(buf, "%s\0", ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(0x24));
+        sprintf(buf, "%s\0", mChara->m7C->fn_8021FD7C(0x24));
         buf[strlen(buf) - 1] = 0;
         fn_800C31F4(buf, 0, -1, 1.0f);
     }
@@ -752,7 +743,7 @@ boost::function<void()> ControlQuarkSeirenAttack::vf10() const {
         atn::Vector3 d = mChara->mPos - m08;
         if (d.LengthSq_unk() < 900.0f) {
             ControlBackStep* next = new ((MemoryTag)0, "", "", 0) ControlBackStep(mChara, m14, 0);
-            return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+            return boost::bind(&CharaTask::fn_80178208, mChara, next);
         }
     }
     return ControlBase::vf10();
@@ -764,10 +755,7 @@ ControlZanTackle::ControlZanTackle(Chara_unk* chara) : ControlBase(chara) {
     if (mChara->mFlag31) {
         mChara->fn_801539E0();
     }
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x14A, 0, 0);
     m0C = mChara->m56C;
     m08 = lbl_8087F048->fn_800F8548();
 }

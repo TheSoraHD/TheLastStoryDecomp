@@ -84,7 +84,7 @@ void D2AMpMenuSetRule::UpdateListPos_unk() {
         rect.w = pos.w;
         rect.h = pos.h;
         rect.z = -5.0f;
-        (m4C[i])->fn_801F4728("base_pos(1)", &rect);
+        m4C[i]->fn_801F4728("base_pos(1)", &rect);
     }
 }
 

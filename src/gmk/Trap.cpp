@@ -7,9 +7,8 @@
 #include "game/CharaTask.h"
 #include "game/PlayerTask.h"
 #include "atn/Util_unk.h"
-
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
+#include "game/PlayerManager.h"
+#include "db/HairBackControl_unk.h"
 
 namespace gmk {
 
@@ -31,7 +30,7 @@ int Trap::vf1C() {
 }
 
 void Trap::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     do {
         const char* field = csv.fn_8005B9CC();

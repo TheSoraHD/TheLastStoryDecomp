@@ -8,10 +8,8 @@
 #include "std/string_members.h"
 #include <boost/tokenizer.hpp>
 #include "atn/Util_unk.h"
+#include "sdk/cstdio_unk.h"
 
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-
-// inferred: loads a whole file / releases it
 
 static const char* const sKinds[5] = {"qu", "ql", "qg", "qw", "qs"};
 static const char* const sSlots[5] = {"up", "lo", "ga", "wa", "qs"};
@@ -32,8 +30,8 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer_unk;
 // inferred: loads /boot/equip_param.csv (and then the texts)
 extern "C" void fn_8020DF88() {
     unsigned long size = 0;
-    void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
-    atn::Csv csv((const char*)data, size);
+    char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+    atn::Csv csv(data, size);
     int count = 0;
     while (csv.fn_8005BBF8() != 0) {
         if (strcmp(csv.fn_8005B9CC(), "") == 0) {
@@ -43,7 +41,7 @@ extern "C" void fn_8020DF88() {
     count += 0x80;
     sEntries = new ((MemoryTag)3, "", "", 0) EquipParamEntry_unk[count];
     sCount = count;
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     int i = 0;
     while (csv.fn_8005BBF8() != 0) {
         if (strcmp(csv.fn_8005B9CC(), "") != 0) {
@@ -247,7 +245,7 @@ bool EquipParamEntry_unk::fn_8020EF4C() {
     if (this == 0) {
         return false;
     }
-    return (unsigned int)(this->mA8 - 8) <= 2;
+    return (unsigned int)(mA8 - 8) <= 2;
 }
 
 // inferred: item code of an entry
@@ -256,9 +254,9 @@ int EquipParamEntry_unk::fn_8020EF80() {
         return 0;
     }
     int code = 200000;
-    code += this->mKind * 1000;
-    code += this->mId % 1000;
-    code += this->mId / 1000 * 1000000;
+    code += mKind * 1000;
+    code += mId % 1000;
+    code += mId / 1000 * 1000000;
     return code;
 }
 
@@ -288,14 +286,14 @@ bool EquipParamEntry_unk::fn_8020F0AC(int slot) {
     case 2:
     case 6:
     case 4:
-        if (this->mA8 != 9 && this->mA8 != 10) {
+        if (mA8 != 9 && mA8 != 10) {
             result = true;
         }
         break;
     case 3:
     case 1:
     case 5:
-        if (this->mA8 != 8) {
+        if (mA8 != 8) {
             result = true;
         }
         break;

@@ -7,7 +7,6 @@
 #include "std/string_members.h"
 #include "atn/FileList.h"
 
-// inferred: plays a face motion on CharaTask::m1188
 namespace gmk {
 // codegen: creates the character of the file `path` (name invented). Also defined in gmk/CharaPathMove.cpp:
 // inline in both files, its two empty names are weak .sdata objects emitted here (0x8087DFC0); in
@@ -84,7 +83,7 @@ int CharaObj::vf1C() {
 }
 
 void CharaObj::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     do {
         const char* field = csv.fn_8005B9CC();

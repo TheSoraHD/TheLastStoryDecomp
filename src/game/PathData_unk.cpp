@@ -43,38 +43,10 @@ struct PathVec_unk {
     unsigned int mCap;
 };
 
+#include "Event/PathSplineInl_unk.h"
+
 using Event::PathPoint_unk;
 using Event::PathSpline_unk;
-// inferred: helpers of the spline (another unit; C names)
-extern "C" void fn_8032B7F0(PathSpline_unk* spline, const float* values, PathCubic_unk* cubics); // inferred: solve
-extern "C" float fn_8032C1EC(PathSpline_unk* spline, int i);       // inferred: length of a segment
-
-// inferred: natural cubic spline through the points (declared in Event/PathSpline.h)
-inline void Event::PathSpline_unk::Build_unk(const atn::Vector3* pts, int n) {
-    mNumSegments = n;
-    mX.resize(n - 1);
-    mY.resize(n - 1);
-    mZ.resize(n - 1);
-    Event::PathLengths_unk xs(n);
-    Event::PathLengths_unk ys(n);
-    Event::PathLengths_unk zs(n);
-    for (int i = 0; i < n; i++) {
-        xs.begin()[(unsigned long)i] = pts[i].x;
-        ys.begin()[(unsigned long)i] = pts[i].y;
-        zs.begin()[(unsigned long)i] = pts[i].z;
-    }
-    fn_8032B7F0(this, xs.begin(), mX.begin());
-    fn_8032B7F0(this, ys.begin(), mY.begin());
-    fn_8032B7F0(this, zs.begin(), mZ.begin());
-    mStart = pts[0];
-    mEnd = pts[n - 1];
-    mLength = 0.0f;
-    mLengths.resize(n - 1);
-    for (int i = 0; i < n - 1; i++) {
-        mLengths[i] = fn_8032C1EC(this, i);
-        mLength += mLengths[i];
-    }
-}
 inline void Event::PathSpline_unk::Clear_unk() {
     mNumSegments = 0;
     mLength = 0.0f;
@@ -143,46 +115,6 @@ void Event::Path::fn_80547EA0(PathPoint_unk* point) {
     this->mPoints.mSize = this->mPoints.mSize - 1;
     Rebuild_unk(this);
 }
-
-namespace Event {
-// inferred: same definitions as in Event/ActionActorPosition.cpp (the twin Actor::GetPathPos_unk)
-inline atn::Vector3 PathSpline_unk::Segment_unk(int i, float u) const {
-    if (i < 0) {
-        return mStart;
-    }
-    if (i >= mNumSegments - 1) {
-        return mEnd;
-    }
-    if (mNumSegments < 2) {
-        return lbl_807C7030;
-    }
-    atn::Vector3 r;
-    r.x = mX[i].Eval_unk(u);
-    r.y = mY[i].Eval_unk(u);
-    r.z = mZ[i].Eval_unk(u);
-    return r;
-}
-
-// inferred: point at `t` in [0, 1] of the whole path (as WarLionPath_unk::GetPos_unk; inlined in the
-// weak copy 0x8055202C, Actor::GetPathPos_unk)
-inline atn::Vector3 PathSpline_unk::GetPos_unk(float t) const {
-    if (t <= 0.0f) {
-        return mStart;
-    }
-    if (t >= 1.0f) {
-        return mEnd;
-    }
-    t = mLength * t;
-    for (int i = 0; i < mNumSegments - 1; i++) {
-        float len = mLengths[i];
-        if (t <= len) {
-            return Segment_unk(i, t == 0.0f ? 0.0f : t / len);
-        }
-        t -= len;
-    }
-    return mStart;
-}
-} // namespace Event
 
 // inferred: world position at `t` (0..1) along the path
 // inferred: const (gives psq_st before the stfs of z in the Vector3 copies from its members)

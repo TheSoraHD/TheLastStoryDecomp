@@ -12,12 +12,11 @@
 #include "atn/SoundRef.h"
 #include "gmk/GimmickEffect_unk.h"
 #include "atn/EffectApi_unk.h"
+#include "game/PlayerManager.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
-// inferred: field counters (lbl_8087F430)
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
+#include "db/HairBackControl_unk.h"
 
 // inferred: field counter of the character inside each coffin (by GimmickCommon::m4C)
 struct CoffinSlot_unk {
@@ -80,7 +79,7 @@ int Coffin::vf1C() {
 void Coffin::vf20() {
     char path[256];
     char motion[256];
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -111,7 +110,7 @@ void Coffin::vf20() {
 }
 
 void Coffin::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         csv.fn_8005B9CC();
     } while (csv.fn_8005BBF8() != 0);
@@ -155,10 +154,10 @@ void Coffin::vf10() {
     mColliAfter[1].mFlags &= ~1;
     if ((unsigned int)(m54 - 3) <= 3) {
         mColliAfter[mSide].mFlags |= 1;
-        mColliAfter[mSide].SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+        mColliAfter[mSide].SetMtx_unk(mModel.mMtx);
     } else {
         mColli.mFlags |= 1;
-        mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+        mColli.SetMtx_unk(mModel.mMtx);
     }
     switch (m54) {
     case 3: {

@@ -34,4 +34,6 @@ extern "C" MapId_unk* fn_8021771C(int type, int map, int point);
 
 extern "C" void fn_80216CD0();
 
+extern "C" bool fn_80216AFC(const char* id, int* type, int* map, int* point);
+
 #endif

@@ -1,18 +1,14 @@
+#include "db/ChaseParam_unk.h"
 #include "atn/Csv.h"
 #include "atn/LoadManager.h"
 #include "atn/FileList.h"
 #include "game/GameConfig_unk.h"
 #include "atn/Util_unk.h"
 
-
-
-
 // inferred: reads the next field of a row into a parameter (names invented): the address of the parameter is loaded
 // before the calls, as an argument
 static inline void ReadFloat_unk(atn::Csv& csv, float& value) { value = fn_800DC288(csv.fn_8005B9CC()); }
 static inline void ReadInt_unk(atn::Csv& csv, int& value) { value = fn_800DC12C(csv.fn_8005B9CC()); }
-
-#define DEG_TO_RAD 0.017453292f
 
 // inferred: loads /boot/chase_param.csv (one "key,value" row per parameter)
 extern "C" void fn_8020A90C() {
@@ -26,7 +22,7 @@ extern "C" void fn_8020A90C() {
         } else if (strcmp(name, "visChaseDistance") == 0) {
             ReadFloat_unk(csv, lbl_8087F0A8->m4DC.mVisChaseDistance);
         } else if (strcmp(name, "visAngle") == 0) {
-            lbl_8087F0A8->m4DC.mVisAngle = DEG_TO_RAD * fn_800DC288(csv.fn_8005B9CC());
+            lbl_8087F0A8->m4DC.mVisAngle = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
         }
         if (strcmp(name, "hearWalk") == 0) {
             ReadFloat_unk(csv, lbl_8087F0A8->m4DC.mHearWalk);
@@ -36,7 +32,7 @@ extern "C" void fn_8020A90C() {
         } else if (strcmp(name, "catchDistance") == 0) {
             ReadFloat_unk(csv, lbl_8087F0A8->m4DC.mCatchDistance);
         } else if (strcmp(name, "scanRate") == 0) {
-            lbl_8087F0A8->m4DC.mScanRate = DEG_TO_RAD * fn_800DC288(csv.fn_8005B9CC());
+            lbl_8087F0A8->m4DC.mScanRate = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
         } else if (strcmp(name, "walkSpeed") == 0) {
             ReadFloat_unk(csv, lbl_8087F0A8->m4DC.mWalkSpeed);
         } else if (strcmp(name, "runSpeed") == 0) {

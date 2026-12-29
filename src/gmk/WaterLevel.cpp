@@ -7,13 +7,12 @@
 #include "atn/Scene.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
-
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
+#include "game/StartMotion_unk.h"
 
 #include "math/Color4f_unk.h"
 #include "math/SafeNormalize_unk.h"
+#include "db/HairBackControl_unk.h"
 typedef atn::Camera Camera_unk;
-
 
 namespace gmk {
 
@@ -105,7 +104,7 @@ int WaterLevel::vf1C() {
 }
 
 void WaterLevel::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     do {
         const char* field = csv.fn_8005B9CC();
@@ -128,7 +127,7 @@ void WaterLevel::vf20() {
 }
 
 void WaterLevel::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -164,10 +163,7 @@ int WaterLevel::vf40(GimmickMsg_unk* msg) {
         m54 = 0;
     }
     if (m54 == 2) {
-        mModel.m34C = 1;
-        mModel.mTracks[0].m20 = 1.0f;
-        mModel.mTracks[0].m0C = 1.0f;
-        mModel.fn_80097C08(0, 0, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mModel, 0, 0, 0);
         Color4f_unk color;
         atn::Vector3 rot;
         atn::Vector3 pos;

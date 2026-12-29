@@ -5,8 +5,7 @@
 #include <boost/bind.hpp>
 #include "game/GameUI.h"
 #include "game/GameConfig_unk.h"
-
-
+#include "game/StartMotion_unk.h"
 
 namespace chr {
 
@@ -72,7 +71,7 @@ void ControlCaught::vf1C() {}
 boost::function<void()> ControlCaught::vf10() const {
     if (mCount <= 0) {
         ControlRelease* next = new ((MemoryTag)0, "", "", 0) ControlRelease(mChara, mReleaseMotion);
-        return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+        return boost::bind(&CharaTask::fn_80178208, mChara, next);
     }
     if (mChara != 0 && mChara->mStatus.IsState_unk(0x20)) {
         mChara->vf44();
@@ -81,7 +80,7 @@ boost::function<void()> ControlCaught::vf10() const {
         PSMTXRotRad(mtx, 'y', mChara->mRot.y);
         PSMTXMultVec(mtx, &dir, &dir);
         ControlKnockdown* next = new ((MemoryTag)0, "", "", 0) ControlKnockdown(mChara, dir, -1, 0);
-        return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+        return boost::bind(&CharaTask::fn_80178208, mChara, next);
     }
     return ControlBase::vf10();
 }
@@ -93,19 +92,13 @@ ControlRelease::ControlRelease(Chara_unk* chara, int motion) : ControlBase(chara
             motion = 0x2E;
         }
         Motion_unk* m = &mChara->mMotion;
-        m->m34C = 1;
-        m->mTracks[0].m20 = 1.0f;
-        m->fn_80097C08(0, motion, 0.0f, 0, 0, 1, 0.1f);
-        m->mTracks[0].m0C = 1.0f;
+        StartMotionB_unk(*m, motion, 0, 0);
     } else {
         if (motion < 0) {
             motion = 0x68;
         }
         Motion_unk* m = &mChara->mMotion;
-        m->m34C = 1;
-        m->mTracks[0].m20 = 1.0f;
-        m->fn_80097C08(0, motion, 0.0f, 0, 0, 1, 0.1f);
-        m->mTracks[0].m0C = 1.0f;
+        StartMotionB_unk(*m, motion, 0, 0);
     }
     mChara->m560 = 0x13;
     mChara->mF1C = 0;

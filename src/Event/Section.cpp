@@ -7,7 +7,7 @@ namespace std {
 // inferred: push_back of the channels (see Event/EventSpVector_unk.h)
 template <>
 inline void vector<boost::shared_ptr<Event::Channel> >::__push_unk(size_type n, const boost::shared_ptr<Event::Channel>& x) {
-    size_type c = this->mCap;
+    size_type c = mCap;
     if (n < c) {
         this->__push_fast_unk(n, x);
         return;

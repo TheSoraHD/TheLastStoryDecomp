@@ -11,16 +11,10 @@
 #include "MP/D2AMpMenuLobby.h"
 #include "MP/D2AMpMenu.h"
 #include "MP/D2AMpMenuMessageList.h"
-
-
-
-
-extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-
+#include "sdk/cstdio_unk.h"
+#include "MP/SessionRef_unk.h"
 
 namespace MP {
-
 
 D2AMpMenuFriendRoom* D2AMpMenuFriendRoom::sInstance;
 
@@ -80,7 +74,6 @@ int D2AMpMenuFriendRoom::vf0C() {
     }
     return 0;
 }
-
 
 // codegen: opens the dialog of state 8 with its text (0x100 with m90 of the network manager, 0x101 without); an
 // inline gives the registers of the original; name invented
@@ -213,7 +206,7 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
         if (mAC > 0) {
             int t = m94;
             int n = t - 10;
-            n = n > 0 ? n : 0;
+            n = MAX(n, 0);
             m94 = n;
             if (n != t) {
                 int c = mAC - (10 - (t - n));
@@ -355,10 +348,6 @@ void D2AMpMenuFriendRoom::fn_804BB10C() {
     }
 }
 
-// inferred: friend list of the network manager
-static inline MpFriendList_unk* FriendListOf_unk(atn::net::Manager* m) {
-    return &m->mFriendList;
-}
 // codegen: adds a room to the list (one more inline level: order of the two temporaries of the growth)
 static inline void PushRoom_unk(std::vector<int>& v, int room) {
     v.push_back(room);
@@ -402,7 +391,7 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
         unsigned int index = i + m94;
         sprintf(name, "null_00%02d(1)", nulls[i]);
         rect = GetPaneRect_unk(m4C, name);
-        (m50[i])->fn_801F4728("pos0030(1)(1)", &rect);
+        m50[i]->fn_801F4728("pos0030(1)(1)", &rect);
         if (index < mFC.size()) {
             int state = lbl_8087F610->fn_804DC114(mFC[index]);
             float frame = 10.0f;

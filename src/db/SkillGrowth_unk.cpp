@@ -4,10 +4,7 @@
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
-
-
-struct HitInfo_unk;
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id (db/SkillParam_unk)
+#include "game/CharaTask.h"
 
 
 #include "db/SkillGrowth_unk.h"

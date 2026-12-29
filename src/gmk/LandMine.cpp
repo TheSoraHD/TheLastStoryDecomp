@@ -12,7 +12,7 @@
 #include "math/Color4f_unk.h"
 #include "game/PlayerTask.h"
 #include "atn/EffectApi_unk.h"
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
+#include "game/PlayerManager.h"
 
 namespace gmk {
 
@@ -36,7 +36,7 @@ int LandMine::vf1C() {
 }
 
 void LandMine::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -93,7 +93,7 @@ void LandMine::vf10() {
                 if (player->m55C == 6 && player->m560 == 14) {
                     continue;
                 }
-                atn::Vector3 d(player->mPos.x - m6C.x, player->mPos.y - m6C.y, player->mPos.z - m6C.z);
+                atn::Vector3 d = player->mPos - m6C;
                 if (d.LengthSq_unk() < mRadius * mRadius) {
                     GimmickHitMsg_unk msg;
                     memset(&msg, 0, sizeof(msg));

@@ -5,8 +5,6 @@
 #include "atn/LH_Binary.h"
 #include "atn/NumberFormat_unk.h"
 
-// inferred: render parameters (lbl_8087EFA8); only the colour cleared by the menu
-
 namespace MP {
 
 // inferred from __vt__Q22MP9D2AMpMenu (0x80790AB0): main multiplayer menu; the factory allocates

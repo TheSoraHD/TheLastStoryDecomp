@@ -3,7 +3,6 @@
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
 
-
 #include "db/ColliAttrTable_unk.h"
 #include <string.h>
 

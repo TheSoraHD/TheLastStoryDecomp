@@ -7,6 +7,8 @@
 #include <stdlib.h>
 #include "math/VecNegate_unk.h"
 #include "math/RotationMtx_unk.h"
+#include "game/StartMotion_unk.h"
+#include "sdk/cstdio_unk.h"
 
 // inferred: the material colors saved by an actor (m158 and m170 of Event::Actor). Not used by name: it completes
 // std::vector<ColorF_unk> before std::vector<int> (game/IntVector_unk.h, read by Event/Actor.h), and the "Memory allocation
@@ -46,7 +48,6 @@ void AppendName_unk(std::string& s, const char* p) {
     s.replace(0, 1, p, p + 1);
 }
 
-extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: motion resource info (as in game/CharaTask.cpp: fn_802096A8 looks it up by the motion name)
 #include "db/CharaMotionParam_unk.h"
 
@@ -100,11 +101,6 @@ inline atn::Model::Res_unk* atn::Model::fn_8000DD04() {
 }
 
 namespace Event {
-// inferred: largest of three values (std::max by reference)
-inline float MaxScale_unk(float a, const float& b) {
-    return (a > b) ? a : b;
-}
-
 // inferred: column of a matrix (inlined; name invented)
 inline atn::Vector3 MtxCol_unk(const atn::Matrix3x4& m, int i) {
     return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
@@ -118,7 +114,7 @@ static inline void SetModelMtx_unk(atn::Model* model, const atn::Matrix3x4& m) {
     float sx = MtxCol_unk(m, 0).Length_unk();
     atn::Vector3 scale(sx, sy, sz);
     // inferred: a max macro (the inner max is evaluated again for the result)
-    model->m54 = scale.x > MaxScale_unk(scale.y, scale.z) ? scale.x : MaxScale_unk(scale.y, scale.z);
+    model->m54 = MAX(scale.x, MAX(scale.y, scale.z));
 }
 
 
@@ -1246,10 +1242,7 @@ void Actor::fn_800119C0(int kind, int motion, int arg3, int frames, void* seqp, 
         }
         atn::Model* model = fn_8001296C();
         model->fn_80097A9C(motion - 229, &seq->mC4.Find_unk(motion)->m18->mMotion);
-        model->m34C = 1;
-        model->mTracks[0].m20 = 1.0f;
-        model->fn_80097C08(0, motion - 229, 0.0f, arg3, 1, 1, 0.1f);
-        model->mTracks[0].m0C = speed;
+        StartMotionB_unk(*model, motion - 229, arg3, 1, speed);
         model->mTracks[0].m14 = 1.0f / frames;
         model->mTracks[0].m08 = frame;
     } else if (m20 == 3) {
@@ -1311,10 +1304,7 @@ void Actor::fn_80012054(int slot, int arg2, int frames, float speed, float frame
         int motion = MotionOf_unk(GetChara_unk(), slot);
         atn::Model* model = fn_8001296C();
         m58 = model->mTracks[0].m00;
-        model->m34C = 1;
-        model->mTracks[0].m20 = 1.0f;
-        model->fn_80097C08(0, motion, 0.0f, arg2, 1, 1, 0.1f);
-        model->mTracks[0].m0C = speed;
+        StartMotionB_unk(*model, motion, arg2, 1, speed);
         model->mTracks[0].m14 = frames == 0 ? 1.0f : 1.0f / frames;
         model->mTracks[0].m08 = frame;
     }
@@ -1334,7 +1324,7 @@ void Actor::fn_800121F0(int motion, float distance) {
 inline int GetTrackMode_unk(atn::Model* model, int track, int motion) {
     switch (track) {
     case 0: {
-        atn::LH_Motion* handle = (atn::LH_Motion*)model->fn_80097D40(motion);
+        atn::LH_Motion* handle = model->fn_80097D40(motion);
         if (handle != 0) {
             if (handle->fn_804768D0() == 4) {
                 return 4;

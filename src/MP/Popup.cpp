@@ -12,12 +12,12 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/D2A_TaskApi_unk.h"
+#include "game/GameTask.h"
+#include "game/MenuCommonTask.h"
 
-// inferred: creates a d2anime task playing `path` (returns the task)
 
 static const char sPathStr[] = "/data/d2a/ui_item_pop2.d2a";
 static const char* const sPath = sPathStr; // inferred: separate .rodata array + .sdata2 pointer
-
 
 namespace MP {
 
@@ -70,10 +70,7 @@ int Popup::vf0C() {
     return 0;
 }
 
-extern "C" atn::Task* lbl_8087F430;                          // inferred: field task
-extern "C" const wchar_t* fn_80116FC0(int a, int id);       // inferred: system text
 extern "C" int fn_8021C6A4(wchar_t* out, const void* param); // inferred: text of the item type
-
 
 static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
@@ -81,7 +78,6 @@ static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* nam
 static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-
 
 inline void SetPaneAlpha_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);

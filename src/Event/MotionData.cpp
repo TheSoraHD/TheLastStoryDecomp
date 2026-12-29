@@ -15,17 +15,11 @@
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskApi_unk.h"
 #include "atn/FileList.h"
+#include "sdk/cstdio_unk.h"
+#include "game/CopyString_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 // inferred: reads the poses of a binary file
-// inferred: debug text
 
-// inferred: copies a string unless it is the destination itself (as in game/CampSaveLoad.cpp)
-static inline void CopyString_unk(char* dst, const char* src) {
-    if (src != dst) {
-        memcpy(dst, src, strlen(src) + 1);
-    }
-}
 
 namespace Event {
 

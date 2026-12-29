@@ -8,14 +8,15 @@
 #include <boost/function.hpp>
 #include "game/MapManager.h"
 #include "atn/Util_unk.h"
+#include "game/PlayerManager.h"
+#include "sdk/cstdio_unk.h"
 // inferred: the file includes boost/lambda (its placeholders are in .sbss), no lambda left in the code
 #include <boost/lambda/lambda.hpp>
 #include "macros.h"
 #include "atn/RenderManager.h"
 #include <math.h>
+#include "math/TrigF_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: name invented (the id is loaded before the manager)
 inline PlayerTask* FindPlayer_unk(int id) {
     return lbl_8087F8A0->Find_unk(id);
@@ -93,8 +94,6 @@ void CharaLight::Start() {
 }
 
 extern "C" atn::Vector2_unk lbl_807C7028; // inferred: zero 2D vector (atn/Math_unk.cpp)
-// inferred: float sine (as Cos_unk__Ff 0x801C1060 of chr/ControlMoveCursor.cpp; name invented)
-static inline float Sin_unk(float x) { return sin(x); }
 
 // inferred: follows the target and animates the size of the light (states 2-6 grow it towards the
 // size of their PARAM row and make it pulse)
@@ -140,7 +139,7 @@ int CharaLight::vf1C() {
 // `5 > index` (constant first) keeps the two signed compares of the original instead of one
 // unsigned compare
 void CharaLight::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {

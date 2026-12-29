@@ -11,10 +11,8 @@
 #include "game/GameTask.h"
 #include "atn/Util_unk.h"
 #include "db/ParseUtil_unk.h"
+#include "sdk/cstdio_unk.h"
 
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-
-// inferred: loads a whole file / releases it
 
 static const char* const sRanks[5] = {"\x81\x7C", "S", "A", "B", "C"};
 static const char sFileNameStr[] = "/boot/weapon_param.csv";
@@ -49,8 +47,8 @@ static inline void ParseId_unk(const char* id, int* kind, int* number) {
 // inferred: loads /boot/weapon_param.csv (and then the texts)
 extern "C" void fn_80204E54() {
     unsigned long size = 0;
-    void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
-    atn::Csv csv((const char*)data, size);
+    char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+    atn::Csv csv(data, size);
     int count = 0;
     while (csv.fn_8005BBF8() != 0) {
         if (strcmp(csv.fn_8005B9CC(), "") == 0) {
@@ -60,7 +58,7 @@ extern "C" void fn_80204E54() {
     count += 0x80;
     sEntries = new ((MemoryTag)3, "", "", 0) WeaponParamEntry_unk[count];
     sCount = count;
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     int i = 0;
     while (csv.fn_8005BBF8() != 0) {
         if (strcmp(csv.fn_8005B9CC(), "") != 0) {
@@ -245,9 +243,9 @@ int WeaponParamEntry_unk::fn_80206BE4() {
         return 0;
     }
     int code = 100000;
-    code += this->mKind * 1000;
-    code += this->mId % 1000;
-    code += this->mId / 1000 * 1000000;
+    code += mKind * 1000;
+    code += mId % 1000;
+    code += mId / 1000 * 1000000;
     return code;
 }
 
@@ -267,58 +265,58 @@ bool WeaponParamEntry_unk::fn_80206D18(int member, int arg) {
     bool result = false;
     switch (member) {
     case 0:
-        if (this->mFlags & 0x8001) {
+        if (mFlags & 0x8001) {
             if (arg == 0) {
-                if (this->mKind != 1) {
+                if (mKind != 1) {
                     result = true;
                 }
                 fn_80206B14(0, Inventory::instance_->mEquip[0].mWeapons[arg].mId);
                 if (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0x395) && lbl_8087F430->fn_80370174(0x396)) {
                     result = false;
                 }
-            } else if (this->mKind == 1) {
+            } else if (mKind == 1) {
                 result = true;
             }
         }
         break;
     case 3:
-        if (this->mFlags & 0x80010) {
-            if (this->mKind != 1) {
+        if (mFlags & 0x80010) {
+            if (mKind != 1) {
                 result = true;
             }
         }
         break;
     case 2:
-        if (this->mFlags & 0x40001) {
-            if (arg == 0 && this->mKind != 1) {
+        if (mFlags & 0x40001) {
+            if (arg == 0 && mKind != 1) {
                 result = true;
             }
         }
         break;
     case 6:
-        if (this->mFlags & 0x200008) {
-            if (arg == 0 && this->mKind != 1) {
+        if (mFlags & 0x200008) {
+            if (arg == 0 && mKind != 1) {
                 result = true;
             }
         }
         break;
     case 1:
-        if (this->mFlags & 0x20002) {
-            if (arg == 0 && this->mKind != 1) {
+        if (mFlags & 0x20002) {
+            if (arg == 0 && mKind != 1) {
                 result = true;
             }
         }
         break;
     case 5:
-        if (this->mFlags & 0x100004) {
-            if (arg == 0 && this->mKind != 1) {
+        if (mFlags & 0x100004) {
+            if (arg == 0 && mKind != 1) {
                 result = true;
             }
         }
         break;
     case 4:
-        if (this->mFlags & 0x10002) {
-            if (arg == 0 && this->mKind != 1) {
+        if (mFlags & 0x10002) {
+            if (arg == 0 && mKind != 1) {
                 result = true;
             }
         }
@@ -339,8 +337,8 @@ extern "C" void fn_80206F44() {
         return;
     }
     unsigned long size = 0;
-    void* data = lbl_8087F518->fn_8046DC5C(sEffectFileName, &size, 0x20);
-    atn::Csv csv((const char*)data, size);
+    char* data = (char*)lbl_8087F518->fn_8046DC5C(sEffectFileName, &size, 0x20);
+    atn::Csv csv(data, size);
     int count = 0;
     while (csv.fn_8005BBF8() != 0) {
         if (*csv.fn_8005B9CC() != 0) {
@@ -358,7 +356,7 @@ extern "C" void fn_80206F44() {
     }
     sEffects = new ((MemoryTag)3, "", "", 0) WeaponEffect_unk[count];
     sEffectCount = count;
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     int i = 0;
     while (csv.fn_8005BBF8() != 0) {
         if (*csv.fn_8005B9CC() != 0) {

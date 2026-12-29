@@ -15,8 +15,9 @@
 #include "atn/Util_unk.h"
 #include <math.h>
 #include "atn/EffectApi_unk.h"
+#include "sdk/cstdio_unk.h"
+#include "math/Constants_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // inferred: node callback of a model (as in game/CharaTask.cpp)
 typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
@@ -26,8 +27,6 @@ extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 
 #include "math/Color4f_unk.h"
 #include "gmk/CameraDist_unk.h"
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-// inferred: node chunk passed to the node callback (only the hash is read)
 
 
 // inferred: path of a gimmick file. @stringBase0 starts with this literal (followed by an extra
@@ -46,7 +45,7 @@ static inline int ParseAxis_unk(const char* axis) {
     }
     if (*axis != 'X') {
         if (*axis == 'Y') {
-            value += 1;
+            value++;
         } else {
             value += 2;
         }
@@ -118,11 +117,6 @@ void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) 
     mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-// inferred: degrees to radians (constant first; name invented)
-static inline float ToRad_unk(float deg) {
-    return 0.017453292f * deg;
-}
-
 // inferred: sine of a float angle (name invented)
 static inline float SinF_unk(float x) {
     return (float)sin(x);
@@ -130,7 +124,7 @@ static inline float SinF_unk(float x) {
 
 // codegen: the swing update shared with the map parts (name invented). The wind sum is written out at
 // each use and the sines go through SinF_unk (float registers and scheduling of the original); the limit
-// of mAngle0 is mMaxWind * ToRad_unk(2.0f) (mMaxWind loaded before the constant)
+// of mAngle0 is mMaxWind * DegToRad_unk(2.0f) (mMaxWind loaded before the constant)
 inline void UpdateSwing_unk(gmk::SwingCore_unk* core) {
     gmk::SwingParam_unk* param = core->mCur;
     float range = param->mDegMax - param->mDegMin;
@@ -139,12 +133,12 @@ inline void UpdateSwing_unk(gmk::SwingCore_unk* core) {
         amp = range;
     }
     core->mAngle1 =
-        ToRad_unk((param->mDegMin + amp) / (100.0f / param->mMiddle)) * SinF_unk(core->mTime + param->mLag);
-    core->mAngle2 = ToRad_unk((param->mDegMin + amp) * SinF_unk(core->mTime));
-    core->mTwistAngle = param->mTwist * ToRad_unk((param->mDegMin + amp) * SinF_unk(core->mTime + core->mPhase));
-    core->mAngle0 = ToRad_unk(param->mDegMax / 20.0f) * (param->mWindPower + core->mWind);
+        atn::DegToRad_unk((param->mDegMin + amp) / (100.0f / param->mMiddle)) * SinF_unk(core->mTime + param->mLag);
+    core->mAngle2 = atn::DegToRad_unk((param->mDegMin + amp) * SinF_unk(core->mTime));
+    core->mTwistAngle = param->mTwist * atn::DegToRad_unk((param->mDegMin + amp) * SinF_unk(core->mTime + core->mPhase));
+    core->mAngle0 = atn::DegToRad_unk(param->mDegMax / 20.0f) * (param->mWindPower + core->mWind);
     if (core->mAngle0 >= 1.5707964f) {
-        core->mAngle0 = core->mMaxWind * ToRad_unk(2.0f);
+        core->mAngle0 = core->mMaxWind * atn::DegToRad_unk(2.0f);
     }
     if (param->mWindPower > 0.0f) {
         float c = (float)cos(core->mTime / (6.0f - 0.03f * param->mWindPower));
@@ -366,7 +360,7 @@ void SwingObject::vf14() {
 }
 
 void SwingObject::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] != ';' && strcmp(field, "MODEL") == 0) {
@@ -438,7 +432,7 @@ void SwingObject::fn_803FFC50() {
 
 // inferred: model of the building data (MapModelCache_unk is an entry of the map model cache)
 inline atn::Model* GetInstModel_unk(MapModelCache_unk* data) {
-    return ((MapModelCache_unk*)data)->mModel.GetModel_unk();
+    return data->mModel.GetModel_unk();
 }
 
 static char sSwingPath_unk[0x100]; // inferred: path buffer of the swinging map parts (0x807C8770)

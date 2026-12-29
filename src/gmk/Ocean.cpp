@@ -5,9 +5,8 @@
 #include "atn/Util_unk.h"
 #include <math.h>
 #include "gmk/GimmickMath_unk.h"
+#include "sdk/cstdio_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" double modf(double x, double* ip);
 
 // inferred: the ocean being shown (read by the characters)
 static gmk::Ocean* sInstance;
@@ -73,7 +72,7 @@ int Ocean::vf1C() {
 // The wave members are written through mWaves[state][index] each time (no reference): that gives the
 // order of the address computation of the original (same in gmk::FallingTower::vf20)
 void Ocean::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -88,7 +87,7 @@ void Ocean::vf20() {
             if (index <= 1) {
                 mWaves[state][index].mAmp = fn_800DC288(csv.fn_8005B9CC());
                 mWaves[state][index].mSpeed = fn_800DC288(csv.fn_8005B9CC());
-                mWaves[state][index].mPhase = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+                mWaves[state][index].mPhase = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
             }
         }
     } while (csv.fn_8005BBF8() != 0);
@@ -136,7 +135,7 @@ inline int WrapCell_unk(int i, int n) {
 // `pos` is not const: its loads wait for the stores to the locals (0x80418924, 0x80418B80)
 atn::Vector3 gmk::Ocean::fn_804188A0(atn::Vector3* pos) {
     atn::Vector3 origin(-1000.0f, 0.0f, -1000.0f);
-    atn::Matrix3x4 inv(*(atn::Matrix3x4*)this->mModel.mMtx.m);
+    atn::Matrix3x4 inv(mModel.mMtx);
     PSMTXInverse(inv.m, inv.m);
     atn::Vector3 local(*pos);
     PSMTXMultVec(inv.m, &local, &local);
@@ -159,11 +158,11 @@ atn::Vector3 gmk::Ocean::fn_804188A0(atn::Vector3* pos) {
     t = 0.0f >= t ? 0.0f : t;
     float y[2];
     int nodes[2];
-    nodes[0] = this->mModel.GetNodeNoByName("joint1", 0);
-    nodes[1] = this->mModel.GetNodeNoByName("joint2", 0);
+    nodes[0] = mModel.GetNodeNoByName("joint1", 0);
+    nodes[1] = mModel.GetNodeNoByName("joint2", 0);
     for (int i = 0; i < 2; i++) {
         if (nodes[i] > -1) {
-            y[i] = ((atn::Matrix3x4*)this->mModel.mMtx.mNodes[nodes[i]].m)->GetTrans_unk().y;
+            y[i] = ((atn::Matrix3x4*)mModel.mMtx.mNodes[nodes[i]].m)->GetTrans_unk().y;
         }
     }
     float h = y[0] * t + y[1] * (1.0f - t);

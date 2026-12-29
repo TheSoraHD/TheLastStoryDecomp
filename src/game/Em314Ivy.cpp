@@ -546,7 +546,7 @@ void Em314Ivy::vf108() {
                 if (m14E4 != 0 && m14E4->mType == 0 && m15AC != 0 && Inventory::instance_ != 0) {
                     (Inventory::instance_)->fn_8044D6AC(10);
                     IvyEffect_unk()->fn_80107168(0x232D, 0, 0, 0, &m14E4->fn_801781B0(),
-                                                            &chr::lbl_807C7030, &IvyColor_unk(1.0f, 1.0f, 1.0f, 1.0f),
+                                                            &lbl_807C7030, &IvyColor_unk(1.0f, 1.0f, 1.0f, 1.0f),
                                                             1.0f);
                     lbl_8087F048->fn_801092C8(4, 0, 10, 0);
                 }
@@ -677,7 +677,7 @@ void Em314Ivy::fn_803132D0() {
             (Inventory::instance_)->fn_8044D6AC(money);
             for (int i = 0; i < 5; i++) {
                 effect = lbl_8087F048;
-                effect->fn_80107168(0x232D, 0, 0, 0, &m14E4->fn_801781B0(), &chr::lbl_807C7030,
+                effect->fn_80107168(0x232D, 0, 0, 0, &m14E4->fn_801781B0(), &lbl_807C7030,
                             &IvyColor_unk(1.0f, 1.0f, 1.0f, 1.0f), 1.0f);
             }
             lbl_8087F048->fn_801092C8(4, 0, money, 0);

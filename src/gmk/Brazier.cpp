@@ -19,14 +19,14 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include "atn/EffectApi_unk.h"
+#include "game/PlayerManager.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
 #include "game/CharaListeners_unk.h"
 #include "gmk/GimmickEffect_unk.h"
+#include "db/HairBackControl_unk.h"
 // inferred: the field task (lbl_8087F430); the frustum of its camera tests the spawn points
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: name invented
 inline PPPlayer_unk* GetArenaEntry_unk(int i) {
     MP::Manager2* arena = lbl_8087F610;
@@ -152,7 +152,7 @@ void Brazier::vf10() {
         }
         break;
     }
-    mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+    mColli.SetMtx_unk(mModel.mMtx);
 }
 
 void Brazier::vf14() {
@@ -189,7 +189,7 @@ int Brazier::vf1C() {
 
 void Brazier::vf20() {
     char motion[256];
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -255,7 +255,7 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
         fn_803ED5D0(&mModelCrush);
         mModel.mTracks[0].m08 = 0.0f;
         mModelCrush.mTracks[0].m08 = 0.0f;
-        mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+        mColli.SetMtx_unk(mModel.mMtx);
         mColli.mFlags |= 1;
         lbl_8087F3C0->mSystem.mLayer = 1;
         lbl_8087F3C0->fn_80239DAC(this, 1, 0);

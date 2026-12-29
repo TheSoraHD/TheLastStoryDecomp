@@ -23,40 +23,19 @@
 #include "game/BattleTask.h"
 #include "atn/EffectSystem_unk.h"
 #include "math/VecAssign_unk.h"
-#include "game/DamageResult_unk.h"
+#include "game/DamageCalc_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include "MP/Manager2.h"
+#include "game/StartMotion_unk.h"
+#include "db/PlayerParam_unk.h"
+#include "sdk/cstdio_unk.h"
 
-// inferred: arena mode object (lbl_8087F610, as in chr/ControlCharge.cpp)
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
 // inferred: RGBA colour of the effects
 typedef EffectColor_unk Color4f_unk;
-// inferred: result of a damage computation (names invented, as in game/EnemyTasha.cpp)
-// inferred: options of the damage computation (names invented)
-struct MagicDamageOpt_unk {
-    int m00;
-    float m04;
-    float m08;
-    int m0C;
-    float m10;
-    int m14;
-};
-extern "C" char lbl_807C6B90[0x18]; // inferred: default options of the damage computation
-extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* target,
-                            int flags, const void* options, atn::Vector3* a, atn::Vector3* b);
-extern "C" void fn_8003F030(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, const atn::Vector3* pos,
-                            const atn::Vector3* rot, int flags);
 #include "game/VoiceEntry_unk.h"
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-// inferred: tactics manager (TacView, as in game/CharaTask.cpp)
-// inferred: party manager (as in game/CharaTask.cpp)
-extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int slot);
-
 
 // inferred: homing parameters of the magic bullets (defaults as in game/Em203GreaterDaemon.cpp)
 struct MagicHoming_unk : public HomingParam_unk {
@@ -139,10 +118,7 @@ ControlChant::ControlChant(Chara_unk* chara, CharaTask* target, const atn::Vecto
     if (mChara->mFlag6) {
         mChara->fn_80155DAC(0);
     }
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->fn_80097C08(0, 0x66, 0.0f, 1, 0, 1, 0.1f);
-    model->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*model, 0x66, 1, 0);
     m3C = mChara->m638;
     if (lbl_8087F048) {
         lbl_8087F048->fn_80105AB0(mChara, model, ElementColor_unk(mChara));
@@ -186,11 +162,11 @@ int ControlChant::vf0C() {
     HitInfo_unk* hit;
     int done = 0;
     float rate = lbl_8087F048->fn_8010CB2C(mChara, m40);
-    if (lbl_8087F9F8 && ((TacView*)lbl_8087F9F8)->fn_805ADCC0(mChara, mChara->m638, 0)) {
+    if (lbl_8087F9F8 && lbl_8087F9F8->fn_805ADCC0(mChara, mChara->m638, 0)) {
         if ((mChara->m638->mAC & 0x40000) != 0x40000) {
             m2C = m38 - 90.0f > m2C ? m38 - 90.0f : m2C;
         }
-        ((TacView*)lbl_8087F9F8)->fn_805ADD80(mChara, mChara->m638);
+        lbl_8087F9F8->fn_805ADD80(mChara, mChara->m638);
     }
     if (mChara->mType == 0) {
         bullet = m3C;
@@ -360,10 +336,10 @@ int ControlChant::vf0C() {
 
 boost::function<void()> ControlChant::vf10() const {
     if (m44) {
-        return boost::bind(&CharaTask::fn_801603CC, (CharaTask*)mChara, m47, m48);
+        return boost::bind(&CharaTask::fn_801603CC, mChara, m47, m48);
     }
     ControlMagicEnd* next = new ((MemoryTag)1, "", "", 0) ControlMagicEnd(mChara);
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+    return boost::bind(&CharaTask::fn_80178208, mChara, next);
 }
 
 ControlMagic::ControlMagic(Chara_unk* chara, CharaTask* target, float f, const atn::Vector3& pos, int b)
@@ -391,7 +367,7 @@ ControlMagic::ControlMagic(Chara_unk* chara, CharaTask* target, float f, const a
                 lbl_8087F048->fn_80105B3C(mChara);
                 m1F = true;
                 if (hit->mB0) {
-                    lbl_8087F048->fn_801070C8(hit->mB0, 0, 0, &mChara->mMotion, &chr::lbl_807C7030, &chr::lbl_807C7030,
+                    lbl_8087F048->fn_801070C8(hit->mB0, 0, 0, &mChara->mMotion, &lbl_807C7030, &lbl_807C7030,
                                 &Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), 1.0f);
                 }
                 break;
@@ -405,7 +381,7 @@ ControlMagic::ControlMagic(Chara_unk* chara, CharaTask* target, float f, const a
                 }
                 m1F = true;
                 if (hit->mB0) {
-                    lbl_8087F048->fn_801070C8(hit->mB0, 0, 0, &mChara->mMotion, &chr::lbl_807C7030, &chr::lbl_807C7030,
+                    lbl_8087F048->fn_801070C8(hit->mB0, 0, 0, &mChara->mMotion, &lbl_807C7030, &lbl_807C7030,
                                 &Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), 1.0f);
                 }
                 break;
@@ -433,9 +409,9 @@ ControlMagic::ControlMagic(Chara_unk* chara, CharaTask* target, float f, const a
         if (hit && (hit->mId == 0x179A || hit->mId == 0x6C2)) {
             voice = 0x25;
         }
-        if (mChara->m7C != 0 && ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(voice) != 0) {
+        if (mChara->m7C != 0 && mChara->m7C->fn_8021FD7C(voice) != 0) {
             char buf[0x100];
-            sprintf(buf, "%s", ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(voice));
+            sprintf(buf, "%s", mChara->m7C->fn_8021FD7C(voice));
             buf[strlen(buf) - 1] = 0;
             fn_800C31F4(buf, 0, -1, 1.0f);
         }
@@ -540,7 +516,7 @@ int ControlMagic::vf0C() {
             case 0x179A: {
                 atn::Vector3 pos = m1E ? m08 : m14->mPos;
                 BattleTask* battle = lbl_8087F048;
-                battle->fn_800FAB80(mChara, hit, battle->fn_800F8548(), &pos, &chr::lbl_807C7030, 0, 30, -1, -1, 0.0f,
+                battle->fn_800FAB80(mChara, hit, battle->fn_800F8548(), &pos, &lbl_807C7030, 0, 30, -1, -1, 0.0f,
                                     1.0f);
                 break;
             }
@@ -560,10 +536,9 @@ int ControlMagic::vf0C() {
                                        targets[3] - flat * 30.0f +
                                            Turned_unk(atn::Vector3(0.0f, 0.0f, 10.0f * ((rand() % 1001) / 1000.0f) + 20.0f),
                                                       RotationY_unk(SpreadYaw_unk(yaw, 2.6179938f))));
-                    atn::VecAssign_unk(targets[1],
-                                       targets[3] - flat * 30.0f +
+                    targets[1] = targets[3] - flat * 30.0f +
                                            Turned_unk(atn::Vector3(0.0f, 0.0f, 10.0f * ((rand() % 1001) / 1000.0f) + 20.0f),
-                                                      RotationY_unk(SpreadYaw_unk(yaw, 0.6981317f))));
+                                                      RotationY_unk(SpreadYaw_unk(yaw, 0.6981317f)));
                     atn::VecAssign_unk(targets[2],
                                        targets[3] - flat * 30.0f +
                                            Turned_unk(atn::Vector3(0.0f, 0.0f, 10.0f * ((rand() % 1001) / 1000.0f) + 20.0f),
@@ -635,7 +610,7 @@ int ControlMagic::vf0C() {
                 if (hit->mId == 0x179A) {
                     atn::Vector3 pos = m1E ? m08 : m14->mPos;
                     BattleTask* battle = lbl_8087F048;
-                    battle->fn_800FAB80(mChara, fn_80219E6C(0x17A1), battle->fn_800F8548(), &pos, &chr::lbl_807C7030, 0,
+                    battle->fn_800FAB80(mChara, fn_80219E6C(0x17A1), battle->fn_800F8548(), &pos, &lbl_807C7030, 0,
                                         30, -1, -1, 0.0f, 1.0f);
                     model->mTracks[0].m0C = 0.5f;
                 }
@@ -651,29 +626,23 @@ int ControlMagic::vf0C() {
             } else if (hit->mId == 0x179F) {
                 CharaTask* player = lbl_8087F8A0->mHead;
                 DamageResult_unk damage;
-                fn_8003EA3C(&damage, hit, player, player, 0, lbl_807C6B90, 0, 0);
+                fn_8003EA3C(&damage, hit, player, player, 0, &lbl_807C6B90, 0, 0);
                 if (hit->mB0) {
-                    lbl_8087F048->fn_80107168(hit->mB0, 0, 0, &player->mMotion, &chr::lbl_807C7030,
-                                &chr::lbl_807C7030, &Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), 1.0f);
+                    lbl_8087F048->fn_80107168(hit->mB0, 0, 0, &player->mMotion, &lbl_807C7030,
+                                &lbl_807C7030, &Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), 1.0f);
                     lbl_8087F048->fn_80107208(hit->mB0, &mChara->mPos, 1.0f);
                 }
                 player->mStatus.m08 = player->mStatus.mParamB.m88;
             } else {
                 DamageResult_unk damage;
                 if (!m1E) {
-                    MagicDamageOpt_unk opt;
-                    opt.m00 = 1;
-                    opt.m04 = 1.0f;
-                    opt.m08 = 1.0f;
-                    opt.m0C = 0;
-                    opt.m10 = 1.0f;
-                    opt.m14 = 0;
+                    DamageParam_unk opt;
                     atn::Vector3 a;
                     atn::Vector3 b;
                     if (mChara->vfA4(&a, &b)) {
                         fn_8003EA3C(&damage, hit, mChara, m14, 0, &opt, &a, &b);
                     } else {
-                        fn_8003EA3C(&damage, hit, mChara, m14, 0, lbl_807C6B90, 0, 0);
+                        fn_8003EA3C(&damage, hit, mChara, m14, 0, &lbl_807C6B90, 0, 0);
                     }
                     lbl_8087F048->fn_80108C10(&damage, m14->mPos + atn::Vector3(0.0f, 15.0f, 0.0f), mChara, m14, 0,
                                 1);
@@ -759,7 +728,7 @@ int ControlMagic::vf0C() {
 boost::function<void()> ControlMagic::vf10() const {
     if (m1C) {
         ControlMagicEnd* next = new ((MemoryTag)1, "", "", 0) ControlMagicEnd(mChara);
-        return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+        return boost::bind(&CharaTask::fn_80178208, mChara, next);
     }
     return ControlBase::vf10();
 }

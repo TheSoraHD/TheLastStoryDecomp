@@ -7,7 +7,6 @@
 
 extern "C" std::basic_string<wchar_t> fn_8050F470(unsigned long long code); // inferred: code as text
 
-
 namespace MP {
 
 // inferred: ids of the friends (a class derived from std::vector: its destructor tests `this` four times)

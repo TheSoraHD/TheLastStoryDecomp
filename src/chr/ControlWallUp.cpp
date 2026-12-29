@@ -14,15 +14,11 @@
 #include "atn/ColliBase.h"
 #include <stdlib.h>
 #include "MP/Manager2.h"
+#include "game/StartMotion_unk.h"
 
 
-// inferred: arena mode object (lbl_8087F610)
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
 
 
-// inferred: moves a destination out of the walls (chr/ControlCharge.cpp)
 
 // inferred: linear interpolation with the product first (name invented)
 inline atn::Vector3 LerpWall_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
@@ -35,7 +31,6 @@ inline float MotionRatio_unk(chr::Motion_unk* m) {
     return frame / m->fn_80097D7C(0);
 }
 
-// inferred: accessor of the control data (weak copy 0x800F530C, as in game/TacView.cpp)
 namespace chr {
 
 ControlWallUp::ControlWallUp(Chara_unk* chara, const atn::Vector3& pos, const atn::Vector3& dir)
@@ -61,10 +56,7 @@ ControlWallUp::ControlWallUp(Chara_unk* chara, const atn::Vector3& pos, const at
     if (lbl_8087F430->fn_80370174(0x65) && m08.y > 55.0f) {
         m08.y = 55.0f;
     }
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x16B, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.3f;
+    StartMotionB_unk(*m, 0x16B, 0, 0, 1.3f);
     mChara->SetHit_unk(fn_80219E6C(0xCD));
     mChara->mF6C = m08;
     mChara->mF78 = mChara->m638->m58;
@@ -106,11 +98,11 @@ int ControlWallUp::vf0C() {
         mChara->mRot = m34.ToRotation_unk();
         float frame2 = motion->mTracks[0].m08;
         if (frame2 >= motion->fn_80097D7C(0) - 5.0f) {
-            if ((&lbl_8087F0A8->mInput)->fn_801240B4(0)) {
+            if (lbl_8087F0A8->mInput.fn_801240B4(0)) {
                 m4C = true;
                 ret = 1;
             }
-            if ((&lbl_8087F0A8->mInput)->fn_801231D0(1)) {
+            if (lbl_8087F0A8->mInput.fn_801231D0(1)) {
                 ret = 1;
             }
         }
@@ -133,7 +125,7 @@ int ControlWallUp::vf0C() {
             m4C = true;
             ret = 1;
         }
-        if (m4D && (&lbl_8087F0A8->mInput)->fn_801240B4(9)) {
+        if (m4D && lbl_8087F0A8->mInput.fn_801240B4(9)) {
             m4D = false;
         }
     }
@@ -174,9 +166,9 @@ boost::function<void()> ControlWallUp::vf10() const {
         if (m50 != 0) {
             return m50->vfB4(mChara);
         }
-        return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, new ((MemoryTag)0, "", "", 0) ControlWallSlash(mChara, m08, 0));
+        return boost::bind(&CharaTask::fn_80178208, mChara, new ((MemoryTag)0, "", "", 0) ControlWallSlash(mChara, m08, 0));
     }
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, new ((MemoryTag)0, "", "", 0) ControlWallDown(mChara, m14));
+    return boost::bind(&CharaTask::fn_80178208, mChara, new ((MemoryTag)0, "", "", 0) ControlWallDown(mChara, m14));
 }
 
 void ControlWallUp::vf40() {
@@ -312,7 +304,7 @@ void ControlWallSlash::vf1C() {
 
 boost::function<void()> ControlWallSlash::vf10() const {
     if (m34 != 0) {
-        return boost::bind(&CharaTask::fn_80155A88, (CharaTask*)mChara, m38, false);
+        return boost::bind(&CharaTask::fn_80155A88, mChara, m38, false);
     }
     return ControlBase::vf10();
 }

@@ -4,9 +4,7 @@
 #include "atn/Memory.h"
 #include "db/ParseUtil_unk.h"
 #include <stdlib.h>
-
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-
+#include "sdk/cstdio_unk.h"
 
 #include "db/SkillParam_unk.h"
 
@@ -23,8 +21,8 @@ extern "C" void fn_80219C30();
 // inferred: loads /boot/skill_param.csv (the first line may hold the "Version" of the format)
 extern "C" void fn_8021996C() {
     unsigned long size = 0;
-    void* data = fn_8006BA8C("/boot/skill_param.csv", &size, 0);
-    atn::Csv csv((const char*)data, size);
+    char* data = (char*)fn_8006BA8C("/boot/skill_param.csv", &size, 0);
+    atn::Csv csv(data, size);
     const char* id; // inferred: the current field without its two letter prefix
     int version = 0;
     if (strcmp(csv.fn_8005B9CC(), "Version") == 0) {
@@ -41,7 +39,7 @@ extern "C" void fn_8021996C() {
     }
     sEntries = new ((MemoryTag)1, "", "", 0) HitInfo_unk[sCount];
     sBuf = new ((MemoryTag)1, "", "", 0) char[a];
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     csv.fn_8005BBF8();
     a = 0;
     b = 0;
@@ -65,11 +63,10 @@ extern "C" void fn_8021996C() {
         csv.fn_8005B9CC(); // inferred: a column that is not used
         i++;
     }
-    atn::FileFreeBuffer((char*)data, false);
+    atn::FileFreeBuffer(data, false);
     fn_80219C30();
 }
 
-extern "C" void fn_80219F1C(atn::CsvU* csv, int* a, int* b);
 
 // inferred: loads the texts of the skills (/boot/skill_param_text_xx.u16)
 extern "C" void fn_80219C30() {
@@ -79,8 +76,8 @@ extern "C" void fn_80219C30() {
             sTexts = 0;
         }
         unsigned long size = 0;
-        void* data = fn_8006BA8C(sTextFileName, &size, 0);
-        atn::CsvU csv((const wchar_t*)data, size / 2);
+        const wchar_t* data = (const wchar_t*)fn_8006BA8C(sTextFileName, &size, 0);
+        atn::CsvU csv(data, size / 2);
         csv.fn_8005BBF8();
         int a = 0;
         int b = 0;
@@ -90,7 +87,7 @@ extern "C" void fn_80219C30() {
             }
         }
         sTexts = new ((MemoryTag)1, "", "", 0) wchar_t[b];
-        csv.SetData((const wchar_t*)data, size / 2);
+        csv.SetData(data, size / 2);
         csv.fn_8005BBF8();
         a = 0;
         int i = 0;

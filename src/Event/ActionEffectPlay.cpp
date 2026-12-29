@@ -6,6 +6,7 @@
 #include "Event/ActionHelpers_unk.h"
 #include "atn/D2A_LayoutValue_unk.h"
 #include "atn/EffectApi_unk.h"
+#include "sdk/cstdio_unk.h"
 namespace std {
 // codegen: the length through an unsigned int local: strlen of the literal in r27, behind the literal (r25)
 // (ActionSoundPlay::vf0C, 0x8055F81C-0x8055F82C)
@@ -57,21 +58,8 @@ inline unsigned long char_traits<char>::length(const char* s) {
 // (phase), as in Event/ActionCameraMode. Class names from the RTTI (the vtables of the last seven
 // are in the data after this file's split).
 
-namespace atn {
-
-} // namespace atn
-
-
-// inferred: color gradation on / off (same arguments)
-namespace atn {
-
-} // namespace atn
 typedef atn::Camera Camera_unk;
 #include "Event/MessageLayoutPos_unk.h"
-// inferred: owner of the next effects (the event manager; the group is the action)
-struct Pad_unk;
-// inferred: point light (index, position, radius, color)
-// inferred: spot light (position, direction, two angles, color)
 
 
 // inferred: preset color matrices of ActionColorMatrix (identity, mono, sepia, negative, brightness and
@@ -102,7 +90,6 @@ static RsVector4_unk sColorMatrices_unk[12][4] = {
     {RsVector4_unk(2.0f, 0.0f, 0.0f, 0.0f), RsVector4_unk(0.0f, 2.0f, 0.0f, 0.0f), RsVector4_unk(0.0f, 0.0f, 2.0f, 0.0f),
      RsVector4_unk((1.0f - 2.0f) * 0.5f, (1.0f - 2.0f) * 0.5f, (1.0f - 2.0f) * 0.5f, 0.0f)},
 };
-
 
 extern "C" int fn_805A38F0(const char* name, int arg2, int arg3);   // inferred: the sound can be played
 
@@ -168,23 +155,15 @@ inline AudioEntry_unk* FindAudio_unk(EventManager_unk* manager, int id) {
 
 } // namespace Event
 
-
 // inferred: text of the dialog balloons (atn, lbl_8087F008); the type is the one of Event/Dialog.cpp
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 namespace Event {
-
-// inferred: degrees to radians
-static inline float ToRad_unk(float deg) {
-    return 0.017453292f * deg;
-}
 
 // inferred: integer value of a parameter, read into a local. Name invented.
 static inline int IntL_unk(const ActionParam_unk* param) {
     int value = param->m04.i;
     return value;
 }
-
 
 // inferred: the file of an effect: efp (m1C 2) or model effect. Names invented.
 static inline atn::EffFile* EffOf_unk(const EffectEntry_unk* entry) {
@@ -210,9 +189,9 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
         float scale = arg->GetParam_unk(6)->m04.f;
         int follow = ParamInt_unk(arg, 7);
         atn::Vector3 rot;
-        rot.x = ToRad_unk(arg->GetParam_unk(8)->m04.f);
-        rot.y = ToRad_unk(arg->GetParam_unk(9)->m04.f);
-        rot.z = ToRad_unk(arg->GetParam_unk(10)->m04.f);
+        rot.x = atn::DegToRad_unk(arg->GetParam_unk(8)->m04.f);
+        rot.y = atn::DegToRad_unk(arg->GetParam_unk(9)->m04.f);
+        rot.z = atn::DegToRad_unk(arg->GetParam_unk(10)->m04.f);
         if (arg->GetParam_unk(12)->m04.i != 0) {
             int keyed = arg->GetParam_unk(13)->m04.i;
             int key = arg->GetParam_unk(14)->m04.i;
@@ -283,7 +262,6 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
     }
     return 0;
 }
-
 
 // inferred: integer value of a parameter (as ActionParam_unk::GetIndex_unk of Event/ActionActorPosition.cpp); name
 // codegen: accessors of the parameters of an action (order of the loads and of the registers)
@@ -1195,7 +1173,6 @@ int ActionAmbientLight::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-
 // inferred: position of the cloud map: actor of parameter 0 (node of parameter 1) plus the offset of
 // parameters 2-4, seen from above
 atn::Vector2_unk ActionCloudMap::fn_80560FE8(Action* arg) {
@@ -1435,11 +1412,6 @@ int ActionCameraChange::vf0C(Action* arg, int phase) {
 void ActionColorMatrix::fn_80561B50(MapArea* model, void* arg) {
     ColorMatrixParam_unk* dst = model->mScene.mColorMatrixSet != 0 ? &model->mScene.mColorMatrix : &lbl_8087EFA8->m324;
     *dst = *(ColorMatrixParam_unk*)arg;
-}
-
-// inferred: `a` and `b` mixed by the part `t` of `a`. Name invented.
-static inline float Mix_unk(float a, float b, float t) {
-    return a * t + b * (1.0f - t);
 }
 
 // inferred: copy of a color matrix through a setter. Name invented.

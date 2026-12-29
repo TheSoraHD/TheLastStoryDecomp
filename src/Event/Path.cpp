@@ -37,8 +37,8 @@ inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& 
     size_type n = __copy_count_unk(__copy_begin_unk(x), __copy_end_unk(x));
     if (n != 0) {
         __check_length_unk(n);
-        this->mData = __copy_alloc_unk<Event::PathPoint_unk>(n);
-        this->mCap = n;
+        mData = __copy_alloc_unk<Event::PathPoint_unk>(n);
+        mCap = n;
         __construct_at_end_unk(first, last);
     }
 }
@@ -62,15 +62,9 @@ inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& 
 
 extern "C" Event::Manager* fn_8000DB1C(); // inferred: returns lbl_8087F540 (weak copy of another file)
 
-// inferred: screen (lbl_8087EEE0)
-
-
 #include "atn/Xsca_unk.h"
 #include "Event/PathPointPush_unk.h"
 
-
-// inferred: pad (lbl_8087EF70)
-struct Pad_unk;
 
 // inferred: weak copy 0x801156BC (GetSetConfig_unk and GetCameraConfig_unk: game/CameraConfig_unk.h)
 inline Pad_unk* GetPad_unk() {
@@ -96,8 +90,6 @@ inline atn::SoundManager* GetSoundMgr_unk() {
 // inferred: tuning of the pad zoom (lbl_8087D980/lbl_8087D984)
 static float sZoomMin = 0.2f;
 static float sZoomMax = 1.0f;
-
-// inferred: path helpers of game/PathData_unk.cpp
 
 // inferred: translation of a matrix (name invented)
 inline atn::Vector3 GetMtxPos_unk(MtxPtr m) {

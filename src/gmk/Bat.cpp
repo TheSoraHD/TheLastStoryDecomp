@@ -10,10 +10,8 @@
 #include "gmk/GimmickMath_unk.h"
 #include <stdlib.h>
 #include <math.h>
-
-extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-
+#include "gmk/WindyItem.h"
+#include "game/PlayerManager.h"
 
 inline void __SetTransV_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
     m.m[0][3] = v.x;
@@ -23,10 +21,6 @@ inline void __SetTransV_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
 inline void __Vec2Set_unk(atn::Vector2_unk& v, float x, float y) {
     v.x = x;
     v.y = y;
-}
-// inferred: random value in [0, 1] (name invented)
-static inline float Rand_unk() {
-    return rand() % 1001 / 1000.0f;
 }
 // inferred: squared distance (name invented)
 inline float DistSq_unk(const atn::Vector3& p, const atn::Vector3& q) {
@@ -165,7 +159,7 @@ void Bat::fn_80403308() {
         PlayMotion_unk(&mBats[i].mModel, 0);
         mBats.mData[i].mModel.mTracks[0].m08 = mBats[i].mModel.fn_80097D7C(0);
         // inferred: the random numbers are written here, not through Rand_unk (40.0f goes before 1000.0f in .sdata2)
-        mBats[i].mPos.Set_unk(40.0f * (rand() % 1001 / 1000.0f) - 20.0f, 0.0f,
+        mBats[i].mPos.Set_unk(40.0f * Rand_unk() - 20.0f, 0.0f,
                                     40.0f * (rand() % 1001 / 1000.0f) - 20.0f);
         mBats[i].mRot.Set_unk(0.0f, 0.0f, 0.0f);
         mBats[i].mStateNo = 1;
@@ -180,7 +174,7 @@ void Bat::vf20() {
     char path[0x100];
     char name[0x100];
 
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -250,8 +244,8 @@ static inline void Next_unk(atn::SimpleArray<BatUnit_unk>& mBats, int i) {
         mBats.mData[i].mCtrl *= 80.0f;
         AddY_unk(mBats.mData[i], 50.0f);
         mBats.mData[i].mEnd = mBats.mData[i].mCtrl * 2.0f;
-        mBats.mData[i].mEnd.y += 30.0f;
-        mBats.mData[i].mT = 0.0f;
+        mBats[i].mEnd.y += 30.0f;
+        mBats[i].mT = 0.0f;
 }
 void Bat::fn_80403BFC(int i) {
     if (Move_unk(i) >= 1.0f) {

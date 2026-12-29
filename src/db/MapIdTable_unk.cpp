@@ -6,16 +6,11 @@
 #include "atn/Util_unk.h"
 #include <string.h>
 #include <stdlib.h>
-
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" wchar_t* wcsncpy(wchar_t* dst, const wchar_t* src, unsigned long n);
+#include "db/CharaIdTable_unk.h"
+#include "sdk/cstdio_unk.h"
 
 // inferred: weak getter of the font (a `lwz r3, lbl_8087EEC8; blr` copy in the DOL)
 static inline atn::Font_unk* GetFont_unk() { return lbl_8087EEC8; }
-// inferred: copy / conversion of a text to buf + pos, returning the next position (db/CharaIdTable_unk)
-extern "C" int fn_80208B70(const char** out, const char* src, char* buf, int pos);
-extern "C" int fn_80208A3C(const char** out, const wchar_t* src, char* buf, int pos);
-
 
 static const char sFileNameStr[] = "/boot/map_id_table_xx.u16";
 static const char sMotionFileNameStr[] = "/boot/map_motion_table.csv";
@@ -99,7 +94,7 @@ extern "C" void fn_80216CD0() {
         if (wcscmp(wcsv.fn_8005B9CC(), L"") != 0) {
             continue;
         }
-        (GetFont_unk())->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
+        GetFont_unk()->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
         if (strcmp(id, "") == 0) {
             continue;
         }
@@ -110,16 +105,16 @@ extern "C" void fn_80216CD0() {
         wcsv.fn_8005B9CC();
         wcsv.fn_8005B9CC();
         wcsv.fn_8005B9CC();
-        (GetFont_unk())->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
+        GetFont_unk()->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
         textSize += strlen(id) + 2;
-        (GetFont_unk())->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
+        GetFont_unk()->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
         textSize += strlen(id) + 2;
         wcsv.fn_8005B9CC();
-        (GetFont_unk())->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
+        GetFont_unk()->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
         textSize += strlen(id) + 2;
-        (GetFont_unk())->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
+        GetFont_unk()->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
         textSize += strlen(id) + 2;
-        (GetFont_unk())->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x40);
+        GetFont_unk()->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x40);
         textSize += strlen(id) + 2;
         sCount++;
     }
@@ -132,7 +127,7 @@ extern "C" void fn_80216CD0() {
         if (wcscmp(wcsv.fn_8005B9CC(), L"") != 0) {
             continue;
         }
-        (GetFont_unk())->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
+        GetFont_unk()->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
         if (strcmp(id, "") == 0) {
             continue;
         }
@@ -208,8 +203,8 @@ extern "C" void fn_80216CD0() {
 // inferred: loads /boot/map_chara_list.csv (the members of each map, -1 terminated)
 extern "C" void fn_802174F4() {
     unsigned long size = 0;
-    void* data = lbl_8087F518->fn_8046DC5C(sCharaFileName, &size, 0x20);
-    atn::Csv csv((const char*)data, size);
+    char* data = (char*)lbl_8087F518->fn_8046DC5C(sCharaFileName, &size, 0x20);
+    atn::Csv csv(data, size);
     int total = 0;
     while (csv.fn_8005BBF8() != 0) {
         csv.fn_8005B9CC(); // inferred: the map id
@@ -219,7 +214,7 @@ extern "C" void fn_802174F4() {
         total++;
     }
     sMembers = new ((MemoryTag)1, "", "", 0) int[total];
-    csv.SetData((const char*)data, size);
+    csv.SetData(data, size);
     int pos = 0;
     while (csv.fn_8005BBF8() != 0) {
         MapId_unk* entry = Find_unk(csv.fn_8005B9CC());

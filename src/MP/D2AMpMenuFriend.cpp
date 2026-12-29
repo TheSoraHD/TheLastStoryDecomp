@@ -12,14 +12,11 @@
 #include "game/Input_unk.h"
 #include "MP/SaveLoad.h"
 #include "MP/D2AMpMenuFriend.h"
+#include "MP/SessionRef_unk.h"
 
-
-extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
 extern "C" void itow(int value, wchar_t* buf, int radix);
 
-
 namespace MP {
-
 
 D2AMpMenuFriend* D2AMpMenuFriend::sInstance;
 
@@ -278,7 +275,7 @@ void D2AMpMenuFriend::fn_804B79F4() {
         if (m2E0 > 0) {
             int t = m2C8;
             int n = t - 10;
-            n = n > 0 ? n : 0;
+            n = MAX(n, 0);
             m2C8 = n;
             if (n != t) {
                 int c = m2E0 - 10 - (t - n);
@@ -343,7 +340,7 @@ void D2AMpMenuFriend::fn_804B79F4() {
     } else if (decide == 2) {
         fn_804B6F08(5);
     }
-    if ((&lbl_8087F0A8->mInput)->fn_801231D0(0x34) != 0 && m2E0 != 0 && lbl_8087F628->mState < 8) {
+    if (lbl_8087F0A8->mInput.fn_801231D0(0x34) != 0 && m2E0 != 0 && lbl_8087F628->mState < 8) {
         fn_80117228(1);
         fn_804B6F08(3);
     }
@@ -582,12 +579,6 @@ void D2AMpMenuFriend::fn_804B8E14() {
     }
 }
 
-
-// inferred: friend list of the network manager, own friend key, and name of a friend or the text of an empty
-// name (names invented)
-static inline MpFriendList_unk* FriendListOf_unk(atn::net::Manager* m) {
-    return &m->mFriendList;
-}
 static inline unsigned long long FriendKeyOf_unk(const MpFriendList_unk* list) {
     return list->mFriendKey;
 }
@@ -620,7 +611,7 @@ void D2AMpMenuFriend::fn_804B9014() {
         unsigned int index = i + m2C8;
         sprintf(name, "null_00%02d(1)", nulls[i]);
         rect = GetPaneRect_unk(m250, name);
-        (m258[i])->fn_801F4728("pos0030(1)", &rect);
+        m258[i]->fn_801F4728("pos0030(1)", &rect);
         if (index < mIds.size()) {
             unsigned long long fc = list->fn_8050F764(mIds[index]);
             if (list->fn_8050F868(mIds[index]) == 0) {
@@ -703,7 +694,7 @@ void D2AMpMenuFriend::fn_804B9960() {
     for (int i = 0; i < 12; i++) {
         sprintf(name, "null_00%02d(1)", nulls[i]);
         rect = GetPaneRect_unk(m280, name);
-        (m288[i])->fn_801F4728("pos0003(1)", &rect);
+        m288[i]->fn_801F4728("pos0003(1)", &rect);
         itow(m2E8[i], text, 10);
         SetPaneText_unk(&m288[i]->mData.m10, "num", text);
         if (i == m2E4) {

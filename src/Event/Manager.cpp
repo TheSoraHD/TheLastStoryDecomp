@@ -11,6 +11,8 @@
 #include "atn/Pad_unk.h"
 #include "atn/Se_unk.h"
 #include "atn/StringFormat_unk.h"
+#include "db/ReverbPresetParam_unk.h"
+#include "math/Constants_unk.h"
 
 namespace std {
 // codegen: resize of the points of a curve (weak copy 0x8048A584, called by EffectLists_unk::Set_unk): the pieces of
@@ -232,7 +234,7 @@ namespace std {
 template <>
 inline int* vector<int>::erase(int* pos) {
     memmove(pos, pos + 1, (end() - pos - 1) * sizeof(int));
-    this->mSize--;
+    mSize--;
     return pos;
 }
 // inferred: push_back of elements with their own copy (std/vector_object_cap_unk.h)
@@ -254,9 +256,9 @@ inline void vector<int>::__insert_realloc_unk(size_type n, const int& x) {
 }
 template <>
 inline void vector<int>::__push_unk(size_type n, const int& x) {
-    if (n < this->mCap) {
-        this->mSize = n + 1;
-        __store_unk(this->mData + (this->mSize - 1), x);
+    if (n < mCap) {
+        mSize = n + 1;
+        __store_unk(mData + (mSize - 1), x);
         return;
     }
     __vec_object_cap_unk<int>::__expand_by_unk(*this, 1);
@@ -281,8 +283,8 @@ void vector<Event::SceneSetting_unk>::__insert_realloc_unk(size_type n, const Ev
 template <>
 inline void vector<Event::SceneSetting_unk>::__push_back_slow_unk(const Event::SceneSetting_unk& x) {
     if (__expand_by_unk(1)) {
-        this->__alloc_unk().construct(this->mData + this->mSize, x);
-        ++this->mSize;
+        this->__alloc_unk().construct(mData + mSize, x);
+        ++mSize;
     } else {
         __insert_realloc_unk(1, x);
     }
@@ -292,10 +294,10 @@ inline void vector<Event::SceneSetting_unk>::__push_back_slow_unk(const Event::S
 // reallocation 0x80490098)
 template <>
 inline void vector<Event::SceneSetting_unk>::push_back(const Event::SceneSetting_unk& x) {
-    size_type n = this->mSize;
-    if (n < this->mCap) {
-        this->__alloc_unk().construct(this->mData + n, x);
-        this->mSize++;
+    size_type n = mSize;
+    if (n < mCap) {
+        this->__alloc_unk().construct(mData + n, x);
+        mSize++;
         return;
     }
     __push_back_slow_unk(x);
@@ -305,8 +307,8 @@ inline void vector<Event::SceneSetting_unk>::push_back(const Event::SceneSetting
 template <>
 inline void vector<ColorMatrixParam_unk>::push_back(const ColorMatrixParam_unk& x) {
     typedef __vec_object_unk<ColorMatrixParam_unk> Impl;
-    if (this->mSize < this->mCap) {
-        Impl::__push_fast_unk(*this, this->mSize, x);
+    if (mSize < mCap) {
+        Impl::__push_fast_unk(*this, mSize, x);
     } else if (!Impl::__expand_by_unk(*this, 1)) {
         Impl::__realloc_unk(*this, 1, x);
     }
@@ -318,13 +320,13 @@ enum CurveWord_unk { CURVE_WORD_NONE };
 template <>
 inline void __vec_split_unk<Event::Curve_unk>::__append_copies_unk(unsigned int n, const Event::Curve_unk& x) {
     for (; n != 0; n--) {
-        Event::Curve_unk* p = begin() + this->mSize;
+        Event::Curve_unk* p = begin() + mSize;
         p->mId = x.mId;
         CurveWord_unk second = (CurveWord_unk)(int)x.m08;
         p->m04 = x.m04;
         p->m08 = (atn::Curve*)second;
         p->m0C = x.m0C;
-        this->mSize++;
+        mSize++;
     }
 }
 } // namespace std
@@ -334,22 +336,18 @@ inline void __vec_split_unk<Event::Curve_unk>::__append_copies_unk(unsigned int 
 float lbl_8087E088 = 0.05f;
 float lbl_8087E08C = -0.6f;
 extern "C" atn::Vec2_unk lbl_807C7028;    // inferred: zero 2D vector
-extern "C" void fn_8054E574();               // inferred: creates the action processors (Event/ActionActorBehavior.cpp)
-extern "C" void fn_8054F380();               // inferred: deletes the action processors (Event/ActionActorBehavior.cpp)
+#include "Event/ActionProcessors_unk.h"
 extern "C" Event::Manager* fn_8000DB1C();        // inferred: returns lbl_8087F540
 // inferred: .sbss of the unit (0x8087F540-0x8087F550): the manager and the instances of the two
 // sequence roots created by it
 Event::Manager* lbl_8087F540;
 Event::SequenceRoot* Event::SequenceRoot::sInstance;
 Event::PostSequence* Event::PostSequence::sInstance;
-extern "C" void* fn_805381B8(void* action); // inferred: cut of the action (Event/Node.cpp)
-extern "C" void* fn_805381DC(void* action); // inferred: sequence of the action (Event/Node.cpp)
 extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready
 extern "C" atn::Vector3 fn_80383728(Camera_unk* camera); // inferred: position looked at by the camera
 extern "C" atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t);
 extern "C" float fn_802A7964(float rad);
 extern "C" atn::RenderConfig* fn_802F0990();         // inferred: returns lbl_8087EFA8
-struct Pad_unk;
 // inferred: weak copies, as in Event/Path.cpp and game/GameUI.cpp
 inline Pad_unk* GetPad_unk() {
     return lbl_8087EF70;
@@ -374,7 +372,6 @@ inline atn::Matrix3x4 Inverse_unk(const atn::Matrix3x4& m) {
 inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-// inferred: items of the debug menu (atn/MindowsCommon.h)
 
 namespace Event {
 
@@ -383,7 +380,7 @@ namespace Event {
 // or the frame of the label in the cut itself (written out three times in fn_8047B768)
 #define JUMP_TARGET_UNK(param)                                                                       \
     {                                                                                                \
-        int value = (param)->m04.i;                                                                  \
+        int value = param->m04.i;                                                                  \
         if (value & 0x8000) {                                                                        \
             int index = value & ~0x8000;                                                             \
             if (seq->FindCutByIndex_unk(index) != cut) {                                             \
@@ -447,7 +444,7 @@ Cut* fn_8047B768(Sequence* seq, Cut* cut) {
 // the cut at the action, a jump to a label of the cut itself skips the frames up to the label
 #define JUMP_LENGTH_UNK(param)                                                                       \
     {                                                                                                \
-        int value = (param)->m04.i;                                                                  \
+        int value = param->m04.i;                                                                  \
         if (value & 0x8000) {                                                                        \
             int index = value & ~0x8000;                                                             \
             if (seq->FindCutByIndex_unk(index) != cut) {                                             \
@@ -649,9 +646,8 @@ inline EventCameraCopy_unk::EventCameraCopy_unk() : mCamera(0), mIndex(0) {}
 
 // inferred: constructor of the event manager (0x8047CF7C)
 Manager::Manager(atn::Task* parent)
-    : atn::Task(parent), m70(0), mB4(1.0f), mC4(0), m1A38(0), m1A3C(0), m1A4C(1), m1A50(0x3E), m1A54(0), m1A58(8.0f), m1A6C(0), m1A9C(0), m1DC0(),
-      m1E74(0), m1E78(0), m1E88(0.0f),
-      m1E8C(0.0f), m1E90(0), m1EA4(0), m1EA8(0), m1EAC(0), m1EB0(0), m1EB4(30.0f), m1F1C(0), m1F34(0),
+    : atn::Task(parent), m70(0), mB4(1.0f), mC4(0), m1A38(0), m1A3C(0), m1A4C(1), m1A50(0x3E), m1A54(0), m1A58(8.0f), m1A6C(0), m1A9C(0),
+      m1DC0(), m1E74(0), m1E78(0), m1E88(0.0f), m1E8C(0.0f), m1E90(0), m1EA4(0), m1EA8(0), m1EAC(0), m1EB0(0), m1EB4(30.0f), m1F1C(0), m1F34(0),
       m1F58(0), m1F5C(0), m1F60(0), m1F64(2), m1F68(0.0f), m1F6C(0.0f), m1F70(0),
       m237C(0), m2380(0), m2384(0), m2388(1), m238C(0), m2390(0), m2400(0), m240C(0), m2410(0.5f), m2414(1.0f),
       m2418(1.0f), m2448(0) {
@@ -1245,8 +1241,6 @@ void Manager::fn_8047FCC0() {
     }
 }
 
-// inferred: party members (ids 199900-199999: the member at that position of the order)
-extern "C" int fn_80219544(int member); // inferred: character id of a party member
 
 // inferred: character of the event: the leader of the party (kind 0) or a new NPC of type `kind`, placed at
 // `pos` facing `yaw`, and listed in m1A70
@@ -1638,7 +1632,6 @@ void Manager::fn_80481A20() {
         }
     }
 }
-// inferred: inverse of fn_8047C88C; only inlined (fn_80481B9C), so the linker strips it
 
 // inferred: adds the light settings of a map area to the event settings (callback, see 0x804834E4)
 void fn_80481B9C(MapArea* area, void* arg) {
@@ -1982,7 +1975,7 @@ void Manager::fn_80484E88() {
 
 // inferred: removes the lights of the event
 void Manager::fn_80484FBC() {
-    int n = lbl_8087EEF8->mSize;
+    int n = lbl_8087EEF8->size();
     for (int i = 0; i < n; i++) {
         lbl_8087EEF8->fn_8007A154(0);
     }
@@ -2283,7 +2276,7 @@ void Manager::vf10() {
         }
     }
     if (m1F6C > 0.0f) {
-        m1F6C -= (fn_802F0990())->fn_802F0988();
+        m1F6C -= fn_802F0990()->fn_802F0988();
         if (m1F6C <= 0.0f) {
             m1F6C = 0.0f;
         }
@@ -2540,7 +2533,7 @@ void Manager::fn_8048871C(Sequence* seq, const char* name, int fade, int start) 
         if (data == 0) {
             return;
         }
-        Cut* end = (Cut*)fn_805381B8(action);
+        Cut* end = fn_805381B8(action);
         int frames = FramesTo_unk(seq, end);
         m1F58 = action->m10 + frames + m1F64;
         if (m1F58 <= m1F64 + 3 && seq->m194 != 10) {
@@ -2884,7 +2877,7 @@ void Manager::fn_80489A50(Action* action, int keep) {
         return;
     }
     int id = next->GetParam_unk(0)->m04.i;
-    StringData* data = ((Sequence*)fn_805381DC(next))->m114.Find_unk(id);
+    StringData* data = fn_805381DC(next)->m114.Find_unk(id);
     if (data == 0) {
         return;
     }
@@ -3175,8 +3168,6 @@ void Manager::fn_8048E9A4(atn::VideoTHP* movie, int frames) {
     m1F6C = 1.0f + (float)frames;
 }
 
-#define MOVIE_MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
-#define MOVIE_MAX_UNK(a, b) ((a) > (b) ? (a) : (b))
 
 // inferred: the render settings (name invented)
 static inline atn::RenderConfig* RenderSettings_unk() {
@@ -3231,10 +3222,10 @@ void Manager::fn_8048E9E0() {
         case 0x58D:
         case 0x5E6:
         case 0x26AD:
-            lbl_8087EFA8->m034 = MOVIE_MAX_UNK(RenderSettings_unk()->m034, MOVIE_MIN_UNK(lbl_8087EFA8->m034 + 1, 11));
+            lbl_8087EFA8->m034 = MAX(RenderSettings_unk()->m034, MIN(lbl_8087EFA8->m034 + 1, 11));
             break;
         case 0x7D4:
-            lbl_8087EFA8->m034 = MOVIE_MAX_UNK(RenderSettings_unk()->m034, MOVIE_MIN_UNK(lbl_8087EFA8->m034 + 2, 12));
+            lbl_8087EFA8->m034 = MAX(RenderSettings_unk()->m034, MIN(lbl_8087EFA8->m034 + 2, 12));
             break;
         }
     }
@@ -3509,7 +3500,7 @@ inline Event::Curve_unk* vector<Event::Curve_unk>::__allocate(size_type n) {
 }
 template <>
 inline bool vector<Event::SceneSetting_unk>::__expand_by_unk(size_type n) {
-    __vec_points_check_unk(n, max_size() - this->mCap);
+    __vec_points_check_unk(n, max_size() - mCap);
     __recommend_ref_unk(n);
     return false;
 }
@@ -3517,12 +3508,12 @@ inline bool vector<Event::SceneSetting_unk>::__expand_by_unk(size_type n) {
 // reference and the growth of __vec_grow_sel_unk written in place (registers of the buffer constructor)
 template <>
 inline void vector<Event::SceneSetting_unk>::__insert_realloc_unk(size_type n, const Event::SceneSetting_unk& x) {
-    unsigned int* const& a = &this->mCap;
+    unsigned int* const& a = &mCap;
     __vec_split_unk<Event::SceneSetting_unk> buf(a);
-    unsigned int cap = __grow_cap_unk(this->mSize + n - this->mCap);
+    unsigned int cap = __grow_cap_unk(mSize + n - mCap);
     buf.mData = __vec_alloc_sel_unk<Event::SceneSetting_unk>::alloc(cap);
     buf.mCap = cap;
-    buf.mStart = this->mSize;
+    buf.mStart = mSize;
     buf.__append_copies_unk(n, x);
     __swap_out_unk(buf);
 }

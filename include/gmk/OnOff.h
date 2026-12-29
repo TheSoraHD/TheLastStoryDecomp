@@ -7,7 +7,6 @@
 #include "atn/ResLoader_unk.h"
 #include "game/GimmickCommon.h"
 
-
 class MapTask;
 namespace gmk {
 

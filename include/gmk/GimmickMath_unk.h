@@ -2,12 +2,10 @@
 #define GMK_GIMMICKMATH_UNK_H
 
 // inferred: matrix helpers of the gimmicks (file and names invented)
+#include <stdlib.h>
+#include "macros.h"
 #include "math/Vec.h"
 #include "sdk/mtx.h"
-
-#ifndef __MAX_unk
-#define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
-#endif
 
 // inferred: length of a column of a matrix
 static inline float ColLen_unk(const atn::Matrix3x4& mtx, int i) {
@@ -20,7 +18,7 @@ static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
     float sy = ColLen_unk(mtx, 1);
     float sx = ColLen_unk(mtx, 0);
     atn::Vector3 s(sx, sy, sz);
-    return __MAX_unk(s.x, __MAX_unk(s.y, s.z));
+    return MAX(s.x, MAX(s.y, s.z));
 }
 // inferred: rotation matrix z * y * x
 static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
@@ -83,6 +81,11 @@ static inline atn::Matrix3x4 TransMtx_unk(const atn::Vector3& v) {
     atn::Matrix3x4 m;
     PSMTXTrans(m.m, v.x, v.y, v.z);
     return m;
+}
+
+// inferred: random value in [0, 1] (name invented)
+static inline float Rand_unk() {
+    return rand() % 1001 / 1000.0f;
 }
 
 #endif

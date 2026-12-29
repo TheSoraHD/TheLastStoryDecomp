@@ -10,20 +10,11 @@
 #include "game/BattleTask.h"
 #include <stdlib.h>
 #include "game/CharaPos_unk.h"
-
-
-// inferred: nearest route point (stored in RouteWalker_unk::mDestPoint)
-// inferred: finds the ledge of route link `link` near `chara`
-
-
-// inferred: moves the back step destination out of the walls (chr/ControlCharge.cpp)
+#include "game/StartMotion_unk.h"
 
 // inferred: starts motion `id` on track 0 (name invented)
 inline void PlayDiveMotion_unk(chr::Motion_unk* m, int id, float speed) {
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, id, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = speed;
+    StartMotionB_unk(*m, id, 0, 0, speed);
 }
 
 // inferred: point of the route tables nearest to the character (name invented)
@@ -47,7 +38,6 @@ inline void LeaveLedge_unk(CharaTask* chara) {
         chara->fn_801539E0();
     }
 }
-
 
 namespace chr {
 
@@ -86,7 +76,7 @@ int ControlDive::vf0C() {
     if (frame >= motion->fn_80097D7C(0) - 5.0f) {
         if (mChara->m564 == 2) {
             mChara->mC58.m0C.mDestPoint = FindRoutePoint_unk(*mChara->fn_8013C38C(), RouteTypeOf_unk(mChara), mChara->mC58.mB4, mChara,
-                                                             (GameScene*)lbl_8087F430->m10D8);
+                                                             lbl_8087F430->m10D8);
         }
         mChara->mStatus.m18 &= ~0x20000;
         ret = 1;
@@ -208,7 +198,7 @@ int ControlSwapPos::vf0C() {
             pos.y += 0.47368422f;
             vel.y = 0.0f;
         } else if (m14 == 0) {
-            if (chara->mType != 0 || (&lbl_8087F0A8->mInput)->fn_801240B4(7)) {
+            if (chara->mType != 0 || lbl_8087F0A8->mInput.fn_801240B4(7)) {
                 m14 = 1;
             } else {
                 m14 = 2;

@@ -27,4 +27,6 @@ extern "C" TutorialEntry_unk* fn_8021F0D4(int); // inferred: row by index (fn_80
 
 extern "C" void fn_8021ED08();
 
+extern "C" int fn_8021F094();
+
 #endif

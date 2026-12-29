@@ -7,13 +7,10 @@
 #include "game/GameUI.h"
 #include "game/GameConfig_unk.h"
 #include <stdlib.h>
+#include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 
-// inferred: `from` moved toward `to` by the fraction `t` (name invented, as in
-// chr/ControlChaseCaught.cpp)
-static inline atn::Vector3 Approach_unk(const atn::Vector3& from, const atn::Vector3& to, float t) {
-    return (to - from) * t + from;
-}
 
 namespace chr {
 
@@ -43,7 +40,7 @@ int ControlJumpAt::vf0C() {
     float cur = motion->mTracks[0].m08;
     if (cur >= motion->fn_80097D7C(0)) {
         ControlGrappled* next = new ((MemoryTag)0, "", "", 0) ControlGrappled(mTarget, mChara);
-        ((CharaTask*)mTarget)->fn_80178208(next);
+        mTarget->fn_80178208(next);
         return 1;
     }
     return 0;
@@ -51,7 +48,7 @@ int ControlJumpAt::vf0C() {
 
 boost::function<void()> ControlJumpAt::vf10() const {
     ControlGrapple* next = new ((MemoryTag)0, "", "", 0) ControlGrapple(mChara, mTarget);
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+    return boost::bind(&CharaTask::fn_80178208, mChara, next);
 }
 
 int ControlGrapple::vf0C() {
@@ -75,7 +72,7 @@ int ControlGrapple::vf0C() {
         Mtx m;
         PSMTXRotRad(m, 'y', mTarget->mRot.y);
         PSMTXMultVec(m, &back, &back);
-        ((CharaTask*)mTarget)->fn_8015E4B0(back, -1);
+        mTarget->fn_8015E4B0(back, -1);
         return 1;
     }
     if (mTarget->m55C != 6 || mTarget->m560 != 0x7D) {
@@ -89,7 +86,7 @@ boost::function<void()> ControlGrapple::vf10() const {
     Mtx mtx;
     PSMTXRotRad(mtx, 'y', mTarget->mRot.y);
     PSMTXMultVec(mtx, &dir, &dir);
-    return boost::bind(&CharaTask::fn_8015E7A0, (CharaTask*)mChara, dir, -1, false);
+    return boost::bind(&CharaTask::fn_8015E7A0, mChara, dir, -1, false);
 }
 
 // codegen: the test goes through the accessor IsFlag5_unk() (the original reloads the flag word
@@ -125,7 +122,7 @@ int ControlGrappled::vf0C() {
     }
     if (mCount <= 0) {
         ControlGrappleThrown* next = new ((MemoryTag)0, "", "", 0) ControlGrappleThrown(mHolder, mChara);
-        ((CharaTask*)mHolder)->fn_80178208(next);
+        mHolder->fn_80178208(next);
         return 1;
     }
     mChara->mStatus.mParamB.m8C -= 0.1f;
@@ -135,7 +132,7 @@ int ControlGrappled::vf0C() {
         Mtx mtx;
         PSMTXRotRad(mtx, 'y', mChara->mRot.y);
         PSMTXMultVec(mtx, &dir, &dir);
-        ((CharaTask*)mHolder)->fn_8015E4B0(dir, -1);
+        mHolder->fn_8015E4B0(dir, -1);
         return 1;
     }
     if (mHolder->m55C != 6 || mHolder->m560 != 0x7C) {
@@ -168,12 +165,6 @@ boost::function<void()> ControlGrappled::vf10() const {
 }
 
 } // namespace chr
-
-// codegen: hit position of a sweep result, returned by value (name invented; the copy through it
-// gives the src/dst registers of the original in ControlGrappleThrown::vf0C)
-static inline atn::Vector3 HitPos_unk(const atn::ColliResult_unk& r) {
-    return r.m10;
-}
 
 namespace chr {
 
@@ -237,10 +228,7 @@ ControlGrappledThrow::ControlGrappledThrow(Chara_unk* chara, Chara_unk* holder)
     : ControlBase(chara), mHolder(holder) {
     chara->m560 = 0x7F;
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x1DB, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x1DB, 0, 0);
 }
 
 int ControlGrappledThrow::vf0C() {

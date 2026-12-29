@@ -16,16 +16,14 @@
 #include "game/CharaTask.h"
 #include "atn/SoundRef.h"
 
-
 #include "db/CharaIdTable_unk.h"
 
 typedef atn::Vector4_unk MpUV_unk; // inferred: texture rectangle
 
-
 #include "MP/MpPoint_unk.h"
+#include "MP/SessionRef_unk.h"
 
 namespace MP {
-
 
 // codegen: const (the store of the __sinit is scheduled after the reload of the return address)
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");
@@ -269,7 +267,7 @@ static inline void PlaceRows_unk(D2AMpMenuResult* menu) {
         for (int i = 0; i < 8; i++) {
             sprintf(name, "ranking_list%02d", i + 1);
             rect = GetPaneRect_unk(menu->m50, name);
-            (menu->m80[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
+            menu->m80[i]->fn_801F4728("pos0030(1)(1)(1)", &rect);
         }
 }
 // inferred: places the rows in the team mode
@@ -284,7 +282,7 @@ static inline void PlaceItems_unk(D2AMpMenuResult* menu) {
         for (int i = 0; i < 8; i++) {
             sprintf(name, "ranking_list%02d", i + 1);
             rect = GetPaneRect_unk(menu->m54, name);
-            (menu->mA0[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
+            menu->mA0[i]->fn_801F4728("pos0030(1)(1)(1)", &rect);
         }
         rect = GetPaneRect_unk(menu->m54, "item_null");
         menu->mC4->fn_801F4728("pos0026(1)", &rect);
@@ -471,7 +469,7 @@ void D2AMpMenuResult::fn_804C7408() {
     } else {
         rect = GetPaneRect_unk(m48, "profile_null01");
     }
-    (m5C[0])->fn_801F4728("pos0001(1)(1)(1)", &rect);
+    m5C[0]->fn_801F4728("pos0001(1)(1)(1)", &rect);
     rect = GetPaneRect_unk(m5C[0], "rank_null");
     rect.z = -1.0f;
     D2AMpMenuRankMark::sInstance->fn_804B49C0(rect, 0);
@@ -639,7 +637,7 @@ void D2AMpMenuResult::fn_804C7D7C() {
                 }
                 sprintf(name, "ranking_list%02d", i + 1);
                 rect = GetPaneRect_unk(m50, name);
-                (m80[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
+                m80[i]->fn_801F4728("pos0030(1)(1)(1)", &rect);
             }
         } else {
             SetPaneText_unk(LayoutOf_unk(m80[i]), "string0006(1)", L"");
@@ -658,11 +656,6 @@ bool D2AMpMenuResult::fn_804C8204() {
     return result;
 }
 
-// codegen: the session manager through a reference: the second read of the global is not a common subexpression of
-// the first one (register of `rank`)
-static inline MP::Manager2*& SessionRef_unk() {
-    return *(MP::Manager2**)&lbl_8087F610;
-}
 void D2AMpMenuResult::fn_804C822C() {
     char name[0x40] = {0};
     wchar_t text[0x100] = {0};
@@ -715,7 +708,7 @@ void D2AMpMenuResult::fn_804C822C() {
                 }
                 sprintf(name, "ranking_list%02d", i + 1);
                 rect = GetPaneRect_unk(m54, name);
-                (mA0[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
+                mA0[i]->fn_801F4728("pos0030(1)(1)(1)", &rect);
             }
         } else {
             SetPaneText_unk(LayoutOf_unk(mA0[i]), "string0006(1)", L"");

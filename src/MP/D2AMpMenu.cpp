@@ -26,12 +26,7 @@
 #include "game/GameConfig_unk.h"
 #include "atn/net/NetRanking.h"
 #include <stdlib.h>
-
-
-// inferred: setters of the session rules (the last argument: 1 = default)
-extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-// inferred: changes the state of the session (as atn/PacketPack.cpp)
+#include "sdk/cstdio_unk.h"
 
 namespace MP {
 
@@ -865,7 +860,7 @@ void D2AMpMenu::fn_804B1E48() {
     for (int i = 0; i < 10; i++) {
         sprintf(name, "ranking_list%02d", i + 1);
         rect = GetPaneRect_unk(m80, name);
-        (m8C[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
+        m8C[i]->fn_801F4728("pos0030(1)(1)(1)", &rect);
     }
     int decide = DecidePad_unk(&mE4, 1);
     if (decide == 1) {
@@ -1210,7 +1205,7 @@ void D2AMpMenu::fn_804B3494() {
                 lbl_8087F610->fn_804DCA4C(id, 2) != 0) {
                 m58[0]->mFlags &= ~4;
                 MpRect_unk rect = GetPaneRect_unk(m50, "friend_online");
-                (m58[0])->fn_801F4728("pos0009(1)", &rect);
+                m58[0]->fn_801F4728("pos0009(1)", &rect);
                 break;
             }
             id = lbl_8087F628->mFriendList.fn_8050F664(0);
@@ -1255,12 +1250,12 @@ void D2AMpMenu::fn_804B39F8() {
                 if (lbl_8087F610->fn_804DCA4C(id, 2) != 0) {
                     m58[0]->mFlags &= ~4;
                     MpRect_unk rect = GetPaneRect_unk(m68, "friend_online1");
-                    (m58[0])->fn_801F4728("pos0009(1)", &rect);
+                    m58[0]->fn_801F4728("pos0009(1)", &rect);
                 }
                 if (lbl_8087F610->fn_804DCA4C(id, 0) != 0) {
                     m58[1]->mFlags &= ~4;
                     MpRect_unk rect = GetPaneRect_unk(m68, "friend_online2");
-                    (m58[1])->fn_801F4728("pos0009(1)", &rect);
+                    m58[1]->fn_801F4728("pos0009(1)", &rect);
                 }
                 id = lbl_8087F628->mFriendList.fn_8050F664(0);
             }
@@ -1316,8 +1311,6 @@ void D2AMpMenu::fn_804B3C78(int before, int after, int back) {
         Play_unk(m88, 0, -1.0f);
     }
 }
-
-// inferred: layout of a menu task (name invented)
 
 // inferred: fills the rows of the ranking with `count` entries of the list `list` from `first`
 void D2AMpMenu::fn_804B3EFC(int list, int first, int count) {
@@ -1494,7 +1487,7 @@ void D2AMpMenuRankMark::fn_804B47E0(int exp, int index) {
 }
 
 void D2AMpMenuRankMark::fn_804B49C0(MpRect_unk rect, int index) {
-    (mMarks[index])->fn_801F4728("pos0026(1)", &rect);
+    mMarks[index]->fn_801F4728("pos0026(1)", &rect);
 }
 
 // inferred: colours the mark `index` with the colours of the rank of the experience `exp`

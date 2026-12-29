@@ -11,10 +11,6 @@
 #include "atn/Util_unk.h"
 #include "gmk/GimmickMath_unk.h"
 
-
-
-
-
 namespace gmk {
 
 GimmickCommon* ArenaFloor::fn_8041DDE4(atn::Task* parent, int id, int arg) {
@@ -146,7 +142,7 @@ void ArenaFloor::fn_8041E480(float t) {
         switch (e->mType) {
         case 0: {
             model = (atn::Model*)e->mObject;
-            atn::Matrix3x4 mtx = *(atn::Matrix3x4*)model->mMtx.m;
+            atn::Matrix3x4 mtx = model->mMtx;
             __SetTrans_unk(mtx, e->mPos + mOffset * t);
             __MtxCopy(model->mMtx.m, mtx.m);
             model->m54 = MaxScale_unk(mtx);
@@ -195,7 +191,7 @@ int ArenaFloor::vf1C() {
 // The owner is tested in the same condition as the field name (an absent owner falls through to the
 // next field name), kept in a register across the call that reads the map name.
 void ArenaFloor::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     atn::Task* owner;
     do {
         const char* field = csv.fn_8005B9CC();

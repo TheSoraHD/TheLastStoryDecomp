@@ -8,7 +8,7 @@ namespace std {
 // inferred: push_back of the labels (see Event/EventSpVector_unk.h)
 template <>
 inline void vector<boost::shared_ptr<Event::Label> >::__push_unk(size_type n, const boost::shared_ptr<Event::Label>& x) {
-    size_type c = this->mCap;
+    size_type c = mCap;
     if (n < c) {
         this->__push_fast_unk(n, x);
         return;
@@ -18,7 +18,7 @@ inline void vector<boost::shared_ptr<Event::Label> >::__push_unk(size_type n, co
 // inferred: push_back of the sections (see Event/EventSpVector_unk.h)
 template <>
 inline void vector<boost::shared_ptr<Event::Section> >::__push_unk(size_type n, const boost::shared_ptr<Event::Section>& x) {
-    size_type c = this->mCap;
+    size_type c = mCap;
     if (n < c) {
         this->__push_fast_unk(n, x);
         return;

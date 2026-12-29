@@ -14,14 +14,11 @@
 #include <stdlib.h>
 #include <math.h>
 #include "MP/Manager2.h"
+#include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 
-// inferred: attack table of a motion (by the path of its resource)
 
-// inferred: multiplayer session (lbl_8087F610, see MP/CharaListeners_unk.cpp)
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
 
 
 extern "C" const char* fn_800EFF04(int id); // inferred: sound name of an effect id
@@ -62,14 +59,6 @@ static inline atn::Vector3 GetFront_unk(const atn::Vector3& rot) {
     m.SetRotationY_unk(rot.y);
     PSMTXMultVec(m.m, &v, &v);
     return v;
-}
-
-// inferred: front direction for a rotation around y, set in place (name invented)
-static inline void SetFrontV_unk(atn::Vector3& v, const atn::Vector3& rot) {
-    v.Set_unk(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(rot.y);
-    PSMTXMultVec(m.m, &v, &v);
 }
 
 // inferred: range test (name invented)
@@ -272,7 +261,10 @@ ControlAttack::ControlAttack(Chara_unk* chara, const atn::Vector3& dir) : Contro
         mDir = v;
     } else {
         rot = self->mRot;
-        SetFrontV_unk(front, self->mRot);
+        front.Set_unk(0.0f, 0.0f, 1.0f);
+        atn::Matrix3x4 m;
+        m.SetRotationY_unk(self->mRot.y);
+        PSMTXMultVec(m.m, &front, &front);
         float dot = PSVECDotProduct(&dir, &front);
         float front35 = cos(atn::DegToRad_unk(35.0f));
         float back70 = cos(atn::DegToRad_unk(70.0f));
@@ -543,15 +535,12 @@ ControlAttackSetup::ControlAttackSetup(Chara_unk* chara, int wait) : ControlBase
     if (((unsigned int)mChara->mStatus.m14 & 0x2000) == 0x2000) {
         rate *= lbl_8087F048->fn_8010CA34();
     }
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->mTracks[0].m0C = rate;
-    motion->fn_80097C08(0, 0x173, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(*motion, 0x173, 0, 0, rate);
 }
 
 int ControlAttackSetup::vf0C() {
     float speed = lbl_8087EFA8->m3A4;
-    mWait = mWait - speed;
+    mWait -= speed;
     Chara_unk* chara = mChara;
     Motion_unk* motion = &chara->mMotion;
     float frame = chara->mMotion.mTracks[0].m08;
@@ -654,10 +643,7 @@ ControlJumpAttack2::ControlJumpAttack2(Chara_unk* chara, const atn::Vector3& pos
     : ControlAttackBase(chara, GetFront_unk(chara->mRot)), mTarget(pos), mOffset(offset) {
     chara->m560 = 7;
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->mTracks[0].m0C = 1.0f;
-    motion->fn_80097C08(0, 0x15C, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(*motion, 0x15C, 0, 0);
     mStart = mChara->mPos;
     mDir = (pos - mStart).GetNormalize();
     LoadTable_unk();
@@ -926,10 +912,7 @@ ControlSwapAttack::ControlSwapAttack(Chara_unk* chara, Chara_unk* target)
     Motion_unk* motion = &mChara->mMotion;
     motion->fn_80097C08(0, 0x1D2, 0.0f, 0, 0, 1, 0.1f);
     LoadTable_unk();
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x62, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x62, 0, 0);
     mChara->fn_801446F0();
     Chara_unk* self = mChara;
     Chara_unk* t = mTarget;
@@ -944,9 +927,6 @@ ControlSwapAttack::ControlSwapAttack(Chara_unk* chara, Chara_unk* target)
         lbl_8087F498->fn_803EA77C(mChara, 0, 0, 1.0f, 10.0f);
     }
 }
-
-// codegen: position of a character set through one level of inline (name invented)
-static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }
 
 
 int ControlSwapAttack::vf0C() {

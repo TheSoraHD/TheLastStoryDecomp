@@ -10,9 +10,10 @@
 #include "gmk/GimmickMath_unk.h"
 #include "sdk/mtx.h"
 #include <math.h>
+#include "game/PlayerManager.h"
+#include "sdk/cstdio_unk.h"
+#include "macros.h"
 
-extern "C" int sprintf(char* buf, const char* format, ...);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: node names of the characters the chain hangs from (indexed by mDesc->m28)
 static const char* sNodes[] = {"const_foot_l", "const_foot_r", "left_chainpoint", "right_chainpoint",
@@ -58,11 +59,11 @@ namespace std {
 // (registers of the capacity, r23, and of the storage, r22, 0x8043BDF4 and 0x8043BE64; stack slots 8-0x10)
 template <>
 inline void vector<gmk::ChainJoint_unk>::__insert_realloc_unk(size_type n, const gmk::ChainJoint_unk& x) {
-    __vec_split_unk<gmk::ChainJoint_unk> buf(&this->mCap);
-    size_type cap = __grow_cap_unk(this->mSize + n - this->mCap);
+    __vec_split_unk<gmk::ChainJoint_unk> buf(&mCap);
+    size_type cap = __grow_cap_unk(mSize + n - mCap);
     buf.mData = __vec_alloc_sel_unk<gmk::ChainJoint_unk>::alloc(cap);
     buf.mCap = cap;
-    buf.mStart = this->mSize;
+    buf.mStart = mSize;
     buf.__append_copies_unk(n, x);
     __swap_out_unk(buf);
 }
@@ -82,16 +83,10 @@ static inline atn::Matrix3x4* NodeMtx_unk(atn::Model* model, int node) {
     if (node < 0) {
         m = 0;
     } else {
-        m = (atn::Matrix3x4*)model->mMtx.mNodes.mData;
+        m = model->mMtx.mNodes.mData;
         m += node;
     }
     return m;
-}
-
-// inferred: sets the matrix of a joint and returns its position (name invented)
-static inline atn::Vector3 SetJointMtx_unk(ChainJointArray_unk& joints, int i, const atn::Matrix3x4& m) {
-    joints[i].m1C = m;
-    return atn::Vector3(joints[i].m1C.m[0][3], joints[i].m1C.m[1][3], joints[i].m1C.m[2][3]);
 }
 
 // inferred: updates the matrix of a joint from its node and returns its position (name invented)
@@ -132,7 +127,7 @@ int Chain::vf0C() {
 void Chain::fn_8043B9E0() {
     atn::Matrix3x4 mtx;
     SetTranslation_unk(mtx, m6C.x, m6C.y - 1.4f, m6C.z);
-    *(atn::Matrix3x4*)mModel.GetModel_unk()->mMtx.m = mtx;
+    __MtxCopy(mModel.GetModel_unk()->mMtx.m, mtx.m);
     mModel.GetModel_unk()->m54 = MaxScale_unk(mtx);
     mModel.GetModel_unk()->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
     ChainJoint_unk joint;
@@ -152,7 +147,8 @@ void Chain::fn_8043B9E0() {
         mJoints.reset(new ((MemoryTag)3, "", "", 0) ChainJoint_unk[mNumJoints]);
         for (int i = 0; i < mNumJoints; i++) {
             mJoints[i].mNode = joints[i].mNode;
-            mJoints[i].m04 = SetJointMtx_unk(mJoints, i, joints[i].m1C);
+            mJoints[i].m1C = joints[i].m1C;
+            mJoints[i].m04 = mJoints[i].m1C.GetTrans_unk();
             if (i < mNumJoints - 1) {
                 atn::Vector3 d = joints[i + 1].m1C.GetTrans_unk() - joints[i].m1C.GetTrans_unk();
                 mJoints[i].m58 = d.Length_unk();
@@ -175,13 +171,13 @@ void Chain::vf10() {
     }
     if (mTarget == 0) {
         if (mDesc->m20 == 0) {
-            mTarget = (CharaTask*)lbl_8087F8A0->mHead;
+            mTarget = lbl_8087F8A0->mHead;
         } else if (mDesc->m20 == 1) {
             mTarget = (CharaTask*)NpcManager::sInstance->Find_unk(mDesc->m24);
         } else if (mDesc->m20 == 2) {
             mTarget = (CharaTask*)EnemyManager::sInstance->Find_unk(mDesc->m24);
         } else if (mDesc->m20 == 3) {
-            mTarget = (CharaTask*)lbl_8087F8A0->Find_unk(mDesc->m24);
+            mTarget = lbl_8087F8A0->Find_unk(mDesc->m24);
         }
         if (mTarget == 0 || !mTarget->IsFlag_unk(2) || mTarget->IsFlag_unk(4)) {
             mTarget = 0;
@@ -256,15 +252,14 @@ void Chain::fn_8043CA58() {
             n *= k;
             a.m04 -= n;
             b.m04 += n;
-            a.m04.y = a.m04.y > mTarget->mPos.y ? a.m04.y : mTarget->mPos.y;
-            b.m04.y = b.m04.y > mTarget->mPos.y ? b.m04.y : mTarget->mPos.y;
+            a.m04.y = MAX(a.m04.y, mTarget->mPos.y);
+            b.m04.y = MAX(b.m04.y, mTarget->mPos.y);
         }
     }
     tmp[0].m04 = m314;
     tmp[mNumJoints - 1].m04 = m320;
     for (int i = 0; i < mNumJoints; i++) {
-        atn::Vector3 d = tmp[i].m04 - mJoints[i].m04;
-        tmp[i].m4C = d;
+        tmp[i].m4C = tmp[i].m04 - mJoints[i].m04;
         mJoints[i].m4C = tmp[i].m4C;
         mJoints[i].m04 += tmp[i].m4C;
     }
@@ -291,12 +286,12 @@ static inline atn::Quaternion_unk QuatOf_unk(const atn::Matrix3x4& m) {
 }
 static inline atn::Quaternion_unk AxisQuat_unk(const atn::Vector3& axis, float a) {
     atn::Quaternion_unk q;
-    C_QUATRotAxisRad(&q, (atn::Vector3*)&axis, a);
+    C_QUATRotAxisRad(&q, &axis, a);
     return q;
 }
 static inline atn::Quaternion_unk QuatMul_unk(const atn::Quaternion_unk& a, const atn::Quaternion_unk& b) {
     atn::Quaternion_unk q;
-    PSQUATMultiply((atn::Quaternion_unk*)&a, (atn::Quaternion_unk*)&b, &q);
+    PSQUATMultiply(&a, &b, &q);
     return q;
 }
 static inline void QuatAssign_unk(atn::Quaternion_unk& dst, const atn::Quaternion_unk& src) {
@@ -305,17 +300,11 @@ static inline void QuatAssign_unk(atn::Quaternion_unk& dst, const atn::Quaternio
 static inline float AcosOf_unk(float x) {
     return acos(x);
 }
-static inline void PlaceJoint_unk(atn::Matrix3x4& m, const atn::Vector3& pos) {
-    m.m[0][3] = pos.x;
-    m.m[1][3] = pos.y;
-    m.m[2][3] = pos.z;
-}
-
 void Chain::fn_8043CF58() {
     atn::Matrix3x4 rot;
     for (int i = 0; i < mNumJoints - 1; i++) {
         atn::Vector3 dir;
-        atn::VecAssign_unk(dir, mJoints[i + 1].m04 - mJoints[i].m04);
+        dir = mJoints[i + 1].m04 - mJoints[i].m04;
         if (dir.Length_unk() > 0.00001f) {
             atn::Quaternion_unk q0;
             atn::Quaternion_unk qr;
@@ -323,9 +312,9 @@ void Chain::fn_8043CF58() {
             atn::Vector3 cur;
             atn::Vector3 prev;
             atn::Vector3 axis;
-            atn::VecAssign_unk(cur, dir);
+            cur = dir;
             if (i == 0) {
-                atn::VecAssign_unk(prev, mJoints2[i + 1].m04 - mJoints2[i].m04);
+                prev = mJoints2[i + 1].m04 - mJoints2[i].m04;
             } else {
                 atn::VecAssign_unk(prev, mJoints[i].m04 - mJoints[i - 1].m04);
             }
@@ -359,28 +348,25 @@ void Chain::fn_8043CF58() {
                 Mtx m;
                 PSMTXQuat(m, &qr);
                 __MtxCopy(rot.m, m);
-                rot.m[0][3] = mJoints[i].m04.x;
-                rot.m[1][3] = mJoints[i].m04.y;
-                rot.m[2][3] = mJoints[i].m04.z;
+                __SetTrans_unk(rot, mJoints[i].m04);
                 mJoints[i].m1C = rot;
             } else {
                 if (i != 0) {
                     __MtxCopy(mJoints[i].m1C.m, mJoints[i - 1].m1C.m);
                 }
-                PlaceJoint_unk(mJoints[i].m1C, mJoints[i].m04);
+                __SetTrans_unk(mJoints[i].m1C, mJoints[i].m04);
             }
         } else {
             if (i != 0) {
                 __MtxCopy(mJoints[i].m1C.m, mJoints[i - 1].m1C.m);
             }
-            PlaceJoint_unk(mJoints[i].m1C, mJoints[i].m04);
+            __SetTrans_unk(mJoints[i].m1C, mJoints[i].m04);
         }
     }
     mJoints[mNumJoints - 1].m1C = rot;
-    PlaceJoint_unk(mJoints[mNumJoints - 1].m1C, mJoints[mNumJoints - 1].m04);
+    __SetTrans_unk(mJoints[mNumJoints - 1].m1C, mJoints[mNumJoints - 1].m04);
     for (int i = 0; i < mNumJoints; i++) {
-        MtxPtr node = mModel.GetModel_unk()->GetNodeMtx_unk(mJoints[i].mNode);
-        *(atn::Matrix3x4*)node = mJoints[i].m1C;
+        *(atn::Matrix3x4*)mModel.GetModel_unk()->GetNodeMtx_unk(mJoints[i].mNode) = mJoints[i].m1C;
     }
 }
 

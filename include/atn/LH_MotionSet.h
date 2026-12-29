@@ -2,6 +2,7 @@
 #define ATN_LH_MOTIONSET_H
 
 #include "atn/LoadHandle.h"
+#include "db/HairBackControl_unk.h"
 
 namespace atn {
 
@@ -9,7 +10,6 @@ class Model;
 
 // inferred from __vt__Q23atn12LH_MotionSet (0x8078FEF0); no destructor declared (weak copy
 // 0x8013606C). mCallback is passed to the loaded resource (as in LH_MotionCommandData).
-extern "C" int fn_802180A8(const char* name); // inferred: default motion name to id callback
 
 class LH_MotionSet : public LoadHandle {
 public:

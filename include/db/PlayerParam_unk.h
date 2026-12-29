@@ -16,4 +16,13 @@ struct PlayerParam_unk {
 
 extern "C" void fn_80218BD4();
 
+class CharaTask;
+struct HitInfo_unk;
+
+extern "C" PlayerParam_unk* fn_80219074(CharaTask* chara);
+extern "C" PlayerParam_unk* fn_80219160(int player, int level);
+extern "C" int fn_8021921C(CharaTask* chara, int slot);
+extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int slot);
+extern "C" HitInfo_unk* fn_8021946C(int player, int level, int slot);
+
 #endif

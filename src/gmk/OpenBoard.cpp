@@ -11,8 +11,9 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/EffectApi_unk.h"
+#include "game/PlayerManager.h"
+#include "db/HairBackControl_unk.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 // inferred: float variables in .sdata used only here (values 0; zero data of .sdata needs explicit_zero_data,
 // approved 2026-11-19 for the units that need it to link)
 #pragma push
@@ -22,8 +23,8 @@ float lbl_8087DFB8 = 0.0f;
 float lbl_8087DFBC = 0.0f;
 }
 #pragma pop
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 #include "math/Color4f_unk.h"
+#include "atn/AABB_unk.h"
 // inferred: plays an effect on a model (names invented)
 // inferred: plays an effect on a model (the vectors and the color are locals; names invented)
 inline void PlayEfp3_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
@@ -37,16 +38,6 @@ inline void PlayEfp3_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model*
 inline float BoardAbs_unk(float x) {
     return x < 0.0f ? -x : x;
 }
-// inferred: bounding box (names invented)
-struct BoardBox_unk {
-    BoardBox_unk() {}
-    atn::Vector3 mMin;
-    atn::Vector3 mMax;
-};
-
-// inferred: corners of the bounding box of the model resource (names invented)
-static inline atn::Vector3 BoxMin_unk(const atn::Model::Res_unk* r) { return r->mMin; }
-static inline atn::Vector3 BoxMax_unk(const atn::Model::Res_unk* r) { return r->mMax; }
 
 namespace gmk {
 
@@ -86,7 +77,7 @@ void OpenBoard::Start() {
     m.m[2][3] = m6C.z;
     mColli.SetMtx_unk(m);
     mColli.mFlags |= 1;
-    ((chr::Motion_unk*)&mModel)->fn_80097C08(0, 0, 0.0f, 0, 1, 1, 0.1f);
+    mModel.fn_80097C08(0, 0, 0.0f, 0, 1, 1, 0.1f);
     mModel.mTracks[0].m0C = 0.0f;
     mModel.mTracks[0].m08 = 0.0f;
     m55C = 0.0f;
@@ -99,8 +90,6 @@ void OpenBoard::Start() {
 }
 
 // inferred: opens the board (motion frame) by the distance of the nearest player in front of it
-// The bounding box matches with the corners returned by value from inline getters and assigned (temporary +
-// copy), and the half width with `/ 2.0f`; the interpolation computes the delta before storing the value.
 void OpenBoard::vf10() {
     if (m54 == 0) {
         Start();
@@ -109,11 +98,11 @@ void OpenBoard::vf10() {
         return;
     }
     atn::Model::Res_unk* res = mModel.GetRes_unk();
-    BoardBox_unk box;
-    box.mMin = BoxMin_unk(res);
-    box.mMax = BoxMax_unk(res);
+    atn::AABB_unk box;
+    box.mMin = atn::Vector3(res->mMin);
+    box.mMax = atn::Vector3(res->mMax);
     float half = BoardAbs_unk(box.mMax.x - box.mMin.x) / 2.0f;
-    atn::Matrix3x4 inv(*(atn::Matrix3x4*)mModel.mMtx.m);
+    atn::Matrix3x4 inv(mModel.mMtx);
     PSMTXInverse(inv.m, inv.m);
     float dist = mOpenDistance;
     if (lbl_8087F8A0 != 0) {
@@ -180,7 +169,7 @@ int OpenBoard::vf1C() {
 
 void OpenBoard::vf20() {
     char path[256];
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {

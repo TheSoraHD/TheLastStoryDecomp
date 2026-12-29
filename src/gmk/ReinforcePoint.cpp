@@ -11,15 +11,8 @@
 #include "game/PlayerTask.h"
 #include "game/GameSceneFind_unk.h"
 #include "game/CharaListeners_unk.h"
-
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-
-
-// codegen: flag test through an accessor (the flag word is loaded again before it is changed);
-// name invented
-static inline bool HasCharaFlag_unk(const CharaTask* chara, unsigned int flag) {
-    return (chara->m54C & flag) == flag;
-}
+#include "game/PlayerManager.h"
+#include "chr/ControlHelpers_unk.h"
 
 // inferred: the four values are built in a temporary (constructor); name invented
 struct Float4Init_unk : public atn::Model::Float4_unk {

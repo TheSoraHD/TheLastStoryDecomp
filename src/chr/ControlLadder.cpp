@@ -14,10 +14,11 @@
 #include "atn/Pad_unk.h"
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
+#include "game/StartMotion_unk.h"
+#include "game/PlayerManager.h"
+#include "chr/ControlHelpers_unk.h"
 
 
-struct Pad_unk;
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 namespace chr {
 
@@ -55,9 +56,6 @@ ControlLadder::ControlLadder(Chara_unk* chara, const atn::Vector3& start, const 
     mUp = mDir.y > 0.0f;
 }
 
-
-
-
 // inferred: front of the character (z axis turned by its yaw; name invented)
 static inline atn::Vector3 Front_unk(CharaTask* chara) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
@@ -67,10 +65,6 @@ static inline atn::Vector3 Front_unk(CharaTask* chara) {
     return v;
 }
 
-// inferred: setters of the position and of the rotation of a character (names invented)
-static inline void SetPos_unk(CharaTask* c, const atn::Vector3& v) {
-    c->mPos = v;
-}
 static inline void SetRot_unk(CharaTask* c, const atn::Vector3& v) {
     c->mRot = v;
 }
@@ -295,10 +289,7 @@ ControlAlleyWay::ControlAlleyWay(Chara_unk* chara, const atn::Vector3& start, co
         mChara->fn_80155DAC(0);
     }
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x4B, 0.0f, 1, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*m, 0x4B, 1, 0);
     mChara->mPos = start;
     atn::Vector3 dir = target - start;
     float dist = dir.Length_unk();
@@ -415,10 +406,7 @@ ControlCrawling::ControlCrawling(Chara_unk* chara, const atn::Vector3& start, co
     : ControlBase(chara), mStart(start), mTarget(target), mState(0) {
     chara->SetControlId_unk(0x78);
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x207, 0.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.25f;
+    StartMotionB_unk(*m, 0x207, 0, 0, 1.25f);
     mChara->mPos = start;
     atn::Vector3 dir = target - start;
     float dist = dir.Length_unk();

@@ -1,21 +1,9 @@
+#include "db/PlayerPriority_unk.h"
 #include "atn/Csv.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
 #include <string.h>
-
-
-// inferred: one priority of a player: kind 1-5 = ATK/DEF/MATK/MDEF/AGI, 6 = a number in mValue
-struct PlayerPriorityItem_unk {
-    int mKind;
-    int mValue;
-};
-
-// inferred: one row of /boot/player_*_priority.csv (0xF4 bytes, 7 rows per table)
-struct PlayerPriority_unk {
-    int mId;
-    PlayerPriorityItem_unk mItems[30];
-};
 
 static const char sProtectorFileNameStr[] = "/boot/player_protector_priority.csv";
 static const char sWeaponFileNameStr[] = "/boot/player_weapon_priority.csv";
@@ -64,8 +52,8 @@ extern "C" void fn_802189EC() {
     memset(sProtectors, 0, sizeof(PlayerPriority_unk) * 7);
 
     unsigned long size;
-    void* data = lbl_8087F518->fn_8046DC5C(sWeaponFileName, &size, 0x20);
-    csv.SetData((const char*)data, size);
+    char* data = (char*)lbl_8087F518->fn_8046DC5C(sWeaponFileName, &size, 0x20);
+    csv.SetData(data, size);
     int i = 0;
     while (csv.fn_8005BBF8() != 0) {
         csv.fn_8005B9CC(); // inferred: a column that is not used
@@ -74,8 +62,8 @@ extern "C" void fn_802189EC() {
     }
     lbl_8087F518->fn_8046DD20(data);
 
-    data = lbl_8087F518->fn_8046DC5C(sProtectorFileName, &size, 0x20);
-    csv.SetData((const char*)data, size);
+    data = (char*)lbl_8087F518->fn_8046DC5C(sProtectorFileName, &size, 0x20);
+    csv.SetData(data, size);
     i = 0;
     while (csv.fn_8005BBF8() != 0) {
         csv.fn_8005B9CC(); // inferred: a column that is not used

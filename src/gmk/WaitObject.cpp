@@ -19,21 +19,19 @@
 #include <stdlib.h>
 #include <math.h>
 #include "atn/EffectApi_unk.h"
+#include "game/PlayerManager.h"
+#include "sdk/cstdio_unk.h"
+#include "macros.h"
 
-extern "C" int sprintf(char* dst, const char* fmt, ...);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 #include "math/Color4f_unk.h"
+#include "db/HairBackControl_unk.h"
 // inferred: clamps (MAX/MIN macros: the value is computed again; names invented)
-#define Max_unk(a, b) ((a) > (b) ? (a) : (b))
-#define Min_unk(a, b) ((a) < (b) ? (a) : (b))
 // inferred: area of a trigger (WaitTrigger_unk::m08; names invented)
 struct WaitArea_unk {
     float mRadius;    // 0x08
     float mValue;     // 0x0C: inferred: minimum of CharaTask::m570 for type 3, frames for type 1
     float mAngle;     // 0x10: inferred: half angle of the view cone in degrees (0: all around)
 };
-// debug menu (see gmk/Cannon.cpp); lbl_8087EF10 is declared in the headers
 
 namespace gmk {
 
@@ -120,7 +118,7 @@ void WaitObject::Start() {
     if (vf38() != 0) {
         fn_803ED0D4(vf38(), 1);
     }
-    SetColliMtx_unk(mColli, *(atn::Matrix3x4*)mModel.mMtx.m);
+    SetColliMtx_unk(mColli, mModel.mMtx);
     if (mColli) {
         mColli->mFlags |= 1;
     }
@@ -144,10 +142,10 @@ void WaitObject::vf10() {
         return;
     }
     if ((mStates[m54].mFlags & 8) == 8) {
-        float rate = Min_unk(Max_unk((float)m7F8 / mStates[m54].m24, 0.0f), 1.0f);
+        float rate = MIN(MAX((float)m7F8 / mStates[m54].m24, 0.0f), 1.0f);
         m6C = m7FC + mStates[m54].mMove * rate;
     } else if ((mStates[m54].mFlags & 0x10) == 0x10) {
-        float rate = Min_unk(Max_unk(1.0f - (float)m7F8 / mStates[m54].m24, 0.0f), 1.0f);
+        float rate = MIN(MAX(1.0f - (float)m7F8 / mStates[m54].m24, 0.0f), 1.0f);
         m6C = m7FC + mStates[m54].mMove * rate;
     } else {
         m6C = m7FC;
@@ -164,7 +162,7 @@ void WaitObject::vf10() {
         fn_803ED0D4(vf38(), 1);
     }
     if (mColli) {
-        mColli->SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+        mColli->SetMtx_unk(mModel.mMtx);
     }
     m7F8++;
     int trigger = fn_8041AAC0();
@@ -204,7 +202,7 @@ int WaitObject::vf1C() {
 // position and sphere) and the TRIGGER values are an array of the trigger (addressed from +8).
 void WaitObject::vf20() {
     char path[0x100];
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -296,9 +294,9 @@ void WaitObject::vf20() {
             mTriggers.push_back(trigger);
         } else if (strcmp(field, "ROTATION") == 0) {
             atn::Vector3 rot;
-            rot.x = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
-            rot.y = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
-            rot.z = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+            rot.x = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
+            rot.y = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
+            rot.z = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
             m78 += rot;
         } else if (strcmp(field, "SCALE") == 0) {
             atn::Vector3 scale;
@@ -327,7 +325,7 @@ int WaitAreaTest_unk<T>::InArea_unk(WaitObject* object, CharaManager<T>* manager
     float deg = area->mAngle;
     float radius = area->mRadius;
     float value = area->mValue;
-    float angle = 0.017453292f * deg;
+    float angle = atn::DegToRad_unk(deg);
     if (angle <= 0.0f) {
         angle = 3.1415927f;
     }
@@ -516,7 +514,7 @@ int WaitObject::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag)
         for (unsigned int i = 0; i < mTriggers.size(); i++) {
             WaitTrigger_unk& t = mTriggers.mData[i];
             if (t.mState == m54 && t.mType == 4) {
-                float radius = *(float*)t.m08;
+                float radius = *t.m08;
                 if (dist < radius * radius) {
                     return PSVECDotProduct(&d, dir) > 0.5f;
                 }

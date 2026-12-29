@@ -8,22 +8,10 @@
 #include "atn/Segment_unk.h"
 #include "atn/ColliTest_unk.h"
 #include <stdlib.h>
+#include "chr/ControlHelpers_unk.h"
 
 
-// codegen: flag test through an accessor (the flag word is loaded again before it is changed);
-// name invented (same as in gmk/ReinforcePoint.cpp)
-static inline bool HasCharaFlag_unk(const CharaTask* chara, unsigned int flag) {
-    return (chara->m54C & flag) == flag;
-}
 
-// inferred: front direction of the character (name invented)
-static inline atn::Vector3 GetFrontDir_unk(CharaTask* chara) {
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx mtx;
-    PSMTXRotRad(mtx, 'y', chara->mRot.y);
-    PSMTXMultVec(mtx, &dir, &dir);
-    return dir;
-}
 
 // inferred: linear interpolation with the product first (name invented)
 inline atn::Vector3 LerpInteraction_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {

@@ -5,23 +5,11 @@
 #include "atn/Util_unk.h"
 #include <string.h>
 #include <stdlib.h>
+#include "db/MapIdTable_unk.h"
+#include "sdk/cstdio_unk.h"
 
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-
-
-// inferred: splits a map id into its kind and two numbers (db/MapIdTable_unk.cpp)
-extern "C" bool fn_80216AFC(const char* id, int* type, int* map, int* point);
 
 #include "db/MapLink_unk.h"
-
-// inferred: how a map link is shown (2 bytes)
-struct MapLinkDisp_unk {
-    MapLinkDisp_unk() : mKind(0), mBold(0) {}
-    bool operator==(const MapLinkDisp_unk& other) const { return mKind == other.mKind && mBold == other.mBold; }
-
-    signed char mKind;
-    unsigned char mBold : 1; // inferred: "bold"
-};
 
 // inferred: one row of /boot/maplink_jump.csv or /boot/maplink_disp.csv (0x78 bytes): the indices of
 // the cell of each column

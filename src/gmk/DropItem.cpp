@@ -6,6 +6,10 @@
 #include "atn/EffectManager.h"
 #include "macros.h"
 #include "atn/Util_unk.h"
+#include "game/PlayerManager.h"
+#include "atn/EffectApi_unk.h"
+#include "db/TreasureBoxTable_unk.h"
+#include "gmk/ItemSlotAnime.h"
 // inferred: file boundaries from the vtable/RTTI of gmk::DropItem, its own 0.0f in .sdata2 (0x808862C0) and
 // its creator 0x804093B4
 
@@ -28,7 +32,6 @@
 #include "atn/EffectApi_unk.h"
 
 extern "C" void fn_80444CF8(wchar_t* text, int item, int count, int rare); // inferred: item name
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: the field task (lbl_8087F430)
 #include "atn/net/Manager.h"
@@ -37,10 +40,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 #include "db/EquipParam_unk.h"
 // inferred: items
 extern "C" int fn_80444EFC(CharaTask* chara);
-extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
-extern "C" int fn_80450B84(int table, int arg1, int arg2);
-extern "C" int fn_80450B60(int item);
-extern "C" int fn_8040B394(int item);
 
 
 // inferred: sound of the pick up and pane of the prompt position
@@ -499,7 +498,7 @@ int DropItem::vf1C() {
 }
 
 void DropItem::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     atn::EfpFile* efp = mEfp;
     do {
         const char* field = csv.fn_8005B9CC();
@@ -559,15 +558,15 @@ int DropItem::vf40(GimmickMsg_unk* msg) {
                     m17C = 1;
                 }
             } else if (fn_8020EF04(mItem) == 0 && mItem == 10004) {
-                mCount = fn_80444EFC((CharaTask*)msg->m10);
+                mCount = fn_80444EFC(msg->m10);
             }
             ok = 1;
         }
         if (msg->m0C == 0) {
             if (msg->m10 != 0) {
-                m6C = ((CharaTask*)msg->m10)->mPos;
+                m6C = msg->m10->mPos;
                 m6C.y += 0.5f;
-                m78 = ((CharaTask*)msg->m10)->mRot;
+                m78 = msg->m10->mRot;
             }
         } else {
             m6C = msg->mVec;

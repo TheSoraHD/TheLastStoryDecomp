@@ -17,33 +17,23 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/EffectApi_unk.h"
+#include "gmk/WindyItem.h"
+#include "game/PlayerManager.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 
 #include "math/Color4f_unk.h"
 #include "gmk/GimmickMath_unk.h"
 #include "gmk/GimmickEffect_unk.h"
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
+#include "db/HairBackControl_unk.h"
 
 
 // codegen: flag test through an accessor (the flags are loaded again before they are changed)
 inline bool IsColliOn_unk(const atn::ColliBase* colli) {
     return (colli->mFlags & 1) == 1;
 }
-// inferred: oriented box assigned to atn::ColliBox::m3C (size, then matrix)
-struct OnOffBox_unk {
-    OnOffBox_unk() {}
-    OnOffBox_unk(const atn::Vector3& size, const atn::Matrix3x4& mtx) {
-        mMtx = mtx;
-        mSize = size;
-    }
-    atn::Vector3 mSize;
-    atn::Matrix3x4 mMtx;
-};
 // inferred: names invented
-inline void SetBox_unk(atn::ColliBox* colli, const OnOffBox_unk& box) {
-    *(OnOffBox_unk*)&colli->m3C = box;
+inline void SetBox_unk(atn::ColliBox* colli, const atn::ColliBoxShape_unk& box) {
+    colli->m3C = box;
     colli->fn_800577D8();
 }
 inline void SetSphere_unk(atn::ColliSphere* colli, const atn::Vector3& center, float radius) {
@@ -109,7 +99,7 @@ int OnOff::vf0C() {
             switch (part->mType) {
             case 0: {
                 atn::Model* model = &((MapPartsModel*)part)->mModel;
-                mtx = *(atn::Matrix3x4*)model->mMtx.m;
+                mtx = model->mMtx;
                 __MakeRotation_unk(rot, m78);
                 PSMTXConcat(rot.m, mtx.m, mtx.m);
                 __SetTrans_unk(mtx, mtx.GetTrans_unk() + m6C);
@@ -206,7 +196,7 @@ void OnOff::vf10() {
 void OnOff::fn_803F8324() {
     if (mHasBox != 0) {
         atn::Matrix3x4 mtx;
-        OnOffBox_unk box;
+        atn::ColliBoxShape_unk box;
         __MtxCopy(mtx.m, mMtx.m);
         MtxPtr mp = mtx.m; // codegen: the address stays in r3 from the copy to the call
         atn::Vector3 pos = mtx.GetTrans_unk();
@@ -229,7 +219,7 @@ void OnOff::fn_803F8324() {
     }
     if (mHasColli != 0) {
         if (mHasModel != 0) {
-            mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+            mColli.SetMtx_unk(mModel.mMtx);
         } else {
             mColli.SetMtx_unk(mMtx);
         }
@@ -271,7 +261,7 @@ int OnOff::vf1C() {
 
 void OnOff::vf20() {
     char path[256];
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {
@@ -446,7 +436,7 @@ void OnOff::fn_803F8F30(int on) {
             lbl_8087F3C0->mSystem.mLayer = 7;
         }
         atn::EffectManager* mgr = lbl_8087F3C0;
-        mgr->fn_8023A680(&mEff, -1, 5, (atn::Model*)&mMtx, 0, 0, 0, 0, -1, 1, 1.0f);
+        mgr->fn_8023A680(&mEff, -1, 5, &mMtx, 0, 0, 0, 0, -1, 1, 1.0f);
         CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
         if ((mFlags & 0x10) == 0x10 && player != 0) {
             PlayEfp_unk(lbl_8087F3C0, &mEfp, player->GetModel_unk());

@@ -5,7 +5,6 @@
 #include "chr/ControlDropDown.h"
 #include "atn/SoundRef.h"
 
-
 namespace chr {
 
 // Controls of chr/ControlChant.cpp (0x801BC5B8-0x801C041C), created by CharaTask::fn_8015F568 and

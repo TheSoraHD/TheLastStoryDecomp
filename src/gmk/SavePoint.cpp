@@ -11,9 +11,10 @@
 #include "game/PlayerTask.h"
 #include "atn/EffectApi_unk.h"
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 #include "math/Color4f_unk.h"
+#include "game/PlayerManager.h"
+#include "atn/EffectApi_unk.h"
 
 
 // inferred: plays an effect on a model (name invented)
@@ -189,7 +190,7 @@ int SavePoint::vf1C() {
 }
 
 void SavePoint::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     int count = 0;
     do {
         const char* field = csv.fn_8005B9CC();

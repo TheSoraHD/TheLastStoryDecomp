@@ -5,8 +5,7 @@
 #include "atn/ReleaseAssert_unk.h"
 #include "std/vector.h"
 #include "Event/PathCubic.h"
-
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
+#include "math/Constants_unk.h"
 
 namespace Event {
 

@@ -50,14 +50,14 @@ static inline void __push_first_key_unk(vector<Event::ActionKey_unk>& v, const E
 // std/vector.h; names invented
 template <>
 inline void __vec_imp_unk<Event::ActionParam_unk>::__append_n_unk(unsigned int n) {
-    Event::ActionParam_unk* p = this->mData + this->mSize;
+    Event::ActionParam_unk* p = mData + mSize;
     if (n != 0) {
         Event::ActionParam_unk x;
         x.m00 = 0x28;
         x.m04.i = 0;
         for (; n != 0; n--, p++) {
             new (p) Event::ActionParam_unk(x);
-            this->mSize++;
+            mSize++;
         }
     }
 }
@@ -123,20 +123,20 @@ static inline void __grow_params_unk(vector<Event::ActionParam_unk>& v, unsigned
 template <>
 inline void vector<Event::ActionParam_unk>::__append_unk(size_type n) {
     size_type cap;
-    if (n > capacity() || this->mSize > capacity() - n) {
+    if (n > capacity() || mSize > capacity() - n) {
         // codegen: expand_by of MSL (its growth is dead code)
-        size_type old = this->mCap;
+        size_type old = mCap;
         __check_params_unk(*this, __vec_sum_unk(this, n) - capacity(), old);
         __recommend_params_unk(*this, old, n);
     } else {
         this->__append_n_unk(n);
         return;
     }
-    __vec_split_unk<Event::ActionParam_unk> buf(&this->mCap);
-    __grow_params_unk(*this, this->mSize + n - this->mCap, cap);
+    __vec_split_unk<Event::ActionParam_unk> buf(&mCap);
+    __grow_params_unk(*this, mSize + n - mCap, cap);
     buf.mData = __vec_alloc_sel_unk<Event::ActionParam_unk>::alloc(cap);
     buf.mCap = cap;
-    buf.mStart = this->mSize;
+    buf.mStart = mSize;
     Event::ActionParam_unk* p = buf.mStart + buf.mData + buf.mSize;
     if (n != 0) {
         Event::ActionParam_unk x;
@@ -193,41 +193,21 @@ void Action::fn_805377F0(int id, int variant) {
     std::__push_first_key_unk(mKeys, end);
 }
 
-Section* Action::fn_805381A0() {
-    void* context = reinterpret_cast<void**>(this)[2];
-    return reinterpret_cast<Section**>(context)[2];
-}
+Section* Action::fn_805381A0() { return mChannel->mSection; }
 
 } // namespace Event
 
-extern "C" void* fn_805381AC(void* self) {
-    void* context = reinterpret_cast<void**>(self)[2];
-    return reinterpret_cast<void**>(context)[2];
-}
+extern "C" Event::Section* fn_805381AC(Event::Action* action) { return action->mChannel->mSection; }
 
-extern "C" void* fn_805381B8(void* self) {
-    void* context = reinterpret_cast<void**>(self)[2];
-    context = reinterpret_cast<void**>(context)[2];
-    return reinterpret_cast<void**>(context)[2];
-}
+extern "C" Event::Cut* fn_805381B8(Event::Action* action) { return action->mChannel->mSection->mCut; }
 
 namespace Event {
 
-EventManager_unk* Action::fn_805381C8() {
-    void* context = reinterpret_cast<void**>(this)[2];
-    context = reinterpret_cast<void**>(context)[2];
-    context = reinterpret_cast<void**>(context)[2];
-    return reinterpret_cast<EventManager_unk**>(context)[2];
-}
+EventManager_unk* Action::fn_805381C8() { return mChannel->mSection->mCut->mSequence; }
 
 } // namespace Event
 
-extern "C" void* fn_805381DC(void* self) {
-    void* context = reinterpret_cast<void**>(self)[2];
-    context = reinterpret_cast<void**>(context)[2];
-    context = reinterpret_cast<void**>(context)[2];
-    return reinterpret_cast<void**>(context)[2];
-}
+extern "C" Event::Sequence* fn_805381DC(Event::Action* action) { return action->mChannel->mSection->mCut->mSequence; }
 
 namespace Event {
 
@@ -254,7 +234,7 @@ static inline const ActionParam_unk* GetConstParam_unk(const Action* action, int
 }
 
 atn::Vector3 Action::fn_805382BC(int n) const {
-    EventManager_unk* manager = (EventManager_unk*)mChannel->mSection->mCut->mSequence;
+    EventManager_unk* manager = mChannel->mSection->mCut->mSequence;
     Actor* actor = manager->FindActor_unk(GetConstParam_unk(this, n)->m04.i);
     atn::Vector3 v;
     v.x = GetConstParam_unk(this, n + 1)->m04.f;
@@ -273,7 +253,7 @@ atn::Vector3 Action::fn_805382BC(int n) const {
 // inferred: position of the parameters n+2..n+4 relative to the node n+1 of the actor n (turned by the yaw
 // of the node), or to the actor itself when it has no model or no node
 atn::Vector3 Action::fn_805384CC(int n) {
-    EventManager_unk* manager = (EventManager_unk*)mChannel->mSection->mCut->mSequence;
+    EventManager_unk* manager = mChannel->mSection->mCut->mSequence;
     Actor* actor = manager->FindActor_unk(GetParamAt_unk(n)->m04.i);
     atn::Vector3 v;
     v.x = GetParamAt_unk(n + 2)->m04.f;
@@ -323,10 +303,7 @@ atn::Vector3 Action::fn_80538B18(int n) {
     v.x = GetParamAt_unk(n)->m04.f;
     v.y = GetParamAt_unk(n + 1)->m04.f;
     v.z = GetParamAt_unk(n + 2)->m04.f;
-    void* context = reinterpret_cast<void**>(this)[2];
-    context = reinterpret_cast<void**>(context)[2];
-    context = reinterpret_cast<void**>(context)[2];
-    return reinterpret_cast<EventManager_unk**>(context)[2]->fn_80541C94(v);
+    return mChannel->mSection->mCut->mSequence->fn_80541C94(v);
 }
 
 atn::Vector3 Action::fn_80538C14(int n) {

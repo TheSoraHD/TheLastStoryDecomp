@@ -4,7 +4,6 @@
 #include "atn/Memory.h"
 #include <boost/bind.hpp>
 
-
 namespace chr {
 
 // inferred: translation column of a node matrix (name invented)
@@ -79,10 +78,10 @@ void ControlRideBeast::vf1C() {
 
 boost::function<void()> ControlRideBeast::vf10() const {
     if (mRider != 0 && mRider->mC58.mC0 == 0) {
-        return boost::bind(&CharaTask::fn_8016EB48, (CharaTask*)mChara, false, false, false);
+        return boost::bind(&CharaTask::fn_8016EB48, mChara, false, false, false);
     }
     ControlRide* next = new ((MemoryTag)0, "", "", 0) ControlRide(mChara, mRider);
-    return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
+    return boost::bind(&CharaTask::fn_80178208, mChara, next);
 }
 
 } // namespace chr

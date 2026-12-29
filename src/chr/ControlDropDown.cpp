@@ -13,16 +13,11 @@
 #include "math/SafeNormalize_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "MP/Manager2.h"
+#include "game/StartMotion_unk.h"
+#include "game/PlayerManager.h"
+#include "chr/ControlHelpers_unk.h"
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;    // inferred: player manager
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
 
-// inferred: random float in [0, max] (name invented)
-static inline float RandTo_unk(float max) {
-    return max * ((float)(rand() % 1001) / 1000.0f);
-}
 
 
 // inferred: the same with the vector first (the arguments are evaluated from right to left)
@@ -53,16 +48,13 @@ ControlDropDown::ControlDropDown(Chara_unk* chara, const atn::Vector3& vel)
       mSlowFrames(0) {
     chara->m560 = 0x5A;
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->mTracks[0].m0C = 1.0f;
-    motion->fn_80097C08(0, 0x68, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(*motion, 0x68, 0, 0);
     m08 = SpeedOf_unk(mChara);
     mVel.y = 0.0f;
     mStart = chara->mPos - vel * 5.0f - mChara->m574 * 3.0f;
     atn::Vector3 v = mChara->m574;
     v.y += -0.015f;
-    atn::VecAssign_unk(mChara->m574, v);
+    mChara->m574 = v;
 }
 
 inline void ControlDropDown::Land_unk(Motion_unk* motion) {
@@ -82,10 +74,6 @@ inline void ControlDropDown::End_unk() {
 // inferred: session manager by reference (the original reads the global again); names invented
 static inline MP::Manager2* const& Mp_unk() {
     return lbl_8087F610;
-}
-// inferred: setters of the position and of the movement of a character (names invented)
-static inline void SetPos_unk(CharaTask* c, const atn::Vector3& v) {
-    c->mPos = v;
 }
 static inline void SetMove_unk(CharaTask* c, const atn::Vector3& v) {
     c->m574 = v;
@@ -151,7 +139,7 @@ int ControlDropDown::vf0C() {
                     CharaTask* leader = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
                     if (leader != 0) {
                         Mtx r;
-                        PSMTXRotRad(r, 'y', RandTo_unk(6.2831855f));
+                        PSMTXRotRad(r, 'y', 6.2831855f * ((float)(rand() % 1001) / 1000.0f));
                         SetPos_unk(mChara, leader->mPos + RotYm_unk(Front_unk(leader->mRot.y), r) * 5.0f);
                     }
                 } else {
@@ -190,7 +178,7 @@ int ControlDropDown::vf0C() {
                             }
                         }
                     }
-                    GameScene* routes = lbl_8087F430 != 0 ? (GameScene*)lbl_8087F430->m10D8 : 0;
+                    GameScene* routes = lbl_8087F430 != 0 ? lbl_8087F430->m10D8 : 0;
                     if (routes != 0) {
                         int point = routes->fn_803C1560(&mChara->mPos, 0, 0, 0, 0, -1.0f);
                         if (point > 0) {

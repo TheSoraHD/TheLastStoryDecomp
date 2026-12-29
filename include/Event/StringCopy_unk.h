@@ -5,8 +5,8 @@
 #include "std/string.h"
 
 namespace std {
-// codegen: the long bit read through an inline function returning bool (Event/Path 0x80113158, Event/EventParser_unk 0x8057DC74: cntlzw/srwi twice, with the first
-// word in r6). Name invented.
+// codegen: the long bit read through an inline function returning bool (Event/Path 0x80113158, Event/EventParser_unk
+// 0x8057DC74: cntlzw/srwi twice, with the first word in r6). Name invented.
 template <class F>
 inline bool __long_bit_unk(const F& flags) { return flags.mIsLong; }
 template <>

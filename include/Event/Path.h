@@ -7,8 +7,8 @@
 #include "std/vector.h"
 #include "Event/PathSpline.h"
 #include "macros.h"
+#include "math/Constants_unk.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 struct Xsca_unk; // inferred: camera animation (xsca)
 
 namespace Event {
@@ -20,7 +20,6 @@ struct PathPoint_unk {
     atn::Vector3 mPos;
     float mRotY;
 };
-
 
 // inferred: path of the event cameras (class name from the vtable, 0x84 bytes). The point
 // editor of game/PathData_unk.cpp works on the same object.

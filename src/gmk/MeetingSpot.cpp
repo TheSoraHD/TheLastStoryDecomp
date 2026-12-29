@@ -10,13 +10,12 @@
 
 #include "game/U16Table_unk.h"
 #include "gmk/GimmickMath_unk.h"
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
+#include "game/PlayerManager.h"
 
 // inferred: link between two route points (name invented)
 static inline int GetLink_unk(int a, int b) {
     return lbl_8087F430->m10D8->mA0[a - 1].fn_803CD958(b - 1);
 }
-
 
 // inferred: squared length on the xz plane (name invented)
 static inline float LengthXZSq_unk(const atn::Vector3& v) {
@@ -59,7 +58,7 @@ void MeetingSpot::Start() {
     if (mDesc->m2C == 1 || mDesc->m2C == 4) {
         m78.y = atn::WrapAngle_unk(3.1415927f + m78.y);
     }
-    m10C = ((GameScene*)lbl_8087F430->m10D8)->fn_803C1560(&m6C, 0, 0, 0, 1, -1.0f);
+    m10C = lbl_8087F430->m10D8->fn_803C1560(&m6C, 0, 0, 0, 1, -1.0f);
     fn_803FD328(0);
 }
 
@@ -69,7 +68,7 @@ void MeetingSpot::vf10() {
         cancel = (atn::RenderManager::instance_->mCamera.mPos - m6C).LengthSq_unk() > 250000.0f;
     }
     if (!cancel && mDesc->m2C == 1 && mState < 7) {
-        CharaTask* player = (CharaTask*)lbl_8087F8A0->mHead;
+        CharaTask* player = lbl_8087F8A0->mHead;
         if (player->m55C == 6 && player->m560 == 0x3D) {
             atn::Vector3 pos = player->mPos;
             if (LengthXZSq_unk(pos - m6C) < 49.0f) {

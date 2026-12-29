@@ -14,13 +14,13 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include "atn/EffectApi_unk.h"
+#include "game/PlayerManager.h"
+#include "gmk/WindyItem.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
 #include "gmk/GimmickEffect_unk.h"
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" atn::Matrix3x4 lbl_807C7060;
+#include "db/HairBackControl_unk.h"
 
 
 // inferred: plays an effect at a position (name invented)
@@ -205,7 +205,7 @@ void MotionObject::fn_804137F4() {
         if (colli->mNode != 0) {
             colli->mObject->SetMtx_unk(*(atn::Matrix3x4*)colli->mNode);
         } else {
-            colli->mObject->SetMtx_unk(*(atn::Matrix3x4*)model->mMtx.m);
+            colli->mObject->SetMtx_unk(model->mMtx);
         }
     }
     MotionTarget_unk* target = colli->mTarget;
@@ -256,7 +256,7 @@ int MotionObject::vf1C() {
 }
 
 void MotionObject::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     int model = 0;
     unsigned int fades = 0;
@@ -334,7 +334,7 @@ void MotionObject::vf20() {
             action->mPos.x = fn_800DC288(csv.fn_8005B9CC());
             action->mPos.y = fn_800DC288(csv.fn_8005B9CC());
             action->mPos.z = fn_800DC288(csv.fn_8005B9CC());
-            action->mRotY = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+            action->mRotY = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
             mE8 = 6;
             mEC = 0;
         } else if (strcmp(field, "MATALPHA") == 0) {
@@ -354,7 +354,7 @@ void MotionObject::vf20() {
 }
 
 void MotionObject::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     int model = 0;
     int fade = 0;
     int sw = 0;

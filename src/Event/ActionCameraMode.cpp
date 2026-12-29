@@ -12,22 +12,11 @@
 #include "macros.h"
 #include "atn/SoundManager.h"
 #include <boost/bind.hpp>
+#include "Event/ActionHelpers_unk.h"
 
 // Camera actions of the events: processors with vf08 (per frame) and vf0C (phase 0: start, 3/4:
 // end), as the Event::Behavior* ones. Class names from the RTTI; the order of the vtables is
 // Inertia, Motion, Focus, Setting, Shake, Effect, Mode.
-
-namespace atn {
-
-
-} // namespace atn
-
-namespace Event {
-
-} // namespace Event
-
-extern "C" atn::RenderConfig* lbl_8087EFA8; namespace atn {
-}
 
 namespace Event {
 
@@ -37,7 +26,6 @@ inline EventCamera_unk* GetCamera_unk(Section* section) {
 }
 
 } // namespace Event
-
 
 namespace Event {
 
@@ -69,14 +57,6 @@ static inline int IsPos_unk(int n) {
 static inline int IdOf_unk(const CommonData& d) {
     return d.m14;
 }
-static inline EventCamera_unk* CameraOf_unk(const Section* section) {
-    Manager* m = lbl_8087F540;
-    return &m->mCameras[section->m10];
-}
-static inline float Div_unk(const Action* a, float v) {
-    int n = a->m14 - a->m10;
-    return v / n;
-}
 static inline Actor* FindActor2_unk(EventManager_unk* m, int id) {
     std::vector<Actor>& list = m->m164;
     for (int i = 0; i < (int)list.size(); i++) {
@@ -107,7 +87,8 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
         int mode = arg->GetParam_unk(0)->m04.i;
         int a = arg->GetParam_unk(1)->m04.i;
         int b = arg->GetParam_unk(2)->m04.i;
-        EventCamera_unk* camera = CameraOf_unk(section);
+        Manager* mgr = lbl_8087F540;
+        EventCamera_unk* camera = &mgr->mCameras[section->m10];
         camera->fn_80112918(a, arg->m18, b);
         if (mode != 1) {
             lbl_8087F540->fn_80481818();
@@ -237,7 +218,9 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
             }
             float roll = atn::DegToRad_unk(arg->GetParam_unk(10)->m04.f);
             int id = arg->GetParam_unk(11)->m04.i;
-            float speed = Div_unk(arg, FloatL_unk(arg->GetParam_unk(12)));
+            float total = FloatL_unk(arg->GetParam_unk(12));
+            int frames = arg->m14 - arg->m10;
+            float speed = total / frames;
             float t = arg->GetParam_unk(13)->m04.f;
             int reset = arg->GetParam_unk(14)->m04.i;
             CameraTarget_unk at(atActor, atNode, offset, atPath);
@@ -283,8 +266,6 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
     }
     return 0;
 }
-
-// inferred: screen effect of the camera mode action (fade/flash: kind, two times and an ARGB color)
 
 int ActionCameraMode::vf08(Action* arg) {
     EventManager_unk* manager = arg->fn_805381C8();
@@ -678,12 +659,6 @@ int ActionCameraEffect::vf08(Action* arg) {
         break;
     }
     return 0;
-}
-
-// inferred: declared in Event/Action.h and defined in each file that uses it (as in
-// Event/ActionActorPosition.cpp: a new inline body in a shared header renumbers the @N labels)
-inline int ActionParam_unk::GetIndex_unk() const {
-    return m04.i;
 }
 
 // inferred: speeds of the focus change selected by parameter 5 (pairs of the same value)

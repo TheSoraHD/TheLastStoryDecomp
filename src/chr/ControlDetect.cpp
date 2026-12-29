@@ -1,5 +1,5 @@
 #include "chr/ControlDetect.h"
-
+#include "game/StartMotion_unk.h"
 
 namespace chr {
 
@@ -25,10 +25,7 @@ int ControlDetect::vf0C() {
 ControlDetectHateAtt::ControlDetectHateAtt(Chara_unk* chara) : ControlBase(chara) {
     chara->m560 = 0x2F;
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x1ED, 0.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(*motion, 0x1ED, 0, 0);
     mChara->fn_8016DA4C();
     if (mChara->IsOnLedge_unk()) {
         mChara->mFlag31 = 0;

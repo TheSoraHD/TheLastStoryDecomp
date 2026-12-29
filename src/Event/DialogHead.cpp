@@ -17,6 +17,9 @@
 #include "atn/FileList.h"
 #include <stdlib.h>
 #include "atn/StringFormat_unk.h"
+#include "sdk/cstdio_unk.h"
+#include "db/HairBackControl_unk.h"
+#include "game/CreateCamera_unk.h"
 
 // Everything below is inferred from Event::DialogHead (0x802251F8..0x802280B4); names are invented.
 
@@ -25,16 +28,10 @@ static inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
 // inferred: graphics device (lbl_8087EEE0, atn/GraphicsDevice.cpp)
-extern "C" int fn_802180A8(const char* name);                // inferred: motion id from its name
-extern "C" int sprintf(char* s, const char* format, ...);
 
 // inferred: frames per second of the fade in (the only .sdata value of the file)
 float lbl_8087DBB0 = 30.0f;
 
-// inferred: inlined (its literals are @STRING@ objects in .sdata, shared with game/CharaTask.cpp)
-inline void CreateCamera_unk(atn::Model* model) {
-    model->m208.reset(new ((MemoryTag)6, "", "", 0) ModelCamera_unk());
-}
 
 // inferred: length of the column `i` of a matrix (as in game/CostumeEditChara.cpp)
 inline float __ColumnLength_unk(const atn::Matrix3x4& m, int i) {
@@ -102,7 +99,7 @@ void DialogHead::fn_802254B0(float top, float bottom) {
     fn_80095F10(&mMotion, &m1624);
     chr::CharaEquip_unk** p = m680;
     for (unsigned int i = 0; i < 8; i++, p++) {
-        chr::CharaEquip_unk* const& equip = *p;
+        chr::CharaEquip_unk* equip = *p;
         if (equip != 0 && equip->m000 < 4) {
             fn_80095F10(&equip->m024, &m1624);
         }
@@ -244,8 +241,6 @@ void DialogHead::vf14() {
     atn::RenderManager::instance_->AddRender(this, 0x10, 10.0f);
 }
 
-// codegen: the camera copied through an accessor and the equipment read through a `const&` alias
-// (scheduling of the copy and registers of the loop; casi100-20261211)
 // codegen: camera of a render view through an accessor (scheduling of the copy; as MiniMapTask::vf18)
 static inline const Camera_unk& CameraOf_unk(atn::RenderManager* view) {
     return view->mCamera;

@@ -21,4 +21,8 @@ extern "C" SkillGrowth_unk* fn_8021AF50(int id); // inferred: row of a skill gro
 extern "C" void fn_8021AAB8();
 extern "C" int fn_8021AF98(int id);
 
+struct HitInfo_unk;
+
+extern "C" HitInfo_unk* fn_8021AFF4(int id);
+
 #endif

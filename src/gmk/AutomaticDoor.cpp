@@ -14,17 +14,14 @@
 #include <stdlib.h>
 #include "atn/EffectApi_unk.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
 
 #include "atn/ModelCamera_unk.h"
 #include "gmk/GimmickEffect_unk.h"
 #include "math/SafeNormalize_unk.h"
-// inferred: inlined (its literals are @STRING@ objects in .sdata, shared with game/CharaTask.cpp)
-inline void CreateCamera_unk(atn::Model* model) {
-    model->m208.reset(new ((MemoryTag)6, "", "", 0) ModelCamera_unk());
-}
+#include "db/HairBackControl_unk.h"
+#include "game/CreateCamera_unk.h"
 // inferred: reflections enabled (.sdata of this unit)
 extern "C" {
 int lbl_8087DF50 = 1;
@@ -63,7 +60,7 @@ AutomaticDoor::~AutomaticDoor() {
 static inline int IsTextureReady_unk(atn::Texture_unk& tex) {
     int ready = 0;
     if (tex.mImage != 0 ||
-        (tex.fn_800D59B8() == 0 && ((atn::LoadHandle*)&tex.m20)->fn_80473EFC() == 3)) {
+        (tex.fn_800D59B8() == 0 && tex.m20.fn_80473EFC() == 3)) {
         ready = 1;
     }
     return ready;
@@ -88,8 +85,8 @@ void AutomaticDoor::Start() {
     if (vf38() != 0) {
         fn_803ED0D4(vf38(), 1);
     }
-    mColliClose.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
-    mColliOpen.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+    mColliClose.SetMtx_unk(mModel.mMtx);
+    mColliOpen.SetMtx_unk(mModel.mMtx);
     if (mHasClose != 0) {
         mColliClose.mFlags |= 1;
     } else {
@@ -135,8 +132,8 @@ void AutomaticDoor::vf10() {
     if (vf38() != 0) {
         fn_803ED0D4(vf38(), 1);
     }
-    mColliClose.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
-    mColliOpen.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+    mColliClose.SetMtx_unk(mModel.mMtx);
+    mColliOpen.SetMtx_unk(mModel.mMtx);
     if (mPlaying != 0 && vf38() != 0) {
         fn_803ED5D0(vf38());
     }
@@ -341,7 +338,7 @@ int AutomaticDoor::vf1C() {
 }
 
 void AutomaticDoor::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     do {
         const char* field = csv.fn_8005B9CC();
@@ -413,7 +410,7 @@ void AutomaticDoor::vf20() {
 }
 
 void AutomaticDoor::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {
         const char* field = csv.fn_8005B9CC();
         if (field[0] == ';') {

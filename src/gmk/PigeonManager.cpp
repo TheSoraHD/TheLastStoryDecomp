@@ -12,17 +12,13 @@
 #include "sdk/mtx.h"
 #include <stdlib.h>
 #include <math.h>
-
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-// inferred: collision world (lbl_8087EE98)
+#include "game/PlayerManager.h"
+#include "db/HairBackControl_unk.h"
 
 // inferred: sound effects (the second one is the flock)
 static const char* const sSe[] = {"SE_TWGIM_004", "SE_TWGIM_005"};
 
-
 static const double sAngle_unk = 0.7853981852531433; // inferred: 45 degrees (float precision)
-
 
 namespace gmk {
 
@@ -100,8 +96,8 @@ void Pigeon_unk::fn_80404E70() {
     float r = (float)sqrt(mRadius * mRadius / 2.0f);
     mPos.x = mCenter.x + (2.0f * r * ((float)(rand() % 1001) / 1000.0f) - r);
     mPos.y = mCenter.y;
-    mPos.z = mCenter.z + (2.0f * r * ((float)(rand() % 1001) / 1000.0f) - r);
-    m3E0.y = 0.017453292f * (float)(rand() % 360);
+    mPos.z = mCenter.z + (2.0f * r * Rand_unk() - r);
+    m3E0.y = atn::DegToRad_unk(rand() % 360);
     m3EC.x = (float)sin(m3E0.y);
     m3EC.z = (float)cos(-m3E0.y);
     m3EC.Normalize_unk();
@@ -137,7 +133,7 @@ void Pigeon_unk::fn_804050C0() {
             break;
         }
     }
-    fn_80405A14((CharaTask*)lbl_8087F8A0->mHead);
+    fn_80405A14(lbl_8087F8A0->mHead);
     if (m418 == 0) {
         m424 = 0;
         if (rand() % 2 == 0) {
@@ -153,8 +149,8 @@ void Pigeon_unk::fn_804050C0() {
         } else {
             m418 = rand() % 60 + 30;
         }
-        float d = 0.017453292f * (float)(rand() % 10 - 5);
-        m3E0.y = m3E0.y + d;
+        float d = atn::DegToRad_unk(rand() % 10 - 5);
+        m3E0.y += d;
         m3EC.x = (float)sin(m3E0.y);
         m3EC.z = (float)cos(-m3E0.y);
     }
@@ -168,11 +164,11 @@ void Pigeon_unk::fn_804052EC() {
     m3F8 = mPos;
     if (Dist_unk(next, mCenter) > mRadius) {
         if (m41C == 1) {
-            float d = 0.017453292f * (-1.0f * (float)(rand() % 5));
-            m3E0.y = m3E0.y + d;
+            float d = atn::DegToRad_unk(-1.0f * (float)(rand() % 5));
+            m3E0.y += d;
         } else {
-            float d = 0.017453292f * (float)(rand() % 5);
-            m3E0.y = m3E0.y + d;
+            float d = atn::DegToRad_unk(rand() % 5);
+            m3E0.y += d;
         }
         m3EC.x = (float)sin(m3E0.y);
         m3EC.z = (float)cos(-m3E0.y);
@@ -188,16 +184,16 @@ void Pigeon_unk::fn_804052EC() {
         float dot = m3EC.x * n.x + m3EC.z * n.z;
         if (dot > (float)cos(sAngle_unk)) {
             if (m41C == 1) {
-                float d = 0.017453292f * (-1.0f * (float)(rand() % 5));
-            m3E0.y = m3E0.y + d;
+                float d = atn::DegToRad_unk(-1.0f * (float)(rand() % 5));
+            m3E0.y += d;
             } else {
-                float d = 0.017453292f * (float)(rand() % 5);
-            m3E0.y = m3E0.y + d;
+                float d = atn::DegToRad_unk(rand() % 5);
+            m3E0.y += d;
             }
             mPos = m3F8;
         }
     }
-    fn_80405A14((CharaTask*)lbl_8087F8A0->mHead);
+    fn_80405A14(lbl_8087F8A0->mHead);
     if (m418 == 0) {
         m424 = 0;
         if (rand() % 2 == 0) {
@@ -209,11 +205,11 @@ void Pigeon_unk::fn_804052EC() {
             m418 = rand() % 60 + 30;
         }
         if (m41C == 1) {
-            float d = 0.017453292f * (float)(rand() % 15 - 15);
-            m3E0.y = m3E0.y + d;
+            float d = atn::DegToRad_unk(rand() % 15 - 15);
+            m3E0.y += d;
         } else {
-            float d = 0.017453292f * (float)(rand() % 15);
-            m3E0.y = m3E0.y + d;
+            float d = atn::DegToRad_unk(rand() % 15);
+            m3E0.y += d;
         }
         m3EC.x = (float)sin(m3E0.y);
         m3EC.z = (float)cos(-m3E0.y);
@@ -287,7 +283,6 @@ void Pigeon_unk::fn_80405A14(CharaTask* player) {
     }
 }
 
-
 GimmickCommon* PigeonManager::fn_80405DD4(atn::Task* parent, GimmickDesc_unk* desc) {
     if (parent != 0) {
         return new ((MemoryTag)12, "", "", 0) PigeonManager(parent, desc);
@@ -336,9 +331,9 @@ int PigeonManager::vf0C() {
         if (!mLoaded) {
             for (int i = 0; i < mCount; i++) {
                 mPigeons[i].mOwner = this;
-                (&mPigeons[i].mModel)->fn_8008AD4C(mModelName, 0);
+                mPigeons[i].mModel.fn_8008AD4C(mModelName, 0);
                 for (int j = 0; j < 4; j++) {
-                    (&mPigeons[i].mModel)->fn_80097A88(mMotionId[j], mMotionName[j]);
+                    mPigeons[i].mModel.fn_80097A88(mMotionId[j], mMotionName[j]);
                 }
                 mPigeons[i].SetArea_unk(mCenter, mRadius);
             }
@@ -361,7 +356,7 @@ int PigeonManager::vf0C() {
 
 // inferred: distance between the player and a position (name invented)
 static inline float PlayerDist_unk(const atn::Vector3& pos) {
-    return (((CharaTask*)lbl_8087F8A0->mHead)->mPos - pos).Length_unk();
+    return (lbl_8087F8A0->mHead->mPos - pos).Length_unk();
 }
 
 // The second loop reuses `active` as its counter: that gives the register of the original.
@@ -427,7 +422,7 @@ void PigeonManager::vf14() {
 }
 
 void PigeonManager::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     int n = 0;
     do {
         const char* field = csv.fn_8005B9CC();

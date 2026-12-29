@@ -10,7 +10,6 @@ class MindowsFolder;
 #include "atn/ColliBase.h"
 #include "atn/ModelInstance.h"
 
-
 namespace gmk {
 
 // inferred: building model (gmXXX_XXX.building) that is knocked away by message 3 and bounces on

@@ -1,3 +1,4 @@
+#include "db/CharaParam_unk.h"
 #include "db/CharaIdTable_unk.h"
 #include "atn/LoadManager.h"
 #include "game/CharaStatus.h"
@@ -9,8 +10,6 @@
 #include "atn/Util_unk.h"
 
 inline CharaStatusClearPair_unk::CharaStatusClearPair_unk() { memset(this, 0, sizeof(*this)); }
-
-
 
 // inferred: current field of the CSV reader (weak copy of an inline accessor of atn::CsvBase in
 // another file; its name is unknown)
@@ -52,15 +51,15 @@ extern "C" void fn_80209960() {
     unsigned long size = 0;
     atn::Csv csv;
     if (sEntries == 0) {
-        void* data = (ResMgr_unk())->fn_8046DC5C(sFileName, &size, 0x20);
-        csv.SetData((const char*)data, size);
+        char* data = (char*)ResMgr_unk()->fn_8046DC5C(sFileName, &size, 0x20);
+        csv.SetData(data, size);
         while (csv.fn_8005BBF8() != 0) {
             if (strlen(csv.fn_8005B9CC()) != 0) {
                 sCount++;
             }
         }
         sEntries = new ((MemoryTag)3, "", "", 0) chr::CharaData_unk[sCount];
-        csv.SetData((const char*)data, size);
+        csv.SetData(data, size);
         int i = 0;
         while (csv.fn_8005BBF8() != 0) {
             const char* name = csv.fn_8005B9CC();
@@ -160,7 +159,7 @@ extern "C" void fn_80209960() {
             sEntries[i].mC4 = atoi(csv.fn_8005B9CC());
             i++;
         }
-        (ResMgr_unk())->fn_8046DD20(data);
+        ResMgr_unk()->fn_8046DD20(data);
     }
 }
 

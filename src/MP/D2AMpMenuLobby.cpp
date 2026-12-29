@@ -20,11 +20,11 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include "sdk/dwc.h"
+#include "sdk/cstdio_unk.h"
+#include "MP/SessionRef_unk.h"
 
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");
 
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-// inferred: debug command              // inferred: nonzero once the game starts
 
 // inferred: float values of panes given as integers (converted after the hash of the name)
 static inline void SetPaneInt_unk(atn::D2A_Layout_unk* layout, const char* name, int value) {
@@ -239,10 +239,6 @@ int D2AMpMenuLobby::vf0C() {
     return 0;
 }
 
-// codegen: lbl_8087F610 through a reference (the original reloads the global after the time check)
-static inline MP::Manager2*& SessionRef_unk() {
-    return *(MP::Manager2**)&lbl_8087F610;
-}
 
 // inferred: changes the state: leaves the current one (mD8C keeps it) and sets up the parts of the new one
 void D2AMpMenuLobby::fn_804BC628(int state) {
@@ -840,7 +836,7 @@ void D2AMpMenuLobby::fn_804BEDB8() {
     if (lbl_8087F610->m508 == 0) {
         decide = 1;
     }
-    if ((SessionRef_unk())->fn_804FC010() != 0 && decide == 1) {
+    if (SessionRef_unk()->fn_804FC010() != 0 && decide == 1) {
         decide = 0;
     }
     if (lbl_8087F610->fn_804EB1AC() == 0) {
@@ -970,16 +966,16 @@ void D2AMpMenuLobby::fn_804BF9AC() {
 inline void D2AMpMenuLobby::Player_unk::SetPos_unk(const MpRect_unk& base) {
     MpRect_unk rect = base;
     if (m18 != 0) {
-        (mTasks[2])->fn_801F4728("pos0111(1)", &rect);
+        mTasks[2]->fn_801F4728("pos0111(1)", &rect);
     } else {
-        (mTasks[0])->fn_801F4728("pos0001(1)(1)", &rect);
+        mTasks[0]->fn_801F4728("pos0001(1)(1)", &rect);
         rect = GetPaneRect_unk(mTasks[0], "rank_null");
-        (mTasks[1])->fn_801F4728("pos0026(1)", &rect);
+        mTasks[1]->fn_801F4728("pos0026(1)", &rect);
         rect = GetPaneRect_unk(mTasks[0], "fukidasi_null");
-        (mTasks[3])->fn_801F4728("basePos", &rect);
-        (mTasks[4])->fn_801F4728("basePos", &rect);
+        mTasks[3]->fn_801F4728("basePos", &rect);
+        mTasks[4]->fn_801F4728("basePos", &rect);
         rect = base;
-        (mTasks[5])->fn_801F4728("pos0001(1)(1)", &rect);
+        mTasks[5]->fn_801F4728("pos0001(1)(1)", &rect);
     }
 }
 

@@ -16,13 +16,11 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include <math.h>
-
-extern "C" atn::Vector3 lbl_807C7030;              // inferred: zero vector
+#include "math/Constants_unk.h"
 
 #include "atn/AABB_unk.h"
 #include "gmk/GimmickMath_unk.h"
 #include "math/RotationMtx_unk.h"
-
 
 // inferred: far away position and the 24 orientations of the room (x, y, z rotations)
 static atn::Vector3 sFar(5000.0f, 5000.0f, 5000.0f);
@@ -97,7 +95,6 @@ inline void RotaryRoom::UpdateColli_unk() {
     }
 }
 } // namespace gmk
-
 
 namespace gmk {
 
@@ -425,7 +422,7 @@ int RotaryRoom::vf1C() {
 
 // As gmk::ArenaFloor::vf20: the owner is tested in the condition of the field name.
 void RotaryRoom::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     atn::Task* owner;
     do {
         const char* field = csv.fn_8005B9CC();

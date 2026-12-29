@@ -7,18 +7,14 @@
 #include "atn/Util_unk.h"
 #include "gmk/GimmickMath_unk.h"
 #include <stdlib.h>
+#include "gmk/WindyItem.h"
+#include "sdk/cstdio_unk.h"
+#include "db/HairBackControl_unk.h"
 
-extern "C" int swprintf(wchar_t* buf, unsigned long size, const wchar_t* format, ...);
-extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 // inferred: item manager and popup text (classes unknown)
 extern "C" void fn_804491F4(int* a, int* b, int arg2, int arg3, int arg4, float rate);
 
 
-// inferred: random value in [0, 1] and interpolation (names invented)
-static inline float Rand_unk() {
-    return rand() % 1001 / 1000.0f;
-}
 static inline float RandRange_unk(float a, float b) {
     return a + (b - a) * Rand_unk();
 }
@@ -136,7 +132,7 @@ int FlyObjManager::vf0C() {
         if (fn_803EC91C() == 0) {
             for (unsigned int i = 0; i < mCount; i++) {
                 mObjs[i].mOwner = this;
-                (&mObjs[i].mModel)->fn_8008AD4C(mModelName, 0);
+                mObjs[i].mModel.fn_8008AD4C(mModelName, 0);
                 for (int j = 0; j < 2; j++) {
                     mObjs[i].LoadMotion_unk(mMotionName[j], mMotionPath[j]);
                 }
@@ -180,7 +176,7 @@ void FlyObjManager::vf14() {
 }
 
 void FlyObjManager::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char* path = mMotionPath[0];
     char* name = mMotionName[0];
     do {

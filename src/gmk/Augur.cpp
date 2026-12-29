@@ -9,20 +9,17 @@
 #include "game/PlayerTask.h"
 #include "atn/RenderManager.h"
 #include <stdlib.h>
-
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
+#include "game/StartMotion_unk.h"
 
 #include "game/U16Table_unk.h"
+#include "game/PlayerManager.h"
 
 inline void SetSpeed_unk(CharaTask* chara) {
     chara->m580 = 0.0f;
     chara->m584 = 0.0f;
 }
 static inline void PlayMotion_unk(atn::Model* model, int motion, int arg3, int arg4) {
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->mTracks[0].m0C = 1.0f;
-    model->fn_80097C08(0, motion, 0.0f, arg3, arg4, 1, 0.1f);
+    StartMotion_unk(*model, motion, arg3, arg4);
 }
 
 namespace gmk {
@@ -272,10 +269,7 @@ void Augur::fn_8041F6A4(int state) {
     case 2: {
         CharaTask* augur = mAugur;
         if (augur != 0) {
-            augur->mMotion.m34C = 1;
-            augur->mMotion.mTracks[0].m20 = 1.0f;
-            augur->mMotion.mTracks[0].m0C = 1.0f;
-            augur->mMotion.fn_80097C08(0, 0x9C, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(augur->mMotion, 0x9C, 1, 0);
         }
         break;
     }

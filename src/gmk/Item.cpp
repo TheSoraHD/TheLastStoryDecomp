@@ -5,11 +5,9 @@
 #include "game/PlayerTask.h"
 #include "sdk/mtx.h"
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-
 #include "atn/net/Manager.h"
 #include "game/CharaListeners_unk.h"
-
+#include "game/PlayerManager.h"
 
 namespace gmk {
 

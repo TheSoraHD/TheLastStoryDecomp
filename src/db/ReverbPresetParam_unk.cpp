@@ -1,9 +1,9 @@
+#include "db/ReverbPresetParam_unk.h"
 #include "atn/Csv.h"
 #include "atn/LoadManager.h"
 #include "atn/AudioDevice.h"
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
-
 
 // inferred: sound engine (lbl_8087EE90): clears its reverb presets / adds one
 
@@ -73,8 +73,8 @@ extern "C" void fn_802196D0() {
     atn::Csv csv;
     if (sEntries == 0 && lbl_8087EE90 != 0) {
         unsigned long size;
-        void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
-        csv.SetData((const char*)data, size);
+        char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+        csv.SetData(data, size);
         while (csv.fn_8005BBF8() != 0) {
             const char* field = csv.fn_8005B9CC();
             if (*field == ';' || *field == '#') {
@@ -87,7 +87,7 @@ extern "C" void fn_802196D0() {
         }
         sEntries = new ((MemoryTag)12, "", "", 0) ReverbPreset_unk[sCount];
         lbl_8087EE90->fn_8004A03C();
-        csv.SetData((const char*)data, size);
+        csv.SetData(data, size);
         int i = 0;
         while (csv.fn_8005BBF8() != 0) {
             const char* field = csv.fn_8005B9CC();

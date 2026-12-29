@@ -4,8 +4,7 @@
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
-
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
+#include "db/HairBackControl_unk.h"
 
 namespace gmk {
 
@@ -32,8 +31,8 @@ void Courtyard::Start() {
     if (vf38() != 0) {
         fn_803ED0D4(vf38(), 1);
     }
-    mColli0.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
-    mColli1.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+    mColli0.SetMtx_unk(mModel.mMtx);
+    mColli1.SetMtx_unk(mModel.mMtx);
     GimmickMsg_unk msg(1);
     if (m58 == 1) {
         msg.mType = 4;
@@ -52,8 +51,8 @@ void Courtyard::vf10() {
     if (vf38() != 0) {
         fn_803ED0D4(vf38(), 1);
     }
-    mColli0.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
-    mColli1.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
+    mColli0.SetMtx_unk(mModel.mMtx);
+    mColli1.SetMtx_unk(mModel.mMtx);
     switch (m54) {
     case 1:
         if (mModel.fn_80097D40(1) != 0 && vf38() != 0) {
@@ -100,7 +99,7 @@ int Courtyard::vf1C() {
 }
 
 void Courtyard::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     do {
         const char* field = csv.fn_8005B9CC();

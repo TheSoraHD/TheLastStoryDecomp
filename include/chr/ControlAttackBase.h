@@ -10,7 +10,6 @@ class HomingBullet;
 
 namespace chr {
 
-
 // inferred from __vt__Q23chr17ControlAttackBase (0x8077D578): base of the melee attack controls
 // (vf20..vf38 answer the hit windows of the current attack motion; vf60 is the motion speed).
 class ControlAttackBase : public ControlBase {

@@ -1,9 +1,10 @@
+#include "db/BgmIdTable_unk.h"
 #include "atn/Csv.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include <stdlib.h>
+#include "sdk/cstdio_unk.h"
 
-extern "C" int sprintf(char* dst, const char* fmt, ...);
 
 
 // inferred: one row of /boot/bgm_id_table.csv (0x28 bytes, no constructor: __nwa without
@@ -28,8 +29,8 @@ extern "C" void fn_80207CC0() {
     const char* field;
     if (sEntries == 0) {
         unsigned long size;
-        void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
-        csv.SetData((const char*)data, size);
+        char* data = (char*)lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+        csv.SetData(data, size);
         while (csv.fn_8005BBF8() != 0) {
             field = csv.fn_8005B9CC();
             if (*field == ';' || *field == '#') {
@@ -43,7 +44,7 @@ extern "C" void fn_80207CC0() {
             }
         }
         sEntries = new ((MemoryTag)12, "", "", 0) BgmIdEntry_unk[sCount];
-        csv.SetData((const char*)data, size);
+        csv.SetData(data, size);
         int i = 0;
         while (csv.fn_8005BBF8() != 0) {
             field = csv.fn_8005B9CC();

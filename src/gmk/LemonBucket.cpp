@@ -12,16 +12,13 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include "gmk/CameraDist_unk.h"
-
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
+#include "game/PlayerManager.h"
+#include "db/HairBackControl_unk.h"
+#include "gmk/GimmickMath_unk.h"
+#include "gmk/GimmickSwitches_unk.h"
 
 static const char* const sSe[] = {"SE_EVCOM_013", "SE_DGCOM_010"};
 
-static inline float Rand_unk() {
-    return rand() % 1001 / 1000.0f;
-}
 // inferred: *this = *this * rot(axis, rad) (name invented)
 static inline void Rotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {
     Mtx r;
@@ -90,18 +87,6 @@ void LemonBucket::Start() {
     vf40(&msg);
 }
 
-// codegen: updates the material fades and the node switches of the model (names invented; the
-// inlines give the loop registers of the original)
-static inline void UpdateFades_unk(atn::SimpleArray<GimmickMaterialFade_unk>& fades, atn::Model* model) {
-    for (unsigned int i = 0; i < fades.size(); i++) {
-        fades[i].fn_803EBE74(model);
-    }
-}
-static inline void UpdateSwitches_unk(atn::SimpleArray<GimmickMotionSwitch_unk>& switches, atn::Model* model) {
-    for (unsigned int i = 0; i < switches.size(); i++) {
-        switches[i].fn_803EC0F8(model);
-    }
-}
 
 void LemonBucket::vf10() {
     if (mDesc->m7C == 0) {
@@ -128,7 +113,9 @@ void LemonBucket::vf10() {
         if (vf38() != 0) {
             fn_803ED5D0(vf38());
         }
-        UpdateFades_unk(mFades, &mModel2);
+        for (unsigned int i = 0; i < mFades.size(); i++) {
+            mFades[i].fn_803EBE74(&mModel2);
+        }
         UpdateSwitches_unk(mSwitches, &mModel2);
         if (mScattered == 0 && mModel2.mTracks[0].m08 >= mScatterFrame) {
             fn_8042FDBC();
@@ -160,10 +147,7 @@ void LemonBucket::fn_8042FDBC() {
         float z = node[2][3];
         float y = node[1][3];
         float x = node[0][3];
-        atn::Vector3 pos;
-        pos.x = x;
-        pos.y = y;
-        pos.z = z;
+        atn::Vector3 pos(x, y, z);
         pos.x += mPosRand * Rand_unk() - mPosRand / 2.0f;
         pos.y += mPosRand * Rand_unk() - mPosRand / 2.0f;
         pos.z += mPosRand * Rand_unk() - mPosRand / 2.0f;
@@ -202,7 +186,7 @@ int LemonBucket::vf1C() {
 }
 
 void LemonBucket::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     unsigned int fades = 0;
     unsigned int switches = 0;
@@ -239,7 +223,7 @@ void LemonBucket::vf20() {
 }
 
 void LemonBucket::vf24() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     unsigned int fade = 0;
     unsigned int sw = 0;
     do {

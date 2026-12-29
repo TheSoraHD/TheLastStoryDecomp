@@ -28,7 +28,6 @@ class D2A_Task;
 
 // codegen: assertions compiled out (they only count for the inlining budget)
 
-
 namespace Event {
 
 class Action;
@@ -78,7 +77,6 @@ template <class T>
 void DataList_unk<T>::SetOwner_unk(Sequence* owner) {
     mOwner = owner;
 }
-
 
 // inferred: the lists in the order of the members of Sequence (their weak copies come out in reverse order: Actor first,
 // 0x80543108)

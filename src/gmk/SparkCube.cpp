@@ -11,15 +11,11 @@
 #include "atn/EffectApi_unk.h"
 #include "MP/Manager2.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
 #include "game/CharaListeners_unk.h"
 #include "gmk/GimmickEffect_unk.h"
-// inferred: bullets
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
+#include "db/HairBackControl_unk.h"
 
 
 // inferred: matrix of the named node, else the model matrix (name invented)
@@ -160,7 +156,7 @@ int SparkCube::vf1C() {
 }
 
 void SparkCube::vf20() {
-    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
     char path[0x100];
     do {
         const char* field = csv.fn_8005B9CC();
@@ -250,10 +246,7 @@ int SparkCube::vf40(GimmickMsg_unk* msg) {
         BattleTask* mgr = lbl_8087F048;
         if (mgr != 0) {
             atn::Vector3 pos;
-            atn::Vector3 rot;
-            rot.x = 0.0f;
-            rot.y = 0.0f;
-            rot.z = 0.0f;
+            atn::Vector3 rot(0.0f, 0.0f, 0.0f);
             float z = mModel.mMtx.m[2][3];
             float y = mModel.mMtx.m[1][3];
             float x = mModel.mMtx.m[0][3];

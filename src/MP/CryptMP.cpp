@@ -3,6 +3,7 @@
 #include "atn/MemoryManager.h"
 #include "std/ios_init.h" // inferred: the __sinit (0x804AE7C4) constructs the MSL iostream statics
 #include "sdk/dwc.h"
+#include "atn/net/Manager.h"
 
 // codegen: inline in the class (weak copy 0x804AE3C4); defined here so that atn/PPDATAU.cpp, which
 // calls it, does not emit a copy
@@ -12,15 +13,7 @@ inline int atn::net::PacketPack::vf0C() {
 
 extern "C" unsigned short OSCalcCRC16(const void* data, unsigned long len);
 
-// inferred: engine memory manager (function-local static) and its free
-
 // inferred: global packet manager (lbl_8087F628) and packer (lbl_8087F62C)
-namespace atn {
-namespace net {
-class Manager;
-}
-}
-extern "C" atn::net::Manager* lbl_8087F628;
 extern "C" atn::net::PacketPack* lbl_8087F62C;
 
 // codegen: getter of the packer, called out of line from about 200 places in the DOL (weak copy
@@ -121,7 +114,7 @@ int CryptMP::vf18(unsigned char* data, int maxLen) {
     while (true) {
         atn::net::PacketPack* pack = fn_804AE3BC();
         unsigned char end = pack->vf0C();
-        unsigned char c = (fn_804AE3BC())->fn_8050E410(&p, 0);
+        unsigned char c = fn_804AE3BC()->fn_8050E410(&p, 0);
         if (c == end) {
             break;
         }

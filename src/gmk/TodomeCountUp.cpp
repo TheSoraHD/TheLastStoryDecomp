@@ -7,9 +7,7 @@
 #include "game/ResHandle.h"
 #include "game/GameTask.h"
 #include "game/CharaTask.h"
-
-// inferred: plays the sound `name` at `pos`
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
+#include "game/PlayerManager.h"
 
 namespace gmk {
 
@@ -122,7 +120,7 @@ int TodomeCountUp::vf40(GimmickMsg_unk* msg) {
         m54 = msg->mType;
         break;
     case 3:
-        if ((void*)msg->m10 == mTarget && m54 == 2) {
+        if (msg->m10 == mTarget && m54 == 2) {
             fn_800C344C(mNames[mCount].mName, &msg->m10->mPos, 0, -1, 1.0f);
             mCount++;
             if (lbl_8087F430 != 0 && m104 > 0) {
