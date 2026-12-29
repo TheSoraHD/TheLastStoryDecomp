@@ -11,12 +11,10 @@
 #include "MP/Manager2.h"
 #include "MP/D2AMpMenuMessageList.h"
 #include "MP/D2AMpMenuLobby.h"
+#include "game/GameTask.h"
 
 extern "C" int DWC_GetNumConnectionHost();
 extern "C" int fn_806A8E70();
-
-
-extern "C" GameTask* lbl_8087F430;
 
 // inferred: debug text drawing
 

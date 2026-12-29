@@ -20,6 +20,7 @@
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
 #include <stdlib.h>
+#include "game/PlayerManager.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: creates the gimmick of an item (kind 10) as a child of parent
@@ -29,7 +30,6 @@ extern "C" bool fn_8021DECC(void* lot, int* item, int* num, int* price);  // inf
 typedef ItemParamEntry_unk MerchantItem_unk; // inferred: item definition (db/ItemParam_unk.h)
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" void itow(int value, wchar_t* buf, int radix);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 
 namespace gmk {

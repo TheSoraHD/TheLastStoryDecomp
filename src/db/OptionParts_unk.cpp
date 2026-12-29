@@ -12,12 +12,9 @@
 #include "atn/FilePath_unk.h"
 #include <stdlib.h>
 #include "db/ParseUtil_unk.h"
+#include "db/EquipParam_unk.h"
 
 extern "C" int sprintf(char* buf, const char* format, ...);
-
-
-// inferred: index of an equipment letter (db/EquipParam_unk.cpp)
-extern "C" int fn_8020F064(const char* letter);
 
 // inferred: helpers of the path names (directory, name without extension, joined path)
 std::string fn_8006B0C8(const std::string& path);

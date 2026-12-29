@@ -15,10 +15,7 @@
 #include "sdk/mtx.h"
 #include <stdlib.h>
 #include "game/StartMotion_unk.h"
-
-
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-
+#include "game/PlayerManager.h"
 
 float lbl_8087DA40 = 1.5f; // inferred: side step speed at the start (.sdata, global)
 float lbl_8087DA44 = 0.5f; // inferred: side step speed at the end (.sdata, global)

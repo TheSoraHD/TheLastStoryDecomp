@@ -19,17 +19,17 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include "gmk/ItemPickup_unk.h"
+#include "db/TreasureBoxTable_unk.h"
+#include "db/ItemParam_unk.h"
+#include "game/PlayerManager.h"
+#include "atn/EffectApi_unk.h"
 
-extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
 extern "C" int fn_80450B60(int item);
-extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data
 extern "C" bool fn_80216AFC(const char* name, int* type, int* map, int* point); // inferred: parses a map id
 struct WindTable_unk; // db/RandomItemTable_unk.cpp: a "begin,Wind" block of random_item_table.csv
 extern "C" WindTable_unk* fn_8021D990(int level); // inferred: random table of the wind items
 extern "C" bool fn_8021D9D4(WindTable_unk* table, int* item, char* name, int index); // inferred: random item
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
-extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" {
 // inferred: names of the sound effects of the wind (.rodata of this unit)
 extern const char lbl_80754230[] = "SE_UICOM_011";

@@ -2,6 +2,7 @@
 #include "atn/net/PacketPack.h"
 #include "atn/MemoryManager.h"
 #include "std/ios_init.h" // inferred: the __sinit (0x804AE7C4) constructs the MSL iostream statics
+#include "atn/net/Manager.h"
 
 // codegen: inline in the class (weak copy 0x804AE3C4); defined here so that atn/PPDATAU.cpp, which
 // calls it, does not emit a copy
@@ -20,7 +21,6 @@ namespace net {
 class Manager;
 }
 }
-extern "C" atn::net::Manager* lbl_8087F628;
 extern "C" atn::net::PacketPack* lbl_8087F62C;
 
 // codegen: getter of the packer, called out of line from about 200 places in the DOL (weak copy
@@ -135,8 +135,6 @@ int CryptMP::vf18(unsigned char* data, int maxLen) {
     memcpy(&stored, p, 2);
     return crc == stored;
 }
-
-
 
 CryptMP::~CryptMP() {
     char* p = m14;

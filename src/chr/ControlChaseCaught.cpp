@@ -16,9 +16,7 @@
 #include "game/CharaPos_unk.h"
 #include "math/VecNegate_unk.h"
 #include "game/StartMotion_unk.h"
-
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-
+#include "game/PlayerManager.h"
 
 // inferred: *this = *this * rot(axis, rad) (name invented, as in game/CharaTask.cpp)
 static inline void Rotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {

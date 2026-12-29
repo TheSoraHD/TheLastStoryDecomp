@@ -14,9 +14,9 @@
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
 #include "game/StartMotion_unk.h"
+#include "game/PlayerManager.h"
 
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" int fn_80051A88(const atn::ColliSphereShape_unk* a, const atn::ColliSphereShape_unk* b); // inferred: spheres touch
 
 namespace chr {

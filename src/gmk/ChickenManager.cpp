@@ -11,9 +11,9 @@
 #include "sdk/mtx.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/PlayerManager.h"
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: sound effects (calm and scared flock)
 static const char* const sSe[] = {"SE_TWGIM_007", "SE_TWGIM_008"};

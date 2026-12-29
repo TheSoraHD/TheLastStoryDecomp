@@ -5,54 +5,51 @@
 #include "atn/Memory.h"
 #include <string.h>
 #include <stdlib.h>
+#include "db/WeaponParam_unk.h"
+#include "db/PaletteTable_unk.h"
+#include "db/OptionParts_unk.h"
+#include "db/ArrowSet_unk.h"
+#include "db/CharaIdTable_unk.h"
+#include "db/CharaMotionParam_unk.h"
+#include "db/ColliAttrTable_unk.h"
+#include "db/EquipParam_unk.h"
+#include "db/GrowthParseGlobal.h"
+#include "db/HateParam_unk.h"
+#include "db/InitSetting_unk.h"
+#include "db/ItemParam_unk.h"
+#include "db/MapLink_unk.h"
+#include "db/MapIdTable_unk.h"
+#include "db/MemberList_unk.h"
+#include "db/PlayerParam_unk.h"
+#include "db/SkillParam_unk.h"
+#include "db/SkillGrowth_unk.h"
+#include "db/StrategyAiTable_unk.h"
+#include "db/TreasureBoxTable_unk.h"
+#include "db/TreasureList_unk.h"
+#include "db/TutorialTable_unk.h"
 
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 
 
 // inferred: loaders of the other /boot tables (db/*_unk.cpp)
 extern "C" void fn_80204958();
-extern "C" void fn_80204E54();
-extern "C" void fn_80206F44();
-extern "C" void fn_80207310();
 extern "C" void fn_802078C4();
 extern "C" void fn_80207CC0();
 extern "C" void fn_80208144();
-extern "C" void fn_80208BE0();
-extern "C" void fn_80209300();
 extern "C" void fn_80209960();
 extern "C" void fn_8020A90C();
-extern "C" void fn_8020AFF4();
-extern "C" void fn_8020B2BC();
-extern "C" void fn_8020BB0C();
-extern "C" void fn_8020D688();
-extern "C" void fn_8020DB58();
-extern "C" void fn_8020DF88();
-extern "C" void fn_8020F84C();
-extern "C" void fn_8020FDEC();
-extern "C" void fn_80210244();
-extern "C" void fn_80210ACC();
 extern "C" void fn_802130BC();
 extern "C" void fn_8021414C();
 extern "C" void fn_802144A8();
-extern "C" void fn_802150F0();
-extern "C" void fn_80216CD0();
 extern "C" void fn_80217778();
-extern "C" void fn_802179FC();
 extern "C" void fn_80217E18();
 extern "C" void fn_802189EC();
-extern "C" void fn_80218BD4();
 extern "C" void fn_802196D0();
-extern "C" void fn_8021996C();
-extern "C" void fn_8021AAB8();
 extern "C" void fn_8021B060();
 extern "C" void fn_8021B2F8();
 extern "C" void fn_8021C3F4();
-extern "C" void fn_8021CCC4();
 extern "C" void fn_8021CF8C();
 extern "C" void fn_8021DBEC();
-extern "C" void fn_8021E0B0();
-extern "C" void fn_8021EB04();
-extern "C" void fn_8021ED08();
 extern "C" void fn_8021F100();
 extern "C" void fn_8021F47C();
 

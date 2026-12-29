@@ -10,9 +10,9 @@
 
 
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group);
 #include "game/PlayerTask.h"
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
+#include "atn/EffectApi_unk.h"
+#include "game/PlayerManager.h"
 
 namespace gmk {
 

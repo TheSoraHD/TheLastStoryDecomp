@@ -11,9 +11,10 @@
 #include <string.h>
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "game/GameTask.h"
+#include "game/MenuCommonTask.h"
 
-// inferred: creates a d2anime task playing `path` (returns the task)
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg);
 
 static const char sPathStr[] = "/data/d2a/ui_item_pop2.d2a";
 static const char* const sPath = sPathStr; // inferred: separate .rodata array + .sdata2 pointer
@@ -70,8 +71,6 @@ int Popup::vf0C() {
     return 0;
 }
 
-extern "C" atn::Task* lbl_8087F430;                          // inferred: field task
-extern "C" const wchar_t* fn_80116FC0(int a, int id);       // inferred: system text
 extern "C" int fn_8021C6A4(wchar_t* out, const void* param); // inferred: text of the item type
 
 

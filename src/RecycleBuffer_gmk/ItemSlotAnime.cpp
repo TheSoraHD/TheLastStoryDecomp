@@ -22,6 +22,7 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "db/TreasureBoxTable_unk.h"
 #include "atn/SoundRef.h"
+#include "game/PlayerManager.h"
 
 extern "C" bool fn_80213E60(ItemParamEntry_unk* item, int kind, int sub, int num); // inferred: db/ItemRare_unk.cpp
 extern "C" int fn_8040B394(int item); // inferred: kind of an item (gmk/DropItem.cpp)
@@ -952,7 +953,6 @@ void ItemSlotAnime::fn_80450590() {
 
 } // namespace gmk
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 // inferred: computes the damage
 extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
                             unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot);

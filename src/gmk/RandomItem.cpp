@@ -17,9 +17,12 @@
 #include "atn/EffectManager.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "game/PlayerManager.h"
+#include "atn/EffectApi_unk.h"
+#include "db/TreasureBoxTable_unk.h"
+#include "db/ItemParam_unk.h"
+#include "game/BattleTask.h"
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" void fn_80232B7C(const void* owner, int group);
 struct RandomTable_unk;
 extern "C" RandomTable_unk* fn_8021D720(int level, int id); // inferred: random table of a level and id
 extern "C" bool fn_8021D770(RandomTable_unk* table, int* item, char* name, int index); // inferred: random item
@@ -34,12 +37,9 @@ struct RandomItemBox_unk {
 extern "C" int fn_80051CD8(const RandomItemSphere_unk* sphere, const RandomItemBox_unk* box); // inferred: sphere in box
 // inferred: debug drawing (lbl_8087EEB0)
 extern "C" int fn_80051B70(const atn::Vector3* line, const RandomItemSphere_unk* sphere); // inferred: segment hits sphere
-extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
 extern "C" int fn_80450B60(int item);
-extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data
 extern "C" bool fn_80216AFC(const char* name, int* type, int* map, int* point); // inferred: parses a map id
 class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 // inferred: sounds of the item (found, taken)
 static const char* const sSounds_unk[] = {"SE_UICOM_011", "SE_UICOM_008"};

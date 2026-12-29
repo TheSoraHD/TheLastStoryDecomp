@@ -10,7 +10,7 @@
 
 #include "game/U16Table_unk.h"
 #include "gmk/GimmickMath_unk.h"
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
+#include "game/PlayerManager.h"
 
 // inferred: link between two route points (name invented)
 static inline int GetLink_unk(int a, int b) {

@@ -9,9 +9,8 @@
 #include <boost/function.hpp>
 #include "atn/Util_unk.h"
 #include <stdlib.h>
-
-
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
+#include "game/PlayerManager.h"
+#include "atn/EffectApi_unk.h"
 
 // inferred: skill effect manager (class unknown); fn_8059B66C casts a skill and returns its effect,
 // the callback is called when the effect ends; fn_805991E0 stops an effect
@@ -20,7 +19,6 @@ extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* us
                                     boost::function<void(SkillEffect*)> callback, float rate);
 
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group);
 
 namespace gmk {
 

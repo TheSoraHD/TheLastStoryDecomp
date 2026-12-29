@@ -37,6 +37,7 @@
 #include "atn/ColliManagerRef_unk.h"
 #include "game/InputOf_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/DamageCalc_unk.h"
 
 // inferred: starts a shake of the field camera (GameCamera::mShake, name invented); the frame keeps its parity
 static inline void Shake_unk(GameTask* task, int time, float a, float b) {
@@ -50,7 +51,6 @@ static inline void Shake_unk(GameTask* task, int time, float a, float b) {
 // m958 (zoom), m95C and m960 (eye offset kept during the thrust)
 // inferred: the damage computation (game/DamageCalc_unk.h, with the record above)
 struct DamageParam_unk;
-extern "C" DamageParam_unk lbl_807C6B90;
 extern "C" int fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* target,
                            unsigned int flags, const DamageParam_unk* param, const atn::Vector3* pos,
                            const atn::Vector3* rot);

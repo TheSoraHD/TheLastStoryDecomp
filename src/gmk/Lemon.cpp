@@ -9,9 +9,9 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "gmk/WindyItem.h"
 
 extern "C" int sprintf(char* buf, const char* format, ...);
-extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 // inferred: name buffer (.bss of this unit)
 extern "C" {
 char lbl_807C88A0[0x40];

@@ -12,9 +12,9 @@
 #include "sdk/mtx.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/PlayerManager.h"
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: collision world (lbl_8087EE98)
 
 // inferred: sound effects (the second one is the flock)

@@ -16,6 +16,8 @@
 #include "game/GameTask.h"
 #include "game/GameSceneFind_unk.h"
 #include <stdlib.h>
+#include "game/DamageCalc_unk.h"
+#include "game/PlayerManager.h"
 
 extern "C" int fn_802180A8(const char* name);        // inferred: motion id from its name
 
@@ -23,7 +25,6 @@ extern "C" int fn_802180A8(const char* name);        // inferred: motion id from
 extern "C" CharaTask* lbl_8087EE60;
 extern "C" TeamAI_unk* lbl_8087EE64;
 extern "C" int fn_80018C80(void* ai, CharaTask* chara, int arg4, int arg5, float range, float min, float max);
-extern "C" int fn_8003F440(CharaTask* chara, CharaStatusPair_unk* skill);
 
 // inferred: moves the characters of a list of 16 to the front (names invented)
 static inline void Compact_unk(CharaTask** list) {
@@ -575,7 +576,6 @@ extern "C" int fn_8001BEE0(CharaTask* chara) {
     return rate;
 }
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 
 // inferred: stub that ignores its two characters (callers in AI_archer_attack01 pass them)
 extern "C" int fn_8001BF44(CharaTask*, CharaTask*) {

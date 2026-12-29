@@ -5,8 +5,8 @@
 #include "db/PlayerParam_unk.h"
 #include "atn/Memory.h"
 #include <stdlib.h>
+#include "db/SkillGrowth_unk.h"
 
-extern "C" int fn_8021AF98(int id); // inferred: skill id of a skill growth entry (db/SkillGrowth_unk)
 extern "C" HitInfo_unk* fn_8021AFF4(int id); // inferred: skill data of a skill growth entry
 
 

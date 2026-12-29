@@ -5,11 +5,8 @@
 #include "db/ItemParam_unk.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
-
-
-extern "C" bool fn_80206B9C(int id);                  // inferred: item test (db/WeaponParam_unk)
-extern "C" int fn_8020EF04(int id);                   // inferred: item test (db/EquipParam_unk)
-
+#include "db/WeaponParam_unk.h"
+#include "db/EquipParam_unk.h"
 
 #include "db/TreasureBoxTable_unk.h"
 

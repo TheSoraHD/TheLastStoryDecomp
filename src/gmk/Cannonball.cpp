@@ -30,7 +30,7 @@
 #include <stdlib.h>
 #include "math/VecNegate_unk.h"
 #include "atn/ColliManagerRef_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group);
+#include "atn/EffectApi_unk.h"
 // inferred: weak getter 0x803D6E24 (emitted by game/GameUI)
 inline int GameTask::GetState_unk() const {
     return m54E4;

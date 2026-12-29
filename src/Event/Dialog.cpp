@@ -26,6 +26,7 @@
 #include "game/GameConfig_unk.h"
 #include "atn/FileList.h"
 #include "atn/Pad_unk.h"
+#include "atn/Font_unk.h"
 
 // Everything below is inferred from Event::Dialog (0x802280B4..0x80229DF0); names are invented.
 
@@ -80,8 +81,6 @@ extern "C" wchar_t lbl_8087DBD8[2] = L"\x3000"; // inferred: one ideographic spa
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
 
 namespace Event {
 

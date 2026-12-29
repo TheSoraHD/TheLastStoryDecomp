@@ -10,6 +10,8 @@
 #include "atn/RenderManager.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include "game/PlayerManager.h"
+#include "atn/EffectApi_unk.h"
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 // inferred: float variables in .sdata used only here (values 0; zero data of .sdata needs explicit_zero_data,
@@ -21,9 +23,7 @@ float lbl_8087DFB8 = 0.0f;
 float lbl_8087DFBC = 0.0f;
 }
 #pragma pop
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: plays an effect on a model (names invented)
 // inferred: plays an effect on a model (the vectors and the color are locals; names invented)
 inline void PlayEfp3_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {

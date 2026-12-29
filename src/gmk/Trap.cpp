@@ -7,9 +7,9 @@
 #include "game/CharaTask.h"
 #include "game/PlayerTask.h"
 #include "atn/Util_unk.h"
+#include "game/PlayerManager.h"
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 namespace gmk {
 

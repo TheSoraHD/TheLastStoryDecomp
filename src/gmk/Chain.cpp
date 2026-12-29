@@ -10,9 +10,9 @@
 #include "gmk/GimmickMath_unk.h"
 #include "sdk/mtx.h"
 #include <math.h>
+#include "game/PlayerManager.h"
 
 extern "C" int sprintf(char* buf, const char* format, ...);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: node names of the characters the chain hangs from (indexed by mDesc->m28)
 static const char* sNodes[] = {"const_foot_l", "const_foot_r", "left_chainpoint", "right_chainpoint",

@@ -3,7 +3,7 @@
 #include "atn/Memory.h"
 
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group);
+#include "atn/EffectApi_unk.h"
 
 namespace gmk {
 

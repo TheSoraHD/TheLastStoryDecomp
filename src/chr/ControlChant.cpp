@@ -29,12 +29,12 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include "game/StartMotion_unk.h"
+#include "MP/Manager2.h"
 
 // inferred: arena mode object (lbl_8087F610, as in chr/ControlCharge.cpp)
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610;
 // inferred: RGBA colour of the effects
 typedef EffectColor_unk Color4f_unk;
 // inferred: result of a damage computation (names invented, as in game/EnemyTasha.cpp)

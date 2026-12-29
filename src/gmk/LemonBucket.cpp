@@ -12,10 +12,10 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include "gmk/CameraDist_unk.h"
+#include "game/PlayerManager.h"
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 
 static const char* const sSe[] = {"SE_EVCOM_013", "SE_DGCOM_010"};
 

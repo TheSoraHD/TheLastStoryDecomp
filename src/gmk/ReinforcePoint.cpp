@@ -11,9 +11,7 @@
 #include "game/PlayerTask.h"
 #include "game/GameSceneFind_unk.h"
 #include "game/CharaListeners_unk.h"
-
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-
+#include "game/PlayerManager.h"
 
 // codegen: flag test through an accessor (the flag word is loaded again before it is changed);
 // name invented

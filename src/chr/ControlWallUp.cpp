@@ -14,13 +14,13 @@
 #include "atn/ColliBase.h"
 #include <stdlib.h>
 #include "game/StartMotion_unk.h"
+#include "MP/Manager2.h"
 
 
 // inferred: arena mode object (lbl_8087F610)
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610;
 
 
 // inferred: moves a destination out of the walls (chr/ControlCharge.cpp)

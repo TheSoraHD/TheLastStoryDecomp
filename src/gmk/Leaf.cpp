@@ -15,9 +15,9 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/PlayerManager.h"
 
 extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;      // inferred: player manager
 // inferred: debug menu
 
 // inferred: debug switches (names invented)

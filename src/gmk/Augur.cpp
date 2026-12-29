@@ -11,9 +11,9 @@
 #include <stdlib.h>
 #include "game/StartMotion_unk.h"
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 #include "game/U16Table_unk.h"
+#include "game/PlayerManager.h"
 
 inline void SetSpeed_unk(CharaTask* chara) {
     chara->m580 = 0.0f;

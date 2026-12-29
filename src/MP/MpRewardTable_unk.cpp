@@ -18,6 +18,8 @@
 #include "game/GameSaveData.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "db/WeaponParam_unk.h"
+#include "db/CharaIdTable_unk.h"
 
 
 // ---------------------------------------------------------------------------------------------
@@ -113,7 +115,6 @@ MpRewardRow_unk* MpRewardTable_unk::fn_8050652C(int id) {
 }
 
 extern "C" int fn_80506C10(atn::FixedArray_unk<int, 16>* out, MpRewardRow_unk* row);
-extern "C" bool fn_80206B9C(int id); // inferred: the item is a weapon (its upgrades follow its code)
 
 #include "MP/Manager2.h"
 
@@ -256,7 +257,6 @@ extern "C" int fn_80506C10(atn::FixedArray_unk<int, 16>* out, MpRewardRow_unk* r
 }
 
 // ---------------------------------------------------------------------------------------------
-extern "C" int fn_80209184(const wchar_t* id); // inferred: character id
 extern "C" int fn_8021F3E8(const char* name);
 
 // codegen: the list of a category by its offset in bytes. An enum local is not propagated by the optimizer: with four of

@@ -12,7 +12,7 @@
 
 #include "math/Color4f_unk.h"
 #include <stdlib.h>
-extern "C" void fn_80232B7C(const void* owner, int group);
+#include "atn/EffectApi_unk.h"
 
 typedef atn::Camera Camera_unk;
 

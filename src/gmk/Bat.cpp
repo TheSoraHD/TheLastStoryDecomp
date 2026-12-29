@@ -10,10 +10,8 @@
 #include "gmk/GimmickMath_unk.h"
 #include <stdlib.h>
 #include <math.h>
-
-extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-
+#include "gmk/WindyItem.h"
+#include "game/PlayerManager.h"
 
 inline void __SetTransV_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
     m.m[0][3] = v.x;

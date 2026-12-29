@@ -5,6 +5,9 @@
 #include "atn/EffectManager.h"
 #include "macros.h"
 #include "atn/Util_unk.h"
+#include "game/PlayerManager.h"
+#include "atn/EffectApi_unk.h"
+#include "db/TreasureBoxTable_unk.h"
 // inferred: file boundaries from the vtable/RTTI of gmk::DropItem, its own 0.0f in .sdata2 (0x808862C0) and
 // its creator 0x804093B4
 
@@ -26,10 +29,8 @@
 #include <stdlib.h>
 
 extern "C" void fn_80444CF8(wchar_t* text, int item, int count, int rare); // inferred: item name
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: the field task (lbl_8087F430)
-extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: segment and capsule of the touch test (names invented)
 struct DropSegment_unk {
     DropSegment_unk() {}
@@ -55,7 +56,6 @@ extern "C" int fn_80051BC4(const DropSegment_unk* seg, const DropCapsule_unk* ca
 #include "db/EquipParam_unk.h"
 // inferred: items
 extern "C" int fn_80444EFC(CharaTask* chara);
-extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
 extern "C" int fn_80450B84(int table, int arg1, int arg2);
 extern "C" int fn_80450B60(int item);
 extern "C" int fn_8040B394(int item);

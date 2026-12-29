@@ -7,9 +7,8 @@
 #include "game/ResHandle.h"
 #include "game/GameTask.h"
 #include "game/CharaTask.h"
+#include "game/PlayerManager.h"
 
-// inferred: plays the sound `name` at `pos`
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 namespace gmk {
 

@@ -6,16 +6,16 @@
 #include "atn/SoundRef.h"
 #include "game/GameTask.h"
 #include <stdlib.h>
+#include "atn/EffectApi_unk.h"
+#include "db/ItemParam_unk.h"
+#include "db/WeaponParam_unk.h"
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: item tables (names invented)
 #include "db/TreasureBoxTable_unk.h"
 extern "C" int fn_80450B84(int table, int arg1, int arg2);
-extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data
-extern "C" bool fn_80206B9C(int id);
 
 // inferred: sound of the opening
 static const char* const sOpenSound = "SE_DGCOM_006";

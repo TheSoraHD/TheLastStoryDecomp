@@ -12,8 +12,8 @@
 #include "game/PlayerTask.h"
 #include "game/GameSceneFind_unk.h"
 #include <stdlib.h>
+#include "game/PlayerManager.h"
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: bullet pool (class unknown)
 extern "C" atn::EffFile* fn_800EFD04(int id);                   // inferred: effect resources of a bullet
 extern "C" atn::EfpFile* fn_800EFDA0(int id);
