@@ -547,7 +547,7 @@ static inline int ChanOf_unk(const DrawChan_unk* ch) {
 
 void fn_8009C508(const Material_unk* mat) {
     DrawDesc_unk* desc = ((DrawShader_unk*)mat->m08)->mDesc;
-    for (int i = 0; i < (int)desc->mChans.mSize; i++) {
+    for (int i = 0; i < (int)desc->mChans.size(); i++) {
         DrawChan_unk* ch = &desc->mChans[i];
         int attn = 1;
         if (ch->m14 == 0) {
@@ -590,7 +590,7 @@ void fn_8009C688(const Material_unk* mat) {
     DrawShader_unk* shader = (DrawShader_unk*)mat->m08;
     int id;
     int hint = 0;
-    unsigned int n = shader->mTextures.mSize;
+    unsigned int n = shader->mTextures.size();
     for (int i = 0; i < n; i++) {
         id = shader->mTextures[i].mId;
         void* tex = 0;

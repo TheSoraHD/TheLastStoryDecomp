@@ -192,7 +192,7 @@ inline void SimpleArray<ShaderTexEntry_unk>::Resize_unk(int n, int heap) {
 ShaderTex_unk::ShaderTex_unk(void* model, const atn::ShaderDesc_unk* desc) : mDesc((atn::ShaderDesc_unk*)desc) {
     mTextures.Resize_unk(desc->mA48, 6);
     mOrder.Resize_unk(mDesc->mA48, 6, 0);
-    for (unsigned int i = 0; i < mTextures.mSize; i++) {
+    for (unsigned int i = 0; i < mTextures.size(); i++) {
         const char* name = mDesc->mA4C[i];
         int id = fn_8007B078(name);
         if (id == -1) {
@@ -215,8 +215,8 @@ ShaderTex_unk::ShaderTex_unk(void* model, const atn::ShaderDesc_unk* desc) : mDe
         static_cast<ShaderTexEntryData_unk&>(mTextures[i]) = entry;
     }
     ShaderTexLess_unk comp;
-    Sort_unk(mTextures.mData, mTextures.mData + mTextures.mSize, comp);
-    for (unsigned int i = 0; i < mTextures.mSize; i++) {
+    Sort_unk(mTextures.mData, mTextures.mData + mTextures.size(), comp);
+    for (unsigned int i = 0; i < mTextures.size(); i++) {
         mOrder[mTextures.mData[i].mIndex] = i;
     }
 }

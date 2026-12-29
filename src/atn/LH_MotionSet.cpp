@@ -28,7 +28,7 @@ static inline void LineAlloc_unk(vector<MotionSetLine_unk>& v, __vec_object_buf_
     unsigned int cap = v.__grow_cap_unk(size + n - v.mCap);
     buf.mData = __vec_alloc_sel_unk<MotionSetLine_unk>::alloc(cap);
     buf.mCap = cap;
-    buf.mStart = v.mSize;
+    buf.mStart = v.size();
 }
 static inline void LineAlloc2_unk(vector<MotionSetLine_unk>& v, __vec_object_buf_unk<MotionSetLine_unk>& buf, unsigned int size, unsigned int n) { LineAlloc_unk(v, buf, size, n); }
 template <>
@@ -82,7 +82,7 @@ void LoadMotionSet::vf0C() {
                 fn_80473104(5);
             } else {
                 int done = 1;
-                for (unsigned int i = 0; i < mEntries.mSize; i++) {
+                for (unsigned int i = 0; i < mEntries.size(); i++) {
                     if (mEntries[i].mSlot.mMotion.fn_800A0448() != 0) {
                         done = 0;
                     }
@@ -124,8 +124,8 @@ void LoadMotionSet::fn_80476ED4() {
             }
         }
     } while (csv.fn_8005BBF8() != 0);
-    mEntries.Resize_unk(lines.mSize, 6);
-    for (unsigned int i = 0; i < mEntries.mSize; i++) {
+    mEntries.Resize_unk(lines.size(), 6);
+    for (unsigned int i = 0; i < mEntries.size(); i++) {
         mEntries[i].mId = lines.begin()[i].mId;
         mEntries[i].mSlot.mMotion.fn_800A03E4(lines.begin()[i].mPath.c_str());
     }

@@ -25,7 +25,7 @@ namespace std {
 // function (r24, behind the count and the new storage: 0x800DB72C) and the new storage is written through a
 // reference (r26, in front of the constants: 0x800DBA38). Names invented.
 template <class T>
-const T* __copy_end_unk(const vector<T>& v) { return v.mData + v.mSize; }
+const T* __copy_end_unk(const vector<T>& v) { return v.mData + v.size(); }
 template <>
 inline vector<float>::vector(const vector<float>& x) {
     const float* first = x.mData;

@@ -59,7 +59,7 @@ void CharaLightData_unk::fn_800C18BC() {
 
 int CharaLightData_unk::fn_800C1990() {
     int busy = 0;
-    for (unsigned int i = 0; i < mTextures.mSize; i++) {
+    for (unsigned int i = 0; i < mTextures.size(); i++) {
         busy = busy || mTextures[i].fn_800D59B8();
     }
     return busy;
@@ -155,7 +155,7 @@ void Scene::fn_800C2274() {
 
 // inferred: number of lights (name invented)
 inline int NumLights_unk(Scene* scene) {
-    int n = scene->mLights.mSize;
+    int n = scene->mLights.size();
     int m = scene->mFile.fn_80477FDC();
     return m + n;
 }
@@ -165,7 +165,7 @@ int Scene::fn_800C23E8() {
 }
 
 int Scene::fn_800C2418() {
-    int n = mCameras.mSize;
+    int n = mCameras.size();
     int m = mFile.fn_80477FF8();
     return m + n;
 }

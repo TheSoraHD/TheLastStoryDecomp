@@ -263,7 +263,7 @@ void AudioDevice::fn_80047DCC() {
     mPlayer.Update();
     if (m400 != 0) {
         for (AudioBank_unk* bank = mBankQueue.mData;
-             bank != mBankQueue.mData + mBankQueue.mSize; bank++) {
+             bank != mBankQueue.mData + mBankQueue.size(); bank++) {
             if (bank->mBusy != 0) {
                 break;
             }
@@ -305,7 +305,7 @@ void AudioDevice::fn_80047DCC() {
         }
         m400 = 0;
         for (AudioBank_unk* bank = mBankQueue.mData;
-             bank != mBankQueue.mData + mBankQueue.mSize; bank++) {
+             bank != mBankQueue.mData + mBankQueue.size(); bank++) {
             if (bank->mState != 3 && bank->mState != 4) {
                 m400 = 1;
                 return;
@@ -352,7 +352,7 @@ void AudioDevice::fn_80047DCC() {
             m404 = 0;
         }
     } else {
-        for (AudioBank_unk* bank = mBanks.mData; bank != mBanks.mData + mBanks.mSize;
+        for (AudioBank_unk* bank = mBanks.mData; bank != mBanks.mData + mBanks.size();
              bank++) {
             if (bank->mBusy != 0) {
                 return;
@@ -460,7 +460,7 @@ int AudioDevice::fn_800489F4(const char* name) {
         return 0;
     }
     unsigned int id = GetSoundId_unk(name);
-    for (AudioBank_unk* it = mBanks.mData; it != mBanks.mData + mBanks.mSize; it++) {
+    for (AudioBank_unk* it = mBanks.mData; it != mBanks.mData + mBanks.size(); it++) {
         if (id == it->mId) {
             it->mRefCount++;
             return 1;
@@ -484,7 +484,7 @@ int AudioDevice::fn_80048F8C(const char* name) {
         return 0;
     }
     if (name == 0) {
-        for (AudioBank_unk* it = mBanks.mData; it != mBanks.mData + mBanks.mSize; it++) {
+        for (AudioBank_unk* it = mBanks.mData; it != mBanks.mData + mBanks.size(); it++) {
             if (it->mState != 3 && it->mState != 4) {
                 return 1;
             }
@@ -497,7 +497,7 @@ int AudioDevice::fn_80048F8C(const char* name) {
         }
     } else if (lbl_8087EE90->GetSoundIndex_unk(name) != 0xFFFFFFFF) {
         unsigned int id = GetSoundId_unk(name);
-        for (AudioBank_unk* it = mBanks.mData; it != mBanks.mData + mBanks.mSize; it++) {
+        for (AudioBank_unk* it = mBanks.mData; it != mBanks.mData + mBanks.size(); it++) {
             if (id == it->mId && it->mState != 3 && it->mState != 4) {
                 return 1;
             }
@@ -512,7 +512,7 @@ int AudioDevice::fn_80049268(const char* name) {
         return 1;
     }
     unsigned int id = GetSoundId_unk(name);
-    for (AudioBank_unk* it = mBanks.mData; it != mBanks.mData + mBanks.mSize; it++) {
+    for (AudioBank_unk* it = mBanks.mData; it != mBanks.mData + mBanks.size(); it++) {
         if (id == it->mId) {
             return 1;
         }
@@ -530,7 +530,7 @@ void AudioDevice::fn_8004937C(const char* name) {
     }
     unsigned int id = GetSoundId_unk(name);
     AudioBank_unk* it = mBanks.mData;
-    while (it != mBanks.mData + mBanks.mSize) {
+    while (it != mBanks.mData + mBanks.size()) {
         if (id == it->mId) {
             if (--it->mRefCount <= 0) {
                 EraseBank_unk(it);
@@ -542,7 +542,7 @@ void AudioDevice::fn_8004937C(const char* name) {
         }
     }
     int level = 0;
-    for (it = mBanks.mData; it != mBanks.mData + mBanks.mSize; it++) {
+    for (it = mBanks.mData; it != mBanks.mData + mBanks.size(); it++) {
         if (level < it->mHeapState) {
             level = it->mHeapState;
         }

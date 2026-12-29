@@ -100,7 +100,7 @@ MaterialSet_unk::~MaterialSet_unk() {
 
 // inferred: releases the textures of every material (CharaManager::vf14 calls it on atn::Model::m104)
 void MaterialSet_unk::fn_80089AD4() {
-    for (unsigned int i = 0; i < mMaterials.mSize; i++) {
+    for (unsigned int i = 0; i < mMaterials.size(); i++) {
         for (int j = 0; j < mMaterials[i]->m4A; j++) {
             if (mMaterials[i]->m0C[j].mTexture != 0) {
                 mMaterials[i]->m0C[j].mTexture->fn_800D58A4();
@@ -121,7 +121,7 @@ static inline int IsTextureReady_unk(atn::Texture_unk* tex) {
 // inferred: a texture of the materials is ready
 int MaterialSet_unk::fn_80089B5C() {
     atn::Texture_unk* tex;
-    for (unsigned int i = 0; i < mMaterials.mSize; i++) {
+    for (unsigned int i = 0; i < mMaterials.size(); i++) {
         for (int j = 0; j < mMaterials[i]->m4A; j++) {
             tex = mMaterials[i]->m0C[j].mTexture;
             if (tex != 0) {
@@ -254,7 +254,7 @@ void ModelBase::fn_8008AA90() {
         delete m13C[i]->mLODs[0].mShader;
         delete m13C[i];
     }
-    for (unsigned int i = 0; i < m1E4.mSize; i++) {
+    for (unsigned int i = 0; i < m1E4.size(); i++) {
         if (m1E4[i]->m10 != 0) {
             delete m1E4[i]->m10;
             m1E4[i]->m10 = 0;
@@ -429,9 +429,9 @@ int ModelBase::fn_8008B140() {
         m20C_31_24 = 2;
     }
     case 2:
-        if (m1E4.mSize != 0) {
+        if (m1E4.size() != 0) {
             int busy = 0;
-            for (unsigned int i = 0; i < m1E4.mSize; i++) {
+            for (unsigned int i = 0; i < m1E4.size(); i++) {
                 ITextureCompositor* tex = m1E4[i]->m10;
                 if (tex != 0 && tex->vf0C()) {
                     busy = 1;
@@ -440,7 +440,7 @@ int ModelBase::fn_8008B140() {
             if (busy || fn_8008B964()->mPassHeads[1] != 0) {
                 return 1;
             }
-            for (unsigned int i = 0; i < m1E4.mSize; i++) {
+            for (unsigned int i = 0; i < m1E4.size(); i++) {
                 ITextureCompositor* tex = m1E4[i]->m10;
                 if (tex != 0) {
                     if (tex->m08 == 0) {
@@ -459,9 +459,9 @@ int ModelBase::fn_8008B140() {
         }
         m20C_31_24 = 3;
     case 3:
-        if (m1E4.mSize != 0) {
+        if (m1E4.size() != 0) {
             int ready = 1;
-            for (unsigned int i = 0; i < m1E4.mSize; i++) {
+            for (unsigned int i = 0; i < m1E4.size(); i++) {
                 ITextureCompositor* tex = m1E4[i]->m10;
                 if (tex != 0 && !tex->vf10()) {
                     ready = 0;
@@ -470,7 +470,7 @@ int ModelBase::fn_8008B140() {
             if (!ready) {
                 return 1;
             }
-            for (unsigned int i = 0; i < m1E4.mSize; i++) {
+            for (unsigned int i = 0; i < m1E4.size(); i++) {
                 if (m1E4[i]->m10 != 0) {
                     delete m1E4[i]->m10;
                 }
@@ -582,7 +582,7 @@ extern "C" void fn_8008BD10(atn::ModelBase* model) {
     for (int i = 0; i < count; i++) {
         model->m144[i] = 0;
         model->m104.mMaterials[i] = 0;
-        if (model->mF4.mSize != 0) {
+        if (model->mF4.size() != 0) {
             model->mF4[i] = 1;
         }
     }
@@ -709,7 +709,7 @@ void ModelBase::fn_8008C62C(int lod) {
         const char* name = ((Res_unk*)l->m08)->m50[i];
         unsigned int hash = fn_800DC6B4(name);
         int index = -1;
-        for (unsigned int j = 0; j < m104.mMaterials.mSize; j++) {
+        for (unsigned int j = 0; j < m104.mMaterials.size(); j++) {
             if (hash == m104.mMaterials[j]->m00) {
                 index = j;
                 break;
@@ -744,7 +744,7 @@ void Model::fn_8008C850(MaterialSet_unk* list) {
     mFlags &= ~0x40000;
     mFlags &= ~0x30;
     mFlags &= ~0x20000;
-    for (unsigned int i = 0; i < list->mMaterials.mSize; i++) {
+    for (unsigned int i = 0; i < list->mMaterials.size(); i++) {
         Material_unk* m = list->mMaterials[i];
         if (m->fn_800816A8()) {
             mFlags |= 0x10;
@@ -1329,7 +1329,7 @@ void ModelBase::CalcMatrixStack(const MotionBuffer* motion, ModelNodeCallback_un
     if (data == 0) {
         return;
     }
-    ModelPose_unk pose(data, mtx->mNodes.mData, remap, mB8, mCC.mData, mCC.mSize);
+    ModelPose_unk pose(data, mtx->mNodes.mData, remap, mB8, mCC.mData, mCC.size());
     if (!callback.empty()) {
         pose.fn_80090584(callback);
     }
@@ -1618,7 +1618,7 @@ void ModelBase::fn_80091C10(const ModelBase* src, const int* map, int reset) {
 
 // inferred: index of the material with the given name hash (inline of fn_8009290C)
 inline int FindMaterialIndex_unk(Model* model, unsigned int hash) {
-    for (unsigned int i = 0; i < model->m104.mMaterials.mSize; i++) {
+    for (unsigned int i = 0; i < model->m104.mMaterials.size(); i++) {
         if (hash == model->m104.mMaterials[i]->m00) {
             return i;
         }
@@ -1628,7 +1628,7 @@ inline int FindMaterialIndex_unk(Model* model, unsigned int hash) {
 
 // inferred: material by name hash (inline of fn_800929C0)
 inline Material_unk* FindMaterial_unk(Model* model, unsigned int hash) {
-    for (unsigned int i = 0; i < model->m104.mMaterials.mSize; i++) {
+    for (unsigned int i = 0; i < model->m104.mMaterials.size(); i++) {
         Material_unk* m = model->m104.mMaterials[i];
         if (hash == m->m00) {
             return m;
@@ -1640,7 +1640,7 @@ inline Material_unk* FindMaterial_unk(Model* model, unsigned int hash) {
 // inferred: index of the node edit of a node (the size is read once)
 inline int FindEdit_unk(const SimpleVector<Model::NodeEdit_unk>& v, unsigned int hash) {
     int index = -1;
-    for (unsigned int i = 0; i < v.mSize; i++) {
+    for (unsigned int i = 0; i < v.size(); i++) {
         if (hash == v[i].m00) {
             index = i;
             break;
@@ -1651,7 +1651,7 @@ inline int FindEdit_unk(const SimpleVector<Model::NodeEdit_unk>& v, unsigned int
 
 // inferred: removes an element, moving the next ones down (name invented)
 inline void EraseEdit_unk(SimpleVector<Model::NodeEdit_unk>& v, Model::NodeEdit_unk* const& it) {
-    Model::NodeEdit_unk* end = v.mData + v.mSize;
+    Model::NodeEdit_unk* end = v.mData + v.size();
     if (it != end) {
         for (unsigned int k = it - v.mData; k < v.mSize - 1; k++) {
             v.mData[k] = v.mData[k + 1];
@@ -1834,7 +1834,7 @@ void Model::fn_800920B8(unsigned int hash) {
     }
     mCC.push_back(node);
     LessU_unk less;
-    Sort_unk<unsigned int, LessU_unk&>(mCC.mData, mCC.mData + mCC.mSize, less);
+    Sort_unk<unsigned int, LessU_unk&>(mCC.mData, mCC.mData + mCC.size(), less);
 }
 
 // RSO: GetNodeNoByName__Q23atn9ModelBaseCFPCci
@@ -1847,7 +1847,7 @@ int Model::fn_800928B0(unsigned int hash, int lod) {
 }
 
 int Model::fn_8009290C(unsigned int hash) {
-    for (unsigned int i = 0; i < m104.mMaterials.mSize; i++) {
+    for (unsigned int i = 0; i < m104.mMaterials.size(); i++) {
         if (hash == m104.mMaterials[i]->m00) {
             return i;
         }
@@ -1861,7 +1861,7 @@ Material_unk* Model::fn_80092954(const char* name) {
 
 // inferred: material with the given name hash
 Material_unk* Model::fn_800929C0(unsigned int hash) {
-    for (unsigned int i = 0; i < m104.mMaterials.mSize; i++) {
+    for (unsigned int i = 0; i < m104.mMaterials.size(); i++) {
         Material_unk* m = m104.mMaterials[i];
         if (hash == m->m00) {
             return m;
@@ -1872,7 +1872,7 @@ Material_unk* Model::fn_800929C0(unsigned int hash) {
 
 // inferred: sets the alpha of every material
 void Model::fn_80092A00(float alpha) {
-    for (unsigned int i = 0; i < m104.mMaterials.mSize; i++) {
+    for (unsigned int i = 0; i < m104.mMaterials.size(); i++) {
         m104.mMaterials[i]->m3C = (int)(255.0f * alpha);
     }
 }
@@ -2124,7 +2124,7 @@ int Model::fn_80093E90(unsigned int hash) {
 
 void Model::fn_80093EEC(int show) {
     unsigned char on = show != 0;
-    for (unsigned int i = 0; i < m104.mMaterials.mSize; i++) {
+    for (unsigned int i = 0; i < m104.mMaterials.size(); i++) {
         mF4[i] = on;
     }
 }
@@ -2151,7 +2151,7 @@ void Model::fn_80093F58(const void* p) {
     Res_unk* res = GetRes_unk();
     for (int j = 0; j < res->m44; j++) {
         if (edit->m00 == res->m48[j]->m14) {
-            mE4[j] = mD8.mSize - 1;
+            mE4[j] = mD8.size() - 1;
             return;
         }
     }
@@ -2165,7 +2165,7 @@ void Model::fn_80094420(const SimpleVector<NodeEdit_unk>& edits) {
         mE4[i] = -1;
     }
     mD8 = edits;
-    for (unsigned int i = 0; i < mD8.mSize; i++) {
+    for (unsigned int i = 0; i < mD8.size(); i++) {
         res = GetRes_unk();
         for (int j = 0; j < res->m44; j++) {
             if (res->m48[j]->m14 == mD8[i].m00) {
@@ -2193,7 +2193,7 @@ void Model::fn_80094778(const char* name) {
 
 Model::NodeEdit_unk* Model::fn_800948F0(const char* name) {
     unsigned int hash = fn_800DC6B4(name);
-    for (unsigned int i = 0; i < mD8.mSize; i++) {
+    for (unsigned int i = 0; i < mD8.size(); i++) {
         if (hash == mD8[i].m00) {
             return &mD8.mData[i];
         }
@@ -2215,7 +2215,7 @@ void Model::fn_80094958(const char* name, const void* a, const void* b, const vo
 
 Material_unk* Model::fn_80094B6C(const char* name) {
     unsigned int hash = fn_800DC6B4(name);
-    for (unsigned int i = 0; i < m104.mMaterials.mSize; i++) {
+    for (unsigned int i = 0; i < m104.mMaterials.size(); i++) {
         Material_unk* m = m104.mMaterials[i];
         if (m->m00 == hash) {
             return m;
@@ -2226,7 +2226,7 @@ Material_unk* Model::fn_80094B6C(const char* name) {
 
 void Model::fn_80094BD8(int mode) {
     if (mode == 4) {
-        unsigned int n = m104.mMaterials.mSize;
+        unsigned int n = m104.mMaterials.size();
         for (unsigned int i = 0; i < n; i++) {
             Material_unk* m = m104.mMaterials[i];
             if ((int)m->m14_0 == 1) {
@@ -2240,7 +2240,7 @@ void Model::fn_80094BD8(int mode) {
             }
         }
     } else if (mode == 3) {
-        unsigned int n = m104.mMaterials.mSize;
+        unsigned int n = m104.mMaterials.size();
         for (unsigned int i = 0; i < n; i++) {
             Material_unk* m = m104.mMaterials[i];
             if ((int)m->m14_0 == 1) {
@@ -2249,7 +2249,7 @@ void Model::fn_80094BD8(int mode) {
             }
         }
     } else if (mode == 1) {
-        unsigned int n = m104.mMaterials.mSize;
+        unsigned int n = m104.mMaterials.size();
         for (unsigned int i = 0; i < n; i++) {
             Material_unk* m = m104.mMaterials[i];
             if ((int)m->m14_0 == 1) {
@@ -2267,7 +2267,7 @@ void Model::fn_80094BD8(int mode) {
 }
 
 void Model::fn_80094D88(int arg, int flag, int a, int b, int c) {
-    unsigned int n = m104.mMaterials.mSize;
+    unsigned int n = m104.mMaterials.size();
     for (unsigned int i = 0; i < n; i++) {
         Material_unk* m = m104.mMaterials[i];
         m->fn_8007FAF0(arg);
@@ -2284,14 +2284,14 @@ void Model::fn_80094D88(int arg, int flag, int a, int b, int c) {
 }
 
 void Model::fn_80094E2C(int value) {
-    unsigned int n = m104.mMaterials.mSize;
+    unsigned int n = m104.mMaterials.size();
     for (unsigned int i = 0; i < n; i++) {
         m104.mMaterials[i]->m34 = value;
     }
 }
 
 void Model::fn_80094F14(float u, float v) {
-    for (unsigned int i = 0; i < m104.mMaterials.mSize; i++) {
+    for (unsigned int i = 0; i < m104.mMaterials.size(); i++) {
         m104.mMaterials[i]->fn_80081514(u, v);
     }
 }
@@ -2355,7 +2355,7 @@ void Model::fn_800954DC(void* tex, Vector2_unk uv, float scale) {
     if (tex == 0) {
         return;
     }
-    unsigned int n = m104.mMaterials.mSize;
+    unsigned int n = m104.mMaterials.size();
     for (unsigned int i = 0; i < n; i++) {
         Material_unk* m = m104.mMaterials[i];
         int stage = m104.m28[i];
@@ -2386,9 +2386,9 @@ void ModelBase::fn_80095750(const char* name, ITextureCompositor* tex) {
 }
 
 Texture_unk* ModelBase::fn_80095B08(const std::string& name) {
-    if (m1E4.mSize != 0) {
+    if (m1E4.size() != 0) {
         unsigned int hash = fn_800DC6B4(name.c_str());
-        for (unsigned int i = 0; i < m1E4.mSize; i++) {
+        for (unsigned int i = 0; i < m1E4.size(); i++) {
             if (hash == m1E4[i]->m0C && name == m1E4[i]->mName) {
                 return m1E4[i]->m14.fn_800D8808();
             }
@@ -2398,7 +2398,7 @@ Texture_unk* ModelBase::fn_80095B08(const std::string& name) {
 }
 
 void ModelBase::fn_80095CD0() {
-    for (unsigned int i = 0; i < m104.mMaterials.mSize; i++) {
+    for (unsigned int i = 0; i < m104.mMaterials.size(); i++) {
         if (m104.mMaterials[i]->m4B != 0) {
             m104.mMaterials[i]->fn_80080048(1.0f / 30.0f);
         }
@@ -2440,7 +2440,7 @@ void Model::fn_80096218(SimpleVector<unsigned int>* list, void* arg) {
         list->push_back(mLods[i].mHandle.fn_80473F34());
     }
     list->push_back(mFC.fn_80473F34());
-    for (unsigned int i = 0; i < m104.mMaterials.mSize; i++) {
+    for (unsigned int i = 0; i < m104.mMaterials.size(); i++) {
         for (int j = 0; j < m104.mMaterials[i]->m4A; j++) {
             Texture_unk* tex = m104.mMaterials[i]->m0C[j].mTexture;
             if (tex != 0) {
@@ -2483,7 +2483,7 @@ Model::Model(int flags, int motions)
 }
 
 Model::~Model() {
-    for (unsigned int i = 0; i < m384.mSize; i++) {
+    for (unsigned int i = 0; i < m384.size(); i++) {
         delete m384.mData[i];
     }
 }
@@ -2504,14 +2504,14 @@ void Model::fn_800973C0(CsvTab* csv) {
 }
 
 void Model::fn_80097510() {
-    for (unsigned int i = 0; i < m384.mSize; i++) {
+    for (unsigned int i = 0; i < m384.size(); i++) {
         m384.mData[i]->vf0C();
     }
 }
 
 // inferred: pushes the physics bones in the wind direction (random strength and angle) and updates them
 void Model::fn_8009757C() {
-    for (unsigned int i = 0; i < m384.mSize; i++) {
+    for (unsigned int i = 0; i < m384.size(); i++) {
         if (m3BC > 0) {
             Vector3 dir(m3A8);
             float b;
@@ -2554,7 +2554,7 @@ void Model::vf24() {
         m21C.Resize_unk(((Res_unk*)mLods[0].m08)->m44, 0xb);
     }
     if ((mFlags & 1) != 1) {
-        m354.Resize_unk(m224.mSize, 6);
+        m354.Resize_unk(m224.size(), 6);
         InitCmds_unk(this);
     }
 }
@@ -2571,7 +2571,7 @@ void Model::fn_80097A88(int motion, const char* path) {
 }
 
 void Model::fn_80097A9C(int motion, const LH_Motion* src) {
-    if ((int)m224.mSize <= motion || motion < 0) {
+    if ((int)m224.size() <= motion || motion < 0) {
         return;
     }
     LH_Motion* slot = &m224[motion].GetMotion_unk();
@@ -2581,7 +2581,7 @@ void Model::fn_80097A9C(int motion, const LH_Motion* src) {
 
 int Model::fn_80097B34() {
     int n = 0;
-    for (int i = 0; i < (int)m224.mSize; i++) {
+    for (int i = 0; i < (int)m224.size(); i++) {
         if (m224[i].GetMotion_unk().m08 != 0) {
             n++;
         }
@@ -2591,7 +2591,7 @@ int Model::fn_80097B34() {
 
 int Model::vf20() {
     int busy = 0;
-    for (int i = 0; i < (int)m224.mSize; i++) {
+    for (int i = 0; i < (int)m224.size(); i++) {
         if (m224[i].GetMotion_unk().fn_800A0448()) {
             busy = 1;
         }
@@ -2612,7 +2612,7 @@ void Model::fn_80097C08(int track, int motion, float blend, int loop, int force,
         t.m28 = t.m08;
         t.m2C = t.m10;
         t.m00 = motion;
-        if (motion >= 0 && motion < (int)m224.mSize && m224[motion].GetMotion_unk().m08 != 0) {
+        if (motion >= 0 && motion < (int)m224.size() && m224[motion].GetMotion_unk().m08 != 0) {
             t.m04 = &m224[motion].GetMotion_unk();
             t.m08 = 0.0f;
             t.m10 = blend;
@@ -2647,7 +2647,7 @@ void Model::fn_80097CCC(int track, float blend) {
 }
 
 atn::LH_Motion* Model::fn_80097D40(int motion) {
-    if (motion < 0 || motion >= (int)m224.mSize) {
+    if (motion < 0 || motion >= (int)m224.size()) {
         return 0;
     }
     LH_Motion* slot = &m224[motion].GetMotion_unk();
@@ -2760,7 +2760,7 @@ int Model::fn_80097E80(int advance) {
                 if (Abs_unk(t->m10 - 1.0f) < 1.1920929e-7f) {
                     pose = m21C.mData;
                 }
-                memset(pose, 0, m21C.mSize * sizeof(Node_unk));
+                memset(pose, 0, m21C.size() * sizeof(Node_unk));
                 for (int j = 0; j < res->m44; j++) {
                     NodeRes_unk* joint = res->m48[j];
                     if (t->m19 == 0 && (joint->m14 == eyeL || joint->m14 == eyeR)) {
@@ -2781,7 +2781,7 @@ int Model::fn_80097E80(int advance) {
             } else {
                 MotionPose_unk* out = PoseBuffer_unk(i);
                 if (t->m20 > 0.0f) {
-                    memset(out, 0, m21C.mSize * sizeof(Node_unk));
+                    memset(out, 0, m21C.size() * sizeof(Node_unk));
                     for (int j = 0; j < res->m44; j++) {
                         NodeRes_unk* joint = res->m48[j];
                         int index = (remap != 0) ? remap[joint->m18] : joint->m18;
@@ -2817,24 +2817,24 @@ int Model::fn_80097E80(int advance) {
                 }
                 MotionPose_unk* src = &sNodePoses[k * 0x100];
                 if (first) {
-                    memcpy(pose, src, m21C.mSize * sizeof(Node_unk));
+                    memcpy(pose, src, m21C.size() * sizeof(Node_unk));
                     first = false;
                 } else {
                     float w = t->m20 / (t->m20 + mTracks[k - 1].m20);
                     if (k == 1) {
-                        fn_80098948(pose, m21C.mSize, sNodePoses, src, w);
+                        fn_80098948(pose, m21C.size(), sNodePoses, src, w);
                     } else {
-                        fn_80098948(pose, m21C.mSize, pose, src, w);
+                        fn_80098948(pose, m21C.size(), pose, src, w);
                     }
                 }
             }
         }
         if (Abs_unk(mTracks[0].m10 - 1.0f) < 1.1920929e-7f) {
             if (m34C != 1) {
-                memcpy(m21C.mData, pose, m21C.mSize * sizeof(Node_unk));
+                memcpy(m21C.mData, pose, m21C.size() * sizeof(Node_unk));
             }
         } else {
-            fn_80098948(m21C.mData, m21C.mSize, m21C.mData, pose, mTracks[0].m10);
+            fn_80098948(m21C.mData, m21C.size(), m21C.mData, pose, mTracks[0].m10);
         }
     }
     fn_80098DD8(advance);

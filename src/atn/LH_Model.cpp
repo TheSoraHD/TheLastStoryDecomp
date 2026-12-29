@@ -52,7 +52,7 @@ public:
 };
 
 LoadModel::~LoadModel() {
-    for (unsigned int i = 0; i < mTextures.mSize; i++) {
+    for (unsigned int i = 0; i < mTextures.size(); i++) {
         lbl_8087EEE0->fn_80076F88(mTextures[i]);
     }
 }
@@ -71,7 +71,7 @@ void LoadModel::vf0C() {
             Matrix3x4 mtx;
             mtx.SetIdentity();
             pose.fn_8009A584(mtx);
-            for (unsigned int i = 0; i < mMatrices.mSize; i++) {
+            for (unsigned int i = 0; i < mMatrices.size(); i++) {
                 PSMTXInverse(mMatrices[i].m, mMatrices[i].m);
             }
             int count = 0;
@@ -359,7 +359,7 @@ short* atn::LH_Model::fn_804761CC() {
 // inferred: number of those joints
 int atn::LH_Model::fn_804761E8() {
     if (this->mCore != 0) {
-        return ((atn::LoadModel*)this->mCore)->mJoints.mSize;
+        return ((atn::LoadModel*)this->mCore)->mJoints.size();
     }
     return 0;
 }

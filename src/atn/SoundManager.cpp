@@ -466,9 +466,9 @@ void SoundManager::fn_800CECF0() {
         y = 20.0f;
         char line[0x100];
         unsigned int i = 0;
-        if (engine->mBanks.mSize != 0) {
+        if (engine->mBanks.size() != 0) {
             color = -1;
-            for (; i < engine->mBanks.mSize; i++) {
+            for (; i < engine->mBanks.size(); i++) {
                 sprintf(line, "%02d: %s\0", i, engine->mBanks[i].mName);
                 lbl_8087EEB0->fn_800616C0(x, y, z, h, h, line, -1, 0.0f, 1, 1, 0);
                 y += h;

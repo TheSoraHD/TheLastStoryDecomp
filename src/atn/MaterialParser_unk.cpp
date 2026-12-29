@@ -927,13 +927,13 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
         }
         p = fn_8007A994(p + len, sTokenDelims, &len);
     }
-    SortStages_unk(stages.mData, stages.mData + stages.mSize);
-    m4A = stages.mSize;
+    SortStages_unk(stages.mData, stages.mData + stages.size());
+    m4A = stages.size();
     m0C = m4A == 0 ? 0 : new ((MemoryTag)6, "", "", 0) TexStage_unk[m4A];
     for (int i = 0; i < m4A; i++) {
         m0C[i] = stages[i];
     }
-    m4B = anims.mSize;
+    m4B = anims.size();
     m10 = m4B == 0 ? 0 : new ((MemoryTag)6, "", "", 0) TexAnim_unk[m4B];
     TexAnim_unk* a;
     for (int i = 0; i < m4B; i++) {

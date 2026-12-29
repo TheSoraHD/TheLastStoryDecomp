@@ -53,7 +53,7 @@ static inline void GrowModels_unk(std::vector<MapModelCache_unk*>& list, MapMode
     std::__vec_split_unk<MapModelCache_unk*> buf(&list.mCap);
     std::__vec_grow_sel_unk<MapModelCache_unk*>::__alloc_split_unk(list, buf, 1);
     AppendModel_unk(buf, model, index);
-    buf.__push_front_unk(list.mData, list.mData + list.mSize);
+    buf.__push_front_unk(list.mData, list.mData + list.size());
     list.mSize = 0;
     std::__vec_swap_unk(list.mCap, buf.mCap);
     std::__vec_swap_unk(list.mData, buf.mData);
@@ -304,12 +304,12 @@ MotionPose_unk::MotionPose_unk() {
 
 // inferred: nonzero while one of the effects or efp files is loading
 int atn::MotionCommandData::fn_800A091C() {
-    for (unsigned int i = 0; i < mEffects.mSize; i++) {
+    for (unsigned int i = 0; i < mEffects.size(); i++) {
         if (mEffects[i].IsLoading()) {
             return 1;
         }
     }
-    for (unsigned int i = 0; i < mEfps.mSize; i++) {
+    for (unsigned int i = 0; i < mEfps.size(); i++) {
         if (mEfps[i].IsLoading()) {
             return 1;
         }

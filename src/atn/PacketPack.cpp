@@ -4795,7 +4795,7 @@ struct PPMsgResult_unk {
 };
 // inferred: copy of a network player kept by the manager; name invented
 static inline atn::net::NetPlayerInfo_unk& PPNetPlayer_unk(PPManager2_unk* mgr, int i) {
-    return mgr->m354.mData[i];
+    return mgr->m354[i];
 }
 // inferred: slot of the own player; name invented
 static inline PPPlayer_unk* PPOwnPlayer_unk(PPManager2_unk* mgr) {
@@ -6476,7 +6476,7 @@ void PPManager2_unk::fn_804EAA84(CharaTask* chara, int keep, int b) {
                     if (other->mFlags.mActive && other->mRef.mChara != 0 &&
                         !other->mRef.mChara->fn_8016F3D0(player->mRef.mChara, 1)) {
                         atn::Vector3 d = point->mPos - other->mRef.mChara->mPos;
-                        if (PSVECSquareMag(&d) < 2500.0f) {
+                        if (d.LengthSq_unk() < 2500.0f) {
                             ok = 0;
                             break;
                         }
@@ -8296,8 +8296,8 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
                 if (attacker != 0 && hit->fn_8021A77C()) {
                     BattleCalcParam_unk calc;
                     atn::Vector3 dir = attacker->mPos - HitCenter_unk(target);
-                    if (!((float)__fabs(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
-                        PSVECNormalize(&dir, &dir);
+                    if (!((float)__fabs(dir.LengthSq_unk()) < 1.1920929e-7f)) {
+                        dir.Normalize_unk();
                         dir *= target->m5B0;
                     } else {
                         float radius = target->m5B0;
@@ -10376,7 +10376,7 @@ atn::net::NetPlayerInfo_unk* MP::ManagerMP::vf10(unsigned int aid) {
     if (i >= mPlayers.mSize) {
         return 0;
     }
-    return &mPlayers.mData[i];
+    return &mPlayers[i];
 }
 
 atn::net::NetPlayerInfo_unk* MP::ManagerMP::vf14(unsigned int aid) {
@@ -10384,7 +10384,7 @@ atn::net::NetPlayerInfo_unk* MP::ManagerMP::vf14(unsigned int aid) {
     if (i >= mPlayers.mSize) {
         return 0;
     }
-    return &mPlayers.mData[i];
+    return &mPlayers[i];
 }
 
 // inferred: shuts the library down and deletes lbl_8087F61C

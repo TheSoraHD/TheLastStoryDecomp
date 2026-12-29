@@ -691,7 +691,7 @@ int Manager::fn_8050A634(int open) {
 // 0x8050A72C: inferred: message handler (player information)
 void fn_8050A72C(unsigned int aid, const NetPlayerInfo_unk* info) {
     Manager* mgr = lbl_8087F628;
-    if (aid >= mgr->mPlayers.mSize) {
+    if (aid >= mgr->mPlayers.size()) {
         return;
     }
     if (info->mAid != aid) {
@@ -736,7 +736,7 @@ void fn_8050A980(unsigned int aid, const void* data) {
 // 0x8050A990
 void fn_8050A990(unsigned int aid, const unsigned char* data) {
     unsigned char value = *data;
-    if (aid >= lbl_8087F628->mPlayers.mSize) {
+    if (aid >= lbl_8087F628->mPlayers.size()) {
         return;
     }
     if (lbl_8087F628->GetMyAid_unk() == lbl_8087F628->GetServerAid_unk()) {
@@ -912,12 +912,12 @@ static void fn_8050B224(int error, int cancel, int self, int isServer, int index
     if (error == 0) {
         if (cancel == 0) {
             lbl_8087F628->mPlayers.mSize = lbl_8087F628->m264;
-            for (unsigned int i = 0; i < lbl_8087F628->mPlayers.mSize; i++) {
+            for (unsigned int i = 0; i < lbl_8087F628->mPlayers.size(); i++) {
                 NetPlayerInfo_unk* info = &lbl_8087F628->mPlayers.mData[i];
                 memset(info->mName, 0, sizeof(info->mName));
                 info->m30 = 0;
             }
-            if (lbl_8087F628->GetMyAid_unk() > lbl_8087F628->mPlayers.mSize) {
+            if (lbl_8087F628->GetMyAid_unk() > lbl_8087F628->mPlayers.size()) {
                 lbl_8087F628->PushError_unk(13, 0);
                 lbl_8087F628->mState = 3;
                 return;
@@ -1086,7 +1086,7 @@ extern "C" int fn_8050BA68(unsigned char** aids) {
 // 0x8050BAC4
 int Manager::fn_8050BAC4() {
     int unchanged = 1;
-    for (int i = 0; i < (int)mPlayers.mSize; i++) {
+    for (int i = 0; i < (int)mPlayers.size(); i++) {
         NetPlayerInfo_unk* info = &mPlayers.mData[(unsigned int)i];
         if (info->mAid != i) {
             info->mAid = i;
@@ -1116,7 +1116,7 @@ int Manager::fn_8050BAC4() {
         }
     }
     if (mFrame % m258 == 0) {
-        for (int i = 0; i < (int)mPlayers.mSize; i++) {
+        for (int i = 0; i < (int)mPlayers.size(); i++) {
             if (mPlayers.mData[(unsigned int)i].mFlags.mConnected) {
                 if ((unsigned char)i != GetMyAid_unk() && mC215 == 0) {
                     DWC_Ping(i);

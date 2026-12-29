@@ -166,7 +166,7 @@ extern "C" void fn_8021F47C() {
             for (i1 = 0; i1 < 0x2B; i1++) {
                 name1 = csv.fn_8005B9CC();
                 bool found = false;
-                for (unsigned int j = 0; j < seen.mSize; j++) {
+                for (unsigned int j = 0; j < seen.size(); j++) {
                     if (seen[j] == fn_800DC6B4(name1)) {
                         found = true;
                         break;

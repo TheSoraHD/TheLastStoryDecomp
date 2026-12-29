@@ -191,7 +191,7 @@ ShaderLOD_unk* ShaderManager_unk::fn_800C5F5C(const char* name) {
 }
 
 ShaderLOD_unk* ShaderManager_unk::fn_800C5FF0(unsigned int hash) const {
-    for (ShaderLOD_unk* const* it = mLODs.mData; it != mLODs.mData + mLODs.mSize; it++) {
+    for (ShaderLOD_unk* const* it = mLODs.mData; it != mLODs.mData + mLODs.size(); it++) {
         if (hash == fn_800DC6B4((*it)->mLODs[0].mShader->mDesc->m010)) {
             return *it;
         }
