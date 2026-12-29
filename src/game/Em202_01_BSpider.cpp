@@ -18,9 +18,9 @@
 
 
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
-extern "C" double cos(double x);
-extern "C" int rand();
 #include "math/Color4f_unk.h"
+#include <stdlib.h>
+#include <math.h>
 struct HomingParam_unk;
 
 // inferred: route points the spider escapes to

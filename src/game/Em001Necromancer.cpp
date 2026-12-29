@@ -32,10 +32,8 @@
 #include "game/PlayEffect_unk.h"
 #include "game/ListClear_unk.h"
 #include "atn/D2A_TaskApi_unk.h"
+#include <stdlib.h>
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" GameTask* fn_80121F00();
 extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager

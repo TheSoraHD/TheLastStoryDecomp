@@ -12,9 +12,9 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
-extern "C" int atoi(const char* s);
 // inferred: effects (as in game/Em002Skelton.cpp)
 #include "math/Color4f_unk.h"
+#include <stdlib.h>
 // codegen: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
 static inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;

@@ -36,8 +36,8 @@
 #include "game/ListClear_unk.h"
 #include "game/PlayerList_unk.h"
 #include "game/MatColor_unk.h"
+#include <stdlib.h>
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: camera settings block of the field (as CameraParam_unk of chr/ControlBreakOpen.cpp)
 struct ShadeCamera_unk {
     atn::Vector3 mPos;
@@ -91,8 +91,6 @@ inline void std::__vec_split_unk<EnemyTask*>::__push_front_unk(EnemyTask** first
     this->mSize += n;
 }
 
-
-extern "C" int rand();
 
 // inferred: names invented
 inline float MIN_unk(float a, float b) {

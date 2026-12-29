@@ -21,6 +21,7 @@
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include <stdlib.h>
 
 namespace std {
 
@@ -63,8 +64,6 @@ void vector<BigMulueSphere_unk>::__push_unk(size_type, const BigMulueSphere_unk&
 } // namespace std
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 // inferred: debug menu helpers (as in game/CharaTask.cpp)
 BattleTask* fn_8013A194(); // inferred: effect/bullet manager (weak copy of another file)
 #include "math/Color4f_unk.h"

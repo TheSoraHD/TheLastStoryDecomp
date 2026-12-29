@@ -32,12 +32,9 @@
 #include "game/FieldHelpers_unk.h"
 #include "game/DamageCalc_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" double cos(double x);
-extern "C" double sqrt(double x);
 #include "db/WeaponParam_unk.h"
+#include <stdlib.h>
+#include <math.h>
 // inferred: shield of the arena (fn_800457A4 makes a part, as in game/CharaTask.cpp; fn_80206C50 returns the
 // weapon data of an item id, as in gmk/DropItem.cpp)
 extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);

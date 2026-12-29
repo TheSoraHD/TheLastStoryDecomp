@@ -21,7 +21,6 @@
 #include "game/VecHelpers_unk.h"
 #include "game/MatColor_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: character data by name (game/CharaTask.cpp declares it with an int id; same C symbol)
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 #include "math/Color4f_unk.h"

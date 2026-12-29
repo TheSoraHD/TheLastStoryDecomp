@@ -29,8 +29,8 @@
 #include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/MatColor_unk.h"
+#include <math.h>
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: sets flags of the parameters (weak copy of other files, as in game/Em201ZanGurgFinal.cpp)
 extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flags) {
     param->m9C |= flags;
@@ -202,7 +202,6 @@ int LastCocoonEgg::vf0C() {
 
 
 // ---- vf10: update of the egg (over the inlining budget: the accessors are weak copies) ----
-extern "C" double floor(double x);
 // inferred: hit point ratio (weak copy 0x8029F3AC of game/Em203GreaterDaemonRedMp.cpp)
 extern "C" inline float fn_8029F3AC(CharaStatus* status) {
     if (status->mParamB.m84 > 0) {
@@ -474,7 +473,6 @@ void LastCocoonEgg::fn_80454D4C() {
     }
 }
 
-extern "C" double sin(double x);
 
 inline atn::Vector3 EggShakeOffset_unk(const LastCocoonEggShake_unk& s) {
     if (s.m00 >= s.mFrames) {
@@ -750,7 +748,6 @@ void LastCocoonEgg::fn_80456194() {
     }
 }
 
-extern "C" int rand();
 extern "C" int fn_80053BD0(atn::ColliResult_unk* r, const atn::ColliCapsuleShape_unk* c,
                            const atn::ColliCapsuleShape_unk* capsule); // inferred: segment against capsule
 // inferred: segment of a shot (a capsule shape without radius; as Segment_unk of chr/ControlPushedDown.cpp)
@@ -913,7 +910,6 @@ void LastCocoonEgg::fn_80456F94() {
     m2548.Shake_unk(0x58, 2.0f, 2.0f);
     ShakeCamera_unk(lbl_8087F430, 60, 1.5f, 1.5f);
 }
-
 
 
 // inferred: rot = rotation(r) y, x, z, and self = self * that rotation (names invented)

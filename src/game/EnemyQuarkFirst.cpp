@@ -26,9 +26,9 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/DamageCalc_unk.h"
+#include <stdlib.h>
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int atoi(const char* s);
 #include "game/GameCameraSetMode_unk.h"
 
 EnemyQuarkFirst::EnemyQuarkFirst(atn::Task* parent, EnemyInfo_unk* info)
@@ -261,7 +261,6 @@ void EnemyQuarkFirst::vfFC() {
 }
 
 
-extern "C" int rand();
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 #include "math/Color4f_unk.h"

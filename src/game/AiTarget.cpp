@@ -34,12 +34,13 @@
 #include "game/PlayerManager.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/PlayerList_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" void fn_8001C1B4(); // inferred: AI/AI_archer_attack01.cpp (empty)
 extern "C" void fn_8001C1B8();
 extern "C" void fn_8001C1BC();
-extern "C" int rand();
 extern "C" AiScriptInput_unk* fn_8001C260();  // inferred: input block of the AI scripts (AI/AI_archer_attack01.cpp)
 extern "C" AiScriptOutput_unk* fn_8001C26C(); // inferred: output block
 extern "C" void fn_8001C1C0(void* script);    // inferred: runs an AI script
@@ -1146,7 +1147,6 @@ int AIManager::fn_80018BAC(CharaTask* chara) {
     return 1;
 }
 
-extern "C" double cos(double x);
 #include "game/U16Table_unk.h"
 
 // inferred: the original module calls it with a C name (AI/AiCommon_unk), so it stays extern "C"

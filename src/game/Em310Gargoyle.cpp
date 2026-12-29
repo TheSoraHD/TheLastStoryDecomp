@@ -16,6 +16,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/VecHelpers_unk.h"
+#include <math.h>
 
 // inferred: per type data, indexed by type - 0x385
 // inferred: data of each type (.data of this unit; the offsets mOfs are zero in the original, so they are left out)
@@ -176,7 +177,6 @@ extern "C" inline CharaTask* fn_801A03EC(CharaTask* chara) {
 }
 // inferred: accessor of the control data (weak copy 0x800F530C)
 // inferred: length in the xz plane (weak copy 0x801C3910, as in game/Em203GreaterDaemon.cpp)
-extern "C" double sqrt(double x);
 extern "C" inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }

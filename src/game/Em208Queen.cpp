@@ -28,10 +28,10 @@
 #include "game/FieldHelpers_unk.h"
 #include "game/PlayerList_unk.h"
 #include "atn/D2A_TaskApi_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 // inferred: debug menu entries (as in game/Em101LittleZesya.cpp)
-extern "C" int rand();
-extern "C" double acos(double x);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 struct GameTask;
 // inferred: kind and value of a damage record (inline; name invented)

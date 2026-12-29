@@ -31,9 +31,9 @@
 #include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/DamageCalc_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
 // inferred: kind of each barrier (rodata table 0x80743CF0: indexes into the HitRange_unk values)
 static const int sBarrierKinds_unk[4] = {3, 0, 1, 4};
 
@@ -55,7 +55,6 @@ inline const atn::Vector3& Em101ElderZesya::Barrier_unk::GetPos_unk() const {
 
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 
-extern "C" int rand();
 // inferred: list of free players (up to 16; names invented)
 struct ElderTargets_unk {
     ElderTargets_unk() : mCount(0) {}
@@ -82,7 +81,6 @@ static inline int IsHeld_unk(CharaTask* chara) {
 static inline bool IsTarget_unk(CharaTask* chara) {
     return !IsDown_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20 && !IsHeld_unk(chara);
 }
-extern "C" double sqrt(double x);
 
 // inferred: barrier sizes (radius, height); static vector of the file built by the __sinit (0x8025A03C)
 static atn::Vector3 sChantOffset_unk(35.0f, 80.0f, 1.0f);

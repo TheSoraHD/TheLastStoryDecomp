@@ -24,13 +24,11 @@
 #include "game/VecHelpers_unk.h"
 #include "game/CrabHelpers_unk.h"
 #include "game/DamageCalc_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" double cos(double x);
 #include "math/Color4f_unk.h"
 // inferred: skill effect manager (lbl_8087F9E8, as in gmk/HealPoint.cpp); fn_8059C6DC tests whether the
 // skill is already running for the user; the callback is empty here
@@ -43,7 +41,6 @@ extern "C" CrabSkill_unk* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* 
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" double sqrt(double x);
 
 Em308InvertCrab::Em308InvertCrab(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14E4(60), m14E8(70.0f), m14F0(180.0f), m1524(30.0f),

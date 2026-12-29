@@ -29,10 +29,8 @@
 #include "game/VecHelpers_unk.h"
 #include "game/DamageCalc_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 #include "math/Color4f_unk.h"
-extern "C" double cos(double x);
-extern "C" double sin(double x);
+#include <math.h>
 // inferred: multiplayer session (lbl_8087F610, as in game/Em204MulueMp.cpp)
 namespace MP {
 struct Manager2; // MP/Manager2.h

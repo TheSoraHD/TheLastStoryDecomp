@@ -24,23 +24,20 @@
 #include "game/VecHelpers_unk.h"
 #include "game/CrabHelpers_unk.h"
 #include "game/DamageCalc_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 extern "C" int sprintf(char* s, const char* format, ...);
 
 #include "math/Color4f_unk.h"
 #include "atn/ColorF_unk.h"
 extern "C" ColorF_unk lbl_807C8398; // inferred: color of the downed enemies (bss)
-extern "C" double cos(double x);
 // inferred: skill effects (as in game/Em308InvertCrab.cpp)
 struct CrabSkill_unk;
 class SkillEffectManager;
 extern "C" CrabSkill_unk* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
                                       const atn::Vector3* pos, const atn::Vector3* rot,
                                       boost::function<void(CrabSkill_unk*)> callback, float rate);
-extern "C" double sqrt(double x);
 
 // inferred: same pattern as Em308InvertCrab's constructor (data file "database/chara/special/" + db_name)
 Em308ParmCrab::Em308ParmCrab(atn::Task* parent, EnemyInfo_unk* info)

@@ -25,6 +25,8 @@
 #include "game/VecHelpers_unk.h"
 #include "game/BeastHelpers_unk.h"
 #include "game/MatColor_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 // inferred: event flags counted by fn_8031FE4C (lbl_80749898) and route places of the retreat
 // (lbl_807498A4)
@@ -55,7 +57,6 @@ Em401_01_WhiteLeoPard::Em401_01_WhiteLeoPard(atn::Task* parent, const EnemyInfo_
 }
 
 Em401_01_WhiteLeoPard::~Em401_01_WhiteLeoPard() {}
-
 
 
 // inferred: node callbacks of the model (as in game/Em403WarLion.cpp)
@@ -148,7 +149,6 @@ void Em401_01_WhiteLeoPard::vf10() {
     }
 }
 
-extern "C" double sin(double x);
 
 // inferred: pulses the alpha of the "em405_efc" material every 120 frames; draws the view fan in debug
 void Em401_01_WhiteLeoPard::vf14() {
@@ -243,9 +243,6 @@ __declspec(noinline) void Em401_01_WhiteLeoPard::fn_8031FD34(HitMsg_unk* msg) {
 }
 
 
-extern "C" int rand();
-extern "C" double sqrt(double x);
-extern "C" double cos(double x);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: GameScene::FindPlace_unk with the array read inside the loop through operator[]

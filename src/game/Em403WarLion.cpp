@@ -33,6 +33,8 @@
 #include "game/VecHelpers_unk.h"
 #include "game/BeastHelpers_unk.h"
 #include "game/PlayerList_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 // inferred: circuit of the war lion around the arena: place id and two flags (names invented)
 struct WarLionPlace_unk {
@@ -53,8 +55,6 @@ inline GameScene* GameTask::fn_8013C504() {
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
-extern "C" double sin(double x);
-extern "C" double cos(double x);
 // inferred: length of a motion, 30 frames when it is missing (as in game/CharaTask.cpp); name invented
 #include "math/Color4f_unk.h"
 #include "atn/Copy_unk.h"
@@ -142,7 +142,6 @@ extern "C" inline FriendManager* fn_80323C2C() {
 // copy of another unit (0x801125F8), so its constant is not in this pool. Declared with its mangled name
 extern "C" float DegToRad_unk__3atnFf(float deg);
 // codegen: Matrix3x4 assignment out of line (weak copy of atn/Model.cpp, 0x8008CD1C)
-extern "C" int rand();
 // inferred: translation matrix by value (name invented)
 inline atn::Matrix3x4 TransMtx_unk(float x, float y, float z) {
     atn::Matrix3x4 m;

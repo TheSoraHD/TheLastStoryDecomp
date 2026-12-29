@@ -84,10 +84,7 @@ Em316LaserSphere** LaserVector_unk::__insert_one_unk(Em316LaserSphere** pos, Em3
 } // namespace std
 
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 class BattleTask;
 // inferred: state (6, 0x8C) = the player reflecting the laser (chr::ControlReflectLaser); accessors of the

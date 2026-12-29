@@ -45,11 +45,8 @@
 #include "atn/Util_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/QuarkHelpers_unk.h"
+#include <math.h>
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" double sqrt(double x);
-extern "C" double acos(double x);
 // inferred: field (lbl_8087F430): camera taken by the boss (m8A0/m4D8/m97C, as in game/EnemyTrista.cpp)
 class GameScene;
 #include "game/GameCameraSetMode_unk.h"
@@ -63,8 +60,6 @@ extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg); // i
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int a, int b, int c, float scale);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" double tan(double x);
-extern "C" double atan(double x);
 #include "atn/Xsca_unk.h"
 // inferred: weak copy of an accessor of game/EnemyQuarkSecond (bit 31 of the word at 8 of a model
 // part); name kept

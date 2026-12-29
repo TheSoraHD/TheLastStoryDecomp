@@ -31,11 +31,11 @@
 #include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/PlayerList_unk.h"
+#include <math.h>
 
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" int fn_80051B14(const atn::ColliSphereShape_unk* s, const atn::ColliCapsuleShape_unk* c); // inferred: hit test
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 
 // inferred: the three attacks of the imago: nodes, two values, a radius and the wait before the first one
 // (names invented)
@@ -136,9 +136,7 @@ int LastCocoonImago::vf0C() {
 }
 
 #include "math/Color4f_unk.h"
-extern "C" double sqrt(double x);
 
-extern "C" double cos(double x);
 // inferred: starts the mode `mode` with the motion `motion` (names invented)
 inline void LastCocoonImago::PlayMode_unk(int mode, int motion) {
     m14BC = 0;
@@ -913,7 +911,6 @@ void LastCocoonImago::vf80(const atn::Vector3& pos, const atn::Vector3& dir) {
     Appear_unk(this, pos, dir);
 }
 
-extern "C" double sin(double x);
 // codegen: pulse of the glow of the body (frame counter m1978, `speed` degrees per frame); name invented. The glow is
 // computed in fn_8045CB24: returned by the inline, MWCC knows the three channels are equal and multiplies only one
 static inline float ImagoPulse_unk(const int& frame, float speed) {
@@ -1059,8 +1056,6 @@ void LastCocoonImago::vfEC() {
     }
 }
 
-extern "C" double tan(double x);
-extern "C" double atan(double x);
 #include "atn/Xsca_unk.h"
 // inferred: camera of the game task (as GameCam_unk of game/Em309Ghoul.cpp; name invented)
 static inline const Camera_unk& GameCam_unk(const GameTask* task) {

@@ -38,6 +38,7 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/QuarkHelpers_unk.h"
+#include <math.h>
 
 inline MapTask* GameTask::GetCurrentMap() {
     if (m10D8 != 0) {
@@ -46,9 +47,6 @@ inline MapTask* GameTask::GetCurrentMap() {
     return 0;
 }
 
-extern "C" double sqrt(double x);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
 // inferred: field accessor (weak copy 0x80121F00, as in game/EnemyJill.cpp)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
@@ -824,11 +822,6 @@ void EnemyQuarkSecond::fn_8033C3D8() {
     fn_8033C000();
 }
 
-extern "C" double acos(double x);
-
-
-
-
 
 // inferred: falls to the ground (inlined in the states 12 and 13); name invented
 inline void EnemyQuarkSecond::Fall_unk() {
@@ -1388,7 +1381,6 @@ void EnemyQuarkSecond::fn_8033EF90() {
         }
     }
 }
-
 
 
 namespace std {

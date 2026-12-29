@@ -17,10 +17,9 @@
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include <stdlib.h>
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 // inferred: work area of the damage computation (as in game/EnemyTask.cpp)
 extern "C" char lbl_807C6B90[0x18];
 // inferred: damage of `hit` from `attacker` to `target` (game/DamageCalc_unk.cpp)

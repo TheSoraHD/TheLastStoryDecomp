@@ -11,9 +11,9 @@
 #include "game/GameTask.h"
 #include "sdk/mtx.h"
 #include "atn/EffectApi_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" int rand();
-extern "C" double cos(double x);
 // inferred: field (lbl_8087F430); the event flags are read with fn_80370A78 and written with fn_80370AE4
 namespace atn {
 struct Camera;

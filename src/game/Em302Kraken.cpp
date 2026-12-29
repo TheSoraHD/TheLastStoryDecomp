@@ -32,13 +32,12 @@
 #include "game/VecHelpers_unk.h"
 #include "game/ListClear_unk.h"
 #include "game/PlayerList_unk.h"
+#include <stdlib.h>
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
-extern "C" int rand();
 #include "math/Color4f_unk.h"
 
 // inferred: element of the reallocation buffer by index (names invented); in fn_802DD1B4 the address of the

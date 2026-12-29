@@ -29,16 +29,12 @@
 #include "game/VecHelpers_unk.h"
 #include "game/MatColor_unk.h"
 
-extern "C" int atoi(const char* s);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-
-extern "C" int rand();
-extern "C" double cos(double x);
 
 #include "math/Color4f_unk.h"
+#include <stdlib.h>
+#include <math.h>
 // inferred: starts an effect resource at a position (argument layout of this unit; see game/Em301LShade.cpp)
 // inferred: arena/UI (lbl_8087F490); fn_803E6850 shows a counter (as in game/Em305VampireMp.cpp)
-extern "C" double sin(double x);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;

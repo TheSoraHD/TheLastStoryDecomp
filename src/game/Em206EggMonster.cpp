@@ -29,16 +29,14 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
+#include <stdlib.h>
+#include <math.h>
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 // inferred: name table of the field (lbl_8087F430 + 0x54F4) (as in game/CharaTask.cpp)
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 #include "math/Color4f_unk.h"
 
-extern "C" double acos(double x);
-extern "C" double sqrt(double x);
-extern "C" double sin(double x);
-extern "C" int rand();
 // inferred: angle wrap to [-180, 180] (name invented)
 static inline float WrapDeg_unk(float deg) {
     float d = fmod(deg, 360.0);

@@ -13,7 +13,6 @@
 #include "atn/FilePath_unk.h"
 #include "atn/Font_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: debug drawing (lbl_8087EEB0) and the font used to measure the text (lbl_8087EEC8)
 namespace atn {
 class Font_unk;

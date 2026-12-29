@@ -31,6 +31,8 @@
 #include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/DamageCalc_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 namespace std {
 
@@ -47,14 +49,9 @@ inline void vector<DaemonBoltMp_unk>::__push_unk(size_type, const DaemonBoltMp_u
 
 } // namespace std
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" double sqrt(double x);
-extern "C" double sin(double x);
 // codegen: empty release assert (some functions of the original are not auto-inlined)
 
-extern "C" int rand();
 
 // inferred: field accessor (weak copy 0x80121F00 of another file)
 extern "C" inline GameTask* fn_80121F00() {

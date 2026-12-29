@@ -21,9 +21,8 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
 #include "game/GameCameraSetMode_unk.h"
+#include <stdlib.h>
 // inferred: weak copy 0x8013A194 (fn_8013A194__Fv)
 static inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
@@ -33,7 +32,6 @@ static inline BattleTask* fn_8013A194() {
 static inline CharaManager<PlayerTask>* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
-extern "C" int rand();
 
 Em101LittleZesyaSecond::Em101LittleZesyaSecond(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14CC(0), m14D0(2), m14D4(20),

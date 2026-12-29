@@ -19,15 +19,14 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/VecHelpers_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int atoi(const char* s);
 // codegen: weak getter of the field (lwz r3, lbl_8087F430; blr; as in gmk/Cannonball.cpp)
 static inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
-extern "C" double cos(double x);
-extern "C" double acos(double x);
 #include "math/Color4f_unk.h"
 
 Em303KrakenFoot::Em303KrakenFoot(atn::Task* parent, EnemyInfo_unk* info)

@@ -34,6 +34,7 @@
 #include "game/FieldHelpers_unk.h"
 #include "game/BeastHelpers_unk.h"
 #include "game/HomingBullet.h"
+#include <math.h>
 
 // inferred: nodes of the hit spheres (vf50, vf54)
 static const char* const sSphereNodes_unk[3] = {"head", "waist", "spine"};
@@ -109,7 +110,6 @@ inline void LastCocoonQuadruped::SetMode_unk(int mode) {
     fn_8016E970(3);
 }
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: node callbacks of the model (as in game/CharaTask.cpp and game/Em403WarLion.cpp)
 typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
                         std::allocator<boost::function_base> >
@@ -522,9 +522,6 @@ void LastCocoonQuadruped::fn_80461838() {
     fn_80462038(rot, 1, a, b);
 }
 
-
-extern "C" double sin(double x);
-extern "C" double cos(double x);
 
 // inferred: moves towards the rotation `target` (as Em403WarLion::fn_80324A38, without its landing flag)
 void LastCocoonQuadruped::fn_80462038(const atn::Vector3& target, int arg, float speed, float rate) {

@@ -7,10 +7,9 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "game/VecHelpers_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int atoi(const char* s);
-extern "C" double sqrt(double x);
 // inferred: bullets (as in gmk/LandMine.cpp)
 class BattleTask;
 

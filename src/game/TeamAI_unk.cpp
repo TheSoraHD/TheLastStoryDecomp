@@ -12,9 +12,8 @@
 #include "std/msl_common.h"
 #include "atn/DebugMessages_unk.h"
 #include "sdk/mtx.h"
+#include <stdlib.h>
 
-
-extern "C" int rand();
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 

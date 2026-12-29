@@ -24,7 +24,6 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: sets bits of CharaParam_unk::m9C (weak copy 0x802660FC, first emitted by game/Em201ZanGurgFinal)
 extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flag) {
     param->m9C |= flag;
@@ -33,8 +32,6 @@ extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flag) {
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 class BattleTask;
 
-extern "C" int rand();
-extern "C" int atoi(const char* s);
 #include "math/Color4f_unk.h"
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 

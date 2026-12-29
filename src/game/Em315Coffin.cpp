@@ -15,9 +15,9 @@
 #include "atn/Util_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/MatColor_unk.h"
+#include <stdlib.h>
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int atoi(const char* s);
 extern "C" CharaRes_unk* fn_80204E04(int type, int arg);
 // codegen: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {

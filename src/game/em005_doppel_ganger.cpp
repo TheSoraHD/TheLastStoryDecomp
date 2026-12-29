@@ -21,14 +21,12 @@
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" int atoi(const char* s);
 // inferred: character data by name (game/CharaTask.cpp declares it with an int id; same C symbol)
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" double acos(double x);
-extern "C" int rand();
 #include "math/Color4f_unk.h"
 
 // inferred: PlayEffectB_unk with the manager as a parameter (loaded before the other arguments)

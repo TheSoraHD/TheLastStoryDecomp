@@ -20,15 +20,13 @@
 #include "atn/Util_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/SpiderHelpers_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 struct HomingParam_unk;
 
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
-extern "C" double cos(double x);
-extern "C" double sqrt(double x);
 #include "math/Color4f_unk.h"
 
 // inferred: color of the spiders when they are down; defined here (its __sinit is the .ctors entry of this

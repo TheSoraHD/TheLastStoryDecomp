@@ -18,11 +18,9 @@
 #include "game/VecHelpers_unk.h"
 #include "game/PlayerList_unk.h"
 #include "game/SpiderHelpers_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" double cos(double x);
-extern "C" double sqrt(double x);
 
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);

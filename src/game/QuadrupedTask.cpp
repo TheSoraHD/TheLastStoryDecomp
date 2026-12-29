@@ -31,6 +31,8 @@
 #include "atn/MotionBuffer.h"
 #include "game/VecHelpers_unk.h"
 #include "game/BeastHelpers_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 // inferred: node callbacks of the model (as in game/Em403WarLion.cpp)
 typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
@@ -40,14 +42,7 @@ extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 
 extern "C" void fn_8031F2A4(atn::Model* model, boost::function<void(atn::MotionBuffer*, int)> callback);
 
-extern "C" int rand();
-extern "C" double sqrt(double x);
-extern "C" double sin(double x);
-extern "C" double cos(double x);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-
-
 
 
 QuadrupedTask::QuadrupedTask(atn::Task* parent, void* data)

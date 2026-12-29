@@ -27,12 +27,11 @@
 #include "game/PlayerList_unk.h"
 #include "game/SpiderHelpers_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
 
 // inferred: next character of the player lists (PlayerTask::mNext)
-extern "C" double cos(double x);
 #include "math/Color4f_unk.h"
+#include <stdlib.h>
+#include <math.h>
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 

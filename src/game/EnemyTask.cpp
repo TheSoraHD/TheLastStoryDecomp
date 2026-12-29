@@ -7,15 +7,14 @@
 #include "chr/ControlDamage.h"
 #include "MP/Manager2.h"
 #include "game/DamageCalc_unk.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 
 extern "C" EnemyTask* fn_805A5374(atn::Task* parent, EnemyInfo_unk* info); // inferred: multiplayer enemy
 extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index); // inferred: creates a gimmick
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-
 
 
 EnemyTask* EnemyTask::fn_8035B534(atn::Task* parent, EnemyInfo_unk* info, int noCheck) {

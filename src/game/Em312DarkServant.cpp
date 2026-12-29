@@ -11,11 +11,10 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int atoi(const char* s);
 #include "math/Color4f_unk.h"
-extern "C" int rand();
 // inferred: effect manager methods (as in game/CharaTask.cpp)
 class BattleTask;
 BattleTask* fn_8013A194();

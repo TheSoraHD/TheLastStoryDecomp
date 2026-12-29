@@ -17,10 +17,10 @@
 #include "atn/Util_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int rand();
-extern "C" double acos(double x);
 #include "game/U16Table_unk.h"
 
 #include "math/Color4f_unk.h"

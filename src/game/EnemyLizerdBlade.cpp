@@ -7,9 +7,8 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "game/VecHelpers_unk.h"
+#include <stdlib.h>
 
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int atoi(const char* s);
 // inferred: bullets (as in gmk/LandMine.cpp)
 class BattleTask;
 extern "C" atn::RenderConfig* lbl_8087EFA8;

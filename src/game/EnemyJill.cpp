@@ -24,11 +24,10 @@
 #include "game/FieldHelpers_unk.h"
 #include "game/DamageCalc_unk.h"
 
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 #include "atn/RenderSetting_unk.h"
 #include "atn/Lerp_unk.h"
 #include "chr/ControlAttackBase.h"
+#include <stdlib.h>
 
 // codegen: const info (the load of info->m20 is scheduled into the prologue only through a const pointer)
 EnemyJill::EnemyJill(atn::Task* parent, const EnemyInfo_unk* info)

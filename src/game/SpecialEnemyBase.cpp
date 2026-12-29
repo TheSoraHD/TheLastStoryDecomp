@@ -70,12 +70,10 @@
 #include "sdk/mtx.h"
 #include "game/PlayerManager.h"
 #include "db/CharaIdTable_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" char* strstr(const char* s, const char* sub);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int atoi(const char* s);
-extern "C" double cos(double x);
-extern "C" double acos(double x);
 // inferred: the field task (lbl_8087F430): event flags (fn_80370A78/fn_80370AE4), global flags
 // (fn_80370174/fn_80370320) and its camera (GameCamera::m7FC sub mode, mCamera position, target and
 // inverse view matrix)

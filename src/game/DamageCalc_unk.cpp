@@ -12,10 +12,10 @@
 #include <boost/function.hpp>
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
+#include <stdlib.h>
 
 // Everything below is inferred from the damage computation (0x8003EA3C..0x80041A80); names invented.
 
-extern "C" int rand();
 
 extern "C" void* fn_800EFC64(int id);         // inferred: effect of a skill (game/BattleEfp_unk.cpp)
 

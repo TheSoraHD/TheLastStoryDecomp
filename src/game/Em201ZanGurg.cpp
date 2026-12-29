@@ -14,12 +14,10 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 #include "math/Color4f_unk.h"
 
 #include "game/Color4_unk.h"
+#include <stdlib.h>
 
 // inferred: names invented
 static inline float AngleDiffDeg_unk(float a, float b) {
