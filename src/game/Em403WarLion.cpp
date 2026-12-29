@@ -1028,10 +1028,7 @@ void Em403WarLion::fn_80328270() {
     if (m14C4 == 0) {
         if (mMotion.mTracks[0].m08 >= 6.0f) {
             m14C4 = 1;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x140, 1.0f, 0, 0, 1, 0.1f);
+            BlendMotion_unk(mMotion, 0x140, 1.0f, 0, 0);
             atn::ColliResult_unk result;
             atn::Vector3 pos(-18.0f, 30.0f, 600.0f);
             gs::WarpPoint* place = fn_80121F00()->fn_8013C504()->FindPlace_unk(0x262);
@@ -1068,10 +1065,7 @@ void Em403WarLion::fn_8032853C() {
     if (m14C4 == 0) {
         if (mMotion.mTracks[0].m08 >= 6.0f) {
             m14C4 = 1;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x140, 1.0f, 0, 0, 1, 0.1f);
+            BlendMotion_unk(mMotion, 0x140, 1.0f, 0, 0);
             atn::ColliResult_unk result;
             atn::Vector3 pos(-18.0f, 30.0f, 600.0f);
             gs::WarpPoint* place = fn_80121F00()->fn_8013C504()->FindPlace_unk(0x262);

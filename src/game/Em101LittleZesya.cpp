@@ -395,10 +395,7 @@ void Em101LittleZesya::fn_8025E100() {
         m14F4 = 0;
         m58C = 9;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x142, 1.0f, 0, 0, 1, 0.1f);
+        BlendMotion_unk(mMotion, 0x142, 1.0f, 0, 0);
         // inferred: m154C-m1554 hold the warp position (floats in the header)
         atn::Vector3* dest = (atn::Vector3*)&m154C;
         CharaTask* target = m14B8;

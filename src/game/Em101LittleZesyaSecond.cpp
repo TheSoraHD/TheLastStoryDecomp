@@ -211,10 +211,7 @@ void Em101LittleZesyaSecond::vf10() {
                     ResetAction_unk();
                     m58C = 10;
                     fn_8016E970(3);
-                    mMotion.m34C = 1;
-                    mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x142, 1.0f, 0, 0, 1, 0.1f);
+                    BlendMotion_unk(mMotion, 0x142, 1.0f, 0, 0);
                     mMotion.mTracks[0].m08 = 0.0f;
                     fn_802621D4((atn::Vector3*)&m14EC, &m14F8);
                     mPos = *(atn::Vector3*)&m14EC;

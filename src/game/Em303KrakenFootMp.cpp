@@ -197,10 +197,7 @@ void Em303KrakenFootMp::vf100(int state) {
             mPos = m1504->mPos;
             mRot.y = m1504->m14;
         }
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x2D, 1.0f, 0, 1, 1, 0.1f);
+        BlendMotion_unk(mMotion, 0x2D, 1.0f, 0, 1);
         break;
     case 8: {
         SetState_unk(8);
@@ -546,10 +543,7 @@ void Em303KrakenFootMp::vf80(const atn::Vector3& pos, const atn::Vector3& offset
         mPos = m1504->mPos;
         mRot.y = m1504->m14;
     }
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2D, 1.0f, 0, 1, 1, 0.1f);
+    BlendMotion_unk(mMotion, 0x2D, 1.0f, 0, 1);
 }
 
 void Em303KrakenFootMp::vf110(SpecialState_unk* state) {

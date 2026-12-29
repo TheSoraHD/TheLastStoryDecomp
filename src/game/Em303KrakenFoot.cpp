@@ -531,10 +531,7 @@ void Em303KrakenFoot::fn_802E3D60() {
         mPos = base->mPos;
         mRot.y = base->m14;
     }
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2D, 1.0f, 0, 1, 1, 0.1f);
+    BlendMotion_unk(mMotion, 0x2D, 1.0f, 0, 1);
 }
 
 void Em303KrakenFoot::fn_802E3E38(int arg) {

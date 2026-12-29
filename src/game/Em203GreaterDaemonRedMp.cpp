@@ -817,10 +817,7 @@ void Em203GreaterDaemonRedMp::fn_8029FAC0() {
         float end = mMotion.mTracks[0].m08;
         if (end > mMotion.fn_80097D7C(0)) {
             m14D8 = 2;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.5f;
-            mMotion.fn_80097C08(0, 2, 1.0f, 1, 0, 1, 0.1f);
+            BlendMotion_unk(mMotion, 2, 1.0f, 1, 0, 1.5f);
             m14DC = 0;
         } else if (mMotion.mTracks[0].m08 >= 47.0f && mMotion.mTracks[0].m08 < 48.0f) {
             fn_802A3D80(0);

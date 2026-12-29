@@ -1507,10 +1507,7 @@ void Em203GreaterDaemon::fn_8028FA60() {
     m560 = 29;
     m590 = lbl_8087F048->fn_800F8548();
     m14B4 = 0;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14A, 1.0f, 0, 0, 1, 0.1f);
+    BlendMotion_unk(mMotion, 0x14A, 1.0f, 0, 0);
     fn_80292DB4();
     m15D0 = m14CC;
     if (m15D0 != 0) {

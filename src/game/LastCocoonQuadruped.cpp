@@ -928,10 +928,7 @@ void LastCocoonQuadruped::fn_804638A4() {
 void LastCocoonQuadruped::fn_80463C58() {
     if (mMotion.mTracks[0].m08 >= 5.0f) {
         SetMode_unk(9);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x140, 1.0f, 0, 0, 1, 0.1f);
+        BlendMotion_unk(mMotion, 0x140, 1.0f, 0, 0);
         atn::ColliResult_unk res;
         mPos = m14D4;
         atn::Vector3 offset(0.0f, -1000.0f, 0.0f);
