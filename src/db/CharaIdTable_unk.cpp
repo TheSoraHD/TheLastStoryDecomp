@@ -1,5 +1,4 @@
 #include "db/CharaIdTable_unk.h"
-#include "atn/ReleaseAssert_unk.h"
 #include "atn/Font_unk.h"
 #include "atn/Csv.h"
 #include "atn/FileList.h"
@@ -61,12 +60,10 @@ extern "C" int fn_802088A4(char* dst, const wchar_t* src, int size) {
     return strlen(dst);
 }
 
-// codegen: rounds a length up to an even number
-// codegen: an empty assert, which only counts for the inlining budget
+// inferred: rounds a length up to an even number (name invented)
 static inline int Align2_unk(int len) {
-    RELEASE_ASSERT_UNK;
     if (len % 2 == 1) {
-        len++;
+        return len + 1;
     }
     return len;
 }
@@ -98,8 +95,8 @@ extern "C" void fn_80208BE0() {
     fn_80208BE8(sFileName);
 }
 
-// codegen: loads the character id table (UTF-16 CSV)
-// Over the inline budget as the original (empty asserts of Align2_unk): it calls fn_802088A4,
+// inferred: loads the character id table (UTF-16 CSV)
+// codegen: over the inline budget as the original (with the two returns of Align2_unk): it calls fn_802088A4,
 // fn_802089C4, fn_80208A3C, fn_80209184 and the atn::CsvU constructor (weak copy fn_80209048) out of
 // line. The sizes of the first loop are reused as the write positions of the second one.
 extern "C" void fn_80208BE8(const char* path) {
