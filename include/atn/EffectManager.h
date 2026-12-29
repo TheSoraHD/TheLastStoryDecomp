@@ -17,7 +17,6 @@ struct Camera;
 }
 typedef atn::Camera Camera_unk;
 namespace atn {
-struct Model;
 }
 extern "C" char* strstr(const char* s, const char* sub);
 
@@ -31,10 +30,6 @@ struct EffFile; // atn/ResLoader_unk.h
 class EfpFile; // atn/EfpHandle_unk.h
 }
 extern "C" void fn_80232AC4(atn::EffFile*); // inferred: marks the resource as used
-
-
-
-struct EfpData_unk; // atn/EfpData_unk.h
 
 // inferred: one effect started by Play (0x64 bytes; names invented)
 struct EffectEntry_unk {
@@ -62,7 +57,6 @@ struct EffectEntry_unk {
 };
 
 namespace atn {
-
 
 // inferred: plays the effects (efp resources) of the game
 class EffectManager : public Task, public IRender {

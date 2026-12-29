@@ -19,7 +19,6 @@
 #include "atn/DrawCallback_unk.h"
 
 namespace atn {
-class LoadHandle;
 class LH_Motion;
 class Scene;
 struct MotionCmd_unk; // inferred: motion command entry of a motion slot (16 bytes)
@@ -30,8 +29,6 @@ struct NodeWork_unk {
     short m00[9];
 };
 class Matrix3x4;
-struct NodeChunk;
-struct ModelNodeCallbackContext;
 struct MotionBuffer; // inferred: node pose passed to the m370 callback (name from the RTTI of CharaFaceControl)
 class PBoneInterface; // physics bones owned by a model (include/atn/PBone.h)
 struct MotionSlot_unk; // inferred: motion slot of a model (defined in atn/Model.cpp)

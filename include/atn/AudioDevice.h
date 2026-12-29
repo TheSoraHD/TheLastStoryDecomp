@@ -57,8 +57,6 @@ struct AutoMutexLock_unk {
 namespace nw4r {
 namespace snd {
 
-class SoundHandle;
-
 class SoundSystem {
 public:
     static void InitSoundSystem(long priority, long dvdPriority);

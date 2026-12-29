@@ -90,20 +90,6 @@ extern "C" void fn_800C0BF8(unsigned char* data, unsigned int width, unsigned in
 
 extern "C" void fn_800BEDA8(int shift, const DrawSortKey_unk* in, DrawSortKey_unk* out, unsigned int count);
 
-extern "C" unsigned int __cvt_fp2unsigned(float value);
-
-struct RenderQueueEntry_unk {
-    void* render;
-    float order;
-    RenderQueueEntry_unk* next;
-};
-
-struct RenderSystemPassTables_unk {
-    void* active[20];
-    RenderQueueEntry_unk* heads[20];
-    unsigned int counts[20];
-};
-
 void atn::RenderManager::fn_800BC468(GXTexObj* tex) {
     // inferred: 256x1 I8 ramp texture (4 rows of each 8x4 tile written)
     unsigned char* image;

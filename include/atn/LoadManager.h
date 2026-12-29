@@ -18,14 +18,6 @@ namespace atn {
 class FileList;
 class D2A_Task;
 
-template <class It, class Pred>
-inline It __find_if_unk(It first, It last, const Pred& pred) {
-    while (first != last && !pred(*first)) {
-        ++first;
-    }
-    return first;
-}
-
 // inferred: predicate of the lookup by path hash
 struct __HashIs_unk {
     __HashIs_unk(unsigned int hash) : mHash(hash) {}
