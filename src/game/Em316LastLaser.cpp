@@ -277,9 +277,9 @@ inline void Em316LastLaser::UpdateColli_unk() {
     atn::Vector3 b(mPos);
     a = b;
     b.y += 0.1f;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = m5B0;
+    mColli.mCapsule.mStart = a;
+    mColli.mCapsule.mEnd = b;
+    mColli.mCapsule.mRadius = m5B0;
 }
 
 // inferred: update: picks the nearest free player, runs the state and casts the laser forward

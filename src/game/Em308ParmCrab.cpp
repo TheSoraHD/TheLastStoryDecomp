@@ -362,9 +362,9 @@ void Em308ParmCrab::vf20() {
     bottom = pos;
     m614.mCenter.y += 0.7f * m5B0;
     bottom.y = mPos.y + 0.7f * m5B0;
-    mColli.m3C = pos;
-    mColli.m48 = bottom;
-    mColli.m54 = m614.mRadius;
+    mColli.mCapsule.mStart = pos;
+    mColli.mCapsule.mEnd = bottom;
+    mColli.mCapsule.mRadius = m614.mRadius;
 }
 
 // inferred: as Em308InvertCrab::vf3C: knockback only while down or from behind (guard angle m1534); in

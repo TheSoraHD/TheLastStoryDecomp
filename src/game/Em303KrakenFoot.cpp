@@ -158,9 +158,9 @@ inline void Em303KrakenFoot::UpdateColli_unk(const char* node) {
     atn::Vector3 a = m614.mCenter;
     atn::Vector3 top = a;
     top.y += m5B4 - 2.0f * m614.mRadius;
-    mColli.m3C = a;
-    mColli.m48 = top;
-    mColli.m54 = m614.mRadius;
+    mColli.mCapsule.mStart = a;
+    mColli.mCapsule.mEnd = top;
+    mColli.mCapsule.mRadius = m614.mRadius;
 }
 
 void Em303KrakenFoot::vf10() {

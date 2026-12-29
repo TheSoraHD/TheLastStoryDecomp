@@ -625,9 +625,9 @@ void Em203GreaterDaemonRed::vfF8() {
     atn::Vector3 head;
     atn::VecAssign_unk(head, ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"))->GetTrans_unk());
     float radius = m614.mRadius;
-    mColli.m3C = center;
-    mColli.m48 = head;
-    mColli.m54 = radius;
+    mColli.mCapsule.mStart = center;
+    mColli.mCapsule.mEnd = head;
+    mColli.mCapsule.mRadius = radius;
 }
 
 // inferred: damage spheres on the body

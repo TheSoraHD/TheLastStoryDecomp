@@ -741,9 +741,9 @@ void Em401_01_WhiteLeoPard::vf20() {
         b.y += m5B4 - 2.0f * m614.mRadius;
     }
     float radius = m614.mRadius;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = radius;
+    mColli.mCapsule.mStart = a;
+    mColli.mCapsule.mEnd = b;
+    mColli.mCapsule.mRadius = radius;
     atn::VecAssign_unk(m148C, GetNodePos_unk(mMotion.GetNodeMtx_unk("neck")));
     m1498 = 3.0f;
 }

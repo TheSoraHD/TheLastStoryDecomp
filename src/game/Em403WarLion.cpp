@@ -749,9 +749,9 @@ void Em403WarLion::vf20() {
         b.y += m5B4 - 2.0f * m614.mRadius;
     }
     float radius = m614.mRadius;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = radius;
+    mColli.mCapsule.mStart = a;
+    mColli.mCapsule.mEnd = b;
+    mColli.mCapsule.mRadius = radius;
     mColli.mFlags &= ~0x80000000;
     atn::VecAssign_unk(m148C, GetNodePos_unk(mMotion.GetNodeMtx_unk("neck")));
     m1498 = 5.0f;
@@ -794,10 +794,10 @@ void Em403WarLion::vf50() {
 
 void Em403WarLion::vf54() {
     if (m624.size() != 0) {
-        m624[0].m04.mRadius = mColli.m54;
-        m624[0].m04.mCenter = mColli.m3C;
-        m624[1].m04.mRadius = mColli.m54;
-        m624[1].m04.mCenter = mColli.m48;
+        m624[0].m04.mRadius = mColli.mCapsule.mRadius;
+        m624[0].m04.mCenter = mColli.mCapsule.mStart;
+        m624[1].m04.mRadius = mColli.mCapsule.mRadius;
+        m624[1].m04.mCenter = mColli.mCapsule.mEnd;
     }
 }
 

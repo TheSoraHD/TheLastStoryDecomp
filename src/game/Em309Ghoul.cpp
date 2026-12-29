@@ -544,9 +544,9 @@ void Em309Ghoul::vf20() {
     atn::VecAssign_unk(head, base);
     head.y += 1.5f * m614.mRadius;
     float r = m614.mRadius;
-    mColli.m3C = base;
-    mColli.m48 = head;
-    mColli.m54 = r;
+    mColli.mCapsule.mStart = base;
+    mColli.mCapsule.mEnd = head;
+    mColli.mCapsule.mRadius = r;
 }
 
 void Em309Ghoul::fn_802FF6C4() {

@@ -639,9 +639,9 @@ void Em316LaserSphere::fn_80318594() {
     atn::Vector3 top(mPos);
     bottom = top;
     top.y += 0.1f;
-    mColli.m3C = bottom;
-    mColli.m48 = top;
-    mColli.m54 = m614.mRadius;
+    mColli.mCapsule.mStart = bottom;
+    mColli.mCapsule.mEnd = top;
+    mColli.mCapsule.mRadius = m614.mRadius;
 }
 
 atn::Vector3 Em316LaserSphere::fn_80318648(CharaTask* chara) {
@@ -708,7 +708,7 @@ int Em316LaserSphere::fn_80318AA4(CharaTask* chara) {
                 line.mStart = chara->mPos;
                 line.mStart.y += 20.0f;
                 atn::VecAssign_unk(line.mEnd, line.mStart + magic->vf18() * 200.0f);
-                if (fn_80051BC4(&line, mColli.fn_80315644())) {
+                if (fn_80051BC4(&line, &mColli.mCapsule)) {
                     return 1;
                 }
             }
@@ -734,7 +734,7 @@ int Em316LaserSphere::fn_80318AA4(CharaTask* chara) {
             Segment_unk line;
             line.mStart = from;
             atn::VecAssign_unk(line.mEnd, from + dir * 200.0f);
-            if (fn_80051BC4(&line, mColli.fn_80315644())) {
+            if (fn_80051BC4(&line, &mColli.mCapsule)) {
                 return 1;
             }
         }

@@ -604,9 +604,9 @@ void Em315Coffin::vf108() {
 // codegen: collision capsule set through an inline (with the Assign inlines above, the copies keep the
 // registers of the original)
 template <class C> static inline void CoffinSet_unk(C& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
-    c.m3C = a;
-    c.m48 = b;
-    c.m54 = r;
+    c.mCapsule.mStart = a;
+    c.mCapsule.mEnd = b;
+    c.mCapsule.mRadius = r;
 }
 
 void Em315Coffin::fn_80315654() {
@@ -677,8 +677,8 @@ void Em315Coffin::fn_80315964() {
     if (lbl_8087F3C0->fn_80239D58(this, 0)) {
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
     }
-    atn::Vector3 from = mColli.m48;
-    atn::Vector3 to = mC58.mC4->mColli.m48;
+    atn::Vector3 from = mColli.mCapsule.mEnd;
+    atn::Vector3 to = mC58.mC4->mColli.mCapsule.mEnd;
     atn::Vector3 dir = to - from;
     float len = dir.Length_unk();
     if (!((float)__fabs(len) < 1.1920929e-7f)) {

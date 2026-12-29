@@ -182,9 +182,9 @@ static inline void UpdateColli_unk(Em314Ivy* p) {
     atn::Vector3 top = p->m614.mCenter;
     atn::Vector3 head = top;
     head.y += p->m5B4 - 2.0f * p->m614.mRadius;
-    p->mColli.m3C = top;
-    p->mColli.m48 = head;
-    p->mColli.m54 = p->m614.mRadius;
+    p->mColli.mCapsule.mStart = top;
+    p->mColli.mCapsule.mEnd = head;
+    p->mColli.mCapsule.mRadius = p->m614.mRadius;
 }
 
 void Em314Ivy::vf10() {

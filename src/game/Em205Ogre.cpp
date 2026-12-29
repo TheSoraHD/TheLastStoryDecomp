@@ -493,7 +493,7 @@ void Em205Ogre::vf108() {
                     }
                     atn::Vector3 dir = m14D8;
                     if (m14D4 != 0) {
-                        dir = m14D4->mColli.m48 - pos;
+                        dir = m14D4->mColli.mCapsule.mEnd - pos;
                         SafeNormalize_unk(&dir);
                     }
                     lbl_8087F048->fn_800F8574(this, skill, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
@@ -594,11 +594,11 @@ void Em205Ogre::vf54() {
     if (m624.size() < 2) {
         return;
     }
-    m624[0].m04.mRadius = mColli.m54;
-    m624[0].m04.mCenter = mColli.m3C;
-    m624[1].m04.mRadius = 0.5f * mColli.m54;
-    m624[1].m04.mCenter = mColli.m48;
-    m624[1].m04.mCenter.y += 0.5f * mColli.m54;
+    m624[0].m04.mRadius = mColli.mCapsule.mRadius;
+    m624[0].m04.mCenter = mColli.mCapsule.mStart;
+    m624[1].m04.mRadius = 0.5f * mColli.mCapsule.mRadius;
+    m624[1].m04.mCenter = mColli.mCapsule.mEnd;
+    m624[1].m04.mCenter.y += 0.5f * mColli.mCapsule.mRadius;
 }
 
 int Em205Ogre::vfB0(atn::Vector3* out) {

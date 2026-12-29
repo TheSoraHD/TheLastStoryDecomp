@@ -890,7 +890,7 @@ int ControlHitBackBullet::vf0C() {
         for (unsigned int i = 0; i < mBullets.size(); i++) {
             CharaTask* target = TargetOf_unk(mBullets.mData[i]);
             HomingBullet* bullet = mBullets.mData[i];
-            atn::Vector3 center = (target->mColli.m3C + target->mColli.m48) * 0.5f;
+            atn::Vector3 center = (target->mColli.mCapsule.mStart + target->mColli.mCapsule.mEnd) * 0.5f;
             atn::Vector3 dir = center - bullet->m08;
             dir.Normalize_unk();
             mBullets.mData[i]->fn_80441E8C(&dir, mChara, target);

@@ -172,8 +172,8 @@ void CharaC58_unk::fn_8011C4AC(CharaTask* chara) {
     } else {
         fn_8011C074(chara, 5);
         if (mC4 != 0) {
-            atn::Vector3 from = chara->mColli.m48;
-            atn::Vector3 to = mC4->mColli.m48;
+            atn::Vector3 from = chara->mColli.mCapsule.mEnd;
+            atn::Vector3 to = mC4->mColli.mCapsule.mEnd;
             if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000000, 0, 0) != 0) {
                 mStep = 0;
                 m0C.fn_80128930(mC4, &chara->mPos, 0);

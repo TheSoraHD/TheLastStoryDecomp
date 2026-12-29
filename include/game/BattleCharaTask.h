@@ -101,8 +101,8 @@ public:
     int m1468;
     int m146C;
     PlayerState_unk m1470; // inferred: pending state (fn_800E2FE0 runs it)
-    atn::Vector3 m148C; // inferred: copied from mColli.m3C
-    float m1498;        // inferred: copied from mColli.m54
+    atn::Vector3 m148C; // inferred: copied from mColli.mCapsule.mStart
+    float m1498;        // inferred: copied from mColli.mCapsule.mRadius
     float m149C;
     int m14A0;
     int m14A4;

@@ -715,10 +715,10 @@ inline void EnemyQuarkSecond::fn_8033A7A0() {
 
 // inferred: moves the collision capsule start in front of the body (same code as EnemyQuarkStand::fn_803470F0)
 void EnemyQuarkSecond::fn_8033AB88() {
-    atn::ColliCapsuleShape_unk cap = QuarkGetCapsule_unk(mColli);
+    atn::ColliCapsuleShape_unk cap = mColli.mCapsule;
     cap.mStart = m614.mCenter + QuarkFrontY_unk(this) * 10.0f;
     cap.mStart.y -= 10.0f;
-    QuarkSetCapsule_unk(mColli, cap);
+    mColli.mCapsule = cap;
 }
 
 // inferred: damage spheres (same code as EnemyQuarkStand::vf50)

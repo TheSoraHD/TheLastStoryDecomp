@@ -576,9 +576,9 @@ void Em301LShade::vf20() {
     atn::Vector3 a = m614.mCenter;
     atn::Vector3 b = a;
     b.y += m5B4 - 2.0f * m614.mRadius;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = m614.mRadius;
+    mColli.mCapsule.mStart = a;
+    mColli.mCapsule.mEnd = b;
+    mColli.mCapsule.mRadius = m614.mRadius;
 }
 
 atn::Vector3 Em301LShade::vf64(int center) {

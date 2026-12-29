@@ -164,7 +164,7 @@ void PickTask::vf10() {
                 }
                 if (distSq < sight * sight) {
                     if (FacingDot_unk(a, &d) >= 0.5f && (!b->mFlag31 || FacingDot_unk(b, &d) > 0.0f) &&
-                        lbl_8087EE98->fn_8004ECC0(0, &a->mColli.m48, &b->mColli.m48, 0x80000000, 0, 0) == 0) {
+                        lbl_8087EE98->fn_8004ECC0(0, &a->mColli.mCapsule.mEnd, &b->mColli.mCapsule.mEnd, 0x80000000, 0, 0) == 0) {
                         m4C[i][j] |= 1;
                     }
                 }

@@ -2282,8 +2282,8 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
                         if (CanLook_unk()) {
                             Segment_unk line;
                             int seen = fn_803AC3D8(chara, &line.mStart, 1, 1200.0f);
-                            atn::ColliCapsuleShape_unk capsule(chara->mColli.m3C, chara->mColli.m48,
-                                                               chara->mColli.m54);
+                            atn::ColliCapsuleShape_unk capsule(chara->mColli.mCapsule.mStart, chara->mColli.mCapsule.mEnd,
+                                                               chara->mColli.mCapsule.mRadius);
                             dist = Distance_unk(capsule.mEnd, camera.mCamera.mPos);
                             atn::Vector3 lo(-capsule.mRadius, -capsule.mRadius, 0.0f);
                             atn::Vector3 hi(capsule.mRadius, capsule.mRadius, 0.0f);
@@ -6994,9 +6994,9 @@ int GameEventScript::fn_803AC088() {
         !lbl_8087F430->IsFlag_unk(2)) {
         return 0;
     }
-    atn::Vector3 pos = leader->mColli.m48;
+    atn::Vector3 pos = leader->mColli.mCapsule.mEnd;
     if (leader->m55C == 1 && lbl_8087F430->mCamera.m7FC == 0) {
-        pos = leader->mColli.m3C + atn::Vector3(0.0f, leader->m5B4, 0.0f);
+        pos = leader->mColli.mCapsule.mStart + atn::Vector3(0.0f, leader->m5B4, 0.0f);
     }
     float range = 500.0f;
     int count = CountCharas_unk(mScene->m80, m114, 1, leader, pos, 16, range);
@@ -7011,9 +7011,9 @@ int GameEventScript::fn_803AC230() {
         !lbl_8087F430->IsFlag_unk(2)) {
         return 0;
     }
-    atn::Vector3 pos = leader->mColli.m48;
+    atn::Vector3 pos = leader->mColli.mCapsule.mEnd;
     if (leader->m55C == 1 && lbl_8087F430->mCamera.m7FC == 0) {
-        pos = leader->mColli.m3C + atn::Vector3(0.0f, leader->m5B4, 0.0f);
+        pos = leader->mColli.mCapsule.mStart + atn::Vector3(0.0f, leader->m5B4, 0.0f);
     }
     float range = 500.0f;
     int count = CountCharas_unk(mScene->m80, m114, 1, leader, pos, 48, range);
@@ -7039,7 +7039,7 @@ int GameEventScript::CountCharas_unk(atn::SimpleArray<Point>& points,
             if (e != 0 && e->m0C == 4 && (e->mB8 & mask) == 0) {
                 CharaTask* chara = GetChara_unk(kind, point.mId);
                 if (chara != 0 && chara->CanAct_unk()) {
-                    atn::Vector3 target = chara->mColli.m48;
+                    atn::Vector3 target = chara->mColli.mCapsule.mEnd;
                     atn::Vector3 d = target - pos;
                     if (d.LengthSq_unk() < range * range) {
                         if (lbl_8087EE98->fn_8004ECC0(0, &pos, &target, 0x80000010, 0, 0) != 0 &&
@@ -7128,7 +7128,7 @@ int GameEventScript::fn_803AC3D8(CharaTask* chara, atn::Vector3* line, int wait,
     segment.mEnd *= range;
     segment.mEnd += segment.mStart;
     int result = 0;
-    atn::ColliCapsuleShape_unk capsule(*chara->mColli.fn_80315644());
+    atn::ColliCapsuleShape_unk capsule(chara->mColli.mCapsule);
     if (fn_80051BC4(&segment, &capsule) && fn_803ABE54(&segment.mStart, &capsule.mEnd, capsule.mRadius)) {
         int ok;
         if (lbl_8087F0A8->m0B0 != 0) {

@@ -53,9 +53,9 @@ void Em209BigGolem::vf20() {
     m614.mCenter.y += m614.mRadius;
     (a = mPos + m5A4).y += 0.8f * radius;
     atn::VecAssign_unk(b, GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1")));
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = radius;
+    mColli.mCapsule.mStart = a;
+    mColli.mCapsule.mEnd = b;
+    mColli.mCapsule.mRadius = radius;
 }
 
 void Em209BigGolem::vfEC() {

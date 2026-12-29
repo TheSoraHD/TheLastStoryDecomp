@@ -913,7 +913,7 @@ atn::Vector3 CharaTask::vf64(int center) {
     if (center == 0) {
         result = mPos;
     } else {
-        result = LerpFrom_unk(mColli.m3C, mColli.m48, 0.2f);
+        result = LerpFrom_unk(mColli.mCapsule.mStart, mColli.mCapsule.mEnd, 0.2f);
     }
     return result;
 }
@@ -2973,7 +2973,7 @@ void CharaTask::fn_80141674(const atn::Vector3* target, float a, float b) {
     atn::ColliResult_unk wall;
     unsigned int mask = fn_80179D44() | 0x40000000;
     sphere = fn_80176548(pos);
-    sphere.mRadius = mColli.m54;
+    sphere.mRadius = mColli.mCapsule.mRadius;
     sphere.mCenter += fwd * 2.0f;
     if (lbl_8087EE98->fn_8004D388(&wall, &sphere.mCenter, &atn::Vector3(0.0f, 0.0f, 0.0f), mask, &mColli, 0, sphere.mRadius)) {
         atn::VecAssign_unk(pos, wall.m10 - fwd * 2.0f);
@@ -4534,9 +4534,9 @@ void CharaTask::vf20() {    m614.mRadius = m5B0;
     if (mType == 2 && IsArenaMode2_unk() && fn_80148334() && mFlag22 != 1) {
         radius += 1.0f;
     }
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = radius;
+    mColli.mCapsule.mStart = a;
+    mColli.mCapsule.mEnd = b;
+    mColli.mCapsule.mRadius = radius;
     if (mFlag12) {
         mColli.mFlags &= ~1;
     }
@@ -5348,7 +5348,7 @@ void CharaTask::fn_80149A30() {
         MP::Manager2* arena = lbl_8087F610;
         if (arena == 0 || IsArenaWaiting_unk(arena)) {
             if (((unsigned int)mStatus.m14 & 0x2000) == 0x2000) {
-                atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
+                atn::Vector3 pos = mColli.mCapsule.mEnd + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
                 const wchar_t* text;
                 if (mType == 2 && !mStatus.IsState_unk(0x100) && !mStatus.IsState_unk(0x10000) &&
                     !IsArenaActive_unk()) {
@@ -5364,7 +5364,7 @@ void CharaTask::fn_80149A30() {
                         0xA000FFFF, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
                 }
             } else if (mStatus.IsState_unk(1)) {
-                atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
+                atn::Vector3 pos = mColli.mCapsule.mEnd + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
                 const wchar_t* text = MsgText_unk(lbl_8087F1E4, 65);
                 float size = 12.0f;
                 float w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
@@ -5374,7 +5374,7 @@ void CharaTask::fn_80149A30() {
                         0xD0AA88AA, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
                 }
             } else if (mStatus.IsState_unk(0x400000)) {
-                atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
+                atn::Vector3 pos = mColli.mCapsule.mEnd + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
                 const wchar_t* text = MsgText_unk(lbl_8087F1E4, 97);
                 float size = 12.0f;
                 float w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
@@ -5393,7 +5393,7 @@ void CharaTask::fn_80149A30() {
             if (mC58.m11C.m01 == 2) {
                 return;
             }
-            atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
+            atn::Vector3 pos = mColli.mCapsule.mEnd + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
             float size = 30.0f * (0.4f * m12C8 + 1.0f);
             const wchar_t* text1 = MsgText_unk(lbl_8087F1E4, 121);
             const wchar_t* text2 = MsgText_unk(lbl_8087F1E4, 123);
@@ -5430,7 +5430,7 @@ void CharaTask::fn_80149A30() {
             if (mC58.m11C.m01 == 0) {
                 return;
             }
-            atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
+            atn::Vector3 pos = mColli.mCapsule.mEnd + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
             TextTable_unk& table = *lbl_8087F1E4;
             const wchar_t* text = SelectText_unk(mC58.m11C.m01, MsgText_unk(&table, 121), MsgText_unk(&table, 123));
             unsigned int color = (mC58.m11C.m01 == 1) ? 0xA0FF4040 : 0xA0FFC040;
@@ -5443,7 +5443,7 @@ void CharaTask::fn_80149A30() {
                     text, color, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
             }
         } else if (m55C == 6 && m560 == 96 && !mStatus.fn_80134290()) {
-            atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
+            atn::Vector3 pos = mColli.mCapsule.mEnd + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
             const wchar_t* text = MsgText_unk(lbl_8087F1E4, 121);
             float size = 30.0f * (0.4f * m12C8 + 1.0f);
             float w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
@@ -10982,12 +10982,12 @@ atn::Vector3 CharaTask::fn_80178088() {
 
 // inferred: top of the collision capsule
 atn::Vector3 CharaTask::fn_80178164() {
-    return mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
+    return mColli.mCapsule.mEnd + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
 }
 
 // inferred: center of the collision capsule
 atn::Vector3 CharaTask::fn_801781B0() {
-    return (mColli.m3C + mColli.m48) * 0.5f;
+    return (mColli.mCapsule.mStart + mColli.mCapsule.mEnd) * 0.5f;
 }
 
 void CharaTask::fn_80178208(chr::ControlBase* control) {

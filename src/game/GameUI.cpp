@@ -2714,7 +2714,7 @@ void GameUI::fn_803D2A6C() {
 // inferred: centre and radius of a character for the hate lines (the battle collision when bit C31 of
 // BattleCharaTask::m14A8 is set; names invented)
 inline const atn::Vector3& GetLineCenter_unk(CharaTask* c) {
-    return static_cast<BattleCharaTask*>(c)->mFlagC31 ? static_cast<BattleCharaTask*>(c)->m148C : c->mColli.m48;
+    return static_cast<BattleCharaTask*>(c)->mFlagC31 ? static_cast<BattleCharaTask*>(c)->m148C : c->mColli.mCapsule.mEnd;
 }
 inline float GetLineRadius_unk(CharaTask* c) {
     return static_cast<BattleCharaTask*>(c)->mFlagC31 ? static_cast<BattleCharaTask*>(c)->m1498 : c->m5B0;
@@ -3248,7 +3248,7 @@ void GameUI::fn_803D83A8() {
                     CharaTask* c = e.m00;
                     if (c != 0) {
                         MtxPtr mtx = c->GetModel_unk()->GetNodeMtx_unk("head");
-                        atn::Vector3 pos = mtx != 0 ? GetNodePos_unk(mtx) : e.m00->mColli.m48;
+                        atn::Vector3 pos = mtx != 0 ? GetNodePos_unk(mtx) : e.m00->mColli.mCapsule.mEnd;
                         pos.y += 5.0f;
                         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
                         if (0.0f < screen.z && screen.z < 1.0f) {
@@ -3278,9 +3278,9 @@ void GameUI::fn_803D83A8() {
             CharaTask* t = m2620 != 0 ? m2620 : m2624;
             if (t != 0) {
                 MtxPtr mtx = t->GetModel_unk()->GetNodeMtx_unk("spine");
-                atn::Vector3 pos = mtx != 0 ? GetNodePos_unk(mtx) : t->mColli.m48;
+                atn::Vector3 pos = mtx != 0 ? GetNodePos_unk(mtx) : t->mColli.mCapsule.mEnd;
                 if (t->m50 == 700104 || t->m50 == 302301 || t->m50 == 304201) {
-                    pos = t->mColli.m48;
+                    pos = t->mColli.mCapsule.mEnd;
                 }
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
                 SetLayoutValue_unk(&m2628->mData.m10, "basePoint", 0, screen.x);
@@ -3947,7 +3947,7 @@ void GameUI::fn_803DCD34(CharaTask* chara, int slot, int tactical, int selected)
         }
         if (selected == 0) {
             MtxPtr mtx = chara->GetModel_unk()->GetNodeMtx_unk("head");
-            atn::Vector3 pos(mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : chara->mColli.m48);
+            atn::Vector3 pos(mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : chara->mColli.mCapsule.mEnd);
             atn::Vector3 screen = fn_8008B964()->GetScreenPosition(pos);
             if (screen.z > 1.0f) {
                 screen *= -1.0f;
@@ -4347,7 +4347,7 @@ void GameUI::fn_803DE89C(SkillEffect* bullet, int index) {
     HitInfo_unk* hit = bullet->GetHit_unk();
     if (bullet->m08 != 0 && hit != 0 && (hit->mAC & 0x100000) == 0x100000) {
         MtxPtr mtx = bullet->m08->GetModel_unk()->GetNodeMtx_unk("head");
-        pos = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : bullet->m08->GetColli_unk()->m48;
+        pos = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : bullet->m08->GetColli_unk()->mCapsule.mEnd;
     }
     atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
     if (screen.x < -200.0f || 1000.0f < screen.x || screen.y < -200.0f || 1000.0f < screen.y ||
@@ -6031,7 +6031,7 @@ void GameUI::fn_803E5200(atn::D3AnimeInstance* icon, CharaTask* chara, const atn
     MtxPtr neck = chara->GetModel_unk()->GetNodeMtx_unk("neck");
     atn::Vector3 top(head != 0   ? ((atn::Matrix3x4*)head)->GetTrans_unk()
                      : neck != 0 ? ((atn::Matrix3x4*)neck)->GetTrans_unk()
-                                 : chara->mColli.m48);
+                                 : chara->mColli.mCapsule.mEnd);
     top.y += 5.0f;
     top.y += IconHeight_unk(chara);
     atn::Vector3 dir = field->mCamera.mCamera.mPos - top;

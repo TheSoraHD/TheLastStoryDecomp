@@ -351,8 +351,8 @@ void Em208Queen::vf50() {
 
 void Em208Queen::vf54() {
     if (m624.size() != 0) {
-        m624[0].m04.mCenter = mColli.m3C;
-        m624[0].m04.mRadius = mColli.m54;
+        m624[0].m04.mCenter = mColli.mCapsule.mStart;
+        m624[0].m04.mRadius = mColli.mCapsule.mRadius;
         m624[1].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     }
 }
@@ -372,9 +372,9 @@ void Em208Queen::vf20() {
     atn::VecAssign_unk(mid, (GetNodePos_unk(left) + GetNodePos_unk(right)) * 0.5f);
     atn::Vector3 head;
     atn::VecAssign_unk(head, GetNodePos_unk(mMotion.GetNodeMtx_unk("neck")));
-    mColli.m3C = mid;
-    mColli.m48 = head;
-    mColli.m54 = 2.0f * m614.mRadius;
+    mColli.mCapsule.mStart = mid;
+    mColli.mCapsule.mEnd = head;
+    mColli.mCapsule.mRadius = 2.0f * m614.mRadius;
     mColli.mFlags &= ~0x80000000;
 }
 

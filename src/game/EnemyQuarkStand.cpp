@@ -656,10 +656,10 @@ inline void EnemyQuarkStand::TurnTo_unk(float rate) {
 
 // inferred: moves the collision capsule start in front of the body
 void EnemyQuarkStand::fn_803470F0() {
-    atn::ColliCapsuleShape_unk cap = QuarkGetCapsule_unk(mColli);
+    atn::ColliCapsuleShape_unk cap = mColli.mCapsule;
     cap.mStart = m614.mCenter + QuarkFrontY_unk(this) * 10.0f;
     cap.mStart.y -= 10.0f;
-    QuarkSetCapsule_unk(mColli, cap);
+    mColli.mCapsule = cap;
 }
 
 // inferred: damage spheres: one in front of the capsule and three on the nodes "head", "spine" and

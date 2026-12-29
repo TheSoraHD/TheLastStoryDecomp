@@ -586,9 +586,9 @@ void Em005DoppelGanger::vf10() {
     if (!(m14BC != 2 && m14BC != 3)) {
         CopyRobotTask* robot = m14FC;
         if (robot != 0) {
-            mColli.m3C = robot->mColli.m3C;
-            mColli.m48 = robot->mColli.m48;
-            mColli.m54 = robot->mColli.m54;
+            mColli.mCapsule.mStart = robot->mColli.mCapsule.mStart;
+            mColli.mCapsule.mEnd = robot->mColli.mCapsule.mEnd;
+            mColli.mCapsule.mRadius = robot->mColli.mCapsule.mRadius;
         }
     }
     UpdateAi_unk(this);

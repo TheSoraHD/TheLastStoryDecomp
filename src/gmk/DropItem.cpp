@@ -176,7 +176,7 @@ void DropItem::vf10() {
         }
         float camDist = (m6C - atn::RenderManager::instance_->mCamera.mPos).LengthSq_unk();
         if (!IsEvent_unk() && camDist < 22500.0f) {
-            atn::Vector3 pos = player->mColli.m3C;
+            atn::Vector3 pos = player->mColli.mCapsule.mStart;
             if (m6C.y - 15.0f < pos.y && pos.y < 15.0f + m6C.y) {
                 pos.y = m6C.y;
                 float dist = (m6C - pos).LengthSq_unk();

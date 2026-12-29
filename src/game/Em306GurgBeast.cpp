@@ -183,9 +183,9 @@ static inline void UpdateColli_unk(Em306GurgBeast* self) {
         top.y += self->m5B4 - 2.0f * self->m614.mRadius;
     }
     float radius = self->m614.mRadius;
-    self->mColli.m3C = base;
-    self->mColli.m48 = top;
-    self->mColli.m54 = radius;
+    self->mColli.mCapsule.mStart = base;
+    self->mColli.mCapsule.mEnd = top;
+    self->mColli.mCapsule.mRadius = radius;
 }
 
 void Em306GurgBeast::vf10() {

@@ -197,7 +197,7 @@ public:
 // The name is in the DOL (__vt__Q23atn12ColliCapsule, 0x80777630); layout from CharaTask (+0x5B8).
 class ColliCapsule : public ColliBase {
 public:
-    atn::ColliCapsuleShape_unk* fn_80315644() { return (atn::ColliCapsuleShape_unk*)&m3C; } // inferred: weak copy 0x80315644
+    atn::ColliCapsuleShape_unk* fn_80315644() { return &mCapsule; } // inferred: weak copy 0x80315644
     ColliCapsule() : ColliBase(1) {}
     virtual int vf0C(ColliResult_unk* results, int max, const ColliSphereShape_unk* sphere, unsigned int mask,
                      int arg);
@@ -207,9 +207,9 @@ public:
     virtual void vf18(int a, int b, int c, int d);
     virtual void vf1C(const ColliTreeBounds_unk* grid);
 
-    Vector3 m3C; // inferred: first point of the segment, other end of the capsule (CharaTask::vf20, vf64)
-    Vector3 m48; // inferred: position (chr::ControlAppear); second point of the segment
-    float m54;   // inferred: radius
+    // inferred: the start is the other end of the capsule (CharaTask::vf20, vf64); the end, the position
+    // (chr::ControlAppear)
+    ColliCapsuleShape_unk mCapsule; // 0x3C
 };
 
 // The name is in the DOL (__vt__Q23atn8ColliBox, 0x807775F8). 0x378 bytes: gmk::FloatingBox

@@ -427,9 +427,9 @@ void Em209SmallGolem::vf20() {
     b = a = mPos + m5A4;
     float h = m5B4 - 2.0f * radius;
     b.y += h > 1.0f ? h : 1.0f;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = radius;
+    mColli.mCapsule.mStart = a;
+    mColli.mCapsule.mEnd = b;
+    mColli.mCapsule.mRadius = radius;
 }
 
 void Em209SmallGolem::fn_802CF054() {

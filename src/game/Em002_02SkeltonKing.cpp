@@ -205,9 +205,9 @@ void Em002_02SkeltonKing::vf20() {
     MtxPtr neck = mMotion.GetNodeMtx_unk("neck");
     b = ((atn::Matrix3x4*)neck)->GetTrans_unk();
     b.y -= 10.0f;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = m614.mRadius;
+    mColli.mCapsule.mStart = a;
+    mColli.mCapsule.mEnd = b;
+    mColli.mCapsule.mRadius = m614.mRadius;
     mColli.mFlags &= ~0x80000000;
     c = neck != 0 ? ((atn::Matrix3x4*)neck)->GetTrans_unk() : b;
     mHead.mSphere.mCenter = c;

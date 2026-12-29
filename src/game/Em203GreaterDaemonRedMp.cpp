@@ -472,9 +472,9 @@ void Em203GreaterDaemonRedMp::vf11C() {
     atn::Vector3 head;
     atn::VecAssign_unk(head, GetNodePos_unk(mMotion.GetNodeMtx_unk("head")));
     float radius = m614.mRadius;
-    mColli.m3C = center;
-    mColli.m48 = head;
-    mColli.m54 = radius;
+    mColli.mCapsule.mStart = center;
+    mColli.mCapsule.mEnd = head;
+    mColli.mCapsule.mRadius = radius;
 }
 
 void Em203GreaterDaemonRedMp::vf50() {

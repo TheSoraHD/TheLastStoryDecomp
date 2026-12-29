@@ -799,7 +799,7 @@ inline const atn::Vector3* BattleCharaTask::fn_800F7FBC() {
     if (this->mFlagC31) {
         return &this->m148C;
     }
-    return &this->mColli.m48;
+    return &this->mColli.mCapsule.mEnd;
 }
 // inferred: radius of the collision
 inline float BattleCharaTask::fn_800F7FF8() {
@@ -2705,7 +2705,7 @@ int BattleTask::fn_800FBE70(CharaTask* attacker, CharaTask* chara, HitInfo_unk* 
         }
         if (i == 0 && chara->mFlagB29) {
             // inferred: the capsule of the character is copied as one shape (as atn/atn_colli.cpp)
-            atn::ColliCapsuleShape_unk capsule(*(const atn::ColliCapsuleShape_unk*)&chara->mColli.m3C);
+            atn::ColliCapsuleShape_unk capsule(chara->mColli.mCapsule);
             atn::ColliSphereShape_unk sphere;
             sphere.mCenter = *pos;
             sphere.mRadius = data->m58 * scale;
@@ -2779,9 +2779,9 @@ int BattleTask::fn_800FC1D0(CharaTask* attacker, CharaTask* chara, HitInfo_unk* 
 inline atn::Vector3 HitCenterAt_unk(CharaTask* chara, int index) {
     atn::Vector3 center;
     if (index == 0 && chara->mFlagB29) {
-        atn::Vector3 start = chara->mColli.m3C;
-        atn::Vector3 end = chara->mColli.m48;
-        center = chara->mColli.m3C;
+        atn::Vector3 start = chara->mColli.mCapsule.mStart;
+        atn::Vector3 end = chara->mColli.mCapsule.mEnd;
+        center = chara->mColli.mCapsule.mStart;
         float half = 0.5f * (end.y - start.y);
         center.y += half;
     } else {
@@ -3762,7 +3762,7 @@ CharaTask* BattleTask::fn_801002DC(CharaTask* chara, const atn::Vector3* pos, co
         if (all == 0 && mTargets.mData[i]->IsPartyMember_unk()) {
             continue;
         }
-        atn::Vector3 center = (mTargets.mData[i]->mColli.m3C + mTargets.mData[i]->mColli.m48) * 0.5f;
+        atn::Vector3 center = (mTargets.mData[i]->mColli.mCapsule.mStart + mTargets.mData[i]->mColli.mCapsule.mEnd) * 0.5f;
         atn::Vector3 d = center - *pos;
         float dist = d.Length_unk();
         if (dist < 10.0f || dist > range) {
@@ -4371,7 +4371,7 @@ void BattleTask::fn_8010220C(int) {
 // codegen: hate left after a step, and scale of the effect of a stunned character. Normal functions always inlined
 // (the linker dropped them): their 0.8f and 5.0f are here in .sdata2 (0x80881598); names invented
 float FadeHate_unk(int value) { return 0.8f * (float)value; }
-float StunScale_unk(CharaTask* chara) { return MAX(1.0f, chara->mColli.m54 / 5.0f); }
+float StunScale_unk(CharaTask* chara) { return MAX(1.0f, chara->mColli.mCapsule.mRadius / 5.0f); }
 
 void BattleTask::fn_801027A4(CharaTask* chara) {
     if (FindChara_unk(chara) < 0) {

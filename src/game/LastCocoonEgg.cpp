@@ -710,9 +710,9 @@ void LastCocoonEgg::fn_804560A4() {
     atn::Vector3 b = a;
     float h = m14D0 * m5B4 - 2.0f * radius;
     b.y += h > 1.0f ? h : 1.0f;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = radius;
+    mColli.mCapsule.mStart = a;
+    mColli.mCapsule.mEnd = b;
+    mColli.mCapsule.mRadius = radius;
 }
 
 void LastCocoonEgg::fn_8045617C() {
@@ -792,7 +792,7 @@ void LastCocoonEgg::fn_804562E4() {
                     atn::ColliResult_unk result;
                     atn::VecAssign_unk(seg.mStart, from + atn::Vector3(dir) * 30.0f);
                     atn::VecAssign_unk(seg.mEnd, from);
-                    if (fn_80053BD0(&result, &seg, mColli.fn_80315644()) != 0) {
+                    if (fn_80053BD0(&result, &seg, &mColli.mCapsule) != 0) {
                         from = result.m04;
                     }
                     mgr = lbl_8087F048;
@@ -824,7 +824,7 @@ void LastCocoonEgg::fn_804562E4() {
                     atn::ColliResult_unk result;
                     atn::VecAssign_unk(seg.mStart, from + atn::Vector3(dir) * 50.0f);
                     atn::VecAssign_unk(seg.mEnd, from);
-                    if (fn_80053BD0(&result, &seg, mColli.fn_80315644()) != 0) {
+                    if (fn_80053BD0(&result, &seg, &mColli.mCapsule) != 0) {
                         from = result.m04;
                     }
                     mgr = lbl_8087F048;

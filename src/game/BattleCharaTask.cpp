@@ -121,8 +121,8 @@ BattleCharaTask::BattleCharaTask(atn::Task* parent, int type, void* data)
             fn_8014F2B4(1, fn_8021446C(4, 1), -1);
         }
     }
-    m148C = mColli.m3C;
-    m1498 = mColli.m54;
+    m148C = mColli.mCapsule.mStart;
+    m1498 = mColli.mCapsule.mRadius;
     if (lbl_8087F610 != 0) {
         int free = 1;
         for (unsigned int i = 0; i < mParts.mSize; i++) {
@@ -2657,9 +2657,9 @@ void BattleCharaTask::fn_800EB4AC() {
             aim = dir;
         } else if (mC58.mC4 != 0) {
             CharaTask* target = mC58.mC4;
-            to = target->mColli.m48;
+            to = target->mColli.mCapsule.mEnd;
             dir = (to - from).GetNormalize();
-            aim = (target->mColli.m3C - mColli.m3C).GetNormalize();
+            aim = (target->mColli.mCapsule.mStart - mColli.mCapsule.mStart).GetNormalize();
         }
         mFA4 = aim;
         if (mC58.mStep == 2 && m640 <= 0 && mFB0 <= 0) {
@@ -2702,7 +2702,7 @@ void BattleCharaTask::fn_800EB7A0() {
         fn_80449448(&a, &b, player->mStatus.mParamA.m78, cap);
         a += b;
         int kind = 0;
-        atn::Vector3 pos = mColli.m3C + atn::Vector3(0.0f, 2.0f * m5B0, 0.0f);
+        atn::Vector3 pos = mColli.mCapsule.mStart + atn::Vector3(0.0f, 2.0f * m5B0, 0.0f);
         float rate = 1.0f;
         if (mC58.m11C.IsFlag_unk(4) || (!mC58.m11C.fn_8011D21C() && mC58.m11C.IsFlag_unk(2))) {
             kind = 2;

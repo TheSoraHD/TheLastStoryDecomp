@@ -331,9 +331,9 @@ void Em202Spider::vf10() {
     }
     atn::Vector3 top = pos;
     top.y = mPos.y + m5B0;
-    mColli.m3C = pos;
-    mColli.m48 = top;
-    mColli.m54 = m5B0;
+    mColli.mCapsule.mStart = pos;
+    mColli.mCapsule.mEnd = top;
+    mColli.mCapsule.mRadius = m5B0;
     m1548++;
     if (m58C == 6) {
         m1548++;

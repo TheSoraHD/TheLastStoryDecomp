@@ -718,9 +718,9 @@ void Em309GhoulSimple::vf20() {
         head.y += m5B4 - 2.0f * m614.mRadius;
     }
     float r = m614.mRadius;
-    mColli.m3C = top;
-    mColli.m48 = head;
-    mColli.m54 = r;
+    mColli.mCapsule.mStart = top;
+    mColli.mCapsule.mEnd = head;
+    mColli.mCapsule.mRadius = r;
 
 }
 
@@ -740,11 +740,11 @@ void Em309GhoulSimple::vf54() {
     if (m624.size() < 2) {
         return;
     }
-    m624[0].m04.mRadius = mColli.m54;
-    m624[0].m04.mCenter = mColli.m3C;
-    m624[1].m04.mRadius = 0.5f * mColli.m54;
-    m624[1].m04.mCenter = mColli.m48;
-    m624[1].m04.mCenter.y += 0.5f * mColli.m54;
+    m624[0].m04.mRadius = mColli.mCapsule.mRadius;
+    m624[0].m04.mCenter = mColli.mCapsule.mStart;
+    m624[1].m04.mRadius = 0.5f * mColli.mCapsule.mRadius;
+    m624[1].m04.mCenter = mColli.mCapsule.mEnd;
+    m624[1].m04.mCenter.y += 0.5f * mColli.mCapsule.mRadius;
 }
 
 atn::Vector3 Em309GhoulSimple::vf64(int center) {
@@ -766,7 +766,7 @@ int Em309GhoulSimple::vfB0(atn::Vector3* out) {
     if (m55C != 2 || m58C == 12 || m624.size() < 2) {
         return 0;
     }
-    float r = mColli.m54;
+    float r = mColli.mCapsule.mRadius;
     *out = m624[1].m04.mCenter + FrontDir_unk(mRot.y) * r * 0.8f;
     return 1;
 }

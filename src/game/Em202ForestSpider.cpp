@@ -322,9 +322,9 @@ void Em202ForestSpider::vf10() {
     atn::Vector3 bottom = mPos;
     atn::Vector3 top = bottom;
     top.y = mPos.y + m5B0;
-    mColli.m3C = bottom;
-    mColli.m48 = top;
-    mColli.m54 = m5B0;
+    mColli.mCapsule.mStart = bottom;
+    mColli.mCapsule.mEnd = top;
+    mColli.mCapsule.mRadius = m5B0;
     m1500++;
     if (m1500 > 10 && (m58C == 6 || m58C == 16)) {
         fn_80277BC0();

@@ -39,9 +39,9 @@ static inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
 
 // inferred: segment and radius of a capsule
 static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
-    c.m3C = a;
-    c.m48 = b;
-    c.m54 = r;
+    c.mCapsule.mStart = a;
+    c.mCapsule.mEnd = b;
+    c.mCapsule.mRadius = r;
 }
 
 // inferred: direction of the yaw `angle`, or of the rotation `rot`

@@ -1669,7 +1669,7 @@ void GameCamera::fn_80384188(const CharaTask* chara) {
     if (chara->m55C == 6 && chara->m560 == 29 && lbl_8087F048 != 0 && lbl_8087F0A8->mInput.fn_801231D0(0x24)) {
         m860 = lbl_8087F048->fn_801002DC(const_cast<CharaTask*>(chara), &pos, &dir, 1, 1000000.0f, 0.9424779f);
         if (m860 != 0) {
-            m840 = (m860->mColli.m3C + m860->mColli.m48) * 0.5f;
+            m840 = (m860->mColli.mCapsule.mStart + m860->mColli.mCapsule.mEnd) * 0.5f;
             m864 = 0.0f;
         }
     }
@@ -1913,7 +1913,7 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
     if (chara->m55C == 6 && chara->m560 == 29 && lbl_8087F048 != 0 && lbl_8087F0A8->mInput.fn_801231D0(0x24)) {
         m860 = lbl_8087F048->fn_801002DC(const_cast<CharaTask*>(chara), &pos, &dir, 1, 1000000.0f, 0.9424779f);
         if (m860 != 0) {
-            m840 = (m860->mColli.m3C + m860->mColli.m48) * 0.5f;
+            m840 = (m860->mColli.mCapsule.mStart + m860->mColli.mCapsule.mEnd) * 0.5f;
             m864 = 0.0f;
         }
     }

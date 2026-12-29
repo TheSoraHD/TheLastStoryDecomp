@@ -1148,7 +1148,7 @@ void Em003LesserDaemon::fn_8024F1DC() {
         }
         atn::Vector3 hand = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("lefthand"))->GetTrans_unk();
         CharaTask* target = m14B0;
-        atn::Vector3 center = (target->mColli.m3C + target->mColli.m48) * 0.5f;
+        atn::Vector3 center = (target->mColli.mCapsule.mStart + target->mColli.mCapsule.mEnd) * 0.5f;
         atn::Vector3 diff = center - hand;
         atn::Vector3 rot = diff.ToRotationZ_unk();
         rot.x = MAX(-0.31415927f, MIN(0.31415927f, rot.x));

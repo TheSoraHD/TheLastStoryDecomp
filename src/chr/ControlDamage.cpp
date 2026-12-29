@@ -553,7 +553,7 @@ ControlFallDead::ControlFallDead(Chara_unk* chara, const atn::Vector3& rot) : Co
     }
     model->mTracks[0].m0C = 1.0f;
     m08 = 0;
-    m1C = mChara->mColli.m48;
+    m1C = mChara->mColli.mCapsule.mEnd;
     if (lbl_8087F498) {
         lbl_8087F498->fn_803EA77C(mChara, 0xA, 0xF, 1.0f, 10.0f);
     }
@@ -563,9 +563,9 @@ int ControlFallDead::vf0C() {
     int landed = 0;
     Motion_unk* model = &mChara->mMotion;
     if (m08 != 2) {
-        atn::Vector3 from = mChara->mColli.m48;
+        atn::Vector3 from = mChara->mColli.mCapsule.mEnd;
         atn::Vector3 to = from;
-        to.y -= mChara->mColli.m54;
+        to.y -= mChara->mColli.mCapsule.mRadius;
         to.y += mChara->m574.y;
         atn::ColliResult_unk res;
         if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0) &&
@@ -579,7 +579,7 @@ int ControlFallDead::vf0C() {
         if (frame >= model->fn_80097D7C(0) - 1.0f) {
             model->mTracks[0].m0C = 0.0f;
             atn::Vector3 v = mChara->m574;
-            v.y = mChara->mColli.m48.y - m1C.y;
+            v.y = mChara->mColli.mCapsule.mEnd.y - m1C.y;
             mChara->m574 = v;
             m08 = 1;
         }
@@ -610,12 +610,12 @@ int ControlFallDead::vf0C() {
     }
     if (m08 != 2) {
         atn::Vector3 from = m1C;
-        atn::Vector3 to = mChara->mColli.m48;
+        atn::Vector3 to = mChara->mColli.mCapsule.mEnd;
         if (lbl_8087F048) {
             lbl_8087F048->fn_8010A308(&from, &to, mChara->m5B0);
         }
     }
-    m1C = mChara->mColli.m48;
+    m1C = mChara->mColli.mCapsule.mEnd;
     return 0;
 }
 

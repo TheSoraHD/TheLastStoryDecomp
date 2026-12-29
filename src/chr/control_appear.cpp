@@ -29,7 +29,7 @@ ControlAppear::ControlAppear(Chara_unk* chara, const atn::Vector3& start, const 
     motion->fn_80097C08(0, 0x2B, 1.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     mChara->mPos = start;
-    m08 = mChara->mColli.m48;
+    m08 = mChara->mColli.mCapsule.mEnd;
 }
 
 int ControlAppear::vf0C() {
@@ -43,7 +43,7 @@ int ControlAppear::vf0C() {
         return 1;
     }
     atn::Vector3 from = m08;
-    atn::Vector3 to = mChara->mColli.m48;
+    atn::Vector3 to = mChara->mColli.mCapsule.mEnd;
     if (lbl_8087F048 != 0) {
         lbl_8087F048->fn_8010A308(&from, &to, mChara->m5B0);
     }

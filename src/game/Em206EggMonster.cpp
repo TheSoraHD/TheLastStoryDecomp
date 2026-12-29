@@ -247,7 +247,7 @@ void Em206EggMonster::vf10() {
                 fn_8016E970(3);
                 lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
             } else if ((frame = mMotion.mTracks[0].m08, 90.0f <= frame) && frame <= 95.0f) {
-                m14C4 = m1528->mColli.m3C;
+                m14C4 = m1528->mColli.mCapsule.mStart;
             } else if (mMotion.mTracks[0].m08 >= 102.1f && mMotion.mTracks[0].m08 <= 103.0f) {
                 StartThrow_unk(this);
             }

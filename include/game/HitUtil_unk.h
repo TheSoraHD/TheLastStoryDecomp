@@ -25,9 +25,9 @@ inline void MakeRotZYX_unk(atn::Matrix3x4* p, const atn::Vector3& rot) {
 inline atn::Vector3 HitCenter_unk(CharaTask* chara) {
     atn::Vector3 center;
     if (chara->mFlagB29) {
-        atn::Vector3 start = chara->mColli.m3C;
-        atn::Vector3 end = chara->mColli.m48;
-        center = chara->mColli.m3C;
+        atn::Vector3 start = chara->mColli.mCapsule.mStart;
+        atn::Vector3 end = chara->mColli.mCapsule.mEnd;
+        center = chara->mColli.mCapsule.mStart;
         float half = 0.5f * (end.y - start.y);
         center.y += half;
     } else {

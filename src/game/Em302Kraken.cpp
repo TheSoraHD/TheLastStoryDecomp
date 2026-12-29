@@ -501,9 +501,9 @@ void Em302Kraken::vf20() {
     atn::Vector3 b = a;
     b.y += m5B4;
     float r = m614.mRadius;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = r;
+    mColli.mCapsule.mStart = a;
+    mColli.mCapsule.mEnd = b;
+    mColli.mCapsule.mRadius = r;
 }
 
 // inferred: point to aim at while the head is up (state kind 1): the first collision sphere raised
@@ -513,7 +513,7 @@ int Em302Kraken::vfB0(atn::Vector3* out) {
         return 0;
     }
     Item14_unk* it = m624.mData;
-    *out = it->m04.mCenter + atn::Vector3(0.0f, 1.0f, 0.0f) * mColli.m54 * 0.6f;
+    *out = it->m04.mCenter + atn::Vector3(0.0f, 1.0f, 0.0f) * mColli.mCapsule.mRadius * 0.6f;
     return 1;
 }
 

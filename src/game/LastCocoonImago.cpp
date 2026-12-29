@@ -711,9 +711,9 @@ void LastCocoonImago::vf20() {
     atn::Vector3 a = m614.mCenter;
     atn::Vector3 b = a;
     b.y += m5B4 - 2.0f * m614.mRadius;
-    mColli.m3C = a;
-    mColli.m48 = b;
-    mColli.m54 = m614.mRadius;
+    mColli.mCapsule.mStart = a;
+    mColli.mCapsule.mEnd = b;
+    mColli.mCapsule.mRadius = m614.mRadius;
     for (int i = 0; i < 11; i++) {
         float r = sImagoCapsules_unk[i].mRadius;
         a = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk(sImagoCapsules_unk[i].mFrom))->GetTrans_unk();
@@ -1352,15 +1352,15 @@ void LastCocoonImago::fn_8045F4CC() {
             if (colli != 0) {
                 atn::Sphere s = colli->mSphere;
                 int hit = 0;
-                atn::ColliCapsuleShape_unk c = *mColli.fn_80315644();
+                atn::ColliCapsuleShape_unk c = mColli.mCapsule;
                 if (fn_80051B14(&s, &c)) {
                     hit = 1;
                 }
-                c = *mCapsules[6].fn_80315644();
+                c = mCapsules[6].mCapsule;
                 if (fn_80051B14(&s, &c)) {
                     hit = 1;
                 }
-                c = *mCapsules[8].fn_80315644();
+                c = mCapsules[8].mCapsule;
                 if (fn_80051B14(&s, &c)) {
                     hit = 1;
                 }
