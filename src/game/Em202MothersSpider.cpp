@@ -279,9 +279,7 @@ void Em202MothersSpider::vf10() {
     off.Set_unk(0.0f, 24.0f, -2.0f);
     PSMTXMultVec(m196C.m, &off, &off);
     base += off;
-    m196C.m[0][3] = base.x;
-    m196C.m[1][3] = base.y;
-    m196C.m[2][3] = base.z;
+    m196C.fn_801479E4(base);
 }
 
 // inferred: dot of the direction to `pos` with the front of `rot` (local helper: its vectors go to the bottom of

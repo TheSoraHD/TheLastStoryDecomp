@@ -786,9 +786,7 @@ void EnemyQuarkStand::fn_803489F4(const atn::Vector3& target) {
     m1660.SetIdentity();
     QuarkRotateZYX_unk(m1660, m1654.ToRotation_unk());
     QuarkScaleF_unk(m1660, scale);
-    m1660.m[0][3] = target.x;
-    m1660.m[1][3] = target.y;
-    m1660.m[2][3] = target.z;
+    m1660.fn_801479E4(target);
 }
 
 // inferred: laser attack: aims, starts the beam effect at frame 56, fires the laser bullet between frames

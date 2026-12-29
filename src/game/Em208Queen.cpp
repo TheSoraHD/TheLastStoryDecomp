@@ -230,9 +230,7 @@ void Em208Queen::vf10() {
     if (m58C == 13) {
         SetRotY_unk(&m14DC, 3.1415927f + mRot.y);
         atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("eat_point"));
-        m14DC.m[0][3] = pos.x;
-        m14DC.m[1][3] = pos.y;
-        m14DC.m[2][3] = pos.z;
+        m14DC.fn_801479E4(pos);
     } else {
         __MtxCopy(m14DC.m, mMotion.GetNodeMtx_unk("eat_point"));
     }

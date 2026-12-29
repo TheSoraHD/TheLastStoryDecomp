@@ -682,9 +682,7 @@ void Em403WarLion::fn_803258D4(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk)
             Mtx r;
             PSMTXRotRad(r, 'y', m580 - 0.7f * m584);
             PSMTXConcat(r, mtx->m, mtx->m);
-            mtx->m[0][3] = pos.x;
-            mtx->m[1][3] = pos.y;
-            mtx->m[2][3] = pos.z;
+            mtx->fn_801479E4(pos);
         }
     } else if (strcmp(name, "waist") == 0) {
         if (m55C != 8) {
@@ -706,9 +704,7 @@ void Em403WarLion::fn_803258D4(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk)
                 atn::Matrix3x4::RotateAxis_unk(*p, 'x', rot.x);
             }
             PSMTXConcat(r.m, mtx->m, mtx->m);
-            mtx->m[0][3] = pos.x;
-            mtx->m[1][3] = pos.y;
-            mtx->m[2][3] = pos.z;
+            mtx->fn_801479E4(pos);
         }
     }
 }

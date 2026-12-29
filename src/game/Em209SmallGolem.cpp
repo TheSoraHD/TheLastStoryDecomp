@@ -617,9 +617,7 @@ int Em209SmallGolem::vf1C(atn::Matrix3x4* mtx, ModelNodeDesc_unk* node) {
         atn::Matrix3x4 out;
         PSMTXConcat(mtx->m, m.m, out.m);
         *mtx = out;
-        mtx->m[0][3] = trans.x;
-        mtx->m[1][3] = trans.y;
-        mtx->m[2][3] = trans.z;
+        mtx->fn_801479E4(trans);
         return 1;
     }
     return 0;

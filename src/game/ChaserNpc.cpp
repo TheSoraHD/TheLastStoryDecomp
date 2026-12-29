@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "math/Vec.h"
 #include "atn/ColliManager_unk.h"
 #include "game/GameTask.h"
 #include "game/ChaserNpc.h"
@@ -239,9 +240,7 @@ void ChaserNpc::fn_8018161C(int state) {
         SetRotZYX_unk(rot, player->mRot);
         PSMTXConcat(rot.m, m14D4.m, m14D4.m);
         atn::Vector3 pos = player->mPos - front * 5.0f + atn::Vector3(0.0f, 0.5f, 0.0f);
-        m14D4.m[0][3] = pos.x;
-        m14D4.m[1][3] = pos.y;
-        m14D4.m[2][3] = pos.z;
+        m14D4.fn_801479E4(pos);
         fn_801598B4(player, -1, 0x96);
         player->fn_80159BA4(this);
         break;

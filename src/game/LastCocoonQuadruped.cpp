@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "math/Vec.h"
 #include "atn/LH_Motion.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
@@ -703,9 +704,7 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* mtx, const atn::NodeChunk&
             Mtx r;
             PSMTXRotRad(r, 'z', m580 - 0.7f * m584);
             PSMTXConcat(r, mtx->m, mtx->m);
-            mtx->m[0][3] = pos.x;
-            mtx->m[1][3] = pos.y;
-            mtx->m[2][3] = pos.z;
+            mtx->fn_801479E4(pos);
         }
     } else if (strcmp(name, "waist") == 0) {
         if (m55C != 8) {
@@ -716,9 +715,7 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* mtx, const atn::NodeChunk&
             atn::Matrix3x4 r;
             NodeRotation_unk(r, atn::Vector3(m15CC.y, 0.0f, 0.1f * m15CC.y));
             PSMTXConcat(r.m, mtx->m, mtx->m);
-            mtx->m[0][3] = pos.x;
-            mtx->m[1][3] = pos.y;
-            mtx->m[2][3] = pos.z;
+            mtx->fn_801479E4(pos);
         }
     } else if (strcmp(name, "spine") == 0) {
         if (m55C != 8) {
@@ -729,9 +726,7 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* mtx, const atn::NodeChunk&
             atn::Matrix3x4 r;
             NodeRotation_unk(r, atn::Vector3(0.0f, 0.0f, 0.3f * m15CC.y));
             PSMTXConcat(r.m, mtx->m, mtx->m);
-            mtx->m[0][3] = pos.x;
-            mtx->m[1][3] = pos.y;
-            mtx->m[2][3] = pos.z;
+            mtx->fn_801479E4(pos);
         }
     }
 }

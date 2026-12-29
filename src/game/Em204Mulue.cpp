@@ -481,9 +481,7 @@ void Em204Mulue::vf10() {
         atn::Vector3 s(1.0f / m540.x, 1.0f / m540.y, 1.0f / m540.z);
         Scale_unk(m, s);
         m1614 = m;
-        m1614.m[0][3] = t.x;
-        m1614.m[1][3] = t.y;
-        m1614.m[2][3] = t.z;
+        m1614.fn_801479E4(t);
     }
     if (m58C == 23) {
         PlayerTask* player = lbl_8087F8A0->mHead;

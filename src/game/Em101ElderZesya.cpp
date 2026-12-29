@@ -366,9 +366,7 @@ void Em101ElderZesya::vf10() {
             atn::Matrix3x4 m3;
             SetRotZYX_unk(m3, r);
             PSMTXConcat(m3.m, t.m, t.m);
-            t.m[0][3] = p.x;
-            t.m[1][3] = p.y;
-            t.m[2][3] = p.z;
+            t.fn_801479E4(p);
             c->mObjects[i][j]->SetMtx_unk(t);
             if (CanAct_unk() && c->mState == i) {
                 c->mObjects[i][j]->mFlags |= 1;

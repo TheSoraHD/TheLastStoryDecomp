@@ -4,6 +4,7 @@
 // copies of std::runtime_error, boost::bad_function_call and the std::tr1::shared_ptr deleter
 // (include/std/stdexcept.h; formerly the split std/runtime_error.cpp).
 #include "db/CharaIdTable_unk.h"
+#include "math/Vec.h"
 #include "atn/ColliTest_unk.h"
 #include "db/BulletParam_unk.h"
 #include "atn/RenderSetting_unk.h"
@@ -987,9 +988,7 @@ int AIManager::fn_80018078(CharaTask* chara) {
                 ret = 1;
                 atn::Vector3 pos = area.mPos;
                 pos.y += area.mSize.y;
-                box.mMtx.m[0][3] = pos.x;
-                box.mMtx.m[1][3] = pos.y;
-                box.mMtx.m[2][3] = pos.z;
+                box.mMtx.fn_801479E4(pos);
                 if (fn_80051E90(&seg, &box) != 0) {
                     ret = 0;
                     break;
