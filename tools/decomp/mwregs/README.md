@@ -40,3 +40,8 @@ Desde Python: `planif.sched(lineas, mem, why, fis)`; `mem(a, b)` dice si dos acc
 segundo. Lee `$DIRG/spec.txt` (sentencias) y `$DIRG/tgt.txt` (orden y registros del original); `orden_ejemplo.py` escribe los dos para KPADMplsMath 0x8065AFB0.
 `orden e` evalua un orden (`P="..."`), `orden f 1 20 8000` busca el orden de sentencias con los registros del original impuestos, `orden n 1 20 8000` busca que
 valores llevan nombre (`N="..."`). Es solo para coma flotante; los enteros estan en `planif.py` pero no en `orden.cpp`.
+
+# presupuesto.py: presupuesto de inlining exacto (causas12)
+
+`python3 tools/decomp/mwregs/presupuesto.py game/MapTask fn_804A0F80 [fuente.cpp]` da `O S D`: con D = S - 4*O > 0 y S > 2000 la funcion no mete
+en linea nada (regla en `docs/inlining.md`, R3). Con otro `.cpp` como tercer argumento mide un borrador sin tocar el arbol. Dos segundos por medida.

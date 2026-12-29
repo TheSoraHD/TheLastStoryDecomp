@@ -5,7 +5,7 @@
 #include "atn/Color.h"
 #include "atn/Vector4_unk.h"
 
-// inferred: by-value operators of the colour and of the 4D vector, and (b - a) * t + a (always inlined:
+// inferred: by-value operators of the colour (its - and + are members, atn/Color.h) and of the 4D vector, and (b - a) * t + a (always inlined:
 // Event/Manager, MapTask::fn_804A0F80, Em209SmallGolem, PostFxColorMatrix, Rain); names invented.
 // In their own header: adding them to math/Vec.h or atn/Color.h renumbers the @N labels of every unit.
 namespace atn {
