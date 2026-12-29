@@ -226,7 +226,7 @@ int Manager::fn_80508D9C(NetCallbacks_unk* callbacks) {
     }
     mState = 1;
     OSInitMutex(&mMutex);
-    DWC_Init(1, "laststorywii", 0x534C5350, (void*)fn_8050D500, (void*)fn_8050D5B8);
+    DWC_Init(1, "laststorywii", 0x534C5350, fn_8050D500, fn_8050D5B8);
     if (mC215 == 1 && mC218 != 1) {
         fn_806A8200(0);
     }
@@ -1511,8 +1511,8 @@ static inline const int& PidOf_unk(const Manager* m) {
     return m->m260;
 }
 inline int Manager::Match_unk() {
-    return fn_806B0260(PidOf_unk(NetRef_unk()), 6, m10, (void*)fn_8050B224, 0, (void*)fn_8050B670, 0, (void*)fn_8050B75C,
-                       0, (void*)fn_8050B77C, 0, 0);
+    return fn_806B0260(PidOf_unk(NetRef_unk()), 6, m10, fn_8050B224, 0, fn_8050B670, 0, fn_8050B75C,
+                       0, fn_8050B77C, 0, 0);
 }
 
 inline int Manager::IsJoined_unk() {
@@ -1568,10 +1568,10 @@ void* fn_8050CFC8(void* arg) {
         case 6: {
             int result;
             if (mgr->m90 == 1) {
-                result = fn_806B0410(mgr->m260, 6, (void*)fn_8050B224, 0, (void*)fn_8050B670, 0, (void*)fn_8050B77C, 0,
+                result = fn_806B0410(mgr->m260, 6, fn_8050B224, 0, fn_8050B670, 0, fn_8050B77C, 0,
                                      0);
             } else {
-                result = fn_806B05B0(mgr->m260, mgr->mC214, (void*)fn_8050B224, 0, (void*)fn_8050B670, 0, 0,
+                result = fn_806B05B0(mgr->m260, mgr->mC214, fn_8050B224, 0, fn_8050B670, 0, 0,
                                      &mgr->mC1, 0);
             }
             done = 1;

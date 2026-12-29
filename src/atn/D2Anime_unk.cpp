@@ -219,7 +219,7 @@ inline void std::vector<float*>::__append_unk(size_type n) {
     }
     __vec_split_unk<float*> buf(&this->mCap);
     AllocSplit_unk(this, buf, n);
-    buf.__append_n_unk(n, (float*)0);
+    buf.__append_n_unk(n, 0);
     __swap_out_resize_unk(buf);
 }
 
@@ -424,7 +424,7 @@ extern "C" int fn_801FFA04(const char* file, int size, D2A_Data* d2a, D2A_Messag
             for (unsigned int j = 0; j < e->mChildren.mCount; j++) {
                 D2A_Common* child = d2a->fn_801EFA38(e->mChildren.mData[j]);
                 e->mChildren.mData[j] = (unsigned int)child;
-                child->fn_801ED910((D2A_Common*)e);
+                child->fn_801ED910(e);
             }
         }
     }

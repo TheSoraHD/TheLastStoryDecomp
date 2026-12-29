@@ -246,8 +246,8 @@ D2A_Texture::~D2A_Texture() {
     mTexture0.fn_800D58A4();
     mTexture1.fn_800D58A4();
     if (mFC != 0) {
-        (&((D2A_Data*)mFC)->m10)->fn_801FE99C(&mTexRect);
-        (&((D2A_Data*)mFC)->m10)->fn_801FE99C(&mTexScale);
+        mFC->m10.fn_801FE99C(&mTexRect);
+        mFC->m10.fn_801FE99C(&mTexScale);
     }
 }
 
@@ -259,8 +259,8 @@ inline void AddTextureAnim_unk(D2A_Layout_unk* layout, D2A_TexAnim_unk& anim) {
 void D2A_Texture::vf0C() {
     fn_801EC784();
     if (mFC != 0) {
-        AddTextureAnim_unk(&((D2A_Data*)mFC)->m10, mTexRect);
-        AddTextureAnim_unk(&((D2A_Data*)mFC)->m10, mTexScale);
+        AddTextureAnim_unk(&mFC->m10, mTexRect);
+        AddTextureAnim_unk(&mFC->m10, mTexScale);
     }
 }
 
@@ -321,7 +321,7 @@ void D2A_Texture::vf18() {
     float scale[4];
     fn_801F9E70(uv, scale);
     Color4f_unk callbackColor(outline.mColor);
-    D2A_Data* owner = (D2A_Data*)mFC;
+    D2A_Data* owner = mFC;
     if (owner->mA4 != 0) {
         typedef void (*DrawCallback_unk)(D2A_Texture*, D2A_DrawColor*, Color4f_unk*);
         if (m0E == 0) {

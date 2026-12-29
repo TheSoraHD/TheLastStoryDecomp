@@ -1120,7 +1120,7 @@ void EffectInst_unk::fn_8022DD1C(EffectSlot_unk* slot, atn::Matrix3x4* view, con
             }
             u += du;
         }
-        fn_80236B84(count, verts, slot->m08, (void*)slot->m0C, &color.r, slot->m10, 1, view, param->m68, scene);
+        fn_80236B84(count, verts, slot->m08, slot->m0C, &color.r, slot->m10, 1, view, param->m68, scene);
         return;
     }
 
@@ -1147,7 +1147,7 @@ void EffectInst_unk::fn_8022DD1C(EffectSlot_unk* slot, atn::Matrix3x4* view, con
     PSMTXMultVec(mtx.m, &verts[1].mPos, &verts[1].mPos);
     PSMTXMultVec(mtx.m, &verts[2].mPos, &verts[2].mPos);
     PSMTXMultVec(mtx.m, &verts[3].mPos, &verts[3].mPos);
-    fn_80236B84(4, verts, slot->m08, (void*)slot->m0C, &color.r, slot->m10, useCenter, view, param->m68, scene);
+    fn_80236B84(4, verts, slot->m08, slot->m0C, &color.r, slot->m10, useCenter, view, param->m68, scene);
 }
 
 // inferred: owner and group of a particle (name invented)

@@ -204,7 +204,7 @@ static int sMipLoaded_unk = 0; // inferred: the mip test textures are loaded
 // inferred: is the texture loaded (inline of the texture class)
 static inline int TexReady_unk(atn::Texture_unk* t) {
     return t->mImage != 0 ||
-           (((atn::Texture*)t)->fn_800D59B8() == 0 && t->m20.fn_80473EFC() == 3);
+           (t->fn_800D59B8() == 0 && t->m20.fn_80473EFC() == 3);
 }
 
 // inferred: float cosine and sine (names invented)
@@ -357,7 +357,7 @@ void fn_8009BB9C(Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx) {
         int j;
         src = desc.p->mTexMtxs.GetData_unk()[i];
         DrawTexGen_unk* gen = desc.p->mTexGens.mData[i];
-        int n = ((DrawShader_unk*)mat->m08)->mOrder.mData[i];
+        int n = mat->m08->mOrder.mData[i];
         DrawTexEntry_unk* tx = ((DrawShader_unk*)mat->m08)->mTextures.mData;
         TexStage_unk* stage = SearchStage_unk(j, mat, &tx[n]);
         UvMtx_unk(uvm, stage->mUv);
@@ -837,7 +837,7 @@ void fn_8009D58C(DrawEntry_unk* entry, DrawNode_unk* node, DrawPart_unk* part, i
         }
         mat = entry->m20->mData[index];
     } else {
-        mat = (Material_unk*)lbl_8087EFE0->fn_800C607C(index);
+        mat = lbl_8087EFE0->fn_800C607C(index);
     }
     if (mat == 0) {
         return;

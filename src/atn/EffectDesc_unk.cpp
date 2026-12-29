@@ -338,8 +338,8 @@ extern "C" void fn_80234CD8() {
                     model->mFlags &= ~0x1000;
                 }
                 *(int*)&model->m1DC = item->m58;
-                ((EffectModelVt_unk*)model)->vf18(atn::RenderManager::instance_);
-                ((EffectModelVt_unk*)model)->vf10(atn::RenderManager::instance_);
+                model->vf18(atn::RenderManager::instance_);
+                model->vf10(atn::RenderManager::instance_);
             }
         }
         atn::RenderManager::instance_->m954 = restore;
@@ -563,7 +563,7 @@ extern "C" void fn_80235BF8() {
     GXSetVtxAttrFmt(0, 9, 1, 4, 0);
     GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
     GXSetVtxAttrFmt(0, 0xE, 1, 4, 0);
-    lbl_8087EEE0->fn_800763C0(0, (atn::Texture_unk*)(&atn::RenderManager::instance_->m74C));
+    lbl_8087EEE0->fn_800763C0(0, (&atn::RenderManager::instance_->m74C));
     float width = (float)lbl_8087EEE0->mWidth;
     float height = (float)lbl_8087EEE0->mHeight;
     // inferred: indirect matrix of the heat haze (scaled by the first colour component)

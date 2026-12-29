@@ -161,9 +161,9 @@ void atn::MemoryManager::fn_80082CAC() {
     this->mSdk[2].mParam1 = 0;
     this->mSdk[2].mParam2 = 0;
 
-    hi = (unsigned char*)((IAllocator*)&this->mMem1)->vf0C(this->mSmall8.GetSize_unk(), 0x20, 0, "SMA1");
+    hi = (unsigned char*)(&this->mMem1)->vf0C(this->mSmall8.GetSize_unk(), 0x20, 0, "SMA1");
     this->mSmall8.Setup_unk(hi);
-    hi = (unsigned char*)((IAllocator*)&this->mMem2)->vf0C(this->mSmall6.GetSize_unk(), 0x20, 0, "SMA2");
+    hi = (unsigned char*)(&this->mMem2)->vf0C(this->mSmall6.GetSize_unk(), 0x20, 0, "SMA2");
     this->mSmall6.Setup_unk(hi);
 }
 
@@ -171,44 +171,44 @@ void atn::MemoryManager::fn_80082CAC() {
 void* atn::MemoryManager::fn_800832AC(unsigned long size, unsigned long align, int heap) {
     MemoryLock_unk lock(this);
     if (heap == 0xD) {
-        return ((IAllocator*)&this->mOverflow)->vf0C(size, align, heap, "");
+        return this->mOverflow.vf0C(size, align, heap, "");
     }
     if (heap == 0xE) {
-        void* mindows = ((IAllocator*)&this->mMindows)->vf0C(size, align, heap, "");
+        void* mindows = this->mMindows.vf0C(size, align, heap, "");
         return mindows;
     }
     void* p;
     if (this->mMode == 0 && size <= 0x60 && this->mSmall8.m04 != 0) {
-        p = ((IAllocator*)&this->mSmall8)->vf0C(size, align, heap, "");
+        p = this->mSmall8.vf0C(size, align, heap, "");
         if (p != 0) {
             return p;
         }
         if (size <= 0x40 && this->mSmall6.m04 != 0) {
-            p = ((IAllocator*)&this->mSmall6)->vf0C(size, align, heap, "");
+            p = this->mSmall6.vf0C(size, align, heap, "");
             if (p != 0) {
                 return p;
             }
         }
     } else if (this->mMode == 1 && size <= 0x40 && this->mSmall6.m04 != 0) {
-        p = ((IAllocator*)&this->mSmall6)->vf0C(size, align, heap, "");
+        p = this->mSmall6.vf0C(size, align, heap, "");
         if (p != 0) {
             return p;
         }
     }
     if (heap == 9) {
-        p = ((IAllocator*)&this->mMatrix)->vf0C(size, align, heap, "");
+        p = this->mMatrix.vf0C(size, align, heap, "");
     } else if (this->mMode == 0) {
-        p = ((IAllocator*)&this->mMem1)->vf0C(size, align, heap, "");
+        p = this->mMem1.vf0C(size, align, heap, "");
         if (p == 0) {
-            p = ((IAllocator*)&this->mMem2)->vf0C(size, align, heap, "");
+            p = this->mMem2.vf0C(size, align, heap, "");
             if (p == 0) {
-                p = ((IAllocator*)&this->mOverflow)->vf0C(size, align, heap, "");
+                p = this->mOverflow.vf0C(size, align, heap, "");
             }
         }
     } else {
-        p = ((IAllocator*)&this->mMem2)->vf0C(size, align, heap, "");
+        p = this->mMem2.vf0C(size, align, heap, "");
         if (p == 0) {
-            p = ((IAllocator*)&this->mOverflow)->vf0C(size, align, heap, "");
+            p = this->mOverflow.vf0C(size, align, heap, "");
         }
     }
     return p;
@@ -280,15 +280,15 @@ void* atn::MemoryManager::fn_800838B8(unsigned long size, unsigned long align, M
     MemoryLock_unk lock(this);
     void* p;
     if (heap == 9) {
-        p = ((IAllocator*)&this->mMatrix)->vf0C(size, align, heap, name);
+        p = this->mMatrix.vf0C(size, align, heap, name);
     } else {
-        p = ((IAllocator*)&this->mMem1)->vf0C(size, align, heap, name);
+        p = this->mMem1.vf0C(size, align, heap, name);
     }
     if (p == 0) {
         if (this->mOverflow.fn_80084FA0() != 0) {
-            p = ((IAllocator*)&this->mOverflow)->vf0C(size, align, heap, name);
+            p = this->mOverflow.vf0C(size, align, heap, name);
         } else {
-            p = ((IAllocator*)&this->mMem2)->vf0C(size, align, heap, name);
+            p = this->mMem2.vf0C(size, align, heap, name);
         }
     }
     return p;
@@ -300,9 +300,9 @@ void* atn::MemoryManager::AllocFromMem2(unsigned long size, unsigned long align,
     void* p;
     {
         MemoryLock_unk lock(this);
-        p = ((IAllocator*)&mMem2)->vf0C(size, align, heap, name);
+        p = mMem2.vf0C(size, align, heap, name);
         if (p == 0) {
-            p = ((IAllocator*)&mOverflow)->vf0C(size, align, heap, name);
+            p = mOverflow.vf0C(size, align, heap, name);
         }
     }
     if (mayFail != 0 && p == 0) {

@@ -12,7 +12,6 @@
 #include <stdlib.h>
 #include "sdk/gxvert.h"
 
-// inferred: ray test against the map (start, end, hit), returns nonzero on hit
 
 // inferred: draws the drops as lines (1) or points (0)
 static int sRainLines = 1;

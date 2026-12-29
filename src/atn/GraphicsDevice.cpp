@@ -409,7 +409,7 @@ void GraphicsDevice_unk::fn_80071AFC() {
 // inferred: selects the texture cache (installs its region callback, or restores the previous one)
 inline void SetTexCache_unk(GraphicsDevice_unk* device, atn::ITextureCacheManager* cache) {
     if (cache != 0) {
-        void* prev = GXSetTexRegionCallback((void*)fn_80076FD4);
+        void* prev = GXSetTexRegionCallback(fn_80076FD4);
         if (device->mTexCache == 0) {
             device->mPrevRegionCallback = prev;
         }
@@ -912,7 +912,7 @@ static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
 
 // inferred: the texture is loaded (same test as GimmickCommon::fn_803EDB0C)
 static inline bool IsTextureReady_unk(atn::Texture_unk* tex) {
-    return tex->mImage != 0 || (((atn::Texture*)tex)->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
+    return tex->mImage != 0 || (tex->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
 }
 
 // inferred: texture coordinate of type 4 for an effect (after the material ones); the callers keep it unsigned

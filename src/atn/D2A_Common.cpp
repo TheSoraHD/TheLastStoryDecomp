@@ -218,7 +218,7 @@ void D2A_Common::fn_801ED928(D2A_DrawRect* rect, D2A_DrawColor* color, D2A_DrawE
 void D2A_Common::vf18() {}
 
 int D2A_Common::fn_801EDC78() {
-    D2A_Data* owner = (D2A_Data*)mFC;
+    D2A_Data* owner = mFC;
     if (owner != 0) {
         float frame = owner->mFrame;
         if (m14 <= frame && frame <= m18) {

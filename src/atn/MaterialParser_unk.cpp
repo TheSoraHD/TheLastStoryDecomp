@@ -218,7 +218,7 @@ extern "C" int fn_8007B078(const char* name) {
 
 // inferred: the texture is usable (as in atn/ModelDraw_unk.cpp)
 static inline bool TexReady_unk(atn::Texture_unk* tex) {
-    return tex->mImage != 0 || (((atn::Texture*)tex)->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
+    return tex->mImage != 0 || (tex->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
 }
 
 void TexStage_unk::fn_8007B100() {
@@ -1410,7 +1410,7 @@ void Material_unk::fn_800816B4(atn::MindowsFolder* parent, const char* name) {
     if (name != 0) {
         sprintf(title, "%s", name);
     } else {
-        sprintf(title, "%s:%08x", (const char*)m08->mDesc->m010, m00);
+        sprintf(title, "%s:%08x", m08->mDesc->m010, m00);
     }
     title[0x1F] = 0;
     atn::MindowsFolder* group = parent->fn_8008937C(title);

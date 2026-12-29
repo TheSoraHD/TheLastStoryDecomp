@@ -5059,7 +5059,6 @@ extern "C" inline void fn_804E80C8(PPHalfVec_unk* dst, const atn::Vector3* v) {
 inline atn::Vector3* CharaTask::fn_804E81C4() {
     return &this->mFA4;
 }
-// inferred: copy of an entry of the character list (weak copy, as fn_804D8078)
 
 #include "game/DamageCalc_unk.h"
 static inline int IsSameTeam_unk(PPPlayer_unk* player, PPPlayer_unk* leader);

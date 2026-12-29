@@ -364,7 +364,7 @@ void ModelInstance::fn_8009F4AC(ModelBase* model) {
         }
         nodes[i] = *src;
     }
-    model->fn_80091684(atn::RenderManager::instance_->mCamera.mView.m, (const int*)model->mLods[model->mMtx.m48].m10.mData);
+    model->fn_80091684(atn::RenderManager::instance_->mCamera.mView.m, model->mLods[model->mMtx.m48].m10.mData);
     if (model == &mData->mModel && m7C != 0) {
         model->GetModel_unk()->fn_800954DC(m7C, m74, m70);
     }

@@ -47,7 +47,7 @@ void atn::Texture_unk::fn_800D594C(const char* path) {
 
 // inferred: nonzero while loading; initialises the GX texture once loaded
 int atn::Texture::fn_800D59B8() {
-    atn::Texture_unk* tex = (atn::Texture_unk*)this;
+    atn::Texture_unk* tex = this;
     if (tex->m20.fn_80473F50() != 0) {
         return 1;
     }

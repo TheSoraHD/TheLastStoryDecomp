@@ -92,7 +92,7 @@ inline Vector3 DrawTransform_unk(const Matrix3x4& m, const Vector3& v) {
 // inferred: texture ready to be used (same test as gmk/AutomaticDoor and game/GimmickCommon)
 inline int DrawTexReady_unk(Texture_unk* tex) {
     return tex->mImage != 0 ||
-           (((atn::Texture*)tex)->fn_800D59B8() == 0 && ((LoadHandle*)&tex->m20)->fn_80473EFC() == 3);
+           (tex->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
 }
 
 inline bool DrawTexValid_unk(Texture_unk* tex) {
@@ -1589,7 +1589,7 @@ void DrawHelper::ComDrawTextureAdd::vf10(RenderManager* view) {
         GXLoadPosMtxImm(view->mCamera.mView.m, 0);
         GXSetCurrentMtx(0);
     }
-    lbl_8087EEE0->fn_800763FC((GXTexObj*)mTex, 0);
+    lbl_8087EEE0->fn_800763FC(mTex, 0);
     switch (m14) {
     case 0:
         GXSetBlendMode(m10 != 0, 4, 5, 0);

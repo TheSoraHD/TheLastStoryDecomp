@@ -43,7 +43,7 @@ static inline const float& MaxRef_unk(const float& a, const float& b) {
 // inferred: the texture is ready (name invented)
 inline bool IsLoaded_unk(Texture_unk& tex) {
     return tex.mImage != 0 ||
-           (tex.fn_800D59B8() == 0 && ((LoadHandle*)&tex.m20)->fn_80473EFC() == 3);
+           (tex.fn_800D59B8() == 0 && tex.m20.fn_80473EFC() == 3);
 }
 
 // inferred: one radial blur pass of src into dst around (cx, cy)

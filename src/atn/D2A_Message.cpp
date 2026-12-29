@@ -70,7 +70,7 @@ void D2A_TextParam_unk::fn_801F25E0(int key, std::basic_string<wchar_t> value, i
 
 D2A_Message::~D2A_Message() {
     if (mFC != 0) {
-        (&((D2A_Data*)mFC)->m10)->fn_801FEA9C(&mText);
+        mFC->m10.fn_801FEA9C(&mText);
     }
 }
 
@@ -82,7 +82,7 @@ inline void AddMessage_unk(D2A_Layout_unk* layout, D2A_Message* message) {
 
 void D2A_Message::vf0C() {
     fn_801EC784();
-    D2A_Data* owner = (D2A_Data*)mFC;
+    D2A_Data* owner = mFC;
     if (owner != 0) {
         AddMessage_unk(&owner->m10, this);
     }
@@ -154,7 +154,7 @@ void D2A_Message::vf18() {
     outlineColor.g = outline.g;
     outlineColor.b = outline.b;
     outlineColor.a = outline.a;
-    D2A_Data* owner = (D2A_Data*)mFC;
+    D2A_Data* owner = mFC;
     if (owner->m9C != 0) {
         if (m0E == 0) {
             owner->m9C(this, &color, 0);

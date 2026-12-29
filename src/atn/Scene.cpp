@@ -121,7 +121,7 @@ int Scene::fn_800C2108() {
         fn_800C2274();
     }
     bool loaded = mWhite.mImage != 0 || (mWhite.fn_800D59B8() == 0 &&
-                                         ((LoadHandle*)&mWhite.m20)->fn_80473EFC() == 3);
+                                         mWhite.m20.fn_80473EFC() == 3);
     if (!loaded) {
         mWhite.fn_800D5908("common/sys_white.texture");
     }

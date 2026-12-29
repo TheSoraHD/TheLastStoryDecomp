@@ -13,7 +13,6 @@
 #include "sdk/gxvert.h"
 
 
-// inferred: collision manager (atn/ColliBaseFunc_unk.cpp): lists of the shapes
 
 // inferred: debug drawing (atn::DrawHelper, lbl_8087EEB0)
 // inferred: queue the drawing of a collision object/tree (DrawHelper::ComDrawColliObject/Tree)

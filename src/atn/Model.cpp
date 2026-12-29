@@ -1656,7 +1656,6 @@ inline void PushBone_unk(Model* model, PBoneInterface* bone) {
 
 } // namespace atn
 
-// inferred: out[i] = root * b[i] * a[i]
 
 // inferred: quicksort of the engine for the node lists (selection sort up to 20 elements, pivot from the
 // median of two positions moved by a rotating offset and the last element); names invented

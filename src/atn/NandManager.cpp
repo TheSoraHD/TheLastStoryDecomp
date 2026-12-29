@@ -619,7 +619,7 @@ void NandManager::fn_800A4244() {
         SetPaneValue_unk(&mIcon->mData.m10, "ofsX", 5.0f);
         SetPaneValue_unk(&mIcon->mData.m10, "ofsY", -10.0f);
     }
-    D2A_TextParam_unk* pane = (D2A_TextParam_unk*)mIcon->mData.m10.fn_801FEC74("string0011");
+    D2A_TextParam_unk* pane = mIcon->mData.m10.fn_801FEC74("string0011");
     if (pane != 0) {
         D2A_Task* icon = mIcon;
         D2A_DrawRect rect = icon->fn_801F4E8C(fn_800DC6B4("message_0011"));

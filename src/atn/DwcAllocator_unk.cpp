@@ -6,14 +6,13 @@
 #include "atn/MemoryManager.h"
 #include "atn/Memory.h"
 
-// inferred: network manager (its mutex: lock 0x80509A88, unlock 0x80509A90)
 
 IAllocator* lbl_8087F878;
 
 extern "C" void fn_8050D3E8() {
     atn::MemoryManager* mgr = atn::MemoryManager::Instance();
     mgr->mUseMutex = 1;
-    lbl_8087F878 = (IAllocator*)new ((MemoryTag)5, "", "", 0) atn::DLAllocator;
+    lbl_8087F878 = new ((MemoryTag)5, "", "", 0) atn::DLAllocator;
     void* base = atn::MemoryManager::Instance()->AllocFromMem2(0x100000, 0x20, (MemoryTag)5, "", "", 0, 0);
     ((atn::DLAllocator*)lbl_8087F878)->fn_80084EE8(base, 0x100000, "DwcAllocator");
 }
