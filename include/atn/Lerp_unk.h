@@ -10,12 +10,6 @@
 // In their own header: adding them to math/Vec.h or atn/Color.h renumbers the @N labels of every unit.
 namespace atn {
 
-inline Color operator-(const Color& a, const Color& b) {
-    return Color(a.r - b.r, a.g - b.g, a.b - b.b, a.a - b.a);
-}
-inline Color operator+(const Color& a, const Color& b) {
-    return Color(a.r + b.r, a.g + b.g, a.b + b.b, a.a + b.a);
-}
 inline Color operator*(const Color& a, float s) {
     return Color(a.r * s, a.g * s, a.b * s, a.a * s);
 }

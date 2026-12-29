@@ -39,6 +39,10 @@ struct Color {
         unsigned int ua = ColorToU8_unk(a);
         return (ua << 24) | (ur << 16) | (ug << 8) | ub;
     }
+    // inferred: members, while operator* is free (weak copy 0x8047CF48 of Event/Manager): only so do the
+    // blends of MapTask::fn_804A0F80 give the registers of the original
+    Color operator-(const Color& o) const { return Color(r - o.r, g - o.g, b - o.b, a - o.a); }
+    Color operator+(const Color& o) const { return Color(r + o.r, g + o.g, b + o.b, a + o.a); }
     float r, g, b, a;
 };
 

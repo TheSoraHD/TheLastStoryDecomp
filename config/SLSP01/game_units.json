@@ -2823,7 +2823,7 @@
   "classes": [
    "MapTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/MarketTask.cpp",
