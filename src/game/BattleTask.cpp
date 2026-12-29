@@ -82,17 +82,13 @@
 #include <math.h>
 #include "game/WeakAccessors_unk.h"
 #include "game/BattleEfp_unk.h"
+#include "game/ModelCallbacks_unk.h"
 
 BattleTask* lbl_8087F048; // .sbss of this unit
 #include "db/HateParam_unk.h" // fn_80210220: row of the hate parameters
 extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
 extern "C" const char* fn_800EFE3C(int id);   // inferred: sound of row `id`
 
-// inferred: node callback of a model (as game/CharaTask.cpp: the functor manager uses the default allocator of
-// boost::function3, std::allocator<function_base>)
-typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
-                        std::allocator<boost::function_base> >
-    NodeCallback_unk;
 // inferred: sets the node callback of a model (weak copy 0x800F29D0 of an inline of atn::Model that the
 // other files call by this name; ModelBase::mB8 is declared with another signature)
 // inferred: sets the node callback of a model (ModelBase::mB8 is declared as boost::function<void()> in

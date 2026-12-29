@@ -30,6 +30,7 @@
 #include "game/CharaFlags_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "game/ModelCallbacks_unk.h"
 
 // inferred: event flags counted by fn_8031FE4C (lbl_80749898) and route places of the retreat
 // (lbl_807498A4)
@@ -62,11 +63,6 @@ Em401_01_WhiteLeoPard::Em401_01_WhiteLeoPard(atn::Task* parent, const EnemyInfo_
 Em401_01_WhiteLeoPard::~Em401_01_WhiteLeoPard() {}
 
 
-// inferred: node callbacks of the model (as in game/Em403WarLion.cpp)
-typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
-                        std::allocator<boost::function_base> >
-    NodeCallback_unk;
-extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 // inferred: sets the second node pose callback of a model (also called by game/Em403WarLion.cpp); weak copy, emitted after vf0C
 extern "C" inline void fn_8031F2A4(atn::Model* model, boost::function<void(atn::MotionBuffer*, int)> callback) {
     model->m35C = callback;

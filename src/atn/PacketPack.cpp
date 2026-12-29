@@ -11,6 +11,7 @@
 #include "atn/SoundRef.h"
 #include "atn/Pad_unk.h"
 #include "game/BattleEfp_unk.h"
+#include "atn/Se_unk.h"
 
 // inferred: reallocation of the push_back of the listeners of the characters (constructor of MP::Manager2). Declared before
 // MP/Manager2.h and defined at the end of the file: the "Memory allocation failure" literal of the listeners (0x80791748) is then
@@ -4451,7 +4452,6 @@ bool PPManager2_unk::fn_804DE560(int* count, bool* found) {
     return all;
 }
 
-extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group
 // inferred: effects of the game (fn_804DE884)
 // inferred: start of the game: the GameTask of the mode and stage (options lbl_807C8B10, the three digits of m598
 // in the local flags 0xFC-0xFE), the results cleared, the computer players of m9984/m998C in free slots, the

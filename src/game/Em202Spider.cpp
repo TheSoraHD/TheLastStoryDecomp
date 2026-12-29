@@ -37,6 +37,7 @@
 #include "game/EnemySteps_unk.h"
 #include "game/CharaFlags_unk.h"
 #include "game/SpecialEnemyBase.h"
+#include "atn/Se_unk.h"
 
 // inferred: sounds of the spider
 static const char* const sSe_unk[3] = {"SE_EM202_008", "SE_EM202_002", "SE_DG001_014"};
@@ -477,7 +478,6 @@ void Em202Spider::vf7C(int arg) {
 
 // inferred: result of a ray test (0x50 bytes, as in game/Em208Queen.cpp)
 // inferred: nonzero when the sound group is loaded (game/Se_unk.cpp declares it with an int; same C symbol)
-extern "C" int fn_800C3118(const char* group);
 
 // inferred: dash attack in front; the position and the front vector come by value (names invented)
 inline void Em202Spider::Dash_unk(const atn::Vector3& rot, atn::Vector3 pos, atn::Vector3 fwd) {

@@ -53,8 +53,8 @@
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 // inferred: segment against sphere test (fn_80050A1C <= radius^2; radius at 0xC, 0x80051B98)
 // inferred: zero vector
-extern "C" int fn_800C3118(const char* group); // inferred: nonzero when the sound group is loaded
 #include "math/Color4f_unk.h"
+#include "atn/Se_unk.h"
 // inferred: effect `efp` on the model (shared with gmk/FlamingArrow, Em315Coffin and the Quark enemies)
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
                             const atn::Vector3& rot, int a5, int a6, int a7, float scale);

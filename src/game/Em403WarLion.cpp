@@ -38,6 +38,7 @@
 #include "game/FieldHelpers_unk.h"
 #include "game/EnemySteps_unk.h"
 #include "game/WeakAccessors_unk.h"
+#include "game/ModelCallbacks_unk.h"
 
 // inferred: circuit of the war lion around the arena: place id and two flags (names invented)
 struct WarLionPlace_unk {
@@ -87,13 +88,7 @@ Em403WarLion::Em403WarLion(atn::Task* parent, void* data)
 
 Em403WarLion::~Em403WarLion() {}
 
-// inferred: node callbacks of the model (as in game/CharaTask.cpp and game/CharaFaceControl.cpp)
-typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
-                        std::allocator<boost::function_base> >
-    NodeCallback_unk;
-extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 // inferred: sets the node pose callback (game/Em401_01_WhiteLeoPard.cpp, not decompiled)
-extern "C" void fn_8031F2A4(atn::Model* model, boost::function<void(atn::MotionBuffer*, int)> callback);
 
 int Em403WarLion::vf0C() {
     int result = 1;

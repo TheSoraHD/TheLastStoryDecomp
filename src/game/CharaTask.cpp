@@ -115,6 +115,7 @@
 #include <string.h>
 #include <math.h>
 #include "game/WeakAccessors_unk.h"
+#include "game/ModelCallbacks_unk.h"
 // inferred: squared distance from a point to a segment; the closest point goes to `out` if given
 // (0x80050A1C)
 
@@ -408,12 +409,6 @@ inline void CreateCamera_unk(atn::Model* model) {
 
 extern "C" int fn_802180A8(const char* name); // inferred: motion name to id
 extern "C" int fn_8020EE8C(const char* name); // inferred: equipment slot by name
-// inferred: node callback of a model (the functor manager of the original uses the default allocator of
-// boost::function3, std::allocator<function_base>)
-typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
-                        std::allocator<boost::function_base> >
-    NodeCallback_unk;
-extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
 
 extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);

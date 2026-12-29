@@ -34,14 +34,9 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/CharaFlags_unk.h"
+#include "game/ModelCallbacks_unk.h"
 
-// inferred: node callbacks of the model (as in game/Em403WarLion.cpp)
-typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
-                        std::allocator<boost::function_base> >
-    NodeCallback_unk;
-extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 
-extern "C" void fn_8031F2A4(atn::Model* model, boost::function<void(atn::MotionBuffer*, int)> callback);
 
 
 

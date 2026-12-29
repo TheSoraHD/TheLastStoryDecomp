@@ -38,6 +38,7 @@
 #include <math.h>
 #include "game/StartMotion_unk.h"
 #include "game/WeakAccessors_unk.h"
+#include "game/ModelCallbacks_unk.h"
 
 // inferred: nodes of the hit spheres (vf50, vf54)
 static const char* const sSphereNodes_unk[3] = {"head", "waist", "spine"};
@@ -93,11 +94,6 @@ inline void LastCocoonQuadruped::SetMode_unk(int mode) {
     fn_8016E970(3);
 }
 
-// inferred: node callbacks of the model (as in game/CharaTask.cpp and game/Em403WarLion.cpp)
-typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
-                        std::allocator<boost::function_base> >
-    NodeCallback_unk;
-extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 
 LastCocoonQuadruped::LastCocoonQuadruped(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14CC(0),

@@ -8,9 +8,9 @@
 #include "MP/Manager2.h"
 #include "game/DamageCalc_unk.h"
 #include <stdlib.h>
+#include "game/SpecialEnemyBase.h"
 
 
-extern "C" EnemyTask* fn_805A5374(atn::Task* parent, EnemyInfo_unk* info); // inferred: multiplayer enemy
 extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index); // inferred: creates a gimmick
 namespace MP {
 }

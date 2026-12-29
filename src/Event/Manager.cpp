@@ -10,6 +10,7 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include "game/WeakAccessors_unk.h"
+#include "atn/Se_unk.h"
 
 namespace std {
 // codegen: resize of the points of a curve (weak copy 0x8048A584, called by EffectLists_unk::Set_unk): the pieces of
@@ -338,7 +339,6 @@ extern "C" void fn_8054E574();               // inferred: creates the action pro
 extern "C" void fn_8054F380();               // inferred: deletes the action processors (Event/ActionActorBehavior.cpp)
 extern "C" void fn_800D94F8(atn::Task* parent); // inferred: creates the screen capture fade
 extern "C" std::string fn_800DC980(const char* format, ...); // inferred: formatted string
-extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group (atn/Se_unk.cpp)
 extern "C" Event::Manager* fn_8000DB1C();        // inferred: returns lbl_8087F540
 // inferred: .sbss of the unit (0x8087F540-0x8087F550): the manager and the instances of the two
 // sequence roots created by it

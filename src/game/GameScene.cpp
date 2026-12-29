@@ -45,6 +45,7 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/FilePath_unk.h"
+#include "atn/Se_unk.h"
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
@@ -62,8 +63,6 @@ std::string lexical_cast<std::string, int>(const int&); // inferred: specialised
 } // namespace boost
 extern "C" GameEventScript* fn_80393610(atn::Task* parent, const char* path, int area, int map); // inferred: event script
 extern "C" int fn_803CE160(int area, int map, int sub); // inferred: the map uses the town BGM groups
-extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group
-extern "C" int fn_800C3118(const char* group); // inferred: the sound group is loaded
 extern "C" void fn_800C317C();
 extern "C" void fn_800C31EC();
 extern "C" void fn_803EC374(atn::Task* parent, gs::Gimmick* gimmick); // inferred: creates a gimmick of the scene

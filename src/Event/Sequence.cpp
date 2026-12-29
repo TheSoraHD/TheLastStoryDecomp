@@ -5,6 +5,7 @@
 #include "std/wchar_unk.h"
 #include "std/stdio_unk.h"
 #include <stdlib.h>
+#include "atn/Se_unk.h"
 
 namespace Event {
 struct Actor;
@@ -184,7 +185,6 @@ inline void __vec_event_buf_unk<Event::Path>::__push_front_loop_unk(Event::Path*
 #include "std/string_substr.h"
 
 
-extern "C" void fn_800C3094(const char* name);   // inferred: loads a message group
 extern "C" void fn_800C3124(const char* name);   // inferred: releases a message group
 extern "C" int fn_800C310C(const char* name);    // inferred: nonzero while the message group loads
 // inferred: layout pane by name and value by name hash (atn::D2A_Layout_unk)
