@@ -8,7 +8,6 @@
 #include "atn/RenderManager.h"
 #include "game/GameSceneFind_unk.h"
 
-extern "C" GameTask* lbl_8087F430;
 #include "game/U16Table_unk.h"
 #include "gmk/GimmickMath_unk.h"
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager

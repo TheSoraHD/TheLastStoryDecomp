@@ -26,8 +26,6 @@
 #include "sdk/mtx.h"
 #include "atn/Pad_unk.h"
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 // inferred: the session is in mode 0 or 1, and there is a session in one of them (as in game/CharaStatus.cpp;
 // names invented)
 static inline bool IsArenaMode_unk(const MP::Manager2* arena) {
@@ -48,19 +46,13 @@ static inline bool IsInArena_unk() {
     return IsInArena1_unk();
 }
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct Pad_unk;
 #include "game/TacView.h"
-extern "C" TacView* lbl_8087F9F8; // inferred: the tactical view
-extern "C" GameTask* lbl_8087F430;
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" double sqrt(double x);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" unsigned long strlen(const char* s);
 extern "C" int rand();
 #include "game/VoiceEntry_unk.h"
 
-struct ColliManager_unk;
 
 
 // inferred: name invented (as in game/CharaTask.cpp)

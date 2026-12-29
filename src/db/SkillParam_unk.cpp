@@ -4,10 +4,8 @@
 #include "atn/Memory.h"
 #include "db/ParseUtil_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" int atoi(const char* s);
-extern "C" unsigned long wcslen(const wchar_t* s);
 
 
 #include "db/SkillParam_unk.h"

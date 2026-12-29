@@ -20,52 +20,10 @@ typedef __vec_event_buf_unk<Event::Actor> __actor_buf_unk;
 typedef __vec_event_grow_unk<Event::Path> __path_grow_unk;
 typedef __vec_event_grow_unk<Event::Actor> __actor_grow_unk;
 }
-#include "Event/PathCubic.h"
+#include "Event/PathVectors_unk.h"
 
 namespace std {
-// codegen: copy of the vectors of Event::PathSpline_unk (0x805437E4): the count goes through an inline function,
-// as distance() of MSL (it gets its register after the new storage). Declared before Event/PathSpline.h, whose
-// implicit copy constructor uses them. Names invented.
-template <class T>
-unsigned int __copy_count_unk(const T* first, const T* last) { return last - first; }
-template <class T>
-const T* __copy_begin_unk(const vector<T>& v) { return v.mData; }
-template <class T>
-const T* __copy_end_unk(const vector<T>& v) { return v.mData + v.mSize; }
-// codegen: count of a range as a signed difference (distance() of MSL): in the move of vector<Event::Path> (0x805455CC)
-// the counts take their registers behind the ends of the ranges
-template <class T>
-int __copy_dist_unk(const T* first, const T* last) { return last - first; }
-template <>
-inline void vector<Event::PathCubic_unk>::__init_unk(const Event::PathCubic_unk* first, const Event::PathCubic_unk* last) {
-    size_type n = __copy_dist_unk(first, last);
-    if (n != 0) {
-        __check_length_unk(n);
-        // codegen: stored through a reference: the storage takes its register in front of the constants of the loop
-        vector<Event::PathCubic_unk>& self = *this;
-        self.mData = __vec_alloc_sel_unk<Event::PathCubic_unk>::alloc(n);
-        self.mCap = n;
-        __construct_at_end_unk(first, last);
-    }
-}
-// codegen: the sum goes through an inline function (0x80545B44: the size in r3 and the count in r0)
-inline unsigned int __add_size_unk(unsigned int a, unsigned int b) { return a + b; }
-template <>
-inline void vector<float>::__construct_at_end_unk(const float*& first, const float* const& last) {
-    memmove(this->mData + this->mSize, first, (last - first) * sizeof(float));
-    this->mSize = __add_size_unk(this->mSize, __dist_unk(first, last));
-}
-template <>
-inline void vector<float>::__init_unk(const float* first, const float* last) {
-    size_type n = __copy_dist_unk(first, last);
-    if (n != 0) {
-        __check_length_unk(n);
-        vector<float>& self = *this;
-        self.mData = __vec_alloc_sel_unk<float>::alloc(n);
-        self.mCap = n;
-        __construct_at_end_unk(first, last);
-    }
-}
+// codegen: copy of the vectors of Event::PathSpline_unk (0x805437E4), with the ranges of Event/CopyRange_unk.h
 template <>
 inline vector<float>::vector(const vector<float>& x) {
     RELEASE_ASSERT10_UNK;
@@ -88,7 +46,7 @@ inline vector<int>::vector(const vector<int>& x) {
     }
 }
 } // namespace std
-#include "Event/Path.h"
+#include "Event/PathPointAlloc_unk.h"
 namespace std {
 // codegen: copy of vector<PathPoint_unk> as in Event/Path.cpp: the size in bytes and the new storage share one variable
 // and __allocate only checks it (r17 at 0x8054577C, behind the constants of the loop)
@@ -96,19 +54,6 @@ template <class T>
 unsigned int __copy_count2_unk(const T* first, const T* last) {
     unsigned int n = last - first;
     return n;
-}
-template <>
-inline Event::PathPoint_unk* vector<Event::PathPoint_unk>::__allocate(size_type n) {
-    if (n == 0) {
-        __msl_error("Memory allocation failure");
-    }
-    return (Event::PathPoint_unk*)n;
-}
-template <class T>
-inline T* __copy_alloc_unk(unsigned int n) {
-    n = n * sizeof(T);
-    n = (unsigned int)::operator new(n);
-    return vector<T>::__allocate(n);
 }
 template <>
 inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& x) {
@@ -235,14 +180,8 @@ inline void __vec_event_buf_unk<Event::Path>::__push_front_loop_unk(Event::Path*
 // copies dropped by the linker)
 #include "std/string_substr.h"
 
-extern "C" GameTask* lbl_8087F430; // inferred: the field
-
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" int atoi(const char* s);
 
-extern "C" PlayerManager* lbl_8087F8A0;         // inferred: the party manager
-extern "C" GameConfig_unk* lbl_8087F0A8;        // inferred: game settings
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" void fn_800C3094(const char* name);   // inferred: loads a message group
 extern "C" void fn_800C3124(const char* name);   // inferred: releases a message group
@@ -254,10 +193,8 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" wchar_t* fn_800DC3C8(wchar_t* s, const wchar_t* delim, wchar_t** context); // inferred: wcstok
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
 
 namespace std {
@@ -306,7 +243,7 @@ inline void __destroy_entries_unk(__entry_unk* first, unsigned int n) {
 // codegen: the start index in an enum: the first entry in r20 (0x80542EF0) and the buffer in r15 (0x80542ECC)
 inline void __destroy_front_entries_unk(__entry_unk* data, unsigned int start, unsigned int n) {
     __entry_index_unk index = (__entry_index_unk)start;
-    __destroy_entries_unk(__entry_advance_unk(data, (unsigned int)index), n);
+    __destroy_entries_unk(__entry_advance_unk(data, index), n);
 }
 template <>
 inline void __vec_split_unk<__entry_unk>::__destroy_front_unk() {

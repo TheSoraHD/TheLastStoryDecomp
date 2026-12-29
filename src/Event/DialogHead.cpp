@@ -18,21 +18,15 @@
 
 // Everything below is inferred from Event::DialogHead (0x802251F8..0x802280B4); names are invented.
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: weak getter of lbl_8087F0A8
 static inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
 // inferred: graphics device (lbl_8087EEE0, atn/GraphicsDevice.cpp)
-namespace atn {
-struct GraphicsDevice_unk;
-}
 extern "C" std::string fn_800DC980(const char* format, ...); // inferred: formatted string
 extern "C" int fn_802180A8(const char* name);                // inferred: motion id from its name
 extern "C" int rand();
-extern "C" char* strstr(const char* s, const char* find);
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" void* memset(void* dst, int c, unsigned long n);
 
 // inferred: frames per second of the fade in (the only .sdata value of the file)
 float lbl_8087DBB0 = 30.0f;

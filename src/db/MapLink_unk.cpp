@@ -9,10 +9,6 @@ extern "C" char* strchr(const char* s, int c);
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
 
 // inferred: splits a map id into its kind and two numbers (db/MapIdTable_unk.cpp)
 extern "C" bool fn_80216AFC(const char* id, int* type, int* map, int* point);

@@ -10,8 +10,6 @@
 #include "gmk/GimmickMath_unk.h"
 #include "sdk/mtx.h"
 
-extern "C" GameTask* lbl_8087F430;
-
 // inferred: interaction spots of the scene (GameScene::mC4) and their connections (mCC); inline members
 // of GameScene declared in game/GameScene.h (names invented)
 inline gs::InteractionPoint* GameScene::FindSpot_unk(int id) {

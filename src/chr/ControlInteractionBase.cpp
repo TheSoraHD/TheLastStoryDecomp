@@ -12,13 +12,6 @@ extern "C" int rand();
 extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);
 
 
-class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-
-// inferred: field object (lbl_8087F430) and its counters (same calls as in gmk/AttractHatePoint.cpp)
-class GameTask;
-extern "C" GameTask* lbl_8087F430;
-
 // codegen: flag test through an accessor (the flag word is loaded again before it is changed);
 // name invented (same as in gmk/ReinforcePoint.cpp)
 static inline bool HasCharaFlag_unk(const CharaTask* chara, unsigned int flag) {

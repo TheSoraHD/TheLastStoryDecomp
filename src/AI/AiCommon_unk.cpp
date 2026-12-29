@@ -18,15 +18,11 @@
 
 extern "C" int rand();
 extern "C" int fn_802180A8(const char* name);        // inferred: motion id from its name
-extern "C" atn::Vector3 lbl_807C7030;                // inferred: zero vector
 
 // inferred: current character and its link with 16 known characters (set by AI/AiUtil_unk)
 extern "C" CharaTask* lbl_8087EE60;
 extern "C" TeamAI_unk* lbl_8087EE64;
 extern "C" int fn_80018C80(void* ai, CharaTask* chara, int arg4, int arg5, float range, float min, float max);
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" GameTask* lbl_8087F430;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" int fn_8003F440(CharaTask* chara, CharaStatusPair_unk* skill);
 
 // inferred: moves the characters of a list of 16 to the front (names invented)
@@ -594,8 +590,6 @@ extern "C" int fn_8001BF4C(CharaTask* chara) {
 extern "C" int fn_8001BF58(CharaTask* chara) {
     return lbl_8087EE68->fn_80018BAC(chara);
 }
-
-extern "C" SkillEffectManager* lbl_8087F9E8;
 
 extern "C" int fn_8001BF64(CharaTask* chara) {
     int count = 0;

@@ -8,18 +8,11 @@
 #include "game/BattleTask.h"
 #include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" void* memset(void* dst, int c, unsigned long n);
 
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "game/PlayerTask.h"
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-// inferred: bullets
-class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
 
 namespace gmk {
 

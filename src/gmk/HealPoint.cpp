@@ -9,8 +9,6 @@
 #include <boost/function.hpp>
 #include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int atoi(const char* s);
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager

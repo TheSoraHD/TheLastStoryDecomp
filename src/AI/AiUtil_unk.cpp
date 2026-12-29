@@ -3,8 +3,6 @@
 #include "game/CharaTask.h"
 #include "game/TeamAIManager.h"
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
 // inferred: current character and its link, set by game/AiTarget and read by AI/AiCommon_unk
 extern "C" {
 CharaTask* lbl_8087EE60;

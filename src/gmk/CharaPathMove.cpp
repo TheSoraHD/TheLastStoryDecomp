@@ -24,14 +24,9 @@ inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
 }
 } // namespace std
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int rand();
 extern "C" void fn_8032AF90(gmk::PathData_unk* path, std::vector<atn::Vector3>* points); // inferred: builds the path
 #include "std/vector_vec3_unk.h"
-// inferred: debug drawing
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: clear of a vector of trivially destructible elements (MSL erases the range; name
 // invented)
@@ -187,7 +182,7 @@ inline GmkChara* CreateChara_unk(atn::Task* parent, const std::string& path) {
     return 0;
 }
 
-// The original goes over the inline budget (docs/inlining.md; here with the empty asserts of fn_8043E07C): the path reset, the
+// The original goes over the inline budget (docs/inlining.md): the path reset, the
 // clears, the CSV constructor (fn_803EFCA8), the string/vector members (fn_8003E4A4,
 // fn_8020A780, fn_801207D4, push_back 0x8032AC1C, fn_8004212C, fn_800E0AA8), the character creation
 // (0x8043E134) and push_back (0x8043E1F0) are all called out of line, as here.

@@ -14,10 +14,6 @@
 #include "atn/ColliBase.h"
 
 extern "C" int rand();
-extern "C" HitInfo_unk* fn_80219E6C(int id);           // inferred: bullet/skill data by id
-
-class GameTask;
-extern "C" GameTask* lbl_8087F430;
 
 // inferred: arena mode object (lbl_8087F610)
 namespace MP {
@@ -26,11 +22,8 @@ struct Manager2; // MP/Manager2.h
 extern "C" MP::Manager2* lbl_8087F610;
 
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
-struct ColliManager_unk;
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 
 // inferred: moves a destination out of the walls (chr/ControlCharge.cpp)

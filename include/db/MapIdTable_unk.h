@@ -32,4 +32,6 @@ struct MapId_unk {
 // inferred: map by kind and numbers (kind 4 is searched as 3; db/MapIdTable_unk.cpp)
 extern "C" MapId_unk* fn_8021771C(int type, int map, int point);
 
+extern "C" void fn_80216CD0();
+
 #endif

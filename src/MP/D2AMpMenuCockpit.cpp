@@ -41,7 +41,6 @@ struct MpChara_unk {
     unsigned char m04[0xB0 - 0x04];
     atn::Model mModel; // 0xB0: inferred: model (its node matrices at 0xEC)
 };
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 
 // inferred: information of the player `i` of the network manager (lbl_8087F628; name invented)
 inline atn::net::NetPlayerInfo_unk* GetInfo_unk(atn::net::Manager* mgr, int i) {
@@ -49,7 +48,6 @@ inline atn::net::NetPlayerInfo_unk* GetInfo_unk(atn::net::Manager* mgr, int i) {
 }
 
 
-extern "C" GameUI* lbl_8087F490;
 
 namespace MP {
 

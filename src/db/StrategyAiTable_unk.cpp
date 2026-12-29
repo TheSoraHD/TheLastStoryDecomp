@@ -5,12 +5,7 @@
 #include "db/StrategyAiTable_unk.h"
 
 extern "C" int atoi(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
 
 
 static const char sFileNameStr[] = "/boot/strategy_ai_table.csv";

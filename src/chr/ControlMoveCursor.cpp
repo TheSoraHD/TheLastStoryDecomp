@@ -38,10 +38,7 @@ static inline atn::Vector3 GetDir_unk(const atn::Camera& camera) {
     return (camera.mTarget - camera.mPos).GetNormalize();
 }
 
-// inferred: the field task (lbl_8087F430)
-extern "C" GameTask* lbl_8087F430;
 
-struct ColliManager_unk;
 atn::Vector3 fn_8017C9AC(CharaTask* chara); // inferred: position of the character's eyes
 
 namespace chr {

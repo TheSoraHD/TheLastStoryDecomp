@@ -14,12 +14,7 @@
 #include "game/GameSaveData.h"
 #include "atn/Util_unk.h"
 
-extern "C" int atoi(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" unsigned long wcslen(const wchar_t* s);
-extern "C" int rand();
 
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text (shared by the text tables)
 
 
 namespace MP {

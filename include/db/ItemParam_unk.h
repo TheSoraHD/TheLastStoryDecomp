@@ -40,4 +40,9 @@ extern "C" int fn_802114D8();                         // inferred: number of ent
 extern "C" ItemParamEntry_unk* fn_802114E0(int index); // inferred: entry by index
 extern "C" ItemParamEntry_unk* fn_80211480(int code);  // inferred: entry of an item code
 
+extern "C" void fn_80210ACC();
+extern "C" int fn_8021150C(int id);
+extern "C" const wchar_t* fn_80211770(int id, int slot);
+extern "C" void fn_80212790();
+
 #endif

@@ -5,13 +5,9 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" unsigned long strlen(const char* s);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: copies a string unless it is the destination itself (name invented)
 static inline void CopyString_unk(char* dst, const char* src) {

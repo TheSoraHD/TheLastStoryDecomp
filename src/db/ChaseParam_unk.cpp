@@ -4,16 +4,8 @@
 #include "game/GameConfig_unk.h"
 #include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 
-// inferred: resource manager (lbl_8087F518): loads a whole file
-namespace atn {
-class Loader;
-}
 
-// inferred: chase parameters of the global object lbl_8087F0A8 (only the members set here;
-// names from the CSV keys)
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: reads the next field of a row into a parameter (names invented): the address of the parameter is loaded
 // before the calls, as an argument

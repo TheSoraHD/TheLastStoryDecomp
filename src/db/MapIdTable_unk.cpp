@@ -5,29 +5,18 @@
 #include "db/MapIdTable_unk.h"
 #include "atn/Util_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" wchar_t* wcsncpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC3CC(const wchar_t* s); // inferred: wide string to float
 
-// inferred: the font (lbl_8087EEC8) converts UTF-16 text to the game encoding
-namespace atn {
-class Font_unk;
-}
 // codegen: weak getter of the font (a `lwz r3, lbl_8087EEC8; blr` copy in the DOL)
 static inline atn::Font_unk* GetFont_unk() { return lbl_8087EEC8; }
 // inferred: copy / conversion of a text to buf + pos, returning the next position (db/CharaIdTable_unk)
 extern "C" int fn_80208B70(const char** out, const char* src, char* buf, int pos);
 extern "C" int fn_80208A3C(const char** out, const wchar_t* src, char* buf, int pos);
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
 
 
 static const char sFileNameStr[] = "/boot/map_id_table_xx.u16";

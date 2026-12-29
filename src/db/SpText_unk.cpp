@@ -6,17 +6,10 @@
 #include "atn/Util_unk.h"
 
 extern "C" int atoi(const char* s);
-extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" int fn_8006BA30();                                       // inferred: language
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
 
 #include "db/CharaIdTable_unk.h"
-extern "C" CharaIdEntry_unk* fn_80209294(int index);
-extern "C" unsigned int fn_802092F8();
 
 #include "atn/ptr_string_base.h"
 

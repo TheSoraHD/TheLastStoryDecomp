@@ -16,9 +16,7 @@
 #include "atn/D2A_TaskApi_unk.h"
 #include "atn/FileList.h"
 
-extern "C" char* strstr(const char* s, const char* sub);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
 // inferred: reads the poses of a binary file
 extern "C" void fn_8008A00C(atn::SimpleVector<Event::PoseKey_unk>* poses, void* data, int size);
 // inferred: debug text

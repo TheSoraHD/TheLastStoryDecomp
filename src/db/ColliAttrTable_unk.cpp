@@ -3,13 +3,8 @@
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
 
 #include "db/ColliAttrTable_unk.h"
 

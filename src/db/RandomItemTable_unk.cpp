@@ -5,15 +5,10 @@
 #include "gmk/SeTable.h"
 #include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
 
 // inferred: MIN/MAX macros (the clamped value is computed twice)
 #define RI_MAX(a, b) ((a) > (b) ? (a) : (b))

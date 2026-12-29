@@ -15,14 +15,9 @@
 #include "atn/SoundRef.h"
 
 
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-
 #include "db/CharaIdTable_unk.h"
 
 typedef atn::Vector4_unk MpUV_unk; // inferred: texture rectangle
-extern "C" ItemParamEntry_unk* fn_80211480(int id);
-
-extern "C" GameTask* lbl_8087F430;
 
 
 #include "MP/MpPoint_unk.h"

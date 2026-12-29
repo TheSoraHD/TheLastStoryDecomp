@@ -6,19 +6,14 @@
 #include "atn/SoundRef.h"
 #include "game/GameTask.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int rand();
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
-class GameTask;
-extern "C" GameTask* lbl_8087F430; // inferred: field object
 // inferred: item tables (names invented)
 #include "db/TreasureBoxTable_unk.h"
 extern "C" int fn_80450B84(int table, int arg1, int arg2);
-struct ItemParamEntry_unk; // db/ItemParam_unk.h
 extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data
 extern "C" bool fn_80206B9C(int id);
 

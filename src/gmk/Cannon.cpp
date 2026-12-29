@@ -3,8 +3,6 @@
 #include "atn/Memory.h"
 #include "atn/SoundRef.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name

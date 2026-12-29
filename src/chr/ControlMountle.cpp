@@ -18,19 +18,15 @@ extern "C" double cos(double x);
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: gravity per frame (as in gmk/Cannonball.cpp)
 static inline float Gravity_unk(GameConfig_unk* settings) {
     return -98.1f / (float)(settings->m030 * settings->m030);
 }
 
-struct ColliManager_unk;
 // inferred: collision world (accessor 0x801404F8, as in gmk/Cannonball.cpp)
 static inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 
 // codegen: inline in the original (weak copies 0x8013C3B4, 0x8013C394, 0x8013C38C, 0x8013C460,

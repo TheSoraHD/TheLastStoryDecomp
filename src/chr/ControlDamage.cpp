@@ -24,12 +24,8 @@
 #include "sdk/mtx.h"
 #include "atn/FileList.h"
 
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" GameTask* lbl_8087F430;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: RGBA colour (names invented)
 typedef EffectColor_unk Color4f_unk;
-struct ColliManager_unk;
 // inferred: collision world (out-of-line copy 0x801404F8 in game/CharaTask.cpp)
 static inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;

@@ -9,17 +9,11 @@
 #include "std/string_members.h"
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
+#include "atn/FilePath_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
 extern "C" int sprintf(char* buf, const char* format, ...);
-extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
 
 // inferred: index of an equipment letter (db/EquipParam_unk.cpp)
 extern "C" int fn_8020F064(const char* letter);
@@ -321,8 +315,6 @@ struct OptionSetTable_unk {
 
 static OptionLevelTable_unk* sLevels;
 static OptionSetTable_unk* sSets;
-
-extern "C" OptionLevelList_unk* fn_8020DB18(int letter, int slot);
 
 // inferred: index of a slot name ("UPPER", ...), 0 if none; `slot` is the last name compared
 static inline int FindSlotName_unk(const char*& slot, const char* name) {

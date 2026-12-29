@@ -24,7 +24,6 @@
 #include "atn/SoundRef.h"
 
 extern "C" bool fn_80213E60(ItemParamEntry_unk* item, int kind, int sub, int num); // inferred: db/ItemRare_unk.cpp
-extern "C" GameTask* lbl_8087F430; // inferred: the field task
 extern "C" int fn_8040B394(int item); // inferred: kind of an item (gmk/DropItem.cpp)
 
 
@@ -282,10 +281,8 @@ public:
 
 } // namespace gmk
 
-extern "C" gmk::ItemSlotAnimeBuffer* lbl_8087F4F8; // inferred: instance of the buffer
 gmk::ItemSlotAnimeBuffer* lbl_8087F4F8; // .sbss of this unit
 
-extern "C" gmk::ItemSlotTextCache* lbl_8087F4FC; // inferred: instance of gmk::ItemSlotTextCache
 gmk::ItemSlotTextCache* lbl_8087F4FC; // .sbss of this unit
 static inline gmk::ItemSlotTextCache*& TextCache_unk() { return lbl_8087F4FC; } // name invented
 
@@ -955,10 +952,7 @@ void ItemSlotAnime::fn_80450590() {
 
 } // namespace gmk
 
-class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
-extern "C" HitInfo_unk* fn_80219E6C(int id);                                     // inferred: skill data
 extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
                             unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
 extern "C" unsigned char lbl_807C6B90[]; // inferred: default parameters of fn_8003EA3C
@@ -1096,7 +1090,6 @@ extern "C" int fn_80450B84(int table, int item, int arg) {
     return 0;
 }
 
-extern "C" int fn_80206B68();                 // inferred: number of weapons
 #include "db/EquipParam_unk.h"
 extern "C" int rand();
 

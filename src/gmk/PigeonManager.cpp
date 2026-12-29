@@ -1,5 +1,4 @@
 #include "atn/RenderSetting_unk.h"
-#include "atn/ReleaseAssert_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/ColliManager_unk.h"
 #include "game/GameConfig_unk.h"
@@ -12,14 +11,10 @@
 #include "gmk/GimmickMath_unk.h"
 #include "sdk/mtx.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int rand();
 // inferred: collision world (lbl_8087EE98)
-struct ColliManager_unk;
 extern "C" double sqrt(double x);
 extern "C" double sin(double x);
 extern "C" double cos(double x);
@@ -308,11 +303,10 @@ PigeonManager::PigeonManager(atn::Task* parent, GimmickDesc_unk* desc)
     mCount = mDesc->m20;
     mPigeons.Resize_unk(mCount, 0);
     m78 = atn::Vector3(0.0f, mDesc->mRotY, 0.0f);
-    mCenter = m6C = mDesc->mPos;
+    m6C = mDesc->mPos;
+    mCenter = m6C;
     mRadius = mDesc->m40;
     mLoaded = false;
-    RELEASE_ASSERT_UNK;
- // codegen: an assertion compiled out (keeps the constructor out of the factory)
 }
 
 PigeonManager::~PigeonManager() {

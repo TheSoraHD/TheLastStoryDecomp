@@ -9,15 +9,8 @@
 #include <boost/tokenizer.hpp>
 #include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
 // inferred: loads a whole file / releases it
 
 static const char* const sKinds[5] = {"qu", "ql", "qg", "qw", "qs"};

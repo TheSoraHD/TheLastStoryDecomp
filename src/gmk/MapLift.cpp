@@ -15,9 +15,6 @@
 #include "game/MapInstance_unk.h"
 #include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" char* strstr(const char* s, const char* sub);
 extern "C" int atoi(const char* s);
 extern "C" int fn_802180A8(const char* s);   // inferred: motion id from its name
 // inferred: motion length (m08->m10)
@@ -25,7 +22,6 @@ extern "C" int fn_802180A8(const char* s);   // inferred: motion id from its nam
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 
-extern "C" GameTask* lbl_8087F430;
 // inferred: places the gimmicks of a part (pointers in gmk/ArenaFloor.cpp; references here, the
 // offset is a temporary)
 

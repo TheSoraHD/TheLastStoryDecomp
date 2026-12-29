@@ -18,14 +18,10 @@
 #include "MP/Manager2.h"
 #include "atn/Util_unk.h"
 
-// inferred: hash of the "CustomData" pane (as in MP/D2AMpMenu.cpp; read by functions not written yet); its
-// initializer is the __sinit of the file (0x804C2FC8)
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");
 
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 extern "C" int DWC_GetNumConnectionHost();
 extern "C" int fn_806A8E70();
-extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: cursor
 // inferred: list of the connected aids
 struct MpLobbyAids_unk {
@@ -34,13 +30,9 @@ struct MpLobbyAids_unk {
 // inferred: sets the face (host)
 // inferred: requests the face
 extern "C" unsigned int fn_804FAB40(MP::Manager2* s, int face, PPPlayer_unk* player, int* id, int arg);
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound); // inferred: moves a cursor
 extern "C" int fn_8050BA68(MpLobbyAids_unk* aids); // inferred: number of aids
 extern "C" int rand();
-extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" int DWCi_IsMatchingSuspended();
-extern "C" CharaIdEntry_unk* fn_8020924C(int id); // inferred: character table entry
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 // inferred: debug command              // inferred: nonzero once the game starts
 

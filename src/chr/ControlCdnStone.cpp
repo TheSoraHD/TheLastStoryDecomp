@@ -12,12 +12,9 @@
 #include "game/BattleTask.h"
 #include "atn/Util_unk.h"
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 #include "atn/TextTable_unk.h"
 #include "chr/ControlMath_unk.h"
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text (shared by the text tables, as in MP/Text.cpp)
 
 // inferred: vector rotated by a matrix (by value; name invented, as in chr/ControlDropDown.cpp)
 static inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {

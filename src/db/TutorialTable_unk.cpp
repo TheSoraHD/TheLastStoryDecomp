@@ -8,17 +8,8 @@
 #include "atn/Util_unk.h"
 
 
-// inferred: the font (lbl_8087EEC8) converts UTF-16 text to the game encoding
-namespace atn {
-class Font_unk;
-}
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 #include "db/TutorialTable_unk.h"
 

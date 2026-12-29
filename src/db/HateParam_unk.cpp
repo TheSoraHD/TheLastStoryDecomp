@@ -4,13 +4,8 @@
 #include "db/HateParam_unk.h"
 #include "atn/Util_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
 extern "C" int atoi(const char* s);
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
 
 static const char sFileNameStr[] = "/boot/hate_param.csv";
 static const char* const sFileName = sFileNameStr; // inferred: .rodata array + .sdata2 pointer

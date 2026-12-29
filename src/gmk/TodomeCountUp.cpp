@@ -8,11 +8,8 @@
 #include "game/GameTask.h"
 #include "game/CharaTask.h"
 
-extern "C" char* strcpy(char* dst, const char* src);
 // inferred: plays the sound `name` at `pos`
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-class GameTask;
-extern "C" GameTask* lbl_8087F430;
 
 namespace gmk {
 

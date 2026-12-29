@@ -11,8 +11,6 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 // inferred: float variables in .sdata used only here (values 0; zero data of .sdata needs explicit_zero_data,
 // approved 2026-11-19 for the units that need it to link)
@@ -23,12 +21,7 @@ float lbl_8087DFB8 = 0.0f;
 float lbl_8087DFBC = 0.0f;
 }
 #pragma pop
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: plays an effect on a model (names invented)

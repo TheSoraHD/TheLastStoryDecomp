@@ -4,10 +4,6 @@
 #include "atn/Util_unk.h"
 
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
 
 // codegen: one column of /boot/market_price.csv (58 prices, 0xE8 bytes); the inline constructor
 // is emitted out of line (fn_802178C4) for __construct_new_array

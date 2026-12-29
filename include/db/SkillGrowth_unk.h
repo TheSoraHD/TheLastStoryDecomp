@@ -18,4 +18,7 @@ struct SkillGrowth_unk {
 
 extern "C" SkillGrowth_unk* fn_8021AF50(int id); // inferred: row of a skill growth id
 
+extern "C" void fn_8021AAB8();
+extern "C" int fn_8021AF98(int id);
+
 #endif

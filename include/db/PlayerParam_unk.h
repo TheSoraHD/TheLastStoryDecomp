@@ -14,4 +14,6 @@ struct PlayerParam_unk {
     signed char mSlots[6]; // inferred: skill growth id of each slot
 };
 
+extern "C" void fn_80218BD4();
+
 #endif

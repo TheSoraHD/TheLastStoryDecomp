@@ -7,13 +7,13 @@
 #include "game/ResHandle.h"
 #include <boost/function.hpp>
 #include "game/MapManager.h"
+#include "atn/Util_unk.h"
 // inferred: the file includes boost/lambda (its placeholders are in .sbss), no lambda left in the code
 #include <boost/lambda/lambda.hpp>
 #include "macros.h"
 #include "atn/RenderManager.h"
 #include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: name invented (the id is loaded before the manager)
@@ -21,9 +21,6 @@ inline PlayerTask* FindPlayer_unk(int id) {
     return lbl_8087F8A0->Find_unk(id);
 }
 
-namespace atn {
-struct Camera;
-}
 typedef atn::Camera Camera_unk;
 
 // inferred: sets the light of a map part (callback of fn_80491528). It is at 0x804225E0, just

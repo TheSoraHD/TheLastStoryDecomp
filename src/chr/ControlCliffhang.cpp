@@ -14,14 +14,11 @@
 
 extern "C" int rand();
 
-extern "C" GameTask* lbl_8087F430;
 
 
 // inferred: pad (lbl_8087EF70); fn_800A55D4 tests a button of a player
 struct Pad_unk;
 
-// inferred: collision (lbl_8087EE98); fn_8004ECC0 casts a ray
-struct ColliManager_unk;
 
 
 // inferred: linear interpolation with the product first (name invented)

@@ -51,13 +51,8 @@ static inline void Shake_unk(GameTask* task, int time, float a, float b) {
 }
 // inferred: the field task (lbl_8087F430); the thrust uses GameCamera::m834 (character followed),
 // m958 (zoom), m95C and m960 (eye offset kept during the thrust)
-extern "C" GameTask* lbl_8087F430;
 extern "C" int rand();
-class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
 struct Pad_unk;
-struct ColliManager_unk;
 // inferred: the damage computation (game/DamageCalc_unk.h, with the record above)
 struct DamageParam_unk;
 extern "C" DamageParam_unk lbl_807C6B90;
@@ -88,9 +83,6 @@ struct ThrustHint_unk : public GameUIElem1C_unk {
 };
 
 
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
 extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
 
@@ -117,7 +109,6 @@ public:
     unsigned char m04[0x5C - 0x04];
     SwordParam_unk mParam; // 0x5C
 };
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: weak copy 0x8013C38C (address of the position), inlined here
 inline atn::Vector3* CharaTask::fn_8013C38C() {
@@ -2004,7 +1995,6 @@ ControlReflectLaser::~ControlReflectLaser() {
 
 // codegen: helpers called by ControlReflectLaser::vf0C (over the inlining budget, so all of them are
 // weak copies; the ones first emitted here are at 0x801A03E0-0x801A0408). Names invented.
-extern "C" atn::Vector3 lbl_807C7030;   // inferred: zero vector
 // inferred: mtx = mtx * rot_z * rot_y * rot_x (weak copy 0x800F80B8 of game/BattleTask.cpp)
 extern "C" inline void fn_800F80B8(MtxPtr mtx, const atn::Vector3* rot) {
     ((atn::Matrix3x4*)mtx)->RotateZYX_unk(*rot);

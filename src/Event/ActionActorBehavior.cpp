@@ -302,8 +302,6 @@ extern "C" void fn_8054F380() {
         Event::sProcessors_unk[i] = 0;
     }
 }
-extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings
-extern "C" GameTask* lbl_8087F430;      // inferred: field task
 
 
 namespace Event {

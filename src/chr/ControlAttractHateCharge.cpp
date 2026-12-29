@@ -12,9 +12,7 @@
 #include "game/BattleTask.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" unsigned long strlen(const char* s);
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: RGBA colour (names invented)
 typedef EffectColor_unk Color4f_unk;
 #include "game/VoiceEntry_unk.h"
@@ -24,7 +22,6 @@ struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610; // inferred: arena mode (as in game/CharaTask.cpp)
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: sound effects of chr::ControlAttractHateCharge (start and end)
 static const char* const sSe[] = {"SE_BTCOM_026", "SE_BTCOM_040"};
 

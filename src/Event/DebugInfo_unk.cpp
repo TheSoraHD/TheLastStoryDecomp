@@ -166,8 +166,6 @@ inline void __vec_storage_unk<Event::DebugInfoColumn_unk>::__shrink_unk(unsigned
 #include "atn/Model_unk.h"
 #include "game/MapTask.h"
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" Event::Manager* lbl_8087F540;
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" std::string fn_800DC980(const char* format, ...); // inferred: formatted string
 

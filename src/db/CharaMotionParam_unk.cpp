@@ -5,7 +5,6 @@
 #include "std/string_members.h"
 #include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" int fn_802180A8(const char* s);          // inferred: id of a name (another table)
 

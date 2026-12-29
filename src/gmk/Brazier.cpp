@@ -18,27 +18,15 @@
 #include "atn/EffectManager.h"
 #include "atn/Util_unk.h"
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int atoi(const char* s);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 #include "math/Color4f_unk.h"
 #include "game/CharaListeners_unk.h"
 #include "gmk/GimmickEffect_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
-// inferred: collision world (lbl_8087EE98)
-struct ColliManager_unk;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: the field task (lbl_8087F430); the frustum of its camera tests the spawn points
-extern "C" GameTask* lbl_8087F430;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-struct HitInfo_unk;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 // inferred: name invented
 inline PPPlayer_unk* GetArenaEntry_unk(int i) {
     MP::Manager2* arena = lbl_8087F610;

@@ -5,7 +5,6 @@
 #include "std/string_members.h" // codegen: the pool ends with the basic_string error messages
 #include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" int atoi(const char* s);
 

@@ -5,11 +5,6 @@
 #include "game/GameLoadBackground.h"
 #include "game/GameSaveBackground.h"
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-namespace atn {
-class Loader;
-}
 extern "C" GameSaveData_unk* lbl_8087F460; // inferred: pending save data
 extern "C" int lbl_8087DD60;               // inferred: its slot
 extern "C" int lbl_8087DD64;

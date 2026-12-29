@@ -159,7 +159,6 @@ namespace Event {
 
 // inferred: getters compiled in another file (weak copies in Event/DebugInfo_unk)
 extern "C" Manager* fn_8000DB1C();              // inferred: returns lbl_8087F540
-extern "C" int strcmp(const char* a, const char* b);
 
 // inferred: the event manager by reference and its time step (the original reads the global again between the
 // step and the call of the curve). Names invented.

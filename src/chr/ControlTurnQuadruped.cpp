@@ -5,8 +5,6 @@
 #include "atn/ColliBase.h"
 
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-struct ColliManager_unk;
 
 namespace chr {
 

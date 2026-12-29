@@ -4,16 +4,9 @@
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
 extern "C" int atoi(const char* s);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
 
-struct ReverbPreset_unk;
 
 // inferred: sound engine (lbl_8087EE90): clears its reverb presets / adds one
 

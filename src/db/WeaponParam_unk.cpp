@@ -11,19 +11,9 @@
 #include "game/GameTask.h"
 #include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
 // inferred: loads a whole file / releases it
-
-// inferred: field (lbl_8087F430) and its flags
-extern "C" GameTask* lbl_8087F430;
 
 static const char* const sRanks[5] = {"\x81\x7C", "S", "A", "B", "C"};
 static const char sFileNameStr[] = "/boot/weapon_param.csv";

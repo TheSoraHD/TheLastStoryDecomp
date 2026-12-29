@@ -25,4 +25,6 @@ struct TutorialEntry_unk {
 extern "C" TutorialEntry_unk* fn_8021F09C(int id); // inferred: row of the tutorial table
 extern "C" TutorialEntry_unk* fn_8021F0D4(int); // inferred: row by index (fn_8021F094: number of rows)
 
+extern "C" void fn_8021ED08();
+
 #endif

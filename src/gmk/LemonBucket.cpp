@@ -11,14 +11,10 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" ChaseManager* lbl_8087F098;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 
 static const char* const sSe[] = {"SE_EVCOM_013", "SE_DGCOM_010"};

@@ -18,11 +18,8 @@
 #include "atn/Util_unk.h"
 
 extern "C" int atoi(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" int rand();
 
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text (shared by the text tables)
 
 // ---------------------------------------------------------------------------------------------
 // inferred: rewards of the online mode ("begin" <id> ... "end" rows, "PVP"/"RAID" lists)
@@ -120,7 +117,6 @@ extern "C" int fn_80506C10(atn::FixedArray_unk<int, 16>* out, MpRewardRow_unk* r
 extern "C" bool fn_80206B9C(int id); // inferred: the item is a weapon (its upgrades follow its code)
 
 #include "MP/Manager2.h"
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 
 // inferred: number of items `code` the player has (a weapon counts with its `n` upgrades)
 inline int CountItem_unk(GameSaveData_unk* save, int code, int n) {
@@ -261,9 +257,6 @@ extern "C" int fn_80506C10(atn::FixedArray_unk<int, 16>* out, MpRewardRow_unk* r
 }
 
 // ---------------------------------------------------------------------------------------------
-namespace atn {
-class Font_unk;
-}
 extern "C" int fn_80209184(const wchar_t* id); // inferred: character id
 extern "C" int fn_8021F3E8(const char* name);
 

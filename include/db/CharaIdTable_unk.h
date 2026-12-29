@@ -20,4 +20,16 @@ struct CharaIdEntry_unk {
 
 extern "C" CharaIdEntry_unk* fn_8020924C(int id); // inferred: entry of a character id
 
+extern "C" int fn_80208748(const char* id);
+extern "C" int fn_802089C4(const wchar_t** out, const wchar_t* src, wchar_t* buf, int pos);
+extern "C" int fn_80208A3C(const char** out, const wchar_t* src, char* buf, int pos);
+extern "C" int fn_80208B70(const char** out, const char* src, char* buf, int pos);
+extern "C" void fn_80208BE0();
+extern "C" int fn_80209120(const char* id);
+extern "C" int fn_80209184(const wchar_t* id);
+extern "C" CharaIdEntry_unk* fn_802091E8(int member);
+extern "C" CharaIdEntry_unk* fn_80209294(int index);
+extern "C" int fn_802092C0(char* dst, const char* name);
+extern "C" unsigned int fn_802092F8();
+
 #endif

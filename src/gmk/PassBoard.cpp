@@ -9,9 +9,8 @@
 #include "game/MapPartsLocatorSet.h"
 #include "atn/Util_unk.h"
 #include "gmk/GimmickMath_unk.h"
+#include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
 
 // inferred: names of the objects of each board, indexed by GimmickCommon::m4C - 1 (0x80753960)
 struct PassBoardNames_unk {
@@ -27,7 +26,6 @@ const PassBoardNames_unk lbl_80753960[4] = {
     {2, {"dg040_blade01_0007", "dg040_blade01_0014"}},
 };
 }
-extern "C" GameTask* lbl_8087F430;
 // inferred: sound of the board (the name is its own object, pointed to from .sdata2)
 static const char sSeName_unk[] = "SE_DG040_008";
 static const char* const sSe_unk = sSeName_unk;

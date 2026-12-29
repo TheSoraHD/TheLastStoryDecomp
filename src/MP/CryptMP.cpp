@@ -9,7 +9,6 @@ inline int atn::net::PacketPack::vf0C() {
     return 0;
 }
 
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" unsigned short OSCalcCRC16(const void* data, unsigned long len);
 extern "C" unsigned long fn_806B3C20();
 

@@ -11,16 +11,11 @@
 #include "game/GameTask.h"
 #include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" int atoi(const char* s);
-extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
 
-
-// inferred: field (lbl_8087F430) and its flags
-extern "C" GameTask* lbl_8087F430;
 
 // inferred: text sizes of a row of the UTF-16 text file (db/SkillParam_unk.cpp)
 extern "C" void fn_80219F1C(atn::CsvU* csv, int* a, int* b);
@@ -200,8 +195,6 @@ extern "C" void fn_80211244() {
         atn::FileFreeBuffer((char*)data, false);
     }
 }
-
-extern "C" int fn_8021150C(int id);
 
 // inferred: entry of an item id, 0 if none
 extern "C" ItemParamEntry_unk* fn_80211480(int id) {

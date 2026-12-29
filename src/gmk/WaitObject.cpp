@@ -17,23 +17,14 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 extern "C" double cos(double x);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" int rand();
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int atoi(const char* s);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-// inferred: field (lbl_8087F430); class unknown
-extern "C" GameTask* lbl_8087F430;
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
-class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
 // inferred: clamps (MAX/MIN macros: the value is computed again; names invented)
 #define Max_unk(a, b) ((a) > (b) ? (a) : (b))
 #define Min_unk(a, b) ((a) < (b) ? (a) : (b))

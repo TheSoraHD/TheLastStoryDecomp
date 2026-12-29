@@ -30,9 +30,6 @@
 // Everything below is inferred from Event::Dialog (0x802280B4..0x80229DF0); names are invented.
 
 
-namespace Event {
-class Dialog;
-}
 
 
 #include "atn/TextAnimation.h"
@@ -65,9 +62,6 @@ struct DialogText_unk {
     int m40;
 };
 
-// inferred: the field task (lbl_8087F430): map of its options and sub mode of its camera
-extern "C" GameTask* lbl_8087F430;
-
 #include "atn/PostFxManager.h"
 
 // inferred: fog and bloom targets of the dialog (.sdata of this unit, values of the original; the zero stays in
@@ -94,7 +88,6 @@ extern "C" atn::Font_unk* lbl_8087EEC8;
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
 
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 
 namespace Event {

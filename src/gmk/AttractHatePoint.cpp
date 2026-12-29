@@ -10,15 +10,11 @@
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameTask* lbl_8087F430;
 #include "game/GameUI.h"
-extern "C" GameUI* lbl_8087F490;
 
 namespace gmk {
 

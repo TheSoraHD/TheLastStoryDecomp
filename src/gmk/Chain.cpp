@@ -13,7 +13,6 @@
 extern "C" double acos(double x);
 extern "C" int sprintf(char* buf, const char* format, ...);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: node names of the characters the chain hangs from (indexed by mDesc->m28)
 static const char* sNodes[] = {"const_foot_l", "const_foot_r", "left_chainpoint", "right_chainpoint",

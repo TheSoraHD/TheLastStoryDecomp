@@ -9,8 +9,6 @@
 #include "Event/Cut.h"
 #include "Event/Action.h"
 
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" char* strcpy(char* dst, const char* src);
 
 
 #include "Event/Manager.h"

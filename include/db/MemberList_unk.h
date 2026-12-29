@@ -18,4 +18,6 @@ struct MemberList_unk {
 
 extern "C" MemberList_unk* fn_80217D9C(int); // inferred: row of a level (src/db/MemberList_unk.cpp)
 
+extern "C" void fn_802179FC();
+
 #endif

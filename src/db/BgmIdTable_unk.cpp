@@ -2,14 +2,9 @@
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 
-extern "C" unsigned long strlen(const char* s);
 extern "C" int atoi(const char* s);
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
 
 // inferred: one row of /boot/bgm_id_table.csv (0x28 bytes, no constructor: __nwa without
 // __construct_new_array)

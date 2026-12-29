@@ -6,15 +6,10 @@
 #include "db/EquipParam_unk.h"
 #include "db/ItemParam_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" char* strchr(const char* s, int c);
 extern "C" int atoi(const char* s);
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
 
 extern "C" void fn_80216AFC(const char* id, int* a, int* b, int* c); // inferred: splits an id
 

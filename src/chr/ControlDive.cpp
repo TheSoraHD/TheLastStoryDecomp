@@ -11,14 +11,10 @@
 
 extern "C" int rand();
 
-extern "C" GameTask* lbl_8087F430; // inferred: the field
 // inferred: nearest route point (stored in RouteWalker_unk::mDestPoint)
 // inferred: finds the ledge of route link `link` near `chara`
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: moves the back step destination out of the walls (chr/ControlCharge.cpp)
 

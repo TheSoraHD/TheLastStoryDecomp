@@ -7,8 +7,6 @@
 #include "std/string_members.h"
 #include "atn/FileList.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
 // inferred: plays a face motion on CharaTask::m1188
 namespace gmk {
 // codegen: creates the character of the file `path` (name invented). Also defined in gmk/CharaPathMove.cpp:
@@ -21,7 +19,6 @@ inline GmkChara* CreateChara_unk(atn::Task* parent, const std::string& path) {
     return 0;
 }
 }
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 namespace gmk {
 

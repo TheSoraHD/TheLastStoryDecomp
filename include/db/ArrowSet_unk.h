@@ -12,4 +12,6 @@ struct ArrowSetEntry_unk {
 
 extern "C" ArrowSetEntry_unk* fn_8020787C(int); // inferred: row of an id (the arrows of a set)
 
+extern "C" void fn_80207310();
+
 #endif

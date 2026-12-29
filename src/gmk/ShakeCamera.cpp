@@ -7,7 +7,6 @@
 
 extern "C" int rand();
 extern "C" double sqrt(double x);
-// inferred: plays the sound `name` (not positioned)
 
 // inferred: starts a shake of the field camera (GameCamera::mShake, name invented); the frame keeps its parity
 static inline void Shake_unk(GameTask* task, int frame, float x, float y) {
@@ -17,7 +16,6 @@ static inline void Shake_unk(GameTask* task, int frame, float x, float y) {
     shake.mWidth = x;
     shake.mHeight = y;
 }
-extern "C" GameTask* lbl_8087F430;
 
 // inferred: square root of a float (name invented)
 inline float SqrtF_unk(float x) {

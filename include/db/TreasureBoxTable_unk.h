@@ -24,4 +24,8 @@ struct TreasureBox_unk {
 
 extern "C" TreasureBox_unk* fn_8021E444(int id); // inferred: treasure box (item table) of an id
 
+extern "C" void fn_8021E0B0();
+extern "C" int fn_8021E48C(int id, unsigned int flags);
+extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
+
 #endif

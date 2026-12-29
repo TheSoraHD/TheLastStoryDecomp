@@ -23,17 +23,10 @@
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
 
-extern "C" GameTask* lbl_8087F430; // inferred: the field
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int rand();
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" MP::Manager2* lbl_8087F610; // inferred: arena session
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: db/OptionParts_unk.cpp
 struct OptionColorOut_unk;
 extern "C" void fn_8020C4C8(int* palettes, OptionParts_unk* parts, OptionColorOut_unk* out);

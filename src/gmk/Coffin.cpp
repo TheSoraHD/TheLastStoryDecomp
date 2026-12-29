@@ -11,26 +11,14 @@
 #include "atn/Util_unk.h"
 #include "atn/SoundRef.h"
 #include "gmk/GimmickEffect_unk.h"
+#include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: field counters (lbl_8087F430)
-extern "C" GameTask* lbl_8087F430;
-extern "C" int fn_80219558(int id); // inferred: party member kind of a character id (negative for enemies)
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-// inferred: bullets
-class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-struct HitInfo_unk;
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
 
 // inferred: field counter of the character inside each coffin (by GimmickCommon::m4C)
 struct CoffinSlot_unk {

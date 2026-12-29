@@ -12,8 +12,8 @@
 #include "atn/ColliBase.h"
 #include "atn/Pad_unk.h"
 #include "chr/ControlMath_unk.h"
+#include "atn/Pad_unk.h"
 
-struct ColliManager_unk;
 
 struct Pad_unk;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager

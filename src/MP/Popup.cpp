@@ -70,7 +70,6 @@ int Popup::vf0C() {
     return 0;
 }
 
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 extern "C" atn::Task* lbl_8087F430;                          // inferred: field task
 extern "C" const wchar_t* fn_80116FC0(int a, int id);       // inferred: system text
 extern "C" int fn_8021C6A4(wchar_t* out, const void* param); // inferred: text of the item type

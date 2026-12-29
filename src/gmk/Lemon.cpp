@@ -9,7 +9,6 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
 extern "C" int sprintf(char* buf, const char* format, ...);
@@ -19,7 +18,6 @@ extern "C" {
 char lbl_807C88A0[0x40];
 }
 extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
-extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "atn/ColliManager_unk.h"
 // inferred: sphere passed to the collision test
 // inferred: segment from the base to the top of the object (unused)

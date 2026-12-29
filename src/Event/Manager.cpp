@@ -21,9 +21,9 @@ static inline void __vec_points_check_unk(unsigned int n, unsigned int room) {
 }
 static inline unsigned int __vec_points_recommend_unk(unsigned int cap, const unsigned int& n) {
     if (cap < 0x15555555u / 3) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+        cap += __vec_max_unk((cap + 1) * 3 / 5, n);
     } else if (cap < 0x15555555u / 3 * 2) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+        cap += __vec_max_unk((cap + 1) / 2, n);
     } else {
         cap = 0x15555555;
     }
@@ -325,26 +325,17 @@ inline void __vec_split_unk<Event::Curve_unk>::__append_copies_unk(unsigned int 
 }
 } // namespace std
 
-extern "C" GameTask* lbl_8087F430; // inferred: the field
 
 
 // inferred: zoom of the damage effect at the start and at the end of the event flash (fn_80481A20)
 float lbl_8087E088 = 0.05f;
 float lbl_8087E08C = -0.6f;
-extern "C" GameConfig_unk* lbl_8087F0A8;     // inferred: game settings
-extern "C" atn::Vector3 lbl_807C7030;        // inferred: zero vector
 extern "C" atn::Vec2_unk lbl_807C7028;    // inferred: zero 2D vector
 extern "C" void fn_8054E574();               // inferred: creates the action processors (Event/ActionActorBehavior.cpp)
 extern "C" void fn_8054F380();               // inferred: deletes the action processors (Event/ActionActorBehavior.cpp)
 extern "C" void fn_800D94F8(atn::Task* parent); // inferred: creates the screen capture fade
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" std::string fn_800DC980(const char* format, ...); // inferred: formatted string
 extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group (atn/Se_unk.cpp)
-namespace atn {
-class TextAnimation; // inferred: the text animation (atn/TextAnimation.h)
-}
-extern "C" atn::TextAnimation* lbl_8087F008;                     // inferred: text renderer (Event/Dialog.cpp)
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 extern "C" Event::Manager* fn_8000DB1C();        // inferred: returns lbl_8087F540
 // inferred: .sbss of the unit (0x8087F540-0x8087F550): the manager and the instances of the two
 // sequence roots created by it
@@ -386,7 +377,6 @@ inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, in
 inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: items of the debug menu (atn/MindowsCommon.h)
 
 namespace Event {
@@ -1788,9 +1778,6 @@ inline MapTask* GetCurrentMap_unk() {
 
 // inferred: saves the render settings, the light settings of the scene and of the map areas, the
 // map and the BGM before an event (once: m1AB0.m00)
-// codegen: enum type of the old size of a cleared list, which the optimizer does not propagate (0x80483408 lwz r7).
-// Name invented.
-enum ListSize_unk { LIST_SIZE_ZERO };
 void Manager::fn_80482ED8() {
     if (m1AB0.m00 != 0) {
         return;
@@ -1812,8 +1799,9 @@ void Manager::fn_80482ED8() {
         target->m374 = none;
         m1AB0.m100 = config->m2AC;
         m1AB0.m120.Get_unk(view->fn_800C16B4());
-        ListSize_unk count = (ListSize_unk)m1AB0.m110.mSize;
-        ListSize_unk size = (ListSize_unk)m1AB0.m110.mSize;
+        // codegen: clear() written out: the size goes behind the default parameters (0x80483408 lwz r7)
+        const unsigned int& size = m1AB0.m110.mSize;
+        unsigned int count = size;
         m1AB0.m110.mSize = size - count;
         MapManager::instance_->fn_80491528(fn_80481B9C, &m1AB0);
         m1AB0.m11C = atn::RenderManager::instance_->fn_800C16B4()->m074;
@@ -2545,15 +2533,11 @@ inline int FramesTo_unk(Sequence* seq, Cut* end) {
     return frames;
 }
 
-// codegen: the multi audio action of a sequence, read through an inline (name invented; gives the
-// registers of the original)
-static inline Action* MultiAudioOf_unk(Sequence* seq) { return fn_8047BFF4(seq); }
-
 // inferred: starts the music `name` (null: the one of the multi audio action of the sequence, and its
 // stream if it starts within three frames)
 void Manager::fn_8048871C(Sequence* seq, const char* name, int fade, int start) {
     if (name == 0) {
-        Action* action = MultiAudioOf_unk(seq);
+        Action* action = fn_8047BFF4(seq);
         if (action == 0) {
             return;
         }

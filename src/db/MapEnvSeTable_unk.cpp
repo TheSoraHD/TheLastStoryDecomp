@@ -6,15 +6,10 @@
 #include "gmk/SeTable.h"
 
 extern "C" int atoi(const char* s);
-extern "C" int sprintf(char* dst, const char* fmt, ...);
 // inferred: parses a map id ("xx000_000") into its three numbers (db/MapIdTable_unk)
 extern "C" void fn_80216AFC(const char* name, int* a, int* b, int* c);
 
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
 
 // codegen: one environment sound of a map: key and sound id (8 bytes); inline constructor emitted
 // out of line (fn_80214E04) for __construct_new_array

@@ -37,4 +37,6 @@ struct HateParamEntry_unk {
 
 extern "C" HateParamEntry_unk* fn_80210220(int); // inferred: row of an index (src/db/HateParam_unk.cpp)
 
+extern "C" void fn_8020FDEC();
+
 #endif

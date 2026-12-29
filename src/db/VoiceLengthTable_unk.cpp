@@ -9,10 +9,6 @@ extern "C" int atoi(const char* s);
 // inferred: copy of a path with the language suffix ("_xx") replaced
 extern "C" std::string fn_8006B53C(const std::string& path);
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
 
 // inferred: one row of /boot/voice_length_table_xx.csv (8 bytes, no constructor)
 struct VoiceLengthEntry_unk {

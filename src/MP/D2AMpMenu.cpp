@@ -27,14 +27,11 @@
 
 
 extern "C" int atoi(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
 
 // inferred: setters of the session rules (the last argument: 1 = default)
 extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 // inferred: changes the state of the session (as atn/PacketPack.cpp)
-extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound); // inferred: moves a cursor
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 namespace MP {
 
