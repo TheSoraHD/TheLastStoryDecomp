@@ -2,7 +2,7 @@
 
 Repo `TheSoraHD/TheLastStoryDecomp` (plantilla decomp-toolkit + objdiff + ninja). El `main.dol` original (`orig/SLSP01/sys/main.dol`, SHA-1 `d4275869483fbc681f2ce6eddfbd9742e40c6b64`), los compiladores (`build/compilers/`) y `sjiswrap.exe` están en el repo privado `TheSoraHD/tls-build`. Comunicación con el usuario en español.
 
-**Estado (2026-12-29): terminada en bytes.** 18109 / 18109 funciones, código y datos al 100 %, 1092 / 1092 unidades; `main.dol` sale entero del fuente. **Lo que queda es legibilidad:** que el fuente se parezca a lo que escribió un programador, sin perder un byte.
+**Estado (2026-12-29): terminada en bytes.** 18109 / 18109 funciones, código y datos al 100 %, 1092 / 1092 unidades; `main.dol` sale entero del fuente. La americana (`SLSEXJ`) también, con el mismo fuente: `configure.py -v SLSEXJ` (`docs/version-usa.md`). **Lo que queda es legibilidad:** que el fuente se parezca a lo que escribió un programador, sin perder un byte.
 
 > Este fichero se carga en cada sesión y en cada agente: **mantenerlo corto** (menos de 12 KB). Ni relatos ni trucos: van en `docs/`.
 

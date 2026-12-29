@@ -25,11 +25,13 @@ from tools.project import (
     generate_build,
     is_windows,
 )
+from tools.version_config import write_config
 
 # Game versions
 DEFAULT_VERSION = 0
 VERSIONS = [
     "SLSP01",  # 0
+    "SLSEXJ",  # 1: USA; its config is derived from SLSP01 (tools/version_config.py)
 ]
 
 parser = argparse.ArgumentParser()
@@ -164,7 +166,12 @@ config.sjiswrap_tag = "v1.2.2"
 config.wibo_tag = "1.0.3"
 
 # Project
-config.config_path = Path("config") / config.version / "config.yml"
+# Lists of units (libs_ref.json, game_units.json): the same for every version
+units_path = Path("config") / VERSIONS[DEFAULT_VERSION]
+if config.version == VERSIONS[DEFAULT_VERSION]:
+    config.config_path = Path("config") / config.version / "config.yml"
+else:
+    config.config_path = write_config(config.version, config.build_dir)
 config.check_sha_path = Path("config") / config.version / "build.sha1"
 config.asflags = [
     "-mgekko",
@@ -185,6 +192,9 @@ if args.map:
 
 # Use for any additional files that should cause a re-configure when modified
 config.reconfig_deps = []
+if config.version != VERSIONS[DEFAULT_VERSION]:
+    config.reconfig_deps += [units_path / n for n in ("config.yml", "symbols.txt", "splits.txt")]
+    config.reconfig_deps.append(Path("tools/version_config.py"))
 
 # Optional numeric ID for decomp.me preset
 # Can be overridden in libraries or objects
@@ -349,7 +359,7 @@ config.libs.append({
 def load_ref_libs() -> List[Dict[str, Any]]:
     import json
 
-    path = Path("config") / config.version / "libs_ref.json"
+    path = units_path / "libs_ref.json"
     if not path.exists():
         return []
     libs: Dict[Any, Dict[str, Any]] = {}
@@ -386,7 +396,7 @@ config.libs.extend(load_ref_libs())
 def load_game_units() -> List[Any]:
     import json
 
-    path = Path("config") / config.version / "game_units.json"
+    path = units_path / "game_units.json"
     if not path.exists():
         return []
     # "mw_version" in a unit overrides the compiler of the game library for that unit

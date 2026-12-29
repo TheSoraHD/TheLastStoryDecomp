@@ -563,6 +563,7 @@ void fn_804D0164() {
 #include "game/SetConfig.h"
 #include "MP/MpCharaRef_unk.h"
 #include "MP/SaveLoad.h"
+#include "game_version.h"
 #include "atn/Camera_unk.h"
 #include "game/GameScene.h"
 #include "game/MapTask.h"
@@ -1468,7 +1469,7 @@ MP::Manager2::Manager2(atn::Task* parent)
     m548 = 0;
     m544 = 0;
     mMode = 0;
-    m54C = 1;
+    m54C = MATCH_GROUP_UNK;
     m999C = 0;
     m999D = 0;
     m550 = 0;
@@ -1505,7 +1506,7 @@ MP::Manager2::Manager2(atn::Task* parent)
     AddListener_unk(fn_8014F8F4(), -1, fn_804EB934);
 
     atn::MindowsFolder* menu = m510.Load("Multiplayer");
-    menu->fn_800874C8("MatchGroup", &m54C, 1, 999, 1, 0, 0);
+    menu->fn_800874C8("MatchGroup", &m54C, MATCH_GROUP_UNK, 999, 1, 0, 0);
     menu->fn_80087994("Game info", &m518, 0, 0);
     menu->fn_80087994("Debug info", &m51C, 0, 0);
     menu->fn_80087994("Clients info", &m520, 0, 0);

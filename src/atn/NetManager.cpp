@@ -13,6 +13,7 @@
 #include "sdk/msl.h"
 #include <string.h>
 #include "sdk/dwc.h"
+#include "game_version.h"
 
 
 // atn/PacketPack.cpp
@@ -109,7 +110,7 @@ int Manager::fn_80508D9C(NetCallbacks_unk* callbacks) {
     }
     mState = 1;
     OSInitMutex(&mMutex);
-    DWC_Init(1, "laststorywii", 0x534C5350, fn_8050D500, fn_8050D5B8);
+    DWC_Init(1, "laststorywii", GAME_CODE_UNK, fn_8050D500, fn_8050D5B8);
     if (mC215 == 1 && mC218 != 1) {
         fn_806A8200(0);
     }
@@ -1146,7 +1147,7 @@ int NetRanking_unk::fn_8050C2F4() {
                 Fail_unk();
                 return 0;
             }
-            if (!__RnkOk_unk(DWC_RnkPutScoreAsync(mCategory, 4, mScore, (void*)mName, mDataSize))) {
+            if (!__RnkOk_unk(DWC_RnkPutScoreAsync(mCategory, RANKING_REGION_UNK, mScore, (void*)mName, mDataSize))) {
                 Fail_unk();
                 return 0;
             }
@@ -1232,7 +1233,7 @@ int NetRanking_unk::fn_8050C898(unsigned long category, unsigned long limit, uns
     param.mSort = 1;
     param.mLimit = limit;
     param.mSince = since;
-    bool ok = __RnkOk_unk(DWC_RnkGetScoreAsync(1, category, 4, &param));
+    bool ok = __RnkOk_unk(DWC_RnkGetScoreAsync(1, category, RANKING_REGION_UNK, &param));
     if (ok) {
         mState = 6;
         mTimes[1] = lbl_8087F628->mFrame;
@@ -1252,7 +1253,7 @@ int NetRanking_unk::fn_8050C9D4(unsigned long category, int limit, unsigned long
     param.mSort = 1;
     param.mLimit = limit > 2 ? limit : 2;
     param.mSince = since;
-    bool ok = __RnkOk_unk(DWC_RnkGetScoreAsync(2, category, 4, &param));
+    bool ok = __RnkOk_unk(DWC_RnkGetScoreAsync(2, category, RANKING_REGION_UNK, &param));
     if (ok) {
         mState = 6;
         mTimes[0] = lbl_8087F628->mFrame;
@@ -1280,7 +1281,7 @@ int NetRanking_unk::fn_8050CB24(unsigned long category, int limit, unsigned long
         index = lbl_8087F628->mFriendList.fn_8050F664(1);
         friends++;
     }
-    bool ok = __RnkOk_unk(DWC_RnkGetScoreAsync(3, category, 4, &param));
+    bool ok = __RnkOk_unk(DWC_RnkGetScoreAsync(3, category, RANKING_REGION_UNK, &param));
     if (ok) {
         mState = 6;
         mTimes[2] = lbl_8087F628->mFrame;
