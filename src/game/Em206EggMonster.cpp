@@ -1055,9 +1055,7 @@ void Em206EggMonster::fn_802C5F5C() {
             atn::Vector3 hi(sphere.mRadius, sphere.mRadius, 0.0f);
             Mtx m;
             __MtxCopy(m, field->mCamera.mCamera.mInvView.m);
-            m[0][3] = 0.0f;
-            m[1][3] = 0.0f;
-            m[2][3] = 0.0f;
+            ClearTrans_unk(m);
             PSMTXMultVec(m, &lo, &lo);
             PSMTXMultVec(m, &hi, &hi);
             atn::Vector3 a = sphere.mCenter + lo;

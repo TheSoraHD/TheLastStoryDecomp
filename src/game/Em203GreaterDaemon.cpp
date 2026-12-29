@@ -1600,9 +1600,7 @@ void Em203GreaterDaemon::fn_80290AB4() {
         atn::Vector3 pos = ((atn::Matrix3x4*)model.GetNodeMtx_unk("spine"))->GetTrans_unk();
         atn::Vector3 offset(0.0f, 0.0f, 30.0f);
         atn::Matrix3x4 m(model.GetNodeMtx_unk("spine"));
-        m.m[0][3] = 0.0f;
-        m.m[1][3] = 0.0f;
-        m.m[2][3] = 0.0f;
+        ClearTrans_unk(m.m);
         PSMTXMultVec(m.m, &offset, &offset);
         pos += offset;
         int count = lbl_8087F8A0->mCount;
@@ -1651,9 +1649,7 @@ void Em203GreaterDaemon::fn_8029101C(PlayerTask* target, float angle) {
         return;
     }
     atn::Matrix3x4 m(GetModel_unk()->GetNodeMtx_unk("chin"));
-    m.m[0][3] = 0.0f;
-    m.m[1][3] = 0.0f;
-    m.m[2][3] = 0.0f;
+    ClearTrans_unk(m.m);
     atn::Vector3 pos = ((atn::Matrix3x4*)GetModel_unk()->GetNodeMtx_unk("chin"))->GetTrans_unk();
     atn::Vector3 dir(2.0f, 0.0f, 2.0f);
     TurnMtx_unk(dir, RotZ_unk(angle));

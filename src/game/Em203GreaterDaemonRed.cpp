@@ -1551,9 +1551,7 @@ void Em203GreaterDaemonRed::fn_8029BE7C() {
         atn::Matrix3x4 turn = fn_800109E0(mRot);
         PSMTXMultVec(turn.m, &offset, &offset);
         atn::Matrix3x4 m(model->GetNodeMtx_unk("spine"));
-        m.m[0][3] = 0.0f;
-        m.m[1][3] = 0.0f;
-        m.m[2][3] = 0.0f;
+        ClearTrans_unk(m.m);
         PSMTXMultVec(m.m, &offset, &offset);
         pos += offset;
         float step = 360.0f / (float)lbl_8087F8A0->mCount;

@@ -1,4 +1,5 @@
 #include "game/GameUI.h"
+#include "game/VecHelpers_unk.h"
 #include "game/GameTask.h"
 #include "game/SpecialEnemyBase.h"
 #include "atn/Csv.h"
@@ -338,9 +339,7 @@ int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
         atn::Vector3 hi(sphere.mRadius, sphere.mRadius, 0.0f);
         Mtx m;
         __MtxCopy(m, field->mCamera.mCamera.mInvView.m);
-        m[0][3] = 0.0f;
-        m[1][3] = 0.0f;
-        m[2][3] = 0.0f;
+        ClearTrans_unk(m);
         PSMTXMultVec(m, &lo, &lo);
         PSMTXMultVec(m, &hi, &hi);
         atn::Vector3 a = sphere.mCenter + lo;

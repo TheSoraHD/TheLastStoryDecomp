@@ -475,9 +475,7 @@ void Em204Mulue::vf10() {
     if (m58C >= 11 && m58C <= 13) {
         atn::Matrix3x4 m(mMotion.GetNodeMtx_unk("catchpoint"));
         atn::Vector3 t = m.GetTrans_unk();
-        m.m[0][3] = 0.0f;
-        m.m[1][3] = 0.0f;
-        m.m[2][3] = 0.0f;
+        ClearTrans_unk(m.m);
         atn::Vector3 s(1.0f / m540.x, 1.0f / m540.y, 1.0f / m540.z);
         Scale_unk(m, s);
         m1614 = m;

@@ -611,9 +611,7 @@ int Em209SmallGolem::vf1C(atn::Matrix3x4* mtx, ModelNodeDesc_unk* node) {
         PSMTXRotRad(z, 'z', 3.1415927f);
         PSMTXConcat(z, m.m, m.m);
         atn::Vector3 trans = mtx->GetTrans_unk();
-        mtx->m[0][3] = 0.0f;
-        mtx->m[1][3] = 0.0f;
-        mtx->m[2][3] = 0.0f;
+        ClearTrans_unk(mtx->m);
         atn::Matrix3x4 out;
         PSMTXConcat(mtx->m, m.m, out.m);
         *mtx = out;

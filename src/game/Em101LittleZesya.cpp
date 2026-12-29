@@ -515,9 +515,7 @@ void Em101LittleZesya::fn_8025EAE4() {
             atn::Vector3 pos = GetNodePos_unk(model->GetNodeMtx_unk("spine"));
             atn::Vector3 ofs(0.0f, 0.0f, 30.0f);
             atn::Matrix3x4 m(model->GetNodeMtx_unk("spine"));
-            m.m[0][3] = 0.0f;
-            m.m[1][3] = 0.0f;
-            m.m[2][3] = 0.0f;
+            ClearTrans_unk(m.m);
             PSMTXMultVec(m.m, &ofs, &ofs);
             pos += ofs;
             // codegen: first value overwritten at once, as in Em203GreaterDaemon::fn_80290AB4: the int to float slots of the

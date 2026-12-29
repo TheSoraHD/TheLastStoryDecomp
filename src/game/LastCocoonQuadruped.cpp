@@ -698,9 +698,7 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* mtx, const atn::NodeChunk&
     if (strcmp(name, "neck") == 0) {
         if (m648 == 0) {
             atn::Vector3 pos = mtx->GetTrans_unk();
-            mtx->m[0][3] = 0.0f;
-            mtx->m[1][3] = 0.0f;
-            mtx->m[2][3] = 0.0f;
+            ClearTrans_unk(mtx->m);
             Mtx r;
             PSMTXRotRad(r, 'z', m580 - 0.7f * m584);
             PSMTXConcat(r, mtx->m, mtx->m);
@@ -709,9 +707,7 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* mtx, const atn::NodeChunk&
     } else if (strcmp(name, "waist") == 0) {
         if (m55C != 8) {
             atn::Vector3 pos = mtx->GetTrans_unk();
-            mtx->m[0][3] = 0.0f;
-            mtx->m[1][3] = 0.0f;
-            mtx->m[2][3] = 0.0f;
+            ClearTrans_unk(mtx->m);
             atn::Matrix3x4 r;
             NodeRotation_unk(r, atn::Vector3(m15CC.y, 0.0f, 0.1f * m15CC.y));
             PSMTXConcat(r.m, mtx->m, mtx->m);
@@ -720,9 +716,7 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* mtx, const atn::NodeChunk&
     } else if (strcmp(name, "spine") == 0) {
         if (m55C != 8) {
             atn::Vector3 pos = mtx->GetTrans_unk();
-            mtx->m[0][3] = 0.0f;
-            mtx->m[1][3] = 0.0f;
-            mtx->m[2][3] = 0.0f;
+            ClearTrans_unk(mtx->m);
             atn::Matrix3x4 r;
             NodeRotation_unk(r, atn::Vector3(0.0f, 0.0f, 0.3f * m15CC.y));
             PSMTXConcat(r.m, mtx->m, mtx->m);

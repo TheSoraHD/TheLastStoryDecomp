@@ -1283,9 +1283,7 @@ void LastCocoonImago::fn_8045EDEC(int index) {
         atn::Vector3 lo(-ball.mRadius, -ball.mRadius, 0.0f);
         atn::Vector3 hi(ball.mRadius, ball.mRadius, 0.0f);
         atn::Matrix3x4 view = field->mCamera.mCamera.mInvView;
-        view.m[0][3] = 0.0f;
-        view.m[1][3] = 0.0f;
-        view.m[2][3] = 0.0f;
+        ClearTrans_unk(view.m);
         PSMTXMultVec(view.m, &lo, &lo);
         PSMTXMultVec(view.m, &hi, &hi);
         atn::Vector3 p1 = ball.mCenter + lo;

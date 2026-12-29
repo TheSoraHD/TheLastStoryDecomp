@@ -196,4 +196,11 @@ static inline void TurnMtxYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     __MtxCopy(m.m, t);
 }
 
+// inferred: clears the translation of `m` (as Matrix3x4::fn_8010F668)
+static inline void ClearTrans_unk(Mtx m) {
+    m[0][3] = 0.0f;
+    m[1][3] = 0.0f;
+    m[2][3] = 0.0f;
+}
+
 #endif
