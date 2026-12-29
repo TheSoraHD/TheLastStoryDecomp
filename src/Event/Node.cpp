@@ -286,7 +286,7 @@ atn::Vector3 Action::fn_805384CC(int n) {
 
 MtxPtr Action::fn_805389B8(int n) const {
     // inferred: the event manager is the Sequence of the cut (fn_80541C94 is in Event/Sequence)
-    EventManager_unk* const& manager = mChannel->mSection->mCut->mSequence;
+    EventManager_unk* const& manager = (EventManager_unk*)mChannel->mSection->mCut->mSequence;
     Actor* actor = manager->FindActor_unk(GetConstParam_unk(this, n)->m04.i);
     atn::Vector3 pos;
     __VecCopy(&pos.x, &lbl_807C7030.x);
