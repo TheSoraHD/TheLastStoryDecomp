@@ -843,11 +843,7 @@ void Em302Kraken::fn_802DAA38() {
 void Em302Kraken::fn_802DB2D0() {
     if (m14C4 == 3) {
         atn::Vector3 pos(0.0f, 10.0f, 0.0f);
-        Color4f_unk color;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
+        Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
         lbl_8087F3C0->fn_8023A8B4(&m14E0, &mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 3.0f);
     }
     if (m14C4 == 50) {

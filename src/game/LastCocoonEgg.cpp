@@ -370,11 +370,7 @@ void LastCocoonEgg::vf3C(HitMsg_unk* hit, int) {
 // inferred: plays an effect on the model with the default color and scale (name invented)
 // inferred: same with the vectors passed by the caller (names invented)
 static inline void PlayEfp2_unk(atn::EfpFile* efp, void* model, const atn::Vector3& pos, const atn::Vector3& rot) {
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
+    Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 // inferred: same, other layout of the locals (names invented)

@@ -839,11 +839,7 @@ static inline void TashaSwingEffect_unk(EnemyTasha* self) {
         PSMTXMultVec(m.m, &ofs, &ofs);
         fn_80232B7C(self, 1000);
         atn::Vector3 pos = self->mPos + ofs;
-        Color4f_unk color;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
+        Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
         lbl_8087F3C0->fn_8023A8B4(&self->m164C, 0, 0, pos, self->mRot, color, -1, -1, 1, 1.5f);
         break;
     }
@@ -1184,11 +1180,7 @@ void EnemyTasha::fn_8035ACF0(int state) {
         PSMTXMultVec(m.m, &ofs, &ofs);
         fn_80232B7C(this, 1000);
         atn::Vector3 pos = mPos + ofs;
-        Color4f_unk color;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
+        Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
         lbl_8087F3C0->fn_8023A8B4(&m164C, 0, 0, pos, mRot, color, -1, -1, 1, 1.5f);
         break;
     }

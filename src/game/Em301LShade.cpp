@@ -918,11 +918,7 @@ void Em301LShade::fn_802D4378() {
         PSMTXMultVec(m, &offset, &offset);
         m153C += offset;
         fn_80232B7C(this, 10);
-        Color4f_unk color;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
+        Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
         lbl_8087F3C0->fn_8023A8B4(&m1554, 0, 0, m153C, lbl_807C7030, color, -1, -1, 1, 1.0f);
     }
     if (m14E8 == 65) {
@@ -1037,11 +1033,7 @@ void Em301LShade::fn_802D5020() {
     if (m14E8 == 55) {
         atn::Vector3 pos(0.0f, 13.0f * m540.x, 0.0f);
         fn_80232B7C(this, 0x65);
-        Color4f_unk color;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
+        Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
         lbl_8087F3C0->fn_8023A8B4(&m1514, &mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 1.0f);
         ShowMessage_unk(0x11D);
     }
@@ -1122,11 +1114,7 @@ static inline void SetTimeScale_unk(atn::RenderConfig* settings, float scale) {
 
 // inferred: plays an effect at a position on the model with a scale (name invented)
 inline void PlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos, float scale) {
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
+    Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
     atn::EffectManager* mgr = lbl_8087F3C0;
     mgr->fn_8023A8B4(efp, model, 0, pos, lbl_807C7030, color, -1, -1, 1, scale);
 }

@@ -1097,11 +1097,7 @@ void Em203GreaterDaemon::fn_8028CB38() {
 
 // inferred: white colour and effect of the absorption (names invented)
 static inline Color4f_unk White_unk() {
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
+    Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
     return color;
 }
 static inline void PlayAbsorb_unk(Em203GreaterDaemon* self, const atn::Vector3& pos) {
@@ -1634,11 +1630,7 @@ void Em203GreaterDaemon::fn_8029055C() {
     m14B4 = 0;
     PlayMotion_unk(0x13F, 0, 0, 0.8f);
     fn_80232B7C(0, 0);
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
+    Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
     lbl_8087F3C0->fn_8023A8B4(&m1574, 0, 0, mPos, mRot, color, -1, -1, 1, 1.0f);
 }
 

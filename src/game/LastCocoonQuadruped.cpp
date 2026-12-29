@@ -80,11 +80,7 @@ static inline void PlayEfp_unk(atn::EfpFile* efp, void* model) {
     atn::Vector3 rot;
     rot.Set_unk(0.0f, 0.0f, 0.0f);
     pos.Set_unk(0.0f, 0.0f, 0.0f);
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
+    Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
@@ -898,10 +894,7 @@ void LastCocoonQuadruped::fn_80463610() {
             fn_801765D8();
             for (EnemyTask* enemy = EnemyManager::sInstance->mHead; enemy != 0; enemy = enemy->mNext) {
                 if (enemy->m60->m24 == 0x3B) {
-                    atn::Vector3 dir;
-                    dir.x = 0.0f;
-                    dir.y = 0.0f;
-                    dir.z = 1.0f;
+                    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
                     atn::Matrix3x4 rot;
                     rot.SetRotationY_unk(mRot.y);
                     PSMTXMultVec(rot.m, &dir, &dir);

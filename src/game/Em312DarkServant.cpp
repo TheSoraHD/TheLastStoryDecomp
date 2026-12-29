@@ -320,11 +320,7 @@ inline float ServantHpRatio_unk(CharaTask* c) {
 
 // inferred: plays the effect m1580 at `pos` (name invented)
 inline void ServantEffect_unk(Em312DarkServant* s, const atn::Vector3& pos, float scale) {
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
+    Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
     lbl_8087F3C0->fn_8023A8B4(&s->m1580, &s->mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, scale);
 }
 

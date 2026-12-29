@@ -905,11 +905,7 @@ void Em203GreaterDaemonRed::fn_80297114() {
 
 // inferred: effect at a skill effect (name invented)
 static inline void HitEffect_unk(atn::EfpFile* efp, SkillEffect* skill) {
-    Color4f_unk c;
-    c.r = 1.0f;
-    c.g = 1.0f;
-    c.b = 1.0f;
-    c.a = 1.0f;
+    Color4f_unk c(1.0f, 1.0f, 1.0f, 1.0f);
     lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, skill->m10, skill->m1C, c, -1, -1, 1, 1.0f);
 }
 // inferred: skill effect `i` or null (name invented)
@@ -944,11 +940,7 @@ void Em203GreaterDaemonRed::fn_80297474() {
         } else if (mMotion.mTracks[0].m08 >= 32.0f && mMotion.mTracks[0].m08 < 33.0f) {
             fn_80232B7C(this, 1002);
             atn::Vector3 pos(0.0f, 0.0f, 30.0f);
-            Color4f_unk color;
-            color.r = 1.0f;
-            color.g = 1.0f;
-            color.b = 1.0f;
-            color.a = 1.0f;
+            Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
             lbl_8087F3C0->fn_8023A8B4(&m15BC, &mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 2.0f);
         } else if (mMotion.mTracks[0].m08 >= 47.0f && mMotion.mTracks[0].m08 < 48.0f) {
             wchar_t text[256];

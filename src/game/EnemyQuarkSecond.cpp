@@ -912,11 +912,7 @@ static inline void QuarkTurnTo_unk(EnemyQuarkSecond* self, CharaTask* t) {
 
 // inferred: plays an effect at the origin of the model (name invented)
 static inline void QuarkPlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
+    Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
 }
 
@@ -1767,11 +1763,7 @@ void EnemyQuarkSecond::fn_80341EE4() {
 
 // inferred: plays an effect on the model at the origin (as EnemyQuarkStand; name invented)
 static inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
+    Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
     atn::EffectManager* mgr = lbl_8087F3C0;
     mgr->fn_8023A8B4(efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
 }

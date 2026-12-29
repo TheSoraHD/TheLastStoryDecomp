@@ -1134,11 +1134,7 @@ void Em203GreaterDaemonRedMp::fn_802A2070() {
                 m14D8 = 2;
                 mPos.y = 0.0f;
                 fn_80232B7C(0, 0);
-                Color4f_unk color;
-                color.r = 1.0f;
-                color.g = 1.0f;
-                color.b = 1.0f;
-                color.a = 1.0f;
+                Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
                 lbl_8087F3C0->fn_8023A8B4(&m1668, 0, 0, mPos, mRot, color, -1, -1, 1, 2.5f);
             } else {
                 m14D8 = 1;

@@ -57,27 +57,11 @@ Em206EggMonster::Em206EggMonster(atn::Task* parent, void* data)
       m1594(0), m15C8(0), m15CC(-1), m15F0(0), m15F4(0), m15F8(0), m15FC(0), m1700(0), m1710(0) {
     mFlag22 = 1;
     mStatus.mParamB.m9C |= 0x10;
-    Color4f_unk add;
-    add.r = 0.0f;
-    add.g = 0.0f;
-    add.b = 0.0f;
-    add.a = 1.0f;
-    Color4f_unk mul;
-    mul.r = 1.0f;
-    mul.g = 1.0f;
-    mul.b = 1.0f;
-    mul.a = 1.0f;
-    Color4f_unk mul2;
-    mul2.r = 1.0f;
-    mul2.g = 1.0f;
-    mul2.b = 1.0f;
-    mul2.a = 1.0f;
+    Color4f_unk add(0.0f, 0.0f, 0.0f, 1.0f);
+    Color4f_unk mul(1.0f, 1.0f, 1.0f, 1.0f);
+    Color4f_unk mul2(1.0f, 1.0f, 1.0f, 1.0f);
     // inferred: fourth color of the group; not read in the original either (it has its four stores)
-    Color4f_unk unused;
-    unused.r = 0.0f;
-    unused.g = 0.0f;
-    unused.b = 0.0f;
-    unused.a = 1.0f;
+    Color4f_unk unused(0.0f, 0.0f, 0.0f, 1.0f);
     mMotion.fn_80094958("em206_body_l", &add, &mul, &mul2);
     mMotion.fn_80094958("em206_larm_l", &add, &mul, &mul2);
     mMotion.fn_80094958("em206_rarm_l", &add, &mul, &mul2);

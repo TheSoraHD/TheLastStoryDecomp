@@ -777,32 +777,16 @@ void Em206CocoonMp::fn_802BDA04() {
         break;
     }
     }
-    Color4f_unk c1;
-    c1.r = body;
-    c1.g = body;
-    c1.b = body;
-    c1.a = 1.0f;
-    Color4f_unk c2;
-    c2.r = arm;
-    c2.g = arm;
-    c2.b = arm;
-    c2.a = 1.0f;
-    Color4f_unk c3;
-    c3.r = leg;
-    c3.g = leg;
-    c3.b = leg;
-    c3.a = 1.0f;
+    Color4f_unk c1(body, body, body, 1.0f);
+    Color4f_unk c2(arm, arm, arm, 1.0f);
+    Color4f_unk c3(leg, leg, leg, 1.0f);
     if (m1908 != 0) {
         m190C = MAX(m190C - 0.01f, 0.2f);
         SetColor_unk(c1, body, body * m190C, body * m190C, 1.0f);
         SetColor_unk(c2, arm, arm * m190C, arm * m190C, 1.0f);
         SetColor_unk(c3, leg, leg * m190C, leg * m190C, 1.0f);
     }
-    Color4f_unk white;
-    white.r = 1.0f;
-    white.g = 1.0f;
-    white.b = 1.0f;
-    white.a = 1.0f;
+    Color4f_unk white(1.0f, 1.0f, 1.0f, 1.0f);
     mMotion.fn_80094958("em206_body_l", &c1, &white, &white);
     mMotion.fn_80094958("em206_tail_l", &c1, &white, &white);
     mMotion.fn_80094958("em206_rarm_l", &c2, &white, &white);

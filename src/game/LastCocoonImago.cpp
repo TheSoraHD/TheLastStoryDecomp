@@ -1219,10 +1219,7 @@ void LastCocoonImago::fn_8045E548() {
     } else if (m14BC == 2) {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
-            atn::Vector3 dir;
-            dir.x = 0.0f;
-            dir.y = 0.0f;
-            dir.z = 1.0f;
+            atn::Vector3 dir(0.0f, 0.0f, 1.0f);
             atn::Matrix3x4 rot;
             rot.SetRotationY_unk(mRot.y);
             PSMTXMultVec(rot.m, &dir, &dir);
@@ -1256,10 +1253,7 @@ void LastCocoonImago::fn_8045E780() {
     float frame = mMotion.mTracks[0].m08;
     if (frame >= 28.0f && frame <= 58.0f) {
         float t = mMotion.mTracks[0].m0C * lbl_8087EFA8->m3A4;
-        atn::Vector3 dir;
-        dir.x = 0.0f;
-        dir.y = 0.0f;
-        dir.z = 1.0f;
+        atn::Vector3 dir(0.0f, 0.0f, 1.0f);
         atn::Matrix3x4 m;
         m.SetRotationY_unk(mRot.y);
         PSMTXMultVec(m.m, &dir, &dir);
