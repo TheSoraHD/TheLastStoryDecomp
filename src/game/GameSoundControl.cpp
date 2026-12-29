@@ -36,8 +36,6 @@ static inline atn::FadeCommon* FieldFade2_unk(GameTask* field) {
     return fade;
 }
 
-extern "C" GameTask* lbl_8087F430;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 namespace atn {
 class AudioDevice;
 }
@@ -47,8 +45,6 @@ extern "C" EnvSeManager* lbl_8087F418;
 namespace Event {
 class Manager;
 }
-extern "C" Event::Manager* lbl_8087F540;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: global checks (names invented)
 inline bool HasSoundCfg_unk() {
@@ -344,9 +340,6 @@ extern "C" int fn_803CE278(int area, int room, int sub) {
     }
     return ret;
 }
-
-// inferred: save header (game/GameSaveBackground.h)
-extern "C" void* memset(void* dst, int c, unsigned long n);
 
 Unk_803CE3B8::Unk_803CE3B8() {
     m00 = 0;

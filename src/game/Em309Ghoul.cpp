@@ -57,7 +57,6 @@ extern "C" inline CharaManager<PlayerTask>* fn_8000D9E8() {
 extern "C" inline CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr) {
     return mgr->mHead;
 }
-extern "C" double sqrt(double x);
 // inferred: length in the xz plane (weak copy 0x801C3910)
 extern "C" inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);

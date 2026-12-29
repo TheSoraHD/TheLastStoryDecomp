@@ -12,7 +12,6 @@
 
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" char* strcat(char* dst, const char* src);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" unsigned char SCGetLanguage();
 extern "C" unsigned long VIGetTvFormat();
 

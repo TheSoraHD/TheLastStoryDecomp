@@ -31,7 +31,6 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 
 #include "atn/MemoryMode_unk.h"
 #include "atn/Material_unk.h"
-#include "atn/Light_unk.h"
 #include "std/vector_object_cap_unk.h"
 namespace std {
 // inferred: push_back of elements with their own copy (std/vector_object_cap_unk.h, as in Event/Manager)
@@ -112,7 +111,6 @@ extern "C" int fn_800C0D4C(unsigned char* image, unsigned int format, unsigned i
 extern "C" int fn_800C0FBC(unsigned char* image, unsigned int format, unsigned int width, unsigned int height);
 
 
-extern "C" void* memset(void* dest, int value, unsigned long size);
 extern "C" void fn_800BEDA8(int shift, const DrawSortKey_unk* in, DrawSortKey_unk* out, unsigned int count);
 
 extern "C" unsigned int __cvt_fp2unsigned(float value);

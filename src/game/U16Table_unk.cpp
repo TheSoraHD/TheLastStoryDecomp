@@ -67,9 +67,9 @@ static inline unsigned int __run_grow_unk(unsigned int old, unsigned int n) {
     }
     unsigned int cap = old;
     if (cap < __run_max_unk() / 3) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+        cap += __vec_max_unk((cap + 1) * 3 / 5, n);
     } else if (cap < __run_max_unk() / 3 * 2) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+        cap += __vec_max_unk((cap + 1) / 2, n);
     } else {
         cap = __run_max_unk();
     }

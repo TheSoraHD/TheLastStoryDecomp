@@ -412,6 +412,6 @@ public:
     unsigned char m1140;
 };
 
-extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: the instance (game/GameConfig_unk.cpp)
+extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: options and state of the game
 
 #endif

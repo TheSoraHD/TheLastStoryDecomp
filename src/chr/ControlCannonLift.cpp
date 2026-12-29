@@ -13,7 +13,6 @@
 #include "game/Input_unk.h"
 #include "game/MapTask.h"
 
-#include "gmk/Cannonball.h"
 
 // inferred: arena mode object (lbl_8087F610, class unknown); slots of the cannons
 #include "MP/PPRequestData_unk.h"

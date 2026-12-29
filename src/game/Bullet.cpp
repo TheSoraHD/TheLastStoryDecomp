@@ -32,8 +32,6 @@
 #include "atn/EffectManager.h"
 #include "sdk/mtx.h"
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
 Bullet::Bullet()
     : m04(0), m08(0.0f, 0.0f, 0.0f), m14(0.0f, 0.0f, 0.0f), m20(0.0f, 0.0f, 0.0f), m5C(0.1f), m60(0), m64(0),
       m6C(0), m70(0.0f), m74(1.0f), m78(0.0f), m7C(0), m84(0), m88(0), m8C(0), m94(-1.0f), m9C(0) {
@@ -42,18 +40,10 @@ Bullet::Bullet()
 
 Bullet::~Bullet() {}
 
-extern "C" GameTask* lbl_8087F430;
-
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: sets the owner of the next effects
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision manager
 
-extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" int fn_8005361C(atn::ColliResult_unk* result, const atn::ColliCapsuleShape_unk* seg,
                            const atn::ColliSphereShape_unk* sphere); // inferred: segment against sphere
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
@@ -477,7 +467,6 @@ extern "C" int fn_800FDB20(BattleTask* mgr, CharaTask* attacker, CharaTask* char
 extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
                                     const atn::Vector3* pos, const atn::Vector3* rot,
                                     boost::function<void(SkillEffect*)> callback, float rate);
-extern "C" PlayerManager* lbl_8087F8A0;
 
 // inferred: position and velocity of the bullet in the space of `node`, at most 1.5 from it (name invented)
 inline void Bullet::ToNode_unk(MtxPtr node) {

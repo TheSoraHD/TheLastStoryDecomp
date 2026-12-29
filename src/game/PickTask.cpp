@@ -14,7 +14,6 @@
 
 // inferred: accessor of the control data (weak copy 0x800F530C, as in game/Em310Gargoyle.cpp)
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: character of the entry `i` of mCharas (inline; name invented)
 inline CharaTask* GetBattleChara_unk(BattleChara_unk* charas, int i) {
     BattleChara_unk* s = charas;
@@ -25,10 +24,8 @@ inline CharaTask* const& At_unk(BattleChara_unk* charas, int i) {
     return s[i].mChara;
 }
 
-extern "C" GameTask* lbl_8087F430;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;     // inferred: player manager
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 // inferred: oriented box (half size, then the matrix)
 struct PickBox_unk {
     atn::Vector3 mSize;
@@ -110,9 +107,6 @@ inline bool Lose_unk(CharaD74_unk* label, CharaTask* c, bool near) {
 }
 inline int SeenIn_unk(const int* row, int k) {
     return row[k] & 1;
-}
-inline bool Is45_unk(int k) {
-    return 4 <= k && k <= 5;
 }
 inline void RotateY_unk(Mtx m, float rad) {
     Mtx t;
@@ -290,7 +284,7 @@ void PickTask::vf10() {
         float radius = 5.0f + (RadiusOf_unk(c) + RadiusOf_unk(player));
         bool special = label->fn_8011D21C() == 1;
         bool kind46 = 4 <= label->m00 && label->m00 <= 6;
-        bool kind45 = Is45_unk(label->m00);
+        bool kind45 = 4 <= label->m00 && label->m00 <= 5;
         bool near = distSq < radius * radius;
         bool detect = distSq < label->m14 * label->m14;
         int seen = SeenIn_unk((const int*)m4C[i], playerIndex);

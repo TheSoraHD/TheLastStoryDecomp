@@ -8,15 +8,9 @@
 #include "atn/RenderManager.h"
 #include "atn/AABBTree.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
-
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 

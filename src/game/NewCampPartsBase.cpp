@@ -16,14 +16,9 @@
 #include "atn/D2A_Manager.h"
 #include "math/VecAssign_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system sound effect
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;                       // inferred: pad
-extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
 extern "C" void* fn_8021946C(int chara, int a, int b);
 // debug menu (see game/CosEditBase.cpp)
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
@@ -60,10 +55,6 @@ inline atn::Matrix3x4 NodeWorld_unk(NewCampPartsEntry_unk* entry, const char* no
     PSMTXConcat(entry->mModel->mMtx.m, mtx.m, mtx.m);
     return mtx;
 }
-// inferred: componentwise reciprocal (name invented)
-inline atn::Vector3 Recip_unk(const atn::Vector3& v) {
-    return atn::Vector3(1.0f / v.x, 1.0f / v.y, 1.0f / v.z);
-}
 static inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& v) {
     atn::Matrix3x4 m;
     PSMTXScale(m.m, v.x, v.y, v.z);
@@ -71,7 +62,7 @@ static inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& v) {
 }
 // inferred: scale matrix by the reciprocal of `s`, removing the scale of a matrix (name invented)
 inline atn::Matrix3x4 InvScaleMtx_unk(const atn::Vector3& s) {
-    return ScaleMtx_unk(Recip_unk(s));
+    return ScaleMtx_unk(atn::Vector3(1.0f / s.x, 1.0f / s.y, 1.0f / s.z));
 }
 static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
     atn::Matrix3x4 m;
@@ -405,7 +396,7 @@ void NewCampPartsBase::vf14() {
 
 void NewCampPartsBase::fn_80510D64(int wrap, int se) {
     if (m84 > 0) {
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         int prev = m80;
         if (fn_800A55AC(pad, 0, 0x1A) != 0 || fn_800A55AC(pad, 0, 0) != 0) {
             if (--m80 < 0) {
@@ -432,7 +423,7 @@ void NewCampPartsBase::fn_80510D64(int wrap, int se) {
 }
 
 void NewCampPartsBase::fn_80510E94(int wrap, int se) {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int prev = m80;
     if (fn_800A55AC(pad, 0, 0x17) != 0 || fn_800A55AC(pad, 0, 2) != 0) {
         if (--m80 < 0) {
@@ -458,7 +449,7 @@ void NewCampPartsBase::fn_80510E94(int wrap, int se) {
 }
 
 void NewCampPartsBase::fn_80510FB8(int wrap, int se) {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int prev = m80;
     if (fn_800A55AC(pad, 0, 0) != 0 || fn_800A55AC(pad, 0, 0x1A) != 0) {
         if (--m80 < 0) {

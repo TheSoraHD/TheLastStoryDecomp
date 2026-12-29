@@ -11,12 +11,10 @@
 #include <boost/function.hpp>
 #include <boost/tokenizer.hpp>
 #include "game/MapTask.h"
+#include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC6B4(const char* s);   // inferred: string hash
 extern "C" GimmickCommon* fn_804093B4(atn::Task* parent, int id, int arg);
 extern "C" void fn_800D2338(atn::Task* task);              // inferred: deletes a task
 extern "C" int fn_8006AA20(const char* path);                // inferred: the file exists

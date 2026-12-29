@@ -138,7 +138,6 @@ inline void __vec_event_buf_unk<Event::Path>::__append_n_unk(unsigned int n, con
 }
 #include "Event/Cut.h"
 #include "Event/Action.h"
-#include "Event/Path.h"
 #include "Event/MotionData.h"
 #include "std/string_members.h"
 #include "Event/EffectListsSet_unk.h"

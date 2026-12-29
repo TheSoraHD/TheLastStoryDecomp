@@ -1688,7 +1688,6 @@ inline void PushBone_unk(Model* model, PBoneInterface* bone) {
 } // namespace atn
 
 // inferred: out[i] = root * b[i] * a[i]
-extern "C" void DCZeroRange(void* addr, unsigned long size);
 extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint);
 
 // inferred: quicksort of the engine for the node lists (selection sort up to 20 elements, pivot from the

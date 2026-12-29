@@ -216,7 +216,6 @@ inline void __vec_storage_unk<Event::PathCubic_unk>::__shrink_unk(unsigned int n
 #include "atn/SceneColorMatrix_unk.h"
 #include "atn/Lerp_unk.h"
 #include "nw4r/math/triangular.h"
-#include "std/string_members.h"
 #include "Event/EffectListsSet_unk.h"
 #include "std/vector_object_cap_unk.h"
 #include "Event/DebugInfoColumnInl_unk.h"

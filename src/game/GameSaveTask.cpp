@@ -2,19 +2,11 @@
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include "atn/DrawHelper.h"
+#include "atn/Pad_unk.h"
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;                               // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
-
 
 GameSaveTask* GameSaveTask::fn_803B7944(atn::Task* parent, GameSaveBackground* background) {
     if (parent != 0) {

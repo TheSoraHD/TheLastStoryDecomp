@@ -12,6 +12,8 @@
 #include "atn/SoundRef.h"
 #include "std/string_substr.h"
 #include "atn/D2A_TaskInstanceC.h"
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strcat(char* dst, const char* src);
@@ -24,22 +26,11 @@ extern "C" void fn_804A4930(MenuLayout_unk* layout, int pos, int count, int page
 extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group
 extern "C" void fn_800C3124(const char* group); // inferred: releases a sound group
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
-extern "C" atn::SoundRef fn_80117228(int id);
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
-
-// inferred: event flags of the field
-extern "C" GameTask* lbl_8087F430;
-
 
 // inferred: parameters of the text (debug menu "Library"; .sdata of this unit, values of the original)
 extern "C" float lbl_8087E030 = 14.0f; // FontW
@@ -59,12 +50,9 @@ inline void SetLayoutValueAt_unk(atn::D2A_Layout_unk* layout, const char* name, 
 static inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-// inferred: layout of a task through two accessors (the layout is allocated after the text); names invented
-static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
+// inferred: layout of a task (allocated after the text of the same call); name invented
 static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return LayoutOf1_unk(&task->mData);
+    return &task->mData.m10;
 }
 inline bool IsEnd_unk(atn::D2A_Task* task) {
     float last = task->mData.mEndFrame;
@@ -155,7 +143,7 @@ void LibraryTask::vf10() {
     switch (mState) {
     case 2: {
         fn_804A4494(&mCursor, &mTop, mBooks.size(), 10, 1, 3);
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         if (fn_800A555C(pad, 0, 4)) {
             fn_800C31F4(sSeTable[0], 0, -1, 1.0f);
             vf1C(3);
@@ -574,7 +562,7 @@ void BookTask::fn_8046A9D0() {
 }
 
 void BookTask::fn_8046ACDC() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 5)) {
         fn_800C31F4(sSeTable[1], 0, -1, 1.0f);
         vf1C(2);

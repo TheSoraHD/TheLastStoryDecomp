@@ -20,25 +20,15 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
 #include "std/string_substr.h"
-
-extern "C" unsigned long strlen(const char* s);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
 
 // inferred: creates a d2anime task playing `path` (returns the task)
 // inferred: creates a d2anime task (other variant of fn_801F3FF8, no extra argument)
 
-
-extern "C" GameTask* lbl_8087F430;
-
-extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings
-
 extern "C" int fn_803BEB54(SaveSlot_unk* slot); // inferred: nonzero if the slot is empty
 
 // inferred: pad input (lbl_8087EF70); names invented
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
 static inline int IsTriggered_unk(int button) {
     return lbl_8087EF70 != 0 ? fn_800A555C(lbl_8087EF70, 0, button) : 0;
 }
@@ -52,7 +42,6 @@ extern "C" atn::SoundRef fn_80117228(int id);
 // inferred: creates a message window task
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: 2D point of a d2anime pane (names invented)
 // inferred: position of the pane `hash` of `layout`
 // inferred: sets the value `index` of the pane `name` (name invented)
@@ -60,7 +49,6 @@ static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* nam
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 
 // inferred: slot chosen in the save menu (-1: none); read by 0x8039BDB4
 extern "C" int lbl_8087D990;
@@ -178,8 +166,6 @@ CampSaveLoad::~CampSaveLoad() {
 }
 
 // inferred: map of a save slot (db/MapIdTable_unk)
-extern "C" MapId_unk* fn_8021771C(int type, int map, int point);
-extern "C" int strcmp(const char* a, const char* b);
 // inferred: plays a d2anime (as in game/MenuCommonTask.cpp)
 extern "C" void fn_804A3AF0(atn::Task* anime, int arg1, int repeat, float frame, float speed);
 extern "C" void fn_804A3B60(atn::Task* layout, int arg1, int repeat, float frame, float speed);
@@ -189,12 +175,9 @@ inline void SetPane_unk(atn::D2A_Task* anime, const char* name, float value) {
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (screen size)
 
-// inferred: layout of a task through two accessors (allocated after the text of the same call); names invented
-static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
+// inferred: layout of a task (allocated after the text of the same call); name invented
 static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return LayoutOf1_unk(&task->mData);
+    return &task->mData.m10;
 }
 // inferred: sets a float value of the pane `name` of a layout (name invented)
 inline void SetLayoutFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
@@ -380,7 +363,6 @@ void CampSaveLoad::vf10() {
     }
 }
 
-extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
 // inferred: button held (name invented)
 inline int IsHeld_unk(int button) {
     return lbl_8087EF70 != 0 ? fn_800A55D4(lbl_8087EF70, 0, button) : 0;
@@ -516,7 +498,6 @@ void CampSaveLoad::vf1C() {}
 void CampSaveLoad::vf20() {}
 
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: system text
-extern "C" int fn_800A58D0(void* pad, int port);      // inferred: nonzero with the classic controller
 // inferred: the "delete" button of the current pad (name invented)
 inline int IsDeleteTriggered_unk() {
     if (lbl_8087EF70 == 0) {
@@ -769,8 +750,6 @@ void CampSaveLoad::fn_8011999C() {
 MP::SaveElemB_unk::~SaveElemB_unk() {}
 
 extern "C" int fn_8006BA30(); // inferred: language of the game
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: swprintf
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 
 // codegen: sets a text of a layout with every argument by reference (name invented; approved by the user
 // 2026-12-01 only for the am/pm text of fn_80119F0C: no hand-written inline gives its registers)

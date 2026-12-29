@@ -34,6 +34,6 @@ public:
     atn::MindowsFolder* m5C;
 };
 
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: the instance (game/PlayerManager.cpp)
+extern "C" PlayerManager* lbl_8087F8A0; // inferred: manager of the party
 
 #endif

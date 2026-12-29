@@ -21,13 +21,10 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 namespace atn {
 class EffectManager;
 }
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: m50-m58 of the chase settings read as one vector (camera offset)
 inline atn::Vector3& ChaseCameraOffset_unk(GameConfig_unk* config) {
     return *(atn::Vector3*)&config->m4DC.m50;
 }
-extern "C" GameTask* lbl_8087F430;
 
 ChaseManager* lbl_8087F098;
 
@@ -412,19 +409,15 @@ enum ChaseState_unk {
     CHASE_ON_UNK
 };
 
-// codegen: body of fn_80182874 with the state in a local of the enum (0 goes to r0 and 1 to r4 here, the other
-// way round in fn_80182874 and fn_801826E0: 0x80183970); name invented
-static inline void Release_unk(ChaseManager* self) {
-    self->mCatcher = 0;
-    self->mCaught = 0;
-    ChaseState_unk state = CHASE_ON_UNK;
-    self->mState = state;
-    self->mGuards.mSize = 0;
-}
-
 void ChaseManager::fn_80183948() {
     if (GetState_unk() != 0) {
-        Release_unk(this);
+        mCatcher = 0;
+        mCaught = 0;
+        // codegen: the state in a local of the enum (0 goes to r0 and 1 to r4 here, the other way round in fn_80182874
+        // and fn_801826E0: 0x80183970)
+        ChaseState_unk state = CHASE_ON_UNK;
+        mState = state;
+        mGuards.mSize = 0;
         StopCharas_unk(this);
     }
 }

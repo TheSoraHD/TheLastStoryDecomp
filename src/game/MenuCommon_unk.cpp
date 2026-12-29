@@ -1,5 +1,6 @@
 #include "db/ItemParam_unk.h"
 #include "atn/D2A_MessageTable_unk.h"
+#include "atn/Util_unk.h"
 // inferred file name (splits-auto): shared menu helpers (texts of the message manager, system sounds,
 // item category table, colors). The real name is unknown.
 #include "std/string.h"
@@ -7,13 +8,9 @@
 #include "atn/SoundRef.h"
 #include "atn/D2A_Manager.h"
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-
 // inferred: text table of the d2anime manager (lbl_8087F138)
 struct MenuMsg_unk;
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 #include "atn/TextTable_unk.h"
-extern "C" int fn_800DD3FC(wchar_t* dst, const wchar_t* fmt, ...); // inferred: swprintf
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 
 

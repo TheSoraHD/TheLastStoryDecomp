@@ -8,11 +8,7 @@
 // inferred: L" ", field separator of the wide CSV (.sdata of this unit; declared in atn/Csv.h)
 extern "C" wchar_t lbl_8087DD98[2] = L" ";
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-extern "C" int memcmp(const void* a, const void* b, unsigned long n);
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 extern "C" void NANDInitBanner(NANDBanner_unk* banner, unsigned int flags, const wchar_t* title,
                                const wchar_t* comment);
@@ -20,7 +16,6 @@ extern "C" void fn_803B84DC(char* name); // inferred: name of the save file
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;            // inferred: font
 // inferred: converts a wide string with the font (as in game/CharaTask.cpp)
 
 static const char sPathStr[] = "/savebanner/savebanner_xx.u16";

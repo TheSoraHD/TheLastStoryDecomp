@@ -21,7 +21,6 @@ static const char* sNodes[] = {"const_foot_l", "const_foot_r", "left_chainpoint"
 
 
 // inferred: m = m * translation(v) (name invented)
-#include "math/VecAssign_unk.h"
 static inline void Translate_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
     Mtx r;
     Mtx t;

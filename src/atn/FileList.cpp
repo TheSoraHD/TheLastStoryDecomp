@@ -357,7 +357,6 @@ void atn::FileFreeBuffer(char* data, bool own) {
     }
 }
 
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" char* fn_800DC978(char* s); // inferred: to lower case (atn/Util_unk)
 
 namespace atn {

@@ -112,7 +112,6 @@ void WindyItem::Start() {
 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: point of a segment of a path at `u` (0..1); name invented
 inline atn::Vector3 Point_unk(const gmk::WindyPath_unk& path, int i, float u) {
             if (i < 0) {

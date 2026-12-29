@@ -26,7 +26,6 @@ inline unsigned long char_traits<char>::length(const char* s) {
 #include "atn/Bgm.h"
 #include "atn/SoundRef.h"
 #include "Event/Cut.h"
-#include "std/string.h"
 #include <boost/bind.hpp>
 #include "game/MapManager.h"
 #include "game/EnvSeManager.h"

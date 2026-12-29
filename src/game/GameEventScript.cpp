@@ -9,6 +9,8 @@
 #include "std/locale_facet_unk.h"
 #include "game/LexicalCast_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
 
 namespace std {
 // inferred: the destroy loop of the strings with the size and the data in locals (same form as game/MapPartsArea.cpp;
@@ -97,35 +99,19 @@ inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
 
 #include <exception>
 #include <typeinfo>
-#include "std/string.h"
 #include "std/string_members.h"
 #include "std/istream.h"
 #include "std/locale_facet_dtor_unk.h"
 #include "std/num_put_float_unk.h"
 #include "std/locale_late_unk.h"
 
-extern "C" GameTask* lbl_8087F430; // inferred: the field
-
-extern "C" BattleTask* lbl_8087F048;
-
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" TownTask* lbl_8087FA20;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes a task
 // inferred: adds an item (as in game/BattleResult.cpp)
 extern "C" int rand();
 extern "C" int atoi(const char* s);
-extern "C" int sprintf(char* buf, const char* format, ...);
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;                                     // inferred: pad input
-extern "C" int fn_800A555C(void* pad, int port, int button);       // inferred: button triggered
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-// inferred: squared length (name invented)
-static inline float SqLength_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
-}
 // inferred: value of an argument (type 1: the flag `value` of the field, 2: fn_80370174, 3: a random
 // number in [1, value], else the value itself; 0 without a field) (name invented)
 static inline int ScriptValue_unk(int type, int value) {
@@ -355,8 +341,6 @@ extern "C" int lbl_8087D990; // inferred: last save slot (-1: none)
 
 #include "game/CampSaveLoad.h"
 #include "atn/Copy_unk.h"
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: UI sound names (SE_UICOM_001...)
-
 
 // inferred: plays a sound with the sound category of the event scripts (5); called from the
 // script commands
@@ -1249,7 +1233,6 @@ static inline int FlagValue_unk(int kind, int flag) {
 }
 
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision manager
 
 // inferred: flags of the word at 0x12A4 through accessors (the original keeps the word and tests the bits apart;
 // names invented)
@@ -3540,7 +3523,7 @@ void GameEventScript::fn_803A0040(ScriptResult_unk& result, const ScriptCmd_unk*
         range = range * range;
         for (EnemyTask* chara = EnemyManager::sInstance->mHead; chara != 0; chara = chara->mNext) {
             atn::Vector3 d = chara->mPos - leader->mPos;
-            if (SqLength_unk(d) < range) {
+            if (PSVECSquareMag(&d) < range) {
                 StopAction_unk(chara, keep);
             }
         }
@@ -3552,7 +3535,7 @@ void GameEventScript::fn_803A0040(ScriptResult_unk& result, const ScriptCmd_unk*
         range = range * range;
         for (; chara != 0; chara = ((EnemyTask*)chara)->mNext) {
             atn::Vector3 d = chara->mPos - leader->mPos;
-            if (SqLength_unk(d) < range) {
+            if (PSVECSquareMag(&d) < range) {
                 StopAction_unk(chara, keep);
             }
         }
@@ -4371,7 +4354,7 @@ void GameEventScript::fn_803A2E20(ScriptResult_unk& result, const ScriptCmd_unk*
     if (chara != 0) {
         wait = 1;
         if ((unsigned int)args->m10 <= 7) {
-            if (chara->m570 > 0.1f && SqLength_unk(chara->m13B8[1] - chara->m13B8[0]) < 1.0f) {
+            if (chara->m570 > 0.1f && (chara->m13B8[1] - chara->m13B8[0]).LengthSq_unk() < 1.0f) {
                 if (++mBC > 45 && (chara->m54C & 0x200) != 0x200) {
                     mB8 = (chara->m54C & 0x200) == 0x200;
                     chara->m54C |= 0x200;
@@ -4387,7 +4370,7 @@ void GameEventScript::fn_803A2E20(ScriptResult_unk& result, const ScriptCmd_unk*
                         float min = 5.0f + (c + r);
                         float dist = args->m20 > min ? args->m20 : min;
                         atn::Vector3 dir = chara->mPos - target->mPos;
-                        if (!((float)__fabs(SqLength_unk(dir)) < 1.1920929e-07f)) {
+                        if (!((float)__fabs(dir.LengthSq_unk()) < 1.1920929e-07f)) {
                             PSVECNormalize(&dir, &dir);
                         }
                         dir *= dist;
@@ -4858,7 +4841,7 @@ void GameEventScript::fn_803A48A8(ScriptResult_unk& result, const ScriptCmd_unk*
             for (int i = 0; i < team->mNumMembers; members++, i++) {
                 CharaTask* member = *members;
                 if (member->mC58.mC0 > 0) {
-                    float dist = SqLength_unk(leader->mPos - member->mPos);
+                    float dist = (leader->mPos - member->mPos).LengthSq_unk();
                     if (dist > best) {
                         best = dist;
                         far = member;
@@ -6787,9 +6770,7 @@ void GameEventScript::fn_803AAA74(ScriptResult_unk& result, const ScriptCmd_unk*
     result.SetNext_unk(cmd);
 }
 
-extern "C" CharaIdEntry_unk* fn_8020924C(int id);         // inferred: character table entry
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);    // inferred: character data
-extern "C" db::GrowthEntry_unk* fn_8020FCE8(int id);   // inferred: growth table
 
 // inferred: gives the party the experience of defeating the character m08 (its level and experience; scaled
 // by the difficulty for characters that grow, and by the chapter when the field has one)
@@ -6983,7 +6964,6 @@ void GameEventScript::fn_803AB96C(int scope, unsigned int index, int old, int va
 }
 
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision manager
 
 // inferred: nothing blocks the line from `from` to `to` (stopped `radius` before it; only farther than
 // 1.5 times the radius); used by Em206EggMonster and SpecialEnemyBase
@@ -7177,7 +7157,6 @@ int GameEventScript::fn_803AC3D8(CharaTask* chara, atn::Vector3* line, int wait,
     return result;
 }
 
-extern "C" int fn_80051B70(const atn::ColliCapsuleShape_unk* capsule, const atn::ColliSphereShape_unk* sphere);
 
 // inferred: direction the camera looks in (name invented)
 static inline atn::Vector3 ViewDir_unk(const atn::Camera& camera) {

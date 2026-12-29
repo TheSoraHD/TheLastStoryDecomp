@@ -39,7 +39,6 @@ public:
 #include "atn/ColliBase.h"
 #include "atn/LoadManager.h"
 #include "MP/MpReward_unk.h"
-#include "atn/Task.h"
 #include "atn/AudioDevice.h"
 #include "math/VecAssign_unk.h"
 #include "atn/Model_unk.h"
@@ -4290,7 +4289,6 @@ unsigned int PPManager2_unk::fn_804DD9CC(PPPlayer_unk* player, unsigned int valu
     return value;
 }
 
-extern "C" int rand();
 
 // inferred: on the server: in a random order of the hosts, the players get a team: in mode 1 the one with fewer
 // players (at random when even) unless they already have one, else team 2
@@ -5018,7 +5016,6 @@ int PPManager2_unk::fn_804E4C5C() const {
     return 3;
 }
 
-extern "C" int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_unk* player);
 
 // inferred: value of a player (m2B80.m6AFC for the players marked m30)
 int PPManager2_unk::fn_804E4D70(PPPlayer_unk* player) {
@@ -6445,7 +6442,6 @@ void PPManager2_unk::fn_804EAA68(int value) {
     net->m264 = value >= 8 ? 8 : value;
 }
 
-extern "C" int rand();
 
 // inferred: random offset of a warp position (-2.5 to 2.5)
 static inline float RandWarpOffset_unk() {
@@ -7603,8 +7599,6 @@ static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, vo
     }
 }
 
-#include "game/BattleTask.h"
-extern "C" BattleTask* lbl_8087F048; // inferred: battle manager (as game/BattleCharaTask.cpp)
 
 
 // inferred: keeps a status entry of a message in a character status (name invented)
@@ -8620,7 +8614,6 @@ void PPPlayer_unk::fn_804F1F34() {
     mgr2->m99F4[this->mAid & 0xF] = 1;
 }
 
-#include "game/SpecialEnemyBase.h"
 
 // inferred: slot of the team player of network id `aid` (none for a main player id), searched in the manager in use
 // (kept in a local, as the original); name invented

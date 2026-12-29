@@ -10,7 +10,6 @@
 #include "chr/ControlWallUp.h"
 #include <boost/bind.hpp>
 #include "atn/Csv.h"
-#include "atn/Memory.h"
 #include "game/CharaManager.h"
 #include "game/CharaStatus.h"
 #include "game/Em303KrakenFootMp.h"
