@@ -113,14 +113,17 @@ void ChaserNpc::fn_80180AE0() {
             char text[0x100];
             float y = screen.y - 12.0f;
             sprintf(text, "%s", sStateNames_unk[m14B0]);
-            lbl_8087EEB0->fn_800616C0(screen.x, y, 0.0f, 12.0f, 12.0f, text, ToArgb_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)), 0.0f, 1, 1, 0);
+            lbl_8087EEB0->fn_800616C0(screen.x, y, 0.0f, 12.0f, 12.0f, text,
+                ToArgb_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)), 0.0f, 1, 1, 0);
             sprintf(text, "W %d, V %f", m14C0 >= 0 ? m14B4[m14C0] : -1, m14C4 / 1.32f);
             y += 12.0f;
-            lbl_8087EEB0->fn_800616C0(screen.x, y, 0.0f, 12.0f, 12.0f, text, ToArgb_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)), 0.0f, 1, 1, 0);
+            lbl_8087EEB0->fn_800616C0(screen.x, y, 0.0f, 12.0f, 12.0f, text,
+                ToArgb_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)), 0.0f, 1, 1, 0);
             y += 12.0f;
             CharaTask* player = lbl_8087F8A0->mHead;
             sprintf(text, "S %d, R %d, D %f", m14C8, m14D0, (player->mPos - mPos).Length_unk());
-            lbl_8087EEB0->fn_800616C0(screen.x, y, 0.0f, 12.0f, 12.0f, text, ToArgb_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)), 0.0f, 1, 1, 0);
+            lbl_8087EEB0->fn_800616C0(screen.x, y, 0.0f, 12.0f, 12.0f, text,
+                ToArgb_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)), 0.0f, 1, 1, 0);
         }
     }
 }

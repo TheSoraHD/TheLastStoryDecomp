@@ -614,7 +614,8 @@ static inline void CatchOne_unk(Em202ForestSpider* self, CharaTask* c, int idx, 
     atn::Vector3 pos = self->m1538[idx].m28.GetTrans_unk();
     fn_800C344C("SE_EM202_012", &pos, 0, -1, 1.0f);
     fn_80232B7C(0, 0);
-    fn_80276AE4(lbl_8087F3C0, &self->m1538[idx].mA4, 0, self->m1538[idx].m28.GetTrans_unk(), self->m1538[idx].m10.ToRotation_unk(), -1, -1, 1, 1.0f);
+    fn_80276AE4(lbl_8087F3C0, &self->m1538[idx].mA4, 0, self->m1538[idx].m28.GetTrans_unk(),
+        self->m1538[idx].m10.ToRotation_unk(), -1, -1, 1, 1.0f);
     fn_80232B7C(&self->m1538[idx], 0x66);
     PlayEffect_unk(&self->m1538[idx].mC8, &self->m1538[idx].m88->mMotion);
     fn_80232B7C(&self->m1538[idx], 0x67);

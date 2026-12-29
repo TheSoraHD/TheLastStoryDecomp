@@ -33,7 +33,8 @@
 EnemyJill::EnemyJill(atn::Task* parent, const EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14CC(0), m14D0(0), m14D4(0), m14D8(0), m14DC(0),
       m14E8(0), m1570(-1), m1578(0), m157C(40), m1580(9.0f), m1584(0.3f), m1588(0.0f), m1590(0),
-      m1594(0), m1598(0), m159C(0), m15A0(0), m15A4(0), m15A8(6), m15AC(0), m1654(0), m1658(0), m165C(0), m17A0(0), m17BC(0), m17C0(0), m17C4(1) {
+      m1594(0), m1598(0), m159C(0), m15A0(0), m15A4(0), m15A8(6), m15AC(0), m1654(0), m1658(0), m165C(0), m17A0(0),
+      m17BC(0), m17C0(0), m17C4(1) {
     mFlag22 = 1;
     m14B0.vf0C("database/chara/special/db_enemy_jill.csv");
     atn::MindowsFolder* group = m158C.Load("EnemyJill");
@@ -224,7 +225,9 @@ void EnemyJill::vf10() {
                 } else {
                     mStatus.m04 = (float)mStatus.mParamB.m84 * (0.05f + e->m08);
                     if (m14E8 != 0) {
-                        fn_8013A194()->fn_800FAB80(this, m14E8, fn_8013A194()->fn_800F8548(), &(const atn::Vector3&)(*mC58.mC4->fn_8013C38C() + mC58.mC4->fn_8014052C()), GetRot_unk(), 0, 30, -1, -1, 0.0f, 1.0f);
+                        fn_8013A194()->fn_800FAB80(this, m14E8, fn_8013A194()->fn_800F8548(),
+                            &(const atn::Vector3&)(*mC58.mC4->fn_8013C38C() + mC58.mC4->fn_8014052C()), GetRot_unk(),
+                            0, 30, -1, -1, 0.0f, 1.0f);
                     }
                 }
                 m1570 = -1;

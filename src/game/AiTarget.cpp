@@ -1170,7 +1170,8 @@ extern "C" int fn_80018C80(AIManager* ai, CharaTask* chara, int arg4, int arg5, 
 // VecAssign_unk (Val_unk probe and the stack slots of the original)
 // inferred: random move point seen from `pos` facing `dir` (cone of `range` degrees) between the distances
 // min and max, linked to the nearest point (weighted by m1C when arg4 >= 0)
-int AIManager::fn_80018D5C(const atn::Vector3* pos, float dir, int group, int arg3, int arg4, int arg5, int mask, int arg7, float range, float min, float max) {
+int AIManager::fn_80018D5C(const atn::Vector3* pos, float dir, int group, int arg3, int arg4, int arg5, int mask,
+    int arg7, float range, float min, float max) {
     GameScene* scene = TableOf_unk(lbl_8087F430);
     int result = 0;
     if (scene != 0) {
@@ -1254,7 +1255,8 @@ int AIManager::fn_80018D5C(const atn::Vector3* pos, float dir, int group, int ar
 // codegen: the cone list (found) and its count declared before the near list (stack and registers)
 // inferred: as fn_80018D5C from the move point `point` (the nearest one to `pos` when 0); when no point is
 // in the cone, any linked point closer than `max` (game/CrowdSimulation)
-int AIManager::fn_80019254(int point, const atn::Vector3* pos, int group, int arg3, int arg4, float dir, float range, float min, float max) {
+int AIManager::fn_80019254(int point, const atn::Vector3* pos, int group, int arg3, int arg4, float dir, float range,
+    float min, float max) {
     GameScene* scene = TableOf_unk(lbl_8087F430);
     int result = 0;
     if (scene != 0) {

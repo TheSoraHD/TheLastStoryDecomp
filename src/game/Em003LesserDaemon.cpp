@@ -428,7 +428,8 @@ void Em003LesserDaemon::vf10() {
         case 1: {
             float frame = mMotion.mTracks[0].m08;
             if (frame >= 58.0f && frame <= 68.0f) {
-                lbl_8087F048->fn_800F8C6C(0, 0, this, m14C8, m590, atn::WrapAngle_unk(6.2831855f * ((frame - 58.0f) / 10.0f) - 0.47123894f), 30, -1);
+                lbl_8087F048->fn_800F8C6C(0, 0, this, m14C8, m590,
+                    atn::WrapAngle_unk(6.2831855f * ((frame - 58.0f) / 10.0f) - 0.47123894f), 30, -1);
             }
             float frame2 = mMotion.mTracks[0].m08;
             if (frame2 >= mMotion.fn_80097D7C(0)) {

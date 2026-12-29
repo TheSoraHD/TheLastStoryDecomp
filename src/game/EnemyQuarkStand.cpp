@@ -2204,7 +2204,8 @@ void EnemyQuarkStand::fn_8035359C() {
             }
         }
         if (m17E4 != 0 && m17E4->mControl.get() != 0) {
-            QuarkSetKnock_unk(static_cast<chr::ControlKnockdown*>(m17E4->mControl.get()), boost::bind(&CharaTask::fn_8016C7D8, m17E4, this));
+            QuarkSetKnock_unk(static_cast<chr::ControlKnockdown*>(m17E4->mControl.get()),
+                boost::bind(&CharaTask::fn_8016C7D8, m17E4, this));
         }
     } else {
         CharaTask* stuck = m17E4;

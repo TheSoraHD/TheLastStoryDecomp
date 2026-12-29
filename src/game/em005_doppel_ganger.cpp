@@ -399,7 +399,8 @@ void Em005DoppelGanger::vf10() {
                         }
                         fn_80232B7C(&m1530, 0);
                         float scale = m153C / 15.0f;
-                        lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, m1530, chr::lbl_807C7030, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
+                        lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, m1530, chr::lbl_807C7030,
+                            Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
                         lbl_8087F3C0->fn_8023A02C(&m1530, 0, 16);
                         lbl_8087F3C0->fn_8023A02C(&m1530, 0, 8);
                         SetFlagOnce_unk(0xE6);
@@ -994,7 +995,8 @@ int ControlCall::vf0C() {
                 }
                 from = st.m0C;
                 from.y += 5.0f;
-                if (Colli_unk()->fn_8004D388(&res, &from, &atn::Vector3(0.0f, 0.0f, 0.0f), e->fn_80179D44() | 0x80000000, 0, 0, 5.0f) != 0) {
+                if (Colli_unk()->fn_8004D388(&res, &from, &atn::Vector3(0.0f, 0.0f, 0.0f),
+                    e->fn_80179D44() | 0x80000000, 0, 0, 5.0f) != 0) {
                     st.m0C = res.m10;
                     st.m0C.y -= 5.0f;
                 }

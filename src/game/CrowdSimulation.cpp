@@ -101,7 +101,8 @@ void CrowdSimulation::vf10() {
                 if (walker->mChara == 0) {
                     int dest = walker->mDest;
                     if (point == dest || point <= 0 || dest <= 0) {
-                        walker->mDest = lbl_8087EE68->fn_80019254(point, &walker->mPos, mDesc->mGroups[walker->mGroup].mRoute, 0, 1, walker->mDir.y, 360.0f, 100.0f, 10000.0f);
+                        walker->mDest = lbl_8087EE68->fn_80019254(point, &walker->mPos,
+                            mDesc->mGroups[walker->mGroup].mRoute, 0, 1, walker->mDir.y, 360.0f, 100.0f, 10000.0f);
                         if (walker->mDest != 0 && walker->mPoint != walker->mDest) {
                             walker->mNext = ((GameScene*)table)->fn_803C11A4(table->mA0.mData[walker->mPoint - 1].fn_803CD958(walker->mDest - 1));
                             walker->mDir = (walker->mNext - walker->mPos).GetNormalize();

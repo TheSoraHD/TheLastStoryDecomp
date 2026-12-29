@@ -95,7 +95,6 @@ inline void Em206CocoonMp::PlayMotion_unk(int motion, int loop, float speed) {
 }
 
 // inferred: death (state 2)
-
 inline void Em206CocoonMp::Die_unk() {
     SetState_unk(2);
     fn_8016E970(6);
