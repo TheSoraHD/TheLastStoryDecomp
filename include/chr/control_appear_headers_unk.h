@@ -65,6 +65,6 @@
 #include "game/MapPartsFlare.h"
 #include "chr/ControlCharge.h"
 #include "Event/PostSequence.h"
-#include "chr/ControlChant.h"
+#include "game/SelectMember.h"
 
 #endif

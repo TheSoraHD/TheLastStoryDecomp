@@ -8,31 +8,6 @@
 #include <string.h>
 #include <stdlib.h>
 
-// inferred: one row of /boot/ai_table.csv (0x90 bytes, no constructor)
-struct AiTableEntry_unk {
-    int mType;       // inferred: from the id prefix ("np", "em", "fr", "pc", "gn"), -1 if unknown
-    int mId;         // inferred: number after the prefix, without '_'
-    char mName[0x20];
-    float m28;
-    float m2C;
-    float m30;
-    float m34;
-    float m38;
-    int m3C;
-    int m40;
-    int m44;
-    int m48;
-    float m4C;
-    float m50;
-    float m54;
-    float m58;
-    float m5C;
-    float m60;
-    float m64[9];
-    int m88;
-    int m8C;
-};
-
 static const char sFileNameStr[] = "/boot/ai_table.csv";
 static const char* const sFileName = sFileNameStr; // inferred: .rodata array + .sdata2 pointer
 

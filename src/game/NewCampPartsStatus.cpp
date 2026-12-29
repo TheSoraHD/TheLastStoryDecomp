@@ -26,7 +26,7 @@
 #include "db/ReverbPresetParam_unk.h"
 #include "sdk/msl.h"
 #include "game/WeakAccessors_unk.h"
-#include "atn/ptr_string_base.h"
+#include "db/SkillGrowth_unk.h"
 
 
 // inferred: pane setters of a page task (names invented)
@@ -41,20 +41,6 @@
 // inferred: characters (fn_8000D9E8 returns the manager lbl_8087F8A0)
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);
-// inferred: message reference (weak copy of the getter 0x805282B8)
-struct NewCampStatusText_unk {
-    const wchar_t* Get_unk() { return mText != 0 ? mText : &lbl_808813D0; }
-    int m00;
-    const wchar_t* mText;
-};
-// inferred: skill data (fn_8021AF50)
-struct NewCampStatusSkillInfo_unk {
-    unsigned char m00[8];
-    NewCampStatusText_unk mName; // 0x08
-    NewCampStatusText_unk mHelp; // 0x10
-};
-extern "C" NewCampStatusSkillInfo_unk* fn_8021AF50(int id);
-
 
 static const NewCampPartsFile_unk sFiles[8] = {
     {"option_board01_0001", "status_logo.d2a", 0},
@@ -485,12 +471,12 @@ void NewCampPartsStatus::fn_80527938() {
             break;
         }
         if (status->fn_801346C8(tension)) {
-            NewCampStatusSkillInfo_unk* skill = fn_8021AF50(tension);
-            base->SetLayoutText_unk("skill_tension", skill->mName.Get_unk());
+            SkillGrowth_unk* skill = fn_8021AF50(tension);
+            base->SetLayoutText_unk("skill_tension", skill->mName.c_str());
             base->SetLayoutValue_unk("tensionSkillOn", 1.0f);
             NewCampStatusSkill_unk entry;
             entry.mIndex = count;
-            entry.mText = skill->mHelp.Get_unk();
+            entry.mText = skill->mText.c_str();
             entry.mTension = 1;
             entry.mHelp = tensionHelp;
             set.mSkills.push_back(entry);
@@ -508,11 +494,11 @@ void NewCampPartsStatus::fn_80528310(atn::D2A_Task* base, CharaStatus* status, i
         sprintf(name, "skillOn%02d", *count);
         SetPaneFloat_unk(LayoutOf_unk(base), name, 1.0f);
         sprintf(name, "skill%02d", *count);
-        NewCampStatusSkillInfo_unk* info = fn_8021AF50(skill);
-        SetTaskText_unk(base, name, info->mName.Get_unk());
+        SkillGrowth_unk* info = fn_8021AF50(skill);
+        SetTaskText_unk(base, name, info->mName.c_str());
         NewCampStatusSkill_unk entry;
         entry.mIndex = *count;
-        entry.mText = info->mHelp.Get_unk();
+        entry.mText = info->mText.c_str();
         entry.mTension = 0;
         entry.mHelp = help;
         set->mSkills.push_back(entry);

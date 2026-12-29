@@ -6179,7 +6179,7 @@ inline bool IsWakeKind_unk(int kind) {
 }
 
 // codegen: current resource entry of a character, read through an inline (register order of the original)
-static inline CharaRes_unk* ResOf_unk(const CharaTask* chara) {
+static inline AiTableEntry_unk* ResOf_unk(const CharaTask* chara) {
     return chara->m64;
 }
 
@@ -6193,7 +6193,7 @@ void BattleTask::fn_80109F7C() {
     if (head == 0) {
         return;
     }
-    CharaRes_unk* res;
+    AiTableEntry_unk* res;
     for (int i = 0; i < mCharaCount; i++) {
         CharaTask* chara = mCharas[i].mChara;
         res = ResOf_unk(chara);

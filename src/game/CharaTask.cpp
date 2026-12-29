@@ -209,7 +209,6 @@ static const ModelName_unk sModelNames_unk[] = {
     {"em102_00_bs00.model", "em102_00_bs01.model"},
 };
 
-extern "C" CharaRes_unk* fn_80204E04(int type, int arg);
 extern "C" VoiceEntry_unk* fn_8021FC00(const char* name); // inferred: voice entry of the voice name m28 (atn/ptr_string_base_char_0.cpp)
 
 // inferred: nonzero in town fields (name invented)
@@ -6150,8 +6149,6 @@ void CharaTask::fn_8014EF48() {
 }
 
 struct ItemParamEntry_unk;
-// inferred: creates a part (returns 0 on failure)
-extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
 
 void CharaTask::fn_8014F2B4(int a, int b, int index) {
     if (lbl_8087F610 != 0) {
@@ -7634,7 +7631,7 @@ inline bool CharaTask::IsRes1_unk() {
 
 // inferred: picks the current resource
 void CharaTask::fn_80154C08() {
-    CharaRes_unk* prev = m64;
+    AiTableEntry_unk* prev = m64;
     m64 = m68[0];
     if ((mStatus.m0C & 0x800) == 0x800 && fn_8017A9A8()) {
         m64 = m68[2];
@@ -11507,7 +11504,7 @@ void CharaTask::fn_8017ABD4(int arg) {
 
 int CharaTask::fn_8017AC08() {
     if (m68[1] != 0) {
-        return m68[1]->m04;
+        return m68[1]->mId;
     }
     return 0;
 }

@@ -1580,9 +1580,9 @@ extern "C" void fn_8001C1B8() {
 extern "C" void fn_8001C1BC() {}
 
 // inferred: applies the selected script's two indexed parameter values to global state.
-extern "C" void fn_8001C1C0(unsigned char* script) {
+extern "C" void fn_8001C1C0(const char* script) {
     fn_8001C088();
-    unsigned char* result = (unsigned char*)fn_8001EA18((const char*)script);
+    unsigned char* result = (unsigned char*)fn_8001EA18(script);
     if (result != 0) {
         AiScriptInput_unk* in = fn_8001C260();
         AiScriptOutput_unk* out = fn_8001C26C();

@@ -6,6 +6,7 @@ class MindowsFolder;
 }
 
 struct CharaIdEntry_unk; // db/CharaIdTable_unk.h: the entry of the character table (CharaTask::m60)
+#include "db/AiTable_unk.h"
 #include "game/DamageResult_unk.h"
 #include "atn/Task.h"
 #include "atn/LipSync_unk.h"
@@ -150,8 +151,6 @@ struct CharaListeners_unk {
 };
 CharaListeners_unk* fn_8014F8F4();
 
-// inferred: type data returned by fn_80204E04 (CharaTask::m68)
-
 // codegen: object at CharaTask+0xC58 (constructor 0x8011BD14 called out of line; class unknown)
 class GimmickCommon;
 
@@ -197,8 +196,8 @@ struct CharaC58_unk {
     float mRadius;  // 0xD60
     CharaTask* m10C; // 0xD64
     SkillEffect* m110; // 0xD68: inferred: magic circle being followed
-    int m114; // 0xD6C: inferred: copied from CharaRes_unk::m88 (fn_80154C08)
-    int m118; // 0xD70: inferred: copied from CharaRes_unk::m8C
+    int m114; // 0xD6C: inferred: copied from AiTableEntry_unk::m88 (fn_80154C08)
+    int m118; // 0xD70: inferred: copied from AiTableEntry_unk::m8C
     CharaD74_unk m11C;  // 0xD74
     float m140[24]; // inferred: values kept by the AI scripts (shown as L01-L24 by AIManager::vf14); cleared by fn_8011BE54
     unsigned char m1A0[0x10];
@@ -267,40 +266,6 @@ struct MotionCommand_unk {
     atn::SoundRef m28;      // inferred: looping sound ("SE_LOOP")
     MtxPtr m2C;             // inferred: node the looping sound follows
     unsigned int m30;       // inferred: motion resource id of the last update
-};
-
-// inferred: pair of words copied together (lwz/lwz/stw/stw); name invented
-struct CharaResPair_unk {
-    int m00;
-    int m04;
-};
-
-// inferred: resource entry returned by fn_80204E04 (CharaTask::m68); name invented
-struct CharaRes_unk {
-    int m00;
-    int m04; // inferred: returned by fn_8017AC08
-    // inferred: the member types below follow the copy in Em315Coffin's constructor (words copied in
-    // pairs = 8-byte members, lfs/stfs = floats); names unknown
-    CharaResPair_unk m08_unk[4];
-    float m28;
-    float m2C;
-    float m30;
-    float m34; // inferred: m30-m38 picked by the kind of the part in hand (AI/AiCommon_unk fn_8001BD14)
-    float m38;
-    int m3C;
-    int m40;
-    int m44;
-    int m48;
-    float m4C;
-    float m50;
-    float m54;
-    float m58;
-    float m5C;
-    float m60;
-    CharaResPair_unk m64_unk[4];
-    int m84;
-    int m88;
-    int m8C;
 };
 
 // inferred: hit message received by CharaTask::vf3C (declared there as HitInfo_unk, which is the
@@ -1081,8 +1046,8 @@ public:
     int m58;
     chr::CharaData_unk* m5C; // inferred: character data (read by CharaStatus)
     CharaIdEntry_unk* m60;      // inferred: character table entry (fn_8020924C(m50))
-    CharaRes_unk* m64; // inferred: current entry of m68 (fn_80154C08)
-    CharaRes_unk* m68[5]; // inferred: m68[0] is set from fn_80204E04 and then cleared with the array
+    AiTableEntry_unk* m64; // inferred: current entry of m68 (fn_80154C08)
+    AiTableEntry_unk* m68[5]; // inferred: m68[0] is set from fn_80204E04 and then cleared with the array
     struct VoiceEntry_unk* m7C; // inferred: voice entry of the voice name (fn_8021FC00)
     int mId;    // 0x80: inferred: unique id given by the character manager
     atn::LH_Binary m84;

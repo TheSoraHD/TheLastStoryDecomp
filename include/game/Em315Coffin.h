@@ -124,7 +124,7 @@ public:
     void fn_80315964(); // inferred: starts the ray attack
     void fn_80315FE0(); // inferred: stops the effect of the coffin
 
-    CharaRes_unk m14D4;       // inferred: own copy of the character resource (m64 points to it)
+    AiTableEntry_unk m14D4;       // inferred: own copy of the character resource (m64 points to it)
     atn::EfpFile m1564; // inferred: "/effect/ef_bs023a.efp"
     atn::EffFile m1570;      // inferred: "/effect/ef_bs023b.eff"
     atn::EfpFile m157C; // inferred: "/effect/ef_bs023d.efp"

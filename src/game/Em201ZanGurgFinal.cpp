@@ -44,9 +44,6 @@
 #include "game/CharaFlags_unk.h"
 #include "game/WeakAccessors_unk.h"
 #include "math/VecAssign_unk.h"
-// inferred: shield of the arena (fn_800457A4 makes a part, as in game/CharaTask.cpp; fn_80206C50 returns the
-// weapon data of an item id, as in gmk/DropItem.cpp)
-extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
 #include "math/Color4f_unk.h"
 // inferred: small inline helpers whose weak copies are emitted in this file (other files call them by these
 // automatic names)
