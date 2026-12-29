@@ -15,6 +15,7 @@
 #include "atn/FileList.h"
 #include <string.h>
 #include "atn/FilePath_unk.h"
+#include <stdlib.h>
 
 namespace std {
 // inferred: the destroy loop of the strings with the size and the data in locals (same form as game/MapPartsArea.cpp;
@@ -109,11 +110,8 @@ inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
 #include "std/locale_late_unk.h"
 
 
-
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 // inferred: adds an item (as in game/BattleResult.cpp)
-extern "C" int rand();
-extern "C" int atoi(const char* s);
 // inferred: value of an argument (type 1: the flag `value` of the field, 2: fn_80370174, 3: a random
 // number in [1, value], else the value itself; 0 without a field) (name invented)
 static inline int ScriptValue_unk(int type, int value) {
@@ -916,7 +914,7 @@ void GameEventScript::UpdatePoints_unk(atn::SimpleArray<gs::NpcSetPoint>& points
                         chara->mPos = point.mPos;
                         chara->mRot = atn::Vector3(0.0f, point.m14, 0.0f);
                     }
-                    if (chara->mType == 2 && (chara->mStatus.m0C & 0x20) == 0x20) {
+                    if (chara->mType == 2 && chara->mStatus.IsState_unk(0x20)) {
                         bool reset = true;
                         if (flags[i].m00 >= 0 && index >= 0) {
                             // inferred: maps that keep the characters of the points as they are
@@ -1327,9 +1325,9 @@ void GameEventScript::TalkCharas_unk(Manager* manager, atn::SimpleArray<gs::NpcS
             continue;
         }
         atn::Vector3 dir = chara->mPos - leader->mPos;
-        float dist = PSVECSquareMag(&dir);
+        float dist = dir.LengthSq_unk();
         if (!((float)__fabs(dist) < 1.1920929e-07f)) {
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
         }
         bool near = dist < 400.0f && PSVECDotProduct(&dir, &front) > 0.1f;
         if (near && CanStartTalk_unk(leader) && !TalkAllowed_unk(this)) {
@@ -1365,9 +1363,9 @@ void GameEventScript::CharaMarkers_unk(Manager* manager, atn::SimpleArray<gs::Np
             continue;
         }
         atn::Vector3 dir = chara->mPos - leader->mPos;
-        float dist = PSVECSquareMag(&dir);
+        float dist = dir.LengthSq_unk();
         if (dist > 0.0f) {
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
         }
         bool inView = dist < 28900.0f;
         if (!inView || TalkAllowed_unk(this)) {
@@ -1394,7 +1392,7 @@ void GameEventScript::CharaMarkers_unk(Manager* manager, atn::SimpleArray<gs::Np
             marker.m14 = mF4 == &flags[i];
         }
         marker.m18 = !(dist < 22500.0f);
-        marker.m1C = (PSVECMag(&(leader->mPos - marker.mPos)) - 30.0f) / 120.0f;
+        marker.m1C = ((leader->mPos - marker.mPos).Length_unk() - 30.0f) / 120.0f;
         marker.m1C = 1.0f - ((marker.m1C > 0.0f ? marker.m1C : 0.0f) < 1.0f
                                  ? (marker.m1C > 0.0f ? marker.m1C : 0.0f)
                                  : 1.0f);
@@ -1554,7 +1552,7 @@ void GameEventScript::fn_80399148() {
 
 // inferred: distance of two points (name invented)
 static inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECMag(&(a - b));
+    return (a - b).Length_unk();
 }
 
 // inferred: the camera mode has not changed for 15 frames (as IsCameraStable_unk; name invented)
@@ -2032,7 +2030,7 @@ void GameEventScript::fn_8039B2BC() {
         SetPos_unk(marker, point.mPos + atn::Vector3(0.0f, 15.0f, 0.0f));
         marker.m14 = mF4 == &state;
         marker.m18 = !fn_80051CD8(&near, &shape);
-        marker.m1C = (PSVECMag(&(leader->mPos - marker.mPos)) - 30.0f) / 120.0f;
+        marker.m1C = ((leader->mPos - marker.mPos).Length_unk() - 30.0f) / 120.0f;
         marker.m1C = 1.0f - ((marker.m1C > 0.0f ? marker.m1C : 0.0f) < 1.0f
                                  ? (marker.m1C > 0.0f ? marker.m1C : 0.0f)
                                  : 1.0f);
@@ -2130,7 +2128,7 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
                 unsigned int j = 0;
                 if (count != 0) {
                     for (; j < list.size(); j++) {
-                        float dist = PSVECSquareMag(&(field->mCamera.mCamera.mPos - list.mData[j].mChara->mPos));
+                        float dist = (field->mCamera.mCamera.mPos - list.mData[j].mChara->mPos).LengthSq_unk();
                         if (dist < best) {
                             best = dist;
                             mF8 = list.mData[j].mId;
@@ -2165,9 +2163,9 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
                     // inferred: the leader through a reference (the zeros of mD8 stay in their place)
                     PlayerTask* const& lead = leader;
                     atn::Vector3 dir = chara->mPos - lead->mPos;
-                    float dist = PSVECSquareMag(&dir);
+                    float dist = dir.LengthSq_unk();
                     if (!((float)__fabs(dist) < 1.1920929e-07f)) {
-                        PSVECNormalize(&dir, &dir);
+                        dir.Normalize_unk();
                     }
                     bool start = false;
                     switch (e->m0C) {
@@ -2418,7 +2416,7 @@ void GameEventScript::fn_8039B7B0() {
         SetPos_unk(marker, point.mPos + atn::Vector3(0.0f, 15.0f, 0.0f));
         marker.m14 = mF4 == &state;
         marker.m18 = !fn_80051A88(&near, &sphere);
-        marker.m1C = (PSVECMag(&(leader->mPos - marker.mPos)) - 30.0f) / 120.0f;
+        marker.m1C = ((leader->mPos - marker.mPos).Length_unk() - 30.0f) / 120.0f;
         marker.m1C = 1.0f - ((marker.m1C > 0.0f ? marker.m1C : 0.0f) < 1.0f
                                  ? (marker.m1C > 0.0f ? marker.m1C : 0.0f)
                                  : 1.0f);
@@ -3233,7 +3231,7 @@ void GameEventScript::fn_8039F08C(ScriptResult_unk& result, const ScriptCmd_unk*
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
     CharaTask* chara = GetChara_unk(args->m10, args->m14);
     if (chara != 0 && !chara->IsFlag_unk(4) &&
-        !(chara->mType == 2 && (chara->mStatus.m0C & 0x20) == 0x20)) {
+        !(chara->mType == 2 && chara->mStatus.IsState_unk(0x20))) {
         switch (args->m08) {
         case 0:
             chara->fn_8016F824(args->m0C, 0);
@@ -3352,7 +3350,7 @@ void GameEventScript::fn_8039F9A4(CharaTask* chara, const ScriptArgs_unk* args) 
         CharaTask* leader = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
         if (leader != 0) {
             atn::Vector3 d = chara->mPos - leader->mPos;
-            value = PSVECMag(&d);
+            value = d.Length_unk();
         }
         break;
     }

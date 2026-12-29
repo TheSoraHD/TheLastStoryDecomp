@@ -12,8 +12,8 @@
 #include "game/GameSceneFind_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Font_unk.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 extern "C" ArenaAnim_unk* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
 extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
 // inferred: debug drawing (lbl_8087EEB0) and the font used to measure the text (lbl_8087EEC8)

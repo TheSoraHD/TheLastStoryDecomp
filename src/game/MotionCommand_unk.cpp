@@ -17,8 +17,8 @@
 #include "atn/EffectManager.h"
 #include "atn/Util_unk.h"
 #include <string.h>
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
 extern "C" const char* fn_80218218(int motion);     // inferred: motion name
 
 #include "math/Color4f_unk.h"

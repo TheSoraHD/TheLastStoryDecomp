@@ -23,6 +23,7 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include <string.h>
+#include <stdlib.h>
 
 // inferred: TextTable_unk::GetPair_unk written with an if (as the original allocates it here)
 inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
@@ -142,7 +143,6 @@ struct ShopEntryLess_unk {
     }
 };
 } // namespace
-extern "C" int atoi(const char* s);
 namespace atn {
 class Font_unk;
 }

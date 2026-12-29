@@ -77,10 +77,11 @@
 #include "atn/Pad_unk.h"
 #include "atn/FileList.h"
 #include "atn/FilePath_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 BattleTask* lbl_8087F048; // .sbss of this unit
 #include "db/HateParam_unk.h" // fn_80210220: row of the hate parameters
-extern "C" int rand();
 extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
 extern "C" atn::EfpFile* fn_800EFDA0(int id); // inferred: skill effect of row `id`
 extern "C" const char* fn_800EFE3C(int id);   // inferred: sound of row `id`
@@ -866,12 +867,12 @@ inline atn::Camera* atn::RenderManager::fn_800F7258() {
 
 // inferred: character that can be aimed at (can act and not the 0x2000 flag of m54C); inlined in vf10
 inline bool IsBattleTarget_unk(CharaTask* chara) {
-    return chara->CanAct_unk() && (chara->m54C & 0x2000) != 0x2000;
+    return chara->CanAct_unk() && !chara->IsFlag54C_unk(0x2000);
 }
 // inferred: an enemy can still fight (inlined in vf10)
 inline bool HasBattleEnemy_unk() {
     for (EnemyTask* e = EnemyManager::sInstance->mHead; e != 0; e = e->mNext) {
-        if (e->CanAct_unk() && (e->m54C & 0x2000) != 0x2000) {
+        if (e->CanAct_unk() && !e->IsFlag54C_unk(0x2000)) {
             return true;
         }
     }
@@ -955,8 +956,6 @@ static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* nam
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
-extern "C" double sin(double x);
-extern "C" double asin(double x);
 
 // inferred: an enemy that notices the leader in the field plays the "alert" sound once (inlined in vf10;
 // name invented)
@@ -967,7 +966,7 @@ inline void BattleTask::UpdateAlert_unk(CharaTask* e, PlayerTask* leader) {
             entry->mChara->vfC4()) {
             entry->m92C = 1;
             atn::Vector3 d = e->mPos - leader->mPos;
-            if (PSVECSquareMag(&d) < 6400.0f) {
+            if (d.LengthSq_unk() < 6400.0f) {
                 entry->m804 = 150;
                 entry->mChara->fn_801656A4(150);
                 fn_800C31F4(lbl_80735DD0[22], 0, -1, 1.0f);
@@ -1044,12 +1043,12 @@ void BattleTask::vf10() {
     }
 
     for (CharaTask* e = EnemyManager::sInstance->mHead; e != 0; e = ((EnemyTask*)e)->mNext) {
-        if (e->CanAct_unk() && (e->m54C & 0x2000) != 0x2000) {
+        if (e->CanAct_unk() && !e->IsFlag54C_unk(0x2000)) {
             int added = 0;
             float best = 1.0e16f;
             CharaTask* nearest = 0;
             for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-                if (!p->CanAct_unk() || (p->m54C & 0x2000) == 0x2000) {
+                if (!p->CanAct_unk() || p->IsFlag54C_unk(0x2000)) {
                     continue;
                 }
                 atn::Vector3 d = p->mPos - e->mPos;
@@ -1059,8 +1058,8 @@ void BattleTask::vf10() {
                     }
                     added = 1;
                 }
-                if (PSVECSquareMag(&d) < best) {
-                    best = PSVECSquareMag(&d);
+                if (d.LengthSq_unk() < best) {
+                    best = d.LengthSq_unk();
                     nearest = p;
                 }
             }
@@ -1078,7 +1077,7 @@ void BattleTask::vf10() {
     }
 
     for (CharaTask* n = NpcManager::sInstance->mHead; n != 0; n = ((NpcTask*)n)->mNext) {
-        if (!n->CanAct_unk() || (n->m54C & 0x2000) == 0x2000) {
+        if (!n->CanAct_unk() || n->IsFlag54C_unk(0x2000)) {
             continue;
         }
         atn::Vector3 d = leader->mPos - n->mPos;
@@ -1088,7 +1087,7 @@ void BattleTask::vf10() {
     }
 
     for (CharaTask* f = FriendManager::sInstance->fn_8036554C(); f != 0; f = ((PlayerTask*)f)->mNext) {
-        if (!f->CanAct_unk() || (f->m54C & 0x2000) == 0x2000) {
+        if (!f->CanAct_unk() || f->IsFlag54C_unk(0x2000)) {
             continue;
         }
         atn::Vector3 d = leader->mPos - f->mPos;
@@ -1105,25 +1104,25 @@ void BattleTask::vf10() {
             near = 1;
         }
         for (EnemyTask* e = EnemyManager::sInstance->mHead; e != 0; e = e->mNext) {
-            if (!e->CanAct_unk() || (e->m54C & 0x2000) == 0x2000 || e->fn_8016F368(f->mType)) {
+            if (!e->CanAct_unk() || e->IsFlag54C_unk(0x2000) || e->fn_8016F368(f->mType)) {
                 continue;
             }
             atn::Vector3 v = f->mPos - e->mPos;
             if (near == 0 && PSVECMag(&v) < 150.0f) {
                 near = 1;
             }
-            if (PSVECSquareMag(&v) < best) {
-                best = PSVECSquareMag(&v);
+            if (v.LengthSq_unk() < best) {
+                best = v.LengthSq_unk();
                 nearest = e;
             }
         }
         for (CharaTask* o = FriendManager::sInstance->fn_8036554C(); o != 0; o = ((PlayerTask*)o)->mNext) {
-            if (!o->CanAct_unk() || (o->m54C & 0x2000) == 0x2000 || o->fn_8016F368(f->mType)) {
+            if (!o->CanAct_unk() || o->IsFlag54C_unk(0x2000) || o->fn_8016F368(f->mType)) {
                 continue;
             }
             atn::Vector3 v = f->mPos - o->mPos;
-            if (PSVECSquareMag(&v) < best) {
-                best = PSVECSquareMag(&v);
+            if (v.LengthSq_unk() < best) {
+                best = v.LengthSq_unk();
                 nearest = o;
             }
         }
@@ -1292,7 +1291,7 @@ inline CharaTask* BattleTask::CharaAt_unk(int i) {
 }
 
 // inferred: the character can not be aimed at (the 0x2000 flag of m54C; name invented)
-static inline bool IsUntargetable_unk(const CharaTask* chara) { return (chara->m54C & 0x2000) == 0x2000; }
+static inline bool IsUntargetable_unk(const CharaTask* chara) { return chara->IsFlag54C_unk(0x2000); }
 // inferred: layout of a d2anime task, and the game task by reference (names invented)
 static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) { return &task->mData.m10; }
 static inline GameTask* const& GameTaskRef_unk() { return lbl_8087F430; }
@@ -1434,7 +1433,7 @@ void BattleTask::vf14() {
                 if (entry->mChara == 0 || !entry->mChara->IsActive_unk()) {
                     continue;
                 }
-                if (PSVECSquareMag(&(atn::RenderManager::instance_->mCamera.mPos - entry->mChara->mPos)) > 90000.0f) {
+                if ((atn::RenderManager::instance_->mCamera.mPos - entry->mChara->mPos).LengthSq_unk() > 90000.0f) {
                     continue;
                 }
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(entry->mChara->mPos);
@@ -1499,7 +1498,7 @@ void BattleTask::vf14() {
                 if (chara == 0 || chara->IsFlag_unk(4) || chara->mType != 3) {
                     continue;
                 }
-                if (PSVECSquareMag(&(atn::RenderManager::instance_->fn_800F7258()->mPos - chara->mPos)) > 90000.0f) {
+                if ((atn::RenderManager::instance_->fn_800F7258()->mPos - chara->mPos).LengthSq_unk() > 90000.0f) {
                     continue;
                 }
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(chara->mPos);
@@ -1956,10 +1955,6 @@ struct MeleeTargetLess_unk {
     bool operator()(const MeleeTarget_unk& a, const MeleeTarget_unk& b) const { return a.mScore < b.mScore; }
 };
 
-// inferred: std::sort of the targets by reference (0x800FA4FC, 0x800FA9F4): the MSL quicksort of game/MslSort_unk.h
-// with the class iterator of std::vector
-extern "C" double cos(double x);
-extern "C" double sqrt(double x);
 
 // codegen: CharaTask::CanAct_unk with the second flag read by value (register order of the original, as
 // IsTarget_unk of chr/ControlChant); names invented
@@ -1968,7 +1963,7 @@ static inline unsigned int FlagsOf_unk(const CharaTask* chara) {
     return flags;
 }
 static inline bool CanActF_unk(CharaTask* chara) {
-    return !chara->IsFlag_unk(4) && (FlagsOf_unk(chara) & 1) != 1 && (chara->mStatus.m0C & 0x20) != 0x20 &&
+    return !chara->IsFlag_unk(4) && (FlagsOf_unk(chara) & 1) != 1 && !chara->mStatus.IsState_unk(0x20) &&
            !chara->IsGrappled_unk();
 }
 // inferred: positions of the effects of the hit (their vectors and matrices are under the named locals of the
@@ -1986,7 +1981,7 @@ static inline atn::Matrix3x4 RotationY_unk(float angle) {
     return m;
 }
 static inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECMag(&(a - b));
+    return (a - b).Length_unk();
 }
 static inline atn::Vector3 UnitOrUp1_unk(const atn::Vector3& d) {
     return !d.IsZero_unk() ? d.GetNormalize() : atn::Vector3(0.0f, 1.0f, 0.0f);
@@ -2085,12 +2080,12 @@ int BattleTask::fn_800F8C6C(HitResult_unk* out, int outCount, CharaTask* chara, 
         }
         CharaTask::Item14_unk* node = c->fn_80148B0C(part);
         atn::Vector3 d = chara->mPos - node->m04.mCenter;
-        float score = PSVECMag(&d) - node->m04.mRadius;
+        float score = d.Length_unk() - node->m04.mRadius;
         d.y = 0.0f;
         if (d.IsZero_unk()) {
             d.y = 1.0f;
         }
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         score *= 3.0f - 2.0f * PSVECDotProduct(&d, &front);
         targets.push_back(MeleeTarget_unk(c, part, score));
     }
@@ -2101,12 +2096,12 @@ int BattleTask::fn_800F8C6C(HitResult_unk* out, int outCount, CharaTask* chara, 
         }
         CharaTask::Item14_unk* node = c->fn_80148B0C(part);
         atn::Vector3 d = chara->mPos - node->m04.mCenter;
-        float score = PSVECMag(&d) - node->m04.mRadius;
+        float score = d.Length_unk() - node->m04.mRadius;
         d.y = 0.0f;
         if (d.IsZero_unk()) {
             d.y = 1.0f;
         }
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         score *= 3.0f - 2.0f * PSVECDotProduct(&d, &front);
         targets.push_back(MeleeTarget_unk(c, part, score));
     }
@@ -2187,14 +2182,14 @@ int BattleTask::fn_800F8C6C(HitResult_unk* out, int outCount, CharaTask* chara, 
         for (GimmickCommon* gimmick = GimmickManager::instance_->mHead; gimmick != 0; gimmick = gimmick->m5C) {
             atn::Vector3 pos = gimmick->vf54();
             atn::Vector3 d = pos - chara->mPos;
-            float len = PSVECMag(&d);
+            float len = d.Length_unk();
             float dist = len - gimmick->vf58();
             atn::Vector3 flat;
             atn::VecAssign_unk(flat, d);
             flat.y = 0.0f;
-            float sq = PSVECSquareMag(&flat);
+            float sq = flat.LengthSq_unk();
             if (sq > 0.0f) {
-                PSVECNormalize(&flat, &flat);
+                flat.Normalize_unk();
             }
             atn::Vector3 dir(0.0f, 0.0f, 1.0f);
             PSMTXMultVec(RotationY_unk(angle + chara->mRot.y).m, &dir, &dir);
@@ -2327,7 +2322,7 @@ int BattleTask::fn_800FAB80(CharaTask* attacker, HitInfo_unk* data, int id, cons
                 continue;
             }
             atn::Vector3 d = gimmick->vf54() - *pos;
-            dist = PSVECMag(&d);
+            dist = d.Length_unk();
             float gap = dist - gimmick->vf58();
             if (!(gap <= range)) {
                 continue;
@@ -2490,7 +2485,7 @@ int BattleTask::fn_800FB4B0(CharaTask* attacker, HitInfo_unk* data, int id, cons
             continue;
         }
         atn::Vector3 d = *pos - chara->mPos;
-        if (!(PSVECSquareMag(&d) < range * range)) {
+        if (!(d.LengthSq_unk() < range * range)) {
             continue;
         }
         if (data->fn_8021A9CC()) {
@@ -2519,7 +2514,7 @@ int BattleTask::fn_800FB4B0(CharaTask* attacker, HitInfo_unk* data, int id, cons
             continue;
         }
         atn::Vector3 d = *pos - chara->mPos;
-        if (!(PSVECSquareMag(&d) < range * range)) {
+        if (!(d.LengthSq_unk() < range * range)) {
             continue;
         }
         if (data->fn_8021A9CC()) {
@@ -2583,16 +2578,15 @@ inline bool IsSkipped_unk(const HitInfo_unk* data, const CharaTask::Item14_unk* 
     return skip;
 }
 
-extern "C" double acos(double x);
 // inferred: squared distance (name invented)
 inline float SquareDist_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 d = a - b;
-    return PSVECSquareMag(&d);
+    return d.LengthSq_unk();
 }
 // inferred: squared length on the ground plane (name invented)
 inline float SquareMagXZ_unk(const atn::Vector3& v) {
     atn::Vector3 flat(v.x, 0.0f, v.z);
-    return PSVECSquareMag(&flat);
+    return flat.LengthSq_unk();
 }
 
 // inferred: index of the hit sphere of `chara` reached by the melee arc of `attacker` (reach data->m40 plus
@@ -2636,7 +2630,7 @@ int BattleTask::fn_800FBA9C(CharaTask* attacker, CharaTask* chara, HitInfo_unk* 
         }
         d.y = 0.0f;
         if (!d.IsZero_unk()) {
-            PSVECNormalize(&d, &d);
+            d.Normalize_unk();
             atn::Vector3 dir(0.0f, 0.0f, 1.0f);
             Mtx m;
             PSMTXRotRad(m, 'y', angle + attacker->mRot.y);
@@ -2722,7 +2716,7 @@ int BattleTask::fn_800FBE70(CharaTask* attacker, CharaTask* chara, HitInfo_unk* 
         } else if (item != 0) {
             float radius = data->m58 * scale + item->m04.mRadius;
             atn::Vector3 d = *pos - item->m04.mCenter;
-            float dist = PSVECSquareMag(&d);
+            float dist = d.LengthSq_unk();
             if (dist < radius * radius && dist < best) {
                 found = i;
                 best = dist;
@@ -2767,7 +2761,7 @@ int BattleTask::fn_800FC1D0(CharaTask* attacker, CharaTask* chara, HitInfo_unk* 
         if (item != 0) {
             if (!IsSkipped_unk(data, item)) {
                 atn::Vector3 d = *pos - item->m04.mCenter;
-                float dist = PSVECSquareMag(&d);
+                float dist = d.LengthSq_unk();
                 if (dist < best) {
                     found = i;
                     best = dist;
@@ -2820,8 +2814,8 @@ void BattleTask::fn_800FC410(CharaTask* attacker, CharaTask* chara, int index, H
     m38A5C.m40 = index;
     m38A5C.m08 = hit;
     atn::Vector3 dir = attacker->mPos - HitCenterAt_unk(chara, index);
-    if (!(atn::Abs_unk(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
-        PSVECNormalize(&dir, &dir);
+    if (!(atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f)) {
+        dir.Normalize_unk();
         dir *= chara->m5B0;
         m38A5C.m1C = dir + HitCenterAt_unk(chara, index);
     } else {
@@ -2896,16 +2890,16 @@ void BattleTask::fn_800FC410(CharaTask* attacker, CharaTask* chara, int index, H
     m38A5C.m5C = attacker->m5A0;
     float scale = fn_8010B250(level, &m38A5C);
     m38A5C.m10 = chara->mPos - attacker->mPos;
-    if (!((float)__fabs(PSVECSquareMag(&m38A5C.m10)) < 1.1920929e-7f)) {
-        PSVECNormalize(&m38A5C.m10, &m38A5C.m10);
+    if (!((float)__fabs((m38A5C.m10).LengthSq_unk()) < 1.1920929e-7f)) {
+        m38A5C.m10.Normalize_unk();
     } else {
         atn::VecAssign_unk(m38A5C.m10, HitNeg_unk(HitFront_unk(chara->mRot.y)));
     }
     m38A5C.m10 *= scale;
-    if (chara->mFlag10 && PSVECSquareMag(&m38A5C.m10) > 0.01f) {
+    if (chara->mFlag10 && (m38A5C.m10).LengthSq_unk() > 0.01f) {
         m38A5C.m10 *= lbl_8087F0A8->mSurround.mForceRatio;
-        if (PSVECMag(&m38A5C.m10) < 0.11f) {
-            PSVECNormalize(&m38A5C.m10, &m38A5C.m10);
+        if ((m38A5C.m10).Length_unk() < 0.11f) {
+            m38A5C.m10.Normalize_unk();
             m38A5C.m10 *= 0.11f;
         }
     }
@@ -2933,8 +2927,8 @@ void BattleTask::fn_800FCD24(CharaTask* attacker, CharaTask* chara, int index, H
     m38A5C.m08 = data;
     m38A5C.m5C = rate;
     atn::Vector3 dir = *pos - HitCenterAt_unk(chara, index);
-    if (!((float)__fabs(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
-        PSVECNormalize(&dir, &dir);
+    if (!((float)__fabs(dir.LengthSq_unk()) < 1.1920929e-7f)) {
+        dir.Normalize_unk();
         dir *= chara->m5B0;
         m38A5C.m1C = dir + HitCenterAt_unk(chara, index);
     } else {
@@ -2965,8 +2959,8 @@ void BattleTask::fn_800FCD24(CharaTask* attacker, CharaTask* chara, int index, H
     }
     float scale = fn_8010B250(level, &m38A5C);
     m38A5C.m10 = chara->mPos - *pos;
-    if (!((float)__fabs(PSVECSquareMag(&m38A5C.m10)) < 1.1920929e-7f)) {
-        PSVECNormalize(&m38A5C.m10, &m38A5C.m10);
+    if (!((float)__fabs((m38A5C.m10).LengthSq_unk()) < 1.1920929e-7f)) {
+        m38A5C.m10.Normalize_unk();
     } else {
         m38A5C.m10 = HitNeg_unk(HitFront_unk(chara->mRot.y));
     }
@@ -3001,8 +2995,8 @@ int BattleTask::fn_800FD658(CharaTask* attacker, CharaTask* chara, HitInfo_unk* 
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     if (attacker != 0) {
         dir = attacker->mPos - chara->mPos;
-        if (!((float)__fabs(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
-            PSVECNormalize(&dir, &dir);
+        if (!((float)__fabs(dir.LengthSq_unk()) < 1.1920929e-7f)) {
+            dir.Normalize_unk();
             dir *= chara->m5B0;
             m38A5C.m1C = dir + HitCenter_unk(chara);
         } else {
@@ -3192,7 +3186,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
     if (target == 0 || hit == 0) {
         return 0;
     }
-    if ((target->m54C & 0x2000) == 0x2000 && (hit->mAC & 0x20000) != 0x20000) {
+    if (target->IsFlag54C_unk(0x2000) && (hit->mAC & 0x20000) != 0x20000) {
         return 0;
     }
     if (!fn_8010B180(attacker, target)) {
@@ -3213,7 +3207,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
         if (head != 0 && target->mFlag22 != 1 && !IsNoHead_unk(target)) {
             float radius = SizeOf_unk(target);
             radius *= 0.25f;
-            if (PSVECSquareMag(&(((atn::Matrix3x4*)head)->GetTrans_unk() - p->m1C)) < radius * radius) {
+            if ((((atn::Matrix3x4*)head)->GetTrans_unk() - p->m1C).LengthSq_unk() < radius * radius) {
                 SetHitFlag_unk(p, 0x80000000);
             }
         }
@@ -3428,7 +3422,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
             int pct = status->fn_80133F18(8, -1);
             value = (int)(p->mResult.mDamage * ((float)pct / 100.0f));
             for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
-                if (c->CanAct_unk() && (c->m54C & 0x2000) != 0x2000) {
+                if (c->CanAct_unk() && !c->IsFlag54C_unk(0x2000)) {
                     PushChara_unk(list, c);
                 }
             }
@@ -3729,7 +3723,7 @@ CharaTask* BattleTask::fn_800FFE68(CharaTask* chara, const atn::Vector3* rot, in
                 continue;
             }
             atn::Vector3 d = target->m624[j].m04.mCenter - pos;
-            float dist = PSVECMag(&d);
+            float dist = d.Length_unk();
             if (0.0f == dist) {
                 best = dist;
                 found = mTargets.mData[i];
@@ -3740,7 +3734,7 @@ CharaTask* BattleTask::fn_800FFE68(CharaTask* chara, const atn::Vector3* rot, in
                 ((BattleCharaTask*)TargetAt_unk(mTargets, i))->vfE4()) {
                 dist *= 0.001f;
             }
-            PSVECNormalize(&d, &d);
+            d.Normalize_unk();
             float dot = PSVECDotProduct(&d, &dir);
             if (dot > cosLimit && dist < limit) {
                 dist += dist * (1.0f - dot);
@@ -3769,12 +3763,12 @@ CharaTask* BattleTask::fn_801002DC(CharaTask* chara, const atn::Vector3* pos, co
         }
         atn::Vector3 center = (mTargets.mData[i]->mColli.m3C + mTargets.mData[i]->mColli.m48) * 0.5f;
         atn::Vector3 d = center - *pos;
-        float dist = PSVECMag(&d);
+        float dist = d.Length_unk();
         if (dist < 10.0f || dist > range) {
             continue;
         }
         float score = dist - mTargets.mData[i]->m5B0;
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         float dot = PSVECDotProduct(dir, &d);
         if (dot > cosLimit) {
             score += 3000.0f * (1.0f - dot * dot * dot * dot);
@@ -3843,7 +3837,7 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
         bool inside;
         if (IsFlatAim_unk()) {
             atn::Vector3 v(d.x, 0.0f, d.z);
-            dist = PSVECMag(&v);
+            dist = v.Length_unk();
             dist -= target->m624[i].m04.mRadius;
             float dy = atn::Abs_unk(d.y) - chara->mStatus.mParamB.m28;
             inside = false;
@@ -3852,19 +3846,19 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
             }
         } else {
             atn::Vector3 v(d.x, 0.0f > atn::Abs_unk(d.y) - range ? 0.0f : atn::Abs_unk(d.y) - range, d.z);
-            dist = PSVECMag(&v);
+            dist = v.Length_unk();
             dist -= target->m624[i].m04.mRadius;
             inside = dist < range;
         }
         if (!inside) {
             continue;
         }
-        if (atn::Abs_unk(PSVECSquareMag(&d)) < 1.1920929e-7f) {
+        if (atn::Abs_unk(d.LengthSq_unk()) < 1.1920929e-7f) {
             d.x = 0.0f;
             d.y = 0.0f;
             d.z = 0.1f;
         }
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         if (!IsFlagB9_unk(chara)) {
             c = cos(angle);
             if (!(PSVECDotProduct(&d, &dir) > c)) {
@@ -3916,7 +3910,7 @@ int BattleTask::fn_8010089C(BattleTarget_unk* out, CharaTask* chara, const atn::
         CharaRef_unk other(list->mData[i]);
         for (unsigned int j = 0; j < other.mChara->m624.mSize; j++) {
             atn::Vector3 d = other.mChara->m624[j].m04.mCenter - center;
-            float dist = PSVECMag(&d);
+            float dist = d.Length_unk();
             if (0.0f == dist || d.x * d.x + d.z * d.z < 0.00001f) {
                 best = dist;
                 target = list->mData[i];
@@ -3925,7 +3919,7 @@ int BattleTask::fn_8010089C(BattleTarget_unk* out, CharaTask* chara, const atn::
             }
             dist -= other.mChara->m624[j].m04.mRadius;
             d.y = 0.0f;
-            PSVECNormalize(&d, &d);
+            d.Normalize_unk();
             float dot = PSVECDotProduct(&d, &dir);
             atn::Vector3 facing(0.0f, 0.0f, 1.0f);
             Mtx m2;
@@ -4151,7 +4145,7 @@ void BattleTask::fn_801018E4(BattleCalcParam_unk* param) {
         return;
     }
     atn::Vector3 rot = param->m28.ToRotation_unk();
-    if (chara != 0 && (chara->mStatus.m0C & 0x20) == 0x20) {
+    if (chara != 0 && chara->mStatus.IsState_unk(0x20)) {
         int level = attacker != 0 ? attacker->fn_8017A160() : 0;
         fn_80232B7C(this, 0);
         lbl_8087F3C0->fn_8023A680(&mEff36558[level], -1, 0, 0, &param->m1C, &rot, 0, 0, -1, 1, 1.0f);
@@ -4438,7 +4432,7 @@ void BattleTask::fn_80102A40(CharaTask* chara, CharaTask* target, int damage, in
             if (entry->mChara != 0 && entry->mChara->CanAct_unk()) {
                 if (base >= 0) {
                     atn::Vector3 d = entry->mChara->mPos - target->mPos;
-                    float dist = PSVECMag(&d);
+                    float dist = d.Length_unk();
                     float t = MIN(MAX(dist / param->m34, 0.0f), 1.0f);
                     damage = base + (int)((1.0f - t) * (damage - base));
                 }
@@ -4453,7 +4447,7 @@ void BattleTask::fn_80102A40(CharaTask* chara, CharaTask* target, int damage, in
                 if (entry->mChara != 0 && entry->mChara->CanAct_unk()) {
                     if (base >= 0) {
                         atn::Vector3 d = entry->mChara->mPos - target->mPos;
-                        float dist = PSVECMag(&d);
+                        float dist = d.Length_unk();
                         float t = MIN(MAX(dist / param->m34, 0.0f), 1.0f);
                         damage = base + (int)((1.0f - t) * (damage - base));
                     }
@@ -4610,7 +4604,7 @@ void BattleTask::fn_80103600(CharaTask* chara) {
             break;
         }
     }
-    if (chara->mType == 3 && (chara->mStatus.m0C & 0x100) == 0x100 && lbl_8087F8A0->mHead != 0 &&
+    if (chara->mType == 3 && chara->mStatus.IsState_unk(0x100) && lbl_8087F8A0->mHead != 0 &&
         lbl_8087F8A0->mHead != chara) {
         chara->mC58.mC4 = lbl_8087F8A0->mHead;
     } else {
@@ -4718,7 +4712,7 @@ void BattleTask::fn_80103E60(CharaTask* target) {
     int count = 0;
     for (int i = 0; i < mCharaCount; i++) {
         BattleChara_unk* p = &mCharas[i];
-        if (p->mChara != 0 && p->mChara->CanAct_unk() && (p->mChara->m54C & 0x2000) != 0x2000 && (p->mChara->mType == 0 || p->mChara->mC58.m00 != 0) &&
+        if (p->mChara != 0 && p->mChara->CanAct_unk() && !p->mChara->IsFlag54C_unk(0x2000) && (p->mChara->mType == 0 || p->mChara->mC58.m00 != 0) &&
             p->mChara->mC58.mC4 == target) {
             count++;
         }
@@ -4766,7 +4760,7 @@ void BattleTask::fn_80103FD4() {
         BattleChara_unk* entry = &mCharas[i];
         BattleMarker_unk* marker = &mMarkers.mItems[i];
         CharaTask* chara = entry->mChara;
-        if (!chara->CanAct_unk() || (chara->m54C & 0x2000) == 0x2000) {
+        if (!chara->CanAct_unk() || chara->IsFlag54C_unk(0x2000)) {
             int idx = FindChara_unk(chara);
             if (idx >= 0) {
                 for (int k = 0; k < 72; k++) {
@@ -4827,7 +4821,7 @@ void BattleTask::fn_80103FD4() {
                 } else {
                     entry->m6E4[j] = 0.0f;
                 }
-                entry->m24C[j] = PSVECMag(&(entry->mChara->mPos - other->mPos));
+                entry->m24C[j] = (entry->mChara->mPos - other->mPos).Length_unk();
                 if (other->mFlag28) {
                     float minDist = 12000.0f;
                     float maxDist = 15000.0f;
@@ -4860,7 +4854,7 @@ void BattleTask::fn_80103FD4() {
                             rate = 1.0f - s;
                         }
                         entry->m36C[j] = (int)((float)value * rate);
-                        if (entry->mChara != 0 && (entry->mChara->mStatus.m0C & 0x800) != 0x800) {
+                        if (entry->mChara != 0 && !entry->mChara->mStatus.IsState_unk(0x800)) {
                             if (entry->m24C[j] < (float)m363BC || entry->mChara->mC58.mC4 == other ||
                                 (entry->mChara->m137C & 0x1000) == 0x1000 || lbl_8087F430->fn_80370174(10) > 0) {
                                 target = other;
@@ -4889,7 +4883,7 @@ void BattleTask::fn_80103FD4() {
                     pos = linked->mPos;
                     TurnY_unk(v, linked->mRot.y);
                     pos += v;
-                    float s = PSVECMag(&(pos - other->mPos)) - 50.0f;
+                    float s = (pos - other->mPos).Length_unk() - 50.0f;
                     if (0.0f > s) {
                         s = 0.0f;
                     }
@@ -4937,7 +4931,7 @@ void BattleTask::fn_80103FD4() {
                 if (entry->m5AC[j] > 0) {
                     entry->m5AC[j]--;
                 }
-                if ((other->mStatus.m0C & 0x20) == 0x20) {
+                if (other->mStatus.IsState_unk(0x20)) {
                     entry->m48C[j] = 0;
                     entry->m5AC[j] = 0;
                 }
@@ -4987,9 +4981,9 @@ void BattleTask::fn_80103FD4() {
                 MapTask* map = lbl_8087F430->GetCurrentMap();
                 if (map->mType == 2 && map->mId == 13) {
                     PlayerTask* p = lbl_8087F8A0->FindByName_unk(8);
-                    if (p != 0 && p->CanAct_unk() && (p->m54C & 0x2000) != 0x2000) {
-                        float da = PSVECSquareMag(&(entry->mChara->mPos - target->mPos));
-                        if (da > 0.8f * PSVECSquareMag(&(entry->mChara->mPos - p->mPos))) {
+                    if (p != 0 && p->CanAct_unk() && !p->IsFlag54C_unk(0x2000)) {
+                        float da = (entry->mChara->mPos - target->mPos).LengthSq_unk();
+                        if (da > 0.8f * (entry->mChara->mPos - p->mPos).LengthSq_unk()) {
                             int idx = FindChara_unk(target);
                             entry->m36C[idx] = 0;
                             target = 0;
@@ -5006,7 +5000,7 @@ void BattleTask::fn_80103FD4() {
                     entry->m80C[FindChara_unk(guard)] = 0;
                 }
             }
-            if ((entry->mChara->mStatus.m0C & 0x800) == 0x800) {
+            if (entry->mChara->mStatus.IsState_unk(0x800)) {
                 if (target == 0) {
                     entry->mChara->fn_8017A5D8(0);
                     PlayerTask* leader = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
@@ -5024,12 +5018,12 @@ void BattleTask::fn_80103FD4() {
                     }
                     entry->m930 = 0;
                 }
-            } else if (target != 0 && (entry->mChara->m54C & 4) != 4) {
+            } else if (target != 0 && !entry->mChara->IsFlag54C_unk(4)) {
                 if (entry->mChara->mType == 2) {
                     entry->mChara->fn_80165284(target);
                 }
                 entry->mChara->fn_8017A5D8(1);
-                if ((entry->mChara->mStatus.m0C & 0x800) == 0x800) {
+                if (entry->mChara->mStatus.IsState_unk(0x800)) {
                     target->mStatus.fn_8012F188(lbl_8087F0A8->mExplsnAddHateAtt);
                 }
                 if (entry->m804 > 0 && entry->mChara->m55C == 6 && entry->mChara->m560 == 0x60) {
@@ -5090,7 +5084,7 @@ void BattleTask::fn_801055A8(int arg) {
         int mode = SetConfig::sInstance->mBattleUI.mBattleDrawHateLine;
         if (mode == 1) {
             if (head->mFlag28) {
-                if ((head->mStatus.m0C & 0x100) == 0x100) {
+                if (head->mStatus.IsState_unk(0x100)) {
                     fn_800F72F4(head, 0);
                 }
                 for (BattleCharaTask* c = (BattleCharaTask*)FriendManager::sInstance->fn_8036554C(); c != 0;
@@ -5104,7 +5098,7 @@ void BattleTask::fn_801055A8(int arg) {
                 }
             }
         } else if (mode == 2) {
-            if ((head->mStatus.m0C & 0x100) == 0x100) {
+            if (head->mStatus.IsState_unk(0x100)) {
                 fn_800F72F4(head, 0);
             }
             for (BattleCharaTask* c = (BattleCharaTask*)FriendManager::sInstance->fn_8036554C(); c != 0;
@@ -5679,7 +5673,7 @@ int BattleChara_unk::fn_801083D8(int id) {
         leader->CanAct_unk()) {
         atn::Vector3 d = leader->mPos - other->mPos;
         float near = 120.0f;
-        float dist = PSVECMag(&d);
+        float dist = d.Length_unk();
         if (dist < near) {
             hate += (int)(3.0f * (near - dist));
         }
@@ -5699,7 +5693,7 @@ int BattleChara_unk::fn_801083D8(int id) {
         return hate;
     }
     float limit = 500.0f;
-    if ((mChara->mStatus.m0C & 0x2000) == 0x2000) {
+    if (mChara->mStatus.IsState_unk(0x2000)) {
         limit *= 0.1f;
     }
     if (mChara->mC58.m118 == 1) {
@@ -5714,7 +5708,7 @@ int BattleChara_unk::fn_801083D8(int id) {
             hate += mHateValues[i];
         }
     }
-    if ((mChara->mStatus.m0C & 0x800) == 0x800) {
+    if (mChara->mStatus.IsState_unk(0x800)) {
         hate += m36C[id];
     }
     if (damage < limit && m5AC[id] > 0) {
@@ -6134,7 +6128,7 @@ atn::Vector3 BattleTask::fn_80109950(CharaTask* chara) {
     CharaPair_unk* it = ring->begin();
     for (unsigned int i = 0; i < ring->mSize; it++, i++) {
         atn::Vector3 d = it->m04->mPos - center->mPos;
-        float dist = PSVECSquareMag(&d);
+        float dist = d.LengthSq_unk();
         CharaTask* c = it->m04;
         if (c->mType == 0) {
             angle = it->m00;
@@ -6297,7 +6291,7 @@ void BattleTask::fn_80109F7C() {
         }
         int wake = 0;
         atn::Vector3 d = head->mPos - chara->mPos;
-        if (PSVECSquareMag(&d) < res->m2C * res->m2C) {
+        if (d.LengthSq_unk() < res->m2C * res->m2C) {
             wake = 1;
         }
         if (LostHp_unk(chara) > 0.01f) {
@@ -6310,7 +6304,7 @@ void BattleTask::fn_80109F7C() {
                     continue;
                 }
                 atn::Vector3 d2 = chara->mPos - other->mPos;
-                if (!(PSVECSquareMag(&d2) < res->m28 * res->m28)) {
+                if (!(d2.LengthSq_unk() < res->m28 * res->m28)) {
                     continue;
                 }
                 int sub = other->m560;
@@ -6841,7 +6835,7 @@ static inline chr::CharaEquip_unk* EquipOf_unk(const CharaTask* chara, unsigned 
 // and the four accessories (key: their equip_param row). called by CharaTask, CosEditBase and ShopUpGrade
 // The conditions 0x1D, 0x1F and 0x21 go to every player on the side of `chara` (without the 0x2000 flag).
 void BattleTask::fn_8010C00C(CharaTask* chara) {
-    if ((chara->m54C & 0x2000) == 0x2000) {
+    if (chara->IsFlag54C_unk(0x2000)) {
         return;
     }
     if (chara->mType != 0 && chara->mType != 3) {
@@ -6861,7 +6855,7 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
                 CharaStatusRef_unk ref(cond, (unsigned int)arms, chara, 1, 0);
                 if (cond->mId == 0x1D || cond->mId == 0x1F || cond->mId == 0x21) {
                     for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-                        if ((p->m54C & 0x2000) != 0x2000 && p->fn_8016F3D0(chara, 1)) {
+                        if (!p->IsFlag54C_unk(0x2000) && p->fn_8016F3D0(chara, 1)) {
                             p->mStatus.fn_80133FBC(ref, 1);
                         }
                     }
@@ -6913,7 +6907,7 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
                 CharaStatusRef_unk ref(cond, (unsigned int)equip->m414, chara, 1, 0);
                 if (cond->mId == 0x1D || cond->mId == 0x1F || cond->mId == 0x21) {
                     for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-                        if ((p->m54C & 0x2000) != 0x2000 && p->fn_8016F3D0(chara, 1)) {
+                        if (!p->IsFlag54C_unk(0x2000) && p->fn_8016F3D0(chara, 1)) {
                             p->mStatus.fn_80133FBC(ref, 1);
                         }
                     }
@@ -6954,7 +6948,7 @@ void BattleTask::fn_8010C3E4() {
                 value = (int)(100.0f * (1.0f - rate));
             }
             atn::Vector3 d = other->mPos - chara->mPos;
-            float dist = PSVECMag(&d);
+            float dist = d.Length_unk();
             value += (int)(100.0f * MIN(MAX((200.0f - dist) / 200.0f, 0.0f), 1.0f));
             if (chara->m5C != 0 && other->m5C != 0) {
                 int kind = chara->m5C->m11C;

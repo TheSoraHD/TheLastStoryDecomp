@@ -106,7 +106,7 @@ static inline atn::Vector3 GetPointPosAt_unk(RouteWalker_unk* walker, int point)
         atn::Vector3 up(0.0f, 1.0f, 0.0f);
         atn::Vector3 side;
         PSVECCrossProduct(&walker->m58, &up, &side);
-        if (0.0f == PSVECSquareMag(&side)) {
+        if (0.0f == side.LengthSq_unk()) {
             atn::VecAssign_unk(side, up);
         } else {
             side = side.GetNormalize();
@@ -273,7 +273,7 @@ void RouteWalker_unk::fn_80126214() {
             pos += dir * 15.0f;
             mPointB = ((GameScene*)table)->fn_803C1560(&pos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f);
         }
-        if (PSVECSquareMag(&m58) < 100.0f) {
+        if (m58.LengthSq_unk() < 100.0f) {
             m90 = 0;
             if (mPointA == mPointB || fn_80128CF8() != 0) {
                 fn_80129144();
@@ -292,22 +292,22 @@ void RouteWalker_unk::fn_80126214() {
             if (atn::Abs_unk(d.y) > 30.0f) {
                 d.y = 0.0f;
             }
-            if (PSVECSquareMag(&d) < mRadius * mRadius) {
+            if (d.LengthSq_unk() < mRadius * mRadius) {
                 fn_80127D8C(0, 0, 0);
             }
         } else if (m44 == 5) {
-            if (PSVECSquareMag(&(PosOf_unk(mChara) - m30)) < mRadius * mRadius) {
+            if ((PosOf_unk(mChara) - m30).LengthSq_unk() < mRadius * mRadius) {
                 fn_80129144();
             }
         } else if (m44 == 6) {
-            if (PSVECSquareMag(&(PosOf_unk(mChara) - PosOf_unk(mTarget))) < mRadius * mRadius) {
+            if ((PosOf_unk(mChara) - PosOf_unk(mTarget)).LengthSq_unk() < mRadius * mRadius) {
                 fn_80129144();
             }
         }
         break;
     case 1: {
         float radius = mChara->m5B0;
-        if (PSVECSquareMag(&m58) < 2.0f * (2.0f * radius * radius) ||
+        if (m58.LengthSq_unk() < 2.0f * (2.0f * radius * radius) ||
             ((float)__fabs(m58.y) < 10.0f &&
              (m58.x * m58.x + m58.z * m58.z) < 1.5f * (1.5f * RadiusOf_unk(mChara) * RadiusOf_unk(mChara)))) {
             if (lbl_8087F430->fn_8036DAF4(&route, mChara, 0, mLink) != 0) {
@@ -330,12 +330,12 @@ void RouteWalker_unk::fn_80126214() {
     }
     case 2:
         m90++;
-        if ((PSVECSquareMag(&m58) < 2.0f && m90 > 1) || m90 > 90) {
+        if ((m58.LengthSq_unk() < 2.0f && m90 > 1) || m90 > 90) {
             fn_80127D8C(1, 0, 0);
         }
         break;
     case 3:
-        if (PSVECSquareMag(&m58) < mRadius * mRadius) {
+        if (m58.LengthSq_unk() < mRadius * mRadius) {
             gs::WarpPoint* place = FindPlace2_unk(table, mPlace);
             float angle = atn::WrapAngle_unk(place->m14 - mChara->mRot.y);
             if (((unsigned int)m48 & 8) == 8 || (float)__fabs(angle) < 0.20943952f) {
@@ -352,7 +352,7 @@ void RouteWalker_unk::fn_80126214() {
         }
         break;
     case 4: {
-        if (PSVECSquareMag(&m58) < mRadius * mRadius ||
+        if (m58.LengthSq_unk() < mRadius * mRadius ||
             ((float)__fabs(m58.y) > 30.0f && (m58.x * m58.x + m58.z * m58.z) < mRadius * mRadius)) {
             fn_80127D8C(0, 0, 0);
         } else {
@@ -362,7 +362,7 @@ void RouteWalker_unk::fn_80126214() {
         break;
     }
     case 5:
-        if (PSVECSquareMag(&m58) < mRadius * mRadius) {
+        if (m58.LengthSq_unk() < mRadius * mRadius) {
             float angle = atn::WrapAngle_unk(m3C - mChara->mRot.y);
             if (((unsigned int)m48 & 8) == 8 || (float)__fabs(angle) < 0.20943952f) {
                 fn_80127D8C(0, 0, 0);
@@ -382,7 +382,7 @@ void RouteWalker_unk::fn_80126214() {
         break;
     case 6: {
         m58 = lbl_807C7030;
-        if (PSVECSquareMag(&(PosOf_unk(mChara) - PosOf_unk(mTarget))) >= 1.2f * (1.2f * (mRadius * mRadius))) {
+        if ((PosOf_unk(mChara) - PosOf_unk(mTarget)).LengthSq_unk() >= 1.2f * (1.2f * (mRadius * mRadius))) {
             const atn::Vector3* pos = &PosOf_unk(mTarget);
             int point = ((GameScene*)table)->fn_803C1560(pos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f);
             if (point != mPointB) {
@@ -392,7 +392,7 @@ void RouteWalker_unk::fn_80126214() {
         break;
     }
     case 7:
-        if (PSVECSquareMag(&m58) < mRadius * mRadius) {
+        if (m58.LengthSq_unk() < mRadius * mRadius) {
             fn_80127D8C(0, 0, 0);
         } else {
             m4C = PosOf_unk(mTarget);
@@ -408,8 +408,8 @@ void RouteWalker_unk::fn_80126214() {
     }
     m70 = fn_80129670(mDestPoint, mPointA);
     if (((unsigned int)m48 & 0x20) != 0x20) {
-        float moved = PSVECSquareMag(&(m64 - PosOf_unk(mChara)));
-        if (moved < 0.25f * PSVECSquareMag(&mChara->m574)) {
+        float moved = (m64 - PosOf_unk(mChara)).LengthSq_unk();
+        if (moved < 0.25f * mChara->m574.LengthSq_unk()) {
             if (++m98 > 30) {
                 fn_80128090();
             }
@@ -451,7 +451,7 @@ float RouteWalker_unk::fn_801279E8() {
     case 4:
     case 5:
     case 7:
-        return PSVECMag(&m58);
+        return m58.Length_unk();
     case 6:
         return (mTarget->mPos - mChara->mPos).Length_unk();
     }
@@ -683,18 +683,18 @@ int RouteWalker_unk::fn_80128CF8() {
         return 0;
     }
     atn::Vector3 dir = to - from;
-    if (PSVECSquareMag(&dir) < 0.0001f) {
+    if (dir.LengthSq_unk() < 0.0001f) {
         return 1;
     }
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     atn::Vector3 side = Cross_unk(dir, atn::Vector3(0.0f, 1.0f, 0.0f));
-    if ((float)__fabs(PSVECSquareMag(&side)) < 1.1920929e-7f) {
+    if ((float)__fabs(side.LengthSq_unk()) < 1.1920929e-7f) {
         side = Cross_unk(dir, atn::Vector3(0.0f, 0.0f, -1.0f));
-        if ((float)__fabs(PSVECSquareMag(&side)) < 1.1920929e-7f) {
+        if ((float)__fabs(side.LengthSq_unk()) < 1.1920929e-7f) {
             return 1;
         }
     }
-    PSVECNormalize(&side, &side);
+    side.Normalize_unk();
     side *= mChara->m5B0;
     if (LineHit_unk(from + side, to + side) != 0 || LineHit_unk(from - side, to - side) != 0) {
         return 0;

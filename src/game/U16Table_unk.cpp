@@ -4,9 +4,9 @@
 #include "atn/Csv.h"
 #include "std/vector.h"
 
-extern "C" int atoi(const char* s);
 
 #include "game/U16Table_unk.h"
+#include <stdlib.h>
 
 // inferred: the same pair with a constructor, collected in a std::vector while building (the two words in a base: the
 // copies of the vector move them as one word); names invented
@@ -95,7 +95,6 @@ struct __vec_grow_sel_unk<U16RunPair_unk> {
 };
 
 } // namespace std
-
 
 
 // inferred: builds the table from `count` values

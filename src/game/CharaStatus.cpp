@@ -21,6 +21,7 @@
 #include "game/BattleTask.h"
 #include "game/DamageResult_unk.h"
 #include "game/GameConfig_unk.h"
+#include <stdlib.h>
 
 struct RandomPick_unk {
     int mThreshold;
@@ -1711,8 +1712,6 @@ bool CharaStatus::fn_801342B0() {
     return mChara->m5C->m120[2] == 3;
 }
 
-
-extern "C" int rand();
 
 extern "C" void* fn_8021AF50(int stat);
 

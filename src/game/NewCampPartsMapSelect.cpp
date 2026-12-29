@@ -1496,7 +1496,7 @@ void NewCampPartsMapSelect::fn_805212BC() {
             if (len > 3.0f * m4818) {
                 len = 3.0f * m4818;
             }
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             dir *= len;
             if (cur == found) {
                 dir *= m4820 * m4824;

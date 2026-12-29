@@ -96,7 +96,7 @@ void PlayerManager::fn_8054A09C(PlayerTask* player, int swap) {
     if (mHead != player) {
         mHead->fn_8016DF3C(3);
         player->fn_8016DF3C(0);
-        if ((player->mFlags & 4) == 4) {
+        if (player->IsFlag_unk(4)) {
             player->fn_80176ACC();
         }
         if (lbl_8087F430 != 0) {

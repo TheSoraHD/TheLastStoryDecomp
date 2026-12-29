@@ -107,11 +107,11 @@ inline atn::Vector3 MiniMapCol_unk(const atn::Matrix3x4& m, int i) {
 inline float MiniMapMaxScale_unk(const atn::Matrix3x4& mtx) {
     atn::Vector3 s;
     atn::Vector3 az = MiniMapCol_unk(mtx, 2);
-    float sz = PSVECMag(&az);
+    float sz = az.Length_unk();
     atn::Vector3 ay = MiniMapCol_unk(mtx, 1);
-    float sy = PSVECMag(&ay);
+    float sy = ay.Length_unk();
     atn::Vector3 ax = MiniMapCol_unk(mtx, 0);
-    float sx = PSVECMag(&ax);
+    float sx = ax.Length_unk();
     s.x = sx;
     s.y = sy;
     s.z = sz;

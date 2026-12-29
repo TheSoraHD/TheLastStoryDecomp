@@ -11,9 +11,9 @@
 #include "math/VecAssign_unk.h"
 #include "atn/ColliBase.h"
 
-extern "C" int rand();
 
 #include "db/ColliAttrTable_unk.h"
+#include <stdlib.h>
 
 struct ColliManager_unk;
 

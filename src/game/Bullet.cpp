@@ -30,6 +30,7 @@
 #include "atn/FixedArray.h"
 #include "atn/EffectManager.h"
 #include "sdk/mtx.h"
+#include <stdlib.h>
 
 Bullet::Bullet()
     : m04(0), m08(0.0f, 0.0f, 0.0f), m14(0.0f, 0.0f, 0.0f), m20(0.0f, 0.0f, 0.0f), m5C(0.1f), m60(0), m64(0),
@@ -47,7 +48,6 @@ struct ColliManager_unk;
 
 extern "C" int fn_8005361C(atn::ColliResult_unk* result, const atn::ColliCapsuleShape_unk* seg,
                            const atn::ColliSphereShape_unk* sphere); // inferred: segment against sphere
-extern "C" int rand();
 
 // inferred: sound effects of the bullets
 static const char* const sSeNames_unk[] = {
@@ -385,17 +385,17 @@ void Bullet::fn_801100A0() {
                 const atn::Vector3& at = m88->mPos;
                 fn_800C344C(sSeNames_unk[4], &at, 0, -1, 0.75f);
                 atn::Vector3 normal = res.m10 - sphere.mCenter;
-                if (!(atn::Abs_unk(PSVECSquareMag(&normal)) < 1.1920929e-7f)) {
-                    PSVECNormalize(&normal, &normal);
+                if (!(atn::Abs_unk(normal.LengthSq_unk()) < 1.1920929e-7f)) {
+                    normal.Normalize_unk();
                 }
-                PSVECMag(&m20);
+                m20.Length_unk();
                 float dot = PSVECDotProduct(&normal, &m20);
                 atn::Vector3 dir = m20 - normal * 2.0f * dot;
                 dir += m20 * 0.75f;
                 float t = 0.4f * ((float)(rand() % 1001) / 1000.0f) - 0.2f;
                 dir += Cross_unk(m20, atn::Vector3(0.0f, 1.0f, 0.0f)) * t;
-                PSVECNormalize(&dir, &dir);
-                dir *= PSVECMag(&m20);
+                dir.Normalize_unk();
+                dir *= m20.Length_unk();
                 if (HasFlag_unk(0x400)) {
                     vf20(shield->m08, &res.m10, &atn::Vector3(dir));
                     vf0C(1, 0);
@@ -473,8 +473,8 @@ inline void Bullet::ToNode_unk(MtxPtr node) {
     atn::Matrix3x4 inv(node);
     PSMTXInverse(inv.m, inv.m);
     PSMTXMultVec(inv.m, &m08, &m08);
-    if (PSVECMag(&m08) > 1.5f) {
-        PSVECNormalize(&m08, &m08);
+    if (m08.Length_unk() > 1.5f) {
+        m08.Normalize_unk();
         m08 *= 1.5f;
     }
     inv.fn_8010F668();
@@ -602,7 +602,7 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
             atn::Vector3 normal(res->m28.x * dot, res->m28.y * dot, res->m28.z * dot);
             atn::Vector3 side = m20 - normal;
             m20 = Neg_unk(normal) * 0.2f + side * 0.2f;
-            m80 = PSVECMag(&m20);
+            m80 = m20.Length_unk();
             m08 = res->m04 + res->m28;
             return;
         }
@@ -610,15 +610,15 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
         m04 |= 0x200000;
         m04 &= ~0x10;
         m04 &= ~2;
-        if (PSVECSquareMag(&m20) > 1.0f) {
+        if (m20.LengthSq_unk() > 1.0f) {
             m20 *= -1.0f;
-            PSVECNormalize(&m20, &m20);
+            m20.Normalize_unk();
         } else {
             m20 = Cross_unk(Front_unk(m9C), atn::Vector3(0.0f, 1.0f, 0.0f)) + Front_unk(m9C);
-            PSVECNormalize(&m20, &m20);
+            m20.Normalize_unk();
         }
         m20 = (m20 + atn::Vector3(0.0f, 2.5f, 0.0f)) * 0.5f;
-        m80 = PSVECMag(&m20);
+        m80 = m20.Length_unk();
         m78 = m68->m44 - 30.0f * m80;
         kind = -1;
         lbl_8087F3C0->mSystem.mLayer = 3;
@@ -647,7 +647,7 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
                 if (d.IsZero_unk()) {
                     atn::VecAssign_unk(d, Front_unk(m9C));
                 } else {
-                    PSVECNormalize(&d, &d);
+                    d.Normalize_unk();
                 }
                 kind = Battle_unk()->fn_800FDB20(m88, m9C, r, m68, m7C, &pos, &d, 10, m5C);
             }
@@ -660,7 +660,7 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
         }
         if (kind >= 0) {
             atn::Vector3 angle = Neg_unk(back).ToRotation_unk();
-            if (kind == 0 && m9C != 0 && (m9C->mStatus.m0C & 0x20) == 0x20) {
+            if (kind == 0 && m9C != 0 && m9C->mStatus.IsState_unk(0x20)) {
                 lbl_8087F048->fn_80101434(&pos, &angle, m68->mC4, 1);
             } else {
                 lbl_8087F048->fn_80101434(&pos, &angle, m68->mC4, kind);
@@ -698,7 +698,7 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
     if ((m04 & 0x20) == 0x20) {
         if (m9C != 0 && m9C->CanAct_unk() && m9C->mFlag22 != 1) {
             atn::Vector3 d = m08 - m14;
-            if (atn::Abs_unk(PSVECSquareMag(&d)) < 1.1920929e-7f) {
+            if (atn::Abs_unk(d.LengthSq_unk()) < 1.1920929e-7f) {
                 d.Set_unk(0.0f, 0.0f, 0.1f);
             }
             m9C->fn_8015076C(m7C, d.GetNormalize() * m5C, pos, 1, 0, 0);
@@ -718,7 +718,7 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
             if (near.size() >= 16) {
                 break;
             }
-            if (p != m88 && !p->fn_8013655C() && (p->mFlags & 4) != 4 && p->m7C != 0) {
+            if (p != m88 && !p->fn_8013655C() && !p->IsFlag_unk(4) && p->m7C != 0) {
                 if ((p->mPos - m88->mPos).LengthSq_unk() < 10000.0f) {
                     near.push_back(p);
                 }

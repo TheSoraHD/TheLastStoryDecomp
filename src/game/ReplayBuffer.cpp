@@ -132,11 +132,11 @@ extern "C" void fn_8056A9E4(atn::Model* model, const ReplayTrack_unk* tracks, in
     atn::Vector3 ay;
     atn::Vector3 az;
     Vec3Set_unk(az, mtx[0][2], mtx[1][2], mtx[2][2]);
-    float sz = PSVECMag(&az);
+    float sz = az.Length_unk();
     Vec3Set_unk(ay, mtx[0][1], mtx[1][1], mtx[2][1]);
-    float sy = PSVECMag(&ay);
+    float sy = ay.Length_unk();
     Vec3Set_unk(ax, mtx[0][0], mtx[1][0], mtx[2][0]);
-    float sx = PSVECMag(&ax);
+    float sx = ax.Length_unk();
     atn::Vector3 scale(sx, sy, sz);
     model->m54 = REPLAY_MAX(scale.x, REPLAY_MAX(scale.y, scale.z));
     const ReplayTrack_unk* src;

@@ -47,14 +47,12 @@
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
-extern "C" int abs(int x);
 struct ColliManager_unk;
 struct GameTask;
 extern "C" int fn_80051CD8(const atn::ColliSphereShape_unk* sphere, const atn::ColliBoxShape_unk* box); // inferred: sphere in box
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v); // inferred: size (weak copy)
 
-extern "C" int atoi(const char* s);
 // inferred: Boost 1.34 lexical_cast, defined (weak copy 0x80393BEC) in game/GameEventScript.cpp
 namespace boost {
 template <typename Target, typename Source>
@@ -2421,7 +2419,7 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
     CharaTask::Sphere_unk body = chara->fn_80176548(*pos);
     atn::ColliResult_unk result;
     atn::Vector3 dir = *move;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     for (unsigned int i = 0; i < mCC.size(); i++) {
         gs::InteractionPoint& a = mC4[mCC[i].m00];
         gs::InteractionPoint& b = mC4[mCC[i].m04];
@@ -2448,7 +2446,7 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
             continue;
         }
         atn::Vector3 link = b.mPos - a.mPos;
-        PSVECNormalize(&link, &link);
+        link.Normalize_unk();
         atn::Vector3 normal;
         switch (a.m14) {
         case 0:
@@ -2490,7 +2488,7 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
             }
             normal = link;
             normal.y = 0.0f;
-            PSVECNormalize(&normal, &normal);
+            normal.Normalize_unk();
             if (atn::Abs_unk(PSVECDotProduct(&dir, &normal)) < 0.7f) {
                 continue;
             }
@@ -2729,7 +2727,7 @@ int GameScene::fn_803CC77C() const {
     }
     if (EnemyManager::sInstance != 0) {
         for (EnemyTask* e = EnemyManager::sInstance->mHead; e != 0; e = e->mNext) {
-            if (e->CanAct_unk() && (e->m54C & 0x2000) != 0x2000) {
+            if (e->CanAct_unk() && !e->IsFlag54C_unk(0x2000)) {
                 n += e->vfF4();
             }
         }
@@ -2758,7 +2756,7 @@ int GameScene::fn_803CC900() const {
     }
     if (EnemyManager::sInstance != 0) {
         for (EnemyTask* e = EnemyManager::sInstance->mHead; e != 0; e = e->mNext) {
-            if (e->CanAct_unk() && (e->m54C & 0x2000) != 0x2000) {
+            if (e->CanAct_unk() && !e->IsFlag54C_unk(0x2000)) {
                 n += e->vfF4();
             }
         }

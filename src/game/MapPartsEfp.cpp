@@ -3,10 +3,9 @@
 #include "atn/Memory.h"
 #include "atn/LensFlare.h"
 
-extern "C" int atoi(const char* str);
-extern "C" int rand();
 
 #include "math/Color4f_unk.h"
+#include <stdlib.h>
 extern "C" void fn_80232B7C(const void* owner, int group);
 
 MapPartsEfp* MapPartsEfp::fn_804965EC(atn::Task* parent, int type, atn::CsvTab* csv) {

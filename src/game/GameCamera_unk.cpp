@@ -33,6 +33,8 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" int sprintf(char* buf, const char* fmt, ...);
@@ -69,11 +71,6 @@ float lbl_8087DD34 = 1.0f;
 #pragma pop
 class TownTask;
 
-extern "C" double sin(double x);
-extern "C" double cos(double x);
-extern "C" double tan(double x);
-extern "C" double atan(double x);
-extern "C" double sqrt(double x);
 
 // inferred: rotation matrix z, then y, then x (weak copy; as in game/Em309Ghoul.cpp)
 extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
@@ -298,7 +295,6 @@ void GameCamera::fn_8037DD00() {
     m424.mActive = 0;
 }
 
-extern "C" int atoi(const char* s);
 
 // inferred: reads the camera csv of the map (lines "camera, gun|sword, mode, 13 parameters" Length..AutoLockOnSpeed,
 // then LockOnLength, LockOnReleaseLength, LockOnTheta): m34 (OffsetRotY) is not in the csv and keeps its 0.0f
@@ -671,7 +667,6 @@ inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 
-extern "C" double asin(double x);
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
@@ -1145,7 +1140,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
     mA0C += mA10;
     float pitch = param->m08 + mA0C;
     pitch = MAX(-0.43633232f, MIN(0.7853982f, pitch));
-    if (chara->mFlag3 || (chara->m54C & 0x200000) == 0x200000) {
+    if (chara->mFlag3 || chara->IsFlag54C_unk(0x200000)) {
         if (pitch < 0.08726646f) {
             pitch = MIN(0.08726646f, atn::DegToRad_unk(5.0f) + pitch);
         }
@@ -1413,12 +1408,12 @@ void GameCamera::fn_803830A8(const CharaTask* chara) {
         atn::Vector3 up = mCamera.mUp;
         atn::Vector3 dir;
         ViewDirTo_unk(dir, mCamera);
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         atn::Vector3 side;
         PSVECCrossProduct(&dir, &up, &side);
         atn::Vector3 back(m818.x - m80C.x, m818.y - m80C.y, m818.z - m80C.z);
-        PSVECNormalize(&back, &back);
-        if (PSVECSquareMag(&side) < 0.01f) {
+        back.Normalize_unk();
+        if (side.LengthSq_unk() < 0.01f) {
             side.x = 0.0f;
             side.y = 0.0f;
             side.z = 1.0f;
@@ -1440,7 +1435,7 @@ void GameCamera::fn_803830A8(const CharaTask* chara) {
             atn::VecAssign_unk(target, TurnedBy_unk(m, target - pos) + pos);
         }
         dir = target - pos;
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         if ((float)__fabs(dir.y) > 0.9f) {
             pos = mCamera.mPos;
             target = mCamera.mTarget;
@@ -1519,13 +1514,13 @@ void GameCamera::fn_8038378C(const CharaTask* chara) {
     atn::Vector3 dir = target - eye;
     float dy = dir.y;
     dir.y = 0.0f;
-    float dist = PSVECMag(&dir);
-    PSVECNormalize(&dir, &dir);
+    float dist = dir.Length_unk();
+    dir.Normalize_unk();
     atn::Vector3 cur = fn_80383728(&mCamera);
     cur.y = 0.0f;
-    PSVECNormalize(&cur, &cur);
+    cur.Normalize_unk();
     dir += cur * 3.0f;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     dir.x *= -dist;
     dir.z *= -dist;
     dir.y = -dy;
@@ -1641,14 +1636,14 @@ void GameCamera::fn_80384188(const CharaTask* chara) {
     atn::Vector3 up(mCamera.mUp);
     atn::Vector3 dir;
     ViewDirTo_unk(dir, mCamera);
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     atn::Vector3 side;
     PSVECCrossProduct(&dir, &up, &side);
     atn::Vector3 view = m818 - m80C;
     atn::Vector3 rot(chara->mFA4);
     ToAngles_unk(rot);
-    PSVECNormalize(&view, &view);
-    if (PSVECSquareMag(&side) < 0.01f) {
+    view.Normalize_unk();
+    if (side.LengthSq_unk() < 0.01f) {
         side.x = 0.0f;
         side.y = 0.0f;
         side.z = 1.0f;
@@ -1694,7 +1689,7 @@ void GameCamera::fn_80384188(const CharaTask* chara) {
         }
     }
     dir = target - pos;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     atn::Vector3 angle(dir);
     ToAngles_unk(angle);
     float limit = 1.2217305f;
@@ -1737,7 +1732,7 @@ void GameCamera::fn_80384188(const CharaTask* chara) {
     }
     atn::Vector3 to = from + beside;
     if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000008, 0, 0)) {
-        float len = 0.01f > PSVECMag(&(result.m04 - from)) - 3.0f ? 0.01f : PSVECMag(&(result.m04 - from)) - 3.0f;
+        float len = 0.01f > (result.m04 - from).Length_unk() - 3.0f ? 0.01f : (result.m04 - from).Length_unk() - 3.0f;
         float z = (m5D0.m14 + mC1C) * atn::Abs_unk(len / side874);
         offset.x = side874 > 0.0f ? len : -len;
         offset.y = up874;
@@ -1750,8 +1745,8 @@ void GameCamera::fn_80384188(const CharaTask* chara) {
         atn::VecAssign_unk(target, dir * m5D0.m00 + pos);
     }
     atn::Vector3 flat(dir.x, 0.0f, dir.z);
-    if (PSVECSquareMag(&flat) > 0.00001f) {
-        PSVECNormalize(&flat, &flat);
+    if (flat.LengthSq_unk() > 0.00001f) {
+        flat.Normalize_unk();
         ColliLine_unk line;
         line.mPos = pos;
         line.mDir = flat;
@@ -1793,9 +1788,9 @@ void GameCamera::fn_80384188(const CharaTask* chara) {
         if (fn_80051B70(line, &head)) {
             atn::Vector3 p = head.mCenter + FrontY_unk(chara->mRot.y) * head.mRadius;
             atn::Vector3 d = p - pos;
-            float len = PSVECMag(&d);
+            float len = d.Length_unk();
             if (len > 0.0001f) {
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
                 if (!lbl_8087EE98->fn_8004ED34(0, &eye, &pos, 0x80000008, 0, 0)) {
                     float k = PSVECDotProduct(&dir, &d);
                     pos += dir * len * k;
@@ -1869,12 +1864,12 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
     atn::Vector3 up(mCamera.mUp);
     atn::Vector3 dir;
     ViewDirTo_unk(dir, mCamera);
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     atn::Vector3 side;
     PSVECCrossProduct(&dir, &up, &side);
     atn::Vector3 view = m818 - m80C;
-    PSVECNormalize(&view, &view);
-    if (PSVECSquareMag(&side) < 0.01f) {
+    view.Normalize_unk();
+    if (side.LengthSq_unk() < 0.01f) {
         side.x = 0.0f;
         side.y = 0.0f;
         side.z = 1.0f;
@@ -1938,7 +1933,7 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
         }
     }
     dir = target - pos;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     atn::Vector3 angle(dir);
     ToAngles_unk(angle);
     float limit = 1.2217305f;
@@ -1982,7 +1977,7 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
     }
     atn::Vector3 to = from + beside;
     if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000008, 0, 0)) {
-        float len = 0.01f > PSVECMag(&(result.m04 - from)) - 3.0f ? 0.01f : PSVECMag(&(result.m04 - from)) - 3.0f;
+        float len = 0.01f > (result.m04 - from).Length_unk() - 3.0f ? 0.01f : (result.m04 - from).Length_unk() - 3.0f;
         float z = (m874.z + mC1C) * atn::Abs_unk(len / ox);
         offset.x = ox > 0.0f ? len : -len;
         offset.y = oy;
@@ -1995,8 +1990,8 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
         atn::VecAssign_unk(target, dir * m60C.m00 + pos);
     }
     atn::Vector3 flat(dir.x, 0.0f, dir.z);
-    if (PSVECSquareMag(&flat) > 0.00001f) {
-        PSVECNormalize(&flat, &flat);
+    if (flat.LengthSq_unk() > 0.00001f) {
+        flat.Normalize_unk();
         ColliLine_unk line;
         line.mPos = pos;
         line.mDir = flat;
@@ -2042,9 +2037,9 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
         if (fn_80051B70(line, &head)) {
             atn::Vector3 p = head.mCenter + FrontY_unk(chara->mRot.y) * head.mRadius;
             atn::Vector3 d = p - pos;
-            float len = PSVECMag(&d);
+            float len = d.Length_unk();
             if (len > 0.0001f) {
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
                 from = pos;
                 to = from + dir * (3.0f + len) * PSVECDotProduct(&dir, &d);
                 if (chara->m674 >= 0 || !lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000008, 0, 0)) {
@@ -2094,7 +2089,7 @@ void GameCamera::fn_80387548(const CharaTask* chara) {
     }
     target += (point - target) * m648.m1C;
     atn::Vector3 dir = target - chara->mPos;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     pos = chara->mPos + dir * m648.m14;
     pos.y += m648.m10;
     float side = m648.m0C;
@@ -2305,7 +2300,7 @@ void GameCamera::fn_80387DE4(const CharaTask* chara) {
         int floorId = FloorId_unk(chara->mPos);
         unsigned int mask = 0x08000000;
         atn::Vector3 move = chara->mPos - m8A4;
-        if (PSVECMag(&move) > 20.0f) {
+        if (move.Length_unk() > 20.0f) {
             m8A4 = chara->mPos;
             move.Set_unk(0.0f, 0.0f, 0.0f);
         }
@@ -2400,7 +2395,7 @@ void GameCamera::fn_80388A88(const CharaTask* chara) {
     float baseFovy = m738.m04; // inferred: a local (the original loads it before the stores of the target)
     mCamera.mFovy = baseFovy;
     if (mC20 != 0 && mC20->m30 > 0) {
-        float dist = PSVECMag(&(mCamera.mPos - mCamera.mTarget));
+        float dist = (mCamera.mPos - mCamera.mTarget).Length_unk();
         float fovy = 2.0f * (float)atan((float)mC20->m30 * (float)tan(m738.m04 / 2.0f) / dist);
         mCamera.mFovy = fovy < m738.m04 ? fovy : m738.m04;
     }
@@ -2609,13 +2604,13 @@ void GameCamera::fn_80389A00(const CharaTask* chara) {
         }
         atn::Vector3 a = mCamera.mPos - mCamera.mTarget;
         a.y = 0.0f;
-        if (PSVECSquareMag(&a) > 0.0f) {
-            PSVECNormalize(&a, &a);
+        if (a.LengthSq_unk() > 0.0f) {
+            a.Normalize_unk();
         }
         atn::Vector3 b = m80C - m818;
         b.y = 0.0f;
-        if (PSVECSquareMag(&b) > 0.0f) {
-            PSVECNormalize(&b, &b);
+        if (b.LengthSq_unk() > 0.0f) {
+            b.Normalize_unk();
         }
         if (PSVECDotProduct(&a, &b) < 0.70710677f) {
             m424.mActive = 0;
@@ -2776,10 +2771,10 @@ void GameCamera::fn_8038AEF0(const atn::Vector3* pos, const atn::Vector3* target
     atn::Vector3 d = look - eye;
     if (d.x * d.x + d.z * d.z < 1.0f) {
         atn::Vector3 h(d.x, 0.0f, d.z);
-        if (PSVECSquareMag(&h) < 0.0001f) {
+        if (h.LengthSq_unk() < 0.0001f) {
             h.Set_unk(0.0f, 0.0f, 1.0f);
         } else {
-            PSVECNormalize(&h, &h);
+            h.Normalize_unk();
         }
         look += h;
     }
@@ -2987,7 +2982,7 @@ void GameCamera::fn_8038BD78(const CharaTask* chara) {
     }
     atn::Vector3 target = point;
     atn::Vector3 dir = target - chara->mPos;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     atn::Vector3 pos = chara->mPos + dir * m648.m14;
     pos.y += m648.m10;
     float side = m648.m0C;
@@ -3110,19 +3105,19 @@ void GameCamera::fn_8038C928(const CharaTask* chara) {
     atn::Vector3 target = const_cast<CharaTask*>(chara)->fn_80178088() + atn::Vector3(0.0f, m738.m18, 0.0f);
     float fovy = m738.m04;
     if (mC20 != 0 && mC20->m30 > 0) {
-        float dist = PSVECMag(&(pos - target));
+        float dist = (pos - target).Length_unk();
         fovy = 2.0f * (float)atan((float)mC20->m30 * (float)tan(m738.m04 / 2.0f) / dist);
         fovy = fovy < m738.m04 ? fovy : m738.m04;
     }
     atn::Vector3 a = pos - target;
     a.y = 0.0f;
-    if (PSVECSquareMag(&a) > 0.0f) {
-        PSVECNormalize(&a, &a);
+    if (a.LengthSq_unk() > 0.0f) {
+        a.Normalize_unk();
     }
     atn::Vector3 b = m80C - m818;
     b.y = 0.0f;
-    if (PSVECSquareMag(&b) > 0.0f) {
-        PSVECNormalize(&b, &b);
+    if (b.LengthSq_unk() > 0.0f) {
+        b.Normalize_unk();
     }
     if (PSVECDotProduct(&a, &b) < 0.70710677f) {
         t = 1.0f;
@@ -3446,7 +3441,7 @@ void GameCamera::fn_8038E540(const CharaTask* chara, GameCameraParam_unk* param,
         atn::Vector3 hit = result.m10 - dir * radius;
         hit.y = pos->y;
         atn::Vector3 d = hit - *pos;
-        hit.y += MIN(20.0f, PSVECMag(&d));
+        hit.y += MIN(20.0f, d.Length_unk());
         hit.y = MIN(top, hit.y);
         *pos = hit;
         m89C++;
@@ -3486,13 +3481,13 @@ void GameCamera::fn_8038E9B0(const CharaTask* chara, GameCameraParam_unk* param,
         from.y += up;
         to.y = from.y;
         atn::Vector3 dir = to - from;
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         to += dir * radius;
         if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000008, 0, 0)) {
             atn::Vector3 hit = result.m10 - dir * radius;
             hit.y = pos->y;
             atn::Vector3 d = hit - *pos;
-            hit.y += MIN(20.0f, PSVECMag(&d));
+            hit.y += MIN(20.0f, d.Length_unk());
             hit.y = MIN(top, hit.y);
             *pos = hit;
         }
@@ -3507,14 +3502,14 @@ void GameCamera::fn_8038E9B0(const CharaTask* chara, GameCameraParam_unk* param,
         AddHeight_unk(&from, radius);
         to.y = from.y;
         atn::Vector3 dir = to - from;
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         to += dir * radius;
         for (int i = 0; i < 2; i++) {
             if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x08000000, 0, 0)) {
                 atn::Vector3 hit = result.m10 - dir * radius;
                 hit.y = pos->y;
                 atn::Vector3 d = hit - *pos;
-                hit.y += MIN(20.0f, PSVECMag(&d));
+                hit.y += MIN(20.0f, d.Length_unk());
                 *pos = hit;
                 break;
             }
@@ -3914,7 +3909,7 @@ void GameCamera::fn_803903E0(const atn::Vector3* target, float angle, int arg) {
     AddViewHeight_unk(&head);
     atn::Vector3 d = m8A4 - head;
     d.y = 0.0f;
-    float len = PSVECMag(&d);
+    float len = d.Length_unk();
     d.x = 0.0f;
     d.y = 0.0f;
     d.z = len;
@@ -4101,7 +4096,7 @@ void GameCamera::fn_80390A88() {
             atn::Vector3 eye(at);
             atn::Vector3 dir(mv);
             atn::Vector3 d = SumDiff_unk(eye, move, center);
-            if (PSVECMag(&d) > 0.0f) {
+            if (d.Length_unk() > 0.0f) {
                 eye += move;
             } else {
                 dir = eye + dir - center;
@@ -4110,8 +4105,8 @@ void GameCamera::fn_80390A88() {
                 atn::VecAssign_unk(eye, dir * (0.00001f + minDist) + center);
             }
             dir = eye - center;
-            if (maxDist < PSVECMag(&dir)) {
-                PSVECNormalize(&dir, &dir);
+            if (maxDist < dir.Length_unk()) {
+                dir.Normalize_unk();
                 atn::VecAssign_unk(eye, center + dir * maxDist);
             }
             eye.y = GAMECAMERA_MAX_UNK(center.y - 10.0f, GAMECAMERA_MIN_UNK(10.0f + center.y, eye.y));
@@ -4153,7 +4148,7 @@ void GameCamera::fn_80390A88() {
                                 float nz = -result.m28.z;
                                 float nx = -result.m28.x;
                                 atn::Vector3 n(nx, 0.0f, nz);
-                                PSVECNormalize(&n, &n);
+                                n.Normalize_unk();
                                 move.y = 0.0f;
                                 float dot = PSVECDotProduct(&n, &move);
                                 atn::Vector3 along = n * dot;
@@ -4443,8 +4438,6 @@ void GameCamera::fn_803933A4() {
     mC20 = 0;
     mC84 = 0;
 }
-
-extern "C" int rand();
 
 
 // inferred: random offset of the shake, mirrored every other frame and fading out

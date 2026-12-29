@@ -12,8 +12,8 @@
 #include "game/DamageResult_unk.h"
 #include "sdk/mtx.h"
 #include "atn/SoundRef.h"
+#include <math.h>
 
-extern "C" double cos(double x);
 
 // inferred: translation of a matrix (name invented)
 static inline atn::Vector3 GetTrans_unk(MtxPtr m) {
@@ -144,11 +144,11 @@ void HomingBullet::vf10() {
                 }
             }
             atn::Vector3 to = pos - m08;
-            float dist = PSVECMag(&to);
-            PSVECNormalize(&to, &to);
+            float dist = to.Length_unk();
+            to.Normalize_unk();
             atn::Vector3 dir = m20;
-            float speed = PSVECMag(&dir);
-            PSVECNormalize(&dir, &dir);
+            float speed = dir.Length_unk();
+            dir.Normalize_unk();
             float dot = PSVECDotProduct(&dir, &to);
             if (dot >= CosF_unk(mC4)) {
                 m20 = to * m80;
@@ -245,7 +245,7 @@ int HomingBullet::vf1C(CharaTask* chara, const atn::Vector3* pos) {
     if (HasFlag_unk(0x100) && chara->CanAct_unk() && (chara->mFlag5 || chara->mType != 0)) {
         atn::Vector3 dir = m20;
         dir.y = 0.0f;
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         int res = chara->vf4C(m88, m68, (int)pos, &dir);
         if (res != 0) {
             atn::Vector3 at;
@@ -282,12 +282,12 @@ int HomingBullet::vf1C(CharaTask* chara, const atn::Vector3* pos) {
                 if (target != 0) {
                     atn::Vector3 d = m20;
                     d.y = 0.0f;
-                    PSVECNormalize(&d, &d);
+                    d.Normalize_unk();
                     Mtx r;
                     PSMTXRotRad(r, 'y', 3.1415927f);
                     PSMTXMultVec(r, &d, &d);
                     d.y = 0.3f;
-                    PSVECNormalize(&d, &d);
+                    d.Normalize_unk();
                     mA0.m08 = 1.5f;
                     mA0.mDelay = 0.0f;
                     mA0.mAccel = 0.18f;
@@ -334,12 +334,12 @@ int HomingBullet::vf1C(CharaTask* chara, const atn::Vector3* pos) {
                 }
                 lbl_8087F048->fn_8010CF28(id, chara, m88);
                 atn::Vector3 d = m20;
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
                 d.x *= -1.0f;
                 d.z *= -1.0f;
                 d.y = res == 3 ? 0.01f : 1.0f;
-                PSVECNormalize(&d, &d);
-                d *= PSVECMag(&m20);
+                d.Normalize_unk();
+                d *= m20.Length_unk();
                 m20 = d;
                 m08 = *pos;
                 m04 |= 0x200;

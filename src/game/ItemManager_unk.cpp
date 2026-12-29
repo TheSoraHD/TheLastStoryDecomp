@@ -20,6 +20,8 @@
 #include "game/GameConfig_unk.h"
 #include "atn/NumberFormat_unk.h"
 #include <string.h>
+#include <stdlib.h>
+#include <math.h>
 
 extern "C" const char* fn_8020BD3C(int index); // inferred: name of the group of a colour (db/PaletteTable_unk)
 extern "C" const char* fn_8020BD78(int index); // inferred: name of an effect palette
@@ -204,7 +206,6 @@ const int lbl_807546C0[7][4] = {
     {0, 0, 0x1FF, -1},    {0, 0, 0x1FF, -1},      {0x64, 0x64, 0x1FF, -1},
 };
 
-extern "C" int rand();
 
 // inferred: items of a weapon that is not got go to the list to identify (with flag 0xA1)
 int Inventory::AddItem(int id, int num, int a2, int a3, int* out, int a5, int a6) {
@@ -1087,7 +1088,6 @@ AddCandidate_unk(list, num, id, item);
     return 1;
 }
 
-extern "C" int atoi(const char* s);
 extern "C" ChapterEntry_unk* fn_80208714(int index); // db/ChapterList_unk: chapter by index
 extern "C" int fn_80208740();                       // db/ChapterList_unk: number of chapters
 
@@ -1255,7 +1255,6 @@ void Inventory::fn_804490E0(ItemParamEntry_unk* item, int member) {
     }
 }
 
-extern "C" double pow(double x, double y);
 
 // inferred: rewards of a defeated enemy (outputs added to m6014/m6018 by fn_80449A18): the level is
 // lowered by fn_80375B78 and the rate raised when the enemy is above fn_80375D0C; capped at 99999
@@ -1362,7 +1361,7 @@ void Inventory::fn_80449ABC(CharaTask* killer, int level) {
     party.clear();
     ExpEntry_unk entry;
     for (PlayerTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = chara->mNext) {
-        if (chara->IsActive_unk() && (chara->m54C & 0x2000) != 0x2000 && chara->mC54 != 0 &&
+        if (chara->IsActive_unk() && !chara->IsFlag54C_unk(0x2000) && chara->mC54 != 0 &&
             chara->fn_8016E484() && party.size() < 8) {
             entry.mChara = chara;
             party.push_back(entry);

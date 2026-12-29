@@ -16,6 +16,7 @@
 #include "game/MiniMapTask.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include <math.h>
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 namespace atn {
@@ -160,7 +161,6 @@ int ChaseManager::vf0C() {
 }
 
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-extern "C" double sin(double x);
 
 // inferred: rotate `m` around `axis` when the angle is not zero (the constant is compared first)
 inline void ChaseRotate_unk(Mtx m, char axis, const float& rad) {
@@ -198,8 +198,8 @@ static inline atn::Vector3 ViewDir_unk(const atn::Camera& c) { return (c.mTarget
 static inline void PlaceGoal_unk(ChaseManager* self, CharaTask* player) {
     atn::Vector3 pos = player->mPos;
     atn::Vector3 dir = self->mGoal - pos;
-    float dist = PSVECMag(&dir);
-    PSVECNormalize(&dir, &dir);
+    float dist = dir.Length_unk();
+    dir.Normalize_unk();
     if (self->mEffect == 1) {
         dir.y = 0.0f;
     }
@@ -375,7 +375,7 @@ CharaTask* ChaseManager::fn_80183860(const atn::Vector3* pos) {
     for (unsigned int i = 0; i < mCharas.mSize; i++) {
         CharaTask* chara = mCharas.mData[i];
         atn::Vector3 d(pos->x - chara->mPos.x, pos->y - chara->mPos.y, pos->z - chara->mPos.z);
-        float dist = PSVECSquareMag(&d);
+        float dist = d.LengthSq_unk();
         if (dist < best) {
             ret = chara;
             best = dist;

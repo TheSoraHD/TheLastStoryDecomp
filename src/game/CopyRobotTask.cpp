@@ -12,6 +12,7 @@
 #include "atn/FilePath_unk.h"
 #include "sdk/mtx.h"
 #include "atn/FileList.h"
+#include <math.h>
 
 
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
@@ -19,7 +20,6 @@ extern "C" int fn_80219544(int member); // inferred: character id of a party mem
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
 
-extern "C" double acos(double x);
 
 static atn::Vector3 sFront_unk(0.0f, 0.0f, 1.0f);
 static atn::Vector3 sOffset_unk(0.0f, 0.0f, 26.81f);
@@ -87,7 +87,7 @@ int CopyRobotTask::vf0C() {
 // inferred: length of a matrix column (name invented)
 inline float ColLength2_unk(const Mtx m, int c) {
     atn::Vector3 v(m[0][c], m[1][c], m[2][c]);
-    return PSVECMag(&v);
+    return v.Length_unk();
 }
 
 // inferred: m * v (name invented)

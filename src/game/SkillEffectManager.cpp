@@ -315,7 +315,7 @@ void SkillEffectManager::fn_8059B8A8(const HitInfo_unk* skill, CharaTask* user, 
         if (bullet != 0 && bullet->IsActive_unk() && (hit->mAC & 0x40) != 0x40) {
             atn::Vector3 d = bullet->m10 - *pos;
             float r = skill->m58 * 0.3f + bullet->m5C * bullet->m28;
-            if (PSVECSquareMag(&d) < r * r) {
+            if (d.LengthSq_unk() < r * r) {
 
                 int hitOwner = 1;
                 if (bullet->m08->fn_8016F3D0(user, 1)) {
@@ -396,7 +396,7 @@ void SkillEffectManager::fn_8059B8A8(const HitInfo_unk* skill, CharaTask* user, 
 }
 
 void SkillEffectManager::fn_8059C084(CharaTask* chara) {
-    if ((chara->mFlags & 4) == 4 || chara->mStatus.IsState_unk(0x20)) {
+    if (chara->IsFlag_unk(4) || chara->mStatus.IsState_unk(0x20)) {
         chara->fn_80178A6C();
         return;
     }

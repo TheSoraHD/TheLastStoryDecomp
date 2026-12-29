@@ -6,8 +6,8 @@
 #include "game/CharaManager.h"
 #include "game/GimmickCommon.h"
 #include "game/GameSceneFind_unk.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 // inferred: collision world and its ray test (as in gmk/Cannonball.cpp)
 struct ColliManager_unk;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
@@ -395,7 +395,7 @@ void CharaD74_unk::fn_8011CD84(CharaTask* chara, int kind) {
             if (m08 > 0) {
                 chara->fn_8017039C(m08, 0);
             } else {
-                float dist = PSVECMag(&(player->mPos - chara->mPos));
+                float dist = (player->mPos - chara->mPos).Length_unk();
                 float own = chara->m5B0;
                 float other = player->m5B0;
                 float base = 3.0f + (other + own);

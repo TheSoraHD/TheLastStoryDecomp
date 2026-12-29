@@ -578,7 +578,7 @@ float Input_unk::fn_801248DC(atn::Vector3* dir) const {
     v.x = -fn_800A56A8(GetPad_unk(), 0, 0, 0);
     v.y = 0.0f;
     v.z = -fn_800A56A8(GetPad_unk(), 0, 1, 0);
-    float strength = PSVECMag(&v);
+    float strength = v.Length_unk();
     if (dir) {
         v.RotZ_unk();
         v.y = m0C - v.y;

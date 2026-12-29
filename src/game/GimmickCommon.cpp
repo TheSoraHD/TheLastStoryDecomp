@@ -67,9 +67,9 @@
 #include "game/TownTask.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int atoi(const char* s);
 
 #include "game/GameConfig_unk.h"
 
@@ -448,11 +448,11 @@ void GimmickCommon::fn_803ECBD4(atn::Model* model, int callback) {
     atn::Vector3 ay;
     atn::Vector3 az;
     __Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
-    float sz = PSVECMag(&az);
+    float sz = az.Length_unk();
     __Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
-    float sy = PSVECMag(&ay);
+    float sy = ay.Length_unk();
     __Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
-    float sx = PSVECMag(&ax);
+    float sx = ax.Length_unk();
     atn::Vector3 s(sx, sy, sz);
     model->m54 = __MAX_unk(s.x, __MAX_unk(s.y, s.z));
     if (callback != 0) {
@@ -479,11 +479,11 @@ void GimmickCommon::fn_803ED0D4(atn::Model* model, int callback) {
     atn::Vector3 ay;
     atn::Vector3 az;
     __Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
-    float sz = PSVECMag(&az);
+    float sz = az.Length_unk();
     __Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
-    float sy = PSVECMag(&ay);
+    float sy = ay.Length_unk();
     __Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
-    float sx = PSVECMag(&ax);
+    float sx = ax.Length_unk();
     atn::Vector3 s(sx, sy, sz);
     model->m54 = __MAX_unk(s.x, __MAX_unk(s.y, s.z));
     if (callback != 0) {
@@ -501,7 +501,7 @@ void GimmickCommon::fn_803ED610(atn::Model* model) {
         model->fn_8008CD60();
         if (lbl_8087F0A8->mDrawGimmickName != 0) {
             atn::Vector3 d = atn::RenderManager::instance_->mCamera.mPos - m6C;
-            if (PSVECSquareMag(&d) < 90000.0f) {
+            if (d.LengthSq_unk() < 90000.0f) {
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(m6C);
                 if (0.0f < screen.z && screen.z < 1.0f) {
                     char name[0x20];
@@ -519,7 +519,7 @@ void GimmickCommon::fn_803ED774(atn::Model* model) {
     if (m9C != 0) {
         model->fn_8008CD60();
         if (lbl_8087F0A8->mDrawGimmickName != 0) {
-            if (PSVECSquareMag(&(atn::RenderManager::instance_->mCamera.mPos - m6C)) < 90000.0f) {
+            if ((atn::RenderManager::instance_->mCamera.mPos - m6C).LengthSq_unk() < 90000.0f) {
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(m6C);
                 if (0.0f < screen.z && screen.z < 1.0f) {
                     char text[0x20];
@@ -613,7 +613,7 @@ void GimmickCommon::fn_803EDB18(atn::Model* model) {
 }
 
 void GimmickCommon::fn_803EDCF4() {
-    if (PSVECSquareMag(&(atn::RenderManager::instance_->mCamera.mPos - m6C)) < 90000.0f) {
+    if ((atn::RenderManager::instance_->mCamera.mPos - m6C).LengthSq_unk() < 90000.0f) {
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(m6C);
         if (0.0f < screen.z && screen.z < 1.0f) {
             char text[0x20];
@@ -628,10 +628,10 @@ void GimmickCommon::fn_803EDCF4() {
 int GimmickCommon::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag) {
     if (vf60() != 0 && flag == 0) {
         atn::Vector3 d = m6C - *pos;
-        if (PSVECSquareMag(&d) > 400.0f) {
+        if (d.LengthSq_unk() > 400.0f) {
             return 0;
         }
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         return PSVECDotProduct(&d, dir) > 0.5f;
     }
     return 0;

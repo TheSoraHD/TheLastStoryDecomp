@@ -10,6 +10,7 @@
 #include "atn/EffectManager.h"
 #include "math/VecAssign_unk.h"
 #include "sdk/mtx.h"
+#include <math.h>
 
 // Methods of SkillEffect (class name from the RTTI of the boost::bind in gmk::HealPoint and TacView;
 // file name inferred). A file of its own: its float pool
@@ -21,7 +22,6 @@ extern "C" const char* fn_800EFE3C(int id); // inferred: start sound of a skill 
 extern "C" const char* fn_800EFEA0(int id); // inferred: loop sound of a skill effect
 struct ColliManager_unk;
 extern "C" int fn_8059A298(atn::Vector3* pos, atn::Vector3* rot, int arg); // inferred: places a ground effect
-extern "C" double cos(double x);
 
 // codegen: rotation of the effect matrix, mtx = mtx * rot_z * rot_y * rot_x (as Matrix3x4::RotateZYX_unk of
 // math/Vec.h, in three inline levels: the local matrices of the product go above the temporaries of the
@@ -350,7 +350,7 @@ int SkillEffect::fn_80599D60(CharaTask* chara, int check) {
     if ((unsigned char)(hit->m02 - 3) <= 2 || (char)hit->m02 == 0) {
         atn::Vector3 d = chara->mPos - m10;
         float r = m5C * m28;
-        if (PSVECSquareMag(&d) <= r * r) {
+        if (d.LengthSq_unk() <= r * r) {
             return 1;
         }
     }

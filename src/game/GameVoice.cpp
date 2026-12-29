@@ -18,10 +18,9 @@
 #include "atn/FileList.h"
 #include "atn/FilePath_unk.h"
 
-extern "C" int rand();
-
 
 #include "game/VoiceEntry_unk.h"
+#include <stdlib.h>
 
 // inferred: sound id of a voice name (0 without a name; name invented)
 static inline unsigned int SoundId_unk(atn::AudioDevice* device, const char* name) {
