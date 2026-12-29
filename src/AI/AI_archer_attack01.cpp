@@ -2028,13 +2028,7 @@ int AI::Script::AI_archer_attack01::vf40() {
         lbl_807C6A40.mValid = 1;
         return 0;
     }
-    int result;
-    if (lbl_807C6A40.mC0 >= 1) {
-        result = -1;
-    } else {
-        lbl_807C6A40.mValid = 1;
-        result = 1;
-    }
+    int result = CheckCount_unk();
     if (result == 1) {
         lbl_807C6A40.mValid = 1;
         return 1;
@@ -2386,13 +2380,7 @@ int AI::Script::AI_archer_guard01::vf40() {
         lbl_807C6A40.mValid = 1;
         return 0;
     }
-    int result;
-    if (lbl_807C6A40.mC0 >= 1) {
-        result = -1;
-    } else {
-        lbl_807C6A40.mValid = 1;
-        result = 1;
-    }
+    int result = CheckCount_unk();
     if (result == 1) {
         lbl_807C6A40.mValid = 1;
         return 1;
@@ -2585,11 +2573,7 @@ int AI::Script::AI_arganan01::vf24() {
 
 int AI::Script::AI_arganan01::vf2C() {
     if (lbl_807C68C0.mDone != 0) {
-        int d = 0;
-        int c = 0;
-        int b = 0;
-        int a = 0;
-        fn_8001AEDC(0, &a, &b, &c, &d);
+        Command_unk(0, 0, 0, 0, 0);
         lbl_807C6A40.mValid = 1;
         return 1;
     }
@@ -2608,11 +2592,7 @@ int AI::Script::AI_arganan01::vf40() {
 
 int AI::Script::AI_arganan01::vf20() {
     if (lbl_807C68C0.mDone != 0) {
-        int d = 0;
-        int c = 0;
-        int b = 0;
-        int a = 0;
-        fn_8001AEDC(0, &a, &b, &c, &d);
+        Command_unk(0, 0, 0, 0, 0);
         lbl_807C6A40.mValid = 1;
         return 1;
     }
@@ -2623,11 +2603,7 @@ int AI::Script::AI_buffer_attackstable01::vf08() {
     lbl_807C6A40.mLocal[4] = 0x3C;
     lbl_807C6A40.mLocal[5] = 0x50;
     lbl_807C6A40.mValid = 1;
-    int d = 0;
-    int c = 0;
-    int b = 0;
-    int a = 0;
-    fn_8001AEDC(0, &a, &b, &c, &d);
+    Command_unk(0, 0, 0, 0, 0);
     return 1;
 }
 
@@ -2664,11 +2640,7 @@ int AI::Script::AI_buffer_attackstable01::vf0C() {
 
 int AI::Script::AI_buffer_attackstable01::vf2C() {
     if (lbl_807C68C0.mDone != 0) {
-        int d = 0;
-        int c = 0;
-        int b = 0;
-        int a = 0;
-        fn_8001AEDC(0, &a, &b, &c, &d);
+        Command_unk(0, 0, 0, 0, 0);
         lbl_807C6A40.mValid = 1;
         return 1;
     }
@@ -2690,11 +2662,7 @@ int AI::Script::AI_buffer_guard01::vf08() {
     lbl_807C6A40.mLocal[4] = 0x3C;
     lbl_807C6A40.mLocal[5] = 0x50;
     lbl_807C6A40.mValid = 1;
-    int d = 0;
-    int c = 0;
-    int b = 0;
-    int a = 0;
-    fn_8001AEDC(0, &a, &b, &c, &d);
+    Command_unk(0, 0, 0, 0, 0);
     if (fn_8001BEB0(lbl_807C68C0.mChara)) {
         result = 7;
     }
@@ -2811,11 +2779,7 @@ int AI::Script::AI_buffer_guard01::vf24() {
 
 int AI::Script::AI_buffer_guard01::vf2C() {
     if (lbl_807C68C0.mDone != 0) {
-        int d = 0;
-        int c = 0;
-        int b = 0;
-        int a = 0;
-        fn_8001AEDC(0, &a, &b, &c, &d);
+        Command_unk(0, 0, 0, 0, 0);
         lbl_807C6A40.mValid = 1;
         return 1;
     }
@@ -2834,11 +2798,7 @@ int AI::Script::AI_buffer_guard01::vf40() {
 
 int AI::Script::AI_buffer_guard01::vf20() {
     if (lbl_807C68C0.mDone != 0) {
-        int d = 0;
-        int c = 0;
-        int b = 0;
-        int a = 0;
-        fn_8001AEDC(0, &a, &b, &c, &d);
+        Command_unk(0, 0, 0, 0, 0);
         lbl_807C6A40.mValid = 1;
         return 1;
     }
@@ -2850,11 +2810,7 @@ int AI::Script::AI_buffer_guard02::vf08() {
     lbl_807C6A40.mLocal[4] = 0x3C;
     lbl_807C6A40.mLocal[5] = 0x50;
     lbl_807C6A40.mValid = 1;
-    int d = 0;
-    int c = 0;
-    int b = 0;
-    int a = 0;
-    fn_8001AEDC(0, &a, &b, &c, &d);
+    Command_unk(0, 0, 0, 0, 0);
     if (fn_8001BEB0(lbl_807C68C0.mChara)) {
         result = 7;
     }
@@ -2975,11 +2931,7 @@ int AI::Script::AI_buffer_guard02::vf24() {
 
 int AI::Script::AI_buffer_guard02::vf2C() {
     if (lbl_807C68C0.mDone != 0) {
-        int d = 0;
-        int c = 0;
-        int b = 0;
-        int a = 0;
-        fn_8001AEDC(0, &a, &b, &c, &d);
+        Command_unk(0, 0, 0, 0, 0);
         lbl_807C6A40.mValid = 1;
         return 1;
     }
@@ -2998,11 +2950,7 @@ int AI::Script::AI_buffer_guard02::vf40() {
 
 int AI::Script::AI_buffer_guard02::vf20() {
     if (lbl_807C68C0.mDone != 0) {
-        int d = 0;
-        int c = 0;
-        int b = 0;
-        int a = 0;
-        fn_8001AEDC(0, &a, &b, &c, &d);
+        Command_unk(0, 0, 0, 0, 0);
         lbl_807C6A40.mValid = 1;
         return 1;
     }
@@ -3298,13 +3246,7 @@ int AI::Script::AI_em_archer_attack02::vf40() {
         lbl_807C6A40.mValid = 1;
         return 0;
     }
-    int result;
-    if (lbl_807C6A40.mC0 >= 1) {
-        result = -1;
-    } else {
-        lbl_807C6A40.mValid = 1;
-        result = 1;
-    }
+    int result = CheckCount_unk();
     if (result == 1) {
         lbl_807C6A40.mValid = 1;
         return 1;
@@ -3458,11 +3400,7 @@ int AI::Script::AI_em_bridge_archer::vf40() {
 
 int AI::Script::AI_em_bridge_archer::vf18() {
     if (lbl_807C68C0.mDone != 0) {
-        int d = 0;
-        int c = 0;
-        int b = 0;
-        int a = lbl_807C6A40.mLocal[2];
-        fn_8001AEDC(0, &a, &b, &c, &d);
+        Command_unk(0, lbl_807C6A40.mLocal[2], 0, 0, 0);
         lbl_807C6A40.mValid = 1;
         return 9;
     }
@@ -3661,11 +3599,7 @@ int AI::Script::AI_em_scout::vf14() {
 }
 
 int AI::Script::AI_em_scout::vf1C() {
-    int d = 0;
-    int c = 0;
-    int b = (int)lbl_807C68C0.mTarget;
-    int a = 0;
-    fn_8001AEDC(7, &a, &b, &c, &d);
+    Command_unk(7, 0, (int)lbl_807C68C0.mTarget, 0, 0);
     lbl_807C6A40.mValid = 1;
     lbl_807C6A40.mLocal[4] = 6;
     return 1;
@@ -4335,11 +4269,7 @@ int AI::Script::AI_em_type102::vf40() {
 
 int AI::Script::AI_em_type102::vf18() {
     if (lbl_807C68C0.mDone != 0) {
-        int d = 0;
-        int c = 0;
-        int b = 0;
-        int a = 0xD2;
-        fn_8001AEDC(0, &a, &b, &c, &d);
+        Command_unk(0, 0xD2, 0, 0, 0);
         lbl_807C6A40.mValid = 1;
         return 9;
     }
@@ -4417,13 +4347,7 @@ int AI::Script::AI_em_type103::vf40() {
         lbl_807C6A40.mValid = 1;
         return 0;
     }
-    int result;
-    if (lbl_807C6A40.mC0 >= 1) {
-        result = -1;
-    } else {
-        lbl_807C6A40.mValid = 1;
-        result = 1;
-    }
+    int result = CheckCount_unk();
     if (result == 1) {
         lbl_807C6A40.mValid = 1;
         return 1;
@@ -4605,13 +4529,7 @@ int AI::Script::AI_em_type104::vf40() {
         lbl_807C6A40.mValid = 1;
         return 0;
     }
-    int result;
-    if (lbl_807C6A40.mC0 >= 1) {
-        result = -1;
-    } else {
-        lbl_807C6A40.mValid = 1;
-        result = 1;
-    }
+    int result = CheckCount_unk();
     if (result == 1) {
         lbl_807C6A40.mValid = 1;
         return 1;
@@ -4802,13 +4720,7 @@ int AI::Script::AI_em_type105::vf40() {
         lbl_807C6A40.mValid = 1;
         return 0;
     }
-    int result;
-    if (lbl_807C6A40.mC0 >= 1) {
-        result = -1;
-    } else {
-        lbl_807C6A40.mValid = 1;
-        result = 1;
-    }
+    int result = CheckCount_unk();
     if (result == 1) {
         lbl_807C6A40.mValid = 1;
         return 1;
@@ -4966,22 +4878,14 @@ int AI::Script::AI_em_type106::vf28() {
 }
 
 int AI::Script::AI_em_type106::vf14() {
-    int d = 0;
-    int c = 0;
-    int b = 5;
-    int a = lbl_807C6A40.mLocal[1];
-    fn_8001AEDC(0xC, &a, &b, &c, &d);
+    Command_unk(0xC, lbl_807C6A40.mLocal[1], 5, 0, 0);
     lbl_807C6A40.mValid = 1;
     lbl_807C6A40.mLocal[5] = 1;
     return 1;
 }
 
 int AI::Script::AI_em_type106::vf1C() {
-    int d = 0;
-    int c = 0;
-    int b = (int)lbl_807C68C0.mChara;
-    int a = 0;
-    fn_8001AEDC(7, &a, &b, &c, &d);
+    Command_unk(7, 0, (int)lbl_807C68C0.mChara, 0, 0);
     lbl_807C6A40.mValid = 1;
     lbl_807C6A40.mLocal[4] = 6;
     return 1;
@@ -5176,13 +5080,7 @@ int AI::Script::AI_fr_archer_pick01::vf40() {
         lbl_807C6A40.mValid = 1;
         return 0;
     }
-    int result;
-    if (lbl_807C6A40.mC0 >= 1) {
-        result = -1;
-    } else {
-        lbl_807C6A40.mValid = 1;
-        result = 1;
-    }
+    int result = CheckCount_unk();
     if (result == 1) {
         lbl_807C6A40.mValid = 1;
         return 1;
@@ -5416,11 +5314,7 @@ int AI::Script::AI_fr_buffer_pick01::vf24() {
 
 int AI::Script::AI_fr_buffer_pick01::vf2C() {
     if (lbl_807C68C0.mDone != 0) {
-        int d = 0;
-        int c = 0;
-        int b = 0;
-        int a = 0;
-        fn_8001AEDC(0, &a, &b, &c, &d);
+        Command_unk(0, 0, 0, 0, 0);
         lbl_807C6A40.mValid = 1;
         return 1;
     }
@@ -5480,11 +5374,7 @@ int AI::Script::AI_fr_follow_player::vf08() {
 }
 
 int AI::Script::AI_fr_follow_player::vf14() {
-    int d = 0;
-    int c = 0;
-    int b = lbl_807C6A40.mLocal[1];
-    int a = (int)lbl_807C6B30.m00;
-    fn_8001AEDC(0xD, &a, &b, &c, &d);
+    Command_unk(0xD, (int)lbl_807C6B30.m00, lbl_807C6A40.mLocal[1], 0, 0);
     lbl_807C6A40.mValid = 1;
     return 6;
 }
@@ -6486,11 +6376,7 @@ int AI::Script::AI_fr_type005::vf08() {
     lbl_807C6A40.mLocal[1] = 0x2711;
     lbl_807C6A40.mLocal[2] = 0x32;
     lbl_807C6A40.mValid = 1;
-    int d = 0;
-    int c = 0;
-    int b = 0x32;
-    int a = 0x2711;
-    fn_8001AEDC(8, &a, &b, &c, &d);
+    Command_unk(8, 0x2711, 0x32, 0, 0);
     return 1;
 }
 
@@ -6539,13 +6425,7 @@ int AI::Script::AI_fr_type005::vf1C() {
 }
 
 int AI::Script::AI_fr_type005::vf40() {
-    int result;
-    if (lbl_807C6A40.mC0 >= 1) {
-        result = -1;
-    } else {
-        lbl_807C6A40.mValid = 1;
-        result = 1;
-    }
+    int result = CheckCount_unk();
     if (result == 1) {
         lbl_807C6A40.mValid = 1;
         return 1;
@@ -6595,11 +6475,7 @@ int AI::Script::AI_fr_warppointescape::vf40() {
 }
 
 int AI::Script::AI_fr_warppointescape::vf14() {
-    int d = 0;
-    int c = 0;
-    int b = 0xA;
-    int a = lbl_807C6A40.mLocal[10];
-    fn_8001AEDC(0xC, &a, &b, &c, &d);
+    Command_unk(0xC, lbl_807C6A40.mLocal[10], 0xA, 0, 0);
     lbl_807C6A40.mValid = 1;
     ++lbl_807C6A40.mLocal[11];
     return 6;
@@ -7421,11 +7297,7 @@ int AI::Script::AI_magic_attackstable01::vf40() {
 
 int AI::Script::AI_magic_attackstable01::vf2C() {
     if (lbl_807C68C0.mDone != 0) {
-        int d = 0;
-        int c = 0;
-        int b = 0;
-        int a = 0xF;
-        fn_8001AEDC(0, &a, &b, &c, &d);
+        Command_unk(0, 0xF, 0, 0, 0);
         lbl_807C6A40.mValid = 1;
         return 1;
     }
@@ -7532,11 +7404,7 @@ int AI::Script::AI_magic_cure01::vf24() {
 
 int AI::Script::AI_magic_cure01::vf2C() {
     if (lbl_807C68C0.mDone != 0) {
-        int d = 0;
-        int c = 0;
-        int b = 0;
-        int a = 0;
-        fn_8001AEDC(0, &a, &b, &c, &d);
+        Command_unk(0, 0, 0, 0, 0);
         lbl_807C6A40.mValid = 1;
         return 1;
     }
@@ -8254,11 +8122,7 @@ int AI::Script::AI_np_follow_player::vf08() {
 }
 
 int AI::Script::AI_np_follow_player::vf14() {
-    int d = 0;
-    int c = 0;
-    int b = lbl_807C6A40.mLocal[1];
-    int a = (int)lbl_807C6B30.m00;
-    fn_8001AEDC(0xD, &a, &b, &c, &d);
+    Command_unk(0xD, (int)lbl_807C6B30.m00, lbl_807C6A40.mLocal[1], 0, 0);
     lbl_807C6A40.mValid = 1;
     return 6;
 }
@@ -8320,11 +8184,7 @@ int AI::Script::AI_np_type001::vf08() {
 
 int AI::Script::AI_np_type001::vf14() {
     if (lbl_807C68C0.mDone != 0) {
-        int d = 0;
-        int c = 0;
-        int b = 0;
-        int a = 0x5A;
-        fn_8001AEDC(0, &a, &b, &c, &d);
+        Command_unk(0, 0x5A, 0, 0, 0);
         lbl_807C6A40.mValid = 1;
         return 1;
     }
