@@ -246,7 +246,7 @@ static inline bool IsArenaMode_unk(int mode) {
 namespace atn {
 class Font_unk;
 }
-extern "C" int fn_8021BE98(char* name, ArmsCond_unk* entry);  // inferred: name of an entry
+#include "db/SpText_unk.h"
 
 
 #include "atn/TextTable_unk.h"
@@ -1193,7 +1193,7 @@ void CharaTask::fn_8013A258() {
 }
 
 extern "C" float fn_80122560(float x); // inferred: fabs (weak copy of another helper)
-extern "C" int fn_8003F440(CharaTask* chara, SkillRef_unk* data);
+#include "game/DamageCalc_unk.h"
 
 inline atn::Vector3* CharaTask::fn_8013C38C() {
     return &mPos;
@@ -1534,7 +1534,7 @@ int CharaTask::fn_8013A4E8(float* a, atn::Vector3* rot, float* b) {
         if (mC58.m2B4 > 0) {
             break;
         }
-        if (mC58.mDC != 0 && fn_8003F440(this, mC58.mDC)) {
+        if (mC58.mDC != 0 && fn_8003F440(this, (CharaStatusPair_unk*)mC58.mDC)) {
             HitInfo_unk* data = fn_80219E6C(mC58.mDC->mId);
             if (data != 0 && data->mId == 0x13B) {
                 fn_8016125C(mC58.mDC, mC58.m10C, 0x6A, "righthand", 122.0f);
@@ -5158,7 +5158,7 @@ void CharaTask::fn_80149A30() {
         }
         if (lbl_8087F0A8->mDrawCharaStatus != 0 && mType != 5 && dist < 62500.0f && screen.z > 0.0f && screen.z < 1.0f) {
             wchar_t text[256];
-            char name[512];
+            wchar_t name[256];
             char buf[256];
             sprintf(buf, "%d: %s (%s)\0", m58, m60->m0C, fn_8017C904());
             lbl_8087EEC8->fn_8006F2F0(text, buf, 256);
@@ -6892,11 +6892,6 @@ void CharaTask::vf3C(HitMsg_unk* hit, int) {
     }
 }
 
-#include "game/HitParam_unk.h"
-extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
-extern "C" void fn_8003EA3C(int* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner, unsigned int flags,
-                            const HitParam_unk* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
-extern "C" int fn_80041A28(int arg, CharaTask* chara, CharaTask* attacker);
 
 void CharaTask::fn_80151448(HitMsg_unk* msg) {
     unsigned int flags;
@@ -7010,12 +7005,12 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
                 }
             }
         }
-        HitParam_unk param;
-        param.m00 = msg->m74;
-        param.m04 = msg->m5C;
+        DamageParam_unk param;
+        param.mCombo = msg->m74;
+        param.mRate = msg->m5C;
         param.m08 = msg->m60;
         param.m14 = mFlag22;
-        fn_8003EA3C(&msg->m64, msg->mData, msg->mAttacker, msg->m04, flags, &param, 0, 0);
+        fn_8003EA3C((DamageResult_unk*)&msg->m64, msg->mData, msg->mAttacker, msg->m04, flags, &param, 0, 0);
         if (msg->mFlag30) {
             flags &= ~8;
             flags |= 0x200000;
@@ -7061,9 +7056,9 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
         if ((kinds & 1) != 1 && (mType == 0 || lbl_8087F610 != 0) && mFlag31 && !HasC48_unk()) {
             flags |= 1;
         }
-        HitParam_unk param;
-        param.m00 = 0;
-        param.m04 = 1.0f;
+        DamageParam_unk param;
+        param.mCombo = 0;
+        param.mRate = 1.0f;
         param.m08 = 1.0f;
         param.m14 = mFlag22;
         if (lbl_8087F430 != 0 && msg->mAttacker != 0 && msg->mAttacker->mType == 0 && msg->mData != 0 &&
@@ -7073,7 +7068,7 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
         if (msg->mAttacker != 0 && msg->mAttacker->mStatus.fn_80134134(0x43) != 0) {
             param.m10 = 100.0f / (100.0f + msg->mAttacker->mStatus.fn_80134168(0x43, -1));
         }
-        fn_8003EA3C(&msg->m64, msg->mData, msg->mAttacker, msg->m04, flags, &param, 0, 0);
+        fn_8003EA3C((DamageResult_unk*)&msg->m64, msg->mData, msg->mAttacker, msg->m04, flags, &param, 0, 0);
         if (msg->mFlag30) {
             flags &= ~8;
             flags |= 0x200000;
@@ -7111,9 +7106,9 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
                 flags |= 8;
             }
         }
-        HitParam_unk param;
-        param.m04 = msg->m5C;
-        fn_8003EA3C(&msg->m64, msg->mData, msg->mAttacker, msg->m04, flags, &param, 0, 0);
+        DamageParam_unk param;
+        param.mRate = msg->m5C;
+        fn_8003EA3C((DamageResult_unk*)&msg->m64, msg->mData, msg->mAttacker, msg->m04, flags, &param, 0, 0);
         if (msg->mFlag30) {
             flags &= ~8;
             flags |= 0x200000;
@@ -7143,7 +7138,7 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
             }
         }
     } else if (msg->m44 == 3) {
-        fn_8003EA3C(&msg->m64, msg->mData, msg->mAttacker, msg->m04, flags, &lbl_807C6B90, 0, 0);
+        fn_8003EA3C((DamageResult_unk*)&msg->m64, msg->mData, msg->mAttacker, msg->m04, flags, &lbl_807C6B90, 0, 0);
         if (msg->mFlag30) {
             flags &= ~8;
             flags |= 0x200000;

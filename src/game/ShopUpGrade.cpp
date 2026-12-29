@@ -66,7 +66,7 @@ struct ShopUpGradeParams_unk {
     int mWeapon[3];
     int mArmor[3];
 };
-extern "C" int fn_8021C6A4(wchar_t* out, const void* skill); // inferred: name of a skill
+#include "db/SpText_unk.h"
 
 // inferred: message ids of the parameters and the parameters shown for weapons and protectors
 static const int sParamMsg[5] = {0x191, 0x192, 0x195, 0x194, 0x193};
@@ -1609,7 +1609,7 @@ void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
         mColorNoItem->mFlags &= ~4;
     }
     for (int i = 0; i < 2; i++) {
-        const void* skill = 0;
+        const ArmsCond_unk* skill = 0;
         if (equip != 0) {
             skill = &equip->mE4[i];
         } else if (weapon != 0) {

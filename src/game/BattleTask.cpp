@@ -86,7 +86,7 @@
 #include "game/VecHelpers_unk.h"
 #include "db/PaletteTable_unk.h"
 #include "db/SpText_unk.h"
-struct SpEffect_unk;
+struct SpEffect_unk; // inferred: ArmsCond_unk under the name that the symbol of fn_80109864 has
 #include "db/TreasureBoxTable_unk.h"
 #include "game/BattleEfp_unk.h"
 #include "game/TownTask.h"
@@ -6032,7 +6032,7 @@ void BattleTask::fn_80109864(SpEffect_unk* effect, CharaTask* chara) {
     const wchar_t* format = lbl_8087F1E4->Get_unk(0x8B);
     wchar_t name[0x100];
     memset(name, 0, sizeof(name));
-    if (fn_8021BE98(name, effect)) {
+    if (fn_8021BE98(name, (const ArmsCond_unk*)effect)) {
         fn_800DD3FC(text, format, chara->GetInfo_unk()->mName, name);
     }
     if (text[0] != 0) {

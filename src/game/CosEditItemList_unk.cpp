@@ -883,16 +883,7 @@ __declspec(noinline) void CosEditProtector::fn_801DC8C8(int member, int slot, in
     }
 }
 
-// inferred: equipment priorities of a member (fn_80218BB4/fn_80218BC4) and the data they compare
-// (weapon or protector parameters); names invented
-struct CosEditStat_unk {
-    int mKind;
-    int mValue;
-};
-struct CosEditPriority_unk {
-    int m00;
-    CosEditStat_unk mList[30];
-};
+#include "db/PlayerPriority_unk.h"
 // inferred: the preferred of two weapons: the first criterion of the member priorities that differs decides (kinds 1-4:
 // a stat, 6: the strength of an element); a when the priorities end
 void* CosEditProtector::fn_801DC9A4(void* priorities, void* a, void* b) {
@@ -907,9 +898,9 @@ void* CosEditProtector::fn_801DC9A4(void* priorities, void* a, void* b) {
     }
     EquipParamEntry_unk* ga = (EquipParamEntry_unk*)a;
     EquipParamEntry_unk* gb = (EquipParamEntry_unk*)b;
-    CosEditPriority_unk* p = (CosEditPriority_unk*)priorities;
+    PlayerPriority_unk* p = (PlayerPriority_unk*)priorities;
     for (int i = 0; i < 30; i++) {
-        CosEditStat_unk* c = &p->mList[i];
+        PlayerPriorityItem_unk* c = &p->mItems[i];
         if (c->mKind == 0) {
             break;
         }
@@ -995,9 +986,9 @@ void* CosEditProtector::fn_801DCBA8(void* priorities, void* a, void* b) {
     }
     WeaponParamEntry_unk* ga = (WeaponParamEntry_unk*)a;
     WeaponParamEntry_unk* gb = (WeaponParamEntry_unk*)b;
-    CosEditPriority_unk* p = (CosEditPriority_unk*)priorities;
+    PlayerPriority_unk* p = (PlayerPriority_unk*)priorities;
     for (int i = 0; i < 30; i++) {
-        CosEditStat_unk* c = &p->mList[i];
+        PlayerPriorityItem_unk* c = &p->mItems[i];
         if (c->mKind == 0) {
             break;
         }
@@ -1069,12 +1060,10 @@ void* CosEditProtector::fn_801DCBA8(void* priorities, void* a, void* b) {
     return a;
 }
 
-extern "C" void* fn_80218BC4(int member); // inferred: protector priorities of a member
-
 // inferred: free entry of the protector list that the priorities of the member prefer for the slot
 // (a: from the protector it wears)
 CosEditWeaponItem_unk* CosEditProtector::fn_801DCDAC(int member, int slot, int a) {
-    void* priorities = fn_80218BC4(member);
+    PlayerPriority_unk* priorities = fn_80218BC4(member);
     WeaponParamEntry_unk* best = fn_801CFA5C(member, slot);
     CosEditWeaponItem_unk* result = 0;
     if (a == 0) {
@@ -1095,13 +1084,11 @@ CosEditWeaponItem_unk* CosEditProtector::fn_801DCDAC(int member, int slot, int a
     return result;
 }
 
-extern "C" void* fn_80218BB4(int member); // inferred: equipment priorities of a member
-
 // inferred: free entry of the equipment list `slot` that the priorities of the member prefer (a: from
 // the item it wears)
 CosEditItem_unk* CosEditProtector::fn_801DCE88(int member, int slot, int a) {
     EquipParamEntry_unk* item; // codegen: declared at the top (register numbering of the original)
-    void* priorities = fn_80218BB4(member);
+    PlayerPriority_unk* priorities = fn_80218BB4(member);
     CosEditItem_unk* result = 0;
     EquipParamEntry_unk* best = fn_801CFAA8(member, slot);
     if (a == 0) {
@@ -1797,7 +1784,7 @@ void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
     }
 }
 
-extern "C" int fn_8021C6A4(wchar_t* out, const CosEditStat_unk* skill); // inferred: name of a skill
+#include "db/SpText_unk.h"
 
 // inferred: stats of a member with an equipment changed (as in game/NewCampPartsBase.cpp)
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
@@ -1927,12 +1914,6 @@ void CosEditProtector::fn_801E75F8(int member, CharaStatus* status, atn::D3Anime
     }
 }
 
-// inferred: skill entry of an item (0x14 bytes)
-struct CosEditSkill_unk {
-    CosEditStat_unk mStat;
-    unsigned char m08[0xC];
-};
-
 // inferred: writes the names of the two skills of the protector (dashes without one, question marks
 // while it is not known)
 void atn::D3Anime::fn_801E7D78(void* item, int known) {
@@ -1942,14 +1923,16 @@ void atn::D3Anime::fn_801E7D78(void* item, int known) {
     wchar_t names[2][64];
     memset(names[0], 0, sizeof(names[0]));
     memset(names[1], 0, sizeof(names[1]));
-    CosEditSkill_unk* skills = (CosEditSkill_unk*)&((WeaponParamEntry_unk*)item)->mC4[0];
+    ArmsCond_unk* skills = ((WeaponParamEntry_unk*)item)->mC4;
     for (int i = 0; i < 2; i++) {
+        wchar_t* text = names[i];
+        ArmsCond_unk* skill = &skills[i];
         if (item == 0) {
-            wcscpy(names[i], L"-----");
+            wcscpy(text, L"-----");
         } else if (known == 0) {
-            wcscpy(names[i], L"?????");
-        } else if (&skills[i] == 0 || !fn_8021C6A4(names[i], &skills[i].mStat)) {
-            wcscpy(names[i], L"-----");
+            wcscpy(text, L"?????");
+        } else if (skill == 0 || !fn_8021C6A4(text, skill)) {
+            wcscpy(text, L"-----");
         }
         char name[0x40];
         sprintf(name, "skill_name%02d", i);
@@ -1966,14 +1949,16 @@ void atn::D3Anime::fn_801E7EA8(void* entry, int known) {
     wchar_t names[2][64];
     memset(names[0], 0, sizeof(names[0]));
     memset(names[1], 0, sizeof(names[1]));
-    CosEditSkill_unk* skills = (CosEditSkill_unk*)&((EquipParamEntry_unk*)entry)->mE4[0];
+    ArmsCond_unk* skills = ((EquipParamEntry_unk*)entry)->mE4;
     for (int i = 0; i < 2; i++) {
+        wchar_t* text = names[i];
+        ArmsCond_unk* skill = &skills[i];
         if (entry == 0) {
-            wcscpy(names[i], L"-----");
+            wcscpy(text, L"-----");
         } else if (known == 0) {
-            wcscpy(names[i], L"?????");
-        } else if (&skills[i] == 0 || !fn_8021C6A4(names[i], &skills[i].mStat)) {
-            wcscpy(names[i], L"-----");
+            wcscpy(text, L"?????");
+        } else if (skill == 0 || !fn_8021C6A4(text, skill)) {
+            wcscpy(text, L"-----");
         }
         char name[0x40];
         sprintf(name, "skill_name%02d", i);
