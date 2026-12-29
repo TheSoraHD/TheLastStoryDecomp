@@ -4978,7 +4978,7 @@ int AI::Script::AI_em_type106::vf14() {
 int AI::Script::AI_em_type106::vf1C() {
     int d = 0;
     int c = 0;
-    int b = (*(int*)&lbl_807C68C0.mChara);
+    int b = (int)lbl_807C68C0.mChara;
     int a = 0;
     fn_8001AEDC(7, &a, &b, &c, &d);
     lbl_807C6A40.mValid = 1;

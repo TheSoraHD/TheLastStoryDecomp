@@ -870,6 +870,16 @@ void fn_8022354C(DebugInfo_unk* info) {
     }
 }
 
+// inferred: the action has a column in the table (name invented)
+static inline bool IsListed_unk(DebugInfoTable_unk& table, Action* other) {
+    for (int i = 0; i < (int)table.mColumns.size(); i++) {
+        if (other == (Action*)table.mColumns[i].m00) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // inferred: the action is active at the current frame and is shown on the page (mode 0: not listed
 // yet in the table of page 3; mode 1: a motion action)
 int DebugInfo_unk::fn_802238D0(Action* action, Action* other, int mode) {
@@ -887,16 +897,7 @@ int DebugInfo_unk::fn_802238D0(Action* action, Action* other, int mode) {
     if (start <= frame && end >= frame) {
         switch (mode) {
         case 0: {
-            bool found;
-            for (int i = 0; i < (int)this->m14.mColumns.size(); i++) {
-                if (other == (Action*)this->m14.mColumns[i].m00) {
-                    found = true;
-                    goto done;
-                }
-            }
-            found = false;
-        done:
-            if (found) {
+            if (IsListed_unk(this->m14, other)) {
                 return 0;
             }
             return 1;

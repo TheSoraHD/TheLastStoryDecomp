@@ -1042,14 +1042,18 @@ extern "C" void fn_80450B44() {
 }
 
 extern "C" int fn_80450B60(int value) {
-    unsigned int index = value - 0x2711;
-    if (index > 7) {
-        if (value != 0x271A) {
-            goto rejected;
-        }
+    switch (value) {
+    case 0x2711:
+    case 0x2712:
+    case 0x2713:
+    case 0x2714:
+    case 0x2715:
+    case 0x2716:
+    case 0x2717:
+    case 0x2718:
+    case 0x271A:
+        return 1;
     }
-    return 1;
-rejected:
     return 0;
 }
 

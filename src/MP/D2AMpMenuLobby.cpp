@@ -223,23 +223,23 @@ static inline unsigned int GetAid_unk(int i) {
     return 0xFF;
 }
 
+// inferred: every connected host is an active player (name invented)
+static inline bool IsReady_unk() {
+    for (int i = 0; i < GetHostCount_unk(); i++) {
+        PPPlayer_unk* member = lbl_8087F610->FindMember_unk(GetAid_unk(i));
+        if (member == 0) {
+            return false;
+        }
+        if (member->mFlags.mActive != 1) {
+            return false;
+        }
+    }
+    return true;
+}
+
 int D2AMpMenuLobby::vf0C() {
     if (fn_800D3FA4() != 0) {
-        int ready;
-        for (int i = 0; i < GetHostCount_unk(); i++) {
-            PPPlayer_unk* member = lbl_8087F610->FindMember_unk(GetAid_unk(i));
-            if (member == 0) {
-                ready = 0;
-                goto done;
-            }
-            if (member->mFlags.mActive != 1) {
-                ready = 0;
-                goto done;
-            }
-        }
-        ready = 1;
-    done:
-        if (ready != 0) {
+        if (IsReady_unk()) {
             SetAll_unk(0);
             mDA0 = 1;
             SetPaneFloat_unk(&m70->mData.m10, "zoomFrame", 0.0f);
