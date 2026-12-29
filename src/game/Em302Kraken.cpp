@@ -915,7 +915,7 @@ void Em302Kraken::fn_802DB2D0() {
         lbl_8087F3C0->fn_8023A8B4(&m14E0, &mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 3.0f);
     }
     if (m14C4 == 50) {
-        for (CharaTask* c = (CharaTask*)lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+        for (CharaTask* c = (CharaTask*)lbl_8087F8A0->mHead; c != 0; c = static_cast<PlayerTask*>(c)->mNext) {
             fn_80232B7C(c, 1000);
             PlayEffect_unk(&m14EC, (atn::Model*)&c->mMotion);
         }
@@ -1313,7 +1313,7 @@ void Em302Kraken::fn_802DCA34(int state, int count) {
     static const int sOrder_unk[] = {1, 3, 0, 2, 4, 0};
     KrakenCharaList_unk party;
     party.clear();
-    for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+    for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = static_cast<PlayerTask*>(c)->mNext) {
         if ((c->mStatus.m0C & 1) == 1 || (c->mStatus.m0C & 0x40) == 0x40 || (c->mStatus.m0C & 0x100) == 0x100 ||
             (c->mStatus.m0C & 0x20) == 0x20) {
             continue;

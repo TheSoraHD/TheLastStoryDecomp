@@ -469,7 +469,7 @@ void GameVoice::fn_803EA77C(CharaTask* chara, int kind, int delay, float volume,
                 }
                 player = player->mNext;
                 if (player == 0) {
-                    player = (PlayerTask*)FriendManager::sInstance->fn_8036554C();
+                    player = FriendManager::sInstance->fn_8036554C();
                 }
             } while (player != first);
         }

@@ -428,7 +428,7 @@ void Em202MothersSpider::vfF8() {
         m14D4 = mC58.mC4;
     }
     if (m14D4 == 0) {
-        for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+        for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
             if (!c->mFlagB9) {
                 m14D4 = c;
             }
@@ -602,7 +602,7 @@ static inline void ClearF1C_unk(CharaTask* const& chara) {
     chara->mF1C = 0;
 }
 void Em202MothersSpider::vf184() {
-    for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
     }
     switch (m14D8) {
     case 0: {
@@ -688,7 +688,7 @@ gs::WarpPoint* Em202MothersSpider::vf170() {
 
 CharaTask* Em202MothersSpider::vf174() {
     CharaTask* found = m14D4;
-    for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
         if (fn_8027851C(c) != 0 && (found == 0 || rand() % 100 < 70)) {
             found = c;
         }

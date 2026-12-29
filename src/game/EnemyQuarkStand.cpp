@@ -807,10 +807,6 @@ inline void QuarkScale_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
 inline void QuarkScaleF_unk(atn::Matrix3x4& m, float s) {
     QuarkScale_unk(m, atn::Vector3(s, s, s));
 }
-// inferred: m1660 seen as a matrix (name invented)
-inline atn::Matrix3x4& QuarkLaserMtx_unk(EnemyQuarkStand* e) {
-    return e->m1660;
-}
 
 // inferred: matrix of the laser beam: from `target` toward the point in front of the body, scaled
 // by its length
@@ -821,12 +817,12 @@ void EnemyQuarkStand::fn_803489F4(const atn::Vector3& target) {
     m1654 = pos - target;
     float scale = QS_MAX_unk(1.0f, m1654.Length_unk() / 250.0f);
     m1654.Normalize_unk();
-    QuarkLaserMtx_unk(this).SetIdentity();
-    QuarkRotateZYX_unk(QuarkLaserMtx_unk(this), m1654.ToRotation_unk());
-    QuarkScaleF_unk(QuarkLaserMtx_unk(this), scale);
-    QuarkLaserMtx_unk(this).m[0][3] = target.x;
-    QuarkLaserMtx_unk(this).m[1][3] = target.y;
-    QuarkLaserMtx_unk(this).m[2][3] = target.z;
+    m1660.SetIdentity();
+    QuarkRotateZYX_unk(m1660, m1654.ToRotation_unk());
+    QuarkScaleF_unk(m1660, scale);
+    m1660.m[0][3] = target.x;
+    m1660.m[1][3] = target.y;
+    m1660.m[2][3] = target.z;
 }
 
 // inferred: laser attack: aims, starts the beam effect at frame 56, fires the laser bullet between frames
@@ -1325,8 +1321,8 @@ void EnemyQuarkStand::fn_8034C714() {
             at.y += 30.0f;
             atn::Matrix3x4 m;
             PSMTXTrans(m.m, at.x, at.y, at.z);
-            QuarkLaserMtx_unk(this) = m;
-            QuarkScaleF_unk(QuarkLaserMtx_unk(this), 0.1f);
+            m1660 = m;
+            QuarkScaleF_unk(m1660, 0.1f);
             fn_80232B7C(this, 0x3EF);
             lbl_8087F3C0->fn_8023A680(&m17D8, -1, 5, &m1660, 0, 0, 0, 0, -1, 1, 1.0f);
             fn_800C31F4("SE_EM211_028", 0, -1, 1.0f);
@@ -1341,7 +1337,7 @@ void EnemyQuarkStand::fn_8034C714() {
         if (frame >= 35.0f) {
             scale = (sRainEndTo_unk - sRainEndFrom_unk) * ((frame - 35.0f) / 35.0f) + sRainEndFrom_unk;
             BattleTask* mgr;
-            for (CharaTask* p = lbl_8087F8A0->mHead; p != 0; p = ((PlayerTask*)p)->mNext) {
+            for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
                 for (int i = 0; i < 4; i++) {
                     atn::Vector3 pos = p->mPos;
                     float dz = QuarkRand_unk(-20.0f, 40.0f);
@@ -1361,8 +1357,8 @@ void EnemyQuarkStand::fn_8034C714() {
         }
         atn::Matrix3x4 m;
         PSMTXTrans(m.m, at.x, at.y, at.z);
-        QuarkLaserMtx_unk(this) = m;
-        QuarkScaleF_unk(QuarkLaserMtx_unk(this), scale);
+        m1660 = m;
+        QuarkScaleF_unk(m1660, scale);
     } else if (m14B4 == 2) {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0) - 1.0f) {
@@ -1425,7 +1421,7 @@ void EnemyQuarkStand::fn_8034D450() {
             m1A28.PushBack_unk(w);
         }
     }
-    for (CharaTask* p = lbl_8087F8A0->mHead; p != 0; p = ((PlayerTask*)p)->mNext) {
+    for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
         atn::Vector3 base = p->mPos + FrontDirM_unk(p->mRot.y) * 0.1f;
         if (p->mType == 0 || p == m14B0) {
             w.m00 = base + FrontDirM_unk(p->mRot.y) * 0.1f;
@@ -2259,7 +2255,7 @@ void EnemyQuarkStand::fn_8035359C() {
     if (m17E4 == 0) {
         if (m14BC == 0 && m14B0 != 0 && !m14B0->mFlag28) {
             float best = 1e16f;
-            for (CharaTask* p = lbl_8087F8A0->mHead; p != 0; p = ((PlayerTask*)p)->mNext) {
+            for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
                 if (p->m560 == 0x17 && p->CanAct_unk()) {
                     if (!(QuarkOffsetXZ_unk(p->mPos, m160C) >= 380.0f)) {
                         if (m14B0 == p) {
@@ -2289,7 +2285,7 @@ void EnemyQuarkStand::fn_8035359C() {
     }
     BattleChara_unk* w = lbl_8087F048->fn_80103F60(this);
     if (m17E4 != 0) {
-        for (CharaTask* p = lbl_8087F8A0->mHead; p != 0; p = ((PlayerTask*)p)->mNext) {
+        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
             int i = w->fn_80108378(p);
             if (p == m17E4) {
                 w->m128[i] = 100.0f;
@@ -2298,7 +2294,7 @@ void EnemyQuarkStand::fn_8035359C() {
             }
         }
     } else {
-        for (CharaTask* p = lbl_8087F8A0->mHead; p != 0; p = ((PlayerTask*)p)->mNext) {
+        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
             int i = w->fn_80108378(p);
             w->m128[i] = 1.0f;
         }

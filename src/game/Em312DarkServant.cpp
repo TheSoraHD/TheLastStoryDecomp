@@ -689,7 +689,7 @@ void Em312DarkServant::vf108() {
 
 int Em312DarkServant::fn_8030FEAC(float radius) {
     int count = 0;
-    for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = ((PlayerTask*)c)->mNext) {
+    for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
         if (!fn_8016F3D0(c, 1)) {
             atn::Vector3 d = c->mPos - mPos;
             if (PSVECSquareMag(&d) < radius * radius) {

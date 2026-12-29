@@ -329,9 +329,6 @@ static inline atn::Vector4_unk EggLerp4_unk(const atn::Vector4_unk& a, const atn
     return EggAdd4_unk(d, a);
 }
 // inferred: accessors of the post effect settings (names invented)
-static inline const atn::Color& BloomColorOf_unk(const BloomParam_unk& bloom) {
-    return bloom.mColor[0];
-}
 static inline const atn::Vector4_unk& RowOf_unk(const ColorMatrixParam_unk& matrix, int i) {
     return matrix.mRows[i];
 }
@@ -346,7 +343,7 @@ static inline void SetColorMatrix_unk(atn::RenderConfig* config, const ColorMatr
 static inline void BlendPostFx_unk(LastCocoonEgg* egg) {
     egg->m2630.mBloom.mEnabled = 1;
     egg->m2630.mBloom.mColor[0] =
-        EggLerpColor_unk(BloomColorOf_unk(egg->m2630.mBloom), BloomColorOf_unk(egg->m2700[egg->m2558].mBloom), egg->m255C);
+        EggLerpColor_unk(egg->m2630.mBloom.mColor[0], (egg->m2700[egg->m2558].mBloom).mColor[0], egg->m255C);
     lbl_8087EFA8->m054 = egg->m2630.mBloom;
     LastCocoonEggPostFx_unk& cur = egg->m2630;
     egg->m2630.mColorMatrix.mEnabled = 1;

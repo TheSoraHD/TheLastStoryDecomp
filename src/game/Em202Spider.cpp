@@ -208,7 +208,7 @@ void Em202Spider::vf10() {
         m1454 = 0;
         float best = 1e16f;
         CharaTask* target = 0;
-        for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+        for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
             if (c->CanAct_unk()) {
                 float dist = DistSq_unk(c->mPos, mPos);
                 if (dist < best) {
@@ -947,7 +947,7 @@ void Em202Spider::fn_80281634(CharaTask* target, int next) {
 // inferred: adds the positions of the active friends (name invented)
 static inline int AddFriends_unk(atn::Vector3& center) {
     int count = 1;
-    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
         if ((c->mStatus.m0C & 0x20) != 0x20) {
             count++;
             center += c->mPos;
@@ -1029,7 +1029,7 @@ static inline atn::Vector3 PartyCenter_unk() {
     atn::VecAssign_unk(center, lbl_807C7030);
     int count = 1;
     center = lbl_8087F8A0->mHead->mPos;
-    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
         if ((c->mStatus.m0C & 0x20) != 0x20) {
             count++;
             center += c->mPos;

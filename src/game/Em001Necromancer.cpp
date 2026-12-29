@@ -85,9 +85,6 @@ static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* nam
 static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline atn::D2A_Task* GetSlash_unk(Em001Necromancer* necro) {
-    return necro->m15BC;
-}
 // inferred: death sequence (names invented)
 inline void Die_unk(Em001Necromancer* necro) {
     necro->vf48();
@@ -399,7 +396,7 @@ static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
 void Em001Necromancer::vf14() {
     fn_80149A30();
     if (m15BC->IsFlag_unk(4)) {
-        GetSlash_unk(this)->mFrame = 0.0f;
+        m15BC->mFrame = 0.0f;
     }
     m15BC->mFlags |= 4;
     if (!mStatus.IsState_unk(0x20) && m15AC != 0 && m58C != 14) {
@@ -412,13 +409,13 @@ void Em001Necromancer::vf14() {
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
         if (0.0f <= screen.z && screen.z <= 1.0f) {
             m15BC->mFlags &= ~4;
-            SetPaneValue_unk(&GetSlash_unk(this)->mData.m10, "base_point", 0, screen.x);
-            SetPaneValue_unk(&GetSlash_unk(this)->mData.m10, "base_point", 1, screen.y);
+            SetPaneValue_unk(&m15BC->mData.m10, "base_point", 0, screen.x);
+            SetPaneValue_unk(&m15BC->mData.m10, "base_point", 1, screen.y);
             const wchar_t* text = lbl_8087F1E4->Get_unk(0x2D9);
             if (text != 0) {
-                SetPaneText_unk(LayoutOf_unk(GetSlash_unk(this)), "string0001(1)", text);
-                SetPaneText_unk(LayoutOf_unk(GetSlash_unk(this)), "string0005(1)", text);
-                SetPaneText_unk(LayoutOf_unk(GetSlash_unk(this)), "string0006(1)", text);
+                SetPaneText_unk(LayoutOf_unk(m15BC), "string0001(1)", text);
+                SetPaneText_unk(LayoutOf_unk(m15BC), "string0005(1)", text);
+                SetPaneText_unk(LayoutOf_unk(m15BC), "string0006(1)", text);
             }
         }
     }

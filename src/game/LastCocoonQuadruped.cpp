@@ -1437,7 +1437,7 @@ int LastCocoonQuadruped::fn_80468038(int* count, atn::Vector3* pos, float* angle
     float yaw = 0.0f;
     atn::Vector3 at(0.0f, 0.0f, 0.0f);
     float dist = 40.0f;
-    for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = static_cast<PlayerTask*>(c)->mNext) {
+    for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
         if (!c->IsActive_unk() || c->vf78() == 0) {
             continue;
         }

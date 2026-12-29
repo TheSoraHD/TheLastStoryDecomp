@@ -500,7 +500,7 @@ void Em301LShade::vf10() {
     fn_8014C540();
     fn_80145334();
     BattleChara_unk* slots = lbl_8087F048->fn_80103F60(this);
-    for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
         int i = slots->fn_80108378(c);
         if (c->fn_8016E484() == 0) {
             slots->m128[i] = 0.0f;
@@ -842,7 +842,7 @@ inline void CountNear_unk(Em301LShade* e, int* outNear, int* outCount) {
     int count = 0;
     float radius = 38.0f * e->m540.x;
     center.y += 13.0f * e->m540.x;
-    for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
         if ((c->mStatus.m0C & 0x20) != 0x20) {
             count++;
             if (LengthSq_unk(c->mPos - center) < radius * radius) {
@@ -901,7 +901,7 @@ int Em301LShade::fn_802D3C74() {
 
 int Em301LShade::fn_802D404C() {
     if (mC58.mC0 == 1) {
-        for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+        for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
             c->mC58.mC4 = 0;
             c->mC58.mC8 = 0;
             lbl_8087F048->fn_80103600(c);
@@ -1082,7 +1082,7 @@ void Em301LShade::fn_802D4E9C() {
         field->mCamera.mShake.mLength = 40;
         field->mCamera.mShake.mWidth = 1.0f;
         field->mCamera.mShake.mHeight = 1.0f;
-        for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+        for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
             if ((c->mStatus.m0C & 0x20) != 0x20 && c->mC58.mC0 == 1) {
                 c->fn_8016CDB8(40, 0);
             }
@@ -1104,7 +1104,7 @@ void Em301LShade::fn_802D5020() {
         ShowMessage_unk(0x11D);
     }
     if (m14E8 == 80) {
-        for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+        for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
             fn_80232B7C(c, 1000);
             PlayEffect_unk(&m1520, (atn::Model*)&c->mMotion);
         }
@@ -1244,7 +1244,7 @@ void Em301LShade::fn_802D5D18(int kind) {
     int done = 0;
     switch (m1510) {
     case 0:
-        for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
+        for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
             if (fn_80219558(c->m50) == 2) {
                 if ((c->mStatus.m0C & 0x40) != 0x40 && (c->mStatus.m0C & 0x100) != 0x100) {
                     c->mStatus.fn_8013310C(0x100, 0);
@@ -1257,7 +1257,7 @@ void Em301LShade::fn_802D5D18(int kind) {
         break;
     case 1: {
         FixedArray_unk<CharaTask*, 16> list;
-        for (PlayerTask* c = static_cast<PlayerTask*>(FriendManager::sInstance->fn_8036554C()); c != 0; c = c->mNext) {
+        for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
             if ((c->mStatus.m0C & 0x100) == 0x100 || (c->mStatus.m0C & 0x40) == 0x40) {
                 continue;
             }
@@ -1326,7 +1326,7 @@ static inline void AddTarget_unk(std::vector<ShadeTarget_unk>& list, const Shade
 int Em301LShade::fn_802D6004() {
     ShadeTarget_unk t;
     m15AC.clear();
-    for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
         if ((c->mStatus.m0C & 0x100) == 0x100) {
             t.mChara = c;
             atn::Vector3 hips = GetNodePos_unk(c->GetModel_unk()->GetNodeMtx_unk("hips"));
@@ -1421,7 +1421,7 @@ int Em301LShade::fn_802D7058() {
             return 0;
         }
     }
-    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
         if ((c->mStatus.m0C & 0x20) != 0x20 && (c->mStatus.m0C & 0x100) == 0x100) {
             return 0;
         }

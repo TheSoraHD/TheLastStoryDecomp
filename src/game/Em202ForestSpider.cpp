@@ -463,7 +463,7 @@ void Em202ForestSpider::vfF8() {
             m14D4 = c;
         } else {
             found = 0;
-            for (; c != 0; c = NextChara_unk(c)) {
+            for (; c != 0; c = static_cast<PlayerTask*>(c)->mNext) {
                 if (m1530 != 0) {
                     if (IsTargetable_unk(c) && c->mStatus.fn_80134270() != 0) {
                         found = c;
@@ -691,7 +691,7 @@ void Em202ForestSpider::vf110() {
     }
     if (m14DC == 15) {
         int next = 1;
-        for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+        for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = static_cast<PlayerTask*>(c)->mNext) {
             if (c->IsFlag_unk(4)) {
                 continue;
             }
@@ -1208,7 +1208,7 @@ void Em202ForestSpider::fn_80278218(atn::Vector3& center) {
     center = lbl_807C7030;
     int n = 1;
     center = lbl_8087F8A0->mHead->mPos;
-    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
         if (!c->mStatus.IsState_unk(0x20) && c->mC58.mC0 != 0) {
             n++;
             center += c->mPos;

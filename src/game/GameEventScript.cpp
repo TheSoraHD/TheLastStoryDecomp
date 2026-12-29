@@ -819,7 +819,7 @@ static inline EnemyTask* FirstChara_unk(EnemyManager* manager) {
     return manager->mHead;
 }
 static inline PlayerTask* FirstChara_unk(FriendManager* manager) {
-    return (PlayerTask*)manager->fn_8036554C();
+    return manager->fn_8036554C();
 }
 // inferred: the character of a point by its id (the friends are in the party manager; names invented)
 static inline NpcTask* FindChara_unk(NpcManager* manager, int id) {

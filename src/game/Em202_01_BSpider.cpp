@@ -545,7 +545,7 @@ void Em202_01_BSpider::fn_80271AA4(CharaTask* target) {
 // inferred: adds the positions of the active friends (name invented; as in game/Em202Spider.cpp)
 static inline int AddFriends_unk(atn::Vector3& center) {
     int count = 1;
-    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = static_cast<PlayerTask*>(c)->mNext) {
+    for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
         if ((c->mStatus.m0C & 0x20) != 0x20) {
             count++;
             center += c->mPos;

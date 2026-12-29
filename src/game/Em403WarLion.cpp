@@ -1431,7 +1431,7 @@ int Em403WarLion::fn_80329ED8(int* count, atn::Vector3* pos, float* angle) {
     float rot = 0.0f;
     atn::Vector3 target(0.0f, 0.0f, 0.0f);
     float dist = 40.0f;
-    for (CharaTask* c = FirstOf_unk(lbl_8087F8A0); c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = FirstOf_unk(lbl_8087F8A0); c != 0; c = c->mNext) {
         if (!c->IsActive_unk() || c->vf78() == 0) {
             continue;
         }
@@ -1526,7 +1526,7 @@ atn::Vector3 Em403WarLion::fn_8032A650(int* id, int a, int b) {
     atn::Vector3 result(lbl_807C7030);
     atn::Vector3 mean(lbl_807C7030);
     int n = 1;
-    for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
         if (c->IsActive_unk()) {
             n++;
             mean += c->mPos;

@@ -567,7 +567,7 @@ void AIManager::fn_80016888() {
     lbl_8087FA00->Rebuild_unk();
     m98 = 1;
     fn_80017064(lbl_8087F8A0->mHead);
-    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
+    for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
         if (!c->mC58.mHeld_unk) {
             fn_80016A94(c, boost::function<int(gs::MovePoint*)>());
         }

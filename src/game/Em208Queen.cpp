@@ -77,9 +77,6 @@ inline void Em208Queen::FaceTarget_unk() {
     mRot = d.ToRotationZ_unk();
 }
 
-inline atn::D2A_Task* GetSlash_unk(Em208Queen* queen) {
-    return queen->m1540;
-}
 static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
@@ -128,7 +125,7 @@ int Em208Queen::vf0C() {
         }
         m1540->fn_800D246C(0);
         m1540->mFlags |= 4;
-        GetSlash_unk(this)->mRepeat = 0;
+        m1540->mRepeat = 0;
         mRoute.mA0 = 1;
         return 1;
     }
@@ -285,26 +282,26 @@ void Em208Queen::vf14() {
         if (m58C == 10 && m14D0 != player) {
             if (m1540->IsFlag_unk(4)) {
                 m1540->mFlags &= ~4;
-                GetSlash_unk(this)->mFrame = 0.0f;
-                GetSlash_unk(this)->mPlaying = 1;
+                m1540->mFrame = 0.0f;
+                m1540->mPlaying = 1;
             }
             if (m1544 == 0) {
-                GetSlash_unk(this)->mFrame = 2.0f;
+                m1540->mFrame = 2.0f;
             }
-            if (GetSlash_unk(this)->IsEnd_unk()) {
-                GetSlash_unk(this)->mFrame = 5.0f;
+            if (m1540->IsEnd_unk()) {
+                m1540->mFrame = 5.0f;
             }
             MtxPtr head = mMotion.GetNodeMtx_unk("head");
             atn::Vector3 pos = GetNodePos_unk(head);
             pos.y += 2.0f;
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
-            SetPaneValue_unk(&GetSlash_unk(this)->mData.m10, "base_point", 0, screen.x);
-            SetPaneValue_unk(&GetSlash_unk(this)->mData.m10, "base_point", 1, screen.y);
+            SetPaneValue_unk(&m1540->mData.m10, "base_point", 0, screen.x);
+            SetPaneValue_unk(&m1540->mData.m10, "base_point", 1, screen.y);
             const wchar_t* text = lbl_8087F1E4->Get_unk(0x2DB);
             if (text != 0) {
-                SetPaneText_unk(LayoutOf_unk(GetSlash_unk(this)), "string0001(1)", text);
-                SetPaneText_unk(LayoutOf_unk(GetSlash_unk(this)), "string0005(1)", text);
-                SetPaneText_unk(LayoutOf_unk(GetSlash_unk(this)), "string0006(1)", text);
+                SetPaneText_unk(LayoutOf_unk(m1540), "string0001(1)", text);
+                SetPaneText_unk(LayoutOf_unk(m1540), "string0005(1)", text);
+                SetPaneText_unk(LayoutOf_unk(m1540), "string0006(1)", text);
             }
         } else if (!m1540->IsFlag_unk(4)) {
             m1540->mFlags |= 4;

@@ -218,7 +218,7 @@ void Em002_01BlackSkelton::fn_80247DA4() {
         return;
     }
     CharaTask* target = 0;
-    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = static_cast<PlayerTask*>(c)->mNext) {
+    for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
         int carried = 0;
         for (unsigned int i = 0; i < m14BC.size(); i++) {
             if (m14BC[i] == c) {
