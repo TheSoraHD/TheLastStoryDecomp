@@ -10,16 +10,9 @@
 #include "atn/D3AnimeHelpers_unk.h"
 #include "atn/D2A_TaskApi_unk.h"
 
-
 // inferred: d2anime task functions (automatic names)
 
-
-// inferred: frustum of the camera of the render manager and sphere test (inlined; names invented)
-static inline Frustum_unk* GetFrustum_unk(atn::RenderManager* manager) {
-    return &manager->mCamera.mFrustum;
-}
 namespace atn {
-
 
 D3Anime* D3Anime::Create(Task* parent, const char* name, int load) {
     if (parent != 0) {

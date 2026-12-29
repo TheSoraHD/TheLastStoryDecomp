@@ -18,7 +18,6 @@
 // per icon kind), the window textures and the table of texts, and replaces the "$xx" tags of the
 // texts by icons. Names invented (atn_d2a_manager.cpp, from the class name of the RTTI).
 
-
 namespace atn {
 }
 
@@ -42,6 +41,7 @@ typedef atn::Vector4_unk D2A_IconUV_unk;
 #include "atn/D2A_MsgPiece_unk.h"
 
 #include "atn/D2A_IconRect_unk.h"
+#include "game/MenuHelpers_unk.h"
 
 namespace std {
 
@@ -272,24 +272,11 @@ atn::Texture_unk* atn::D2A_Manager::fn_801F1098(int id, int index) {
     return &this->mTextures[id][index];
 }
 
-inline void SetIconParamA_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
-inline void SetIconParamC_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FEDBC(fn_800DC6B4(name), index, value);
-}
-inline void SetIconFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-inline void SetIconUV_unk(atn::D2A_Task* task, const char* name, const D2A_IconUV_unk& uv) {
-    task->SetParam2_unk(name, uv);
-}
-
-// codegen: SetIconParamA_unk reached through two inline levels, the outer one with the value first (the original
+// codegen: SetPaneValue_unk reached through two inline levels, the outer one with the value first (the original
 // evaluates the value before the layout); names invented
 inline void SetIconParamRef_unk(atn::D2A_Layout_unk* const& layout, const char* name, int index,
                                 float value) {
-    SetIconParamA_unk(layout, name, index, value);
+    SetPaneValue_unk(layout, name, index, value);
 }
 inline void SetIconParamRev_unk(float value, int index, const char* name, atn::D2A_Layout_unk* layout) {
     SetIconParamRef_unk(layout, name, index, value);
@@ -303,12 +290,12 @@ void atn::D2A_Manager::fn_801F10E0(int icon, const D2A_IconRect_unk* rect, float
     }
     if (0 <= icon && icon < 0x60 && 0 <= task && task < 10 && this->mIcons[task] != 0) {
         SetIconParamRev_unk(rect->x, 0, "BasePos", &this->mIcons[task]->mData.m10);
-        SetIconParamA_unk(&this->mIcons[task]->mData.m10, "BasePos", 1, rect->y - rect->h * sIconDefs[icon].mOffsetY);
+        SetPaneValue_unk(&this->mIcons[task]->mData.m10, "BasePos", 1, rect->y - rect->h * sIconDefs[icon].mOffsetY);
         SetIconParamRev_unk(rect->w * sIconDefs[icon].mScaleY, 2, "BasePos", &this->mIcons[task]->mData.m10);
         SetIconParamRev_unk(rect->h * sIconDefs[icon].mScaleH, 3, "BasePos", &this->mIcons[task]->mData.m10);
-        SetIconParamA_unk(&this->mIcons[task]->mData.m10, "BasePos", 4, rect->z);
-        SetIconParamC_unk(&this->mIcons[task]->mData.m10, "BaseCol", 0, alpha);
-        SetIconFloat_unk(&this->mIcons[task]->mData.m10, "BaseRot", sIconDefs[icon].mRot);
+        SetPaneValue_unk(&this->mIcons[task]->mData.m10, "BasePos", 4, rect->z);
+        SetPaneValue2_unk(&this->mIcons[task]->mData.m10, "BaseCol", 0, alpha);
+        SetPaneFloat_unk(&this->mIcons[task]->mData.m10, "BaseRot", sIconDefs[icon].mRot);
         if (fn_800A58D0(lbl_8087EF70, 0) == 0) {
             this->mIcons[task]->SetParam2_unk("iconUv", sIconUVs[sIconDefs[icon].mUv].mUv);
             this->mIcons[task]->SetParam2_unk("iconUvMask", sIconUVs[sIconDefs[icon].mUv].mMask);

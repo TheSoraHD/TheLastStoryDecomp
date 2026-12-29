@@ -7,18 +7,6 @@
 
 namespace atn {
 
-// inferred: [0,1] float channel to 0..255 (name invented). Written with ifs: with this cost the
-// inline candidates of D2A_Window::vf18 go over budget and are all called, as in the original.
-inline unsigned int FloatToU8_unk(float f) {
-    if (f >= 1.0f) {
-        return 255;
-    }
-    if (f <= 0.0f) {
-        return 0;
-    }
-    return (unsigned int)(f * 255.0f + 0.5f);
-}
-
 typedef void (*D2A_DrawCallback_unk)(D2A_Window* window, D2A_DrawColor* color, Color4f_unk* outlineColor);
 
 // inferred: draw callback of the owner (D2A_Data::mA0)

@@ -1138,10 +1138,7 @@ GameTask::Option lbl_807C8B10[3][10] = {
     },
 };
 
-inline CharaListeners_unk* fn_8014F8F4() {
-    static CharaListeners_unk sListeners;
-    return &sListeners;
-}
+#include "game/CharaListeners_unk.h"
 // inferred: the packer and its key generator are created by the ctor of MP::Manager2 (inlined there)
 inline atn::net::Crypt::Crypt() : m04(0x1000) {
     m08 = (char*)(atn::MemoryManager::Instance())->fn_800838B8(0x1000, 0x20, (MemoryTag)5, "", "", 0);
@@ -3691,7 +3688,6 @@ int MP::Manager2::fn_804DC374(int mode) {
     }
     return 1;
 }
-
 
 // inferred: writes the own status string: room status `status`, game mode, name, number of hosts, 6 and friend code
 int MP::Manager2::fn_804DC450(int status) {
@@ -7086,7 +7082,6 @@ extern "C" int fn_804ED768(void* data, int init) {
     return 1;
 }
 
-
 // inferred: evaluation callback of the matchmaking (m99C0.mFuncs[2]): -1 if the session `index` lacks the debug
 // key or one of the filter keys or has another value; else the closeness of the fourth key (0x80 - distance,
 // in the upper half), 0x800000 if m25C is 1
@@ -7469,18 +7464,6 @@ void atn::net::PacketPack::fn_804EE4E8(unsigned int aid, unsigned short size) {}
 
 void atn::net::PacketPack::fn_804EE4EC(const void* data, unsigned short size) {}
 
-// inferred: calls the listeners of `id` (as in game/BattleCharaTask.cpp; name invented)
-static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
-    if (listeners->mEnabled != 0) {
-        for (int i = 0; i < (int)listeners->mList.size(); i++) {
-            CharaListener_unk& listener = listeners->mList[i];
-            if (listener.mId == -1 || id == listener.mId) {
-                listener.mFunc(id, (CharaTask*)chara, arg);
-            }
-        }
-    }
-}
-
 // inferred: keeps a status entry of a message in a character status (name invented)
 static inline void PPAddEntry_unk(CharaStatus* status, const ArmsCond_unk& entry) {
     status->mEntries.TryPushBack_unk(entry);
@@ -7740,19 +7723,6 @@ extern "C" void fn_804EED7C() {
     }
 }
 
-// inferred: character named by a packed id (1 none, 2 the player of aid m01, 3 the entry m01 of the list)
-static inline CharaTask* PPCharaOfId_unk(MP::Manager2* mgr, const PPId_unk* id) {
-    switch (id->m00) {
-    case 1:
-        return 0;
-    case 2:
-        return PPCharaOfAid_unk(mgr, id->m01);
-    case 3:
-        return mgr->mCharas.size() > id->m01 ? mgr->mCharas[id->m01].mRef.mChara : 0;
-    default:
-        return 0;
-    }
-}
 // inferred: character of a packed id; the size of the list and the entry are read from the instance (0x804CFEB4); name
 // invented
 static inline CharaTask* PPTargetOfId_unk(MP::Manager2* mgr, const PPId_unk* id) {
@@ -7786,20 +7756,6 @@ static inline PPPlayer_unk* PPSlotOf_unk(CharaTask* chara) {
         }
     }
     return 0;
-}
-// inferred: index and entry of a character in the list m5F0, read as in PPSlotOf_unk (0x804CFEE4, 0x804CFF48); names
-// invented
-static inline int PPIndexOf_unk(CharaTask* chara) {
-    for (int i = 0; i < (int)lbl_8087F610->mCharas.size(); i++) {
-        if (PPManager2Ref_unk()->mCharas[i].mRef.mChara == chara) {
-            return i;
-        }
-    }
-    return -1;
-}
-static inline PPCharaEntry_unk* PPEntryOf_unk(CharaTask* chara) {
-    int index = PPIndexOf_unk(chara);
-    return index >= 0 ? &lbl_8087F610->mCharas[index] : 0;
 }
 // codegen: slot of a character, the slots read again from the instance (0x804CFDC8); name invented
 static inline PPPlayer_unk* PPSlotOfAgain_unk(MP::Manager2* mgr, CharaTask* chara) {

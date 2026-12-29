@@ -13,7 +13,6 @@
 #include "atn/Color.h"
 #include "atn/Helpers_unk.h"
 
-
 // inferred: limits of the ramp values (writable globals in .sdata; names invented)
 // inferred: in .sdata in the original (zero data of .sdata needs explicit_zero_data, approved 2026-11-19)
 #pragma push
@@ -38,12 +37,6 @@ inline int Log2_unk(int v) {
     }
     return r;
 }
-
-// inferred: largest power of two not above v (name invented)
-inline int Pow2Floor_unk(int v) {
-    return 1 << Log2_unk(v);
-}
-
 
 extern "C" void fn_800ACFC8(float m[2][3], int* exp) {
     *exp = 0;
@@ -73,7 +66,6 @@ extern "C" void fn_800ACFC8(float m[2][3], int* exp) {
 }
 
 namespace atn {
-
 
 PostFxGamma::PostFxGamma() : mNumFrames(0), mFrame(0) {
     mAverage.fn_800D5B58(1, 1, 1, 1, "AverageLum");

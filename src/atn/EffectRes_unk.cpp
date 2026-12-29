@@ -46,26 +46,6 @@ extern "C" EffectNode_unk* fn_80237B20(EffectNode_unk** list, EffectNode_unk* no
     return node;
 }
 
-// inferred: unlinks the first node of a list (inline, name invented)
-inline EffectNode_unk* fn_PopFront_unk(EffectNode_unk** list) {
-    EffectNode_unk* node = *list;
-    if (node != 0) {
-        if (node->mPrev != 0) {
-            node->mPrev->mNext = node->mNext;
-        }
-        if (node->mNext != 0) {
-            node->mNext->mPrev = node->mPrev;
-        }
-        *list = node->mNext;
-        if (*list != 0) {
-            (*list)->mPrev = 0;
-        }
-        node->mPrev = 0;
-        node->mNext = 0;
-    }
-    return node;
-}
-
 // inferred: moves the first free node to the end of the used list; without free nodes and with
 // `recycle`, the oldest used node is moved to the end instead
 extern "C" EffectNode_unk* fn_80237B8C(EffectNode_unk** used, EffectNode_unk** free, int recycle) {
@@ -310,7 +290,6 @@ void EffectParticle_unk::fn_80238560() {
     mFading = 0;
     mFlags = 0;
 }
-
 
 // codegen: the original writes a fourth row that Matrix3x4 does not have (bug of the game: the three stores land on
 // the next stack slots, one of them the saved r28)

@@ -198,10 +198,6 @@ static inline GXColor Black_unk() {
     return c;
 }
 // codegen: helpers of fn_80234CD8 (levels of inline from the stack and the registers of the original; names invented)
-static inline float Axis_unk(const atn::Matrix3x4& m, int i) {
-    atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
-    return v.Length_unk();
-}
 static inline atn::Vector3 ScaleOf_unk(const atn::Matrix3x4& m) {
     return atn::Vector3(atn::Vector3(m.m[0][0], m.m[1][0], m.m[2][0]).Length_unk(),
                         atn::Vector3(m.m[0][1], m.m[1][1], m.m[2][1]).Length_unk(),
@@ -471,7 +467,6 @@ extern "C" void fn_80234CD8() {
     }
     GXSetTevSwapMode(1, 0, 0);
 }
-
 
 // codegen: the flags of a queued strip by an accessor (its register follows the device in the original); name invented
 static inline unsigned int FlagsOf_unk(const EffectStrip_unk* item) {

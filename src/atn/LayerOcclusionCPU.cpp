@@ -18,7 +18,6 @@
 #include "atn/RenderSystem_unk.h"
 #include "atn/Helpers_unk.h"
 
-
 // inferred: identity matrix (.bss)
 #include "math/Constants_unk.h"
 
@@ -86,7 +85,6 @@ struct OccModel_unk : public RenderObj_unk {
     atn::LH_Model m164;     // 0x164: inferred: atn::Model::mLods[0].mHandle (its occluder data)
     OccShapes_unk* m16C;
 };
-
 
 } // namespace atn
 #include "atn/LayerOcclusionCPU.h"
@@ -365,9 +363,7 @@ __declspec(noinline) void LayerOcclusionCPU::fn_800B4694(OccModel_unk* model, Oc
     }
 }
 
-
 } // namespace atn
-
 
 // inferred: vertex of an occluder mesh stored as three s16 with `frac` fractional bits, loaded with
 // psq_l through GQR6
@@ -687,12 +683,6 @@ int lbl_8087D8C0 = 0;
 int lbl_8087D8C4 = 31;
 }
 
-
-// inferred: clamps v to [lo, hi]
-inline float ClampF_unk(float v, const float& lo, float hi) {
-    return v < lo ? lo : (v > hi ? hi : v);
-}
-
 // inferred: bounds of the 8 corners of the box transformed by m (same as the inline ProjectBox_unk of
 // atn/Geometry_unk.cpp with a 3x4 matrix); name invented
 inline AABB_unk ViewBox_unk(const Mtx m, const AABB_unk* box) {
@@ -740,10 +730,10 @@ int atn::LayerOcclusionCPU::fn_800B5994(const atn::AABB_unk* box) {
     screen.fn_800704DC(&view);
     float width = lbl_8087EEE0->mWidth;
     float height = lbl_8087EEE0->mHeight;
-    screen.mMin.x = atn::ClampF_unk(screen.mMin.x, lbl_8087D898, width);
-    screen.mMin.y = atn::ClampF_unk(screen.mMin.y, lbl_8087D89C, height);
-    screen.mMax.x = atn::ClampF_unk(screen.mMax.x, lbl_8087D8A0, width);
-    screen.mMax.y = atn::ClampF_unk(screen.mMax.y, lbl_8087D8A4, height);
+    screen.mMin.x = ClampF_unk(screen.mMin.x, lbl_8087D898, width);
+    screen.mMin.y = ClampF_unk(screen.mMin.y, lbl_8087D89C, height);
+    screen.mMax.x = ClampF_unk(screen.mMax.x, lbl_8087D8A0, width);
+    screen.mMax.y = ClampF_unk(screen.mMax.y, lbl_8087D8A4, height);
     float w = screen.mMax.x - screen.mMin.x;
     float h = screen.mMax.y - screen.mMin.y;
     float area = w * h;

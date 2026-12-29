@@ -38,7 +38,6 @@ void GXSetArray(int attr, const void* base, unsigned char stride);
 void GXCallDisplayList(const void* list, unsigned int size);
 }
 
-
 static inline ShaderTex_unk* GetShader_unk(Material_unk* mat) { return mat->m08; }
 
 // inferred: texture stage of id `id`, searched from `i` (name invented)
@@ -56,16 +55,6 @@ static inline TexStage_unk* NextStage_unk(const Material_unk* mat, int id, int& 
         stage = e->mBind;
     }
     return stage;
-}
-static inline TexStage_unk* FindStage_unk(Material_unk* mat, ShaderTexEntry_unk* entry) {
-    int i;
-    int id = entry->mId;
-    for (i = 0; i < mat->m4A && mat->m0C[i].mId < id; i++) {
-    }
-    if (i < mat->m4A && id == mat->m0C[i].mId) {
-        return &mat->m0C[i];
-    }
-    return entry->mBind;
 }
 
 #include "atn/DrawModel_unk.h"
@@ -90,7 +79,6 @@ inline void atn::RenderManager::Push_unk(const DrawCmd_unk& cmd) {
     mKeys.push_back(key);
     mCmds.push_back(cmd);
 }
-
 
 #include "atn/DrawEntry_unk.h"
 
@@ -119,7 +107,6 @@ static unsigned char sShadowRecv_unk = 0; // inferred: shadow receiver
 static unsigned char sSecondPass_unk = 0; // inferred: second pass of the transparent parts
 static Material_unk* sLastMat_unk = 0; // inferred: last material
 static int sMipLoaded_unk = 0; // inferred: the mip test textures are loaded
-
 
 // inferred: texture matrix of a UV transform
 static inline void UvMtx_unk(Mtx m, TexUv_unk* uv) {
@@ -233,7 +220,7 @@ struct DrawMtxRef_unk {
     atn::Matrix3x4* p;
 };
 
-// codegen: as FindStage_unk, with the counter of the caller and the stage in a local (registers of the count and of the
+// codegen: stage of a texture of the shader, with the counter of the caller and the stage in a local (registers of the count and of the
 // address of the stage, r3 and r6); name invented
 static inline TexStage_unk* SearchStage_unk(int& i, Material_unk* mat, ShaderTexEntry_unk* entry) {
     TexStage_unk* stage;
@@ -308,7 +295,6 @@ static inline void SetGQR6_unk(register unsigned int gqr) {
         mtspr 0x396, gqr
     }
 }
-
 
 // inferred: white of the konst colour 1 of a material: one constant when only the colours are set again (0x80880C50, read
 // at 0x8009C0F4) and another when the whole state is set (0x80880C54, 0x8009C390); names invented

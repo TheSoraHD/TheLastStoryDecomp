@@ -13,8 +13,6 @@
 #include "sdk/dvd.h"
 #include "atn/Helpers_unk.h"
 
-
-
 // inferred: directory of the archive file table (0x18 bytes)
 struct PfsDir_unk {
     unsigned int m00;
@@ -33,15 +31,7 @@ struct PfsTable_unk {
     PfsDir_unk mDirs[1]; // 0x10, then the name offsets of the directories and of the files
 };
 
-
 namespace atn {
-
-// inferred: copy of the path only when it is not the same buffer
-inline void __CopyName_unk(char* dst, const char* src) {
-    if (src != dst) {
-        memcpy(dst, src, strlen(src) + 1);
-    }
-}
 
 PfsArchive_unk* Loader::fn_8046F460(const char* path) {
     if (*path == '/') {

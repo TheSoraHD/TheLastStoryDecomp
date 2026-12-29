@@ -57,6 +57,8 @@ inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& 
 
 #include "atn/MotionCmd_unk.h"
 #include "atn/DebugMessages_unk.h"
+#include "atn/ColliBase.h"
+#include "math/VecOps_unk.h"
 
 // inferred: members of the global struct ModelJoint_unk, outside namespace atn (standard C++)
 inline atn::Vector3 ModelJoint_unk::GetScale_unk() const {
@@ -917,18 +919,6 @@ static inline Matrix3x4 MtxScale_unk(const Matrix3x4& a, float s) {
                      a.m[1][2] * s, a.m[1][3] * s, a.m[2][0] * s, a.m[2][1] * s, a.m[2][2] * s, a.m[2][3] * s);
 }
 
-// inferred: point through a matrix, by value (name invented)
-static inline Vector3 MulPoint_unk(const Matrix3x4& m, const Vector3& v) {
-    Vector3 r = v;
-    PSMTXMultVec(m.m, &r, &r);
-    return r;
-}
-
-// inferred: distance between two points (name invented)
-static inline float Distance_unk(const Vector3& a, const Vector3& b) {
-    return (a - b).Length_unk();
-}
-
 // inferred: bounding sphere of the shadow model m1C4 (its box, not scaled) in world space, with the matrix of
 // fn_80094F98 (expanded by the original in vf14); name invented
 static inline Sphere ShadowSphere_unk(ModelBase* model) {
@@ -945,7 +935,7 @@ static inline Sphere ShadowSphere_unk(ModelBase* model) {
             mtx = model->mMtx.mNodes.mData[model->mB0];
         }
     }
-    sphere.mCenter = MulPoint_unk(mtx, sphere.mCenter);
+    sphere.mCenter = Transform_unk(mtx, sphere.mCenter);
     return sphere;
 }
 
@@ -1021,7 +1011,7 @@ void ModelBase::fn_8008D78C(RenderManager* view) {
                 scene = RenderManager::instance_->mScene;
             }
             Sphere mirrored;
-            mirrored.mCenter = MulPoint_unk(scene->mReflect, sphere.mCenter);
+            mirrored.mCenter = Transform_unk(scene->mReflect, sphere.mCenter);
             mirrored.mRadius = sphere.mRadius;
             if (view->mCamera.mFrustum.fn_8004FF58(&mirrored)) {
                 mFlag6_unk = 1;
@@ -1340,6 +1330,7 @@ extern "C" void fn_800908FC(atn::Matrix3x4* out, const atn::Matrix3x4* a, const 
 }
 
 #include "atn/SkinWeight_unk.h"
+#include "atn/CameraVectorAssign_unk.h"
 
 // inferred: matrix scaled by a weight, through the constructor of 12 floats (the temporary is stored whole; name invented)
 inline atn::Matrix3x4 MulMtxScalar_unk(const atn::Matrix3x4& a, float w) {
@@ -1352,15 +1343,9 @@ inline atn::Matrix3x4 ScaleMtx_unk(const atn::Matrix3x4& a, float w) {
     return MulMtxScalar_unk(a, w);
 }
 
-// codegen: copies from the start of the object, as the copy constructor of Matrix3x4 (registers of the products
-// in fn_80090C58 and fn_800910D4; name invented)
-inline void CopyMtx_unk(atn::Matrix3x4& d, const atn::Matrix3x4& s) {
-    __MtxCopy(*(Mtx*)&d, *(const Mtx*)&s);
-}
-
 // inferred: name invented
 inline void AssignMtx_unk(atn::Matrix3x4& d, const atn::Matrix3x4& s) {
-    CopyMtx_unk(d, s);
+    CopyMatrix_unk(d, s);
 }
 
 // inferred: element-wise sum (name invented)
@@ -2193,7 +2178,7 @@ atn::Sphere Model::fn_80094F98() const {
     }
     float scale = m54 * mAC;
     atn::Sphere sphere;
-    sphere.mCenter = MulPoint_unk(mtx, mSphere.mCenter);
+    sphere.mCenter = Transform_unk(mtx, mSphere.mCenter);
     sphere.mRadius = mSphere.mRadius * scale;
     return sphere;
 }
