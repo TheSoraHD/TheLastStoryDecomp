@@ -186,7 +186,7 @@ template <class T>
 static inline T LerpRef_unk(const T& a, const T& b, float t) {
     return (b - a) * t + a;
 }
-// codegen: interpolated count. `down` is never read: the original compares the two counts (`cmpw r0, r7` at 0x800B2998)
+// inferred: interpolated count. `down` is not used by the original either: it compares the two counts (`cmpw r0, r7` at 0x800B2998)
 // and has no branch after it
 static inline int LerpCount_unk(int a, int b, float t) {
     int down = 0;

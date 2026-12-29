@@ -356,8 +356,8 @@ void TextAnimation::fn_800D9960(TextAnimEntry_unk* entry, int count, int index) 
                 break;
             }
             float pitch = 0.0f; // inferred: spacing between characters (always 0)
-            // codegen: never read: the int to float slot of the next conversion is sp+0x288, not sp+0x280
-            // (0x800D9D9C), so there is one more conversion before it
+            // inferred: computed and not used by the original: its int to float slot is left (the next conversion uses
+            // sp+0x288, not sp+0x280, 0x800D9D9C)
             float total = pitch * count;
             float spacing = pitch * (count - 1);
             std::basic_string<wchar_t> done(L"");

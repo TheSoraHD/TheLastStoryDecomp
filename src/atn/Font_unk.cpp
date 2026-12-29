@@ -360,8 +360,8 @@ void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float heigh
                 float a = GlyphFrac_unk(g.m08);
                 float gw = GlyphFrac_unk(g.m0A);
                 float b = GlyphFrac_unk(g.m0C);
-                // codegen: never read; the int to float slots alternate (r1+0x2E8, r1+0x2F0) and two conversions in a row use r1+0x2E8
-                // (0x8006DC48, 0x8006DC70): there was one more between them
+                // inferred: computed and not used by the original: its int to float slot is left (they alternate between r1+0x2E8
+                // and r1+0x2F0, and 0x8006DC48 and 0x8006DC70 both use r1+0x2E8); which field it reads is not known
                 float unused = GlyphFrac_unk(g.m0A);
                 float u0 = GlyphFrac_unk(g.m02);
                 float v0 = GlyphFrac_unk(g.m04);

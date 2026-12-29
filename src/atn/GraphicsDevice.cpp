@@ -1745,7 +1745,7 @@ void GraphicsDevice_unk::fn_8007642C(int index, Light_unk* light) {
     }
 }
 
-// codegen: sets one field of mState (field index = its dirty bit) and marks it when it changed
+// inferred: sets one field of mState (field index = its dirty bit) and marks it when it changed
 void GraphicsDevice_unk::fn_80076760(unsigned int field, unsigned int value) {
     switch (field) {
     case 0:
