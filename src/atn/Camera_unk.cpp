@@ -11,10 +11,6 @@ struct Pad_unk;
 
 using namespace atn;
 
-// inferred: same helper as in game/CharaTask.cpp
-static inline float LengthSq_unk(const Vector3& v) {
-    return PSVECSquareMag(&v);
-}
 
 // inferred: view matrix (names invented)
 inline Matrix3x4 LookAt_unk(const Vector3& pos, const Vector3& up, const Vector3& target) {
@@ -154,7 +150,7 @@ atn::Camera::~Camera() {}
 void Camera_unk::fn_8004B378() {
     switch (mType) {
     case 0: {
-        if (Abs_unk(LengthSq_unk(mPos - mTarget)) < 1.1920929e-7f) {
+        if (Abs_unk((mPos - mTarget).LengthSq_unk()) < 1.1920929e-7f) {
             mTarget.z += 0.1f;
         }
         mView = LookAt_unk(mPos, mUp, mTarget);

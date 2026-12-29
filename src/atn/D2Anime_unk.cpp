@@ -175,12 +175,9 @@ static inline void ReadTexture_unk(D2A_Reader_unk* reader, const char* name, D2A
 // passed by value to the checks and the buffer allocated by an inline level of its own (it stays in memory).
 // Kept here so that std/vector.h does not change for the other units.
 typedef unsigned long Size_unk;
-static inline void LengthError_unk() {
-    __msl_error("vector length error");
-}
 static inline unsigned long GrowCap_unk(unsigned long cap, unsigned long n) {
     if (n > 0x3FFFFFFFUL - cap) {
-        LengthError_unk();
+        __msl_error("vector length error");
     }
     if (cap < 0x3FFFFFFFUL / 3) {
         cap += std::__vec_max_unk(Size_unk((cap + 1) * 3 / 5), n);
@@ -190,7 +187,7 @@ static inline unsigned long GrowCap_unk(unsigned long cap, unsigned long n) {
         cap = 0x3FFFFFFFUL;
     }
     if (cap > 0x3FFFFFFFUL) {
-        LengthError_unk();
+        __msl_error("vector length error");
     }
     return cap;
 }
@@ -203,7 +200,7 @@ static inline void AllocSplit_unk(std::vector<float*>* v, std::__vec_split_unk<f
 }
 static inline void GrowCheck_unk(unsigned long cap, unsigned long need, unsigned long n) {
     if (need > 0x3FFFFFFFUL - cap) {
-        LengthError_unk();
+        __msl_error("vector length error");
     }
     if (cap < 0x3FFFFFFFUL / 3) {
         cap += std::__vec_max_unk(Size_unk((cap + 1) * 3 / 5), n);

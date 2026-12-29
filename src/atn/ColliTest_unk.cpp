@@ -94,10 +94,6 @@ extern "C" float fn_80050C38(const ColliLine_unk* a, const ColliLine_unk* b, Vec
     return sq;
 }
 
-// inferred: squared length by reference (takes temporaries; name invented)
-inline float SquareMag_unk(const Vector3& v) {
-    return PSVECSquareMag(&v);
-}
 
 // inferred: dot product of two vectors by reference (takes temporaries; name invented)
 static inline float Dot_unk(const Vector3& a, const Vector3& b) {
@@ -707,7 +703,7 @@ inline bool IsSame_unk(const Vector3& a, const Vector3& b) {
 
 // inferred: p moved along dir by sqrt(k) when k is positive (name invented)
 inline Vector3 Advance_unk(const Vector3& p, const Vector3& dir, const Vector3& c, float rad) {
-    float k = rad * rad - SquareMag_unk(p - c);
+    float k = rad * rad - (p - c).LengthSq_unk();
     if (k <= 0.0f) {
         return p;
     }
@@ -1290,7 +1286,7 @@ extern "C" int fn_80055C40(ColliResult_unk* r, const ColliCapsuleShape_unk* b, c
     Segment_unk bp;
     for (int i = 0; i < 3; i++) {
         if (hits[i] == 0) {
-            float sq = SquareMag_unk(pts[i].mStart - b->mStart);
+            float sq = (pts[i].mStart - b->mStart).LengthSq_unk();
             if (best > sq) {
                 best = sq;
                 bi = i;

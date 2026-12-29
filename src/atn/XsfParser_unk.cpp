@@ -22,9 +22,6 @@ static inline unsigned int __Swap32_unk(unsigned int x) {
     return r;
 }
 
-static inline void __SwapInPlace16_unk(unsigned short* p) {
-    __sthbrx(*p, p, 0);
-}
 
 // codegen: swapped copy of a float into *dst (MWCC turns the store of the expression into stwbrx); called
 // through __SwapF_unk (one more inline level gives the schedule of the original)
@@ -95,8 +92,8 @@ static inline void SwapHeader_unk(XsfChunk_unk* p) {
     unsigned int size = p->mSize;
     unsigned int swapped = XSF_SWAP32_UNK(size);
     p->mSize = swapped;
-    __SwapInPlace16_unk(type);
-    __SwapInPlace16_unk(flags);
+    __sthbrx(*type, type, 0);
+    __sthbrx(*flags, flags, 0);
 }
 
 static const char sMagic[] = "XSF@";

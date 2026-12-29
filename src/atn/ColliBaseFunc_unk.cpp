@@ -352,13 +352,9 @@ static inline Vector3 Back_unk(const Vector3& n, float radius, float len) {
                    n.z * COLLI_MIN_UNK(0.95f * len, 0.5f * radius));
 }
 
-// inferred: squared length and squared distance; names invented
-inline float SquareMag_unk(const Vector3& v) {
-    return PSVECSquareMag(&v);
-}
 
 inline float DistSq_unk(const Vector3& a, const Vector3& b) {
-    return SquareMag_unk(a - b);
+    return (a - b).LengthSq_unk();
 }
 
 // inferred: moving sphere query: moves the sphere by `move` in steps, sliding along the hit
@@ -542,7 +538,7 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
                                 float t = (sphere.mRadius + 0.01f) / half;
                                 Vector3 np = bis * t + mid;
                                 np.y = sphere.mCenter.y;
-                                if (SquareMag_unk(sphere.mCenter - np) < sphere.mRadius * sphere.mRadius) {
+                                if ((sphere.mCenter - np).LengthSq_unk() < sphere.mRadius * sphere.mRadius) {
                                     slide = 0;
                                     sphere.mCenter = np;
                                     mv.Set_unk(0.0f, 0.0f, 0.0f);

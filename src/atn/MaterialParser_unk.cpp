@@ -34,7 +34,7 @@ extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extens
 
 // inferred: loads the texture of `path` (atn/Texture_unk; the second one keeps the image)
 
-// codegen: compare of std/string.h with the length of memcmp kept in a struct of one field. The original passes the
+// codegen: compare of std/string.h with the length of memcmp in a local. The original passes the
 // arguments of memcmp from registers of their own in fn_8007C46C (0x8007E0B8 and 0x8007E1A8: lwz r5; mr r3,r6; mr r4,r18,
 // with the result of strlen still in r3); the plain expression is evaluated in place (cmplw r17; no mr). The other
 // functions of this file give the same code with both.
@@ -53,8 +53,8 @@ inline int std::basic_string<char, std::char_traits<char>, std::allocator<char> 
         pos1 = sz;
     }
     size_type rlen = __min(sz - pos1, n1);
-    struct { size_type n; } len = {__min(rlen, n2)};
-    int r = memcmp(p + pos1, s, len.n);
+    size_type len = __min(rlen, n2);
+    int r = memcmp(p + pos1, s, len);
     if (r == 0) {
         if (rlen < n2) {
             return -1;
