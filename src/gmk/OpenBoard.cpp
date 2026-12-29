@@ -84,8 +84,7 @@ void OpenBoard::Start() {
     m564 = 1.0f;
     m568 = false;
     m56C.Set_unk(lbl_8087DFBC);
-    GimmickMsg_unk msg(m58 + 1);
-    vf40(&msg);
+    SetState_unk(this, m58 + 1);
 }
 
 // inferred: opens the board (motion frame) by the distance of the nearest player in front of it
@@ -201,8 +200,7 @@ int OpenBoard::vf40(GimmickMsg_unk* msg) {
 }
 
 void OpenBoard::vf70(int state) {
-    GimmickMsg_unk msg(state);
-    vf40(&msg);
+    SetState_unk(this, state);
 }
 
 int OpenBoard::vf60() {

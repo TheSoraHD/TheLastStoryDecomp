@@ -72,8 +72,7 @@ void AttractHatePoint::Start() {
     m6C = mDesc->mPos;
     m78.y = mDesc->mRotY;
     mRadius = mDesc->m40;
-    GimmickMsg_unk msg(1);
-    vf40(&msg);
+    SetState_unk(this, 1);
 }
 
 void AttractHatePoint::vf10() {
@@ -195,8 +194,7 @@ int AttractHatePoint::vf60() {
 }
 
 void AttractHatePoint::vf70(int state) {
-    GimmickMsg_unk msg(state);
-    vf40(&msg);
+    SetState_unk(this, state);
     if (mE4 != 0) {
         mE4->m58 = 1;
     }

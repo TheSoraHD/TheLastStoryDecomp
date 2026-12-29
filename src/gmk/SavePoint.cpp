@@ -96,20 +96,17 @@ void SavePoint::vf10() {
     }
     if (wasEnabled == 0) {
         int shown = mShown;
-        GimmickMsg_unk msg(m54);
-        vf40(&msg);
+        SetState_unk(this, m54);
         mShown = shown;
     }
     if ((unsigned int)m54 <= 2 && lbl_8087F430 != 0 && mShown != 0) {
         if (lbl_8087F430->fn_80375184() != 0 || lbl_8087F430->m5694 != 0) {
             if (vf60() != 0) {
-                GimmickMsg_unk msg(0);
-                vf40(&msg);
+                SetState_unk(this, 0);
                 mShown = 1;
             }
         } else if (vf60() == 0) {
-            GimmickMsg_unk msg(1);
-            vf40(&msg);
+            SetState_unk(this, 1);
             mShown = 1;
         }
     }
@@ -124,16 +121,14 @@ void SavePoint::vf10() {
             float dist2 = (player->mPos - m6C).LengthSq_unk();
             if (m54 == 1) {
                 if (dist2 < mRadius * mRadius) {
-                    GimmickMsg_unk msg(2);
-                    vf40(&msg);
+                    SetState_unk(this, 2);
                 }
             } else if (m54 == 2) {
                 if (dist2 >= mRadius * mRadius) {
                     mAlpha -= 0.022222223f;
                 }
                 if (mAlpha <= 0.0f) {
-                    GimmickMsg_unk msg(1);
-                    vf40(&msg);
+                    SetState_unk(this, 1);
                 }
             }
             if (dist2 < 400.0f && lbl_8087F430 != 0 && lbl_8087F430->fn_8036E098() == this) {
@@ -245,8 +240,7 @@ int SavePoint::vf40(GimmickMsg_unk* msg) {
 }
 
 void SavePoint::vf70(int state) {
-    GimmickMsg_unk msg(state);
-    vf40(&msg);
+    SetState_unk(this, state);
 }
 
 int SavePoint::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag) {

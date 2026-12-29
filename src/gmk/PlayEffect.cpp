@@ -4,6 +4,7 @@
 #include "gmk/PlayEffect.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 #include "math/Color4f_unk.h"
@@ -175,8 +176,7 @@ void PlayEffect::fn_803F7198(int index) {
 }
 
 void PlayEffect::vf70(int state) {
-    GimmickMsg_unk msg(state);
-    vf40(&msg);
+    SetState_unk(this, state);
 }
 
 } // namespace gmk

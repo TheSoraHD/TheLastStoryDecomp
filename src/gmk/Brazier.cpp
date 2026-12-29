@@ -137,8 +137,7 @@ void Brazier::vf10() {
         }
         int hit = IsBlocked_unk();
         if (hit != 0) {
-            GimmickMsg_unk msg(5);
-            vf40(&msg);
+            SetState_unk(this, 5);
         }
         break;
     }

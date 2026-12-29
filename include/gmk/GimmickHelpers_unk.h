@@ -58,4 +58,11 @@ static inline void StopEffects_unk(GimmickCommon* gimmick) {
     }
 }
 
+// inferred: puts the gimmick in a state, as the message of the event does (name invented)
+template <class T>
+static inline void SetState_unk(T* gimmick, int state) {
+    GimmickMsg_unk msg(state);
+    gimmick->vf40(&msg);
+}
+
 #endif

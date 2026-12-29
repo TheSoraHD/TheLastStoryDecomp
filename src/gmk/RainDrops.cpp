@@ -1,6 +1,7 @@
 #include "atn/EffectManager.h"
 #include "gmk/RainDrops.h"
 #include "atn/Memory.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 #include "math/Color4f_unk.h"
 #include "atn/EffectApi_unk.h"
@@ -32,8 +33,7 @@ int RainDrops::vf0C() {
 void RainDrops::Start() {
     int type = m58;
     if (type > 0) {
-        GimmickMsg_unk msg(type);
-        vf40(&msg);
+        SetState_unk(this, type);
     }
 }
 

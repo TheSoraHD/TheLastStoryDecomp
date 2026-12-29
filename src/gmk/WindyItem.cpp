@@ -28,6 +28,7 @@
 #include "gmk/ItemSlotAnime.h"
 #include "db/MapIdTable_unk.h"
 #include "gmk/GimmickMath_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 extern "C" {
@@ -438,8 +439,7 @@ int WindyItem::vf40(GimmickMsg_unk* msg) {
 }
 
 void WindyItem::vf70(int state) {
-    GimmickMsg_unk msg(state);
-    vf40(&msg);
+    SetState_unk(this, state);
 }
 
 } // namespace gmk

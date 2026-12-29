@@ -59,29 +59,25 @@ void Cannon::vf10() {
         PlaceMainModel_unk(this);
         float frame = mModel.mTracks[0].m08;
         if (frame >= mModel.fn_80097D7C(0)) {
-            GimmickMsg_unk msg(4);
-            vf40(&msg);
+            SetState_unk(this, 4);
         }
         break;
     }
     case 4:
         if (mTimer > 0 && --mTimer <= 0) {
-            GimmickMsg_unk msg(5);
-            vf40(&msg);
+            SetState_unk(this, 5);
         }
         break;
     case 5: {
         PlaceMainModel_unk(this);
         float frame = mModel.mTracks[0].m08;
         if (frame >= mModel.fn_80097D7C(0)) {
-            GimmickMsg_unk msg(4);
-            vf40(&msg);
+            SetState_unk(this, 4);
         }
         break;
     }
     case 6: {
-        GimmickMsg_unk msg(7);
-        vf40(&msg);
+        SetState_unk(this, 7);
         break;
     }
     }

@@ -607,8 +607,7 @@ int DropItem::vf40(GimmickMsg_unk* msg) {
                 lbl_8087F3C0->mSystem.mLayer = 0;
             }
         } else {
-            GimmickMsg_unk drop(6);
-            vf40(&drop);
+            SetState_unk(this, 6);
         }
         break;
     }

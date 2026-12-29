@@ -65,24 +65,21 @@ void FallingTower::vf10() {
     if (m54 == 0) {
         Start();
     } else if (m54 == 2) {
-        GimmickMsg_unk msg(3);
-        vf40(&msg);
+        SetState_unk(this, 3);
     }
     UpdateMainModel_unk(this);
     switch (m54) {
     case 3:
         PlaceMainModel_unk(this);
         if (mFrame3 >= mSplash0) {
-            GimmickMsg_unk msg(4);
-            vf40(&msg);
+            SetState_unk(this, 4);
         }
         mFrame3++;
         break;
     case 4:
         PlaceMainModel_unk(this);
         if (mFrame4 >= mSplash1) {
-            GimmickMsg_unk msg(5);
-            vf40(&msg);
+            SetState_unk(this, 5);
         }
         mFrame4++;
         break;
@@ -145,8 +142,7 @@ void FallingTower::Start() {
     vf2C();
     UpdateMainModel_unk(this);
     mColli.SetMtx_unk(mModel.mMtx);
-    GimmickMsg_unk msg(1);
-    vf40(&msg);
+    SetState_unk(this, 1);
 }
 
 // codegen: frames (at 30 fps) to seconds; not inline: MWCC generates it here (its 30.0f goes into the .sdata2

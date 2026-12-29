@@ -244,8 +244,7 @@ int RandomItem::vf40(GimmickMsg_unk* msg) {
 }
 
 void RandomItem::vf70(int state) {
-    GimmickMsg_unk msg(state);
-    vf40(&msg);
+    SetState_unk(this, state);
 }
 
 // inferred: picks the entry whose places contain the player and switches the item on or off

@@ -415,15 +415,13 @@ int MotionObject::vf44(GimmickHitMsg_unk* msg) {
     }
     int next = mStates[state].mNext;
     if (next >= 0) {
-        GimmickMsg_unk next_msg(next);
-        vf40(&next_msg);
+        SetState_unk(this, next);
     }
     return 0;
 }
 
 void MotionObject::vf70(int state) {
-    GimmickMsg_unk msg(state);
-    vf40(&msg);
+    SetState_unk(this, state);
     atn::Model* model = vf38();
     if (model != 0 && model->mTracks[0].m18 == 0 && model->mTracks[0].m04 != 0) {
         model->mTracks[0].m08 = model->fn_80097D7C(0);

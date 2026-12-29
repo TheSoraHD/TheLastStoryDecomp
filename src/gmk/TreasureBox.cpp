@@ -68,8 +68,7 @@ void TreasureBox::vf10() {
                 }
             } else {
                 if (!mAnime.IsBusy_unk()) {
-                    GimmickMsg_unk msg(4);
-                    vf40(&msg);
+                    SetState_unk(this, 4);
                 }
             }
         }
@@ -80,12 +79,10 @@ void TreasureBox::vf10() {
         if (mModel.fn_80097D40(1) != 0) {
             float frame = mModel.mTracks[0].m08;
             if (frame >= mModel.fn_80097D7C(0)) {
-                GimmickMsg_unk msg(1);
-                vf40(&msg);
+                SetState_unk(this, 1);
             }
         } else if (mModel.mTracks[0].m08 <= 0.0f) {
-            GimmickMsg_unk msg(1);
-            vf40(&msg);
+            SetState_unk(this, 1);
         }
         break;
     }
