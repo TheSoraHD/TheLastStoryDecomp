@@ -1253,7 +1253,7 @@ __declspec(noinline) void LastCocoonImago::fn_8045ECC4() {
 // inferred: the sphere can be seen from `eye` (as CanSee_unk of gmk/WindyItem.cpp, other mask; name invented)
 static inline int ImagoCanSee_unk(const atn::Vector3& eye, const atn::Sphere& sphere) {
     Segment_unk line;
-    atn::VecAssign_unk(line.mStart, eye);
+    line.mStart = eye;
     line.mEnd = sphere.mCenter;
     float radius = sphere.mRadius;
     float len = AimDistance_unk(line.mEnd, line.mStart);

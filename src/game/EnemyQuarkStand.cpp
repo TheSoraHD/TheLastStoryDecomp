@@ -1320,6 +1320,7 @@ void EnemyQuarkStand::fn_8034CF48() {
     }
 }
 
+// inferred: sum through a reference; name invented
 static inline void QuarkSum_unk(atn::Vector3& dst, const atn::Vector3& a, const atn::Vector3& b) {
     dst = a + b;
 }
