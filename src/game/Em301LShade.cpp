@@ -44,6 +44,7 @@
 #include "game/CharaFlags_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/ShowMessage_unk.h"
+#include "game/EnemyCsv_unk.h"
 
 // inferred: camera settings block of the field (as CameraParam_unk of chr/ControlBreakOpen.cpp)
 struct ShadeCamera_unk {
@@ -123,15 +124,7 @@ Em301LShade::Em301LShade(atn::Task* parent, EnemyInfo_unk* info)
     std::string dir("database/chara/special/");
     std::string name("db_em301_00_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m1650.vf0C(path.c_str());
     m1514.LoadRequest("/effect/ef_sk006a.efp");

@@ -25,6 +25,7 @@
 #include <math.h>
 #include "game/StartMotion_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/EnemyCsv_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 struct HomingParam_unk;
@@ -62,15 +63,7 @@ Em202SpiderBase::Em202SpiderBase(atn::Task* parent, EnemyInfo_unk* info)
     std::string dir("database/chara/special/");
     std::string name("db_em202_base_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m15BC.vf0C(path.c_str());
     m568 = 0.5f;

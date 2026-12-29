@@ -37,6 +37,7 @@
 #include <math.h>
 #include "game/StartMotion_unk.h"
 #include "game/FieldHelpers_unk.h"
+#include "game/EnemyCsv_unk.h"
 // inferred: starts an effect resource at a position (argument layout of this unit; see game/Em301LShade.cpp)
 // inferred: arena/UI (lbl_8087F490); fn_803E6850 shows a counter (as in game/Em305VampireMp.cpp)
 inline float atn::RenderConfig::GetFrameSpeed_unk() const {
@@ -62,15 +63,7 @@ Em003LesserDaemon::Em003LesserDaemon(atn::Task* parent, EnemyInfo_unk* info)
     std::string dir("database/chara/special/");
     std::string name("db_em003_00_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m1588.vf0C(path.c_str());
     m14EC.LoadRequest("/effect/ef_cm007.efp");

@@ -45,6 +45,7 @@
 #include "game/KrakenHelpers_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/ShowMessage_unk.h"
+#include "game/EnemyCsv_unk.h"
 
 // inferred: plays an effect on the model (same as in game/Em305Vampire.cpp; names invented)
 // inferred: same with the manager as a parameter (read first; fn_802DAA38)
@@ -123,15 +124,7 @@ Em302Kraken::Em302Kraken(atn::Task* parent, EnemyInfo_unk* info)
     std::string dir("database/chara/special/");
     std::string name("db_em302_00_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m1684.vf0C(path.c_str());
     m14E0.LoadRequest("/effect/ef_bs033a.efp");
