@@ -55,8 +55,6 @@ extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred:
 // inferred: sounds of the spider (pointers kept in .sdata2)
 static const char* const sSe_unk = "SE_DG001_014";
 static const char* const sSeGroup_unk = "GROUP_DG001";
-// inferred: color of the spiders when they are down (game/Em202SpiderBase.cpp)
-extern "C" SpiderBaseColor_unk lbl_807C8398;
 
 // inferred: name invented
 static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {

@@ -32,9 +32,6 @@ static const char* const sSe_unk[3] = {"SE_EM202_008", "SE_EM202_002", "SE_DG001
 static int sSpotUsed_unk[6];
 static atn::Vector3 sSpotPos_unk[6];
 
-// inferred: color of the spiders when they are down (game/Em202SpiderBase.cpp)
-extern "C" SpiderBaseColor_unk lbl_807C8398;
-
 // inferred: lookup of a point of the GameScene of lbl_8087F430 by id (name invented)
 inline gs::MovePoint* FindRoutePoint_unk(int id) {
     GameScene* table = lbl_8087F430->m10D8;

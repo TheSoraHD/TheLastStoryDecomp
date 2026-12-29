@@ -26,6 +26,7 @@
 #include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/PlayerList_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
 
 // inferred: debug menu entries (as in game/Em101LittleZesya.cpp)
 extern "C" int rand();
@@ -39,8 +40,6 @@ inline void SetDamage_unk(DamageResult_unk& damage, int kind, int value) {
     damage.mDamage = value;
 }
 // inferred: camera and projection to the screen (as in MP/D2AMpMenuCockpit.cpp)
-
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
 
 // inferred: skill effects (as in gmk/HealPoint.cpp); the callback is empty here
 struct SkillEffect;

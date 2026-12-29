@@ -15,12 +15,12 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
+#include "game/DamageCalc_unk.h"
 
 extern "C" int atoi(const char* s);
 extern "C" int rand();
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 #include "math/Color4f_unk.h"
-extern "C" int fn_80041A28(int arg, CharaTask* chara, CharaTask* target);
 #include "game/GameCameraSetMode_unk.h"
 
 static const char* const sSounds[] = {"SE_BTCOM_026", "SE_BTCOM_040"};

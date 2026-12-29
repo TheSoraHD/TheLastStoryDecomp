@@ -1,6 +1,7 @@
 #ifndef GAME_EM202SPIDER_H
 #define GAME_EM202SPIDER_H
 
+#include "game/Em202SpiderBase.h"
 #include "atn/EfpHandle_unk.h"
 #include "atn/LH_Binary.h"
 #include "atn/ResLoader_unk.h"
@@ -15,24 +16,6 @@ struct WarpPoint;
 // game/ChaserGuard.h); name invented
 // inferred: route places read from "needle_point"/"outer_point" (vf0C)
 typedef std::vector<gs::WarpPoint*> SpiderList_unk;
-
-// inferred: color of the materials of the spider (r, g, b, a; starts white); name invented
-struct SpiderColor_unk {
-    SpiderColor_unk() : r(1.0f), g(1.0f), b(1.0f), a(1.0f) {}
-    SpiderColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    SpiderColor_unk operator-(const SpiderColor_unk& o) const { return SpiderColor_unk(r - o.r, g - o.g, b - o.b, a - o.a); }
-    SpiderColor_unk operator+(const SpiderColor_unk& o) const { return SpiderColor_unk(r + o.r, g + o.g, b + o.b, a + o.a); }
-    SpiderColor_unk operator*(float f) const { return SpiderColor_unk(r * f, g * f, b * f, a * f); }
-    GXColor ToGX() const {
-        GXColor c;
-        c.r = (unsigned char)(255.0f * r);
-        c.g = (unsigned char)(255.0f * g);
-        c.b = (unsigned char)(255.0f * b);
-        c.a = (unsigned char)(255.0f * a);
-        return c;
-    }
-    float r, g, b, a;
-};
 
 // inferred from __vt__11Em202Spider (0x807854C8). Data file "database/chara/special/" + db_name (default
 // "db_em202_00_00.csv"). The factory allocates 0x15B0 bytes. Members keep their offsets (names invented).
@@ -107,7 +90,7 @@ public:
     atn::EfpFile m1574; // inferred: "/effect/ef_sk002d.efp"
     atn::EfpFile m1580; // inferred: "/effect/ef_uc007.efp"
     atn::EfpFile m158C; // inferred: "/effect/ef_sc003_01b.efp"
-    SpiderColor_unk m1598;    // inferred: color of the materials "em202_body"/"em202_tail" (vf14)
+    SpiderBaseColor_unk m1598;    // inferred: color of the materials "em202_body"/"em202_tail" (vf14)
     atn::SoundRef m15A8;
 };
 

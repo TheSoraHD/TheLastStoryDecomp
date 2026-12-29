@@ -68,6 +68,7 @@
 #include "game/Np131LivingArmor.h"
 #include "atn/RenderManager.h"
 #include "game/PlayerManager.h"
+#include "db/CharaIdTable_unk.h"
 
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
@@ -75,7 +76,6 @@ extern "C" int atoi(const char* s);
 extern "C" double cos(double x);
 extern "C" double acos(double x);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" CharaIdEntry_unk* fn_8020924C(int id);
 // inferred: the field task (lbl_8087F430): event flags (fn_80370A78/fn_80370AE4), global flags
 // (fn_80370174/fn_80370320) and its camera (GameCamera::m7FC sub mode, mCamera position, target and
 // inverse view matrix)

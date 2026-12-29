@@ -21,6 +21,7 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
+#include "game/DamageCalc_unk.h"
 
 extern "C" int atoi(const char* s);
 extern "C" int rand();
@@ -650,8 +651,6 @@ void EnemyJill::fn_8032FFF8() {
         m58C = 6;
     }
 }
-
-extern "C" int fn_80041A28(int arg, CharaTask* chara, CharaTask* target); // inferred: kind of attack
 
 // inferred: turns toward the target by `t` of the angle and starts the normal attack (inlined twice in
 // fn_80330218; names invented)

@@ -379,21 +379,12 @@ void Em202Spider::vf10() {
     }
 }
 
-// inferred: color of the spider when it is down (0.7, 0.2, 0.2, 1.0; made by the __sinit of
-// game/Em202SpiderBase.cpp)
-extern "C" SpiderColor_unk lbl_807C8398;
-
-// inferred: a moved towards b by the fraction t (name invented)
-static inline SpiderColor_unk Lerp_unk(const SpiderColor_unk& a, const SpiderColor_unk& b, float t) {
-    return (b - a) * t + a;
-}
-
 void Em202Spider::vf14() {
-    SpiderColor_unk target;
+    SpiderBaseColor_unk target;
     if (IsDown_unk()) {
         target = lbl_807C8398;
     }
-    SpiderColor_unk c = Lerp_unk(m1598, target, 0.15f);
+    SpiderBaseColor_unk c = Lerp_unk(m1598, target, 0.15f);
     m1598 = c;
     mMotion.fn_80092954("em202_body")->mColor = c.ToGX();
     mMotion.fn_80092954("em202_tail")->mColor = m1598.ToGX();
