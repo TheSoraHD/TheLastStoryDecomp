@@ -58,11 +58,11 @@ namespace std {
 // (registers of the capacity, r23, and of the storage, r22, 0x8043BDF4 and 0x8043BE64; stack slots 8-0x10)
 template <>
 inline void vector<gmk::ChainJoint_unk>::__insert_realloc_unk(size_type n, const gmk::ChainJoint_unk& x) {
-    __vec_split_unk<gmk::ChainJoint_unk> buf(&this->mCap);
-    size_type cap = __grow_cap_unk(this->mSize + n - this->mCap);
+    __vec_split_unk<gmk::ChainJoint_unk> buf(&mCap);
+    size_type cap = __grow_cap_unk(mSize + n - mCap);
     buf.mData = __vec_alloc_sel_unk<gmk::ChainJoint_unk>::alloc(cap);
     buf.mCap = cap;
-    buf.mStart = this->mSize;
+    buf.mStart = mSize;
     buf.__append_copies_unk(n, x);
     __swap_out_unk(buf);
 }

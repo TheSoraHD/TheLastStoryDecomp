@@ -288,7 +288,7 @@ int ItemParamEntry_unk::fn_80211940(int level) {
     int add = level * 1000000;
     for (int i = 0; i < 0x100; i++) {
         ItemParamEntry_unk* entry = fn_802114E0(sCount - 0x100 + i);
-        if (entry->mId == this->mId + add) {
+        if (entry->mId == mId + add) {
             return entry->mId;
         }
     }
@@ -303,7 +303,7 @@ int ItemParamEntry_unk::fn_80211940(int level) {
                 for (unsigned int j = 0; j < 0x80; j++) {
                     int count = fn_80206B68();
                     WeaponParamEntry_unk* weapon = fn_80206B70(count + j - 0x80);
-                    WeaponParamEntry_unk* base = fn_80206C50(this->mId);
+                    WeaponParamEntry_unk* base = fn_80206C50(mId);
                     if (weapon->mId < 0 && base != 0) {
                         weapon->fn_80212840(base, level);
                         return entry->mId;
@@ -313,7 +313,7 @@ int ItemParamEntry_unk::fn_80211940(int level) {
                 for (unsigned int j = 0; j < 0x80; j++) {
                     int count = fn_8020EE58();
                     EquipParamEntry_unk* equip = fn_8020EE60(count + j - 0x80);
-                    EquipParamEntry_unk* base = fn_8020EFEC(this->mId);
+                    EquipParamEntry_unk* base = fn_8020EFEC(mId);
                     if (equip->mId < 0 && base != 0) {
                         equip->fn_80212C34(base, level);
                         return entry->mId;
@@ -331,27 +331,27 @@ int ItemParamEntry_unk::fn_80211940(int level) {
 bool ItemParamEntry_unk::fn_802124B4(int level) {
     for (int i = 0; i < 0x100; i++) {
         ItemParamEntry_unk* entry = fn_802114E0(sCount - 0x100 + i);
-        if (entry->mId == this->mId + level * 1000000) {
+        if (entry->mId == mId + level * 1000000) {
             return true;
         }
     }
     for (int i = 0; i < 0x100; i++) {
         ItemParamEntry_unk* entry = fn_802114E0(sCount - 0x100 + i);
         if (entry->mId < 0) {
-            if (fn_80206B9C(this->mId)) {
+            if (fn_80206B9C(mId)) {
                 for (unsigned int j = 0; j < 0x80; j++) {
                     int count = fn_80206B68();
                     WeaponParamEntry_unk* weapon = fn_80206B70(count + j - 0x80);
-                    WeaponParamEntry_unk* base = fn_80206C50(this->mId);
+                    WeaponParamEntry_unk* base = fn_80206C50(mId);
                     if (weapon->mId < 0 && base != 0) {
                         return true;
                     }
                 }
-            } else if (fn_8020EF04(this->mId)) {
+            } else if (fn_8020EF04(mId)) {
                 for (unsigned int j = 0; j < 0x80; j++) {
                     int count = fn_8020EE58();
                     EquipParamEntry_unk* equip = fn_8020EE60(count + j - 0x80);
-                    EquipParamEntry_unk* base = fn_8020EFEC(this->mId);
+                    EquipParamEntry_unk* base = fn_8020EFEC(mId);
                     if (equip->mId < 0 && base != 0) {
                         return true;
                     }
@@ -366,14 +366,14 @@ bool ItemParamEntry_unk::fn_802124B4(int level) {
 // inferred: removes an upgraded item (and its weapon or equipment)
 void ItemParamEntry_unk::fn_80212714() {
     if (this != 0) {
-        if (fn_80206B9C(this->mId)) {
-            WeaponParamEntry_unk* weapon = fn_80206C50(this->mId);
+        if (fn_80206B9C(mId)) {
+            WeaponParamEntry_unk* weapon = fn_80206C50(mId);
             weapon->mId = -1;
-        } else if (fn_8020EF04(this->mId)) {
-            EquipParamEntry_unk* equip = fn_8020EFEC(this->mId);
+        } else if (fn_8020EF04(mId)) {
+            EquipParamEntry_unk* equip = fn_8020EFEC(mId);
             equip->mId = -1;
         }
-        this->mId = -1;
+        mId = -1;
     }
 }
 
@@ -394,14 +394,14 @@ void WeaponParamEntry_unk::fn_80212840(const WeaponParamEntry_unk* base, int lev
     WeaponParamEntry_unk* orig = fn_80206B14(base->mKind, base->mId % 1000);
     level += base->mId / 1000;
     *this = *orig;
-    this->mId = orig->mId + level * 1000;
+    mId = orig->mId + level * 1000;
     int bonus = IP_MIN(level, 15) * 200 + IP_MIN(IP_MAX(level - 15, 0), 15) * 100 +
                 IP_MIN(IP_MAX(level - 30, 0), 20) * 50 + IP_MAX(level - 50, 0) * 20;
     float sum = orig->m00 + orig->m04;
     if (sum > 0.001f) {
         float ratio = orig->m00 / sum;
-        this->m00 += bonus * ratio;
-        this->m04 += bonus * (1.0f - ratio);
+        m00 += bonus * ratio;
+        m04 += bonus * (1.0f - ratio);
     }
 }
 
@@ -412,14 +412,14 @@ void EquipParamEntry_unk::fn_80212C34(const EquipParamEntry_unk* base, int level
     level += base->mId / 1000;
     *this = *orig;
     int bonus = level * 30;
-    this->mId = orig->mId + level * 1000;
+    mId = orig->mId + level * 1000;
     if (orig->fn_8020EF4C()) {
         bonus += level * 30;
     }
     float sum = orig->m08 + orig->m0C;
     if (sum > 0.001f) {
         float ratio = orig->m08 / sum;
-        this->m08 += bonus * ratio;
-        this->m0C += bonus * (1.0f - ratio);
+        m08 += bonus * ratio;
+        m0C += bonus * (1.0f - ratio);
     }
 }

@@ -36,13 +36,13 @@ static inline unsigned int __int_grow_unk(__int_cap_unk old, unsigned int n) {
 }
 template <>
 inline void vector<int>::__insert_realloc_unk(size_type n, const int& x) {
-    __vec_split_unk<int> buf(&this->mCap);
+    __vec_split_unk<int> buf(&mCap);
     __int_cap_unk old;
-    old.mCap = this->mCap;
-    size_type cap = __int_grow_unk(old, this->mSize + n - old.mCap);
+    old.mCap = mCap;
+    size_type cap = __int_grow_unk(old, mSize + n - old.mCap);
     buf.mData = __vec_alloc_sel_unk<int>::alloc(cap);
     buf.mCap = cap;
-    buf.mStart = this->mSize;
+    buf.mStart = mSize;
     buf.__append_copies_unk(n, x);
     __swap_out_unk(buf);
 }

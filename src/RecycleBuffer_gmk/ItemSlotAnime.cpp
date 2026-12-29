@@ -1091,17 +1091,17 @@ extern "C" int fn_80450B84(int table, int item, int arg) {
 // table m28 (weighted by the rates, through the cache), else a random weapon, equipment or item of
 // the same kind as m20; 0 when there is no item
 int gmk::ItemSlotAnime::fn_804515A8(wchar_t* text) {
-    if (this->m20 == 0 || text == 0) {
+    if (m20 == 0 || text == 0) {
         return 0;
     }
-    if (this->m28 > 0) {
-        TreasureBox_unk* box = fn_8021E444(this->m28);
+    if (m28 > 0) {
+        TreasureBox_unk* box = fn_8021E444(m28);
         if (box != 0) {
             int index;
             ItemSlotList_unk list;
             gmk::ItemSlotTextCache* cache = TextCache_unk();
             if (cache != 0) {
-                cache->FindRecord_unk(index, this->m28, this->mFlag24 ? this->m20->mId : 0, !this->mFlag24);
+                cache->FindRecord_unk(index, m28, mFlag24 ? m20->mId : 0, !mFlag24);
                 if (index >= 0) {
                     CopyItems_unk(list, &cache->mRecords[index]);
                 }
@@ -1129,25 +1129,25 @@ int gmk::ItemSlotAnime::fn_804515A8(wchar_t* text) {
                 for (unsigned int k = 0; k < list.size(); k++) {
                     const ItemSlotDraw_unk* p = &list.mData[k];
                     if (r < p->mWeight) {
-                        fn_80444CF8(text, p->mCode, p->mCount, this->mFlag30);
+                        fn_80444CF8(text, p->mCode, p->mCount, mFlag30);
                         break;
                     }
                     r -= p->mWeight;
                 }
             } else {
-                int saved = this->m28;
-                this->m28 = 0;
+                int saved = m28;
+                m28 = 0;
                 fn_804515A8(text);
-                this->m28 = saved;
+                m28 = saved;
             }
         }
-    } else if (fn_80206B9C(this->m20->mId)) {
+    } else if (fn_80206B9C(m20->mId)) {
         WeaponParamEntry_unk* weapon = fn_80206B70(rand() % fn_80206B68());
-        if (!this->mFlag30) {
+        if (!mFlag30) {
             rand();
         }
-        fn_80444CF8(text, weapon->fn_80206BE4(), 1, this->mFlag30);
-    } else if (fn_8020EF04(this->m20->mId)) {
+        fn_80444CF8(text, weapon->fn_80206BE4(), 1, mFlag30);
+    } else if (fn_8020EF04(m20->mId)) {
         EquipParamEntry_unk* entry = fn_8020EE60(rand() % fn_8020EE58());
         if (entry->mKind == 2) {
             entry = fn_8020ED84(0, entry->mId);
@@ -1155,14 +1155,14 @@ int gmk::ItemSlotAnime::fn_804515A8(wchar_t* text) {
             entry = fn_8020ED84(1, entry->mId);
         }
         fn_80444CF8(text, entry->fn_8020EF80(), 1, 1);
-    } else if (this->m20->mId == 10004) {
-        int count = MAX(this->m24 * (rand() % 5 - 2), 1);
-        fn_80444CF8(text, this->m20->mId, rand() % count, 1);
-    } else if (this->m20->mId == 10009) {
-        fn_80444CF8(text, this->m20->mId, this->m24, 1);
+    } else if (m20->mId == 10004) {
+        int count = MAX(m24 * (rand() % 5 - 2), 1);
+        fn_80444CF8(text, m20->mId, rand() % count, 1);
+    } else if (m20->mId == 10009) {
+        fn_80444CF8(text, m20->mId, m24, 1);
     } else {
         ItemParamEntry_unk* data = fn_802114E0(rand() % fn_802114D8());
-        fn_80444CF8(text, data->mId, rand() % (this->m24 * 5), 1);
+        fn_80444CF8(text, data->mId, rand() % (m24 * 5), 1);
     }
     return 1;
 }

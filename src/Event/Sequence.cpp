@@ -43,8 +43,8 @@ inline vector<int>::vector(const vector<int>& x) {
     size_type n = __copy_count_unk(first, __copy_end_unk(x));
     if (n != 0) {
         __check_length_unk(n);
-        this->mData = __vec_alloc_sel_unk<int>::alloc(n);
-        this->mCap = n;
+        mData = __vec_alloc_sel_unk<int>::alloc(n);
+        mCap = n;
         __construct_at_end_unk(first, last);
     }
 }
@@ -88,14 +88,14 @@ inline vector<atn::Vector3>::vector(const vector<atn::Vector3>& x) {
     size_type n = __copy_dist_unk(__copy_begin_unk(x), last);
     if (n != 0) {
         __check_length_unk(n);
-        this->mData = __vec_alloc_sel_unk<atn::Vector3>::alloc(n);
-        this->mCap = n;
+        mData = __vec_alloc_sel_unk<atn::Vector3>::alloc(n);
+        mCap = n;
         // codegen: the loop written here (not through __construct_at_end_unk): in the move of the entries of the slow
         // push_back (0x80542D2C) the start keeps r19 and the end r29
-        atn::Vector3* p = this->mData + this->mSize;
+        atn::Vector3* p = mData + mSize;
         for (; first != last; ++first, ++p) {
             new (p) atn::Vector3(*first);
-            ++this->mSize;
+            ++mSize;
         }
     }
 }
@@ -146,7 +146,7 @@ inline void __vec_event_buf_unk<Event::Path>::__push_front_loop_unk(Event::Path*
         --last;
         __construct_path_unk(p, *last);
         mStart--;
-        this->mSize++;
+        mSize++;
     }
 }
 } // namespace std
@@ -207,10 +207,10 @@ inline void vector<chr::CharaEquip_unk*>::__copy_init_unk(chr::CharaEquip_unk* c
     size_type n = (const int*)end - (const int*)first;
     if (n != 0) {
         __check_length_unk(n);
-        this->mData = __vec_alloc_sel_unk<chr::CharaEquip_unk*>::alloc(n);
-        this->mCap = n;
-        memmove(this->mData + this->mSize, first, (end - first) * sizeof(chr::CharaEquip_unk*));
-        this->mSize += ((const char*)end - (const char*)first) / (int)sizeof(chr::CharaEquip_unk*);
+        mData = __vec_alloc_sel_unk<chr::CharaEquip_unk*>::alloc(n);
+        mCap = n;
+        memmove(mData + mSize, first, (end - first) * sizeof(chr::CharaEquip_unk*));
+        mSize += ((const char*)end - (const char*)first) / (int)sizeof(chr::CharaEquip_unk*);
     }
 }
 } // namespace std
@@ -245,8 +245,8 @@ inline void __destroy_front_entries_unk(__entry_unk* data, unsigned int start, u
 }
 template <>
 inline void __vec_split_unk<__entry_unk>::__destroy_front_unk() {
-    __destroy_front_entries_unk(this->mData, mStart, this->mSize);
-    this->mSize = 0;
+    __destroy_front_entries_unk(mData, mStart, mSize);
+    mSize = 0;
 }
 template <>
 inline __vec_split_gbase_unk<__entry_unk>::~__vec_split_gbase_unk() {
@@ -316,7 +316,7 @@ namespace std {
 // inferred: push_back of the cuts (see Event/EventSpVector_unk.h)
 template <>
 inline void vector<boost::shared_ptr<Event::Cut> >::__push_unk(size_type n, const boost::shared_ptr<Event::Cut>& x) {
-    size_type c = this->mCap;
+    size_type c = mCap;
     if (n < c) {
         this->__push_fast_unk(n, x);
         return;
@@ -336,7 +336,7 @@ static inline void __destroy_cuts_unk(boost::shared_ptr<Event::Cut>* p, unsigned
 }
 template <>
 inline void __vec_storage_unk<boost::shared_ptr<Event::Cut> >::__shrink_unk(unsigned int newSize) {
-    __destroy_cuts_unk(this->mData + this->mSize, this->mSize, newSize);
+    __destroy_cuts_unk(mData + mSize, mSize, newSize);
 }
 } // namespace std
 
@@ -1479,7 +1479,7 @@ T* DataList_unk<T>::Add_unk(const char* name, int arg) {
 template <class T>
 T* DataList_unk<T>::AddSlow_unk(const char*, int n) {
     std::__vec_event_unk<T>::__reserve_more_unk(*this, n);
-    return this->mData;
+    return mData;
 }
 
 // codegen: never called (the linker removes it): see AllocLists_unk

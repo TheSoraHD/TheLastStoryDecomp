@@ -682,7 +682,7 @@ inline int SeeFrom_unk(const atn::Vector3& eye, const atn::Vector3& center, floa
 // unknown)
 // inferred: const: the loads of the position and of mEF4 do not depend on the stores to the ray (order at 0x8043A5F8)
 int gmk::WindyItem::fn_8043A530() const {
-    if (this->mActive <= 0 || this->mGust <= 0) {
+    if (mActive <= 0 || mGust <= 0) {
         return 0;
     }
     CharaTask* player = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
@@ -692,10 +692,10 @@ int gmk::WindyItem::fn_8043A530() const {
     atn::Vector3 eye = player->fn_801781B0();
     int count = 0;
     for (int i = 0; i < 8; i++) {
-        const gmk::WindySlot_unk& slot = this->mSlots[i];
+        const gmk::WindySlot_unk& slot = mSlots[i];
         if ((slot.mState == 1 && slot.mPath.m58 < 90) || slot.mState == 2) {
             atn::Vector3 pos(slot.mMtx.m[0][3], slot.mMtx.m[1][3], slot.mMtx.m[2][3]);
-            if (SeeFrom_unk(eye, pos, this->mEF4)) {
+            if (SeeFrom_unk(eye, pos, mEF4)) {
                 count++;
             }
         }

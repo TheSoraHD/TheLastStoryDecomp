@@ -549,13 +549,13 @@ inline int SeePoint_unk(const atn::Vector3& eye, const atn::Vector3& center, flo
 // inferred: places the item at a random route point of the current entry that is between half the
 // range and the range from the player and can be seen from it (nonzero when one was found)
 int gmk::RandomItem::fn_80435908() {
-    this->m154.x = 0.0f;
-    this->m154.y = 0.0f;
-    this->m154.z = 0.0f;
-    if (this->m144 == 0 || lbl_8087F8A0 == 0 || lbl_8087F430 == 0) {
+    m154.x = 0.0f;
+    m154.y = 0.0f;
+    m154.z = 0.0f;
+    if (m144 == 0 || lbl_8087F8A0 == 0 || lbl_8087F430 == 0) {
         return 0;
     }
-    RandomTable_unk* table = fn_8021D720(lbl_8087F430->m10D0, this->m144->m04);
+    RandomTable_unk* table = fn_8021D720(lbl_8087F430->m10D0, m144->m04);
     if (table == 0) {
         return 0;
     }
@@ -568,11 +568,11 @@ int gmk::RandomItem::fn_80435908() {
     }
     CharaTask* player = (CharaTask*)lbl_8087F8A0->mHead;
     atn::FixedArray_unk<gs::MovePoint*, 0x200> points;
-    for (unsigned int i = 0; i < this->m144->mPoints.size(); i++) {
-        gs::MovePoint* point = this->m144->mPoints[i];
+    for (unsigned int i = 0; i < m144->mPoints.size(); i++) {
+        gs::MovePoint* point = m144->mPoints[i];
         atn::Vector3 d = point->mPos - player->mPos;
         float distSq = d.LengthSq_unk();
-        float range = this->m144->m818;
+        float range = m144->m818;
         if (!((0.5f * range) * (0.5f * range) < distSq) || !(distSq < range * range)) {
             continue;
         }
@@ -582,7 +582,7 @@ int gmk::RandomItem::fn_80435908() {
     }
     const unsigned int& n = points.size();
     if (SizeR_unk(points) != 0) {
-        this->m154 = points[Rand_unk(n)]->mPos;
+        m154 = points[Rand_unk(n)]->mPos;
         return 1;
     }
     return 0;
@@ -591,7 +591,7 @@ int gmk::RandomItem::fn_80435908() {
 // inferred: the item is waiting to be taken (called by GameScene with the gimmick found by
 // GimmickManager::fn_803EEE10; name unknown)
 int gmk::RandomItem::fn_80435CBC() {
-    if (this->m11C == 2 && this->m168 != 0) {
+    if (m11C == 2 && m168 != 0) {
         return 1;
     }
     return 0;

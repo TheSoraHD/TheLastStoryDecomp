@@ -245,9 +245,9 @@ int WeaponParamEntry_unk::fn_80206BE4() {
         return 0;
     }
     int code = 100000;
-    code += this->mKind * 1000;
-    code += this->mId % 1000;
-    code += this->mId / 1000 * 1000000;
+    code += mKind * 1000;
+    code += mId % 1000;
+    code += mId / 1000 * 1000000;
     return code;
 }
 
@@ -267,58 +267,58 @@ bool WeaponParamEntry_unk::fn_80206D18(int member, int arg) {
     bool result = false;
     switch (member) {
     case 0:
-        if (this->mFlags & 0x8001) {
+        if (mFlags & 0x8001) {
             if (arg == 0) {
-                if (this->mKind != 1) {
+                if (mKind != 1) {
                     result = true;
                 }
                 fn_80206B14(0, Inventory::instance_->mEquip[0].mWeapons[arg].mId);
                 if (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0x395) && lbl_8087F430->fn_80370174(0x396)) {
                     result = false;
                 }
-            } else if (this->mKind == 1) {
+            } else if (mKind == 1) {
                 result = true;
             }
         }
         break;
     case 3:
-        if (this->mFlags & 0x80010) {
-            if (this->mKind != 1) {
+        if (mFlags & 0x80010) {
+            if (mKind != 1) {
                 result = true;
             }
         }
         break;
     case 2:
-        if (this->mFlags & 0x40001) {
-            if (arg == 0 && this->mKind != 1) {
+        if (mFlags & 0x40001) {
+            if (arg == 0 && mKind != 1) {
                 result = true;
             }
         }
         break;
     case 6:
-        if (this->mFlags & 0x200008) {
-            if (arg == 0 && this->mKind != 1) {
+        if (mFlags & 0x200008) {
+            if (arg == 0 && mKind != 1) {
                 result = true;
             }
         }
         break;
     case 1:
-        if (this->mFlags & 0x20002) {
-            if (arg == 0 && this->mKind != 1) {
+        if (mFlags & 0x20002) {
+            if (arg == 0 && mKind != 1) {
                 result = true;
             }
         }
         break;
     case 5:
-        if (this->mFlags & 0x100004) {
-            if (arg == 0 && this->mKind != 1) {
+        if (mFlags & 0x100004) {
+            if (arg == 0 && mKind != 1) {
                 result = true;
             }
         }
         break;
     case 4:
-        if (this->mFlags & 0x10002) {
-            if (arg == 0 && this->mKind != 1) {
+        if (mFlags & 0x10002) {
+            if (arg == 0 && mKind != 1) {
                 result = true;
             }
         }

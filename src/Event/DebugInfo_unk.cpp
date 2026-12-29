@@ -279,7 +279,7 @@ inline vector<string>& vector<string>::operator=(const vector<string>& x) {
         const string* last = __strings_end_unk(x);
         size_type n = last - first;
         size_type cap;
-        if (n > this->mCap) {
+        if (n > mCap) {
             cap = __vec_grow_assign_unk(*this, n - mCap);
         } else {
             const string* mid = first + __vec_min_unk(n, mSize);
@@ -287,9 +287,9 @@ inline vector<string>& vector<string>::operator=(const vector<string>& x) {
             for (; first < mid; ++first, ++p) {
                 *p = *first;
             }
-            if (n < this->mSize) {
+            if (n < mSize) {
                 __shrink_strings_unk(*this, n);
-            } else if (this->mSize < n) {
+            } else if (mSize < n) {
                 p = mData + mSize;
                 for (; mid != last; ++mid, ++p) {
                     __construct_string_unk(p, *mid);
@@ -299,7 +299,7 @@ inline vector<string>& vector<string>::operator=(const vector<string>& x) {
             return *this;
         }
         __shrink_strings_unk(*this, 0);
-        if (this->mData != 0) {
+        if (mData != 0) {
             ::operator delete(mData);
             mData = 0;
             mCap = 0;
@@ -373,7 +373,7 @@ inline void __construct_column_unk(Event::DebugInfoColumn_unk* p, const Event::D
 // into the new storage and the old ones destroyed with it, not moved as raw bytes
 template <>
 inline void vector<Event::DebugInfoColumn_unk>::reserve(size_type n) {
-    if (n > this->mCap) {
+    if (n > mCap) {
         __vec_storage_unk<Event::DebugInfoColumn_unk> buf;
         __check_length_unk(n);
         buf.mData = __vec_alloc_sel_unk<Event::DebugInfoColumn_unk>::alloc(n);
@@ -970,7 +970,7 @@ void DebugInfo_unk::fn_80223F50(Action* action, int motion, int start, int loop,
     column.mTexts.push_back(std::string(loop ? "O" : "X"));
     column.m00 = key;
     column.m10 = color;
-    if (this->m2C.fn_80221CBC(key)) {
+    if (m2C.fn_80221CBC(key)) {
         m2C.fn_802214F8(column);
     } else {
         m2C.fn_8022051C(column);

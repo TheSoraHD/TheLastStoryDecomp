@@ -54,10 +54,10 @@ void MpRewardTable_unk::fn_805061C8(const char* data, int size) {
                 }
                 for (;;) {
                     int v = atoi(csv.fn_8005B9CC());
-                    if (v <= 0 || this->mPvp[k].size() >= 16) {
+                    if (v <= 0 || mPvp[k].size() >= 16) {
                         break;
                     }
-                    this->mPvp[k].push_back(v);
+                    mPvp[k].push_back(v);
                 }
                 k++;
             }
@@ -73,10 +73,10 @@ void MpRewardTable_unk::fn_805061C8(const char* data, int size) {
                 }
                 for (;;) {
                     int v = atoi(csv.fn_8005B9CC());
-                    if (v <= 0 || this->mRaid[k].size() >= 16) {
+                    if (v <= 0 || mRaid[k].size() >= 16) {
                         break;
                     }
-                    this->mRaid[k].push_back(v);
+                    mRaid[k].push_back(v);
                 }
                 k++;
             }
@@ -99,15 +99,15 @@ void MpRewardTable_unk::fn_805061C8(const char* data, int size) {
                 }
                 k++;
             }
-            this->mRows.push_back(row);
+            mRows.push_back(row);
         }
     }
 }
 
 // inferred: row of the reward table by id
 MpRewardRow_unk* MpRewardTable_unk::fn_8050652C(int id) {
-    for (unsigned int i = 0; i < this->mRows.size(); i++) {
-        MpRewardRow_unk* row = &this->mRows.mData[i];
+    for (unsigned int i = 0; i < mRows.size(); i++) {
+        MpRewardRow_unk* row = &mRows.mData[i];
         if (row->mId == id) {
             return row;
         }
@@ -152,7 +152,7 @@ int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
     GameSaveData_unk* save = SaveOf_unk(lbl_8087F610);
     if (mode <= 1) {
         unsigned int i = 0;
-        MpRewardRow_unk* row = fn_8050652C(this->mPvp[pvp].mData[0]);
+        MpRewardRow_unk* row = fn_8050652C(mPvp[pvp].mData[0]);
         while (row != 0) {
             atn::FixedArray_unk<int, 16> out;
             fn_80506C10(&out, row);
@@ -161,12 +161,12 @@ int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
                     return out[j];
                 }
             }
-            if (++i >= this->mPvp[pvp].size()) {
+            if (++i >= mPvp[pvp].size()) {
                 break;
             }
-            row = fn_8050652C(this->mPvp[pvp][i]);
+            row = fn_8050652C(mPvp[pvp][i]);
         }
-        atn::FixedArray_unk<int, 16>& list = this->mPvp[pvp];
+        atn::FixedArray_unk<int, 16>& list = mPvp[pvp];
         MpRewardRow_unk* last = fn_8050652C(list[list.size() - 1]);
         int n = 0;
         for (int k = 0; k < 32; k++) {
@@ -179,7 +179,7 @@ int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
         }
     } else if (pvp == 0) {
         unsigned int i = 0;
-        MpRewardRow_unk* row = fn_8050652C(this->mRaid[raid].mData[0]);
+        MpRewardRow_unk* row = fn_8050652C(mRaid[raid].mData[0]);
         while (row != 0) {
             atn::FixedArray_unk<int, 16> out;
             fn_80506C10(&out, row);
@@ -188,12 +188,12 @@ int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
                     return out[j];
                 }
             }
-            if (++i >= this->mRaid[raid].size() - 1) {
+            if (++i >= mRaid[raid].size() - 1) {
                 break;
             }
-            row = fn_8050652C(this->mRaid[raid][i]);
+            row = fn_8050652C(mRaid[raid][i]);
         }
-        atn::FixedArray_unk<int, 16>& list = this->mRaid[raid];
+        atn::FixedArray_unk<int, 16>& list = mRaid[raid];
         atn::FixedArray_unk<int, 64> items;
         MpRewardRow_unk* last = fn_8050652C(list[list.size() - 1]);
         for (int k = 0; k < 32; k++) {
@@ -206,7 +206,7 @@ int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
         }
         int all = 1;
         for (int t = 0; t < 5; t++) {
-            MpRewardRow_unk* r = fn_8050652C(this->mRaid[t][0]);
+            MpRewardRow_unk* r = fn_8050652C(mRaid[t][0]);
             int missing = Missing_unk(save, r, 6);
             if (missing > 0) {
                 all = 0;
@@ -214,7 +214,7 @@ int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
             }
         }
         if (all) {
-            MpRewardRow_unk* r = fn_8050652C(this->mRaid[5][0]);
+            MpRewardRow_unk* r = fn_8050652C(mRaid[5][0]);
             for (int k = 0; k < 32; k++) {
                 int v = r->mIds.m[k];
                 if (v > 0 && CountItem_unk(save, v, 4) <= 0) {
@@ -373,7 +373,7 @@ void MpLevelTable_unk::fn_80507310(const char* data, int size) {
         const char* name = csv.fn_8005B9CC();
         if (strcmp(name, "title") == 0) {
             int n = atoi(csv.fn_8005B9CC());
-            this->mLevels.Resize_unk(n, 0);
+            mLevels.Resize_unk(n, 0);
             while (csv.fn_8005BBF8()) {
                 const char* f2 = csv.fn_8005B9CC();
                 if (f2[0] == ';') {
@@ -386,15 +386,15 @@ void MpLevelTable_unk::fn_80507310(const char* data, int size) {
                 if (last >= n) {
                     break;
                 }
-                MpLevel_unk* e = &this->mLevels[last];
+                MpLevel_unk* e = &mLevels[last];
                 e->mRank = last;
                 e->mExp = atoi(csv.fn_8005B9CC());
                 e->m0C = atoi(csv.fn_8005B9CC());
                 e->m10 = atoi(csv.fn_8005B9CC());
             }
-            for (unsigned int i = 0; i < this->mLevels.mSize; i++) {
-                MpLevel_unk* e = &this->mLevels.mData[i];
-                if (i + 1 < this->mLevels.mSize) {
+            for (unsigned int i = 0; i < mLevels.mSize; i++) {
+                MpLevel_unk* e = &mLevels.mData[i];
+                if (i + 1 < mLevels.mSize) {
                     e->mNext = e[1].mExp - e->mExp;
                 } else {
                     e->mNext = 0;
@@ -412,7 +412,7 @@ void MpLevelTable_unk::fn_80507310(const char* data, int size) {
                 }
                 csv.fn_8005B9CC();
                 for (int k = 2; k >= 0; k--) {
-                    this->mPoints[row][k] = atoi(csv.fn_8005B9CC());
+                    mPoints[row][k] = atoi(csv.fn_8005B9CC());
                 }
                 row++;
             }
@@ -422,22 +422,22 @@ void MpLevelTable_unk::fn_80507310(const char* data, int size) {
 
 // inferred: level reached with `exp` (the first one above it, else the last)
 MpLevel_unk* MpLevelTable_unk::fn_805075C4(int exp) {
-    unsigned int n = this->mLevels.size() - 1;
+    unsigned int n = mLevels.size() - 1;
     for (unsigned int i = 0; i < n; i++) {
-        MpLevel_unk* e = &this->mLevels[i];
+        MpLevel_unk* e = &mLevels[i];
         if (exp < e->mExp) {
             return e;
         }
     }
-    return &this->mLevels[n];
+    return &mLevels[n];
 }
 
 // inferred: last level whose experience is not above `exp`
 MpLevel_unk* MpLevelTable_unk::fn_80507610(int exp) {
     MpLevel_unk* found = 0;
-    unsigned int n = this->mLevels.size() - 1;
+    unsigned int n = mLevels.size() - 1;
     for (unsigned int i = 0; i < n; i++) {
-        MpLevel_unk* e = &this->mLevels[i];
+        MpLevel_unk* e = &mLevels[i];
         if (exp < e->mExp) {
             break;
         }
@@ -457,10 +457,10 @@ int MpLevelTable_unk::fn_80507654(int a, int b) {
 int MpLevelTable_unk::fn_805076F8(int kind, int rank, int index) {
     int i = (index > 0 ? index : 0) < 2 ? (index > 0 ? index : 0) : 2;
     if ((unsigned int)kind <= 1) {
-        return this->mPoints[0][i];
+        return mPoints[0][i];
     }
     if (kind == 2) {
-        return this->mPoints[rank + 5][i];
+        return mPoints[rank + 5][i];
     }
     return 0;
 }

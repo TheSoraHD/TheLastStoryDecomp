@@ -247,7 +247,7 @@ bool EquipParamEntry_unk::fn_8020EF4C() {
     if (this == 0) {
         return false;
     }
-    return (unsigned int)(this->mA8 - 8) <= 2;
+    return (unsigned int)(mA8 - 8) <= 2;
 }
 
 // inferred: item code of an entry
@@ -256,9 +256,9 @@ int EquipParamEntry_unk::fn_8020EF80() {
         return 0;
     }
     int code = 200000;
-    code += this->mKind * 1000;
-    code += this->mId % 1000;
-    code += this->mId / 1000 * 1000000;
+    code += mKind * 1000;
+    code += mId % 1000;
+    code += mId / 1000 * 1000000;
     return code;
 }
 
@@ -288,14 +288,14 @@ bool EquipParamEntry_unk::fn_8020F0AC(int slot) {
     case 2:
     case 6:
     case 4:
-        if (this->mA8 != 9 && this->mA8 != 10) {
+        if (mA8 != 9 && mA8 != 10) {
             result = true;
         }
         break;
     case 3:
     case 1:
     case 5:
-        if (this->mA8 != 8) {
+        if (mA8 != 8) {
             result = true;
         }
         break;

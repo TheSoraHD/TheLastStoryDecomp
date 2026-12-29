@@ -37,8 +37,8 @@ inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& 
     size_type n = __copy_count_unk(__copy_begin_unk(x), __copy_end_unk(x));
     if (n != 0) {
         __check_length_unk(n);
-        this->mData = __copy_alloc_unk<Event::PathPoint_unk>(n);
-        this->mCap = n;
+        mData = __copy_alloc_unk<Event::PathPoint_unk>(n);
+        mCap = n;
         __construct_at_end_unk(first, last);
     }
 }

@@ -232,7 +232,7 @@ namespace std {
 template <>
 inline int* vector<int>::erase(int* pos) {
     memmove(pos, pos + 1, (end() - pos - 1) * sizeof(int));
-    this->mSize--;
+    mSize--;
     return pos;
 }
 // inferred: push_back of elements with their own copy (std/vector_object_cap_unk.h)
@@ -254,9 +254,9 @@ inline void vector<int>::__insert_realloc_unk(size_type n, const int& x) {
 }
 template <>
 inline void vector<int>::__push_unk(size_type n, const int& x) {
-    if (n < this->mCap) {
-        this->mSize = n + 1;
-        __store_unk(this->mData + (this->mSize - 1), x);
+    if (n < mCap) {
+        mSize = n + 1;
+        __store_unk(mData + (mSize - 1), x);
         return;
     }
     __vec_object_cap_unk<int>::__expand_by_unk(*this, 1);
@@ -281,8 +281,8 @@ void vector<Event::SceneSetting_unk>::__insert_realloc_unk(size_type n, const Ev
 template <>
 inline void vector<Event::SceneSetting_unk>::__push_back_slow_unk(const Event::SceneSetting_unk& x) {
     if (__expand_by_unk(1)) {
-        this->__alloc_unk().construct(this->mData + this->mSize, x);
-        ++this->mSize;
+        this->__alloc_unk().construct(mData + mSize, x);
+        ++mSize;
     } else {
         __insert_realloc_unk(1, x);
     }
@@ -292,10 +292,10 @@ inline void vector<Event::SceneSetting_unk>::__push_back_slow_unk(const Event::S
 // reallocation 0x80490098)
 template <>
 inline void vector<Event::SceneSetting_unk>::push_back(const Event::SceneSetting_unk& x) {
-    size_type n = this->mSize;
-    if (n < this->mCap) {
-        this->__alloc_unk().construct(this->mData + n, x);
-        this->mSize++;
+    size_type n = mSize;
+    if (n < mCap) {
+        this->__alloc_unk().construct(mData + n, x);
+        mSize++;
         return;
     }
     __push_back_slow_unk(x);
@@ -305,8 +305,8 @@ inline void vector<Event::SceneSetting_unk>::push_back(const Event::SceneSetting
 template <>
 inline void vector<ColorMatrixParam_unk>::push_back(const ColorMatrixParam_unk& x) {
     typedef __vec_object_unk<ColorMatrixParam_unk> Impl;
-    if (this->mSize < this->mCap) {
-        Impl::__push_fast_unk(*this, this->mSize, x);
+    if (mSize < mCap) {
+        Impl::__push_fast_unk(*this, mSize, x);
     } else if (!Impl::__expand_by_unk(*this, 1)) {
         Impl::__realloc_unk(*this, 1, x);
     }
@@ -318,13 +318,13 @@ enum CurveWord_unk { CURVE_WORD_NONE };
 template <>
 inline void __vec_split_unk<Event::Curve_unk>::__append_copies_unk(unsigned int n, const Event::Curve_unk& x) {
     for (; n != 0; n--) {
-        Event::Curve_unk* p = begin() + this->mSize;
+        Event::Curve_unk* p = begin() + mSize;
         p->mId = x.mId;
         CurveWord_unk second = (CurveWord_unk)(int)x.m08;
         p->m04 = x.m04;
         p->m08 = (atn::Curve*)second;
         p->m0C = x.m0C;
-        this->mSize++;
+        mSize++;
     }
 }
 } // namespace std
@@ -647,9 +647,8 @@ inline EventCameraCopy_unk::EventCameraCopy_unk() : mCamera(0), mIndex(0) {}
 
 // inferred: constructor of the event manager (0x8047CF7C)
 Manager::Manager(atn::Task* parent)
-    : atn::Task(parent), m70(0), mB4(1.0f), mC4(0), m1A38(0), m1A3C(0), m1A4C(1), m1A50(0x3E), m1A54(0), m1A58(8.0f), m1A6C(0), m1A9C(0), m1DC0(),
-      m1E74(0), m1E78(0), m1E88(0.0f),
-      m1E8C(0.0f), m1E90(0), m1EA4(0), m1EA8(0), m1EAC(0), m1EB0(0), m1EB4(30.0f), m1F1C(0), m1F34(0),
+    : atn::Task(parent), m70(0), mB4(1.0f), mC4(0), m1A38(0), m1A3C(0), m1A4C(1), m1A50(0x3E), m1A54(0), m1A58(8.0f), m1A6C(0), m1A9C(0),
+      m1DC0(), m1E74(0), m1E78(0), m1E88(0.0f), m1E8C(0.0f), m1E90(0), m1EA4(0), m1EA8(0), m1EAC(0), m1EB0(0), m1EB4(30.0f), m1F1C(0), m1F34(0),
       m1F58(0), m1F5C(0), m1F60(0), m1F64(2), m1F68(0.0f), m1F6C(0.0f), m1F70(0),
       m237C(0), m2380(0), m2384(0), m2388(1), m238C(0), m2390(0), m2400(0), m240C(0), m2410(0.5f), m2414(1.0f),
       m2418(1.0f), m2448(0) {
@@ -2343,7 +2342,7 @@ void Manager::vf14() {
 template <class T>
 T* DataList_unk<T>::Find_unk(int id) {
     for (int i = 0; i < (int)this->size(); i++) {
-        T* p = &this->mData[i];
+        T* p = &mData[i];
         if (id == p->m14) {
             return p;
         }
@@ -3505,7 +3504,7 @@ inline Event::Curve_unk* vector<Event::Curve_unk>::__allocate(size_type n) {
 }
 template <>
 inline bool vector<Event::SceneSetting_unk>::__expand_by_unk(size_type n) {
-    __vec_points_check_unk(n, max_size() - this->mCap);
+    __vec_points_check_unk(n, max_size() - mCap);
     __recommend_ref_unk(n);
     return false;
 }
@@ -3513,12 +3512,12 @@ inline bool vector<Event::SceneSetting_unk>::__expand_by_unk(size_type n) {
 // reference and the growth of __vec_grow_sel_unk written in place (registers of the buffer constructor)
 template <>
 inline void vector<Event::SceneSetting_unk>::__insert_realloc_unk(size_type n, const Event::SceneSetting_unk& x) {
-    unsigned int* const& a = &this->mCap;
+    unsigned int* const& a = &mCap;
     __vec_split_unk<Event::SceneSetting_unk> buf(a);
-    unsigned int cap = __grow_cap_unk(this->mSize + n - this->mCap);
+    unsigned int cap = __grow_cap_unk(mSize + n - mCap);
     buf.mData = __vec_alloc_sel_unk<Event::SceneSetting_unk>::alloc(cap);
     buf.mCap = cap;
-    buf.mStart = this->mSize;
+    buf.mStart = mSize;
     buf.__append_copies_unk(n, x);
     __swap_out_unk(buf);
 }

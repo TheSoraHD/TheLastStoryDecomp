@@ -135,7 +135,7 @@ inline int WrapCell_unk(int i, int n) {
 // `pos` is not const: its loads wait for the stores to the locals (0x80418924, 0x80418B80)
 atn::Vector3 gmk::Ocean::fn_804188A0(atn::Vector3* pos) {
     atn::Vector3 origin(-1000.0f, 0.0f, -1000.0f);
-    atn::Matrix3x4 inv(this->mModel.mMtx);
+    atn::Matrix3x4 inv(mModel.mMtx);
     PSMTXInverse(inv.m, inv.m);
     atn::Vector3 local(*pos);
     PSMTXMultVec(inv.m, &local, &local);
@@ -158,11 +158,11 @@ atn::Vector3 gmk::Ocean::fn_804188A0(atn::Vector3* pos) {
     t = 0.0f >= t ? 0.0f : t;
     float y[2];
     int nodes[2];
-    nodes[0] = this->mModel.GetNodeNoByName("joint1", 0);
-    nodes[1] = this->mModel.GetNodeNoByName("joint2", 0);
+    nodes[0] = mModel.GetNodeNoByName("joint1", 0);
+    nodes[1] = mModel.GetNodeNoByName("joint2", 0);
     for (int i = 0; i < 2; i++) {
         if (nodes[i] > -1) {
-            y[i] = ((atn::Matrix3x4*)this->mModel.mMtx.mNodes[nodes[i]].m)->GetTrans_unk().y;
+            y[i] = ((atn::Matrix3x4*)mModel.mMtx.mNodes[nodes[i]].m)->GetTrans_unk().y;
         }
     }
     float h = y[0] * t + y[1] * (1.0f - t);

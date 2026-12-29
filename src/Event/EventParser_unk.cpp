@@ -62,10 +62,10 @@ namespace std {
 inline void __copy_construct_unk(Event::Path* p, const Event::Path& x) { new (p) Event::Path(x); }
 template <>
 inline void __vec_event_buf_unk<Event::Path>::__append_n_unk(unsigned int n, const Event::Path& x) {
-    Event::Path* p = mStart + this->mData + this->mSize;
+    Event::Path* p = mStart + mData + mSize;
     for (; n != 0; n--, p++) {
         __copy_construct_unk(p, x);
-        this->mSize++;
+        mSize++;
     }
 }
 }

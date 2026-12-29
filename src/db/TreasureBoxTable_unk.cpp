@@ -201,7 +201,7 @@ int TreasureBox_unk::fn_8021E5A4(unsigned int flags) {
     unsigned int& bits = value;
     float total = 0.0f;
     int result = -1;
-    for (unsigned int i = 0; i < this->mCount; i++) {
+    for (unsigned int i = 0; i < mCount; i++) {
         TreasureItem_unk* item = ItemAt_unk(this, i);
         float rate;
         GetRate_unk(item, bits, rate);
@@ -212,7 +212,7 @@ int TreasureBox_unk::fn_8021E5A4(unsigned int flags) {
             total = 100.0f;
         }
         float r = (float)(int)(100.0f * (total * ((float)(rand() % 1001) / 1000.0f))) / 100.0f;
-        for (unsigned int i = 0; i < this->mCount; i++) {
+        for (unsigned int i = 0; i < mCount; i++) {
             TreasureItem_unk* item = ItemAt_unk(this, i);
             float rate;
             GetRate_unk(item, bits, rate);
