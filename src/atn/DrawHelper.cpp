@@ -22,6 +22,7 @@
 #include "atn/MemoryMode_unk.h"
 #include "sdk/mtx.h"
 #include <math.h>
+#include "sdk/gxvert.h"
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" void fn_8006C7FC();
@@ -29,30 +30,6 @@ extern "C" void fn_8006C858(); // inferred: destroys the font manager (atn/Font_
 extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" int fn_800760E8(int n, int arg); // inferred: vertex format of the 3D texture commands
-
-// inferred: write gather pipe of the GX FIFO (as in atn/atn_colli.cpp)
-union DrawWGPipe_unk {
-    float f;
-    unsigned int u;
-};
-#define GXWGFifo (*(volatile DrawWGPipe_unk*)0xCC008000)
-
-static inline void GXPosition2f32(float x, float y) {
-    GXWGFifo.f = x;
-    GXWGFifo.f = y;
-}
-static inline void GXPosition3f32(float x, float y, float z) {
-    GXWGFifo.f = x;
-    GXWGFifo.f = y;
-    GXWGFifo.f = z;
-}
-static inline void GXColor1u32(unsigned int c) {
-    GXWGFifo.u = c;
-}
-static inline void GXTexCoord2f32(float s, float t) {
-    GXWGFifo.f = s;
-    GXWGFifo.f = t;
-}
 
 // inferred: material and vertex format of the render device (atn/GraphicsDevice.cpp)
 // inferred: advance of a character (atn/Font_unk.cpp)

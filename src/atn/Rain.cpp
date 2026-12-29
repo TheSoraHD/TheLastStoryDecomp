@@ -10,23 +10,7 @@
 #include "atn/Rain.h"
 #include "sdk/mtx.h"
 #include <stdlib.h>
-
-
-// inferred: GX functions not in atn/GXDecl.h (enums as int)
-
-// inferred: write gather pipe of the GX FIFO
-union PPCWGPipe_unk {
-    float f;
-    unsigned int u;
-};
-#define GXWGFifo (*(volatile PPCWGPipe_unk*)0xCC008000)
-
-// inferred: GXPosition3f32 of the SDK (inline)
-inline void GXPosition3f32_unk(float x, float y, float z) {
-    GXWGFifo.f = x;
-    GXWGFifo.f = y;
-    GXWGFifo.f = z;
-}
+#include "sdk/gxvert.h"
 
 // inferred: render state and debug menu functions (automatic names)
 namespace atn {
@@ -141,7 +125,7 @@ void Rain::fn_800B1C44(RenderManager* camera) {
     if (sRainLines == 0) {
         GXBegin(0xB8, 0, this->mCount);
         for (unsigned int i = 0; i < this->mCount; i++) {
-            GXPosition3f32_unk(this->mDrops[i].mPos.x, this->mDrops[i].mPos.y,
+            GXPosition3f32(this->mDrops[i].mPos.x, this->mDrops[i].mPos.y,
                                this->mDrops[i].mPos.z);
         }
     } else {
@@ -150,8 +134,8 @@ void Rain::fn_800B1C44(RenderManager* camera) {
             RainDrop_unk* drop = &this->mDrops[i];
             Vector3 pos(drop->mPos);
             Vector3 end = pos + this->mDirection * this->mLength;
-            GXPosition3f32_unk(pos.x, pos.y, pos.z);
-            GXPosition3f32_unk(end.x, end.y, end.z);
+            GXPosition3f32(pos.x, pos.y, pos.z);
+            GXPosition3f32(end.x, end.y, end.z);
         }
     }
 }

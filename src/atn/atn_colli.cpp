@@ -10,6 +10,7 @@
 #include "math/Vec.h"
 #include "atn/DrawHelper.h"
 #include "sdk/mtx.h"
+#include "sdk/gxvert.h"
 
 
 // inferred: collision manager (atn/ColliBaseFunc_unk.cpp): lists of the shapes
@@ -58,23 +59,6 @@ extern "C" int fn_8005AD74(atn::ColliResult_unk* r, int max, const atn::ColliCap
 extern "C" int fn_8005B05C(atn::ColliResult_unk* r, int max, const void* b, void* tree, unsigned int mask, int arg);
 
 // inferred: bounding sphere of a loaded collision object (LH_ColliObject)
-
-
-// inferred: write gather pipe of the GX FIFO (as in atn/LensFlare.cpp)
-union ColliWGPipe_unk {
-    float f;
-    unsigned int u;
-};
-#define GXWGFifo (*(volatile ColliWGPipe_unk*)0xCC008000)
-
-static inline void GXPosition3f32(float x, float y, float z) {
-    GXWGFifo.f = x;
-    GXWGFifo.f = y;
-    GXWGFifo.f = z;
-}
-static inline void GXColor1u32(unsigned int c) {
-    GXWGFifo.u = c;
-}
 
 namespace atn {
 

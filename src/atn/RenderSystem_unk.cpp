@@ -17,6 +17,7 @@
 #include "sdk/os.h"
 #include "sdk/sc.h"
 #include "sdk/vi.h"
+#include "sdk/gxvert.h"
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 #include "atn/Sphere.h"
@@ -836,29 +837,6 @@ inline unsigned int ColorToARGB_unk(const atn::Color& c) {
     unsigned int b = ColorChannel_unk(c.b);
     unsigned int a = ColorChannel_unk(c.a);
     return b | ((g << 8) | ((a << 24) | (r << 16)));
-}
-
-// inferred: write gather pipe of the GX FIFO (as in atn/DrawHelper.cpp)
-union RenderWGPipe_unk {
-    float f;
-    unsigned char u8;
-};
-#define GXWGFifo (*(volatile RenderWGPipe_unk*)0xCC008000)
-
-static inline void GXPosition3f32(float x, float y, float z) {
-    GXWGFifo.f = x;
-    GXWGFifo.f = y;
-    GXWGFifo.f = z;
-}
-static inline void GXColor4u8(unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
-    GXWGFifo.u8 = r;
-    GXWGFifo.u8 = g;
-    GXWGFifo.u8 = b;
-    GXWGFifo.u8 = a;
-}
-static inline void GXTexCoord2f32(float s, float t) {
-    GXWGFifo.f = s;
-    GXWGFifo.f = t;
 }
 
 // inferred: screen quad of width x height at (x, y) with a color in each corner (top left, top right,

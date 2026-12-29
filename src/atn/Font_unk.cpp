@@ -9,6 +9,7 @@
 #include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
 #include <math.h>
+#include "sdk/gxvert.h"
 
 // inferred: font manager (file name unknown). Loads the font textures and their glyph tables
 // ("gly" files) and the SJIS/unicode conversion table, measures and draws text.
@@ -258,31 +259,6 @@ static inline float Kerning_unk() {
 }
 
 // inferred: text drawing with GX (0x1798 bytes)
-
-union FontWGPipe_unk {
-    float f;
-    unsigned int u;
-};
-#define FONT_GX_FIFO (*(volatile FontWGPipe_unk*)0xCC008000)
-
-// inferred: the GX vertex writes of the SDK (as in atn/DrawHelper.cpp): the arguments are read
-// right to left
-static inline void GXPosition2f32(float x, float y) {
-    FONT_GX_FIFO.f = x;
-    FONT_GX_FIFO.f = y;
-}
-static inline void GXPosition3f32(float x, float y, float z) {
-    FONT_GX_FIFO.f = x;
-    FONT_GX_FIFO.f = y;
-    FONT_GX_FIFO.f = z;
-}
-static inline void GXColor1u32(unsigned int c) {
-    FONT_GX_FIFO.u = c;
-}
-static inline void GXTexCoord2f32(float s, float t) {
-    FONT_GX_FIFO.f = s;
-    FONT_GX_FIFO.f = t;
-}
 
 namespace atn {
 struct GraphicsDevice_unk;

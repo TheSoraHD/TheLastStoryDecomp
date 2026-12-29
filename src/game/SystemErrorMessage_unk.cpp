@@ -21,6 +21,7 @@
 #include "game/GameTask.h"
 #include "game/HomeButtonMenu.h"
 #include "sdk/mtx.h"
+#include "sdk/gxvert.h"
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" int sprintf(char* buf, const char* format, ...);
@@ -60,23 +61,6 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" unsigned short OSGetFontEncode();
 extern "C" int OSInitFont(OSFontHeader* font);
 extern "C" const char* OSGetFontTexture(const char* string, void** image, int* x, int* y, int* width);
-// inferred: write gather pipe of the GX FIFO (as in atn/LensFlare.cpp)
-union SysWGPipe_unk {
-    unsigned char u8;
-    short s16;
-    unsigned short u16;
-};
-#define GXWGFifo (*(volatile SysWGPipe_unk*)0xCC008000)
-// inferred: GX vertex helpers of the SDK (inline)
-inline void GXPosition3s16_unk(short x, short y, short z) {
-    GXWGFifo.s16 = x;
-    GXWGFifo.s16 = y;
-    GXWGFifo.s16 = z;
-}
-inline void GXTexCoord2s16_unk(short s, short t) {
-    GXWGFifo.s16 = s;
-    GXWGFifo.s16 = t;
-}
 // inferred: messages per language (6) and error (31), four lines each (generated from the data of the DOL;
 // the literals are in .rodata in this order, the empty one in .sdata2)
 static const char* const sMessages[6][31][4] = {
@@ -682,14 +666,14 @@ void ErrorManager::fn_80364DB4(int x, int y, int s, int t) {
     short t0 = t;
     short t1 = t + ((OSFontHeader*)mFont.get())->cellHeight;
     GXBegin(0x80, 0, 4);
-    GXPosition3s16_unk(x0, y0, 0);
-    GXTexCoord2s16_unk(s0, t0);
-    GXPosition3s16_unk(x1, y0, 0);
-    GXTexCoord2s16_unk(s1, t0);
-    GXPosition3s16_unk(x1, y1, 0);
-    GXTexCoord2s16_unk(s1, t1);
-    GXPosition3s16_unk(x0, y1, 0);
-    GXTexCoord2s16_unk(s0, t1);
+    GXPosition3s16(x0, y0, 0);
+    GXTexCoord2s16(s0, t0);
+    GXPosition3s16(x1, y0, 0);
+    GXTexCoord2s16(s1, t0);
+    GXPosition3s16(x1, y1, 0);
+    GXTexCoord2s16(s1, t1);
+    GXPosition3s16(x0, y1, 0);
+    GXTexCoord2s16(s0, t1);
 }
 
 void ErrorManager::fn_80364E7C(int message) {
