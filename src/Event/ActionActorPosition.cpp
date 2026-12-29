@@ -18,18 +18,11 @@
 #include "atn/FileList.h"
 #include <stdlib.h>
 #include "Event/ActionHelpers_unk.h"
+#include "math/RotationMtx_unk.h"
 
 // Actor actions of the events: processors with vf08 (per frame) and vf0C (phase), as in
 // Event/ActionCameraMode. Class names from the RTTI; vtables in the order Material, Wind, Setting,
 // Node, Heading, Pose, Eyes, Facial, Motion, Position.
-
-namespace atn {
-
-
-} // namespace atn
-
-// inferred: model of an actor (0 if none); not the same as Actor::fn_80012A1C
-// inferred: starts a wind on the model (direction, frames, two strengths)
 
 namespace Event {
 
@@ -180,19 +173,6 @@ static inline void SetNodePos_unk(atn::Vector3& a, atn::Vector3& b, MtxPtr mtxA,
     b.Set_unk(mtxB[0][3], mtxB[1][3], mtxB[2][3]);
 }
 
-// inferred: copy of a position. Name invented.
-static inline void SetPos_unk(atn::Vector3& dst, const atn::Vector3& src) { dst = src; }
-
-// inferred: same search as Sequence::FindActor_unk, indexing the list each time. Name invented.
-static inline Actor* FindActorAt_unk(EventManager_unk* manager, int id) {
-    for (int i = 0; i < (int)manager->m164.size(); i++) {
-        if (id == manager->m164[i].m14) {
-            return &manager->m164[i];
-        }
-    }
-    return 0;
-}
-
 // inferred: step of `cur` towards `goal` in `frames` frames (name invented)
 static inline atn::Vector3 Approach_unk(const atn::Vector3& cur, const atn::Vector3& goal, float frames) {
     return (goal - cur) * (1.0f / frames) + cur;
@@ -226,22 +206,6 @@ inline atn::Matrix3x4 MakeRotYXZ_unk(const atn::Vector3& rot) {
     }
     if (0.0f != rot.z) {
         atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
-    }
-    return m;
-}
-
-// inferred: rotation matrix from angles, applied in the order z, y, x (ActionActorHeading::vf08)
-inline atn::Matrix3x4 MakeRotZYX_unk(const atn::Vector3& rot) {
-    atn::Matrix3x4 m;
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
-    }
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
     }
     return m;
 }
@@ -563,7 +527,6 @@ inline void Actor::SetPath_unk(Path* path) {
 // inferred: frames that the action takes to reach its goal. Name invented.
 static inline int GetLength_unk(const Action* arg) { return arg->m18; }
 
-// logica comparada con audit/semev.py 2026-12-23
 int ActionActorPosition::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
@@ -672,7 +635,6 @@ int ActionActorPosition::vf08(Action* arg) {
 }
 
 
-// inferred: free motion slot of the actor for `arg` (-1 if none)
 // inferred: looks up the actor `id` (result by reference); name invented
 static inline void FindActor_unk(Actor*& out, EventManager_unk* manager, int id) {
     for (int i = 0; i < (int)manager->m164.size(); i++) {
@@ -684,6 +646,7 @@ static inline void FindActor_unk(Actor*& out, EventManager_unk* manager, int id)
     }
     out = 0;
 }
+// inferred: free motion slot of the actor for `arg` (-1 if none)
 inline int AddMotionAction_unk(Actor* actor, Action* arg) {
     for (int i = 0; i < 3; i++) {
         if (actor->mB8[i] == 0) {
@@ -846,7 +809,6 @@ static inline atn::Vector3 ScaledVec_unk(const atn::Vector3& v, float k) { retur
 // inferred: translation of a node matrix by value (name invented)
 static inline atn::Vector3 NodeTrans_unk(MtxPtr m) { return atn::Vector3(m[0][3], m[1][3], m[2][3]); }
 
-// logica comparada con audit/semev.py 2026-12-23
 void ActionActorEyes::fn_80554088(Action* arg, int length, atn::Vector3* v, int mode, float left, float now) {
     Section* section = arg->fn_805381A0();
     EventManager_unk* manager = arg->fn_805381C8();
@@ -1013,7 +975,6 @@ static inline float PointDistance_unk(const atn::Vector3& a, const atn::Vector3&
 static inline void AddAhead_unk(atn::Vector3& pos, const atn::Vector3& dir) { pos += dir * 10.0f; }
 static inline void MoveAhead_unk(atn::Vector3& pos, const Actor* actor) { AddAhead_unk(pos, actor->fn_800112E0()); }
 
-// logica comparada con audit/semev.py 2026-12-23
 // inferred: eyes of an actor; phase 0 sets the point they look at (at the height of the right eye above the
 // reference node, in front of the actor) unless parameter 9 is set, phases 2 and 3 end the eye movement
 int ActionActorEyes::vf0C(Action* arg, int phase) {
@@ -1051,7 +1012,7 @@ int ActionActorEyes::vf0C(Action* arg, int phase) {
                     head.z = ref[2][3];
                     head.y = ref[1][3] + height;
                     PointDistance_unk(head, pos);
-                    SetPos_unk(pos, head);
+                    StoreVec_unk(pos, head);
                 }
             }
             MoveAhead_unk(pos, actor);
@@ -1136,7 +1097,7 @@ int ActionActorPose::vf0C(Action* arg, int phase) {
     if (phase == 0) {
         Section* section = arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
-        Actor* actor = FindActorAt_unk(manager, section->m10);
+        Actor* actor = FindInList_unk(manager, section->m10);
         PoseData* pose = FindPose_unk(manager, arg->GetParam_unk(0)->m04.i);
         atn::Model* model = actor->fn_8001296C();
         if (model != 0) {
@@ -1161,7 +1122,6 @@ int ActionActorPose::vf0C(Action* arg, int phase) {
 // inferred: turns the head of the actor: towards the angles of the parameters 5-7 (from the neck), or
 // towards the node of the target actor moved by the parameters 2-4; eases from the last goal (actor->mDC /
 // actor->mE8) along the curve of the actor during the fade in, and stops for the fade out
-// logica comparada con audit/semev.py 2026-12-23
 int ActionActorHeading::vf08(Action* arg) {
     float now = arg->fn_805381C8()->m198;
     if (!(now >= 1.0f)) {
@@ -1203,7 +1163,7 @@ int ActionActorHeading::vf08(Action* arg) {
     if (angles.LengthSq_unk() != 0.0f) {
         if (t == 1.0f) {
             atn::Vector3 front = actor->fn_800112E0();
-            atn::Matrix3x4 m = MakeRotZYX_unk(angles);
+            atn::Matrix3x4 m = fn_800109E0(angles);
             PSMTXMultVec(m.m, &front, &front);
             base += front * 10.0f;
             actor->mE8 = base;
@@ -1278,7 +1238,7 @@ int ActionActorHeading::vf0C(Action* arg, int phase) {
                 head.z = ref[2][3];
                 head.y = ref[1][3] + height;
                 if ((head - pos).Length_unk() <= height) {
-                    SetPos_unk(pos, head);
+                    StoreVec_unk(pos, head);
                 }
             }
         }
@@ -1323,7 +1283,6 @@ int ActionActorHeading::vf0C(Action* arg, int phase) {
 // rotation from the parameter 4 in degrees): during the fade in the node eases along the curve of the actor
 // from the offsets saved for the node (m118 positions, m124 rotations) and, once there, the offsets are
 // accumulated into them; during the fade out it goes back to zero
-// logica comparada con audit/semev.py 2026-12-23
 int ActionActorNode::vf08(Action* arg) {
     float now = arg->fn_805381C8()->m198;
     Section* section = arg->fn_805381A0();
@@ -1366,7 +1325,7 @@ int ActionActorNode::vf08(Action* arg) {
     if (now <= (float)(start + fadeIn) && fadeIn >= 1) {
         float cur = arg->fn_805381C8()->m198;
         float last = (float)(int)((unsigned int)start + fadeIn);
-        float min = StepOf_unk(EvMgr_unk());
+        float min = lbl_8087F540->mB4;
         float left = last - cur;
         if (left < min) {
             left = 0.0f;
@@ -1787,8 +1746,7 @@ int ActionActorSetting::vf0C(Action* arg, int phase) {
 
 // inferred: float value of a parameter, read into a local. Name invented.
 static inline float ParamF_unk(const ActionParam_unk* param) {
-    float value = param->m04.f;
-    return value;
+    return param->m04.f;
 }
 
 // codegen: float maximum, minimum and clamp by value (Clamp_unk gives other registers). Names invented.
@@ -1890,7 +1848,7 @@ int ActionActorMaterial::vf08(Action* arg) {
     int length;
     int fadeIn;
     int fadeOut;
-    Actor* actor = FindActorAt_unk(manager, section->m10);
+    Actor* actor = manager->GetActors_unk()->Find_unk(section->m10);
     GetTimes_unk(arg, start, length, fadeIn, fadeOut);
     atn::Model* model = actor->fn_8001296C();
     atn::Model::Res_unk* res = model->GetRes_unk();
