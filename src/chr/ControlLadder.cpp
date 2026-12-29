@@ -354,10 +354,7 @@ int ControlAlleyWay::vf0C() {
 ControlClimbDeck::ControlClimbDeck(Chara_unk* chara, const atn::Vector3& rot) : ControlBase(chara), m08(0) {
     chara->m560 = 0x6C;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x59, 1.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    BlendMotionB_unk(*m, 0x59, 1.0f, 0, 0);
     m->mTracks[0].m08 = 30.0f;
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 mtx;

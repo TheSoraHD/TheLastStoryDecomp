@@ -427,10 +427,7 @@ ControlThrustForKraken::ControlThrustForKraken(Chara_unk* chara, int kraken, con
     mDir = dir;
     mDir2 = dir;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x20D, 1.0f, 0, 1, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    BlendMotionB_unk(*m, 0x20D, 1.0f, 0, 1);
     m->mTracks[0].m08 = 23.0f;
     if (lbl_8087F498 != 0) {
         lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
@@ -488,10 +485,7 @@ ControlThrustForQuarkStand::ControlThrustForQuarkStand(Chara_unk* chara, Chara_u
     chara->SetControlId_unk(0x89);
     Motion_unk* m = &mChara->mMotion;
     int motion = mKind == 2 ? kThrustMotion216_unk : kThrustMotion215_unk;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, motion, 1.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    BlendMotionB_unk(*m, motion, 1.0f, 0, 0);
     mStart = mChara->mPos;
     mTarget = quark->mPos;
     if (mKind == 2) {
@@ -579,10 +573,7 @@ ControlThrustForGhoul::ControlThrustForGhoul(Chara_unk* chara, Chara_unk* other,
     mStart = mChara->mPos;
     mTarget = mOther->mPos;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x20A, 1.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    BlendMotionB_unk(*m, 0x20A, 1.0f, 0, 0);
     atn::Vector3 dir(mTarget.x - mStart.x, 0.0f, mTarget.z - mStart.z);
     mChara->mRot = dir.ToRotationZ_unk();
     m10 = mStart;
@@ -1408,10 +1399,7 @@ ControlThreadDead::ControlThreadDead(Chara_unk* chara, int a) : ControlBase(char
     chara->SetControlId_unk(0x76);
     mChara->mColli.mFlags &= ~1;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x226, 1.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    BlendMotionB_unk(*m, 0x226, 1.0f, 0, 0);
     if (lbl_8087F498 != 0) {
         lbl_8087F498->fn_803EA77C(chara, 0xA, 0x1E, 1.0f, 10.0f);
     }
@@ -1771,10 +1759,7 @@ int ControlStickZanGurgCliff::vf0C() {
     Motion_unk* m = &mChara->mMotion;
     float frame = Frame_unk(m);
     if (atn::Abs_unk(frame - 45.0f) < 1.1920929e-7f) {
-        m->m34C = 1;
-        m->mTracks[0].m20 = 1.0f;
-        m->fn_80097C08(0, 0x22D, 1.0f, 0, 0, 1, 0.1f);
-        m->mTracks[0].m0C = 1.0f;
+        BlendMotionB_unk(*m, 0x22D, 1.0f, 0, 0);
         m->mTracks[0].m08 = 45.0f;
     }
     if (frame < 45.0f) {

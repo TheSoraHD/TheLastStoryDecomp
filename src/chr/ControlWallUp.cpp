@@ -211,10 +211,7 @@ ControlWallSlash::ControlWallSlash(Chara_unk* chara, const atn::Vector3& target,
     if (land != 0) {
         m38 = *land;
     }
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x16C, 1.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    BlendMotionB_unk(*m, 0x16C, 1.0f, 0, 0);
     atn::Vector3 d(m14.x - m20.x, 0.0f, m14.z - m20.z);
     mChara->mRot = d.ToRotationZ_unk();
     m08 = m20;

@@ -19,10 +19,7 @@ ControlJumpAt::ControlJumpAt(Chara_unk* chara, const atn::Vector3& start, Chara_
     chara->m560 = 0x7B;
     mChara->mColli.mFlags &= ~1;
     Motion_unk* motion = &mChara->mMotion;
-    motion->m34C = 1;
-    motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x146, 1.0f, 0, 0, 1, 0.1f);
-    motion->mTracks[0].m0C = 1.0f;
+    BlendMotionB_unk(*motion, 0x146, 1.0f, 0, 0);
     mChara->mPos = start;
 }
 
