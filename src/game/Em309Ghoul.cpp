@@ -31,7 +31,6 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
-#include "game/VecHelpers_unk.h"
 #include <math.h>
 #include "game/FieldHelpers_unk.h"
 #include "game/StartMotion_unk.h"

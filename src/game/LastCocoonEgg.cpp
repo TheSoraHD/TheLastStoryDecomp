@@ -29,7 +29,6 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
-#include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/MatColor_unk.h"
 #include <math.h>

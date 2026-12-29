@@ -26,7 +26,6 @@
 #include "atn/Util_unk.h"
 #include "game/PlayerManager.h"
 #include "game/SkillEffectManager.h"
-#include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/PlayerList_unk.h"
 #include "atn/D2A_TaskApi_unk.h"

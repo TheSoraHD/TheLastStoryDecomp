@@ -3,6 +3,7 @@
 
 #include "atn/GXDecl.h"
 #include "math/Vec.h"
+#include "math/VecOps_unk.h"
 #include "sdk/mtx.h"
 #include <math.h>
 
@@ -58,29 +59,15 @@ static inline GXColor MakeGXColor_unk(unsigned char r, unsigned char g, unsigned
     return c;
 }
 
-// inferred: the opposite vector, its product by a number, and the dot and cross products of two vectors
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
+// inferred: product of a vector by a number, and dot product of two vectors
 static inline atn::Vector3 Scaled_unk(const atn::Vector3& v, float s) {
     return v * s;
 }
 static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECDotProduct(&a, &b);
 }
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
 
-// inferred: distance of two points, squared distance, and whether they are the same
-static inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return (a - b).Length_unk();
-}
-static inline float DistSq_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return (a - b).LengthSq_unk();
-}
+// inferred: the two points are the same
 static inline bool IsSame_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return a.x == b.x && a.y == b.y && a.z == b.z;
 }

@@ -29,7 +29,6 @@
 #include "game/GameUI.h"
 #include "game/CharaListeners_unk.h"
 #include <stdlib.h>
-#include "atn/EffectApi_unk.h"
 
 
 // inferred: the field task (lbl_8087F430)

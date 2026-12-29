@@ -32,7 +32,6 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
-#include "game/VecHelpers_unk.h"
 #include "game/ListClear_unk.h"
 #include <stdlib.h>
 

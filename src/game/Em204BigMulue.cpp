@@ -3,7 +3,6 @@
 #include "atn/EffectManager.h"
 #include "atn/ColliTest_unk.h"
 #include "atn/ColliManager_unk.h"
-#include "atn/ColliTest_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
@@ -25,7 +24,6 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
-#include "game/VecHelpers_unk.h"
 #include "std/stdio_unk.h"
 #include <stdlib.h>
 #include "game/CharaFlags_unk.h"

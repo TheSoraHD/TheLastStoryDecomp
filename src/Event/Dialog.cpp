@@ -33,7 +33,6 @@
 
 
 #include "atn/TextAnimation.h"
-#include "atn/Font_unk.h"
 
 // inferred: parameters of a text (fn_800DAB68)
 struct DialogText_unk {

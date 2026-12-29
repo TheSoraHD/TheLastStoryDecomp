@@ -20,7 +20,6 @@
 #include "atn/FileList.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
-#include "game/VecHelpers_unk.h"
 #include "game/SpiderHelpers_unk.h"
 #include "std/stdio_unk.h"
 #include <stdlib.h>

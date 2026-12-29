@@ -2,7 +2,6 @@
 #include "game/VecHelpers_unk.h"
 #include "atn/ColliTest_unk.h"
 #include "atn/SoundRef.h"
-#include "atn/ColliTest_unk.h"
 #include "db/BulletParam_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/Csv.h"
@@ -18,7 +17,6 @@
 #include "atn/Util_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
-#include "game/VecHelpers_unk.h"
 #include "game/SpiderHelpers_unk.h"
 #include <stdlib.h>
 #include <math.h>

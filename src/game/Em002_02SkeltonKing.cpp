@@ -4,7 +4,6 @@
 #include "chr/ControlStickByQuark.h"
 #include "game/GameTask.h"
 #include "math/VecAssign_unk.h"
-#include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
 
 

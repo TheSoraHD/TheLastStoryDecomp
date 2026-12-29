@@ -14,7 +14,6 @@
 #include "atn/Util_unk.h"
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
-#include "game/VecHelpers_unk.h"
 #include "std/stdio_unk.h"
 #include <stdlib.h>
 #include "game/StartMotion_unk.h"

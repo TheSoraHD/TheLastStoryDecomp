@@ -4,6 +4,7 @@
 #include "atn/ColliBase.h"
 #include "math/SafeNormalize_unk.h"
 #include "math/Vec.h"
+#include "math/VecOps_unk.h"
 #include <math.h>
 
 // Small vector and matrix steps that the units of the enemies repeat (names invented). Static, so that the units that
@@ -14,11 +15,6 @@ static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-// inferred: the opposite vector
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
-
 // inferred: from `a` to `b` by `t`
 static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
     return (b - a) * t + a;
@@ -27,14 +23,6 @@ static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3&
 // inferred: squared length, distance and squared distance
 static inline float LengthSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
-}
-static inline float DistSq_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 d = a - b;
-    return PSVECSquareMag(&d);
-}
-static inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 d = a - b;
-    return PSVECMag(&d);
 }
 
 // inferred: segment and radius of a capsule
@@ -176,13 +164,6 @@ static inline void RotateVec_unk(atn::Vector3& v, char axis, float angle) {
     Mtx m;
     PSMTXRotRad(m, axis, angle);
     PSMTXMultVec(m, &v, &v);
-}
-
-// inferred: cross product of two vectors
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
 }
 
 // inferred: rotation matrix of the angles of `rot`, y, x and z

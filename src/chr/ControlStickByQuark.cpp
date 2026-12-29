@@ -37,7 +37,6 @@
 #include "atn/ColliManagerRef_unk.h"
 #include "game/InputOf_unk.h"
 #include "game/StartMotion_unk.h"
-#include "game/DamageCalc_unk.h"
 #include "sdk/cstdio_unk.h"
 #include "chr/ControlHelpers_unk.h"
 #include "game/Bullet.h"

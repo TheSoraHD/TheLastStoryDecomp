@@ -24,6 +24,5 @@ extern "C" int fn_8021AF98(int id);
 extern "C" HitInfo_unk* fn_8021AFF4(int id); // inferred: skill data of a skill growth entry
 struct HitInfo_unk;
 
-extern "C" HitInfo_unk* fn_8021AFF4(int id);
 
 #endif

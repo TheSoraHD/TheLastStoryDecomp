@@ -11,7 +11,6 @@
 #include "db/ItemParam_unk.h"
 #include "atn/LH_Motion.h"
 #include "atn/ColliManager_unk.h"
-#include "atn/ColliTest_unk.h"
 #include "atn/Font_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "game/PlayerManager.h"
@@ -10024,8 +10023,6 @@ int CharaTask::fn_80172EFC(atn::Vector3* pos, atn::Vector3* move) {
     return 0;
 }
 
-// inferred: position accessor (the original loads mPos.y again in the inlined fn_801591E8); name invented
-static inline const atn::Vector3& PosOf_unk(const CharaTask* c) { return c->mPos; }
 
 // inferred: climbs up a low wall in front (chr::ControlWallUp), or mounts it
 // (chr::ControlWallMountle) when the character is low

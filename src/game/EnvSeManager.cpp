@@ -1,7 +1,6 @@
 #include "game/EnvSeManager.h"
 #include "atn/ColliTest_unk.h"
 #include "atn/SoundRef.h"
-#include "atn/ColliTest_unk.h"
 #include "atn/AudioDevice.h"
 #include "game/GameTask.h"
 #include "atn/RenderManager.h"
@@ -19,7 +18,6 @@
 #include "atn/Se_unk.h"
 #include "db/MapEnvSeTable_unk.h"
 #include "game/SongManager.h"
-#include "atn/ColliTest_unk.h"
 
 // Everything below is inferred from EnvSeManager (0x8035DF48..0x80360C5C); names are invented.
 

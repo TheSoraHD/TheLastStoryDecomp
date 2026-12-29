@@ -6,7 +6,6 @@
 #include "db/CharaIdTable_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
-#include "atn/ColliTest_unk.h"
 #include "macros.h"
 #include "game/PlayerTask.h"
 #include "game/Em202ForestSpider.h"
@@ -34,7 +33,6 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
-#include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/ListClear_unk.h"
 #include "game/SpiderHelpers_unk.h"
@@ -57,7 +55,6 @@
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 // inferred: zero vector
 #include "math/Color4f_unk.h"
-#include "atn/Se_unk.h"
 // inferred: effect `efp` on the model (shared with gmk/FlamingArrow, Em315Coffin and the Quark enemies)
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
                             const atn::Vector3& rot, int a5, int a6, int a7, float scale);

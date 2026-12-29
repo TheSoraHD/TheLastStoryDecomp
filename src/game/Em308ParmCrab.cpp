@@ -24,7 +24,6 @@
 #include "atn/EffectApi_unk.h"
 #include "game/SkillEffectManager.h"
 #include "game/PlayEffect_unk.h"
-#include "game/VecHelpers_unk.h"
 #include "game/CrabHelpers_unk.h"
 #include "game/DamageCalc_unk.h"
 #include <stdlib.h>

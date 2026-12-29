@@ -18,7 +18,6 @@
 #include "atn/Util_unk.h"
 #include "atn/SoundRef.h"
 #include "game/PlayerManager.h"
-#include "game/VecHelpers_unk.h"
 #include "std/stdio_unk.h"
 #include <stdlib.h>
 #include "game/EnemySteps_unk.h"

@@ -4,7 +4,6 @@
 #include "atn/ColliTest_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
-#include "atn/ColliTest_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/Em316LaserSphere.h"
 #include "atn/Csv.h"
@@ -35,7 +34,6 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
-#include "game/VecHelpers_unk.h"
 #include "game/CharaFlags_unk.h"
 
 namespace std {

@@ -7,7 +7,6 @@
 
 
 #include "math/Color4f_unk.h"
-#include "game/VecHelpers_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/EnemySteps_unk.h"

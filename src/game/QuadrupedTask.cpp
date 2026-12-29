@@ -30,7 +30,6 @@
 
 // inferred: node pose (as in game/Em403WarLion.cpp)
 #include "atn/MotionBuffer.h"
-#include "game/VecHelpers_unk.h"
 #include "game/BeastHelpers_unk.h"
 #include <stdlib.h>
 #include <math.h>

@@ -14,7 +14,6 @@
 
 #include "math/Color4f_unk.h"
 #include "game/PlayerManager.h"
-#include "atn/EffectApi_unk.h"
 
 
 // inferred: plays an effect on a model (name invented)

@@ -23,7 +23,6 @@
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
 #include "game/PlayerManager.h"
-#include "game/VecHelpers_unk.h"
 #include "game/BeastHelpers_unk.h"
 #include "game/MatColor_unk.h"
 #include <stdlib.h>

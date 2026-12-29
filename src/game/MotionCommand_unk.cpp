@@ -23,7 +23,6 @@
 
 
 #include "math/Color4f_unk.h"
-#include "atn/EffectApi_unk.h"
 #include "db/HairBackControl_unk.h"
 
 inline float atn::RenderConfig::GetFrameSpeed_unk() const {

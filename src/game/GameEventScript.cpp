@@ -46,7 +46,6 @@ inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
 
 #include "db/CharaIdTable_unk.h"
 #include "atn/ColliManager_unk.h"
-#include "atn/ColliTest_unk.h"
 #include "atn/SoundManager.h"
 #include "atn/Memory.h"
 #include "atn/DrawHelper.h"
