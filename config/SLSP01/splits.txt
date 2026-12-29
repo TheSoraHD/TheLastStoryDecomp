@@ -1155,6 +1155,7 @@ atn/D2A_Data.cpp:
 	.text       start:0x801EEE54 end:0x801EFB4C
 	.rodata     start:0x8073CDA8 end:0x8073CDB8
 	.data       start:0x80782A80 end:0x80782AA0
+	.sdata      start:0x8087DAD0 end:0x8087DAE8
 	.sdata2     start:0x80882C00 end:0x80882C10
 
 atn/D2A_Frame.cpp:

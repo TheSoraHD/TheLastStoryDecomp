@@ -46,6 +46,13 @@ void D2A_Data::fn_801EF15C(unsigned int textures, unsigned int messages, unsigne
     mPool.Init(size);
 }
 
+// inferred: function of this file removed by the linker (nothing calls it; name invented). Trace in the original: the
+// two "" of D2A_Buffer_unk<D2A_Track_unk>::Alloc are at 0x8087DAD0, just before the literals of fn_801EF15C and much
+// before the loader that calls Alloc (atn/D2Anime_unk); only a function that is not inline makes a unit emit them.
+void D2A_Data::AllocTracks_unk(unsigned int count) {
+    mTracks.Alloc(count);
+}
+
 D2A_Common* D2A_Data::fn_801EF36C(int type, unsigned short id) {
     D2A_Common* element = 0;
     switch (type) {
