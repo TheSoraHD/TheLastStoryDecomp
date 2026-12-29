@@ -102,7 +102,7 @@ void DialogHead::fn_802254B0(float top, float bottom) {
     fn_80095F10(&mMotion, &m1624);
     chr::CharaEquip_unk** p = m680;
     for (unsigned int i = 0; i < 8; i++, p++) {
-        chr::CharaEquip_unk* const& equip = *p;
+        chr::CharaEquip_unk* equip = *p;
         if (equip != 0 && equip->m000 < 4) {
             fn_80095F10(&equip->m024, &m1624);
         }
@@ -244,8 +244,6 @@ void DialogHead::vf14() {
     atn::RenderManager::instance_->AddRender(this, 0x10, 10.0f);
 }
 
-// codegen: the camera copied through an accessor and the equipment read through a `const&` alias
-// (scheduling of the copy and registers of the loop; casi100-20261211)
 // codegen: camera of a render view through an accessor (scheduling of the copy; as MiniMapTask::vf18)
 static inline const Camera_unk& CameraOf_unk(atn::RenderManager* view) {
     return view->mCamera;
