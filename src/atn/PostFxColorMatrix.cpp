@@ -108,11 +108,6 @@ static inline void SetRow_unk(Color4f_unk& c, const ColorVec4_unk& v, float a) {
     c.b = v.z;
     c.a = a;
 }
-static inline GXColor ToGXColorF_unk(const Color4f_unk& v) {
-    GXColor c = {(unsigned char)(255.0f * v.r), (unsigned char)(255.0f * v.g), (unsigned char)(255.0f * v.b),
-                 (unsigned char)(255.0f * v.a)};
-    return c;
-}
 
 // inferred: the 8-bit color back to floats, component by component
 static inline Color4f_unk FromGXColor_unk(const GXColor& b) {
@@ -146,7 +141,7 @@ static inline Color4f_unk MakeColor_unk(const Color4f_unk& c, float a) {
 
 // inferred: 8-bit color of a column
 static inline GXColor QuantizeColumn_unk(const Color4f_unk& c) {
-    return ToGXColorF_unk(MakeColor_unk(c, c.a));
+    return ToGXColor_unk(MakeColor_unk(c, c.a));
 }
 
 void PostFxColorMatrix::vf10(RenderManager* view) {
@@ -192,10 +187,10 @@ void PostFxColorMatrix::vf10(RenderManager* view) {
     }
     Color4f_unk bias = BiasColor_unk(mCurrent.mRows[3]);
     k[3] = bias;
-    GXSetTevKColor(0, ToGXColorF_unk(k[0]));
-    GXSetTevKColor(1, ToGXColorF_unk(k[1]));
-    GXSetTevKColor(2, ToGXColorF_unk(k[2]));
-    GXSetTevKColor(3, ToGXColorF_unk(k[3]));
+    GXSetTevKColor(0, ToGXColor_unk(k[0]));
+    GXSetTevKColor(1, ToGXColor_unk(k[1]));
+    GXSetTevKColor(2, ToGXColor_unk(k[2]));
+    GXSetTevKColor(3, ToGXColor_unk(k[3]));
     GXSetTevSwapModeTable(0, 0, 0, 0, 0);
     GXSetTevSwapModeTable(1, 1, 1, 1, 1);
     GXSetTevSwapModeTable(2, 2, 2, 2, 2);
