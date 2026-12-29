@@ -303,4 +303,10 @@ public:
 
 extern "C" atn::DrawHelper* lbl_8087EEB0; // inferred: DrawHelper singleton
 
+// codegen: accessor of the singleton (weak copy fn_800F7250 in other units; read through it the
+// pointer is reloaded in the registers of the original)
+static inline atn::DrawHelper* GetDrawHelper_unk() {
+    return lbl_8087EEB0;
+}
+
 #endif

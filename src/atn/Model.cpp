@@ -1309,7 +1309,6 @@ extern "C" void fn_800908FC(atn::Matrix3x4* out, const atn::Matrix3x4* a, const 
 }
 
 #include "atn/SkinWeight_unk.h"
-#include "atn/CameraVectorAssign_unk.h"
 
 // inferred: matrix scaled by a weight, through the constructor of 12 floats (the temporary is stored whole; name invented)
 inline atn::Matrix3x4 MulMtxScalar_unk(const atn::Matrix3x4& a, float w) {
@@ -1322,9 +1321,15 @@ inline atn::Matrix3x4 ScaleMtx_unk(const atn::Matrix3x4& a, float w) {
     return MulMtxScalar_unk(a, w);
 }
 
+// codegen: copies from the start of the object, as the copy constructor of Matrix3x4 (registers of the products
+// in fn_80090C58 and fn_800910D4; name invented)
+inline void CopyMtx_unk(atn::Matrix3x4& d, const atn::Matrix3x4& s) {
+    __MtxCopy(*(Mtx*)&d, *(const Mtx*)&s);
+}
+
 // inferred: name invented
 inline void AssignMtx_unk(atn::Matrix3x4& d, const atn::Matrix3x4& s) {
-    CopyMatrix_unk(d, s);
+    CopyMtx_unk(d, s);
 }
 
 // inferred: element-wise sum (name invented)
