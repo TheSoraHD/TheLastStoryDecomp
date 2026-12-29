@@ -21,13 +21,9 @@ static inline void Shake_unk(GameTask* task, int frame, float x, float y) {
 inline float SqrtF_unk(float x) {
     return (float)sqrt(x);
 }
-// inferred: random float in [0, 1] (name invented)
-static inline float Rand01_unk() {
-    return (float)(rand() % 1001) / 1000.0f;
-}
 // inferred: random float between min and max (name invented)
 static inline float RandRange_unk(float min, float max) {
-    return min + (max - min) * Rand01_unk();
+    return min + (max - min) * ((float)(rand() % 1001) / 1000.0f);
 }
 
 namespace gmk {

@@ -51,15 +51,10 @@ extern "C" int fn_8001A444(int index) {
     return 0;
 }
 
-// codegen: the team through a function: the loop reads lbl_8087EE64 again for the member (fn_8001A464)
-static inline TeamAI_unk* GetTeam_unk() {
-    return lbl_8087EE64;
-}
-
 // inferred: copies the members of the team to a list of 16
 extern "C" void fn_8001A464(CharaTask** list) {
     int i;
-    for (i = 0; i < GetTeam_unk()->GetNumMembers_unk() && i < 16; i++) {
+    for (i = 0; i < lbl_8087EE64->GetNumMembers_unk() && i < 16; i++) {
         list[i] = lbl_8087EE64->mMembers[i];
     }
     for (; i < 16; i++) {

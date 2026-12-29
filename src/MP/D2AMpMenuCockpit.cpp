@@ -43,11 +43,6 @@ struct MpChara_unk {
     atn::Model mModel; // 0xB0: inferred: model (its node matrices at 0xEC)
 };
 
-// inferred: information of the player `i` of the network manager (lbl_8087F628; name invented)
-inline atn::net::NetPlayerInfo_unk* GetInfo_unk(atn::net::Manager* mgr, int i) {
-    return &mgr->mPlayers[i];
-}
-
 
 
 namespace MP {
@@ -280,7 +275,7 @@ void D2AMpMenuCockpit::fn_804B5B10() {
     if (lbl_8087F610->mMode == 1) {
         for (int i = 0; i < (int)lbl_8087F610->mPlayers.size(); i++) {
             PPPlayer_unk* player = SessionRef_unk()->GetPlayer_unk(i);
-            atn::net::NetPlayerInfo_unk* info = GetInfo_unk(lbl_8087F628, i);
+            atn::net::NetPlayerInfo_unk* info = &lbl_8087F628->mPlayers[i];
             if (info != 0 && player != 0 && team == player->mFlags.m22) {
                 float (*mtx)[4] = ((MpChara_unk*)player->mRef.mChara)->mModel.GetNodeMtx_unk("neck");
                 atn::Vector3 pos = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() + atn::Vector3(0.0f, 3.0f, 0.0f)

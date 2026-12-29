@@ -101,11 +101,6 @@ inline atn::Model::Res_unk* atn::Model::fn_8000DD04() {
 }
 
 namespace Event {
-// inferred: largest of three values (std::max by reference)
-inline float MaxScale_unk(float a, const float& b) {
-    return (a > b) ? a : b;
-}
-
 // inferred: column of a matrix (inlined; name invented)
 inline atn::Vector3 MtxCol_unk(const atn::Matrix3x4& m, int i) {
     return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
@@ -119,7 +114,7 @@ static inline void SetModelMtx_unk(atn::Model* model, const atn::Matrix3x4& m) {
     float sx = MtxCol_unk(m, 0).Length_unk();
     atn::Vector3 scale(sx, sy, sz);
     // inferred: a max macro (the inner max is evaluated again for the result)
-    model->m54 = scale.x > MaxScale_unk(scale.y, scale.z) ? scale.x : MaxScale_unk(scale.y, scale.z);
+    model->m54 = MAX(scale.x, MAX(scale.y, scale.z));
 }
 
 
