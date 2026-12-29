@@ -1004,7 +1004,7 @@ void EnemyQuarkSecond::fn_8033D040() {
         GameTask* field = lbl_8087F430;
         if (now >= 49.0f) {
             m14B4++;
-            // codegen: local that nobody reads (its three stores are in the original)
+            // inferred: not read in the original either (it has its three stores)
             atn::Vector3 unused(0.0f, 0.0f, 90.0f);
             GameCamera* input = field->fn_80122550();
             input->mShake.mFrame = input->mShake.mFrame % 2;
@@ -1320,7 +1320,7 @@ void EnemyQuarkSecond::fn_8033EF90() {
     } else if (m14B4 == 3) {
         if (mMotion.mTracks[0].m08 >= 35.0f) {
             FixedArray_unk<CharaTask*, 4> targets;
-            // codegen: never read (the original keeps its four stores of 1.0f: 0x8033F1FC-0x8033F218)
+            // inferred: not read in the original either (it has its four stores of 1.0f: 0x8033F1FC-0x8033F218)
             Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
             CharaTask* target = m14B0;
             if (target->mFlag28) {

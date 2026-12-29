@@ -1184,7 +1184,7 @@ void Em206CocoonMp::fn_802BF5C0() {
     if (vel.y < -6.0f) {
         vel.y = -6.0f;
     }
-    // codegen: copy that nobody reads (as the one of fn_802BC4EC, which does): the original writes it at 0xD8 of the
+    // inferred: not read in the original either (fn_802BC4EC reads its own): it is written at 0xD8 of the
     // stack before fn_80176548 (0x802BFB3C, 0x802BFB44, 0x802BFB50)
     atn::Vector3 oldPos = pos;
     atn::ColliResult_unk result;

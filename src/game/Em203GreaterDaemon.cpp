@@ -698,14 +698,12 @@ void Em203GreaterDaemon::fn_8028AA38(const atn::Vector3* points, float t) {
     a.Normalize_unk();
     b.Normalize_unk();
     c.Normalize_unk();
-    // codegen: dead value (likely a removed debug term); it places 0.8f in .sdata2 after 0.0001f
-    float unused_unk = t * 0.8f;
     float ra = a.ToRotation_unk().y;
     float rb = b.ToRotation_unk().y;
     float rc = c.ToRotation_unk().y;
     float d1 = atn::WrapAngle_unk(rb - ra);
     float d2 = atn::WrapAngle_unk(rc - rb);
-    fn_800F8524(&d1, &d2, t);
+    float bank = fn_800F8524(&d1, &d2, t) * 0.8f; // inferred: not used here (Em310Gargoyle::fn_8030B74C turns with it)
     if (m58C == 7) {
         mRot.y = atn::WrapAngle_unk((m1978 - mPos).ToRotation_unk().y) - 1.5707964f;
     } else {
@@ -1162,7 +1160,7 @@ void Em203GreaterDaemon::fn_8028CFE0() {
         fn_80290AB4();
     }
     if (mMotion.mTracks[0].m08 <= 50.0f) {
-        // codegen: vector that nobody reads: the original has its three dead stores (0x8028D45C: 0.0f at
+        // inferred: not read in the original either: it has its three dead stores (0x8028D45C: 0.0f at
         // 0xB0, 0x8028D468: 0.0f at 0x14, 0x8028D46C: 400.0f / frames at 0x24 of the stack)
         atn::Vector3 step(0.0f, 0.0f, 400.0f / mMotion.fn_80097D7C(0));
         float turn = 0.06283186f;

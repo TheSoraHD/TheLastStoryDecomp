@@ -80,7 +80,7 @@ Em206EggMonster::Em206EggMonster(atn::Task* parent, void* data)
     mul2.g = 1.0f;
     mul2.b = 1.0f;
     mul2.a = 1.0f;
-    // codegen: fourth color of the group, that nobody reads (its four stores are in the original)
+    // inferred: fourth color of the group; not read in the original either (it has its four stores)
     Color4f_unk unused;
     unused.r = 0.0f;
     unused.g = 0.0f;

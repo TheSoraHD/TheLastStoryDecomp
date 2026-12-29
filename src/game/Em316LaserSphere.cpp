@@ -655,7 +655,7 @@ atn::Vector3 Em316LaserSphere::fn_80318648(CharaTask* chara) {
     return pos;
 }
 
-// codegen: turns towards "spine1" of the target. Nobody reads `zero`: the original keeps its three dead stores of 0.0f
+// inferred: turns towards "spine1" of the target. `zero` is not read in the original either: it has its three dead stores of 0.0f
 // (0x8031876C at 0x98, 0x8031877C at 0xC and 0x80318784 at 0x1C of the stack) and its frame of 0x150 bytes
 void Em316LaserSphere::fn_80318720() {
     CharaTask* target = m14B8;

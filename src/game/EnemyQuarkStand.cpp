@@ -913,7 +913,7 @@ void EnemyQuarkStand::fn_803494AC() {
         GameTask* field = lbl_8087F430;
         if (now >= 49.0f) {
             m14B4++;
-            // codegen: local that nobody reads (its three stores are in the original)
+            // inferred: not read in the original either (it has its three stores)
             atn::Vector3 unused(0.0f, 0.0f, 90.0f);
             field->mCamera.mShake.mFrame %= 2;
             field->mCamera.mShake.mLength = 10;
