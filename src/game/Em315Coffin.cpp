@@ -18,6 +18,7 @@
 #include "game/MatColor_unk.h"
 #include <stdlib.h>
 #include "game/EnemySteps_unk.h"
+#include "gmk/GimmickMath_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" CharaRes_unk* fn_80204E04(int type, int arg);
@@ -600,7 +601,6 @@ void Em315Coffin::vf108() {
     }
 }
 
-
 void Em315Coffin::fn_80315654() {
     m614.mRadius = m5B0;
     m614.mCenter = mPos + m5A4;
@@ -639,12 +639,6 @@ inline void CoffinEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     fn_800F7FA0()->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-// inferred: matrix helpers of the ray (names invented)
-inline atn::Matrix3x4 CoffinTrans_unk(const atn::Vector3& v) {
-    atn::Matrix3x4 m;
-    PSMTXTrans(m.m, v.x, v.y, v.z);
-    return m;
-}
 inline void CoffinMulRot_unk(atn::Matrix3x4* m, const atn::Vector3& rot) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 r;
@@ -679,7 +673,7 @@ void Em315Coffin::fn_80315964() {
     fn_80232B7C(this, 0);
     CoffinEffect_unk(&m1564, &mMotion);
     CoffinEffect_unk(&m157C, &mC58.mC4->mMotion);
-    m1588 = CoffinTrans_unk(from);
+    m1588 = TransMtx_unk(from);
     atn::Vector3 rot = dir.ToRotation_unk();
     CoffinMulRot_unk(&m1588, rot);
     CoffinScaleLen_unk(&m1588, len);

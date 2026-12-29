@@ -38,6 +38,7 @@
 #include "game/StartMotion_unk.h"
 #include "game/EnemySteps_unk.h"
 #include "game/ThreadMatrix_unk.h"
+#include "game/PlayerList_unk.h"
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 // inferred: name table of the field (lbl_8087F430 + 0x54F4) (as in game/CharaTask.cpp)
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
@@ -165,11 +166,6 @@ static inline void ScaleMul_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
 }
 static inline void ScaleBy_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
     ScaleMul_unk(m, s);
-}
-
-// inferred: first player of the list (name invented)
-static inline CharaTask* HeadPlayer_unk() {
-    return lbl_8087F8A0->mHead;
 }
 
 // inferred: state 3, throws the egg to the point `target` (names invented)
@@ -318,7 +314,7 @@ void Em206EggMonster::vf10() {
             turn = 1;
             break;
         case 11: {
-            if (TargetDist_unk(this) < 70.0f || m1584 == HeadPlayer_unk()) {
+            if (TargetDist_unk(this) < 70.0f || m1584 == Leader_unk()) {
                 m58C = 0;
                 if (m55C == 6 && m560 == 4) {
                     fn_8016E970(3);
@@ -890,7 +886,6 @@ void Em206EggMonster::fn_802C4480() {
     }
 }
 
-
 void Em206EggMonster::vfEC() {
     GameTask* field = lbl_8087F430;
     float frame = mMotion.mTracks[0].m08;
@@ -1164,7 +1159,6 @@ void Em206EggMonster::fn_802C6878(CharaTask* chara, atn::Vector3& pos) {
     }
 }
 
-
 // codegen: draws the two limits of the arena (debug) and tells whether the egg is between them: mPos
 // and the point (m14BC, m14C0) on different sides of the first line and on the same side of the second
 // codegen: noinline: the original calls it with bl
@@ -1190,7 +1184,6 @@ __declspec(noinline) int Em206EggMonster::fn_802C69BC() {
     }
     return 0;
 }
-
 
 // inferred: flight of the thrown egg (m14F4): it explodes after m14D8 frames, sticks to the character it
 // hits or stays where it falls on the ground

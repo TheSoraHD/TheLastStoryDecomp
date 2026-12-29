@@ -27,7 +27,6 @@
 #include "game/ListClear_unk.h"
 #include "game/SpiderHelpers_unk.h"
 
-
 // inferred: next character of the player lists (PlayerTask::mNext)
 #include "math/Color4f_unk.h"
 #include <stdlib.h>
@@ -36,6 +35,7 @@
 #include "game/EnemyCsv_unk.h"
 #include "game/ReadPlaces_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "game/CharaFlags_unk.h"
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 
@@ -590,9 +590,6 @@ void Em202Spider::fn_8027F504() {
 // inferred: nodes of the tips of the arms
 static const char* sArmNodes_unk[6] = {"leftbackarm2",  "leftmiddlearm2",  "leftfrontarm2",
                                        "rightbackarm2", "rightmiddlearm2", "rightfrontarm2"};
-
-// inferred: position of a character (name invented)
-static inline const atn::Vector3& PosOf_unk(const CharaTask* c) { return c->mPos; }
 
 void Em202Spider::fn_8027F69C() {
     int played = 0;

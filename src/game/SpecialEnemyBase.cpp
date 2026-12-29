@@ -74,6 +74,7 @@
 #include "db/CharaIdTable_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "gmk/GimmickMath_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 // inferred: the field task (lbl_8087F430): event flags (fn_80370A78/fn_80370AE4), global flags
@@ -313,10 +314,6 @@ static inline atn::Vector3 ToScreen_unk(const atn::Vector3& pos) {
     return r;
 }
 
-// inferred: name invented
-static inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return (a - b).Length_unk();
-}
 // inferred: aim of the crossbow at the enemy (same test as Em206EggMonster::fn_802C5F5C): marks it on the
 // HUD; 1 when the camera ray hits it
 int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
@@ -337,7 +334,7 @@ int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
         atn::VecAssign_unk(sphere.mCenter, ((const atn::Matrix3x4*)aim->mNode)->GetTrans_unk() + aim->mOffset);
         sphere.mRadius = aim->mRadius;
         atn::Sphere target = sphere;
-        float dist = Distance_unk(target.mCenter, field->mCamera.mCamera.mPos);
+        float dist = Dist_unk(target.mCenter, field->mCamera.mCamera.mPos);
         atn::Vector3 lo(-sphere.mRadius, -sphere.mRadius, 0.0f);
         atn::Vector3 hi(sphere.mRadius, sphere.mRadius, 0.0f);
         Mtx m;

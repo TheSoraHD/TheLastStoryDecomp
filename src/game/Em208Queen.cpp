@@ -33,6 +33,7 @@
 #include <math.h>
 #include "game/StartMotion_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "MP/D2AMpMenu_unk.h"
 
 // inferred: debug menu entries (as in game/Em101LittleZesya.cpp)
 // inferred: kind and value of a damage record (inline; name invented)
@@ -63,12 +64,6 @@ inline void Em208Queen::FaceTarget_unk() {
     mRot = d.ToRotationZ_unk();
 }
 
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
 // inferred: the shots of the cannons (bullets 2000 and 2009); name invented
 inline bool IsCannonShot_unk(HitMsg_unk* msg) {
     bool result = true;
@@ -253,8 +248,6 @@ void Em208Queen::vf10() {
     m14BC++;
 }
 
-// inferred: layout of a task, through its data (names invented)
-static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) { return &task->mData.m10; }
 void Em208Queen::vf14() {
     fn_80149A30();
     if (mC58.mC0 != 0) {
@@ -275,13 +268,13 @@ void Em208Queen::vf14() {
             atn::Vector3 pos = GetNodePos_unk(head);
             pos.y += 2.0f;
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
-            SetPaneValue_unk(&m1540->mData.m10, "base_point", 0, screen.x);
-            SetPaneValue_unk(&m1540->mData.m10, "base_point", 1, screen.y);
+            MP::SetPaneValue_unk(&m1540->mData.m10, "base_point", 0, screen.x);
+            MP::SetPaneValue_unk(&m1540->mData.m10, "base_point", 1, screen.y);
             const wchar_t* text = lbl_8087F1E4->Get_unk(0x2DB);
             if (text != 0) {
-                SetPaneText_unk(LayoutOf_unk(m1540), "string0001(1)", text);
-                SetPaneText_unk(LayoutOf_unk(m1540), "string0005(1)", text);
-                SetPaneText_unk(LayoutOf_unk(m1540), "string0006(1)", text);
+                MP::SetPaneText_unk(LayoutOf_unk(m1540), "string0001(1)", text);
+                MP::SetPaneText_unk(LayoutOf_unk(m1540), "string0005(1)", text);
+                MP::SetPaneText_unk(LayoutOf_unk(m1540), "string0006(1)", text);
             }
         } else if (!m1540->IsFlag_unk(4)) {
             m1540->mFlags |= 4;
@@ -356,7 +349,6 @@ void Em208Queen::vf54() {
         m624[1].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     }
 }
-
 
 void Em208Queen::vf20() {
     m614.mRadius = m5B0;

@@ -34,7 +34,8 @@
 #include "game/StartMotion_unk.h"
 #include "game/ShowMessage_unk.h"
 #include "game/EnemySteps_unk.h"
-
+#include "game/CocoonHelpers_unk.h"
+#include "game/HitUtil_unk.h"
 
 // codegen: [0,1] float channel to 0..255 (name invented; with `?:` the channels take the registers of
 // fn_80301DDC; by const float& the saved FPR of fn_80304B40 are those of the original)
@@ -218,19 +219,6 @@ inline void Em309Ghoul::StartAttack_unk() {
     ShowCharaMessage_unk(this, 0x143);
 }
 
-// inferred: rotation z, y, x from the angles `rot` into `*p` (as MakeRotZYX_unk of game/HitUtil_unk.h; name invented)
-static inline void MakeRot_unk(atn::Matrix3x4* p, const atn::Vector3& rot) {
-    p->SetIdentity();
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'z', rot.z);
-    }
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'x', rot.x);
-    }
-}
 // inferred: back to the idle state 0 (name invented)
 inline void Em309Ghoul::ResetState_unk() {
     m14F0 = 0;
@@ -533,7 +521,6 @@ void Em309Ghoul::vf44() {
         lbl_8087F048->fn_801092C8(6, this, 0, 0);
     }
 }
-
 
 void Em309Ghoul::vf20() {
     m614.mRadius = m5B0;
@@ -929,7 +916,6 @@ void Em309Ghoul::fn_80301200() {
     lbl_8087F430->fn_80370AE4(0xA3, 1);
 }
 
-
 #include "atn/Xsca_unk.h"
 
 // inferred: same at a world position (name invented)
@@ -939,12 +925,8 @@ inline void GhoulEffectAt_unk(atn::EffectManager* mgr, atn::EfpFile* efp, const 
     mgr->fn_8023A8B4(efp, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-static inline const Camera_unk& GameCam_unk(const GameTask* g) {
+static inline const Camera_unk& GhoulCam_unk(const GameTask* g) {
     return g->mCamera.m1F4;
-}
-
-static inline float Step_unk() {
-    return lbl_8087EFA8->m3A4;
 }
 
 // inferred: death: slow motion, effects and fall, then the event 0xD0; the camera follows the xsca curve
@@ -1020,7 +1002,7 @@ void Em309Ghoul::vfEC() {
         }
     }
     XsfCurveSet_unk* curve = ((Xsca_unk*)m1674[m1684].fn_804786F8())->fn_805BDCBC(0);
-    Camera_unk camera(GameCam_unk(lbl_8087F430));
+    Camera_unk camera(GhoulCam_unk(lbl_8087F430));
     atn::Vector3 eye;
     atn::Vector3 target;
     curve->fn_805BF410(m1688, &eye.x, 1, 2, 3);
@@ -1043,9 +1025,9 @@ void Em309Ghoul::vfEC() {
     } else {
         float f = mMotion.mTracks[0].m08;
         if (f > f) {
-            m1688 += Step_unk() * 0.5f;
+            m1688 += FrameTime_unk() * 0.5f;
         } else {
-            m1688 = m1688 + Step_unk();
+            m1688 = m1688 + FrameTime_unk();
         }
     }
     camera.mPos = eye;
@@ -1097,12 +1079,12 @@ void Em309Ghoul::fn_80301DDC() {
             atn::Matrix3x4 mb;
             Mtx rb;
             atn::Vector3 a(0.0f, 0.0f, m16AC);
-            MakeRot_unk(&ma, mRot);
+            MakeRotZYX_unk(&ma, mRot);
             PSMTXMultVec(ma.m, &a, &a);
             PSMTXRotRad(ra, 'y', 0.017453292f * (-m16A4 / 2.0f));
             PSMTXMultVec(ra, &a, &a);
             atn::Vector3 b(0.0f, 0.0f, m16AC);
-            MakeRot_unk(&mb, mRot);
+            MakeRotZYX_unk(&mb, mRot);
             PSMTXMultVec(mb.m, &b, &b);
             PSMTXRotRad(rb, 'y', 0.017453292f * (m16A4 / 2.0f));
             PSMTXMultVec(rb, &b, &b);
@@ -1130,7 +1112,7 @@ void Em309Ghoul::fn_803026F0() {
     } else if (m14F0 == 1) {
         atn::Matrix3x4 m;
         atn::Vector3 dir(0.0f, 0.0f, 5.0f);
-        MakeRot_unk(&m, mRot);
+        MakeRotZYX_unk(&m, mRot);
         PSMTXMultVec(m.m, &dir, &dir);
         if ((float)m14F4 > 30.0f) {
             m14F4 = 0;
@@ -1688,15 +1670,15 @@ void Em309Ghoul::fn_80304FC0() {
     atn::Vector3 d0(0.0f, 0.0f, 10.0f);
     atn::Vector3 d1(0.0f, 0.0f, 10.0f);
     atn::Vector3 d2(0.0f, 0.0f, 10.0f);
-    MakeRot_unk(&m0, mRot);
+    MakeRotZYX_unk(&m0, mRot);
     PSMTXMultVec(m0.m, &d0, &d0);
     atn::Vector3 rot1(mRot);
     rot1.y += 0.1308997f;
-    MakeRot_unk(&m1, rot1);
+    MakeRotZYX_unk(&m1, rot1);
     PSMTXMultVec(m1.m, &d1, &d1);
     atn::Vector3 rot2(mRot);
     rot2.y += -0.1308997f;
-    MakeRot_unk(&m2, rot2);
+    MakeRotZYX_unk(&m2, rot2);
     PSMTXMultVec(m2.m, &d2, &d2);
     // inferred: d1 and d2 are scaled from d0 (the rotated d1/d2 are lost; as in the original)
     atn::VecAssign_unk(d0, d0 * (float)m15BC);

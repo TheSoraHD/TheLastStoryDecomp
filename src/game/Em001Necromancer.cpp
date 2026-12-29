@@ -40,6 +40,7 @@
 #include "game/EnemyCsv_unk.h"
 #include "game/EnemySteps_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "MP/D2AMpMenu_unk.h"
 
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" GameTask* fn_80121F00();
@@ -70,12 +71,6 @@ extern "C" inline void fn_80244CBC(atn::D2A_Task* task, int repeat) {
 // inferred: names invented
 static inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed) {
     StartMotion_unk(*model, motion, loop, 0, 1.0f, speed);
-}
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: death sequence (names invented)
 inline void Die_unk(Em001Necromancer* necro) {
@@ -371,9 +366,6 @@ void Em001Necromancer::vf10() {
 }
 
 // codegen: layout of a task (name invented; register order of vf14)
-static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return &task->mData.m10;
-}
 void Em001Necromancer::vf14() {
     fn_80149A30();
     if (m15BC->IsFlag_unk(4)) {
@@ -390,13 +382,13 @@ void Em001Necromancer::vf14() {
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
         if (0.0f <= screen.z && screen.z <= 1.0f) {
             m15BC->mFlags &= ~4;
-            SetPaneValue_unk(&m15BC->mData.m10, "base_point", 0, screen.x);
-            SetPaneValue_unk(&m15BC->mData.m10, "base_point", 1, screen.y);
+            MP::SetPaneValue_unk(&m15BC->mData.m10, "base_point", 0, screen.x);
+            MP::SetPaneValue_unk(&m15BC->mData.m10, "base_point", 1, screen.y);
             const wchar_t* text = lbl_8087F1E4->Get_unk(0x2D9);
             if (text != 0) {
-                SetPaneText_unk(LayoutOf_unk(m15BC), "string0001(1)", text);
-                SetPaneText_unk(LayoutOf_unk(m15BC), "string0005(1)", text);
-                SetPaneText_unk(LayoutOf_unk(m15BC), "string0006(1)", text);
+                MP::SetPaneText_unk(LayoutOf_unk(m15BC), "string0001(1)", text);
+                MP::SetPaneText_unk(LayoutOf_unk(m15BC), "string0005(1)", text);
+                MP::SetPaneText_unk(LayoutOf_unk(m15BC), "string0006(1)", text);
             }
         }
     }

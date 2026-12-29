@@ -36,6 +36,8 @@
 #include "game/DaemonHelpers_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "gmk/GimmickMath_unk.h"
+#include "game/CharaFlags_unk.h"
 
 // inferred: starts a rumble (weak copy 0x8028CFB8, also called by Em309Ghoul and EnemyQuarkSecond)
 // codegen: the empty asserts (release build) only count for the inline budget: with them fn_8028CB38 goes over
@@ -287,7 +289,6 @@ int Em203GreaterDaemon::vf0C() {
     }
     return 0;
 }
-
 
 // inferred: hit point ratio (name invented)
 inline float Em203GreaterDaemon::HpRate_unk() {
@@ -1610,11 +1611,6 @@ void Em203GreaterDaemon::fn_8029055C() {
     lbl_8087F3C0->fn_8023A8B4(&m1574, 0, 0, mPos, mRot, color, -1, -1, 1, 1.0f);
 }
 
-// inferred: position of a character (name invented)
-static inline const atn::Vector3& PosOf_unk(const CharaTask* chara) {
-    return chara->mPos;
-}
-
 // inferred: aims the breath: rotation from the head (10 units forward) to the target (m1534/m1538)
 void Em203GreaterDaemon::fn_80290674() {
     atn::Vector3 from;
@@ -1762,11 +1758,6 @@ static inline void MulScaleV_unk(atn::Matrix3x4& m, const atn::Vector3& scale) {
 static inline void MulScale_unk(atn::Matrix3x4& m, float x, float y, float z) {
     MulScaleV_unk(m, atn::Vector3(x, y, z));
 }
-static inline void SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
-    m.m[0][3] = v.x;
-    m.m[1][3] = v.y;
-    m.m[2][3] = v.z;
-}
 
 // inferred: sets the hate line `index` from the spine of the daemon to the head of `chara` (kind:
 // nonzero for the red line) and starts its effects
@@ -1779,12 +1770,12 @@ void Em203GreaterDaemon::fn_802915F4(CharaTask* chara, int index, int kind) {
     m1674[index].m00 *= 30.0f;
     m1674[index].m0C.SetIdentity();
     MulRotZYX_unk(m1674[index].m0C, m1674[index].m00.ToRotation_unk());
-    SetTrans_unk(m1674[index].m0C, target);
+    __SetTrans_unk(m1674[index].m0C, target);
     atn::Vector3 dir = target - head;
     atn::Vector3 rot = dir.ToRotationZ_unk();
     float len = dir.Length_unk();
     m1674[index].m3C.SetIdentity();
-    SetTrans_unk(m1674[index].m3C, head);
+    __SetTrans_unk(m1674[index].m3C, head);
     MulRotZYX_unk(m1674[index].m3C, rot);
     MulScale_unk(m1674[index].m3C, 1.0f, 1.0f, len);
     fn_80232B7C(m1674, 0);
@@ -1831,9 +1822,9 @@ void Em203GreaterDaemon::fn_802921F8() {
         float len = dir.Length_unk() / 50.0f;
         m1674[i].m0C.SetIdentity();
         MulRotZYX_unk(m1674[i].m0C, m1674[i].m00.ToRotation_unk());
-        SetTrans_unk(m1674[i].m0C, target);
+        __SetTrans_unk(m1674[i].m0C, target);
         m1674[i].m3C.SetIdentity();
-        SetTrans_unk(m1674[i].m3C, head);
+        __SetTrans_unk(m1674[i].m3C, head);
         MulRotZYX_unk(m1674[i].m3C, rot);
         MulScale_unk(m1674[i].m3C, 3.0f, 3.0f, len);
         if (vfE4()) {

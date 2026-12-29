@@ -52,6 +52,8 @@
 
 // inferred: field (lbl_8087F430): camera taken by the boss (m8A0/m4D8/m97C, as in game/EnemyTrista.cpp)
 #include "game/GameCameraSetMode_unk.h"
+#include "game/DaemonHelpers_unk.h"
+#include "game/CharaFlags_unk.h"
 extern "C" GameTask* fn_80121F00(); // inferred: field accessor
 BattleTask* fn_8013A194(); // inferred: bullet manager (returns lbl_8087F048)
 extern "C" atn::EffFile* fn_800EFD04(int id); // inferred: effect resources of a bullet
@@ -682,7 +684,6 @@ void EnemyQuarkStand::vf50() {
     mFlagB29 = 1;
 }
 
-
 // inferred: updates the damage spheres of vf50
 void EnemyQuarkStand::vf54() {
     if (m624.size() == 0) {
@@ -736,7 +737,6 @@ void EnemyQuarkStand::fn_80348568() {
         m14C0++;
     }
 }
-
 
 // inferred: range of the laser (lbl_8087DC80/84) and lerp ends passed by address to fn_800F8524
 // (lbl_8087DC88/8C); names invented
@@ -1039,11 +1039,6 @@ void EnemyQuarkStand::fn_8034A644() {
             fn_8034F41C();
         }
     }
-}
-
-// inferred: current frame of the first motion track (name invented)
-static inline float FrameOf_unk(const atn::Model& model) {
-    return model.mTracks[0].m08;
 }
 
 // inferred: the tackle hit with the battle manager read after the other arguments (name invented)
@@ -1415,10 +1410,6 @@ void EnemyQuarkStand::fn_8034DA0C() {
     }
 }
 
-// inferred: camera of the game task (as GameCam_unk of game/Em309Ghoul.cpp; name invented)
-static inline const Camera_unk& GameCam_unk(const GameTask* task) {
-    return task->mCamera.mCamera;
-}
 // codegen: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
 // invented)
 static inline void QuarkTurn_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
@@ -1939,7 +1930,6 @@ void EnemyQuarkStand::fn_80351AB8(CharaTask* chara, int kind) {
     }
 }
 
-
 // inferred: state 16 (down): the sword can be grabbed (m14BC = 1), sets the field flags 0xC9 and 0x389
 void EnemyQuarkStand::fn_803520D8() {
     fn_8034F384();
@@ -1980,7 +1970,6 @@ void EnemyQuarkStand::fn_8035223C() {
 void EnemyQuarkStand::fn_803524AC(int motion, int arg3, float speed) {
     QuarkPlayMotion_unk(&mMotion, motion, arg3, 0, speed);
 }
-
 
 // inferred: counts down the delayed explosions: each one fires LaserExplodeSkillID at its position, every
 // fourth plays "SE_MB003_003" and shakes the camera
@@ -2041,7 +2030,6 @@ void EnemyQuarkStand::fn_803526A8() {
     }
 }
 
-
 // inferred: out-of-line turn toward the target (the same body as TurnTo_unk)
 void EnemyQuarkStand::fn_80352938(float rate) {
     CharaTask* target = m14B0;
@@ -2093,7 +2081,6 @@ void EnemyQuarkStand::fn_80352C3C(int kind, int hit, float range, float angle) {
         }
     }
 }
-
 
 // inferred: shows the two direction arrows of the d2anime
 void EnemyQuarkStand::fn_80352EA4() {
@@ -2158,9 +2145,6 @@ static inline float QuarkOffsetXZ_unk(const atn::Vector3& to, const atn::Vector3
     atn::Vector3 d = to - from;
     return sqrt(d.x * d.x + d.z * d.z);
 }
-static inline const atn::Vector3& QuarkPosOf_unk(const CharaTask* c) {
-    return c->mPos;
-}
 
 // inferred: picks the character stuck by the sword: the target when it can be stuck (control 0x17), else the
 // nearest stuck player within 380 of the arena centre and 30 in height; the stuck control gets
@@ -2176,7 +2160,7 @@ void EnemyQuarkStand::fn_8035359C() {
                             m17E4 = p;
                             break;
                         }
-                        if (atn::Abs_unk(p->mPos.y - QuarkPosOf_unk(this).y) < 30.0f) {
+                        if (atn::Abs_unk(p->mPos.y - PosOf_unk(this).y) < 30.0f) {
                             atn::Vector3 e(p->mPos.x - mPos.x, p->mPos.y - mPos.y, p->mPos.z - mPos.z);
                             float dist = sqrt(e.x * e.x + e.z * e.z);
                             if (dist < best) {
@@ -2215,7 +2199,6 @@ void EnemyQuarkStand::fn_8035359C() {
         }
     }
 }
-
 
 int EnemyQuarkStand::vf78() {
     float frame;
@@ -2291,7 +2274,6 @@ atn::Vector3 EnemyQuarkStand::vfD0(float angle) {
     pos += dir;
     return pos;
 }
-
 
 atn::Vector3 EnemyQuarkStand::vfD8(CharaTask* target) {
     MtxPtr m = mMotion.GetNodeMtx_unk("head");

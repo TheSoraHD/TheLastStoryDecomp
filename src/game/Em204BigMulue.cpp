@@ -309,7 +309,6 @@ inline void __destroy_sphere_unk(BigMulueSphere_unk* p) {
 
 } // namespace std
 
-
 void Em204BigMulue::vf14() {
     fn_80149A30();
 }
@@ -1033,11 +1032,6 @@ boost::function<void()> Em204BigMulue::vfB4(CharaTask* chara) {
     return boost::function<void()>();
 }
 
-// inferred: position by reference and the two results of fn_802B12D8 (an enum keeps the two `li` of the original; an
-// int folds them); names invented
-static inline const atn::Vector3& MuluePosOf_unk(const CharaTask* c) {
-    return c->mPos;
-}
 enum BigMulueTurn_unk { BIGMULUE_TURNED, BIGMULUE_TURNING };
 
 int Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float limit, float step) {
@@ -1048,7 +1042,7 @@ int Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float lim
     if (target != 0) {
         atn::VecAssign_unk(d, *target - mPos);
     } else {
-        atn::VecAssign_unk(d, MuluePosOf_unk(mC58.mC4) - mPos);
+        atn::VecAssign_unk(d, PosOf_unk(mC58.mC4) - mPos);
     }
     if (!((float)__fabs(d.LengthSq_unk()) < 1.1920929e-7f)) {
         d.Normalize_unk();
@@ -1102,7 +1096,6 @@ void Em204BigMulue::fn_802B1744(int motion, int loop, float speed, float blend) 
     }
     StartMotion_unk(mMotion, motion, loop, 0, speed, blend);
 }
-
 
 void Em204BigMulue::fn_802B17AC(float dist, float frames, float speed) {
     if (atn::Abs_unk(frames) < 1.1920929e-7f) {

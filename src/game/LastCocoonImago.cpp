@@ -41,7 +41,6 @@
 
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
-
 // inferred: the three attacks of the imago: nodes, two values, a radius and the wait before the first one
 // (names invented)
 struct ImagoAttack_unk {
@@ -170,7 +169,6 @@ inline void LastCocoonImago::Charge_unk() {
     m14FC = m14B8;
 }
 
-
 // inferred: back to the mode 0 (name invented)
 inline void LastCocoonImago::EndMode_unk() {
     m14BC = 0;
@@ -195,7 +193,6 @@ inline void LastCocoonImago::Roar_unk() {
         }
     }
 }
-
 
 // codegen: pieces of vf10 (stack order and saved registers of the original; names invented)
 static inline BattleTask* Battle_unk() {
@@ -609,7 +606,6 @@ void LastCocoonImago::vf54() {
     }
 }
 
-
 // inferred: turns towards `rot` and walks (when `move` is over a third) at `speed`, with gravity, the push
 // m6B8 and the collision sweep; leans with the turn (m584)
 void LastCocoonImago::fn_8045ABB4(const atn::Vector3& target, float move, float speed) {
@@ -1013,10 +1009,6 @@ void LastCocoonImago::vfEC() {
 }
 
 #include "atn/Xsca_unk.h"
-// inferred: camera of the game task (as GameCam_unk of game/Em309Ghoul.cpp; name invented)
-static inline const Camera_unk& GameCam_unk(const GameTask* task) {
-    return task->mCamera.mCamera;
-}
 // codegen: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
 // invented)
 static inline void ImagoTurn_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
@@ -1212,7 +1204,6 @@ void LastCocoonImago::fn_8045E548() {
     }
     fn_8045ABB4(m14E0, 0.0f, m568);
 }
-
 
 void LastCocoonImago::fn_8045E780() {
     mMotion.mTracks[0].m0C = mStatus.fn_8012DB04();

@@ -46,7 +46,7 @@
 #include "game/ReadPlaces_unk.h"
 #include "game/EnemySteps_unk.h"
 #include "game/ThreadMatrix_unk.h"
-
+#include "game/QuarkHelpers_unk.h"
 
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
@@ -94,11 +94,8 @@ static inline int IsInactive_unk(CharaTask* c) {
 static inline bool CanMove_unk(CharaTask* c) {
     return !IsInactive_unk(c) && !c->mStatus.IsState_unk(0x20);
 }
-static inline int IsGrappled_unk(CharaTask* c) {
-    return c->m55C == 6 && c->m560 == 28;
-}
 static inline bool IsBindable_unk(CharaTask* c) {
-    return CanMove_unk(c) && IsGrappled_unk(c) == 0;
+    return CanMove_unk(c) && QuarkIsGrabbed_unk(c) == 0;
 }
 
 Em202ForestSpider::Em202ForestSpider(atn::Task* parent, EnemyInfo_unk* info)
@@ -198,7 +195,6 @@ int Em202ForestSpider::vf0C() {
     }
     return 0;
 }
-
 
 void Em202ForestSpider::vf10() {
     vfF8();
@@ -1033,8 +1029,6 @@ int Em202ForestSpider::fn_80277B84(CharaTask* chara) {
 static const char* sArmNodes_unk[6] = {"leftbackarm2",  "leftmiddlearm2",  "leftfrontarm2",
                                        "rightbackarm2", "rightmiddlearm2", "rightfrontarm2"};
 
-// inferred: position of a character (name invented)
-static inline const atn::Vector3& PosOf_unk(const CharaTask* c) { return c->mPos; }
 void Em202ForestSpider::fn_80277BC0() {
     int played = 0;
     for (int i = 0; i < 6; i++) {
