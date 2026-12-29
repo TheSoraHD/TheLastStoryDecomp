@@ -1,14 +1,26 @@
 diff --git a/src/game/MapTask.cpp b/src/game/MapTask.cpp
-index 74e0c35..ef94d86 100644
+index 74e0c35..e259d60 100644
 --- a/src/game/MapTask.cpp
 +++ b/src/game/MapTask.cpp
-@@ -862,6 +862,28 @@ void MapTask::fn_804A0F58(int index, float t, float speed) {
+@@ -862,6 +862,40 @@ void MapTask::fn_804A0F58(int index, float t, float speed) {
      }
  }
  
 +namespace atn { template <class T> inline T operator*(float t, const T& v) { return v * t; }
 +template <class T> inline T L1_unk(const T& a, const T& b, float t) { return a + (b - a) * t; }
-+}
++template <class T> inline T L2_unk(const T& a, const T& b, float t) { T d = b - a; return d * t + a; }
++template <class T> inline T L3_unk(const T& a, const T& b, float t) { T d = b - a; T e = d * t; return e + a; }
++template <class T> inline T L4_unk(const T& a, const T& b, float t) { return a + t * (b - a); }
++template <class T> inline T L5_unk(const T& a, const T& b, float t) { T r = (b - a) * t + a; return r; }
++template <class T> inline T L8_unk(const T& a, const T& b, float t) { T d(b - a); T e(d * t); T r(e + a); return r; }
++template <class T> inline T L9_unk(const T& a, const T& b, float t) { T d; d = b - a; return d * t + a; }
++template <class T> inline T LA_unk(const T& a, const T& b, float t) { const T& d = b - a; return d * t + a; }
++template <class T> inline T LB_unk(const T& a, const T& b, float t) { const T& d = b - a; const T& e = d * t; return e + a; }
++template <class T> inline T LC_unk(const T& a, const T& b, float t) { T r = a; r = (b - a) * t + a; return r; }
++template <class T> inline T LD_unk(const T& a, const T& b, float t) { return T((b - a) * t + a); }
++template <class T> inline T LE_unk(const T& a, const T& b, float t) { T r; r = (b - a) * t + a; return r; }
++template <class T> inline T L6_unk(const T& a, const T& b, const float& t) { return a + (b - a) * t; }
++template <class T> inline T L7_unk(const T& a, const T& b, const float& t) { return (b - a) * t + a; }
 +}
 +inline const ShadowParam_unk* GSh_unk(const atn::Scene& s) { return &s.mShadow; }
 +inline ShadowParam_unk* GSh_unk(atn::Scene& s) { return &s.mShadow; }
@@ -31,7 +43,7 @@ index 74e0c35..ef94d86 100644
  // NONMATCHING: 5.24% (logica revisada 2026-12-23) - over the inlining budget (docs/inlining.md R3): every Lerp_unk, operator and accessor
  // is called, while the original inlines them all (with the (b - a), * t and + a temporaries on the stack)
  // inferred: blends the scenes of the area list in use (mNextArea) from the previous list (m10C)
-@@ -877,68 +899,75 @@ void MapTask::fn_804A0F80() {
+@@ -877,68 +911,75 @@ void MapTask::fn_804A0F80() {
              m10C = mAreaIndex;
          } else {
              for (unsigned int i = 0; i < list->mAreas.size(); i++) {
