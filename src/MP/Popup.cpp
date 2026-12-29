@@ -242,7 +242,7 @@ void Popup::vf10() {
         }
         wchar_t type[0x100];
         memset(type, 0, sizeof(type));
-        fn_8021C6A4(type, (SpEffect_unk*)item->mC4);
+        fn_8021C6A4(type, (ArmsCond_unk*)item->mC4);
         SetPaneText_unk(&task->mData.m10, "string0016(1)", type);
         SetPaneAlpha_unk(&task->mData.m10, "type", 0.0f);
         task->mFlags &= ~4;

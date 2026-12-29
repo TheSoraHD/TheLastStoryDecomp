@@ -3439,7 +3439,6 @@ void MP::Manager2::fn_804DA690() {
     }
 }
 
-#include "game/PopupTask.h"
 static inline PPPlayer_unk* FindByChara_unk(MP::Manager2* mgr, CharaTask* chara);
 
 // codegen: the score before the change (read again in the original)

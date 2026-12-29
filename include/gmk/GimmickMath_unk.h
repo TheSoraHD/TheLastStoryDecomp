@@ -70,8 +70,6 @@ static inline atn::Vector3 Sub_unk(atn::Vector3 a, const atn::Vector3& b) {
 static inline float Dist_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return (a - b).Length_unk();
 }
-}
-}
 
 // inferred: random value in [0, 1] (name invented)
 static inline float Rand_unk() {
