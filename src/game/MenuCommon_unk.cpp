@@ -1,6 +1,7 @@
 #include "db/ItemParam_unk.h"
 #include "atn/D2A_MessageTable_unk.h"
 #include "atn/NumberFormat_unk.h"
+#include "game/MenuCommonTask.h"
 // inferred file name (splits-auto): shared menu helpers (texts of the message manager, system sounds,
 // item category table, colors). The real name is unknown.
 #include "std/string.h"
@@ -54,7 +55,6 @@ static std::basic_string<wchar_t> lbl_807C78E4(L""); // inferred: text returned 
 static wchar_t lbl_807C78F0[0x100];                  // inferred: formatted text (fn_801170C8)
 
 // inferred: text `id` of source `kind` (0: message manager, 1: message table)
-extern "C" const wchar_t* fn_80116FC0(int kind, int id);
 
 struct MenuTextRef_unk {
     int mKind;

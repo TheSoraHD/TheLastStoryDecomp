@@ -1,8 +1,8 @@
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
 #include "game/EnemyTask.h"
+#include "db/ReverbPresetParam_unk.h"
 
-extern "C" int fn_80219544(int name);         // inferred: character id of a name id
 
 // inferred: list helpers of each character class (names invented)
 inline void ListAppend_unk(PlayerTask* head, PlayerTask* chara) {

@@ -908,4 +908,13 @@ static inline bool PPInTeam_unk(PPPlayer_unk* player, unsigned int team) {
 extern "C" unsigned int fn_804FAB40(MP::Manager2* mgr, int value, PPPlayer_unk* player, int* seq, unsigned int flush);
 extern "C" int fn_804FB620(void* unused, int mode);
 
+// inferred: the session is in mode 0 or 1 (name invented)
+static inline bool IsArenaMode_unk(const MP::Manager2* session) {
+    bool result = true;
+    if (session->mMode != 0 && session->mMode != 1) {
+        result = false;
+    }
+    return result;
+}
+
 #endif

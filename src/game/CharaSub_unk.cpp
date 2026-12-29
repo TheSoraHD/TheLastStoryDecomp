@@ -2,8 +2,8 @@
 #include "game/Inventory.h"
 #include "game/GameTask.h"
 #include "db/SkillParam_unk.h"
+#include "game/SongManager.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 CharaSub_unk::CharaSub_unk(CharaTask* owner)
     : mOwner(owner), m3C(1.0f), m40(0), m44(0) {
@@ -31,11 +31,9 @@ bool fn_80135384(const float& a, const float& b) {
 
 class GameTask;
 #include "db/ArrowSet_unk.h"
-extern "C" HitInfo_unk* fn_80219EB4(); // inferred: skill/bullet table (db/SkillParam_unk)
-extern "C" int fn_80219EBC();
 
 int fn_8013539C() {
-    ArrowSetEntry_unk* list = fn_8020787C(((GameTask*)lbl_8087F430)->fn_80370174(100));
+    ArrowSetEntry_unk* list = fn_8020787C(lbl_8087F430->fn_80370174(100));
     if (list == 0 || list->mValues.mSize == 0) {
         HitInfo_unk* def = fn_80219EB4();
         int num = fn_80219EBC();

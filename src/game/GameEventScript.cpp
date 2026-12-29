@@ -17,6 +17,11 @@
 #include <string.h>
 #include "atn/FilePath_unk.h"
 #include <stdlib.h>
+#include "game/FieldHelpers_unk.h"
+#include "gmk/GimmickMath_unk.h"
+#include "db/CharaParam_unk.h"
+#include "db/HairBackControl_unk.h"
+#include "game/CharaFlags_unk.h"
 
 namespace std {
 // inferred: the destroy loop of the strings with the size and the data in locals (same form as game/MapPartsArea.cpp;
@@ -111,7 +116,6 @@ inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
 #include "std/locale_late_unk.h"
 
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 // inferred: adds an item (as in game/BattleResult.cpp)
 // inferred: value of an argument (type 1: the flag `value` of the field, 2: fn_80370174, 3: a random
 // number in [1, value], else the value itself; 0 without a field) (name invented)
@@ -633,9 +637,9 @@ inline int GameEventScript::HasEventInRange_unk(const atn::SimpleArray<int>& scr
 // inferred: picks the script of every point of the scene: characters (npcs, enemies, friends), then event
 // boxes and spheres; with `check` (towns) the points without an event in range are disabled (flag 0x10)
 void GameEventScript::fn_80395848(int check) {
-    UpdatePoints_unk(mScene->m80, m114, m364, NpcManager::sInstance, 1, check, (CharaTask*)0);
-    UpdatePoints_unk(mScene->m88, m11C, m36C, EnemyManager::sInstance, 2, check, (CharaTask*)0);
-    UpdatePoints_unk(mScene->m90, m124, m374, FriendManager::sInstance, 3, check, (CharaTask*)lbl_8087F8A0->mHead);
+    UpdatePoints_unk(mScene->m80, m114, m364, NpcManager::sInstance, 1, check, 0);
+    UpdatePoints_unk(mScene->m88, m11C, m36C, EnemyManager::sInstance, 2, check, 0);
+    UpdatePoints_unk(mScene->m90, m124, m374, FriendManager::sInstance, 3, check, lbl_8087F8A0->mHead);
     // codegen: the scene is read again for every list (mScene, r29 at 0x803958D8 and r27 at 0x80395CC0)
     GameScene* current;
     GameScene*& now = current;
@@ -787,12 +791,6 @@ static inline gs::WarpPoint* FindWarpIn_unk(GameScene* scene, int id) {
         }
     }
     return 0;
-}
-
-// inferred: bit 25 of the flag word at 0x12A4 through an accessor (reloaded before it is cleared; as in
-// gmk/ReinforcePoint.cpp)
-static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
-    return chara->mFlag25;
 }
 
 // inferred: the first character of the list of each manager (names invented)
@@ -1239,9 +1237,6 @@ struct ColliManager_unk;
 
 // inferred: flags of the word at 0x12A4 through accessors (the original keeps the word and tests the bits apart;
 // names invented)
-static inline unsigned int IsFlag31_unk(const CharaTask* chara) {
-    return chara->mFlag31;
-}
 static inline unsigned int IsFlag6_unk(const CharaTask* chara) {
     return chara->mFlag6;
 }
@@ -1555,11 +1550,6 @@ void GameEventScript::fn_80399148() {
 }
 
 
-// inferred: distance of two points (name invented)
-static inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return (a - b).Length_unk();
-}
-
 // inferred: the camera mode has not changed for 15 frames (as IsCameraStable_unk; name invented)
 static inline int IsRest_unk() {
     int a;
@@ -1844,10 +1834,10 @@ void GameEventScript::fn_80399734() {
                         line.mEnd *= 1200.0f;
                         line.mEnd += line.mStart;
                         atn::ColliSphereShape_unk hit = bounds;
-                        float dist = Distance_unk(hit.mCenter, camera.mCamera.mPos);
+                        float dist = Dist_unk(hit.mCenter, camera.mCamera.mPos);
                         atn::Vector3 lo(-bounds.mRadius, -bounds.mRadius, 0.0f);
                         atn::Vector3 hi(bounds.mRadius, bounds.mRadius, 0.0f);
-                        atn::Matrix3x4 rot = *(atn::Matrix3x4*)&camera.mCamera.mInvView;
+                        atn::Matrix3x4 rot = *&camera.mCamera.mInvView;
                         rot.m[0][3] = 0.0f;
                         rot.m[1][3] = 0.0f;
                         rot.m[2][3] = 0.0f;
@@ -2289,10 +2279,10 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
                             int seen = fn_803AC3D8(chara, line, 1, 1200.0f);
                             atn::ColliCapsuleShape_unk capsule(chara->mColli.m3C, chara->mColli.m48,
                                                                chara->mColli.m54);
-                            dist = Distance_unk(capsule.mEnd, camera.mCamera.mPos);
+                            dist = Dist_unk(capsule.mEnd, camera.mCamera.mPos);
                             atn::Vector3 lo(-capsule.mRadius, -capsule.mRadius, 0.0f);
                             atn::Vector3 hi(capsule.mRadius, capsule.mRadius, 0.0f);
-                            atn::Matrix3x4 rot = *(atn::Matrix3x4*)&camera.mCamera.mInvView;
+                            atn::Matrix3x4 rot = *&camera.mCamera.mInvView;
                             rot.m[0][3] = 0.0f;
                             rot.m[1][3] = 0.0f;
                             rot.m[2][3] = 0.0f;
@@ -5078,7 +5068,7 @@ void GameEventScript::fn_803A5650(ScriptResult_unk& result, const ScriptCmd_unk*
     CharaTask* target = GetChara_unk(args->m10, args->m14);
     if (team != 0 && target != 0) {
         for (int i = 0; i < team->mNumMembers; i++) {
-            CharaTask* member = (CharaTask*)team->mMembers[i];
+            CharaTask* member = team->mMembers[i];
             if (member->mType != 0 && member != target && (member->mFlags & 4) != 4 &&
                 !(member->mType == 2 && member->mStatus.IsState_unk(0x20))) {
                 if (args->m20 == 0) {
@@ -5717,11 +5707,6 @@ static inline void SetCameraTarget_unk(GameCamera* camera, const atn::Vector3& p
     SetTarget_unk(camera, pos, 0.017453292f * (float)fovy, keep);
 }
 
-// inferred: scene of the field (name invented)
-static inline GameScene* SceneOf_unk(GameTask* field) {
-    return field->m10D8;
-}
-
 // inferred: arguments of the look command (names invented)
 struct ScriptLookArgs_unk : public ScriptCmd_unk {
     int m08;             // inferred: id of the point or of the character
@@ -5744,7 +5729,7 @@ void GameEventScript::fn_803A7124(ScriptResult_unk& result, const ScriptCmd_unk*
             field->mCamera.m834 = 0;
             mE4 = 0;
         } else {
-            GameScene* scene = SceneOf_unk(field);
+            GameScene* scene = TableOf_unk(field);
             switch (args->mKind) {
             case 0: {
                 gs::AttentionPoint* point = scene != 0 ? FindAttention_unk(scene, args->m08) : 0;
@@ -5865,7 +5850,7 @@ void GameEventScript::fn_803A7D94(ScriptResult_unk& result, const ScriptCmd_unk*
             lbl_8087F490->fn_803E656C();
             wait = 0;
             if (lbl_8087FA20 != 0 && lbl_8087FA20->m258 != 0) {
-                ((MiniMapTask*)lbl_8087FA20->m258)->m4C = 0; // inferred: m258 is the minimap (fn_804A7EA4)
+                lbl_8087FA20->m258->m4C = 0; // inferred: m258 is the minimap (fn_804A7EA4)
             }
         }
     } else if ((flags & 4) == 4) {
@@ -5873,7 +5858,7 @@ void GameEventScript::fn_803A7D94(ScriptResult_unk& result, const ScriptCmd_unk*
             lbl_8087F490->fn_803E63D0();
             wait = 0;
             if (lbl_8087FA20 != 0 && lbl_8087FA20->m258 != 0) {
-                ((MiniMapTask*)lbl_8087FA20->m258)->m4C = 1;
+                lbl_8087FA20->m258->m4C = 1;
             }
         }
     } else if (lbl_8087F430->m54E4 != 3) {
@@ -6240,7 +6225,7 @@ static inline CharaTask* PartyLeader_unk() {
     return players != 0 ? players->mHead : 0;
 }
 // codegen: the field, read again after its test (name invented)
-static inline GameTask* const& FieldRef_unk() { return lbl_8087F430; }
+static inline GameTask* FieldRef_unk() { return lbl_8087F430; }
 // inferred: the camera is changing its mode (the next mode is loaded first; name invented)
 static inline bool IsModeChanging_unk(int mode, int next) { return mode != next; }
 // inferred: sets or clears flag 0x10 of the leader (name invented)
@@ -6769,7 +6754,6 @@ void GameEventScript::fn_803AAA74(ScriptResult_unk& result, const ScriptCmd_unk*
     result.SetNext_unk(cmd);
 }
 
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);    // inferred: character data
 
 // inferred: gives the party the experience of defeating the character m08 (its level and experience; scaled
 // by the difficulty for characters that grow, and by the chapter when the field has one)

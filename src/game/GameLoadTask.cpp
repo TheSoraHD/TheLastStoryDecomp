@@ -10,8 +10,8 @@
 #include "atn/DrawHelper.h"
 #include "std/ios_init.h"
 #include "atn/Pad_unk.h"
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* dst, const char* fmt, ...);
 
 // inferred: defined here (between GameEventScript and GameLoadTask in .sdata/.sbss of the .dol)
 extern "C" {

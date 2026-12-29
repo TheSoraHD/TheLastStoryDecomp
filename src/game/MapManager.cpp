@@ -7,6 +7,7 @@
 #include "game/AreaEffConfig.h"
 #include "atn/RenderManager.h"
 #include "MP/Manager2.h"
+#include "game/VecHelpers_unk.h"
 
 
 // inferred: the scene of an area (null-checked, 0x80491504)
@@ -25,12 +26,6 @@ inline void atn::RenderManager::SetMapHit_unk(MapHitFunc_unk func, void* arg) {
 }
 
 static atn::Scene* fn_804914BC(atn::Sphere sphere, void* manager);
-
-// inferred: squared length of a - b (name invented)
-inline float DistSq_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 d = a - b;
-    return d.LengthSq_unk();
-}
 
 // inferred: removes element i of a fixed array (name invented)
 template <class T, int N>

@@ -1,8 +1,8 @@
 // inferred file name (splits-auto): the only function resets a battle parameter block that
 // BattleTask keeps at 0x3_8A5C (called before every attack/damage computation).
 #include "game/BattleCalc_unk.h"
+#include "game/SongManager.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 void BattleCalcParam_unk::fn_800E2A24() {
     this->m00 = 0;

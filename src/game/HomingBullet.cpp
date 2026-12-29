@@ -13,12 +13,10 @@
 #include "sdk/mtx.h"
 #include "atn/SoundRef.h"
 #include <math.h>
+#include "game/CharaListeners_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "game/PlayerManager.h"
 
-
-// inferred: translation of a matrix (name invented)
-static inline atn::Vector3 GetTrans_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 
 // inferred: float cosine (name invented)
 static inline float CosF_unk(float x) {
@@ -26,26 +24,8 @@ static inline float CosF_unk(float x) {
 }
 
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 class BattleTask;
-
-// inferred: inlined here (the local static is shared with the out-of-line copy in CharaTask.cpp)
-inline CharaListeners_unk* fn_8014F8F4() {
-    static CharaListeners_unk sListeners;
-    return &sListeners;
-}
-// inferred: inlined copy of CharaListeners_unk::fn_8014F860 (name invented)
-static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
-    if (listeners->mEnabled != 0) {
-        for (int i = 0; i < (int)listeners->mList.size(); i++) {
-            CharaListener_unk& listener = listeners->mList[i];
-            if (listener.mId == -1 || id == listener.mId) {
-                listener.mFunc(id, (CharaTask*)chara, arg);
-            }
-        }
-    }
-}
 
 HomingBullet::HomingBullet() {
     mA0.mTarget = 0;
@@ -140,7 +120,7 @@ void HomingBullet::vf10() {
                 atn::Model* model = target->GetModel_unk();
                 MtxPtr m = model->GetNodeMtx_unk(model->fn_800928B0(mA0.mNode, 0));
                 if (m != 0) {
-                    atn::VecAssign_unk(pos, GetTrans_unk(m));
+                    atn::VecAssign_unk(pos, GetNodePos_unk(m));
                 }
             }
             atn::Vector3 to = pos - m08;

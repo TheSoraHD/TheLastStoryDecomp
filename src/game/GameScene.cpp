@@ -47,12 +47,17 @@
 #include "atn/FilePath_unk.h"
 #include "atn/Se_unk.h"
 #include "MP/Manager2.h"
+#include "game/MtxHelpers_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "db/ReverbPresetParam_unk.h"
+#include "game/GameSoundControl.h"
+#include "game/PlayerList_unk.h"
+#include "atn/ColliTest_unk.h"
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
 struct ColliManager_unk;
 struct GameTask;
-extern "C" int fn_80219544(int member); // inferred: character id of a party member
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v); // inferred: size (weak copy)
 
 // inferred: Boost 1.34 lexical_cast, defined (weak copy 0x80393BEC) in game/GameEventScript.cpp
@@ -63,9 +68,6 @@ template <>
 std::string lexical_cast<std::string, int>(const int&); // inferred: specialised in game/GameEventScript.cpp
 } // namespace boost
 extern "C" GameEventScript* fn_80393610(atn::Task* parent, const char* path, int area, int map); // inferred: event script
-extern "C" int fn_803CE160(int area, int map, int sub); // inferred: the map uses the town BGM groups
-extern "C" void fn_803EC374(atn::Task* parent, gs::Gimmick* gimmick); // inferred: creates a gimmick of the scene
-extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index); // inferred: creates a gimmick
 #include "game/GameSaveData.h"
 
 #include "game/ErrorManager.h"
@@ -406,7 +408,7 @@ int GameScene::vf0C() {
             }
         }
         for (unsigned int i = 0; i < mDC.size(); i++) {
-            if (((atn::Model*)mDC[i].m04)->fn_8008B140()) {
+            if (mDC[i].m04->fn_8008B140()) {
                 done = 0;
                 break;
             }
@@ -562,9 +564,6 @@ atn::Task* GameScene::fn_803C0C2C(unsigned int index) {
 
 static inline CrowdManager* Crowd_unk() {
     return CrowdManager::sInstance;
-}
-static inline PlayerTask* Leader_unk() {
-    return lbl_8087F8A0->mHead;
 }
 void GameScene::fn_803C0F48(int warp) {
     for (unsigned int i = 0; i < 6; i++) {
@@ -764,19 +763,6 @@ static inline void SetModelMtx_unk(atn::Model* model, const atn::Matrix3x4& m) {
     model->m54 = scale.x > (scale.y > scale.z ? scale.y : scale.z) ? scale.x : (scale.y > scale.z ? scale.y : scale.z);
 }
 
-// inferred: m = m * rot_z * rot_y * rot_x (name invented)
-static inline void RotateZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
-    }
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
-    }
-}
-
 void GameScene::vf10() {
     fn_803C1CAC();
     fn_803C1E3C();
@@ -787,7 +773,7 @@ void GameScene::vf10() {
         }
         atn::Matrix3x4 m;
         m.SetIdentity();
-        RotateZYX_unk(m, c.m10);
+        RotateAxes_unk(m, c.m10);
         PSMTXConcat(c.m0C->m, m.m, m.m);
         SetModelMtx_unk(c.m04, m);
         c.m04->CalcMatrixStack(atn::ModelNodeCallback_unk());
@@ -2075,7 +2061,7 @@ void GameScene::fn_803CA0F4() {
 void GameScene::fn_803CA530() {
     if (m64 != 0) {
         for (unsigned int i = 0; i < m104.size(); i++) {
-            fn_803EC374(this, &m104[i]);
+            fn_803EC374(this, (GimmickDesc_unk*)&m104[i]);
         }
         if (m64->mType == 1 && lbl_8087F430 != 0) {
             if (m64->mId != 3) {
@@ -2248,9 +2234,6 @@ static inline float StepOf_unk(const CharaTask* c) {
 static inline void CrossV_unk(const atn::Vector3& a, const atn::Vector3& b, atn::Vector3* out) {
     PSVECCrossProduct(&a, &b, out);
 }
-static inline float DotV_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECDotProduct(&a, &b);
-}
 
 // codegen: sum through an inline with the operands as parameters (operand order and destination of the
 // fadds of the height in fn_803CB044; name invented)
@@ -2309,7 +2292,7 @@ int GameScene::fn_803CB044(GameSceneRoute_unk* out, CharaTask* chara, int check,
         if (dist < sphere.mRadius * sphere.mRadius && dist < best) {
             atn::Vector3 off(closest.x - chara->m614.x, 0.0f, closest.z - chara->m614.z);
             if (!(off.LengthSq_unk() < 4.0f)) {
-                if (!(DotV_unk(off.GetNormalize(), fwd) > 0.5f)) {
+                if (!(Dot_unk(off.GetNormalize(), fwd) > 0.5f)) {
                     continue;
                 }
             }
@@ -2399,12 +2382,6 @@ int GameScene::fn_803CB618(GameSceneRoute_unk* out, CharaTask* chara) {
 }
 
 
-// inferred: a x b
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
 // inferred: starts the interaction (ledge, ladder, climb...) of the connection that `chara` touches moving in
 // `move`: the connection must be enabled, near, faced in its direction and touched by the capsule of the
 // character; returns 1 when one was started

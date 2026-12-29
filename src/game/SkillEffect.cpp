@@ -12,37 +12,26 @@
 #include "sdk/mtx.h"
 #include <math.h>
 #include "atn/EffectApi_unk.h"
+#include "game/MtxHelpers_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "game/BattleEfp_unk.h"
 
 // Methods of SkillEffect (class name from the RTTI of the boost::bind in gmk::HealPoint and TacView;
 // file name inferred). A file of its own: its float pool
 // (0x80888178-0x808881C0) repeats 0.0f, which SkillEffectManager.cpp also uses (0x808881FC).
 
-extern "C" atn::EfpFile* fn_800EFC64(int id);     // inferred: efp of a skill (game/BattleEfp_unk.cpp)
-extern "C" const char* fn_800EFE3C(int id); // inferred: start sound of a skill effect
-extern "C" const char* fn_800EFEA0(int id); // inferred: loop sound of a skill effect
 struct ColliManager_unk;
 extern "C" int fn_8059A298(atn::Vector3* pos, atn::Vector3* rot, int arg); // inferred: places a ground effect
 
 // codegen: rotation of the effect matrix, mtx = mtx * rot_z * rot_y * rot_x (as Matrix3x4::RotateZYX_unk of
 // math/Vec.h, in three inline levels: the local matrices of the product go above the temporaries of the
 // three axis rotations, which keep their order, as in the original); names invented
-static inline void RotateAxesZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
-    }
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
-    }
-}
 static inline void MulRotateZYX_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 m;
     atn::Matrix3x4* p = &m;
     p->SetIdentity();
-    RotateAxesZYX_unk(*p, rot);
+    RotateAxes_unk(*p, rot);
     PSMTXConcat(mtx.m, p->m, t.m);
     mtx = t;
 }
@@ -93,9 +82,9 @@ void SkillEffect::fn_805989A4(HitInfo_unk* skill, CharaTask* user, CharaTask* ta
     mtx->SetIdentity();
     RotateEffectMtx_unk(*mtx, m1C);
     m2C.fn_801479E4(m10);
-    m80 = *(BulletParam_unk*)skill;
+    m80 = *skill;
     if (m04->fn_8021A960() || m04->fn_8021A984()) {
-        m80.m5C = ((BulletParam_unk*)m04)->m5C;
+        m80.m5C = m04->m5C;
         for (int i = 0; i < 4; i++) {
             int v = m80.m98[i];
             if (v > 0) {
@@ -106,7 +95,7 @@ void SkillEffect::fn_805989A4(HitInfo_unk* skill, CharaTask* user, CharaTask* ta
         }
         if (m80.mKind == 5) {
             m80.mKind = 4;
-            BulletParam_unk* data = (BulletParam_unk*)fn_80219E6C(0x694);
+            BulletParam_unk* data = fn_80219E6C(0x694);
             if (data != 0) {
                 m80.mId = data->mId;
                 m80.mName = data->mName;
@@ -122,8 +111,8 @@ void SkillEffect::fn_805989A4(HitInfo_unk* skill, CharaTask* user, CharaTask* ta
             }
         } else if (m80.mKind == 4) {
             m80.mKind = 5;
-            BulletParam_unk* data = (BulletParam_unk*)fn_80219E6C(0x7EC);
-            BulletParam_unk* name = (BulletParam_unk*)fn_80219E6C(0x4EF8);
+            BulletParam_unk* data = fn_80219E6C(0x7EC);
+            BulletParam_unk* name = fn_80219E6C(0x4EF8);
             if (data != 0 && name != 0) {
                 m80.mId = name->mId;
                 m80.mName = name->mName;
@@ -392,7 +381,7 @@ void SkillEffect::fn_8059A0B4(atn::EffFile* eff) {
         sphere.mRadius = 2.0f;
         MapColor_unk light = MapManager::instance_->fn_80491DF8(sphere);
         fn_80232B7C(&m2C, 1);
-        lbl_8087F3C0->fn_8023A680(eff, -1, 5, (atn::Model*)&m2C, &offset, 0, &light, 0, -1, 1, (1.0f + m5C) / 15.0f * m28);
+        lbl_8087F3C0->fn_8023A680(eff, -1, 5, &m2C, &offset, 0, &light, 0, -1, 1, (1.0f + m5C) / 15.0f * m28);
     }
     lbl_8087F3C0->mSystem.mLayer = 0;
     lbl_8087F3C0->mSystem.mReplaying = 0;
@@ -413,11 +402,6 @@ int SkillEffect::fn_8059A264() {
         return 1;
     }
     return 0;
-}
-
-// inferred: dot product (name invented)
-static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECDotProduct(&a, &b);
 }
 
 // inferred: material of the polygon hit (atn::ColliResult_unk::m34); 0x14 is water (name invented)

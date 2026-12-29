@@ -4,12 +4,12 @@
 #include "game/GameSaveBackground.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
+#include "db/TutorialTable_unk.h"
+#include "sdk/msl.h"
 
 // inferred: L" ", field separator of the wide CSV (.sdata of this unit; declared in atn/Csv.h)
 extern "C" wchar_t lbl_8087DD98[2] = L" ";
 
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 extern "C" void NANDInitBanner(NANDBanner_unk* banner, unsigned int flags, const wchar_t* title,
                                const wchar_t* comment);
 extern "C" void fn_803B84DC(char* name); // inferred: name of the save file

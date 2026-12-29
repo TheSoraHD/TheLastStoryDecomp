@@ -8,10 +8,10 @@
 #include "string.h"
 #include "game/GameTask.h"
 #include "game/TacView.h"
-#include "atn/Pad_unk.h"
+#include "atn/PadRef_unk.h"
+#include "game/PlayerManager.h"
 
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // codegen: weak copies of another file (the original calls them out of line)
 inline atn::Camera* atn::RenderManager::fn_800F7258() {
@@ -22,17 +22,10 @@ inline atn::Camera* atn::RenderManager::fn_800F7258() {
 extern "C" inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
-// inferred: weak copies 0x801156BC and 0x801156C4 of Event/Path.cpp
-inline Pad_unk* GetPad_unk() {
-    return lbl_8087EF70;
-}
-inline SetConfig* GetSetConfig_unk() {
-    return SetConfig::sInstance;
-}
 // inferred: the leader is controlled by the game (field and tactics view idle)
 inline int IsLocked_unk() {
     if (lbl_8087F430 && !lbl_8087F430->m54E4 && lbl_8087F9F8 && !lbl_8087F9F8->mA70) {
-        CharaTask* leader = lbl_8087F8A0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
+        CharaTask* leader = lbl_8087F8A0 ? lbl_8087F8A0->mHead : 0;
         if (leader) {
             return leader->fn_8017C974() == 1;
         }

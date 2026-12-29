@@ -12,6 +12,7 @@ struct EquipParamEntry_unk;
 #include "game/ResHandle.h"
 #include "std/new.h"
 #include "game/NewCampPair_unk.h"
+#include "game/CostumeEditChara.h"
 
 // inferred: the resource handle of ResHandle.h without its zeroing constructor (the constructor of
 // CosEditBase zeroes mAA0 in its body, 0x801CCE50)
@@ -177,5 +178,13 @@ public:
     atn::Vector3 mCharaLowerOfs;  // 0xAB4
     atn::Vector3 mCharaZoomOfs;   // 0xAC0
 };
+
+// inferred: face number and character selected in the menu (names invented)
+static inline int SelectedFace_unk(CosEditBase* menu) {
+    return menu->fn_801CF334()->mFace;
+}
+static inline CharaTask* SelectedChara_unk(CosEditBase* menu) {
+    return menu->fn_801CF334()->mChara;
+}
 
 #endif

@@ -31,7 +31,6 @@
 #include <stdlib.h>
 #include "atn/EffectApi_unk.h"
 
-extern "C" void fn_80444CF8(wchar_t* text, int item, int count, int rare); // inferred: item name
 
 // inferred: the field task (lbl_8087F430)
 #include "atn/net/Manager.h"

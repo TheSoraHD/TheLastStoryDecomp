@@ -8,11 +8,11 @@
 #include "sdk/mtx.h"
 #include "atn/SoundRef.h"
 #include "atn/Util_unk.h"
-#include "atn/Pad_unk.h"
 #include "atn/Se_unk.h"
 #include "atn/StringFormat_unk.h"
 #include "db/ReverbPresetParam_unk.h"
 #include "math/Constants_unk.h"
+#include "atn/PadRef_unk.h"
 
 namespace std {
 // codegen: resize of the points of a curve (weak copy 0x8048A584, called by EffectLists_unk::Set_unk): the pieces of
@@ -349,9 +349,6 @@ extern "C" atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk
 extern "C" float fn_802A7964(float rad);
 extern "C" atn::RenderConfig* fn_802F0990();         // inferred: returns lbl_8087EFA8
 // inferred: weak copies, as in Event/Path.cpp and game/GameUI.cpp
-inline Pad_unk* GetPad_unk() {
-    return lbl_8087EF70;
-}
 inline atn::SoundManager* GetSoundMgr_unk() {
     return lbl_8087EFE8;
 }

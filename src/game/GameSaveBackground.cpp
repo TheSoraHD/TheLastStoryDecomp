@@ -4,9 +4,6 @@
 #include "atn/Memory.h"
 
 #include "atn/LoadManager.h"
-extern "C" int lbl_8087DCC8;
-extern "C" int lbl_8087DCCC;
-extern "C" int lbl_8087F434;
 
 GameSaveBackground* GameSaveBackground::fn_803B8C6C(atn::Task* parent) {
     if (parent != 0) {

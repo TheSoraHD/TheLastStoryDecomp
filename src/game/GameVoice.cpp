@@ -445,7 +445,7 @@ void GameVoice::fn_803EA77C(CharaTask* chara, int kind, int delay, float volume,
             PlayerTask* first = lbl_8087F8A0->FindByIndex_unk(rand() % n + 1);
             player = first;
             do {
-                if (player->fn_80179EBC(kind) && ((VoiceEntry_unk*)player->m7C)->fn_8021FD7C(kind) != 0) {
+                if (player->fn_80179EBC(kind) && player->m7C->fn_8021FD7C(kind) != 0) {
                     chara = player;
                     break;
                 }
@@ -459,7 +459,7 @@ void GameVoice::fn_803EA77C(CharaTask* chara, int kind, int delay, float volume,
     if (chara == 0 || chara->fn_80179EBC(kind) == 0) {
         return;
     }
-    const char* name = ((VoiceEntry_unk*)chara->m7C)->fn_8021FD7C(kind);
+    const char* name = chara->m7C->fn_8021FD7C(kind);
     if (name == 0) {
         return;
     }
@@ -483,7 +483,7 @@ void GameVoice::fn_803EAA7C(CharaTask* chara, int kind, float time) {
     if (chara == 0) {
         return;
     }
-    VoiceEntry_unk* voices = (VoiceEntry_unk*)chara->m7C;
+    VoiceEntry_unk* voices = chara->m7C;
     if (voices == 0 || voices->fn_8021FFB0(kind) <= 0) {
         return;
     }

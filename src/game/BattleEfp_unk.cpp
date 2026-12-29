@@ -7,8 +7,8 @@
 #include "atn/ResLoader_unk.h"
 #include "game/BattleEfp_unk.h"
 #include <string.h>
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* dst, const char* fmt, ...);
 
 
 int lbl_8087D968 = 2;                 // inferred: load mode (1: flagged rows, 2: rows of the level)
@@ -65,7 +65,6 @@ void BattleEfpEntry_unk::fn_800EF3EC() {
 }
 
 // inferred: releases every entry (inlined in fn_800EF588)
-extern "C" void fn_800EF8DC();
 
 // inferred: creates the entries and loads the ones of `mode`/`level`
 extern "C" void fn_800EF588(int mode, int level) {

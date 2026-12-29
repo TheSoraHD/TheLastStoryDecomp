@@ -32,13 +32,6 @@
 
 // inferred: the session is in mode 0 or 1, and there is a session in one of them (as in game/CharaStatus.cpp;
 // names invented)
-static inline bool IsArenaMode_unk(const MP::Manager2* arena) {
-    bool result = true;
-    if (arena->mMode != 0 && arena->mMode != 1) {
-        result = false;
-    }
-    return result;
-}
 static inline bool IsInArena1_unk() {
     bool arena = false;
     if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610)) {
@@ -343,13 +336,6 @@ int ControlChargeAttackBase::vf24() {
     return result;
 }
 
-// inferred: a x b by value (name invented)
-static inline atn::Vector3 ChargeCross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
-
 void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& from, atn::Vector3& target) {
     atn::Vector3 dir = target - from;
     if (dir.x * dir.x + dir.z * dir.z < 0.00001f) {
@@ -390,7 +376,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
         if (i == 0) {
             off.Set_unk(0.0f, 0.0f, 0.0f);
         } else {
-            atn::VecAssign_unk(off, ChargeCross_unk(dir, atn::Vector3(0.0f, 1.0f, 0.0f)));
+            atn::VecAssign_unk(off, Cross_unk(dir, atn::Vector3(0.0f, 1.0f, 0.0f)));
             Mtx m;
             PSMTXRotAxisRad(m, &dir, 0.5f * (3.1415927f * (i + 1)));
             PSMTXMultVec(m, &off, &off);

@@ -68,54 +68,15 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "gmk/GimmickMath_unk.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 #include "game/GameConfig_unk.h"
+#include "sdk/msl.h"
+#include "game/MtxHelpers_unk.h"
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 #define __MIN_unk(a, b) ((a) < (b) ? (a) : (b))
-
-// codegen: rotation matrix z * y * x (inlined twice in 0x803ECBD4). Written out instead of
-// using __MtxRotate: the angle is read through the vector after the 0.0f constant is loaded,
-// and the rotation matrix is above the product on the stack.
-static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-}
-
-// inferred: sets the translation column (the arguments are read z first)
-static inline void __SetTrans_unk(atn::Matrix3x4& m, float x, float y, float z) {
-    m.m[0][3] = x;
-    m.m[1][3] = y;
-    m.m[2][3] = z;
-}
-
-static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
 
 // inferred: largest component
 inline float __MaxElem_unk(const atn::Vector3& v) {
@@ -442,16 +403,16 @@ void GimmickCommon::fn_803ECBD4(atn::Model* model, int callback) {
     atn::Matrix3x4 offset;
     __MakeRotation_unk(offset, m84);
     PSMTXConcat(offset.m, mtx.m, mtx.m);
-    __SetTrans_unk(mtx, m6C.x, m6C.y, m6C.z);
+    __SetTrans3_unk(mtx, m6C.x, m6C.y, m6C.z);
     __MtxCopy(model->mMtx.m, mtx.m);
     atn::Vector3 ax;
     atn::Vector3 ay;
     atn::Vector3 az;
-    __Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
+    Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
     float sz = az.Length_unk();
-    __Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
+    Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
     float sy = ay.Length_unk();
-    __Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
+    Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
     float sx = ax.Length_unk();
     atn::Vector3 s(sx, sy, sz);
     model->m54 = __MAX_unk(s.x, __MAX_unk(s.y, s.z));
@@ -473,16 +434,16 @@ void GimmickCommon::fn_803ED0D4(atn::Model* model, int callback) {
     atn::Matrix3x4 offset;
     __MakeRotation_unk(offset, m84);
     PSMTXConcat(offset.m, mtx.m, mtx.m);
-    __SetTrans_unk(mtx, m6C.x, m6C.y, m6C.z);
+    __SetTrans3_unk(mtx, m6C.x, m6C.y, m6C.z);
     __MtxCopy(model->mMtx.m, mtx.m);
     atn::Vector3 ax;
     atn::Vector3 ay;
     atn::Vector3 az;
-    __Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
+    Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
     float sz = az.Length_unk();
-    __Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
+    Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
     float sy = ay.Length_unk();
-    __Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
+    Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
     float sx = ax.Length_unk();
     atn::Vector3 s(sx, sy, sz);
     model->m54 = __MAX_unk(s.x, __MAX_unk(s.y, s.z));

@@ -26,16 +26,17 @@
 #include "atn/Font_unk.h"
 #include <stdlib.h>
 #include "atn/D2A_Message.h"
+#include "game/MenuHelpers_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "game/PlayerManager.h"
+#include "sdk/msl.h"
 
 
 extern "C" void* __construct_array(void* block, void (*ctor)(), void (*dtor)(), unsigned long size,
                                    unsigned long n);
-extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
 // inferred: sets the value `index` of the pane `name` (as in game/MenuCommonTask.cpp)
 PopupTask* lbl_8087F8A8; // inferred: the instance (.sbss of this unit, 0x8087F8A8)
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
 
 
 extern "C" PopupTask* fn_8054A6E8(atn::Task* parent) {
@@ -293,23 +294,13 @@ static inline void PopupPlace_unk(PopupEntry_unk* e, PopupAnime_unk* PopupEntry_
     SetPaneValue_unk(&(e->*anime)->mTask->mData.m10, "basePoint", 3, sy);
     SetPaneValue_unk(&(e->*anime)->mTask->mData.m10, "basePoint", 4, z);
 }
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 namespace atn {
 class Font_unk;
 }
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
+extern "C" std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, int index, int table); // inferred: text of a pane
 
 static inline float W_unk(atn::Font_unk* f, float z, const wchar_t* s) {
     return fn_8006EF48(f, z, s, 1, 1, 0.0f);
-}
-static inline atn::Vector3 TransOf_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 static inline void VAsg_unk(atn::Vector3& d, const atn::Vector3& s) {
     d = s;
@@ -337,7 +328,7 @@ void PopupTask::vf14() {
     for (PopupEntry_unk* e = mEntries.begin(); e != mEntries.end(); e++) {
         atn::Vector3 pos = e->m60;
         if (e->mB0 != 0) {
-            pos += TransOf_unk(e->mB0);
+            pos += GetNodePos_unk(e->mB0);
         }
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
         screen.x += e->m6C.x;
@@ -719,11 +710,6 @@ void PopupTask::vf14() {
 // inferred: std::min of two floats
 static inline float MinF_unk(float a, float b) {
     return a < b ? a : b;
-}
-
-// inferred: weak copy 0x801156C4 (GetSetConfig_unk__Fv)
-static inline SetConfig* GetSetConfig_unk() {
-    return SetConfig::sInstance;
 }
 
 

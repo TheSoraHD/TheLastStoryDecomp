@@ -35,6 +35,9 @@
 #include "atn/Font_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/MenuHelpers_unk.h"
+#include "db/PlayerParam_unk.h"
+#include "game/PlayerList_unk.h"
 TacView* lbl_8087F9F8; // .sbss of this unit: the instance
 
 // inferred: sector (0 ahead, 1-7 clockwise, 8 none) of the direction `dir` seen from above
@@ -554,7 +557,7 @@ void TacView::vf10() {
             state.m0C = pos;
             if (mAim.mA == 0) {
                 PlayerManager* mgr = lbl_8087F8A0;
-                BattleCharaTask* player = (BattleCharaTask*)mgr->mHead;
+                BattleCharaTask* player = mgr->mHead;
                 state.m0C.y = player->mPos.y;
                 player->SetState_unk(state);
                 TacViewClose_unk(this);
@@ -845,7 +848,7 @@ void TacView::fn_805A96D4(CharaTask* chara, int dir) {
         for (EnemyTask* e = EnemyManager::sInstance != 0 ? EnemyManager::sInstance->mHead : 0; e != 0;
              e = e->mNext) {
             if (e->CanAct_unk() && !e->IsFlag54C_unk(0x2000) && e->mC58.mC0 != 0 &&
-                static_cast<BattleCharaTask*>((CharaTask*)e)->m146C != 0x29) {
+                static_cast<BattleCharaTask*>(e)->m146C != 0x29) {
                 count++;
             }
         }
@@ -1096,9 +1099,6 @@ static inline void TacViewInfoHit_unk(HitInfo_unk*& hit, const TacViewSel_unk& s
 }
 
 // inferred: leader of the party and radius of a character (names invented)
-static inline CharaTask* Leader_unk() {
-    return lbl_8087F8A0->mHead;
-}
 static inline float BodyRadius_unk(const CharaTask* c) {
     return c->m5B0;
 }
@@ -1138,7 +1138,7 @@ void TacView::fn_805AA94C(const atn::Vector3* pos, atn::Vector3* move, int free,
             }
             for (EnemyTask* c = EnemyManager::sInstance->mHead; c != 0; c = c->mNext) {
                 if (!c->IsFlag_unk(4) && !c->mStatus.IsState_unk(0x20) && !c->IsFlag54C_unk(0x2000) &&
-                    static_cast<BattleCharaTask*>((CharaTask*)c)->m146C != 0x29) {
+                    static_cast<BattleCharaTask*>(c)->m146C != 0x29) {
                     atn::Vector3 cpos = c->mPos;
                     float dist = (*pos - cpos).LengthSqXZ_unk();
                     float r = 2.2f * BodyRadius_unk(c);
@@ -1150,7 +1150,7 @@ void TacView::fn_805AA94C(const atn::Vector3* pos, atn::Vector3* move, int free,
                 }
             }
             if (sel.mState != 2 && sel.mState != 0) {
-                SkillEffect* e = (SkillEffect*)sel.mTarget;
+                SkillEffect* e = sel.mTarget;
                 HitInfo_unk* hit = e->GetHit_unk();
                 TacViewInfoHit_unk(hit, sel);
                 if (hit != 0) {
@@ -1377,7 +1377,6 @@ void TacView::fn_805AB828(int mode) {
     }
 }
 
-extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int kind); // db/PlayerParam_unk.cpp
 
 // inferred: the gauge of `chara` is full (players only check the ratio; nonzero 0x4 state never) (name invented)
 static inline bool IsMpFull_unk(CharaTask* chara) {
@@ -1597,22 +1596,6 @@ void TacView::fn_805ABE74() {
     }
 }
 
-// ---- fn_805AC758: windows of the character under the cursor ----
-// inferred: layout parameters by name (as the free helpers of game/GameUI.cpp; names invented)
-static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
-static inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-// inferred: rectangle of a pane of a d2anime task (as MP code reads it)
-static inline atn::D2A_DrawRect GetPaneRect_unk(atn::D2A_Task* task, const char* name) {
-    return task->fn_801F4E8C(fn_800DC6B4(name));
-}
-extern "C" void fn_804A4AEC(atn::D2A_Task* task, CharaIdEntry_unk* info, int cols, int rows); // inferred: name pane size
 extern "C" void fn_803DDD54(atn::D2A_TaskInstanceBase<32, 8>* inst, int job); // inferred: job icon (game/GameUI.cpp)
 namespace atn {
 class Font_unk;
@@ -1623,7 +1606,7 @@ class Font_unk;
 static inline void ShowFace_unk(TacViewLayouts_unk& layouts, CharaIdEntry_unk* info) {
     if (info != 0) {
         layouts.mFace->MeltTask();
-        SetLayoutText_unk(&layouts.mFace->mData.m10, "chara_name", (const wchar_t*)info->mShortName);
+        SetPaneText_unk(&layouts.mFace->mData.m10, "chara_name", info->mShortName);
         fn_804A4AEC(layouts.mFace, info, 4, 2);
     }
 }
@@ -1631,7 +1614,7 @@ static inline void ShowFace_unk(TacViewLayouts_unk& layouts, CharaIdEntry_unk* i
 // inferred: hit points of the select window, with their colour by the rate, and the counters (name invented)
 static inline void ShowHp_unk(TacViewLayouts_unk& layouts, int hp, float rate, int count, int wait) {
     layouts.mSelect->SetNumber_unk("nowHP", hp, 0);
-    SetLayoutValue_unk(&layouts.mSelect->mData.m10, "hpRate", rate);
+    SetPaneFloat_unk(&layouts.mSelect->mData.m10, "hpRate", rate);
     if (rate < 0.3f) {
         layouts.mHpFlash->MeltTask();
         layouts.mSelect->SetColor_unk("barColor", 255.0f, 0.0f, 0.0f);
@@ -1645,10 +1628,10 @@ static inline void ShowHp_unk(TacViewLayouts_unk& layouts, int hp, float rate, i
         layouts.mHpFlash->SetColor_unk("flashColor", 255.0f, 255.0f, 255.0f);
     }
     if (wait <= 0) {
-        SetLayoutValue_unk(&layouts.mSelect->mData.m10, "colOn", 1.0f);
+        SetPaneFloat_unk(&layouts.mSelect->mData.m10, "colOn", 1.0f);
         layouts.mSelect->mFrame = 20.0f * (5 - count) + 30.0f;
     } else {
-        SetLayoutValue_unk(&layouts.mSelect->mData.m10, "colOn", 0.0f);
+        SetPaneFloat_unk(&layouts.mSelect->mData.m10, "colOn", 0.0f);
         atn::D2A_Task* select = layouts.mSelect;
         select->mFrame = 0.0f > 15.0f * (2 - wait) ? 0.0f : 15.0f * (2 - wait);
     }
@@ -1669,8 +1652,8 @@ void TacView::fn_805AC758() {
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(((const TacViewChara_unk*)&m48)->fn_805AE138());
         mLayouts.mSelect->MeltTask();
         mLayouts.mSelect->mFrame = 15.0f;
-        SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "basePoint", 0, 320.0f);
-        SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "basePoint", 1, 220.0f);
+        SetPaneValue_unk(&mLayouts.mSelect->mData.m10, "basePoint", 0, 320.0f);
+        SetPaneValue_unk(&mLayouts.mSelect->mData.m10, "basePoint", 1, 220.0f);
         atn::D2A_DrawRect rect;
         rect = GetPaneRect_unk(mLayouts.mSelect, "select_center");
         mLayouts.mHpFlash->SetParam1_unk("basePoint", &rect.x);
@@ -1691,12 +1674,12 @@ void TacView::fn_805AC758() {
                          ? 0.0f
                          : (1.0f < mLayouts.m20 / 12.0f ? 1.0f : mLayouts.m20 / 12.0f);
         if (mLayouts.m1C == 0) {
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "fade", fade);
-            SetLayoutValue_unk(&mLayouts.mHpFlash->mData.m10, "fade", fade);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "fade", fade);
+            SetPaneFloat_unk(&mLayouts.mHpFlash->mData.m10, "fade", fade);
         } else {
             fade = 1.0f - fade;
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "fade", fade);
-            SetLayoutValue_unk(&mLayouts.mHpFlash->mData.m10, "fade", fade);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "fade", fade);
+            SetPaneFloat_unk(&mLayouts.mHpFlash->mData.m10, "fade", fade);
         }
         ShowFace_unk(mLayouts, chara->m60);
         int hp = (int)chara->mStatus.m04;
@@ -1704,17 +1687,17 @@ void TacView::fn_805AC758() {
         int count = chara->mStatus.m224;
         ShowHp_unk(mLayouts, hp, rate, count, chara->mStatus.m300);
         if (count <= 1) {
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colR", 255.0f);
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colG", 0.0f);
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colB", 0.0f);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "colR", 255.0f);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "colG", 0.0f);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "colB", 0.0f);
         } else if (count <= 2) {
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colR", 255.0f);
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colG", 180.0f);
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colB", 0.0f);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "colR", 255.0f);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "colG", 180.0f);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "colB", 0.0f);
         } else {
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colR", 0.0f);
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colG", 255.0f);
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colB", 100.0f);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "colR", 0.0f);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "colG", 255.0f);
+            SetPaneFloat_unk(&mLayouts.mSelect->mData.m10, "colB", 100.0f);
         }
         for (int i = 0; i < 4; i++) {
             HitInfo_unk* skill = (HitInfo_unk*)m54.m54[i];
@@ -1722,9 +1705,9 @@ void TacView::fn_805AC758() {
                 mLayouts.mDirs[i]->MeltTask();
                 atn::D2A_DrawRect text = mLayouts.mDirs[i]->GetRect_unk("TextMain");
                 mLayouts.mDirs[i]->SetValue0_unk("msgLen", fn_8006EF48(lbl_8087EEC8, text.w,
-                    (const wchar_t*)((HitInfo_unk*)m54.m54[i])->mName, 1, 1, 0.0f));
-                mLayouts.mDirs[i]->SetText_unk("text", (const wchar_t*)((HitInfo_unk*)m54.m54[i])->mName);
-                mLayouts.mDirs[i]->SetText_unk("textSub", (const wchar_t*)((HitInfo_unk*)m54.m54[i])->mName);
+                    ((HitInfo_unk*)m54.m54[i])->mName, 1, 1, 0.0f));
+                mLayouts.mDirs[i]->SetText_unk("text", ((HitInfo_unk*)m54.m54[i])->mName);
+                mLayouts.mDirs[i]->SetText_unk("textSub", ((HitInfo_unk*)m54.m54[i])->mName);
                 if (i == (int)m54.mObj) {
                     mLayouts.mDirs[i]->SetValue0_unk("skipSelect", 1.0f);
                 } else {

@@ -13,17 +13,10 @@
 #include "atn/TextTable_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
-extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system sound effect
-extern "C" void fn_804A436C(int* cursor, int count, int wrap, int step, int arg); // inferred: moves a cursor
-extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int a, int b); // inferred: moves a list cursor
-extern "C" void fn_804A4930(atn::Task* task, int top, int count, int page); // inferred: scroll bar
+#include "game/MenuHelpers_unk.h"
+#include "game/MenuCommonTask.h"
+#include "sdk/msl.h"
 
-
-static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
-    return (atn::D2A_Task*)anime->GetTask();
-}
 
 
 
@@ -65,17 +58,6 @@ extern "C" {
 float lbl_8087E480 = 0.0f;
 #pragma pop
 float lbl_8087E484 = 1.0f;
-}
-
-static inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
-    return layout->fn_801F4E8C(fn_800DC6B4(name));
-}
-// inferred: set a text/value of the pane `name` (names invented)
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 NewCampPartsHint* NewCampPartsHint::fn_80514720(atn::Task* parent) {
@@ -181,7 +163,7 @@ void NewCampPartsHint::vf14() {
                 if (show) {
                     int mode = mMode != 0;
                     sprintf(name, "cursor_point");
-                    pos = GetPanePos_unk(cat->mAnime->GetTask(), name);
+                    pos = GetPaneRect_unk(cat->mAnime->GetTask(), name);
                     fn_805118B4(cat->mAnime->GetTask(), 0, cat, pos, mode);
                 }
             } else {
@@ -197,8 +179,8 @@ void NewCampPartsHint::vf14() {
         for (int i = 0; i < 10; i++) {
             if (mItems[i]->GetTask() != 0) {
                 sprintf(name, "item_list%d", i + 1);
-                pos = GetPanePos_unk(mBase->GetTask(), name);
-                mItems[i]->GetTask()->SetValues1_unk("base_point", *(atn::D2A_DrawRect*)&pos);
+                pos = GetPaneRect_unk(mBase->GetTask(), name);
+                mItems[i]->GetTask()->SetValues1_unk("base_point", pos);
                 fn_805112A8(base, mItems[i], atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
             }
         }
@@ -206,13 +188,13 @@ void NewCampPartsHint::vf14() {
             int mode = mMode;
             int index = mCursor - mTop;
             sprintf(name, "item_cursor%d", index + 1);
-            pos = GetPanePos_unk(mBase->GetTask(), name);
+            pos = GetPaneRect_unk(mBase->GetTask(), name);
             fn_805119C8(mItems[index]->GetTask(), 0, base, pos, mode != 1);
         }
         if (mScroll->GetTask() != 0) {
             sprintf(name, "scroll_point");
-            pos = GetPanePos_unk(mBase->GetTask(), name);
-            mScroll->GetTask()->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+            pos = GetPaneRect_unk(mBase->GetTask(), name);
+            mScroll->GetTask()->SetValues1_unk("basePos", pos);
             mScroll->GetTask()->SetValue0_unk("s_hightMax", 245.0f);
             fn_804A4930(mScroll->GetTask(), mTop, mList.size(), 10);
         }
@@ -305,17 +287,6 @@ void NewCampPartsHint::vf20() {
     m96 = 0;
 }
 
-// inferred: entry of a part (the index by reference; name invented)
-static inline NewCampPartsEntry_unk& EntryOf_unk(NewCampPartsBase* parts, const int& i) {
-    return parts->m50[i];
-}
-// inferred: shows or hides the d2anime of an entry (name invented)
-static inline void SetVisible_unk(NewCampPartsEntry_unk& entry, int visible) {
-    if (entry.mAnime != 0) {
-        entry.mAnime->mVisible = visible;
-    }
-}
-
 void NewCampPartsHint::vf3C(int show) {
     for (int i = 0; i < m4C; i++) {
         if (EntryOf_unk(this, i).m3C) {
@@ -394,7 +365,7 @@ void NewCampPartsHint::vf2C() {
                 fn_80515F28(1);
             }
         } else if (mTutorial->IsFlag_unk(2) && mTutorial->mState == 0) {
-            mTutorial->fn_805BA354((const Camera_unk*)&static_cast<NewCampTask*>(m48)->mCamera);
+            mTutorial->fn_805BA354(&static_cast<NewCampTask*>(m48)->mCamera);
         } else if (mTutorial->mState == 4) {
             fn_800D2338(mTutorial);
             mTutorial = 0;
@@ -441,7 +412,7 @@ void NewCampPartsHint::fn_80516004() {
     Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 5)) {
         fn_80117228(8);
-        ((NewCampTask*)m48)->fn_8052DEEC(0);
+        m48->fn_8052DEEC(0);
         m58 = -1.0f;
     } else if (fn_800A555C(pad, 0, 4)) {
         if (mList.size() == 0) {

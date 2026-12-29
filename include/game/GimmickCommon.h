@@ -96,7 +96,7 @@ public:
     EntryList_unk mEntries; // 0x5C
 };
 
-// inferred: description of a placed gimmick (passed to the second factory, 0x803EC374)
+// inferred: description of a placed gimmick (passed to the second factory, 0x803EC374): the record gs::Gimmick of the scene
 struct GimmickDesc_unk {
     unsigned char m00[0x04];
     atn::Vector3 mPos; // 0x04
@@ -278,5 +278,8 @@ struct GimmickMotionSwitch_unk {
     int mHash;
     int mFrame;
 };
+
+extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int id, int arg); // inferred: creates a gimmick
+extern "C" GimmickCommon* fn_803EC374(atn::Task* parent, GimmickDesc_unk* desc); // inferred: creates a gimmick of the scene
 
 #endif

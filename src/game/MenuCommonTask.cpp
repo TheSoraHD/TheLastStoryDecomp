@@ -24,22 +24,14 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include "atn/Font_unk.h"
+#include "game/MenuHelpers_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "sdk/msl.h"
+#include "game/MtxHelpers_unk.h"
 
-extern "C" MenuD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: creates a D2A anime
 extern "C" void fn_805115D0(MenuD2A_unk* anime, int arg1, int arg2, float a, float b);
 extern "C" void fn_805114D4(atn::Task* anime, int arg1, int arg2, float a, float b);
-extern "C" int sprintf(char* s, const char* format, ...);
 #include "atn/D2APoint_unk.h"
-// inferred: sets the value `index` of the pane `name` (name invented)
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
-static inline D2APoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
-    return layout->fn_801F4E8C(fn_800DC6B4(name));
-}
-static inline void SetPaneValue2_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
 
 MenuCommonTask* MenuCommonTask::sInstance;
 
@@ -238,13 +230,6 @@ void MenuCommonTask::vf10() {
     }
 }
 
-// codegen: end test of the menu animes as a non-const inline (the const atn::D2A_Task::IsEnd_unk reloads the frame
-// in vf14); name invented
-inline bool IsAnimeEnd_unk(atn::D2A_Task* anime) {
-    float last = anime->mData.mEndFrame;
-    return anime->mFrame >= last;
-}
-
 void MenuCommonTask::vf14() {
     if (m48 != 0) {
         m64 = 0;
@@ -274,12 +259,12 @@ void MenuCommonTask::vf14() {
             m70->mFlags &= ~4;
             char name[0x40];
             sprintf(name, "cursor_point%d", m68 + 1);
-            D2APoint_unk pos = GetPanePos_unk(m6C, name);
+            D2APoint_unk pos = GetPaneRect_unk(m6C, name);
             SetPaneValue_unk(&m70->mData.m10, "cursor_pos", 0, pos.x);
             SetPaneValue_unk(&m70->mData.m10, "cursor_pos", 1, pos.y);
             SetPaneValue_unk(&m70->mData.m10, "cursor_pos", 4, pos.z);
-            SetPaneValue2_unk(&m70->mData.m10, "wRate", pos.w);
-            SetPaneValue2_unk(&m70->mData.m10, "hRate", pos.h);
+            SetPaneFloat_unk(&m70->mData.m10, "wRate", pos.w);
+            SetPaneFloat_unk(&m70->mData.m10, "hRate", pos.h);
         }
     } else {
         m6C->mSpeed = -1.0f;
@@ -312,9 +297,9 @@ void MenuCommonTask::vf14() {
     m1C0 = -1;
     m1C4 = 0;
     if (lbl_8087EEE0->fn_80076FF8() < 1.5f) {
-        SetPaneValue2_unk(&m1C8->mData.m10, "ofs", m1FC);
+        SetPaneFloat_unk(&m1C8->mData.m10, "ofs", m1FC);
     } else {
-        SetPaneValue2_unk(&m1C8->mData.m10, "ofs", 0.0f);
+        SetPaneFloat_unk(&m1C8->mData.m10, "ofs", 0.0f);
     }
     for (int i = 0; i < 2; i++) {
         bool open = i < m1CC;
@@ -419,14 +404,6 @@ float MenuCommonTask::fn_804A4264() {
 
 float MenuCommonTask::fn_804A4280() {
     return m1C8->mFrame / 10.0f;
-}
-
-// inferred: layout of a task (allocated after the text of the same call); name invented
-static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return &task->mData.m10;
-}
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 
 // inferred: shows a warning in the info window (camp_info.d2a)
@@ -568,9 +545,9 @@ extern "C" void fn_804A473C(MenuD2A_unk* anime, int pos, int count, int page) {
                     max -= height - bar;
                     unit = max / count;
                 }
-                SetPaneValue2_unk(&anime->mData.m10, "hight", height);
-                SetPaneValue2_unk(&anime->mData.m10, "hightUnit", unit);
-                SetPaneValue2_unk(&anime->mData.m10, "index", pos);
+                SetPaneFloat_unk(&anime->mData.m10, "hight", height);
+                SetPaneFloat_unk(&anime->mData.m10, "hightUnit", unit);
+                SetPaneFloat_unk(&anime->mData.m10, "index", pos);
             }
         }
     }
@@ -607,7 +584,6 @@ extern "C" void fn_804A4934(MenuLayout_unk* layout, int pos, int count, int page
     }
 }
 
-extern "C" CharaIdEntry_unk* fn_802091E8(int id); // inferred: character entry of a party member (db/CharaIdTable_unk.cpp)
 
 // inferred: texture rectangle (u0, v0, u1, v1); passed by value to the setters (names invented)
 typedef atn::Vector4_unk MenuUV_unk; // inferred: texture rectangle
@@ -629,7 +605,7 @@ static inline void SetFace_unk(atn::D2A_Task* anime, CharaIdEntry_unk* item, int
 
 // inferred: sets the face icon of an item on a d2anime
 extern "C" void fn_804A4AEC(MenuD2A_unk* menuAnime, CharaIdEntry_unk* item, int cols, int rows) {
-    SetFace_unk((atn::D2A_Task*)menuAnime, item, cols, rows);
+    SetFace_unk(menuAnime, item, cols, rows);
 }
 
 // inferred: sets the face icon of an item on a layout anime
@@ -775,7 +751,7 @@ void MenuCommonTask::fn_804A5824(atn::D2A_Task* anime, const char* name, int end
         return;
     }
     atn::D2A_Message* msg = (atn::D2A_Message*)element;
-    D2APoint_unk rect = GetPanePos_unk(anime, name);
+    D2APoint_unk rect = GetPaneRect_unk(anime, name);
     float width;
     {
         std::basic_string<wchar_t> text = fn_800A4450(&msg->mText, 0, 0);
@@ -901,17 +877,17 @@ void MenuCommonTask::fn_804A5E40(int type, atn::Vector3 ofs, int id) {
     SetPaneValue_unk(&this->m1D8[this->m1CC]->mData.m10, "basePos", 0, x + ofs.x);
     SetPaneValue_unk(&this->m1D8[this->m1CC]->mData.m10, "basePos", 1, y + ofs.y);
     SetPaneValue_unk(&this->m1D8[this->m1CC]->mData.m10, "basePos", 4, info->mZ);
-    SetPaneValue2_unk(&this->m1D8[this->m1CC]->mData.m10, "crossOn", info->mCross);
-    ((atn::D2A_Task*)this->m1D8[this->m1CC])->SetParam2_unk("btnUv", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
-    ((atn::D2A_Task*)this->m1D8[this->m1CC])->SetParam2_unk("btnUvMask", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
+    SetPaneFloat_unk(&this->m1D8[this->m1CC]->mData.m10, "crossOn", info->mCross);
+    this->m1D8[this->m1CC]->SetParam2_unk("btnUv", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
+    this->m1D8[this->m1CC]->SetParam2_unk("btnUvMask", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
     SetMenuText_unk(this->m1D8[this->m1CC], "buttonStr", info->mButton);
     SetMenuText_unk(this->m1D8[this->m1CC], "action_name", fn_80116FC0(0, info->mMsg));
     SetPaneValue_unk(&this->m1E0[this->m1CC]->mData.m10, "basePos", 0, x + ofs.x);
     SetPaneValue_unk(&this->m1E0[this->m1CC]->mData.m10, "basePos", 1, y + ofs.y);
     SetPaneValue_unk(&this->m1E0[this->m1CC]->mData.m10, "basePos", 4, info->mZ);
-    SetPaneValue2_unk(&this->m1E0[this->m1CC]->mData.m10, "crossOn", info->mCross);
-    ((atn::D2A_Task*)this->m1E0[this->m1CC])->SetParam2_unk("btnUv", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
-    ((atn::D2A_Task*)this->m1E0[this->m1CC])->SetParam2_unk("btnUvMask", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
+    SetPaneFloat_unk(&this->m1E0[this->m1CC]->mData.m10, "crossOn", info->mCross);
+    this->m1E0[this->m1CC]->SetParam2_unk("btnUv", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
+    this->m1E0[this->m1CC]->SetParam2_unk("btnUvMask", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
     SetMenuText_unk(this->m1E0[this->m1CC], "buttonStr", info->mButton);
     SetMenuText_unk(this->m1E0[this->m1CC], "action_name", fn_80116FC0(0, info->mMsg));
     if (type == 6 || type == 7) {
@@ -975,10 +951,6 @@ void MenuCommonTask::fn_804A65A0(const wchar_t* text) {
 // inferred: the colours of the menu text are the ones of the HUD (GameUI OnCursor m288C, OnCursorShadow m289C)
 #include "game/GameUI.h"
 
-// inferred: 8-bit color packed as ARGB (names invented)
-inline unsigned int ColorByte_unk(float f) {
-    return f >= 1.0f ? 0xFF : (f <= 0.0f ? 0 : (unsigned int)(255.0f * f + 0.5f));
-}
 struct MenuColor_unk {
     MenuColor_unk(const float* v, unsigned int alpha = 0) {
         unsigned int r = ColorByte_unk(v[0]);

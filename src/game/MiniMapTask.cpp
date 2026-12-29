@@ -22,6 +22,7 @@
 #include "game/GimmickCommon.h"
 #include "game/GameConfig_unk.h"
 #include "atn/Util_unk.h"
+#include "game/PlayerManager.h"
 
 
 extern "C" MiniMapTask* fn_804A7EA4(atn::Task* parent, const char* path) {
@@ -154,7 +155,6 @@ extern "C" void fn_804A893C(unsigned int* object, unsigned int flags) {
 inline atn::GraphicsDevice_unk* GetGraphics_unk() {
     return lbl_8087EEE0;
 }
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // codegen: alpha of a material of the model (rgb kept): translucent below 0.99 (draw mode 3 and the model flag
 // 0x10), else mode 1. A normal function that vf14 inlines three times and the linker removes: its 0.99f

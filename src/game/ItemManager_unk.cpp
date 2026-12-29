@@ -23,12 +23,9 @@
 #include <stdlib.h>
 #include <math.h>
 #include "MP/Manager2.h"
+#include "db/PaletteTable_unk.h"
 
-extern "C" const char* fn_8020BD3C(int index); // inferred: name of the group of a colour (db/PaletteTable_unk)
-extern "C" const char* fn_8020BD78(int index); // inferred: name of an effect palette
-extern "C" const char* fn_8020BDAC(int index); // inferred: name of an inverted palette
 
-extern "C" int fn_8021150C(int code); // inferred: index of an item code in the bag
 
 // inferred: the bag of items, the money and the equipment of the party
 Inventory* Inventory::instance_;
@@ -52,7 +49,6 @@ void Inventory::fn_80442F68() {
 // rates below)
 extern const int lbl_80754650[7][4];
 extern const int lbl_807546C0[7][4];
-extern "C" int* fn_8020C000(int slot); // inferred: colours of the default costume of a player (db/PaletteTable_unk)
 
 // inferred: sets the count of the item at `index` of the bag (separate compares of the bounds); name invented
 static inline void SetCount_unk(Inventory* inventory, int index, int count) {
@@ -614,14 +610,6 @@ atn::Vector4_unk Inventory::fn_80444C50(int icon) {
 }
 
 #include "atn/TextTable_unk.h"
-// inferred: word `id` of the text table written with an if (a free inline; name invented)
-static inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
-    const wchar_t* const* w = reinterpret_cast<const wchar_t* const*>(t->mStrings);
-    if (w[id] != 0) {
-        return w[id];
-    }
-    return &lbl_808813D0;
-}
 
 // inferred: text of `count` items `code` (game/GameUI, gmk/DropItem, game/BattleResult); 0 without a name
 extern "C" int fn_80444CF8(wchar_t* text, int code, int count, int rare) {
@@ -1087,8 +1075,6 @@ AddCandidate_unk(list, num, id, item);
     return 1;
 }
 
-extern "C" ChapterEntry_unk* fn_80208714(int index); // db/ChapterList_unk: chapter by index
-extern "C" int fn_80208740();                       // db/ChapterList_unk: number of chapters
 
 // inferred: the place `map` ("any", "dgNNN" or "dgNNN_PP") matches the current map (or the map of the item
 // being added); `from` ("any", "dgNNN", "to_dgNNN") limits it to the chapters reached before (fn_80445F44)
@@ -1244,7 +1230,7 @@ void Inventory::fn_804490E0(ItemParamEntry_unk* item, int member) {
                 break;
             }
         }
-        CharaTask* chara = (CharaTask*)lbl_8087F8A0->fn_8054A33C(member);
+        CharaTask* chara = lbl_8087F8A0->fn_8054A33C(member);
         CharaStatus* status = chara != 0 ? chara->GetStatus_unk() : &mPlayers[member];
         status->fn_801342D0(item, stat);
         status->fn_8012B988();

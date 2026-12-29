@@ -20,29 +20,26 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include "atn/D2A_TaskApi_unk.h"
+#include "game/MenuHelpers_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "db/CharaParam_unk.h"
+#include "db/ReverbPresetParam_unk.h"
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 
 // inferred: pane setters of a page task (names invented)
 inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value);
-inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text);
-static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
-    return (atn::D2A_Task*)anime->GetTask();
-}
 // inferred: functions on the d2anime task of a page (names unknown)
 extern "C" void fn_803DD160(atn::D2A_Task* task, chr::CharaData_unk* data);
 
 
 // inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
-extern "C" void fn_80511D9C(atn::D2AInstance_unk* task, CharaStatus* status, int chara, int arg);
 
 // inferred: tutorial entry (fn_8021F09C)
 #include "db/TutorialTable_unk.h" // fn_8021F09C: the help of a skill is a tutorial
 
 // inferred: characters (fn_8000D9E8 returns the manager lbl_8087F8A0)
-extern "C" void* fn_8000D9E8();
-extern "C" int fn_80219544(int chara);
-extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
+extern "C" PlayerManager* fn_8000D9E8();
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);
 // inferred: message reference (weak copy of the getter 0x805282B8)
@@ -60,7 +57,6 @@ struct NewCampStatusSkillInfo_unk {
 };
 extern "C" NewCampStatusSkillInfo_unk* fn_8021AF50(int id);
 
-extern "C" void fn_804A4AEC(atn::D2A_Task* task, CharaIdEntry_unk* item, int cols, int rows);
 
 static const NewCampPartsFile_unk sFiles[8] = {
     {"option_board01_0001", "status_logo.d2a", 0},
@@ -84,30 +80,11 @@ static const char* const sCursorNames[10] = {
 // inferred: offset of the pages in mode 6 of the camp
 static atn::Vector3 sOffset(500.0f, 0.0f, 0.0f);
 
-// inferred: (b - a) * t + a (name invented)
-static inline atn::Vector3 LerpFrom_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
-static inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
-    return layout->fn_801F4E8C(fn_800DC6B4(name));
-}
-// inferred: set a text/value of the pane `name` (names invented)
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
 // codegen: the layout (0x58) taken as a byte offset here and as the member in SetTaskText_unk: with the same
 // expression in both setters MWCC keeps task + 0x58 in a register across the calls (fn_80528310/454/574)
 inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value) {
     unsigned int hash = fn_800DC6B4(name);
-    (&task->mData.m10)->fn_801FECE0(hash, value);
-}
-inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
-    unsigned int hash = fn_800DC6B4(name);
-    (&((atn::D2A_Task*)task)->mData.m10)->fn_801FEE08(hash, text);
+    task->mData.m10.fn_801FECE0(hash, value);
 }
 
 NewCampPartsStatus* NewCampPartsStatus::fn_805268C8(atn::Task* parent) {
@@ -176,7 +153,7 @@ void NewCampPartsStatus::vf10() {
 
 // inferred: the camp task that owns the status page (the parent of the parts; name invented)
 static inline NewCampTask* CampOf_unk(const NewCampPartsStatus* parts) {
-    return (NewCampTask*)parts->m48;
+    return parts->m48;
 }
 
 void NewCampPartsStatus::vf14() {
@@ -186,7 +163,7 @@ void NewCampPartsStatus::vf14() {
     }
     vf3C(show);
     atn::Vector3 target = CampOf_unk(this)->m464 == 6 ? sOffset : lbl_807C7030;
-    mOffset = LerpFrom_unk(mOffset, target, 0.2f);
+    mOffset = LerpTo_unk(mOffset, target, 0.2f);
     atn::Vector3 move = mMove * mScroll;
     for (int i = 0; i < m4C; i++) {
         NewCampPartsEntry_unk* entry = &m50[i];
@@ -223,7 +200,7 @@ void NewCampPartsStatus::vf14() {
         if (layout->mBase->GetTask() != 0) {
             char name[0x40];
             sprintf(name, "null_cursor");
-            NewCampPartsPoint_unk pos = GetPanePos_unk(layout->mBase->GetTask(), name);
+            NewCampPartsPoint_unk pos = GetPaneRect_unk(layout->mBase->GetTask(), name);
             fn_805118B4(0, 0, cursor, pos, m7C != 0);
             if (m7C != 0) {
                 int skill = mSkill;
@@ -231,7 +208,7 @@ void NewCampPartsStatus::vf14() {
                     skill = 9;
                 }
                 sprintf(name, "camp_cursor%d", skill + 1);
-                NewCampPartsPoint_unk pos2 = GetPanePos_unk(layout->mBase->GetTask(), name);
+                NewCampPartsPoint_unk pos2 = GetPaneRect_unk(layout->mBase->GetTask(), name);
                 fn_805118B4(layout->mBase->GetTask(), sCursorNames[skill], cursor, pos2, 0);
             }
         }
@@ -290,7 +267,7 @@ void NewCampPartsStatus::vf20() {
         fn_805114D4(mPages[i].mParam, 1, 0, 0.0f, 0.0f);
     }
     fn_805115D0(mSelect, 1, 0, 0.0f, 1.0f);
-    if (((NewCampTask*)m48)->m11F0 != this) {
+    if (m48->m11F0 != this) {
         vf3C(0);
     }
     vf48();
@@ -306,9 +283,9 @@ void NewCampPartsStatus::vf24() {
     mOffset = lbl_807C7030;
     mSets.mSize = 0;
     NewCampStatusSet_unk set;
-    for (int i = 0; i < (int)((NewCampTask*)m48)->m1224.size(); i++) {
+    for (int i = 0; i < (int)m48->m1224.size(); i++) {
         set.mIndex = i;
-        set.mChara = ((NewCampTask*)m48)->m1224.mData[set.mIndex].mId;
+        set.mChara = m48->m1224.mData[set.mIndex].mId;
         mSets.push_back(set);
     }
     if (mTutorial != 0) {
@@ -342,7 +319,7 @@ void NewCampPartsStatus::vf2C() {
     switch (m7C) {
     case 0:
         fn_805289A8();
-        if (fn_8050FD20() && ((NewCampTask*)m48)->m11F8 != 1 && mPage >= 0 &&
+        if (fn_8050FD20() && m48->m11F8 != 1 && mPage >= 0 &&
             mPage < (unsigned int)mSets.mSize && mSets[mPage].mSkills.mSize != 0) {
             (MenuCommonTask::sInstance)->fn_804A5E40(0xF, atn::Vector3(lbl_807C7030), 0);
         }
@@ -356,7 +333,7 @@ void NewCampPartsStatus::vf2C() {
                 fn_805288BC(1);
             }
         } else if (mTutorial->IsFlag_unk(2) && mTutorial->mState == 0) {
-            mTutorial->fn_805BA354((const Camera_unk*)&((NewCampTask*)m48)->mCamera);
+            mTutorial->fn_805BA354(&m48->mCamera);
         } else if (mTutorial->mState == 4) {
             fn_800D2338(mTutorial);
             mTutorial = 0;
@@ -376,7 +353,7 @@ void NewCampPartsStatus::vf30() {
 
 // codegen: status declared at the top of the loop body (saved registers of the original)
 void NewCampPartsStatus::fn_80527938() {
-    CharaTask* leaderTask = ((PlayerManager*)fn_8000D9E8())->fn_8054A33C(0);
+    CharaTask* leaderTask = fn_8000D9E8()->fn_8054A33C(0);
     CharaStatus* leader;
     if (leaderTask != 0) {
         leader = leaderTask->GetStatus_unk();
@@ -392,7 +369,7 @@ void NewCampPartsStatus::fn_80527938() {
         if (base == 0 || param == 0) {
             continue;
         }
-        CharaTask* task = ((PlayerManager*)fn_8000D9E8())->fn_8054A33C(set.mChara);
+        CharaTask* task = fn_8000D9E8()->fn_8054A33C(set.mChara);
         if (task != 0) {
             status = task->GetStatus_unk();
         } else {
@@ -401,8 +378,8 @@ void NewCampPartsStatus::fn_80527938() {
         CharaIdEntry_unk* info = fn_8020924C(fn_80219544(set.mChara));
         Inventory::Order()->GetEquip_unk(set.mChara);
         fn_803DD160(base, fn_8020A81C(info->m14));
-        ((atn::D2A_Task*)base)->SetLayoutText_unk("name", info->mShortName);
-        ((atn::D2A_Task*)base)->SetLayoutText_unk("nameSub", info->mShortName);
+        base->SetLayoutText_unk("name", info->mShortName);
+        base->SetLayoutText_unk("nameSub", info->mShortName);
         fn_804A4AEC(base, info, 4, 2);
         fn_80511D9C(param, status, set.mChara, task == 0);
         CharaParam_unk p = fn_80134800(status, set.mChara, 0, 0, 0, 0, 0, 0);
@@ -419,7 +396,7 @@ void NewCampPartsStatus::fn_80527938() {
         char name[0x20];
         for (int j = 0; j < 9; j++) {
             sprintf(name, "skillOn%02d", j);
-            ((atn::D2A_Task*)base)->SetLayoutValue_unk(name, 0.0f);
+            base->SetLayoutValue_unk(name, 0.0f);
         }
         int count = 0;
         int tension = 0;
@@ -517,8 +494,8 @@ void NewCampPartsStatus::fn_80527938() {
         }
         if (status->fn_801346C8(tension)) {
             NewCampStatusSkillInfo_unk* skill = fn_8021AF50(tension);
-            ((atn::D2A_Task*)base)->SetLayoutText_unk("skill_tension", skill->mName.Get_unk());
-            ((atn::D2A_Task*)base)->SetLayoutValue_unk("tensionSkillOn", 1.0f);
+            base->SetLayoutText_unk("skill_tension", skill->mName.Get_unk());
+            base->SetLayoutValue_unk("tensionSkillOn", 1.0f);
             NewCampStatusSkill_unk entry;
             entry.mIndex = count;
             entry.mText = skill->mHelp.Get_unk();
@@ -526,8 +503,8 @@ void NewCampPartsStatus::fn_80527938() {
             entry.mHelp = tensionHelp;
             set.mSkills.push_back(entry);
         } else {
-            ((atn::D2A_Task*)base)->SetLayoutText_unk("skill_tension", L"-");
-            ((atn::D2A_Task*)base)->SetLayoutValue_unk("tensionSkillOn", 0.0f);
+            base->SetLayoutText_unk("skill_tension", L"-");
+            base->SetLayoutValue_unk("tensionSkillOn", 0.0f);
         }
     }
 }
@@ -656,7 +633,7 @@ void NewCampPartsStatus::fn_805289A8() {
     fn_80528694();
     Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 5)) {
-        ((NewCampTask*)m48)->fn_8052DEEC(0);
+        m48->fn_8052DEEC(0);
         fn_80117228(8);
     } else if (fn_800A555C(pad, 0, 4)) {
         if (mSets[mPage].mSkills.mSize == 0) {
@@ -724,24 +701,13 @@ void NewCampPartsStatus::fn_80528BF0() {
         pos.h = 0.0f;
         pos.z = 0.0f;
         if (mPages[i].mBase->GetTask() != 0) {
-            pos = GetPanePos_unk(mPages[i].mBase->GetTask(), "status_point");
+            pos = GetPaneRect_unk(mPages[i].mBase->GetTask(), "status_point");
         }
         if (mPages[i].mParam->GetTask() != 0) {
-            mPages[i].mParam->GetTask()->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
+            mPages[i].mParam->GetTask()->SetValues1_unk("basePos", pos);
         }
         fn_80511258(entry, mPages[i].mBase, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
         fn_805112A8(entry, mPages[i].mParam, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
-    }
-}
-
-// inferred: entry of a part (the index by reference; name invented)
-static inline NewCampPartsEntry_unk& EntryOf_unk(NewCampPartsBase* parts, const int& i) {
-    return parts->m50[i];
-}
-// inferred: shows or hides the d2anime of an entry (name invented)
-static inline void SetVisible_unk(NewCampPartsEntry_unk& entry, int visible) {
-    if (entry.mAnime != 0) {
-        entry.mAnime->mVisible = visible;
     }
 }
 

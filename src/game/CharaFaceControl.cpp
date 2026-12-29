@@ -10,8 +10,10 @@
 #include <boost/bind.hpp>
 #include "nw4r/math/triangular.h"
 #include "atn/Util_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "db/HairBackControl_unk.h"
+#include "game/MtxHelpers_unk.h"
 
-extern "C" int fn_802180A8(const char* name);       // inferred: motion id from its name
 // inferred: reads a node edit from a "NODE_EDIT" line (as in game/EquipItemData.cpp)
 // inferred: node pose helpers of the engine (names unknown)
 // inferred: pose of the node `hash` of a motion at `frame`; zero on success
@@ -53,19 +55,11 @@ static inline atn::Quaternion_unk ToQuat_unk(const atn::Vector3& rot) {
 }
 
 // inferred: names invented; small helpers of fn_8011D844 (blend of a key, scale and turn of a pose, active test)
-static inline atn::Vector3 LerpV_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 static inline void RotateBy_unk(atn::Quaternion_unk& q, const atn::Vector3& rad) {
     atn::Quaternion_unk result;
     atn::Quaternion_unk rot = ToQuat_unk(rad);
     PSQUATMultiply(&q, &rot, &result);
     q = result;
-}
-static inline void ScaleBy_unk(atn::Vector3& v, const atn::Vector3& s) {
-    v.x *= s.x;
-    v.y *= s.y;
-    v.z *= s.z;
 }
 static inline float FrameStep_unk() {
     return lbl_8087EFA8->m3A4;
@@ -112,7 +106,7 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
             Event::PoseKey_unk edit = m44[!m5C][i];
             edit.m08 *= m04[!m5C].m08;
             edit.m14 *= m04[!m5C].m08;
-            edit.m20 = LerpV_unk(atn::Vector3(1.0f, 1.0f, 1.0f), edit.m20, m04[!m5C].m08);
+            edit.m20 = LerpTo_unk(atn::Vector3(1.0f, 1.0f, 1.0f), edit.m20, m04[!m5C].m08);
             edits.PushBack_unk(edit);
         }
         for (unsigned int i = 0; i < m44[m5C].mSize; i++) {
@@ -120,9 +114,9 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
             bool found = false;
             for (unsigned int j = 0; j < edits.mSize; j++) {
                 if (edits.begin()[j].m00 == m44[m5C][i].m00) {
-                    SetPos_unk(edit, LerpV_unk(edits[j].m08, edit.m08, m04[m5C].m08));
-                    SetRot_unk(edit, LerpV_unk(edits[j].m14, edit.m14, m04[m5C].m08));
-                    edit.m20 = LerpV_unk(edits[j].m20, edit.m20, m04[m5C].m08);
+                    SetPos_unk(edit, LerpTo_unk(edits[j].m08, edit.m08, m04[m5C].m08));
+                    SetRot_unk(edit, LerpTo_unk(edits[j].m14, edit.m14, m04[m5C].m08));
+                    edit.m20 = LerpTo_unk(edits[j].m20, edit.m20, m04[m5C].m08);
                     edits[j] = edit;
                     found = true;
                     break;
@@ -131,7 +125,7 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
             if (!found) {
                 edit.m08 *= m04[m5C].m08;
                 edit.m14 *= m04[m5C].m08;
-                edit.m20 = LerpV_unk(atn::Vector3(1.0f, 1.0f, 1.0f), edit.m20, m04[m5C].m08);
+                edit.m20 = LerpTo_unk(atn::Vector3(1.0f, 1.0f, 1.0f), edit.m20, m04[m5C].m08);
                 edits.PushBack_unk(edit);
             }
         }
@@ -145,7 +139,7 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
                     fn_80099010(pose, node);
                     pose->mPos += edits[j].m08;
                     RotateBy_unk(pose->m10, edits[j].m14);
-                    ScaleBy_unk(nodes[index].mScale, edits[j].m20);
+                    ScaleVec_unk(nodes[index].mScale, edits[j].m20);
                     break;
                 }
             }

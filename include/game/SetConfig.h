@@ -102,4 +102,9 @@ public:
     virtual ~SetConfig(); // 0x8057E83C
 };
 
+// inferred: options of the player (name invented)
+inline SetConfig* GetSetConfig_unk() {
+    return SetConfig::sInstance;
+}
+
 #endif

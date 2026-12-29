@@ -20,6 +20,9 @@
 #include <stdlib.h>
 #include <math.h>
 #include "MP/Manager2.h"
+#include "game/VecHelpers_unk.h"
+#include "game/MtxHelpers_unk.h"
+#include "game/PlayerManager.h"
 
 // Everything below is inferred from the finishing camera (0x80378474..0x8037C71C); names are invented.
 
@@ -44,7 +47,6 @@ float lbl_8087DCE4 = 0.3f;
 float lbl_8087DCE8 = 1.0f;
 float lbl_8087DCEC = 0.3f;
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
@@ -245,11 +247,6 @@ void FinishCamera_unk::fn_80378CCC() {
     }
 }
 
-// inferred: a + (b - a) * t (name invented)
-static inline atn::Vector3 FinishLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
 // inferred: moves the eye out of the walls: ray from the target to the eye, then four sphere sweeps (radius 3) from
 // the target towards the eye; when something was hit and `keep` is set, the eye only moves a quarter of the way
 // from `start` (the original also fills a zero vector `zero` it does not use)
@@ -283,7 +280,7 @@ void FinishCamera_unk::fn_80378D34(atn::Vector3* eye, const atn::Vector3* target
     *eye = cur;
     if (hits > 0 && keep != 0) {
         if ((*eye - *start).LengthSq_unk() > 0.00001f) {
-            *eye = FinishLerp_unk(*start, *eye, 0.25f);
+            *eye = LerpTo_unk(*start, *eye, 0.25f);
         }
     }
 }
@@ -326,11 +323,6 @@ static inline atn::Vector3 CurveValue_unk(XsfCurveSet_unk* curve, float time, in
     curve->fn_805BF410(time, &v.x, x, y, z);
     return v;
 }
-static inline atn::Matrix3x4 RotationY_unk(float a) {
-    atn::Matrix3x4 m;
-    PSMTXRotRad(m.m, 'y', a);
-    return m;
-}
 static inline atn::Matrix3x4 RotationZ_unk(float a) {
     atn::Matrix3x4 m;
     PSMTXRotRad(m.m, 'z', a);
@@ -355,11 +347,6 @@ static inline float Min_unk(float a, float b) {
 }
 static inline const atn::Vector3* CenterPos_unk(const FinishCamera_unk* c) {
     return c->mChara != 0 ? &c->mChara->mPos : &c->mPos;
-}
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
 }
 
 static inline void SetHideHud_unk(GameUI* ui, int on) {
@@ -413,8 +400,8 @@ void FinishCamera_unk::fn_803792F0() {
         target.y += mOffsetY;
         float t = 0.5f * (float)sin(0.5f * (3.1415927f * (2.0f * ((float)(m354 - m350) / (float)m354) - 1.0f))) +
                   0.5f;
-        atn::VecAssign_unk(eye, FinishLerp_unk(m320, m32C, t));
-        target = FinishLerp_unk(m338, target, t);
+        atn::VecAssign_unk(eye, LerpTo_unk(m320, m32C, t));
+        target = LerpTo_unk(m338, target, t);
         m368->fn_803903E0(&m368->m8A4, 0.62831855f * (1.0f - m3A0) + m39C, 1);
         m350--;
     } else {
@@ -426,7 +413,7 @@ void FinishCamera_unk::fn_803792F0() {
                 eye = mCamera.mPos;
                 m338 = target;
             } else if (m358 < 50) {
-                atn::VecAssign_unk(target, FinishLerp_unk(m338, mTarget, (float)(m358 - 20) / 30.0f));
+                atn::VecAssign_unk(target, LerpTo_unk(m338, mTarget, (float)(m358 - 20) / 30.0f));
                 eye = mCamera.mPos;
                 atn::Vector3 d = target - eye;
                 float len = d.Length_unk();

@@ -9,11 +9,12 @@
 #include "sdk/sc.h"
 #include <stdlib.h>
 #include "atn/SoundRef.h"
-#include "atn/Pad_unk.h"
 #include "atn/Se_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Helpers_unk.h"
 #include "sdk/dwc.h"
+#include "atn/PadRef_unk.h"
+#include "game/VecHelpers_unk.h"
 
 // inferred: reallocation of the push_back of the listeners of the characters (constructor of MP::Manager2). Declared before
 // MP/Manager2.h and defined at the end of the file: the "Memory allocation failure" literal of the listeners (0x80791748) is then
@@ -648,9 +649,6 @@ inline int atn::net::Manager::fn_804D6348() {
 
 inline atn::Loader* ResMgr_unk() {
     return lbl_8087F518;
-}
-inline Pad_unk* GetPad_unk() {
-    return lbl_8087EF70;
 }
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;

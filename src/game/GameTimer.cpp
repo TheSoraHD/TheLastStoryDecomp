@@ -31,8 +31,8 @@ void GameTimer::vf10() {
         }
     }
     if (lbl_8087F430 != 0) {
-        ((GameTask*)lbl_8087F430)->fn_803761E4(mState != 0);
-        ((GameTask*)lbl_8087F430)->fn_803761F4(mValue);
+        lbl_8087F430->fn_803761E4(mState != 0);
+        lbl_8087F430->fn_803761F4(mValue);
     }
 }
 
@@ -78,9 +78,9 @@ void GameTimer::fn_803CE738(int n) {
 
 void GameTimer::fn_803CE768() {
     if (lbl_8087F430 != 0) {
-        mValue = ((GameTask*)lbl_8087F430)->fn_803761EC();
-        mLimit = ((GameTask*)lbl_8087F430)->fn_80370174(0x385);
-        unsigned int flags = ((GameTask*)lbl_8087F430)->fn_80370174(0x386);
+        mValue = lbl_8087F430->fn_803761EC();
+        mLimit = lbl_8087F430->fn_80370174(0x385);
+        unsigned int flags = lbl_8087F430->fn_80370174(0x386);
         mState = flags >> 16;
         mCountDown = (flags & 0xFFFF) != 0;
     }
@@ -88,8 +88,8 @@ void GameTimer::fn_803CE768() {
 
 void GameTimer::fn_803CE7E0() {
     if (lbl_8087F430 != 0) {
-        ((GameTask*)lbl_8087F430)->fn_803761F4(mValue);
-        ((GameTask*)lbl_8087F430)->fn_80370320(0x385, mLimit, 0);
-        ((GameTask*)lbl_8087F430)->fn_80370320(0x386, (mState << 16) | (mCountDown & 0xFFFF), 0);
+        lbl_8087F430->fn_803761F4(mValue);
+        lbl_8087F430->fn_80370320(0x385, mLimit, 0);
+        lbl_8087F430->fn_80370320(0x386, (mState << 16) | (mCountDown & 0xFFFF), 0);
     }
 }

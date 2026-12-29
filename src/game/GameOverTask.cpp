@@ -24,26 +24,24 @@
 #include "atn/Pad_unk.h"
 #include "atn/Font_unk.h"
 #include "atn/EffectApi_unk.h"
+#include "game/MenuHelpers_unk.h"
+#include "atn/D2A_TaskApi_unk.h"
+#include "sdk/msl.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 namespace atn {
 class Font_unk;
 }
 
 // inferred: d2anime task (made by fn_801F3FF8; the view of game/MenuCommonTask.h)
 typedef MenuD2A_unk GameOverD2A_unk;
-extern "C" GameOverD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 // inferred: 2D point of a d2anime pane (0x14 bytes)
 // inferred: the draw rectangle of a pane (atn::D2A_DrawRect)
 typedef atn::D2A_DrawRect GameOverPoint_unk;
 
-extern "C" int lbl_8087DCCC;
-extern "C" int lbl_8087F434;
 #include "atn/SequenceBoot_unk.h"
 #include "atn/RenderManager.h"
 #include "atn/TextTable_unk.h"
 #include "game/GameConfig_unk.h"
-extern "C" GameSaveData_unk* lbl_8087F460;
 // inferred: effects
 namespace atn {
 class EffectManager;
@@ -210,7 +208,7 @@ int GameOverTask::vf0C() {
 
 // inferred: the event flag is set (name invented)
 inline bool IsFlagSet_unk(GameTask* field, int id) {
-    return ((GameTask*)field)->fn_80370174(id) == 1;
+    return field->fn_80370174(id) == 1;
 }
 
 void GameOverTask::fn_80377298() {
@@ -241,7 +239,7 @@ void GameOverTask::fn_80377298() {
             mChoices.push_back((opts = sOptRetry)[0]);
             mChoices.push_back(opts[1]);
         }
-    } else if (((GameTask*)field)->fn_80370174(0x122) == 0) {
+    } else if (field->fn_80370174(0x122) == 0) {
         mMode = 2;
         mChoices.push_back((opts = sOptTitle)[0]);
         mChoices.push_back(opts[1]);
@@ -253,15 +251,6 @@ void GameOverTask::fn_80377298() {
 }
 
 // inferred: setters of the layout panes (names invented)
-static inline void SetParam_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
-static inline void SetRate_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-static inline void SetText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
 inline GameOverPoint_unk GetPoint_unk(atn::D2A_Task* task, const char* name) {
     return task->fn_801F4E8C(fn_800DC6B4(name));
 }
@@ -326,8 +315,8 @@ void GameOverTask::vf10() {
                 }
             }
         }
-        SetParam_unk(&mCursor->mData.m10, "cursor_pos", 0, -1000.0f);
-        SetParam_unk(&mCursor->mData.m10, "cursor_pos", 1, -1000.0f);
+        SetPaneValue_unk(&mCursor->mData.m10, "cursor_pos", 0, -1000.0f);
+        SetPaneValue_unk(&mCursor->mData.m10, "cursor_pos", 1, -1000.0f);
     } else if (mState == 1) {
         mMenu->mFlags &= ~4;
         mCursor->mFlags &= ~4;
@@ -448,9 +437,9 @@ void GameOverTask::vf10() {
         const wchar_t* text = fn_80116FC0(0, id);
         float len = fn_8006EF48(lbl_8087EEC8, 14.0f, text, 1, 1, 0.0f);
         sprintf(name, "msgLen%02d", i);
-        SetRate_unk(&mMenu->mData.m10, name, len);
+        SetPaneFloat_unk(&mMenu->mData.m10, name, len);
         sprintf(name, "msg%02d", i);
-        SetText_unk(&mMenu->mData.m10, name, text);
+        SetPaneText_unk(&mMenu->mData.m10, name, text);
     }
     int pos = 0;
     switch (mChoices.mData[mSelect]) {
@@ -472,11 +461,11 @@ void GameOverTask::vf10() {
     }
     sprintf(name, "cursor_point%02d", pos);
     GameOverPoint_unk point = GetPoint_unk(mMenu, name);
-    SetParam_unk(&mCursor->mData.m10, "cursor_pos", 0, point.x);
-    SetParam_unk(&mCursor->mData.m10, "cursor_pos", 1, point.y);
-    SetParam_unk(&mCursor->mData.m10, "cursor_pos", 4, point.z);
-    SetRate_unk(&mCursor->mData.m10, "wRate", point.w);
-    SetRate_unk(&mCursor->mData.m10, "hRate", point.h);
+    SetPaneValue_unk(&mCursor->mData.m10, "cursor_pos", 0, point.x);
+    SetPaneValue_unk(&mCursor->mData.m10, "cursor_pos", 1, point.y);
+    SetPaneValue_unk(&mCursor->mData.m10, "cursor_pos", 4, point.z);
+    SetPaneFloat_unk(&mCursor->mData.m10, "wRate", point.w);
+    SetPaneFloat_unk(&mCursor->mData.m10, "hRate", point.h);
     if (MenuCommonTask::sInstance != 0) {
         sprintf(name, "select_text%02d", pos);
         MenuCommonTask::sInstance->fn_804A5B9C((int)mMenu, name);
@@ -492,9 +481,9 @@ void GameOverTask::vf10() {
 // inferred: the camera position and target go through local copies (asm copies, not removed)
 void GameOverTask::vf14() {
     if (mState == 1) {
-        SetRate_unk(&mMenu->mData.m10, "selectOn", 1.0f);
+        SetPaneFloat_unk(&mMenu->mData.m10, "selectOn", 1.0f);
     } else {
-        SetRate_unk(&mMenu->mData.m10, "selectOn", 0.0f);
+        SetPaneFloat_unk(&mMenu->mData.m10, "selectOn", 0.0f);
     }
     atn::Vector3 pos = *mCamera.GetPosition_unk();
     atn::Vector3 target = *mCamera.GetTarget_unk();

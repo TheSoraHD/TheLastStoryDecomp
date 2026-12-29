@@ -8,7 +8,7 @@
 #include "Event/EventSpVector_unk.h"
 #include "Event/PathCubic.h"
 #include "sdk/mtx.h"
-#include "atn/Pad_unk.h"
+#include "atn/PadRef_unk.h"
 #include "Event/StringCopy_unk.h"
 
 #include "Event/CopyRange_unk.h"
@@ -66,10 +66,6 @@ extern "C" Event::Manager* fn_8000DB1C(); // inferred: returns lbl_8087F540 (wea
 #include "Event/PathPointPush_unk.h"
 
 
-// inferred: weak copy 0x801156BC (GetSetConfig_unk and GetCameraConfig_unk: game/CameraConfig_unk.h)
-inline Pad_unk* GetPad_unk() {
-    return lbl_8087EF70;
-}
 
 extern "C" GameConfig_unk* fn_800F52F8(); // inferred: returns lbl_8087F0A8 (weak copy of another file)
 

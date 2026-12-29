@@ -19,10 +19,12 @@
 #include <string.h>
 #include <stdlib.h>
 #include "atn/EffectApi_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" const char* fn_80218218(int motion);     // inferred: motion name
 
 #include "math/Color4f_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "db/HairBackControl_unk.h"
 
 inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
@@ -214,7 +216,7 @@ void MotionCommand_unk::fn_8012111C() {
         lbl_8087EFE8->m34C8 = 0;
     }
     if (model->mTracks[m08].m04 != 0) {
-        unsigned int res = ((atn::LH_Motion*)model->mTracks[m08].m04)->fn_804768B4();
+        unsigned int res = model->mTracks[m08].m04->fn_804768B4();
         if (m30 != res || m04 == 0x58 || m12 != 0) {
             int found = 0;
             int ran = fn_8012133C(m20, &found);
@@ -254,10 +256,6 @@ static inline bool IsSilent_unk(const CharaTask* chara) {
     return chara->mType == 1 || chara->mType == 4;
 }
 
-static inline atn::Vector3 NodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 static inline bool IsTurn_unk(const MotionCommand_unk* self) {
     return self->m04 == 0x58;
 }
@@ -276,7 +274,7 @@ int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
     if (model->mTracks[m08].m04 == 0) {
         return 0;
     }
-    unsigned int res = ((atn::LH_Motion*)model->mTracks[m08].m04)->fn_804768B4();
+    unsigned int res = model->mTracks[m08].m04->fn_804768B4();
     unsigned int hash = fn_800DC6B4(fn_80218218(m04));
     float frame = model->GetMotionFrame(m08);
     float length = model->fn_80097D7C(m08);
@@ -446,7 +444,7 @@ int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
                 if (entry.mUseNode != 0) {
                     node = model->GetNodeMtx_unk(model->fn_800928B0(entry.mNode, 0));
                     if (node != 0) {
-                        sound = fn_800C344C(name, &NodePos_unk(node), 0, -1, entry.mScale);
+                        sound = fn_800C344C(name, &GetNodePos_unk(node), 0, -1, entry.mScale);
                     }
                 } else {
                     Mtx mtx;

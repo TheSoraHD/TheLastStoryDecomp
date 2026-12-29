@@ -153,4 +153,14 @@ extern "C" Color4f_unk lbl_807C78A8;
 extern "C" Color4f_unk lbl_807C78B8;
 extern "C" Color4f_unk lbl_807C78C8;
 
+struct ItemParamEntry_unk;
+struct CharaIdEntry_unk;
+extern "C" int fn_80117214(int index); // inferred: palette slot of a colour index
+extern "C" int fn_8011728C(int category, ItemParamEntry_unk* item); // inferred: the category `category` takes the item
+extern "C" const char* fn_80117200(int stat);
+extern "C" const wchar_t* fn_8011745C(int category); // inferred: name of a sort category
+extern "C" const wchar_t* fn_801170C8(int kind, int id, const wchar_t* arg); // inferred: formatted message text
+extern "C" void fn_804A4AEC(MenuD2A_unk* menuAnime, CharaIdEntry_unk* item, int cols, int rows); // inferred: name pane size
+extern "C" void fn_804A4CE4(MenuLayout_unk* layout, int id, int cols, int rows); // inferred: sets the face of a member
+
 #endif

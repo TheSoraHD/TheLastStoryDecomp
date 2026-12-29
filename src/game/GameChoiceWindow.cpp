@@ -51,16 +51,16 @@ GameChoiceWindow* GameChoiceWindow::Create_unk(atn::Task* parent) {
 
 GameChoiceWindow::GameChoiceWindow(atn::Task* parent)
     : atn::Task(parent), mMessage(0), mTimer(0), mState(0), mChoice(0), mCount(0) {
-    mMain = (GameLayout_unk*)D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_select_4.d2a");
+    mMain = D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_select_4.d2a");
     mMain->mLoop = 0;
     mMain->fn_800D246C(1);
-    mOptions[0] = (GameLayout_unk*)D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_select_4_l.d2a");
+    mOptions[0] = D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_select_4_l.d2a");
     mOptions[0]->fn_800D246C(1);
-    mOptions[1] = (GameLayout_unk*)D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_select_4_r.d2a");
+    mOptions[1] = D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_select_4_r.d2a");
     mOptions[1]->fn_800D246C(1);
-    mOptions[2] = (GameLayout_unk*)D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_select_4_u.d2a");
+    mOptions[2] = D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_select_4_u.d2a");
     mOptions[2]->fn_800D246C(1);
-    mOptions[3] = (GameLayout_unk*)D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_select_4_d.d2a");
+    mOptions[3] = D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_select_4_d.d2a");
     mOptions[3]->fn_800D246C(1);
     mSelected = 0;
 }
@@ -242,7 +242,7 @@ GameMessageWindow* GameMessageWindow::fn_803B5470(atn::Task* parent) {
 
 
 GameMessageWindow::GameMessageWindow(atn::Task* parent) : atn::Task(parent), mMessage(0), mState(0), mTimer(0) {
-    mLayout = (GameLayout_unk*)D2A_TaskInstance32_unk::Create(this, sMessageLayout_unk);
+    mLayout = D2A_TaskInstance32_unk::Create(this, sMessageLayout_unk);
     mLayout->mLoop = 0;
     mLayout->fn_800D246C(1);
     mChoices = this != 0 ? new ((MemoryTag)1, "", "", 0) GameChoiceWindow(this) : 0;
@@ -321,7 +321,7 @@ void GameMessageWindow::fn_803B5830(GameMessage* msg, int time) {
 
 void GameMessageWindow::fn_803B583C(int id) {
     if (lbl_8087F430 != 0 && lbl_8087F430->m10D8 != 0) {
-        GameMessage* msg = ((GameScene*)lbl_8087F430->m10D8)->fn_803CC6B4(id);
+        GameMessage* msg = lbl_8087F430->m10D8->fn_803CC6B4(id);
         if (msg != 0) {
             mChoices->Open_unk(msg);
             if (IsShown_unk()) {
@@ -400,7 +400,7 @@ GameTextMessageWindow* GameTextMessageWindow::fn_803B612C(atn::Task* parent) {
 GameTextMessageWindow::GameTextMessageWindow(atn::Task* parent)
     : atn::Task(parent), mLayout(0), mMessage(0), mState(0), m54(0), m58(0), m5C(0), m60(0.0f), m64(15), m68(0.0f), m70(0),
       m71(0), m74(0), m78(0), m7C(0), m80(0), m84(0), m88(0), m8C(0), mAC(0), mB0(0), mCount(0), mHead(0) {
-    mLayout = (GameLayout_unk*)D2A_TaskInstance32_unk::Create(this, sTextLayout_unk);
+    mLayout = D2A_TaskInstance32_unk::Create(this, sTextLayout_unk);
     mLayout->mLoop = 0;
     mLayout->fn_800D246C(1);
 }
@@ -444,7 +444,7 @@ inline bool CanChoose_unk() {
     if (lbl_8087F0A8->mInput.fn_80124B60() != 0) {
         r = true;
         if (lbl_8087F430 != 0) {
-            GameScene* scene = (GameScene*)lbl_8087F430->m10D8;
+            GameScene* scene = lbl_8087F430->m10D8;
             if (scene != 0) {
                 GameEventScript* script = scene->m134;
                 if (script != 0) {
@@ -619,7 +619,7 @@ void GameTextMessageWindow::fn_803B6C88(int enabled) {
         fn_803B78E8();
     }
     if (m70 != 0 && lbl_8087F490 != 0 && lbl_8087F490->m263C != 0) {
-        GameMessageWindow* window = (GameMessageWindow*)lbl_8087F490->m263C;
+        GameMessageWindow* window = lbl_8087F490->m263C;
         if (window->IsShown_unk()) {
             window->fn_803B57B0(enabled);
         }

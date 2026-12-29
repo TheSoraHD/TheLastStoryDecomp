@@ -29,6 +29,7 @@
 #include "math/VecAssign_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/FilePath_unk.h"
+#include "sdk/msl.h"
 
 namespace std {
 
@@ -147,7 +148,6 @@ int MapPartsArea::vf0C() {
     return 0;
 }
 
-extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path
 
 // inferred: assignment through an inline (name invented; the addresses of the copy are computed as in the original)
 static inline void Vec2Assign_unk(atn::Vector2_unk& dst, const atn::Vector2_unk& src) {
@@ -445,7 +445,6 @@ void MapPartsArea::fn_80494354() {
 
 
 // inferred: debug menu items (atn/MindowsCommon.h; folders are void* as in the other users)
-extern "C" int sprintf(char* buf, const char* format, ...);
 
 // inferred: element of the array of a vector (name invented)
 static inline MapArea*& AreaAt_unk(MapArea** areas, unsigned int i) {

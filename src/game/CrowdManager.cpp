@@ -13,6 +13,9 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include <stdlib.h>
+#include "atn/ColliManagerRef_unk.h"
+#include "sdk/msl.h"
+#include "game/MtxHelpers_unk.h"
 
 
 struct ColliManager_unk;
@@ -113,21 +116,17 @@ void CrowdManager::vf10() {
 namespace atn {
 class Font_unk;
 }
-extern "C" int sprintf(char* dst, const char* format, ...);
 
 // inferred: float colour (names invented)
 struct CrowdColor_unk {
     CrowdColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
     float r, g, b, a;
 };
-inline unsigned int CrowdByte_unk(float x) {
-    return x >= 1.0f ? 255 : (x <= 0.0f ? 0 : (unsigned int)(255.0f * x + 0.5f));
-}
 inline unsigned int CrowdRGBA_unk(const CrowdColor_unk& c) {
-    unsigned int r = CrowdByte_unk(c.r);
-    unsigned int g = CrowdByte_unk(c.g);
-    unsigned int b = CrowdByte_unk(c.b);
-    unsigned int a = CrowdByte_unk(c.a);
+    unsigned int r = ColorByte_unk(c.r);
+    unsigned int g = ColorByte_unk(c.g);
+    unsigned int b = ColorByte_unk(c.b);
+    unsigned int a = ColorByte_unk(c.a);
     return (a << 24) | (r << 16) | (g << 8) | b;
 }
 
@@ -135,7 +134,7 @@ inline unsigned int CrowdRGBA_unk(const CrowdColor_unk& c) {
 static inline int NumOf_unk(const CrowdSimulation* s) {
     return s->mWalkers.mSize;
 }
-static inline CrowdSimulation* const& Sim_unk() {
+static inline CrowdSimulation* Sim_unk() {
     return CrowdSimulation::sInstance;
 }
 
@@ -221,9 +220,6 @@ inline void std::__vec_split_unk<CrowdWalker_unk*>::__append_copies_unk(unsigned
         this->mSize++;
     }
 }
-inline ColliManager_unk* GetWorld_unk() {
-    return lbl_8087EE98;
-}
 
 // inferred: squared distance (name invented)
 static inline float DistSq1_unk(const atn::Vector3& a, const atn::Vector3& b) {
@@ -272,11 +268,11 @@ void CrowdManager::fn_801EB188() {
         atn::Vector3 from = pos;
         from.y += 18.0f;
         atn::Vector3 hit;
-        if ((GetWorld_unk())->fn_8004ECC0(&hit, &from, &to, npc->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+        if ((fn_801404F8())->fn_8004ECC0(&hit, &from, &to, npc->fn_80179D44() | 0x80000000, 0, 0) != 0) {
             pos.y = hit.y;
         } else {
             from.y += 18.0f;
-            if ((GetWorld_unk())->fn_8004ECC0(&hit, &from, &to, npc->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+            if ((fn_801404F8())->fn_8004ECC0(&hit, &from, &to, npc->fn_80179D44() | 0x80000000, 0, 0) != 0) {
                 pos.y = hit.y;
             }
         }

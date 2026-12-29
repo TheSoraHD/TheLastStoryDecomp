@@ -38,4 +38,20 @@ inline const wchar_t* TextPair_unk(TextTable_unk* t, int id) {
     return t->mStrings[id].mPtr != 0 ? t->mStrings[id].mPtr : &lbl_808813D0;
 }
 
+// codegen: text of entry `id` read through an accessor (the original reads it twice, with two address forms), and the
+// word `id` written with an if. Names invented
+static inline const wchar_t* TextPtr_unk(TextTable_unk* table, int id) {
+    return table->mStrings[id].mPtr;
+}
+static inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
+    return TextPtr_unk(table, id) != 0 ? TextPtr_unk(table, id) : &lbl_808813D0;
+}
+static inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
+    const wchar_t* const* w = reinterpret_cast<const wchar_t* const*>(t->mStrings);
+    if (w[id] != 0) {
+        return w[id];
+    }
+    return &lbl_808813D0;
+}
+
 #endif

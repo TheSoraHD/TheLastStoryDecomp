@@ -40,9 +40,10 @@
 #include "atn/Lerp_unk.h"
 #include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include "db/ReverbPresetParam_unk.h"
+#include "game/TownTask.h"
 
 class TownTask;
-extern "C" TownTask* lbl_8087FA20; // inferred: town task
 #include "atn/Xsca_unk.h"
 
 
@@ -325,34 +326,34 @@ void NewCampTask::vf10() {
     }
     if (idle && m11F8 == 0) {
         if (m464 != 0) {
-            ((NewCampPartsBase*)mTop)->vf3C(0);
+            mTop->vf3C(0);
         }
         switch (m464) {
         case 0:
-            ((NewCampPartsBase*)mTop)->vf2C();
-            if (m1304 == 0 && m11F4 != 0 && m11F4 != (NewCampPartsBase*)mTop) {
+            mTop->vf2C();
+            if (m1304 == 0 && m11F4 != 0 && m11F4 != mTop) {
                 m11F4->vf3C(0);
             }
             m1304 = 1;
             break;
         case 1:
-            ((NewCampPartsBase*)mStatus)->vf2C();
+            mStatus->vf2C();
             break;
         case 2:
-            ((NewCampPartsBase*)mMapSelect)->vf2C();
+            mMapSelect->vf2C();
             break;
         case 4:
-            ((NewCampPartsBase*)mItem)->vf2C();
+            mItem->vf2C();
             break;
         case 5:
         case 7:
-            ((NewCampPartsBase*)mProtector)->vf2C();
+            mProtector->vf2C();
             break;
         case 6:
-            ((NewCampPartsBase*)mOption)->vf2C();
+            mOption->vf2C();
             break;
         case 8:
-            ((NewCampPartsBase*)mHint)->vf2C();
+            mHint->vf2C();
             break;
         }
     }
@@ -380,7 +381,6 @@ void NewCampTask::vf14() {
     }
 }
 
-extern "C" int fn_80219544(int member); // inferred: character id of a party member
 #include "atn/PostFxManager.h"
 
 extern "C" atn::PostFxManager* fn_804ABF20(); // inferred: post effect manager
@@ -390,13 +390,10 @@ extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 extern "C" inline PlayerManager* fn_8000D9E8() {
-    return (PlayerManager*)lbl_8087F8A0;
+    return lbl_8087F8A0;
 }
 extern "C" inline atn::RenderConfig* fn_802F0990() {
     return lbl_8087EFA8;
-}
-inline SetConfig* GetSetConfig_unk() {
-    return SetConfig::sInstance;
 }
 inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
     m374 = p;
@@ -430,8 +427,8 @@ void NewCampTask::fn_8052C108(NewCampOpen_unk* open) {
     pair.mId = 0;
     pair.m04 = fn_8000D9E8()->fn_8054A33C(pair.mId);
     m1224.push_back(pair);
-    ((atn::FixedArray_unk<NewCampPair_unk, 8>*)&m1268)->push_back(pair);
-    MemberList_unk* members = fn_80217D9C(((GameTask*)fn_80121F00())->fn_8052C64C());
+    (&m1268)->push_back(pair);
+    MemberList_unk* members = fn_80217D9C(fn_80121F00()->fn_8052C64C());
     if (members != 0) {
         for (unsigned int i = 1; i < 7; i++) {
             int left = 0;
@@ -441,7 +438,7 @@ void NewCampTask::fn_8052C108(NewCampOpen_unk* open) {
                 break;
             case 1:
                 left = fn_80121F00()->fn_80370174(0x125);
-                if (((GameTask*)fn_80121F00())->fn_8052C64C() <= 109000 &&
+                if (fn_80121F00()->fn_8052C64C() <= 109000 &&
                     fn_80121F00()->fn_80370174(0x764) < 1) {
                     left = 1;
                 }
@@ -486,7 +483,7 @@ void NewCampTask::fn_8052C108(NewCampOpen_unk* open) {
             pair.m04 = chara;
             m1224.push_back(pair);
             if (chara != 0) {
-                ((atn::FixedArray_unk<NewCampPair_unk, 8>*)&m1268)->push_back(pair);
+                (&m1268)->push_back(pair);
             }
         }
     }
@@ -553,7 +550,7 @@ void NewCampTask::fn_8052C9C4() {
 // (mB1C), closes the parts and turns off the effects of the camp
 void NewCampTask::fn_8052CA6C() {
     if (lbl_8087F430 != 0) {
-        ((GameTask*)lbl_8087F430)->fn_8036E624();
+        lbl_8087F430->fn_8036E624();
     }
     mB1C.fn_8052FA44();
     mTop->vf28();
@@ -675,36 +672,36 @@ void NewCampTask::fn_8052DEEC(int state) {
     m464 = state;
     switch (state) {
     case 0:
-        m11F0 = (NewCampPartsBase*)mTop;
+        m11F0 = mTop;
         top = 1;
         break;
     case 1:
         lbl_8087F430->fn_803750E4(0x146);
-        m11F0 = (NewCampPartsBase*)mStatus;
+        m11F0 = mStatus;
         break;
     case 2:
         lbl_8087F430->fn_803750E4(0xEC);
         if (lbl_8087FA20 != 0) {
             lbl_8087F430->fn_803750E4(0x1BA);
         }
-        m11F0 = (NewCampPartsBase*)mMapSelect;
+        m11F0 = mMapSelect;
         break;
     case 4:
-        m11F0 = (NewCampPartsBase*)mItem;
+        m11F0 = mItem;
         break;
     case 5:
-        m11F0 = (NewCampPartsBase*)mProtector;
+        m11F0 = mProtector;
         mProtector->m1E0 = 0;
         break;
     case 7:
-        m11F0 = (NewCampPartsBase*)mProtector;
+        m11F0 = mProtector;
         mProtector->m1E0 = 1;
         break;
     case 6:
-        m11F0 = (NewCampPartsBase*)mOption;
+        m11F0 = mOption;
         break;
     case 8:
-        m11F0 = (NewCampPartsBase*)mHint;
+        m11F0 = mHint;
         break;
     }
     m11F0->vf30();
@@ -722,8 +719,8 @@ void NewCampTask::fn_8052DEEC(int state) {
             m45C = -m1368;
         } else {
             m11F8 = 0;
-            m11FC = GetCurvePos_unk((NewCampPartsBase*)mStatus, 1, 2, 3);
-            m1208 = GetCurvePos_unk((NewCampPartsBase*)mStatus, 7, 8, 9);
+            m11FC = GetCurvePos_unk(mStatus, 1, 2, 3);
+            m1208 = GetCurvePos_unk(mStatus, 7, 8, 9);
         }
     } else {
         m11F8 = 1;

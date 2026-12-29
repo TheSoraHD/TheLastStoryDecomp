@@ -111,4 +111,7 @@ public:
 
 } // namespace MP
 
+class GameSaveData_unk;
+extern "C" GameSaveData_unk* lbl_8087F460; // inferred: pending save data
+
 #endif

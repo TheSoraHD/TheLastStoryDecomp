@@ -14,9 +14,9 @@
 #include "atn/FileList.h"
 #include <math.h>
 #include "atn/EffectApi_unk.h"
+#include "db/ReverbPresetParam_unk.h"
 
 
-extern "C" int fn_80219544(int member); // inferred: character id of a party member
 
 #include "math/Color4f_unk.h"
 

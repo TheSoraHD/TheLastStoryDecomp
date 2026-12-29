@@ -6,6 +6,7 @@ class MindowsFolder;
 }
 
 #include "atn/D2A_Common.h"
+#include "atn/D3Anime.h"
 #include "atn/Task.h"
 #include "atn/Memory.h"
 #include "std/string.h"
@@ -70,6 +71,8 @@ struct NewCampScene_unk {
 };
 
 #include "atn/ArrayPtr_unk.h"
+
+class NewCampTask;
 
 // inferred: entry of the model tables of the parts (0x40 bytes, array NewCampPartsBase::m50); the
 // constructor is a weak copy at 0x801D082C (game/CosEditProtector.cpp), same body as
@@ -190,7 +193,7 @@ public:
     void fn_80512474(NewCampPartsEntry_unk* entry, atn::D3Anime* anime, atn::Vector3 pos,
                      atn::Vector3 scale, const char* node);
 
-    atn::Task* m48;                      // inferred: the parent given to the constructor
+    NewCampTask* m48;                    // inferred: the parent given to the constructor
     int m4C;                             // inferred: number of entries of the derived tables
     ArrayPtr_unk<NewCampPartsEntry_unk> m50; // inferred: entries (m4C)
     ArrayPtr_unk<NewCampPartsMotion_unk> m54; // inferred: motions
@@ -219,5 +222,19 @@ public:
 extern "C" void fn_805113E8(atn::D3Anime* anime, int visible, int loop, float frame, float speed);
 extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int visible, int loop, float frame, float speed);
 extern "C" void fn_805115D0(atn::D2A_Task* task, int a, int loop, float frame, float speed);
+
+// inferred: entry `i` of the parts, and shows or hides an entry (names invented)
+static inline NewCampPartsEntry_unk& EntryOf_unk(NewCampPartsBase* parts, const int& i) {
+    return parts->m50[i];
+}
+static inline void SetVisible_unk(NewCampPartsEntry_unk& entry, int visible) {
+    if (entry.mAnime != 0) {
+        entry.mAnime->mVisible = visible;
+    }
+}
+
+class CharaStatus;
+extern "C" void fn_80511ADC(atn::D2A_Task* task, CharaStatus* status, int chara, int full); // inferred: status board
+extern "C" void fn_80511D9C(atn::D2A_TaskInstanceBase<32, 8>* task, CharaStatus* status, int chara, int full);
 
 #endif

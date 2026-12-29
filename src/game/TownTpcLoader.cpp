@@ -45,12 +45,12 @@ int TownTpcLoader::vf0C() {
             GameScene* list = lbl_8087F430->m10D8;
             if (list->m48 > 0) {
                 for (unsigned int i = 0; i < list->m80.mSize; i++) {
-                    atn::Vector3 pos = ((GameScene*)list)->fn_803CC754(i);
+                    atn::Vector3 pos = list->fn_803CC754(i);
                     int x = 0;
                     int z = 0;
                     lbl_8087FA20->fn_805B8110(&pos, &x, &z);
                     if (x == mCellX && z == mCellZ) {
-                        atn::Task* chara = ((GameScene*)list)->fn_803C0634(i);
+                        atn::Task* chara = list->fn_803C0634(i);
                         if (chara != 0) {
                             mCharas.push_back(chara);
                         }
@@ -78,9 +78,9 @@ int TownTpcLoader::vf0C() {
 void TownTpcLoader::fn_805B9D58() {
     GameScene* list = lbl_8087F430->m10D8;
     for (int i = 0; i < mCharas.size(); i++) {
-        ((GameScene*)list)->fn_803CC774(mCharas[i]);
+        list->fn_803CC774(mCharas[i]);
         list->m134->fn_803957F0(((CharaTask*)mCharas[i])->m58);
-        ((GameScene*)list)->fn_803CC718(mCharas[i], 0);
+        list->fn_803CC718(mCharas[i], 0);
         if (lbl_8087F498 != 0) {
             lbl_8087F498->fn_803EAC3C((CharaTask*)mCharas[i]);
         }

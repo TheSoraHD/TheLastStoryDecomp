@@ -103,6 +103,7 @@ struct WPad_unk {    void fn_800DDD18();
     int m40F4;
 };
 
+extern "C" WPad_unk* lbl_8087F018; // inferred: input manager
 extern "C" WPad_unk* lbl_8087F018;
 extern "C" void fn_800DDA70(); // inferred: creates the manager
 

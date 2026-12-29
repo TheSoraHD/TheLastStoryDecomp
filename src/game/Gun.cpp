@@ -7,28 +7,12 @@
 
 
 #include "game/CharaTask.h"
-
-// inferred: largest of three values (name invented; as in game/Arms.cpp)
-static inline float Max3_unk(const atn::Vector3& v) {
-    float yz = v.y > v.z ? v.y : v.z;
-    return v.x > yz ? v.x : (v.y > v.z ? v.y : v.z);
-}
+#include "game/MtxHelpers_unk.h"
+#include "gmk/GimmickMath_unk.h"
 
 // inferred: translation matrix (name invented)
 inline void Trans_unk(atn::Matrix3x4& m, atn::Vector3 v) {
     PSMTXTrans(m.m, v.x, v.y, v.z);
-}
-
-// inferred: length of the column `i` of a matrix (name invented; as in game/CostumeEditChara.cpp)
-static inline float ColumnLength_unk(const atn::Matrix3x4& m, int i) {
-    atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
-    return v.Length_unk();
-}
-
-// inferred: largest scale axis of a matrix (name invented)
-static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
-    atn::Vector3 s(ColumnLength_unk(mtx, 0), ColumnLength_unk(mtx, 1), ColumnLength_unk(mtx, 2));
-    return Max3_unk(s);
 }
 
 // inferred: sets the world matrix of a model and its largest scale axis (name invented)

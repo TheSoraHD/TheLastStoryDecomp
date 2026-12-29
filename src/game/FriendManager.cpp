@@ -2,8 +2,8 @@
 #include "atn/Memory.h"
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
+#include "game/PlayerManager.h"
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 FriendManager* FriendManager::sInstance;
 

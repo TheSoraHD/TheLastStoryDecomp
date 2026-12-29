@@ -11,15 +11,11 @@
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
 #include "atn/FilePath_unk.h"
+#include "game/MtxHelpers_unk.h"
+#include "game/VecHelpers_unk.h"
 
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
-
-static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
 
 MapPartsModel* MapPartsModel::fn_8049B9B8(atn::Task* parent, int type, atn::CsvTab* csv) {
     if (parent != 0) {
@@ -38,58 +34,17 @@ MapPartsModel::MapPartsModel(atn::Task* parent, int type, atn::CsvTab* csv)
     vf28(csv);
 }
 
-// inferred: rotation matrix z * y * x from euler angles (name invented; the same shape as
-// __MakeRotationYXZ_unk in game/CharaTask.cpp)
-static inline atn::Matrix3x4& __MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
-
 // inferred: m = m * rotation(r) (name invented)
 static inline void __MtxRotateZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     Mtx t;
     atn::Matrix3x4 rot;
-    PSMTXConcat(m.m, __MakeRotationZYX_unk(rot, r).m, t);
+    PSMTXConcat(m.m, SetRotZYX_unk(rot, r).m, t);
     __MtxCopy(m.m, t);
-}
-
-// inferred: scale matrix and matrix product by value (names invented)
-static inline atn::Matrix3x4 __ScaleMtx_unk(const atn::Vector3& s) {
-    atn::Matrix3x4 r;
-    PSMTXScale(r.m, s.x, s.y, s.z);
-    return r;
-}
-
-static inline atn::Matrix3x4 __MtxMulV_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 r;
-    PSMTXConcat(a.m, b.m, r.m);
-    return r;
 }
 
 // inferred: m = m * scale(s) (name invented)
 inline void __MtxScale_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
-    m = __MtxMulV_unk(m, __ScaleMtx_unk(s));
+    m = MulMtx_unk(m, ScaleMtx_unk(s));
 }
 
 void MapPartsModel::vf28(atn::CsvTab* csv) {
@@ -174,11 +129,11 @@ void MapPartsModel::vf28(atn::CsvTab* csv) {
         atn::Vector3 ax;
         atn::Vector3 ay;
         atn::Vector3 az;
-        __Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
+        Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
         float sz = az.Length_unk();
-        __Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
+        Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
         float sy = ay.Length_unk();
-        __Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
+        Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
         float sx = ax.Length_unk();
         atn::Vector3 s(sx, sy, sz);
         mModel.m54 = __MAX_unk(s.x, __MAX_unk(s.y, s.z));
@@ -218,11 +173,11 @@ void MapPartsModel::vf14() {
             atn::Vector3 ax;
             atn::Vector3 ay;
             atn::Vector3 az;
-            __Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
+            Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
             float sz = az.Length_unk();
-            __Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
+            Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
             float sy = ay.Length_unk();
-            __Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
+            Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
             float sx = ax.Length_unk();
             atn::Vector3 s(sx, sy, sz);
             mModel.m54 = __MAX_unk(s.x, __MAX_unk(s.y, s.z));

@@ -29,6 +29,7 @@
 #include "atn/EffectLoader_unk.h"
 #include "atn/D2A_Manager.h"
 #include "atn/NandManager.h"
+#include "db/ChapterList_unk.h"
 
 extern "C" void OSInit();
 extern "C" void DVDInit();
@@ -59,7 +60,6 @@ struct GraphicsDevice_unk;
 }
 struct ColliManager_unk;
 extern "C" void fn_800A5508();
-extern "C" void fn_80207F80();
 
 // inferred: inline setters of the callbacks run around the frame (weak copies here)
 inline void atn::RenderManager::fn_80479EA0(boost::function<void(void*)> func, int arg) {

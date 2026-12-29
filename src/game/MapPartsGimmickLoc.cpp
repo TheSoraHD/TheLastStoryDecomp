@@ -22,6 +22,7 @@
 #include "atn/FileList.h"
 #include <string.h>
 #include <stdlib.h>
+#include "game/VecHelpers_unk.h"
 
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
 
@@ -159,19 +160,6 @@ int MapPartsGimmickLoc::vf0C() {
     return 0;
 }
 
-
-// inferred: rotations z, y, x of a matrix in place (as RotateEuler_unk of game/MapInstance_unk.cpp)
-inline void RotateEulerZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
-    }
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
-    }
-}
 
 // inferred: matrix of the rotations z, y, x (as Matrix3x4::RotateZYX_unk). Returned by value into the concatenation: the
 // original hoists its address after the other matrices of the loop
@@ -370,7 +358,6 @@ struct CsvSet_unk {
     static void SetM630_unk(C& csv, int v) { csv.m630 = v; }
 };
 
-extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int id, int index); // inferred: creates a gimmick
 extern "C" MapTask* fn_803830A0();                                           // inferred: current map
 extern "C" unsigned int fn_800E0AA8(const std::vector<MapLocator_unk*>* v);  // inferred: size (weak copy)
 extern "C" atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot);              // inferred: rotation matrix
@@ -551,7 +538,7 @@ void MapPartsGimmickLoc::fn_8049994C(const atn::Vector3& pos, const atn::Vector3
         mRecords.mData[i].m2C += pos;
         atn::Matrix3x4 m;
         m.SetIdentity();
-        RotateEulerZYX_unk(m, rot);
+        RotateAxes_unk(m, rot);
         PSMTXMultVec(m.m, &mRecords.mData[i].m2C, &mRecords.mData[i].m2C);
         mRecords.mData[i].m38 += rot;
     }

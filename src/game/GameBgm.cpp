@@ -10,6 +10,7 @@
 #include "atn/Memory.h"
 #include "game/MapTask.h"
 #include "MP/Manager2.h"
+#include "game/SongManager.h"
 
 // see GameBgm::BgmArray_unk
 extern "C" void __ct__Q23atn3BgmFv();
@@ -25,9 +26,6 @@ extern "C" int fn_80207F34(int id);
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" int fn_803CE160(int a, int b, int c);
-extern "C" int fn_803CE278(int a, int b, int c);
-extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the stream is ready
 // inferred: atn::SoundRef helpers (names keep the address)
 
 static const int sBgmIds[7] = {0, 101, 201, 3, 4, 301, 6};

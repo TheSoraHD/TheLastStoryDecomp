@@ -18,8 +18,10 @@
 #include "sdk/mtx.h"
 #include <math.h>
 #include "atn/EffectApi_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/VecHelpers_unk.h"
+#include "game/PlayerManager.h"
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 namespace atn {
 class EffectManager;
 }
@@ -33,7 +35,7 @@ ChaseManager* lbl_8087F098;
 // inferred: player of the player manager (name invented)
 inline CharaTask* GetPlayer_unk() {
     if (lbl_8087F8A0 != 0) {
-        return (CharaTask*)lbl_8087F8A0->mHead;
+        return lbl_8087F8A0->mHead;
     }
     return 0;
 }
@@ -42,7 +44,7 @@ inline CharaTask* GetPlayer_unk() {
 // inferred: TownTask::m258 is the MiniMapTask (fn_804AABA8, fn_804AAD54 are its methods)
 inline MiniMapTask* GetMiniMap_unk() {
     if (lbl_8087FA20 != 0) {
-        return (MiniMapTask*)lbl_8087FA20->m258;
+        return lbl_8087FA20->m258;
     }
     return 0;
 }
@@ -87,7 +89,7 @@ ChaseManager::ChaseManager(atn::Task* parent)
 ChaseManager::~ChaseManager() {
     lbl_8087F098 = 0;
     if (lbl_8087F8A0 != 0 && lbl_8087F8A0->mHead != 0) {
-        ((CharaTask*)lbl_8087F8A0->mHead)->fn_8014C228();
+        lbl_8087F8A0->mHead->fn_8014C228();
     }
     if (lbl_8087F418 != 0) {
         lbl_8087F418->fn_80360780(1, 8, 0x3C);
@@ -98,7 +100,7 @@ void ChaseManager::fn_801826E0() {
     fn_80182874();
     mFrames = 0;
     for (unsigned int i = 0; i < mCharas.mSize; i++) {
-        if (mCharas.mData[i] != (CharaTask*)lbl_8087F8A0->mHead) {
+        if (mCharas.mData[i] != lbl_8087F8A0->mHead) {
             mCharas.mData[i]->fn_8015A184();
         }
     }
@@ -145,7 +147,7 @@ void ChaseManager::fn_80182890() {
     mFrames = 0;
     mCharas.mSize = 0;
     if (lbl_8087F8A0 != 0 && lbl_8087F8A0->mHead != 0) {
-        ((CharaTask*)lbl_8087F8A0->mHead)->fn_8014C228();
+        lbl_8087F8A0->mHead->fn_8014C228();
     }
     if (lbl_8087F418 != 0) {
         lbl_8087F418->fn_80360780(1, 8, 0x3C);
@@ -182,13 +184,6 @@ inline MtxPtr __MtxRotateZYX_unk(Mtx m, const atn::Vector3& r) {
 // inferred: holding a ledge (name invented)
 inline bool IsLedgeHold_unk(CharaTask* chara) {
     return chara->mFlag31 && chara->mC48 != 0;
-}
-
-// inferred: cross product and view direction by value; bit 6 of the flags of a character (names invented)
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
 }
 
 static inline bool IsFlag6_unk(CharaTask* p) { return p->mFlag6 != 0; }
@@ -313,10 +308,10 @@ void ChaseManager::vf14() {}
 
 void ChaseManager::fn_80183588(int id) {
     if (id == 0) {
-        CharaTask* player = (CharaTask*)lbl_8087F8A0->mHead;
+        CharaTask* player = lbl_8087F8A0->mHead;
         mCharas.push_back(player);
     } else {
-        CharaTask* chara = (CharaTask*)lbl_8087F8A0->Find_unk(id);
+        CharaTask* chara = lbl_8087F8A0->Find_unk(id);
         mCharas.push_back(chara);
         chara->fn_8015A184();
     }
@@ -337,15 +332,10 @@ inline void ChaseManager::AddMarker_unk() {
     }
 }
 
-// inferred: goal table of the field (name invented)
-static inline GameScene* GoalTable_unk() {
-    return lbl_8087F430->m10D8;
-}
-
 // codegen: the goal table read through an inline (GoalTable_unk) gives the registers of the search loop
 void ChaseManager::fn_80183618(int id) {
     RemoveMarker_unk();
-    gs::WarpPoint* goal = GoalTable_unk()->FindPlace_unk(id);
+    gs::WarpPoint* goal = Scene_unk()->FindPlace_unk(id);
     if (goal != 0) {
         mGoalId = id;
         mGoal = goal->mPos;
@@ -394,7 +384,7 @@ void ChaseManager::fn_80183930() {
 static inline void StopCharas_unk(ChaseManager* self) {
     self->mFrames = 0;
     for (unsigned int i = 0; i < self->mCharas.mSize; i++) {
-        if (self->mCharas.mData[i] != (CharaTask*)lbl_8087F8A0->mHead) {
+        if (self->mCharas.mData[i] != lbl_8087F8A0->mHead) {
             self->mCharas.mData[i]->fn_8015A184();
         }
     }

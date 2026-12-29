@@ -24,6 +24,7 @@
 #include "atn/DebugMessages_unk.h"
 #include "atn/EfpHandle_unk.h"
 #include "sdk/mtx.h"
+#include "game/MtxHelpers_unk.h"
 
 // game/ReplayBuffer.cpp (0x8056A84C-0x80570A14): the replay of the field (records the characters and their
 // effects). Partial: only some of the functions are written.
@@ -82,13 +83,6 @@ struct ReplayBlend_unk {
 // game/Em401_01_WhiteLeoPard.cpp)
 extern "C" void fn_800F29D0(atn::Model* model, atn::ModelNodeCallback_unk callback);
 extern "C" void fn_8031F2A4(atn::Model* model, boost::function<void(atn::MotionBuffer*, int)> callback);
-
-// inferred: sets a vector (the arguments are evaluated z first, as in game/CharaTask.cpp)
-static inline void Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
 
 // inferred: byte of the replay data to 0..1 (name invented)
 static inline float FromByte_unk(unsigned char b) {
@@ -613,16 +607,16 @@ static inline void PlayEvents_unk(ReplayBuffer* b, int frame) {
             switch (ev.mKind) {
             case 0:
                 if (ev.mOwner != 0) {
-                    ev.mBullet->fn_8010EE78((BulletShot_unk*)&ev.mShot, &ev.mPos, &ev.mDir, ev.mOwner, -1, 0, -1.0f);
+                    ev.mBullet->fn_8010EE78(&ev.mShot, &ev.mPos, &ev.mDir, ev.mOwner, -1, 0, -1.0f);
                 } else if (ev.m3C != 0) {
-                    ev.mBullet->fn_8010EFC8((BulletShot_unk*)&ev.mShot, &ev.mPos, &ev.mDir, ev.m3C, -1, 0, -1.0f);
+                    ev.mBullet->fn_8010EFC8(&ev.mShot, &ev.mPos, &ev.mDir, ev.m3C, -1, 0, -1.0f);
                 }
                 break;
             case 1:
                 ev.mBullet->vf0C(1, 0);
                 break;
             case 2:
-                ev.mBullet->fn_8010F26C((BulletShot_unk*)&ev.mShot);
+                ev.mBullet->fn_8010F26C(&ev.mShot);
                 break;
             case 3:
                 ev.mBullet->fn_8010F41C();
@@ -1068,16 +1062,16 @@ void ReplayBuffer::fn_80570254(int frame) {
                 switch (ev.mKind) {
                 case 0:
                     if (ev.mOwner != 0) {
-                        ev.mBullet->fn_8010EE78((BulletShot_unk*)&ev.mShot, &ev.mPos, &ev.mDir, ev.mOwner, -1, 0, -1.0f);
+                        ev.mBullet->fn_8010EE78(&ev.mShot, &ev.mPos, &ev.mDir, ev.mOwner, -1, 0, -1.0f);
                     } else if (ev.m3C != 0) {
-                        ev.mBullet->fn_8010EFC8((BulletShot_unk*)&ev.mShot, &ev.mPos, &ev.mDir, ev.m3C, -1, 0, -1.0f);
+                        ev.mBullet->fn_8010EFC8(&ev.mShot, &ev.mPos, &ev.mDir, ev.m3C, -1, 0, -1.0f);
                     }
                     break;
                 case 1:
                     ev.mBullet->vf0C(1, 0);
                     break;
                 case 2:
-                    ev.mBullet->fn_8010F26C((BulletShot_unk*)&ev.mShot);
+                    ev.mBullet->fn_8010F26C(&ev.mShot);
                     break;
                 case 3:
                     ev.mBullet->fn_8010F41C();
@@ -1117,16 +1111,16 @@ void ReplayBuffer::fn_805704AC() {
                 switch (ev.mKind) {
                 case 0:
                     if (ev.mOwner != 0) {
-                        ev.mBullet->fn_8010EE78((BulletShot_unk*)&ev.mShot, &ev.mPos, &ev.mDir, ev.mOwner, -1, 0, -1.0f);
+                        ev.mBullet->fn_8010EE78(&ev.mShot, &ev.mPos, &ev.mDir, ev.mOwner, -1, 0, -1.0f);
                     } else if (ev.m3C != 0) {
-                        ev.mBullet->fn_8010EFC8((BulletShot_unk*)&ev.mShot, &ev.mPos, &ev.mDir, ev.m3C, -1, 0, -1.0f);
+                        ev.mBullet->fn_8010EFC8(&ev.mShot, &ev.mPos, &ev.mDir, ev.m3C, -1, 0, -1.0f);
                     }
                     break;
                 case 1:
                     ev.mBullet->vf0C(1, 0);
                     break;
                 case 2:
-                    ev.mBullet->fn_8010F26C((BulletShot_unk*)&ev.mShot);
+                    ev.mBullet->fn_8010F26C(&ev.mShot);
                     break;
                 case 3:
                     ev.mBullet->fn_8010F41C();

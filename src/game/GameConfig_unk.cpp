@@ -1,10 +1,10 @@
 #include "game/GameConfig_unk.h"
 #include "atn/MindowsCommon.h"
 #include "atn/Memory.h"
-extern "C" int sprintf(char* buf, const char* format, ...);
 #include "macros.h"
 #include "atn/Light_unk.h"
 #include "std/vector_object_unk.h"
+#include "sdk/msl.h"
 
 namespace std {
 

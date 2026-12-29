@@ -16,6 +16,10 @@ struct PlayerParam_unk {
 
 extern "C" void fn_80218BD4();
 
+struct PlayerParam_unk;
+extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int slot); // inferred: skill of a kind of a party member
+extern "C" int fn_8021921C(CharaTask* chara, int slot); // inferred: magic of the slot
+extern "C" PlayerParam_unk* fn_80219074(CharaTask* chara); // inferred: skill parameters of a player
 class CharaTask;
 struct HitInfo_unk;
 

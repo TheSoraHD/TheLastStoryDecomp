@@ -7,10 +7,10 @@
 #include "atn/Memory.h"
 #include "atn/SequenceControl.h"
 #include "atn/SoundManager.h"
+#include "db/MapEnvSeTable_unk.h"
+#include "game/GameSoundControl.h"
 
 // inferred: sound engine (lbl_8087EE90)
-extern "C" void fn_802144A8();                                               // inferred: loads the sound tables
-extern "C" int fn_803CE148();
 
 #include "game/GameConfig_unk.h"
 

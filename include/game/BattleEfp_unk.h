@@ -54,4 +54,16 @@ struct BattleEfpEntry_unk {
 // inferred: entry of row `id` (0x800EFB78), null if missing
 extern "C" BattleEfpEntry_unk* fn_800EFB78(int id);
 
+extern "C" const char* fn_800EFE3C(int id); // inferred: sound of row `id`
+extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
+extern "C" atn::EfpFile* fn_800EFDA0(int id); // inferred: skill effect of row `id`
+extern "C" atn::EfpFile* fn_800EFC64(int id); // inferred: effect of a skill
+extern "C" int fn_800EF91C(); // inferred: nonzero while the effects of game/BattleEfp_unk load
+extern "C" const char* fn_800EFF04(int id); // inferred: firing sound of row `id`
+extern "C" atn::EffFile* fn_800EFD04(int id); // inferred: effect resources of a bullet
+extern "C" void fn_800EF588(int mode, int level);
+extern "C" void fn_800EFA18(int mode, int level);
+extern "C" void fn_800EF8DC();
+extern "C" const char* fn_800EFEA0(int id); // inferred: loop sound of a skill effect
+
 #endif
