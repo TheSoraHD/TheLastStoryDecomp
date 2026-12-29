@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "game/CharaFlags_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "game/EnemyQuarkSecond.h"
 #include "game/EnemyQuarkStand.h"
@@ -1634,9 +1635,6 @@ template <class T>
 static inline void HideModel_unk(T* model) {
     model->mFlags.mFlag = 0;
 }
-static inline void PutAt_unk(CharaTask* c, const CharaTask* at) {
-    c->mPos = at->mPos;
-}
 
 // inferred: finale (state 17): turns to the leader, then turns into the third form (motion 0x1E1): grows from the
 // centre of the arena with the camera on its spine, shakes the camera and hides
@@ -1671,7 +1669,8 @@ void EnemyQuarkSecond::fn_803412AC() {
             mPos.y = 0.0f;
             mPos.z = 0.0f;
             m14B8 = 0;
-            PutAt_unk(m1758, this);
+            CharaTask* copy = m1758;
+            copy->mPos = mPos;
             m1758->mRot = mRot;
             m1758->mMotion.mTracks[0].m08 = 0.0f;
             m1758->mMotion.mTracks[0].m0C = mMotion.mTracks[0].m0C;

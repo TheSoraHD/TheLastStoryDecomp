@@ -441,10 +441,6 @@ void Em202ForestSpider::vfF8() {
     mC58.mC4 = m14D4;
 }
 
-// codegen: target and "StopDist" read through inlines (registers of the original; names invented)
-static inline CharaTask* TargetOf_unk(const Em202ForestSpider* spider) {
-    return spider->m14D4;
-}
 static inline float StopDistOf_unk(const Em202ForestSpider* spider) {
     return spider->m1510;
 }
@@ -460,7 +456,8 @@ void Em202ForestSpider::vfFC() {
         if (mag > 0.0001f) {
             rot = dir.GetNormalize().ToRotation_unk();
         }
-        dir = TargetOf_unk(this)->mPos - mPos;
+        CharaTask* target = m14D4;
+        dir = target->mPos - mPos;
         dir.y = 0.0f;
         float dist = PSVECMag(&dir);
         dir.Normalize_unk();

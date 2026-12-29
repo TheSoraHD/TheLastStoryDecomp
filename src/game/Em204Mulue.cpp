@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "game/MtxHelpers_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/NumberFormat_unk.h"
 #include "atn/ColliManager_unk.h"
@@ -282,14 +283,6 @@ static inline void Look_unk(Em204Mulue* self) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     RotateVec_unk(dir, 'y', self->mRot.y);
     fn_805A5078(&pos, &dir, 100, 1.2f * self->m5B0, 3.1415927f);
-}
-// codegen: scales the rotation of the catchpoint matrix (an inline: stack slots of vf10; name invented)
-static inline void Scale_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
-    atn::Matrix3x4 r;
-    Mtx sm;
-    PSMTXScale(sm, s.x, s.y, s.z);
-    PSMTXConcat(m.m, sm, r.m);
-    m = r;
 }
 // inferred: bite of case 9 of vf10 (an inline: the original loads m590 before the battle manager; name
 // invented)

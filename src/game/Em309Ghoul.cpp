@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/Helpers_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/NumberFormat_unk.h"
@@ -39,19 +40,14 @@
 #include "game/CocoonHelpers_unk.h"
 #include "game/HitUtil_unk.h"
 
-// codegen: [0,1] float channel to 0..255 (name invented; with `?:` the channels take the registers of
-// fn_80301DDC; by const float& the saved FPR of fn_80304B40 are those of the original)
-inline unsigned int GhoulToU8_unk(const float& f) {
-    return f >= 1.0f ? 255 : (f <= 0.0f ? 0 : (unsigned int)(f * 255.0f + 0.5f));
-}
 // inferred: RGBA color of the engine (atn::Color4f_unk, see game/Em310Gargoyle.cpp)
 #include "math/Color4f_unk.h"
 // inferred: 0xAARRGGBB value of a color (name invented)
 inline unsigned int ColorU32_unk(const Color4f_unk& c) {
-    unsigned int ur = GhoulToU8_unk(c.r);
-    unsigned int ug = GhoulToU8_unk(c.g);
-    unsigned int ub = GhoulToU8_unk(c.b);
-    unsigned int ua = GhoulToU8_unk(c.a);
+    unsigned int ur = ToU8_unk(c.r);
+    unsigned int ug = ToU8_unk(c.g);
+    unsigned int ub = ToU8_unk(c.b);
+    unsigned int ua = ToU8_unk(c.a);
     return (ua << 24) | (ur << 16) | (ug << 8) | ub;
 }
 // inferred: accessors (weak copies of other files, as in game/Em310Gargoyle.cpp and gmk/Cannonball.cpp)
