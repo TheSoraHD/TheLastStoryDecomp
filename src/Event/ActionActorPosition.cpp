@@ -917,14 +917,15 @@ void ActionActorEyes::fn_80554088(Action* arg, int length, atn::Vector3* v, int 
     actor->fn_80012D34(target, node, pos, mode, lbl_807C7030, 0, weight, 0.0f);
 }
 
-// inferred: time of the manager, difference of two times and number of frames of the action (names invented)
+// inferred: time of the manager (name invented)
 static inline float TimeOf_unk(const EventManager_unk* m) {
     float t = m->m198;
     return t;
 }
-struct FrameCount_unk {
-    int n;
-};
+// inferred: number of frames between two (name invented)
+static inline int FrameCount_unk(int start, int end) {
+    return end - start;
+}
 // inferred: the eyes of an actor follow a target or wander; the else branch has its own return (two returns in the
 // original)
 int ActionActorEyes::vf08(Action* arg) {
@@ -937,11 +938,10 @@ int ActionActorEyes::vf08(Action* arg) {
     Actor* actor = manager->GetActors_unk()->Find_unk(section->m10);
     int start = arg->m10;
     Actor* target = manager->GetActors_unk()->Find_unk(arg->GetParam_unk(0)->m04.i);
-    FrameCount_unk length;
-    length.n = arg->m14 - start;
+    int length = FrameCount_unk(start, arg->m14);
     // codegen: the time left starts as the whole length and the last branch computes it again: the original keeps the
     // stack slot of this conversion (every fctiwz pair after it uses the slots 8/16 swapped)
-    float left = (float)length.n;
+    float left = (float)length;
     int fadeOut = arg->m1C;
     if (fadeOut > 0 && (float)arg->m14 - TimeOf_unk(manager) < (float)fadeOut) {
         return 0;
@@ -979,7 +979,7 @@ int ActionActorEyes::vf08(Action* arg) {
         if (left < min) {
             left = 0.0f;
         }
-        fn_80554088(arg, length.n, &actor->m18C.m1C, mode, left, now);
+        fn_80554088(arg, length, &actor->m18C.m1C, mode, left, now);
         return 0;
     }
     return 0;
@@ -1121,9 +1121,6 @@ static inline PoseData* FindPose_unk(EventManager_unk* manager, int id) {
     return 0;
 }
 
-// codegen: resize of a list of node keys (one inline level above Resize_unk). Name invented.
-static inline void ResizeKeys_unk(atn::SimpleVector<PoseKey_unk>& keys, unsigned int n) { keys.Resize_unk(n); }
-
 // inferred: searches the node of `key` in the list from `p`: `found` gets its index `j`. Name invented.
 static inline void FindKey_unk(atn::SimpleVector<PoseKey_unk>& keys, PoseKey_unk* p, const PoseKey_unk& key, int& found,
                                int& j) {
@@ -1143,13 +1140,7 @@ int ActionActorPose::vf0C(Action* arg, int phase) {
         PoseData* pose = FindPose_unk(manager, arg->GetParam_unk(0)->m04.i);
         atn::Model* model = actor->fn_8001296C();
         if (model != 0) {
-            atn::SimpleVector<PoseKey_unk> keys;
-            atn::SimpleVector<PoseKey_unk>& saved = actor->m24.m00;
-            ResizeKeys_unk(keys, saved.size());
-            for (unsigned int k = 0; k < keys.size(); k++) {
-                const PoseKey_unk& src = saved.mData[k];
-                keys[k] = src;
-            }
+            atn::SimpleVector<PoseKey_unk> keys(actor->m24.m00);
             for (int i = 0; i < (int)pose->m1C->size(); i++) {
                 PoseKey_unk& key = (*pose->m1C)[i];
                 int found = -1;
