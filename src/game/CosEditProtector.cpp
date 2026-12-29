@@ -26,6 +26,7 @@
 #include "atn/TextTable_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "game/MenuHelpers_unk.h"
 
 // First file of CosEditProtector (game/CosEditPalette_unk.cpp has the palette and part pages).
 extern "C" int sprintf(char* s, const char* format, ...);
@@ -33,18 +34,12 @@ struct GameTask;
 extern "C" int fn_80117214(int index); // inferred: palette slot of a colour index
 extern "C" int fn_8020BE40(int id);    // inferred: cell of a palette colour
 extern "C" int fn_8020BF20(int mark);  // inferred: cell of a colour mark
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* const& text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
 // inferred: the wide literals of this file (L"", L"???", four U+2015 bars) go to .sdata (@wstringBase0)
 // inferred: texture rectangle (as ShopUV_unk in game/ShopIdentify.cpp)
 typedef atn::Vector4_unk CosEditUV_unk;
 extern "C" const char* fn_8020BD78(int index); // inferred: name of a colour
 extern "C" int fn_8020BDE0(int index);         // inferred: palette id of a colour cell
 extern "C" int fn_8020BE10(int index);         // inferred: part id of a part cell
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
 // inferred: sets a value of the layout of a task (the layout address is taken after the hash)
 static inline void SetTaskFloat_unk(void* task, const char* name, float value) {
     (&((atn::D2A_Task*)task)->mData.m10)->fn_801FECE0(fn_800DC6B4(name), value);
@@ -521,10 +516,6 @@ inline atn::D2A_DrawRect GetPaneRect_unk(atn::Task* layout, const char* name) {
     return ((atn::D2A_Task*)layout)->fn_801F4E8C(fn_800DC6B4(name));
 }
 
-// inferred: helpers of vf64 (names invented)
-inline void SetPaneVec_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
 // inferred: sets a text of the layout of a task (the layout address is taken after the hash)
 inline void SetTaskText_unk(void* task, const char* name, const wchar_t* text) {
     (&((atn::D2A_Task*)task)->mData.m10)->fn_801FEE08(fn_800DC6B4(name), text);
@@ -699,8 +690,8 @@ void CosEditProtector::vf64() {
     }
 
     mBestTask->mFlags |= 4;
-    SetPaneVec_unk(&((atn::D2A_Task*)mBestTask)->mData.m10, "pos0002(1)", 0, 180.0f);
-    SetPaneVec_unk(&((atn::D2A_Task*)mBestTask)->mData.m10, "pos0002(1)", 1, 340.0f);
+    SetPaneValue_unk(&((atn::D2A_Task*)mBestTask)->mData.m10, "pos0002(1)", 0, 180.0f);
+    SetPaneValue_unk(&((atn::D2A_Task*)mBestTask)->mData.m10, "pos0002(1)", 1, 340.0f);
     if (m7C == 11) {
         ((atn::D2A_Task*)mBestTask)->mSpeed = 3.0f;
         mBestTask->mFlags &= ~4;
@@ -711,8 +702,8 @@ void CosEditProtector::vf64() {
         }
     }
     mNaked->mFlags |= 4;
-    SetPaneVec_unk(&((atn::D2A_Task*)mNaked)->mData.m10, "basePos", 0, 180.0f);
-    SetPaneVec_unk(&((atn::D2A_Task*)mNaked)->mData.m10, "basePos", 1, 300.0f);
+    SetPaneValue_unk(&((atn::D2A_Task*)mNaked)->mData.m10, "basePos", 0, 180.0f);
+    SetPaneValue_unk(&((atn::D2A_Task*)mNaked)->mData.m10, "basePos", 1, 300.0f);
     int upper = HasDye_unk(0);
     int lower = HasDye_unk(1);
     SetPaneFloat_unk(&((atn::D2A_Task*)mNaked)->mData.m10, "invUpper", upper ? 1.0f : 0.0f);
@@ -967,10 +958,10 @@ void CosEditProtector::vf64() {
                 } else {
                     pos.y = 250.0f;
                 }
-                SetPaneVec_unk(&((atn::D2A_Task*)mCharaSelect)->mData.m10, "base_point", 0, pos.x);
-                SetPaneVec_unk(&((atn::D2A_Task*)mCharaSelect)->mData.m10, "base_point", 1, pos.y);
-                SetPaneVec_unk(&((atn::D2A_Task*)mCharaSelect2)->mData.m10, "base_point", 0, pos.x);
-                SetPaneVec_unk(&((atn::D2A_Task*)mCharaSelect2)->mData.m10, "base_point", 1, pos.y);
+                SetPaneValue_unk(&((atn::D2A_Task*)mCharaSelect)->mData.m10, "base_point", 0, pos.x);
+                SetPaneValue_unk(&((atn::D2A_Task*)mCharaSelect)->mData.m10, "base_point", 1, pos.y);
+                SetPaneValue_unk(&((atn::D2A_Task*)mCharaSelect2)->mData.m10, "base_point", 0, pos.x);
+                SetPaneValue_unk(&((atn::D2A_Task*)mCharaSelect2)->mData.m10, "base_point", 1, pos.y);
             }
         } else {
             ((atn::D2A_Task*)mCharaSelect)->mSpeed = -1.0f;
@@ -1014,15 +1005,15 @@ void CosEditProtector::vf64() {
                     case 2:
                     case 3:
                     case 6:
-                        SetPaneText_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortMainName", fn_80116FC0(0, 0x191));
+                        SetPaneTextRef_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortMainName", fn_80116FC0(0, 0x191));
                         break;
                     case 1:
                     case 4:
                     case 5:
-                        SetPaneText_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortMainName", fn_80116FC0(0, 0x193));
+                        SetPaneTextRef_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortMainName", fn_80116FC0(0, 0x193));
                         break;
                     }
-                    SetPaneText_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortSubName", fn_80116FC0(0, 0x196));
+                    SetPaneTextRef_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortSubName", fn_80116FC0(0, 0x196));
                     if (mB80 == 1) {
                         SetPaneFloat_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortID", 0.0f);
                         SetPaneFloat_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortSub", 1.0f);
@@ -1041,15 +1032,15 @@ void CosEditProtector::vf64() {
                     case 2:
                     case 3:
                     case 6:
-                        SetPaneText_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortMainName", fn_80116FC0(0, 0x192));
+                        SetPaneTextRef_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortMainName", fn_80116FC0(0, 0x192));
                         break;
                     case 1:
                     case 4:
                     case 5:
-                        SetPaneText_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortMainName", fn_80116FC0(0, 0x194));
+                        SetPaneTextRef_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortMainName", fn_80116FC0(0, 0x194));
                         break;
                     }
-                    SetPaneText_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortSubName", fn_80116FC0(0, 0x196));
+                    SetPaneTextRef_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortSubName", fn_80116FC0(0, 0x196));
                     if (mB7C == 1) {
                         SetPaneFloat_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortID", 0.0f);
                         SetPaneFloat_unk(&((atn::D2A_Task*)mSort)->mData.m10, "sortSub", 1.0f);

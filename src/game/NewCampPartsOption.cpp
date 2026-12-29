@@ -16,6 +16,7 @@
 #include "game/MenuCommonTask.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "game/MenuHelpers_unk.h"
 
 namespace atn {
 // inferred: inline empty destructor (as in game/PopupTask.h): the swap temporary of fn_80522DD8 is not destroyed
@@ -44,9 +45,6 @@ class Font_unk;
 // inferred: d2anime instance task of the D3AnimeInstance objects
 typedef D2A_TaskInstance32_unk NewCampOptionInst_unk;
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
-    return (atn::D2A_Task*)anime->GetTask();
-}
 inline NewCampOptionInst_unk* GetInst_unk(atn::D3AnimeInstance* anime) {
     return anime->GetTask();
 }
@@ -113,23 +111,13 @@ static const NewCampOptionDef_unk sPage3[3] = {
 static const NewCampOptionDef_unk* const sPages[6] = {sPage0, sPage1, sPage2, sPage3, sPage4, sPage5};
 static const NewCampOptionText_unk sSwapHelp[2] = {{0, 0xF4240}, {0, 0xF4257}};
 
-static inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
-    return layout->fn_801F4E8C(fn_800DC6B4(name));
-}
-// codegen: set a text/value of the pane `name` (names invented); the text through two levels, the outer one
-// taking its arguments by reference (the arguments are kept in registers as in the original)
-inline void SetPaneTextV_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* const& text) {
-    SetPaneTextV_unk(layout, name, text);
+// codegen: SetPaneTextRef_unk with one inline level more (registers of SetInfo_unk and vf14)
+inline void SetPaneTextLevel_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* const& text) {
+    SetPaneText_unk(layout, name, text);
 }
 // inferred: integer value of a pane (name invented)
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+static inline void SetPaneValue2_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FEDBC(fn_800DC6B4(name), index, value);
-}
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 inline void NewCampOptionPage_unk::Load_unk() {
@@ -332,7 +320,7 @@ void NewCampPartsOption::fn_80522DD8() {
 void NewCampPartsOption::SetInfo_unk(int i, int attack) {
     for (int k = 0; k < mInfo.size(); k++) {
         // inferred: two texts (the two kinds of attack) for each of the two controllers
-        SetPaneText_unk(&GetD2A_unk(mController[i])->mData.m10, mInfo[k].mName.mStr,
+        SetPaneTextLevel_unk(&GetD2A_unk(mController[i])->mData.m10, mInfo[k].mName.mStr,
                         ((atn::static_string<32, wchar_t>(*)[2])mInfo[k].mText)[i][attack].mStr);
     }
     SetPaneFloat_unk(&GetD2A_unk(mController[i])->mData.m10, "commandOn", 1.0f);
@@ -416,8 +404,6 @@ static inline void RefMtx_unk(NewCampPartsBase* parts, int i) {
     atn::Matrix3x4 mtx(model->GetNodeMtx_unk("reference"));
     PSMTXConcat(parts->m50[i].GetInstance_unk()->mMtx.m, mtx.m, mtx.m);
 }
-// inferred: layout of a d2anime (name invented)
-static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) { return &task->mData.m10; }
 // inferred: accessors of vf14 (names invented): an entry, an option of a page, the tasks of an option and of a page,
 // the d2anime of the current page and the instance of an entry whose model is already read
 static inline NewCampPartsEntry_unk* EntryAt_unk(NewCampPartsBase* parts, int i) {
@@ -536,7 +522,7 @@ void NewCampPartsOption::vf14() {
                     "reference");
         if (GetD2A_unk(mDive[i]) != 0) {
             if (layout != 0) {
-                NewCampPartsPoint_unk pos = GetPanePos_unk(layout, "controller_point");
+                NewCampPartsPoint_unk pos = GetPaneRect_unk(layout, "controller_point");
                 (GetD2A_unk(mDive[i]))->fn_801F4728("base_pos", &pos);
             }
             if (classic == i) {
@@ -546,7 +532,7 @@ void NewCampPartsOption::vf14() {
                 float v = mDiveAlpha[i] - 0.1f;
                 mDiveAlpha[i] = v > 0.0f ? v : 0.0f;
             }
-            SetPaneValue_unk(&GetD2A_unk(mDive[i])->mData.m10, "base_color", 0, 255.0f * mDiveAlpha[i]);
+            SetPaneValue2_unk(&GetD2A_unk(mDive[i])->mData.m10, "base_color", 0, 255.0f * mDiveAlpha[i]);
             SetPaneFloat_unk(&GetD2A_unk(mDive[i])->mData.m10, "onGuard", guard->mValue == 0 ? 0.0f : 1.0f);
         }
     }
@@ -568,14 +554,14 @@ void NewCampPartsOption::vf14() {
         }
     }
     if (fn_800A58D0(lbl_8087EF70, 0) != 0) {
-        SetPaneText_unk(LayoutOf_unk(page1), "dive_desc", fn_80116FC0(0, 0xF42A6));
-        SetPaneText_unk(LayoutOf_unk(page1), "dive_desc2", fn_80116FC0(0, 0xF42AA));
+        SetPaneTextLevel_unk(LayoutOf_unk(page1), "dive_desc", fn_80116FC0(0, 0xF42A6));
+        SetPaneTextLevel_unk(LayoutOf_unk(page1), "dive_desc2", fn_80116FC0(0, 0xF42AA));
     } else if (config->mControl.mInTacviewType == 1) {
-        SetPaneText_unk(LayoutOf_unk(page1), "dive_desc", fn_80116FC0(0, 0xF42A4));
-        SetPaneText_unk(LayoutOf_unk(page1), "dive_desc2", fn_80116FC0(0, 0xF42A8));
+        SetPaneTextLevel_unk(LayoutOf_unk(page1), "dive_desc", fn_80116FC0(0, 0xF42A4));
+        SetPaneTextLevel_unk(LayoutOf_unk(page1), "dive_desc2", fn_80116FC0(0, 0xF42A8));
     } else {
-        SetPaneText_unk(LayoutOf_unk(page1), "dive_desc", fn_80116FC0(0, 0xF42A5));
-        SetPaneText_unk(LayoutOf_unk(page1), "dive_desc2", fn_80116FC0(0, 0xF42A9));
+        SetPaneTextLevel_unk(LayoutOf_unk(page1), "dive_desc", fn_80116FC0(0, 0xF42A5));
+        SetPaneTextLevel_unk(LayoutOf_unk(page1), "dive_desc2", fn_80116FC0(0, 0xF42A9));
     }
     int fixed = SetConfig::sInstance->mControl.mAttackType == 1;
     int pad = fn_800A58D0(lbl_8087EF70, 0);
@@ -593,12 +579,12 @@ void NewCampPartsOption::vf14() {
         RefMtx_unk(this, 3);
         char name[0x40];
         sprintf(name, "cursor_point");
-        pos = GetPanePos_unk(TaskOf_unk(CurrentAnime_unk(this)), name);
+        pos = GetPaneRect_unk(TaskOf_unk(CurrentAnime_unk(this)), name);
         fn_805118B4(0, 0, &m50[3], pos, mD8 != 0);
         if (mD8 == 7) {
             if (m178 != 0) {
                 sprintf(name, "null_0053(1)");
-                NewCampPartsPoint_unk p = GetPanePos_unk(m178, name);
+                NewCampPartsPoint_unk p = GetPaneRect_unk(m178, name);
                 pos.x = 151.0f + p.x;
                 pos.y = p.y - 6.0f;
                 pos.w = 2.1f;
@@ -616,13 +602,13 @@ void NewCampPartsOption::vf14() {
                 } else {
                     task = (atn::D2A_Task*)mController[0]->GetTask();
                 }
-                NewCampPartsPoint_unk p = GetPanePos_unk(task, name);
+                NewCampPartsPoint_unk p = GetPaneRect_unk(task, name);
                 (GetD2A_unk(m138))->fn_801F4728("basePoint", &p);
             }
         } else if (mD8 != 0 && mD8 != 8) {
             NewCampOptionItem_unk* item = &mPages[mE8].mItems[mE4];
             sprintf(name, "list_point%02d", mE4);
-            NewCampPartsPoint_unk p = GetPanePos_unk(GetD2A_unk(mPages[mE8].mAnime), name);
+            NewCampPartsPoint_unk p = GetPaneRect_unk(GetD2A_unk(mPages[mE8].mAnime), name);
             switch (item->mKind) {
             case 1:
             case 2:
@@ -690,7 +676,7 @@ void NewCampPartsOption::vf14() {
         pos.w = 0.0f;
         pos.h = 0.0f;
         pos.z = 0.0f;
-        pos = GetPanePos_unk(m174, "null_0053(1)");
+        pos = GetPaneRect_unk(m174, "null_0053(1)");
         m178->fn_801F4728("base_pos", &pos);
         m178->mFrame = 0.0f;
         SetPaneFloat_unk(LayoutOf_unk(m178), "point", m170 + 5);
@@ -1334,7 +1320,7 @@ void NewCampOptionItem_unk::fn_80526358(int cursor, atn::D3Anime* page) {
     }
     char name[0x20];
     sprintf(name, "list_point%02d", mIndex);
-    NewCampPartsPoint_unk pos = GetPanePos_unk(GetD2A_unk(page), name);
+    NewCampPartsPoint_unk pos = GetPaneRect_unk(GetD2A_unk(page), name);
     inst->SetValues1_unk("base_pos", *(atn::D2A_DrawRect*)&pos);
     if (IsBar_unk()) {
         inst->mSpeed = 0.0f;

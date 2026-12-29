@@ -26,6 +26,10 @@ static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* nam
 static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
+// codegen: the text by reference, read after the hash of the name (registers of the calls)
+static inline void SetPaneTextRef_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* const& text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
+}
 // codegen: the same on a task, with the layout taken first (register order of some calls)
 static inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
     atn::D2A_Layout_unk* layout = &task->mData.m10;

@@ -948,10 +948,6 @@ inline BattleShots_unk::iterator BattleShots_unk::erase(iterator it) {
 }
 
 
-// inferred: text of a pane (as MP::SetPaneText_unk; the layout is evaluated before the hash, 0x800FEC3C)
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
 extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
 
 // inferred: an enemy that notices the leader in the field plays the "alert" sound once (inlined in vf10;
@@ -4313,12 +4309,12 @@ void BattleTask::fn_8010220C(int) {
         stick.x = -fn_800A56A8(lbl_8087EF70, 0, 0, 0);
         stick.y = fn_800A56A8(lbl_8087EF70, 0, 1, 0);
     }
-    SetPaneFloat_unk(LayoutOf_unk(mCB30), "posOuter2", 0,
+    SetPaneValue_unk(LayoutOf_unk(mCB30), "posOuter2", 0,
                                    mCB40.x + (0.75f * (mCB38.x * m3E3A0) + (stick.x * m3E3A0 + cx)));
-    SetPaneFloat_unk(&mCB30->mData.m10, "posOuter2", 1,
+    SetPaneValue_unk(&mCB30->mData.m10, "posOuter2", 1,
                                    mCB40.y + (0.75f * (mCB38.y * m3E3A0) + (stick.y * m3E3A0 + cy)));
-    SetPaneFloat_unk(&mCB30->mData.m10, "posOuter1", 0, mCB38.x + (0.75f * (stick.x * m3E3A0) + cx));
-    SetPaneFloat_unk(&mCB30->mData.m10, "posOuter1", 1, mCB38.y + (0.75f * (stick.y * m3E3A0) + cy));
+    SetPaneValue_unk(&mCB30->mData.m10, "posOuter1", 0, mCB38.x + (0.75f * (stick.x * m3E3A0) + cx));
+    SetPaneValue_unk(&mCB30->mData.m10, "posOuter1", 1, mCB38.y + (0.75f * (stick.y * m3E3A0) + cy));
     mCB40 = mCB38;
     mCB38 = stick;
     if (m3E2E0 != 0 || m3E2E4 != 0) {
@@ -4327,10 +4323,10 @@ void BattleTask::fn_8010220C(int) {
         mCB50 = stick * -m3E3A8;
     }
     V2Assign_unk(mCB48, atn::Lerp2_unk(mCB48, mCB50, m3E3A4));
-    SetPaneFloat_unk(&mCB30->mData.m10, "centerPos", 0, mCB48.x);
-    SetPaneFloat_unk(&mCB30->mData.m10, "centerPos", 1, mCB48.y);
-    SetPaneFloat_unk(&mCB60->mData.m10, "centerPos", 0, 320.0f + mCB48.x);
-    SetPaneFloat_unk(&mCB60->mData.m10, "centerPos", 1, 224.0f + mCB48.y);
+    SetPaneValue_unk(&mCB30->mData.m10, "centerPos", 0, mCB48.x);
+    SetPaneValue_unk(&mCB30->mData.m10, "centerPos", 1, mCB48.y);
+    SetPaneValue_unk(&mCB60->mData.m10, "centerPos", 0, 320.0f + mCB48.x);
+    SetPaneValue_unk(&mCB60->mData.m10, "centerPos", 1, 224.0f + mCB48.y);
 }
 
 // codegen: hate left after a step, and scale of the effect of a stunned character. Normal functions always inlined

@@ -4,6 +4,7 @@
 #include "game/CharaTask.h"
 #include "game/ResHandle.h"
 #include "atn/Lerp_unk.h"
+#include "game/MtxHelpers_unk.h"
 
 // inferred: debug menu entries; the last two arguments are a callback and its argument
 typedef void (*MenuCallback_unk)(void* arg);
@@ -208,12 +209,6 @@ void CharaLook_unk::fn_80129A6C() {
 inline atn::Matrix3x4 RotMtx_unk(char axis, float rad) {
     atn::Matrix3x4 r;
     PSMTXRotRad(r.m, axis, rad);
-    return r;
-}
-
-static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 r;
-    PSMTXConcat(a.m, b.m, r.m);
     return r;
 }
 

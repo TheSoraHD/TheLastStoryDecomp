@@ -2,6 +2,7 @@
 #define GAME_MTXHELPERS_UNK_H
 
 #include "math/Vec.h"
+#include "sdk/mtx.h"
 
 // Small matrix and vector steps that the units of the game repeat (names invented). Static, so that the units that do
 // not use one of them emit nothing.

@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/VecHelpers_unk.h"
+#include "game/MtxHelpers_unk.h"
 
 // Everything below is inferred from the finishing camera (0x80378474..0x8037C71C); names are invented.
 
@@ -321,11 +322,6 @@ static inline atn::Vector3 CurveValue_unk(XsfCurveSet_unk* curve, float time, in
     atn::Vector3 v;
     curve->fn_805BF410(time, &v.x, x, y, z);
     return v;
-}
-static inline atn::Matrix3x4 RotationY_unk(float a) {
-    atn::Matrix3x4 m;
-    PSMTXRotRad(m.m, 'y', a);
-    return m;
 }
 static inline atn::Matrix3x4 RotationZ_unk(float a) {
     atn::Matrix3x4 m;

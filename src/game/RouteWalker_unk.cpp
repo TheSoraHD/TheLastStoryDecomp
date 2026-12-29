@@ -11,6 +11,7 @@
 #include "game/GameTask.h"
 #include "game/GameSceneFind_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/MtxHelpers_unk.h"
 
 // inferred: route tables of the current field (name invented)
 static inline GameScene* GetGameScene() {
@@ -217,15 +218,6 @@ int RouteWalker_unk::fn_801255C8() {
     }
     m2C = 1;
     return 0;
-}
-
-// codegen: the helpers of the update below (names invented). They go through inlines because the registers and
-// the stack slots of fn_80126214 ask for it (the route table ends below `this` in the priority of registers)
-// inferred: turns a direction around the vertical axis
-static inline void RotateY_unk(atn::Vector3& v, float angle) {
-    Mtx rot;
-    PSMTXRotRad(rot, 'y', angle);
-    PSMTXMultVec(rot, &v, &v);
 }
 
 // inferred: position of a character
