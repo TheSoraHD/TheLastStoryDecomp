@@ -974,22 +974,19 @@ int ControlCall::vf0C() {
                 from.y += 10.0f;
                 to.y += 10.0f;
                 atn::ColliResult_unk res;
-                ColliManager_unk* world = lbl_8087EE98;
-                if (world->fn_8004ED34(&res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+                if (World_unk()->fn_8004ED34(&res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
                     st.m0C = res.m04;
                 }
                 from = st.m0C;
                 to = st.m0C;
                 from.y += 10.0f;
                 to.y -= 10.0f;
-                world = lbl_8087EE98;
-                if (world->fn_8004ED34(&res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+                if (World_unk()->fn_8004ED34(&res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
                     st.m0C = res.m04;
                 }
                 from = st.m0C;
                 from.y += 5.0f;
-                world = lbl_8087EE98;
-                if (world->fn_8004D388(&res, &from, &atn::Vector3(0.0f, 0.0f, 0.0f),
+                if (World_unk()->fn_8004D388(&res, &from, &atn::Vector3(0.0f, 0.0f, 0.0f),
                     e->fn_80179D44() | 0x80000000, 0, 0, 5.0f) != 0) {
                     st.m0C = res.m10;
                     st.m0C.y -= 5.0f;

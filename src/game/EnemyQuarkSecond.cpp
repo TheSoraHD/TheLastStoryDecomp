@@ -1359,13 +1359,10 @@ static inline void QuarkScaleMtx_unk(atn::Matrix3x4& m, float f) {
     m = r;
 }
 
-static inline BattleTask* QuarkBattle_unk() {
-    return lbl_8087F048;
-}
 
 // inferred: shoots one of the two rain bullets (name invented)
 static inline void QuarkRainShot_unk(EnemyQuarkSecond* self, const atn::Vector3& from, const atn::Vector3& dir) {
-    BattleTask* mgr = QuarkBattle_unk();
+    BattleTask* mgr = Battle_unk();
     mgr->fn_800F8574(self, self->m14E4[rand() % 2], &from, &dir, 0, 0x1000000, 0, 0.0f, 1.0f);
 }
 

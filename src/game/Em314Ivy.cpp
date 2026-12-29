@@ -1,4 +1,5 @@
 #include "game/Em314Ivy.h"
+#include "game/FieldHelpers_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "atn/EffectSystem_unk.h"
 #include "game/BattleTask.h"
@@ -436,10 +437,6 @@ void Em314Ivy::vf104() {
     }
 }
 
-// inferred: the effect manager (getter)
-static inline BattleTask* IvyEffect_unk() {
-    return lbl_8087F048;
-}
 
 // inferred: action of the current state (motion speed, the catch and its damage, the turn towards the target)
 void Em314Ivy::vf108() {
@@ -543,7 +540,7 @@ void Em314Ivy::vf108() {
                 }
                 if (m14E4 != 0 && m14E4->mType == 0 && m15AC != 0 && Inventory::instance_ != 0) {
                     (Inventory::instance_)->fn_8044D6AC(10);
-                    IvyEffect_unk()->fn_80107168(0x232D, 0, 0, 0, &m14E4->fn_801781B0(),
+                    Battle_unk()->fn_80107168(0x232D, 0, 0, 0, &m14E4->fn_801781B0(),
                                                             &lbl_807C7030, &IvyColor_unk(1.0f, 1.0f, 1.0f, 1.0f),
                                                             1.0f);
                     lbl_8087F048->fn_801092C8(4, 0, 10, 0);

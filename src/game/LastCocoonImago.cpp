@@ -193,10 +193,6 @@ inline void LastCocoonImago::Roar_unk() {
     }
 }
 
-// codegen: pieces of vf10 (stack order and saved registers of the original; names invented)
-static inline BattleTask* Battle_unk() {
-    return lbl_8087F048;
-}
 // inferred: mode 15: falls towards the gimmick m1960
 static inline void Fall_unk(LastCocoonImago* s) {
     atn::Vector3 g = s->m1960->m6C;

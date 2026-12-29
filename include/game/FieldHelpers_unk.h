@@ -1,6 +1,8 @@
 #ifndef GAME_FIELDHELPERS_UNK_H
 #define GAME_FIELDHELPERS_UNK_H
 
+#include "atn/ColliManager_unk.h"
+#include "game/BattleTask.h"
 #include "game/GameCamera.h"
 #include "game/GameScene.h"
 #include "game/GameTask.h"
@@ -92,6 +94,14 @@ static inline void ResetCamera_unk(GameTask* field) {
     field->mCamera.m834 = 0;
     field->mCamera.m46C.mMode = 0;
     field->mCamera.mTarget.m00 = 0;
+}
+
+// inferred: the collision world and the battle manager through a getter, as the weak copies 0x801404F8 and 0x8013A194
+static inline ColliManager_unk* World_unk() {
+    return lbl_8087EE98;
+}
+static inline BattleTask* Battle_unk() {
+    return lbl_8087F048;
 }
 
 #endif
