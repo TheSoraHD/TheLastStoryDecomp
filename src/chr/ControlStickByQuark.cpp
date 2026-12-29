@@ -1045,7 +1045,7 @@ ControlMatHoldDamage::ControlMatHoldDamage(Chara_unk* chara) : ControlBase(chara
     StartMotionB_unk(*m, 0x21E, 0, 0);
 }
 
-// inferred: mtx = mtx * rotation z * y * x, the axes without angle skipped (as in atn/atn_colli; name invented)
+// inferred: mtx *= rotation z * y * x, the axes without angle skipped (as in atn/atn_colli; name invented)
 static inline atn::Matrix3x4& RotateAxes_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
     if (0.0f != rot.z) {
         atn::Matrix3x4::RotateAxis_unk(mtx, 'z', rot.z);

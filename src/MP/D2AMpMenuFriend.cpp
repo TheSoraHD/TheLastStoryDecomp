@@ -277,7 +277,7 @@ void D2AMpMenuFriend::fn_804B79F4() {
         if (m2E0 > 0) {
             int t = m2C8;
             int n = t - 10;
-            n = n > 0 ? n : 0;
+            n = MAX(n, 0);
             m2C8 = n;
             if (n != t) {
                 int c = m2E0 - 10 - (t - n);

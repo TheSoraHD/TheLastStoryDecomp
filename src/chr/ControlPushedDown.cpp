@@ -418,7 +418,7 @@ ControlPushedAvoid::ControlPushedAvoid(Chara_unk* chara, const atn::Vector3& dir
 int ControlPushedAvoid::vf0C() {
     int ret = 0;
     float time = lbl_8087EFA8->m3A4;
-    m30 = m30 + time;
+    m30 += time;
     Motion_unk* motion = &mChara->mMotion;
     switch (m2C) {
     case 0: {

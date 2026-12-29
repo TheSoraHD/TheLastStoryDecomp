@@ -518,7 +518,7 @@ void D2AMpMenuSetMessage::fn_804CA250() {
         } else if (fn_800A55AC(pad, 0, 0x19) != 0 || fn_800A55AC(pad, 0, 1) != 0) {
             if (++mE4 > 7) {
                 if (mEC + mE4 < mE8) {
-                    mEC = mEC + 1;
+                    mEC++;
                     mE4 = 7;
                 } else {
                     mE4 = 0;

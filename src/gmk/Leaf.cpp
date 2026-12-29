@@ -230,7 +230,7 @@ void Leaf::vf20() {
             }
             mFlowLength = fn_800DC288(csv.fn_8005B9CC());
             mSize = fn_800DC288(csv.fn_8005B9CC());
-            mSize = mSize > 0.1f ? mSize : 0.1f;
+            mSize = MAX(mSize, 0.1f);
         }
     } while (csv.fn_8005BBF8() != 0);
     mLeaves.Resize_unk(mNumLeaf, 0);

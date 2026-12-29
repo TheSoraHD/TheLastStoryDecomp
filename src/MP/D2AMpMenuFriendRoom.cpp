@@ -209,7 +209,7 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
         if (mAC > 0) {
             int t = m94;
             int n = t - 10;
-            n = n > 0 ? n : 0;
+            n = MAX(n, 0);
             m94 = n;
             if (n != t) {
                 int c = mAC - (10 - (t - n));

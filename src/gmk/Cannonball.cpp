@@ -262,7 +262,7 @@ void Cannonball::vf10() {
     if (m54 == 8 && m9C == 0 && mDrop == 0) {
         mTimer--;
         if (fn_800F7F90() != 0 && fn_800F7F90()->fn_804EB1AC() == 0) {
-            mTimer = mTimer > 2 ? mTimer : 2;
+            mTimer = MAX(mTimer, 2);
         }
         if (mTimer <= 0) {
             m9C = 1;
@@ -288,7 +288,7 @@ void Cannonball::vf10() {
             mTimer = 180;
         }
         if (mHolder != 0 && mHolder->fn_80148334() != 0) {
-            mTimer = mTimer > 2 ? mTimer : 2;
+            mTimer = MAX(mTimer, 2);
         }
         if (mTimer <= 0) {
             if (m54 == 2) {

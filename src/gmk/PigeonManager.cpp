@@ -154,7 +154,7 @@ void Pigeon_unk::fn_804050C0() {
             m418 = rand() % 60 + 30;
         }
         float d = 0.017453292f * (float)(rand() % 10 - 5);
-        m3E0.y = m3E0.y + d;
+        m3E0.y += d;
         m3EC.x = (float)sin(m3E0.y);
         m3EC.z = (float)cos(-m3E0.y);
     }
@@ -169,10 +169,10 @@ void Pigeon_unk::fn_804052EC() {
     if (Dist_unk(next, mCenter) > mRadius) {
         if (m41C == 1) {
             float d = 0.017453292f * (-1.0f * (float)(rand() % 5));
-            m3E0.y = m3E0.y + d;
+            m3E0.y += d;
         } else {
             float d = 0.017453292f * (float)(rand() % 5);
-            m3E0.y = m3E0.y + d;
+            m3E0.y += d;
         }
         m3EC.x = (float)sin(m3E0.y);
         m3EC.z = (float)cos(-m3E0.y);
@@ -189,10 +189,10 @@ void Pigeon_unk::fn_804052EC() {
         if (dot > (float)cos(sAngle_unk)) {
             if (m41C == 1) {
                 float d = 0.017453292f * (-1.0f * (float)(rand() % 5));
-            m3E0.y = m3E0.y + d;
+            m3E0.y += d;
             } else {
                 float d = 0.017453292f * (float)(rand() % 5);
-            m3E0.y = m3E0.y + d;
+            m3E0.y += d;
             }
             mPos = m3F8;
         }
@@ -210,10 +210,10 @@ void Pigeon_unk::fn_804052EC() {
         }
         if (m41C == 1) {
             float d = 0.017453292f * (float)(rand() % 15 - 15);
-            m3E0.y = m3E0.y + d;
+            m3E0.y += d;
         } else {
             float d = 0.017453292f * (float)(rand() % 15);
-            m3E0.y = m3E0.y + d;
+            m3E0.y += d;
         }
         m3EC.x = (float)sin(m3E0.y);
         m3EC.z = (float)cos(-m3E0.y);

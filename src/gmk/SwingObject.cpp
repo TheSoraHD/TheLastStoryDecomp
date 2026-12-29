@@ -47,7 +47,7 @@ static inline int ParseAxis_unk(const char* axis) {
     }
     if (*axis != 'X') {
         if (*axis == 'Y') {
-            value += 1;
+            value++;
         } else {
             value += 2;
         }

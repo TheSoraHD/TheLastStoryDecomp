@@ -549,7 +549,7 @@ ControlAttackSetup::ControlAttackSetup(Chara_unk* chara, int wait) : ControlBase
 
 int ControlAttackSetup::vf0C() {
     float speed = lbl_8087EFA8->m3A4;
-    mWait = mWait - speed;
+    mWait -= speed;
     Chara_unk* chara = mChara;
     Motion_unk* motion = &chara->mMotion;
     float frame = chara->mMotion.mTracks[0].m08;

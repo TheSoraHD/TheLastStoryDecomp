@@ -158,10 +158,7 @@ void LemonBucket::fn_8042FDBC() {
         float z = node[2][3];
         float y = node[1][3];
         float x = node[0][3];
-        atn::Vector3 pos;
-        pos.x = x;
-        pos.y = y;
-        pos.z = z;
+        atn::Vector3 pos(x, y, z);
         pos.x += mPosRand * Rand_unk() - mPosRand / 2.0f;
         pos.y += mPosRand * Rand_unk() - mPosRand / 2.0f;
         pos.z += mPosRand * Rand_unk() - mPosRand / 2.0f;

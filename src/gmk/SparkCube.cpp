@@ -250,10 +250,7 @@ int SparkCube::vf40(GimmickMsg_unk* msg) {
         BattleTask* mgr = lbl_8087F048;
         if (mgr != 0) {
             atn::Vector3 pos;
-            atn::Vector3 rot;
-            rot.x = 0.0f;
-            rot.y = 0.0f;
-            rot.z = 0.0f;
+            atn::Vector3 rot(0.0f, 0.0f, 0.0f);
             float z = mModel.mMtx.m[2][3];
             float y = mModel.mMtx.m[1][3];
             float x = mModel.mMtx.m[0][3];

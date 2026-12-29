@@ -93,7 +93,7 @@ void LandMine::vf10() {
                 if (player->m55C == 6 && player->m560 == 14) {
                     continue;
                 }
-                atn::Vector3 d(player->mPos.x - m6C.x, player->mPos.y - m6C.y, player->mPos.z - m6C.z);
+                atn::Vector3 d = player->mPos - m6C;
                 if (d.LengthSq_unk() < mRadius * mRadius) {
                     GimmickHitMsg_unk msg;
                     memset(&msg, 0, sizeof(msg));

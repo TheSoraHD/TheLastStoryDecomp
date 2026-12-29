@@ -160,7 +160,7 @@ static inline void UpdateSlots_unk(WindyItem* self) {
 }
 inline int CanSee_unk(const atn::Vector3& eye, const WindySphere_unk& sphere) {
     atn::Vector3 line[2];
-    VecPut_unk(line[0], eye);
+    line[0] = eye;
     line[1] = sphere.mCenter;
     atn::Vector3 d = line[1] - line[0];
     float radius = sphere.mRadius;

@@ -557,10 +557,9 @@ int ControlMagic::vf0C() {
                                        targets[3] - flat * 30.0f +
                                            Turned_unk(atn::Vector3(0.0f, 0.0f, 10.0f * ((rand() % 1001) / 1000.0f) + 20.0f),
                                                       RotationY_unk(SpreadYaw_unk(yaw, 2.6179938f))));
-                    atn::VecAssign_unk(targets[1],
-                                       targets[3] - flat * 30.0f +
+                    targets[1] = targets[3] - flat * 30.0f +
                                            Turned_unk(atn::Vector3(0.0f, 0.0f, 10.0f * ((rand() % 1001) / 1000.0f) + 20.0f),
-                                                      RotationY_unk(SpreadYaw_unk(yaw, 0.6981317f))));
+                                                      RotationY_unk(SpreadYaw_unk(yaw, 0.6981317f)));
                     atn::VecAssign_unk(targets[2],
                                        targets[3] - flat * 30.0f +
                                            Turned_unk(atn::Vector3(0.0f, 0.0f, 10.0f * ((rand() % 1001) / 1000.0f) + 20.0f),

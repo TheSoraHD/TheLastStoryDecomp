@@ -313,7 +313,7 @@ void Chain::fn_8043CF58() {
             atn::Vector3 axis;
             cur = dir;
             if (i == 0) {
-                atn::VecAssign_unk(prev, mJoints2[i + 1].m04 - mJoints2[i].m04);
+                prev = mJoints2[i + 1].m04 - mJoints2[i].m04;
             } else {
                 atn::VecAssign_unk(prev, mJoints[i].m04 - mJoints[i - 1].m04);
             }

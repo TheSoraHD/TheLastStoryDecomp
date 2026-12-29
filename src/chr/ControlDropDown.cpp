@@ -60,7 +60,7 @@ ControlDropDown::ControlDropDown(Chara_unk* chara, const atn::Vector3& vel)
     mStart = chara->mPos - vel * 5.0f - mChara->m574 * 3.0f;
     atn::Vector3 v = mChara->m574;
     v.y += -0.015f;
-    atn::VecAssign_unk(mChara->m574, v);
+    mChara->m574 = v;
 }
 
 inline void ControlDropDown::Land_unk(Motion_unk* motion) {

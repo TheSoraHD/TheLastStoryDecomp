@@ -874,7 +874,7 @@ void ActionActorEyes::fn_80554088(Action* arg, int length, atn::Vector3* v, int 
         } else {
             atn::Vector3 prev = actor->mF4;
             atn::Vector3 d = goal - prev;
-            StoreVec_unk(goal, prev + ScaledVec_unk(d, t));
+            goal = prev + ScaledVec_unk(d, t);
         }
         actor->fn_80012D34(target, node, goal, mode, lbl_807C7030, 0, weight, 0.0f);
         return;
@@ -1353,7 +1353,7 @@ int ActionActorNode::vf08(Action* arg) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     StoreVec_unk(pos, offset);
-    StoreVec_unk(rot, angles);
+    rot = angles;
     atn::Vector3 scale = edit != 0 ? edit->m20 : atn::Vector3(1.0f, 1.0f, 1.0f);
     int flags = edit != 0 ? edit->m04 : 0;
     int start;
