@@ -510,7 +510,7 @@ void Em310Gargoyle::fn_8030B92C() {
         if (FirstMotion_unk(this) == 0x14) {
             atn::Vector3 a = points[2] - points[1];
             atn::Vector3 b = points[3] - points[2];
-            if (PSVECSquareMag(&a) > 0.001f && PSVECSquareMag(&b) > 0.001f) {
+            if (a.LengthSq_unk() > 0.001f && b.LengthSq_unk() > 0.001f) {
                 PSVECNormalize(&a, &a);
                 PSVECNormalize(&b, &b);
                 if (b.ToRotation_unk().x - a.ToRotation_unk().x < -0.2617994f &&

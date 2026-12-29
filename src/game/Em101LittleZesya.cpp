@@ -220,7 +220,7 @@ inline void Em101LittleZesya::WarpNear_unk(CharaTask* const& target, atn::Vector
     *rot = (target->mPos - dest).ToRotationZ_unk().y;
     atn::Vector3 e = dest - target->mPos;
     e.y = 0.0f;
-    if (PSVECMag(&e) > 40.0f) {
+    if (e.Length_unk() > 40.0f) {
         dest = target->mPos + e.GetNormalize() * 40.0f;
         atn::ColliResult_unk result;
         atn::Vector3 to = atn::Vector3(0.0f, -500.0f, 0.0f) + dest;
@@ -305,7 +305,7 @@ static inline bool IsSlowed_unk(const CharaStatus& status) {
 void Em101LittleZesya::fn_8025D90C() {
     atn::Vector3 target = m14B8->mPos;
     atn::Vector3 d = target - mPos;
-    float dist = PSVECMag(&d);
+    float dist = d.Length_unk();
     if (m151C == 0) {
         return;
     }
@@ -423,7 +423,7 @@ void Em101LittleZesya::fn_8025E100() {
             m1558 = (target->mPos - *dest).ToRotationZ_unk().y;
             atn::Vector3 e = *dest - target->mPos;
             e.y = 0.0f;
-            if (PSVECMag(&e) > 40.0f) {
+            if (e.Length_unk() > 40.0f) {
                 *dest = target->mPos + e.GetNormalize() * 40.0f;
                 atn::ColliResult_unk result;
                 atn::Vector3 to = atn::Vector3(0.0f, -500.0f, 0.0f) + *dest;

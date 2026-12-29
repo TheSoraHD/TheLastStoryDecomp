@@ -443,7 +443,7 @@ void Em305VampireMp::vf11C() {
         } else {
             gs::WarpPoint* place = m14E8[m1560];
             atn::Vector3 d(mPos.x - place->mPos.x, 0.0f, mPos.z - place->mPos.z);
-            if (PSVECSquareMag(&d) < 100.0f) {
+            if (d.LengthSq_unk() < 100.0f) {
                 m1560++;
                 if (m1560 >= (int)m14E8.size()) {
                     m1560 = 0;

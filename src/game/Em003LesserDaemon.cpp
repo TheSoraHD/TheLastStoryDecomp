@@ -214,7 +214,7 @@ inline int Em003LesserDaemon::FarthestFromSelf_unk() {
     int best = -1;
     for (unsigned int i = 0; i < mPoints.mSize; i++) {
         atn::Vector3 d = mPos - GetPoint_unk(i);
-        float dist = PSVECSquareMag(&d);
+        float dist = d.LengthSq_unk();
         if (dist > bestDist) {
             best = i;
             bestDist = dist;
@@ -230,7 +230,7 @@ inline int Em003LesserDaemon::FarthestFromSelfB_unk() {
     int best = -1;
     for (i = 0; i < mPoints.mSize; i++) {
         atn::Vector3 d = mPos - GetPoint_unk(i);
-        float dist = PSVECSquareMag(&d);
+        float dist = d.LengthSq_unk();
         if (dist > bestDist) {
             best = i;
             bestDist = dist;
@@ -578,7 +578,7 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
         CharaTask* attacker = msg->mAttacker;
         m14E4 = attacker;
         atn::Vector3 d = attacker->mPos - mPos;
-        if (PSVECMag(&d) < m1660) {
+        if (d.Length_unk() < m1660) {
             m14E8 = 1;
         } else {
             m14E8 = 6;
@@ -659,7 +659,7 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
     if (m58C != 0 || m55C == 7) {
         msg->m10 *= 0.0f;
     }
-    float sq = PSVECSquareMag(&msg->m10);
+    float sq = msg->m10.LengthSq_unk();
     if (!(atn::Abs_unk(sq) < 1.1920929e-7f) && sq >= 25.0f) {
         PSVECNormalize(&msg->m10, &msg->m10);
         msg->m10 *= 4.9f;
@@ -750,7 +750,7 @@ void Em003LesserDaemon::fn_8024D120() {
     }
     atn::Vector3 pos = m14B0->mPos;
     atn::Vector3 d = pos - mPos;
-    float dist = PSVECMag(&d);
+    float dist = d.Length_unk();
     if (m1654 != 11 && m14E4 != 0) {
         m14DC = m14E4;
         m14E0 = m14E8;
@@ -1033,7 +1033,7 @@ void Em003LesserDaemon::fn_8024E7E4() {
         atn::Vector3 dest;
             __VecCopy(&dest.x, &mWarpDest.x);
         atn::Vector3 d = dest - mPos;
-        float dist = PSVECMag(&d);
+        float dist = d.Length_unk();
         if (dist < 3.0f || m14BC >= 90) {
             mMotion.fn_80097C08(0, 0x14C, 1.0f, 0, 0, 1, 0.1f);
             m14B8 = 2;
@@ -1274,7 +1274,7 @@ int Em003LesserDaemon::fn_8024F9B8() {
     from.y += 10.0f;
     to.y = from.y;
     atn::Vector3 d = to - from;
-    if (PSVECMag(&d) < m166C) {
+    if (d.Length_unk() < m166C) {
         return 0;
     }
     PSVECNormalize(&d, &d);
@@ -1389,7 +1389,7 @@ inline int Em003LesserDaemon::NearestPoint_unk(const atn::Vector3& pos) {
     int best = -1;
     for (unsigned int i = 0; i < mPoints.mSize; i++) {
         atn::Vector3 d = pos - GetPoint_unk(i);
-        float dist = PSVECSquareMag(&d);
+        float dist = d.LengthSq_unk();
         if (dist < bestDist) {
             best = i;
             bestDist = dist;
@@ -1498,7 +1498,7 @@ int Em003LesserDaemon::fn_80250884(float radius) {
     for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
         if (!p->mStatus.IsState_unk(0x20)) {
             atn::Vector3 d = p->mPos - pos;
-            if (PSVECSquareMag(&d) < radius * radius) {
+            if (d.LengthSq_unk() < radius * radius) {
                 count++;
             }
         }
@@ -1506,7 +1506,7 @@ int Em003LesserDaemon::fn_80250884(float radius) {
     for (EnemyTask* e = EnemyManager::sInstance->mHead; e != 0; e = e->mNext) {
         if (!e->mStatus.IsState_unk(0x20) && !e->fn_8016F3D0(this, 1)) {
             atn::Vector3 d = e->mPos - pos;
-            if (PSVECSquareMag(&d) < radius * radius) {
+            if (d.LengthSq_unk() < radius * radius) {
                 count++;
             }
         }

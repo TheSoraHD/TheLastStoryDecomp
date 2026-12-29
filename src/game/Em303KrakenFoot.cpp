@@ -401,7 +401,7 @@ void Em303KrakenFoot::fn_802E3604() {
             for (p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
                 if (p->CanAct_unk() && (p->m54C & 0x2000) != 0x2000) {
                     atn::Vector3 d = p->mPos - mPos;
-                    float dist = PSVECSquareMag(&d);
+                    float dist = d.LengthSq_unk();
                     if (dist < best) {
                         found = p;
                         best = dist;
@@ -581,7 +581,7 @@ inline void Em303KrakenFoot::Drop_unk() {
 // inferred: squared distance to a character (name invented)
 inline float Em303KrakenFoot::DistSq_unk(CharaTask* c) {
     atn::Vector3 v = c->mPos - mPos;
-    return PSVECSquareMag(&v);
+    return v.LengthSq_unk();
 }
 // inferred: flag reference {global, index} (as SpecialFlag_unk of game/SpecialEnemyBase.cpp)
 struct FootFlag_unk {
@@ -721,7 +721,7 @@ void Em303KrakenFoot::fn_802E470C() {
         CharaTask* kraken = (CharaTask*)m1504;
         atn::Vector3 d = kraken->mPos - mPos;
         d.y = 0.0f;
-        float dist = PSVECMag(&d) - 70.0f;
+        float dist = d.Length_unk() - 70.0f;
         PSVECNormalize(&d, &d);
         if (dist > 0.0001f) {
             if (dist > 2.0f) {

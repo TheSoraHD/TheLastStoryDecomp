@@ -363,7 +363,7 @@ inline float YawTo_unk(const atn::Vector3& from, const atn::Vector3& to) {
 void Em101LittleZesyaSecond::fn_80261078() {
     atn::Vector3 target = m14B8->mPos;
     atn::Vector3 d = target - mPos;
-    float dist = PSVECMag(&d);
+    float dist = d.Length_unk();
     float reach = m14C8->m40 + mStatus.mParamB.m28;
     float range = reach - 8.0f;
     m14D4 = (mStatus.m0C & 8) == 8 || (mStatus.m0C & 0x200) == 0x200 ? 40 : 20;

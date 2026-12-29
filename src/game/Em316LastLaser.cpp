@@ -221,7 +221,7 @@ static inline void PickTarget_unk(Em316LastLaser* self) {
     float bestDist = 1e16f;
     for (p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
         if (CanTarget_unk(p)) {
-            float d = LengthSq_unk(p->mPos - self->mPos);
+            float d = (p->mPos - self->mPos).LengthSq_unk();
             if (d < bestDist) {
                 best = p;
                 bestDist = d;

@@ -413,7 +413,7 @@ static inline void Look_unk(Em204MulueMp* self) {
 static inline void Approach_unk(Em204MulueMp* self) {
     atn::Vector3 d = self->m15D4 - self->mPos;
     d.Length_unk();
-    if (PSVECSquareMag(&d) < 100.0f) {
+    if (d.LengthSq_unk() < 100.0f) {
         if ((float)self->m14E0 > 35.0f) {
             lbl_8087F3C0->fn_80239DAC(self, 0x66, 0);
             self->SetState_unk(15);
@@ -801,7 +801,7 @@ void Em204MulueMp::fn_802B596C() {
     home.y += 40.0f;
     atn::Vector3 d = home - mPos;
     d.Length_unk();
-    if (m14DC != 0 || PSVECSquareMag(&d) < 100.0f) {
+    if (m14DC != 0 || d.LengthSq_unk() < 100.0f) {
         if (m14DC == 0) {
             if (m14E0 > 60) {
                 m14E0 = 0;
@@ -847,7 +847,7 @@ void Em204MulueMp::fn_802B596C() {
 void Em204MulueMp::fn_802B5DA4() {
     atn::Vector3 d = m15E4 - mPos;
     d.Length_unk();
-    if (PSVECSquareMag(&d) < 25.0f) {
+    if (d.LengthSq_unk() < 25.0f) {
         int done = 0;
         if (m14DC == 0) {
             if (m14E0 > 60) {
@@ -911,7 +911,7 @@ void Em204MulueMp::fn_802B6104() {
         d = home - mPos;
     }
     d.Length_unk();
-    if (m14DC == 3 || PSVECSquareMag(&d) < 25.0f) {
+    if (m14DC == 3 || d.LengthSq_unk() < 25.0f) {
         int done = 0;
         if (m14DC == 0) {
             if (m14E0 > 60) {

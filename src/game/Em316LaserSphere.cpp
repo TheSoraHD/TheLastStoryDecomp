@@ -356,7 +356,7 @@ void Em316LaserSphere::vf14() {
     fn_80149A30();
     for (int i = 0; i < 3; i++) {
         atn::Vector3 d = GetTrans_unk(mMotion.mMtx.m) - GetTrans_unk(m1648[i].GetModel_unk()->mMtx.m);
-        if (PSVECSquareMag(&d) > 25.0f) {
+        if (d.LengthSq_unk() > 25.0f) {
             m1648[i].GetModel_unk()->fn_8008CD60();
         }
     }
@@ -978,7 +978,7 @@ void Em316LaserSphere::fn_80319C90() {
     m1578 = 0;
     m15B4 = m14B8;
     m155C = spine - (mPos + m155C * m5B0);
-    float len = PSVECMag(&m155C) / 50.0f;
+    float len = m155C.Length_unk() / 50.0f;
     PSVECNormalize(&m155C, &m155C);
     atn::Vector3 rot = m155C.ToRotation_unk();
     m15B8 = fn_800F80A8(mPos + m155C * m5B0);

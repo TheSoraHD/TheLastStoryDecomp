@@ -250,7 +250,7 @@ void Em309GhoulSimple::vf40(HitMsg_unk* msg) {
     if (msg->mData != 0 && msg->mData->mId == 0xCB) {
         atn::Vector3 dir = msg->m10;
         dir.y = 0.0f;
-        if (!((float)__fabs(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
+        if (!((float)__fabs(dir.LengthSq_unk()) < 1.1920929e-7f)) {
             PSVECNormalize(&dir, &dir);
             mRot = dir.ToRotation_unk();
             mRot.y += 3.1415927f;
@@ -415,7 +415,7 @@ void Em309GhoulSimple::vf104() {
                 vf100(11);
             } else if (mFlag31) {
                 atn::Vector3 d = m14D4->mPos - mPos;
-                if (PSVECSquareMag(&d) < m14E4 * m14E4) {
+                if (d.LengthSq_unk() < m14E4 * m14E4) {
                     if (m14F4 <= 0) {
                         vf100(9);
                     }
@@ -509,7 +509,7 @@ void Em309GhoulSimple::vf108() {
             mFlag31 = 1;
         }
         atn::Vector3 dir(mC58.m0C.m58);
-        dist = PSVECSquareMag(&dir);
+        dist = dir.LengthSq_unk();
         if (dist > 0.0001f) {
             rot = dir.GetNormalize().ToRotation_unk();
         } else {

@@ -692,7 +692,7 @@ void Em201ZanGurgFinal::fn_80267134() {
         if (m14C0 == 1) {
             mRoute.fn_80126214();
             dir = mRoute.m58;
-            speed = PSVECMag(&dir);
+            speed = dir.Length_unk();
             if (speed > 0.0001f) {
                 rot = dir.GetNormalize().ToRotation_unk();
             } else {
@@ -902,7 +902,7 @@ void Em201ZanGurgFinal::fn_80267F88() {
     if (m55C != 6 && m14B8 != 0) {
         atn::Vector3 pos = m14B8->mPos;
         atn::Vector3 d = pos - mPos;
-        if (PSVECMag(&d) < 30.0f) {
+        if (d.Length_unk() < 30.0f) {
             atn::Vector3 rot = d.ToRotation_unk();
             mRot.y = rot.y;
             SetState_unk(7, 9);
@@ -927,7 +927,7 @@ void Em201ZanGurgFinal::fn_802682C4() {
         if (m55C != 6) {
             atn::Vector3 pos = m14B8->mPos;
             atn::Vector3 d = pos - mPos;
-            if (PSVECMag(&d) > 35.0f) {
+            if (d.Length_unk() > 35.0f) {
                 ToIdle_unk();
             }
         }
@@ -1165,7 +1165,7 @@ void Em201ZanGurgFinal::fn_802696F8() {
                 atn::Vector3 d = p->mPos - mPos;
                 float dot = PSVECDotProduct(&d, &FrontDir_unk(mRot));
                 if (dot >= (float)cos(0.7853982f)) {
-                    float dist = PSVECSquareMag(&d);
+                    float dist = d.LengthSq_unk();
                     if (dist < 1600.0f) {
                         if (p == m14B8) {
                             m150C = p;
@@ -1535,7 +1535,7 @@ void Em201ZanGurgFinal::fn_8026C150() {
     PlayMotionB_unk(&mMotion, 0x14A, 0.0f);
     CharaTask* t = m14B8;
     m1530 = t->mPos - mPos;
-    m1540 = PSVECMag(&m1530);
+    m1540 = m1530.Length_unk();
     PSVECNormalize(&m1530, &m1530);
     m153C = 0.0f;
     fn_80232B7C(this, 101);
@@ -1635,11 +1635,11 @@ inline float ZanMaxScale_unk(const atn::Matrix3x4& mtx) {
     atn::Vector3 ay;
     atn::Vector3 az;
     az.Set_unk(mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
-    float sz = PSVECMag(&az);
+    float sz = az.Length_unk();
     ay.Set_unk(mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
-    float sy = PSVECMag(&ay);
+    float sy = ay.Length_unk();
     ax.Set_unk(mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
-    float sx = PSVECMag(&ax);
+    float sx = ax.Length_unk();
     atn::Vector3 s(sx, sy, sz);
     return ZAN_MAX_unk(s.x, ZAN_MAX_unk(s.y, s.z));
 }
@@ -1800,9 +1800,9 @@ static inline float MaxOf3_unk(float x, float y, float z) {
     return MaxOf_unk(atn::Vector3(x, y, z));
 }
 static inline float MaxScale2_unk(const atn::Matrix3x4& m) {
-    return MaxOf3_unk(PSVECMag(&atn::Vector3(m.m[0][0], m.m[1][0], m.m[2][0])),
-                      PSVECMag(&atn::Vector3(m.m[0][1], m.m[1][1], m.m[2][1])),
-                      PSVECMag(&atn::Vector3(m.m[0][2], m.m[1][2], m.m[2][2])));
+    return MaxOf3_unk(atn::Vector3(m.m[0][0], m.m[1][0], m.m[2][0]).Length_unk(),
+                      atn::Vector3(m.m[0][1], m.m[1][1], m.m[2][1]).Length_unk(),
+                      atn::Vector3(m.m[0][2], m.m[1][2], m.m[2][2]).Length_unk());
 }
 static inline void SetShieldMtx2_unk(chr::CharaPart_unk* part, const atn::Matrix3x4& m) {
     atn::Model* model = (atn::Model*)&part->mModel;
@@ -1817,7 +1817,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
     switch (m1660) {
     case 0: {
         atn::Vector3 d0 = m1678 - m166C;
-        float speed = MIN_UNK(1.0f, 15.0f / PSVECMag(&d0));
+        float speed = MIN_UNK(1.0f, 15.0f / d0.Length_unk());
         int hit = 0;
         bool arrived = m1668 >= 1.0f;
         if (arrived) {
@@ -2052,7 +2052,7 @@ void Em201ZanGurgFinal::fn_8026F38C(int point, atn::Vector3* pos, float* rot) {
     }
     atn::Vector3 d = m14B8->mPos - m14F4;
     d.y = 0.0f;
-    if (PSVECMag(&d) > 0.0001f) {
+    if (d.Length_unk() > 0.0001f) {
         PSVECNormalize(&d, &d);
     } else {
         CopyVec_unk(d, atn::Vector3(0.0f, 0.0f, 1.0f));

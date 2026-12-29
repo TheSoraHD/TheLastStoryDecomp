@@ -272,7 +272,7 @@ void Em202_01_BSpider::vf3C(HitMsg_unk* msg, int) {
     if (m58C == 14) {
         msg->m10 *= 0.0f;
     }
-    float len = PSVECSquareMag(&msg->m10);
+    float len = msg->m10.LengthSq_unk();
     if (!((float)__fabs(len) < 1.1920929e-7f) && len >= 25.0f) {
         PSVECNormalize(&msg->m10, &msg->m10);
         msg->m10 *= 4.9f;
@@ -595,8 +595,8 @@ void Em202_01_BSpider::fn_802721A0() {
     int far = 0;
     for (int i = 0; i < 6; i++) {
         atn::Vector3 d = sSpotPos_unk[i] - mPos;
-        if (best < PSVECSquareMag(&d)) {
-            best = PSVECSquareMag(&d);
+        if (best < d.LengthSq_unk()) {
+            best = d.LengthSq_unk();
             far = i;
         }
     }

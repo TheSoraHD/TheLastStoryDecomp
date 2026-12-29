@@ -253,7 +253,7 @@ int SpecialEnemyBase::fn_805A45F8(float radius, float angle, float rotOffset) {
         for (CharaTask* c = (CharaTask*)lbl_8087F8A0->mHead; c != 0; c = ((EnemyTask*)c)->mNext) {
             if (c->CanAct_unk() && (c->m54C & 0x2000) != 0x2000 && !c->fn_8016F3D0(this, 1)) {
                 atn::Vector3 d = c->mPos - mPos;
-                float len = PSVECSquareMag(&d);
+                float len = d.LengthSq_unk();
                 if (len > 0.0f) {
                     PSVECNormalize(&d, &d);
                 }
@@ -267,7 +267,7 @@ int SpecialEnemyBase::fn_805A45F8(float radius, float angle, float rotOffset) {
         for (EnemyTask* c = EnemyManager::sInstance->mHead; c != 0; c = c->mNext) {
             if (c->CanAct_unk() && (c->m54C & 0x2000) != 0x2000 && !c->fn_8016F3D0(this, 1)) {
                 atn::Vector3 d = c->mPos - mPos;
-                float len = PSVECSquareMag(&d);
+                float len = d.LengthSq_unk();
                 if (len > 0.0f) {
                     PSVECNormalize(&d, &d);
                 }

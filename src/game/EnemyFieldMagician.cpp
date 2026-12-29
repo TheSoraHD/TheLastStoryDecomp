@@ -397,8 +397,8 @@ void EnemyFieldMagician::vf40(HitMsg_unk* hit) {
         if (m58C >= 6) {
             if (m58C == 7 && m55C == 6 && m560 == 0x16) {
                 HitMsg_unk* msg = hit;
-                if (LengthSq_unk(msg->m10) < 16.0f) {
-                    if (LengthSq_unk(msg->m10) < 1e-5f) {
+                if (msg->m10.LengthSq_unk() < 16.0f) {
+                    if (msg->m10.LengthSq_unk() < 1e-5f) {
                         msg->m10 = Neg_unk(FrontDir_unk(mRot));
                     } else {
                         msg->m10.Normalize_unk();

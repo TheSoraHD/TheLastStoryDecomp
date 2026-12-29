@@ -1560,7 +1560,7 @@ static void fn_803402C0(EnemyQuarkSecond* self, Bullet* b, const atn::Vector3& t
     }
     PSVECNormalize(&d, &d);
     atn::Vector3 v = b->m20;
-    float speed = PSVECMag(&v);
+    float speed = v.Length_unk();
     if (b->m78 > 250.0f) {
         PSVECNormalize(&v, &v);
         atn::VecAssign_unk(v, LerpTo_unk(v, d, QuarkMin_unk(1.0f, (b->m78 - 200.0f) / 400.0f)));
@@ -2177,7 +2177,7 @@ static inline void QMultVec_unk(const Mtx m, const atn::Vector3& src, atn::Vecto
 atn::Vector3 EnemyQuarkSecond::vfD8(CharaTask* target) {
     atn::Vector3 from = mPos;
     atn::Vector3 dir = mPos - target->mPos;
-    if (PSVECSquareMag(&dir) > 0.001f) {
+    if (dir.LengthSq_unk() > 0.001f) {
         PSVECNormalize(&dir, &dir);
     } else {
         dir.x = 0.0f;

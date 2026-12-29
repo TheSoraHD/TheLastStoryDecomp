@@ -581,7 +581,7 @@ void TeamAI_unk::Move_unk(int kind, const TeamPointList_unk<P>* list, unsigned i
         if (out) {
             continue;
         }
-        float len = PSVECSquareMag(&axis);
+        float len = axis.LengthSq_unk();
         float t = -PSVECDotProduct(&axis, &(line.mStart - chara->mPos)) / len;
         if (TeamDistMap_unk::Iter_unk(charas.Find_unk(t)) != charas.EndIter_unk()) {
             t += 0.001f * ((rand() % 1001) / 1000.0f);
@@ -589,7 +589,7 @@ void TeamAI_unk::Move_unk(int kind, const TeamPointList_unk<P>* list, unsigned i
         charas.Insert_unk(TeamDistPair_unk(t, (int)chara));
     }
     for (int i = 0; i < count; i++) {
-        float len = PSVECSquareMag(&axis);
+        float len = axis.LengthSq_unk();
         float t = -PSVECDotProduct(&axis, &(line.mStart - list->mPoints[i]->mPos)) / len;
         if (TeamDistMap_unk::Iter_unk(points.Find_unk(t)) != points.EndIter_unk()) {
             t += 0.001f * ((rand() % 1001) / 1000.0f);

@@ -316,7 +316,7 @@ void Em202SpiderBase::vf3C(HitMsg_unk* msg, int) {
     if (m58C == 15) {
         msg->m10 *= 0.0f;
     }
-    float len = PSVECSquareMag(&msg->m10);
+    float len = msg->m10.LengthSq_unk();
     if (!((float)__fabs(len) < 1.1920929e-7f) && len >= 25.0f) {
         PSVECNormalize(&msg->m10, &msg->m10);
         msg->m10 *= 4.9f;

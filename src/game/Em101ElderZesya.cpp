@@ -571,7 +571,7 @@ int Em101ElderZesya::vf4C(void* attacker, HitInfo_unk* hit, int arg, const atn::
     if (barrier->m04.mState != 2 && barrier->m04.mDesc != 0) {
         atn::Vector3 d = *pos - barrier->m04.mDesc->mPos;
         d.y = 0.0f;
-        if (PSVECMag(&d) < sChantOffset_unk.x) {
+        if (d.Length_unk() < sChantOffset_unk.x) {
             if (((float*)&hit->m74)[barrier->m04.mKind] < 0.5f) {
                 return 4;
             }
@@ -670,7 +670,7 @@ void Em101ElderZesya::fn_80258574() {
     }
     atn::Vector3 target = mC58.mC4->mPos;
     atn::Vector3 d = target - mPos;
-    PSVECMag(&d);
+    d.Length_unk();
     switch (m14CC) {
     case 0:
         m14C8 = 0;

@@ -810,7 +810,7 @@ void Em208Queen::fn_802CB8A0() {
     }
     fn_802CC834(mPos, 35.0f, 6.2831855f, 100);
     atn::Vector3 left = mPos - m151C;
-    if (PSVECSquareMag(&left) < 1225.0f) {
+    if (left.LengthSq_unk() < 1225.0f) {
         if (--m150C <= 0) {
             if (m14CC <= 0.0f) {
                 m14C0 = 1;
@@ -930,7 +930,7 @@ inline int Em208Queen::CollectPoints_unk(int* ids) {
         gs::WarpPoint* place = FindRoutePlace2_unk(lbl_8087F430->m10D8, sRoutePoints_unk[i]);
         if (place != 0) {
             atn::Vector3 d = place->mPos - mPos;
-            if (PSVECSquareMag(&d) > 28900.0f) {
+            if (d.LengthSq_unk() > 28900.0f) {
                 ids[count++] = place->mId;
             }
         }
@@ -986,7 +986,7 @@ void Em208Queen::fn_802CC834(atn::Vector3 pos, float radius, float angle, int ar
             atn::Vector3 target = g->vf54();
             atn::Vector3 d = target - mPos;
             d.y = 0.0f;
-            float dist = PSVECMag(&d);
+            float dist = d.Length_unk();
             atn::ColliSphere* shape = (atn::ColliSphere*)g->vf50();
             if (shape != 0) {
                 dist -= shape->mSphere.mRadius;

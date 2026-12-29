@@ -549,7 +549,7 @@ void Em206CocoonMp::fn_802BC4EC(const atn::Vector3& target, float move, float sp
     m634 = result.m34 != 0 ? *(int*)result.m34 : -1;
     atn::Vector3 moved = vel + (pos - oldPos);
     float lean = 0.0f;
-    if (PSVECSquareMag(&moved) > 0.001f && move > 0.001f) {
+    if (moved.LengthSq_unk() > 0.001f && move > 0.001f) {
         lean = atn::WrapAngle_unk(moved.GetNormalize().ToRotation_unk().y - mRot.y);
     }
     lean *= 2.0f;

@@ -236,7 +236,7 @@ void Em002_01BlackSkelton::fn_80247DA4() {
         float bestDist = 1e16f;
         for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
             if (g->vf60() && g->m50 == 29) {
-                float dist = PSVECSquareMag(&(g->m6C - target->mPos));
+                float dist = (g->m6C - target->mPos).LengthSq_unk();
                 if (dist < bestDist) {
                     best = g;
                     bestDist = dist;

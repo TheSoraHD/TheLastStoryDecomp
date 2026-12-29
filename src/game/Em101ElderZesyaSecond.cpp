@@ -145,7 +145,7 @@ inline int Em101ElderZesyaSecond::CountNear_unk(float dist) {
     for (; p != 0; p = p->mNext) {
         if (!p->mStatus.IsState_unk(0x20)) {
             atn::Vector3 d = p->mPos - pos;
-            if (PSVECSquareMag(&d) < dist * dist) {
+            if (d.LengthSq_unk() < dist * dist) {
                 count++;
             }
         }
@@ -438,11 +438,11 @@ void Em101ElderZesyaSecond::fn_8025B9EC() {
     atn::Vector3 rot = mRot;
     atn::Vector3 target = m14D0->mPos;
     atn::Vector3 d = target - mPos;
-    PSVECMag(&d);
+    d.Length_unk();
     if (m55C == 7) {
         mRoute.fn_80126214();
         atn::Vector3 move = mRoute.m58;
-        dist = PSVECMag(&move);
+        dist = move.Length_unk();
         if (dist > 0.0001f) {
             rot = move.GetNormalize().ToRotation_unk();
         }
@@ -622,10 +622,10 @@ int Em101ElderZesyaSecond::fn_8025C7A8(atn::Vector3* pos, float* rot) {
     for (unsigned int i = 0; i < m14C0.size() - 1; i++) {
         for (unsigned int j = m14C0.size() - 1; j > i; j--) {
             atn::Vector3 a = m14C0[j]->mPos - mPos;
-            float da = PSVECSquareMag(&a);
+            float da = a.LengthSq_unk();
             unsigned int k = j - 1;
             atn::Vector3 b = m14C0[k]->mPos - mPos;
-            if (da > PSVECSquareMag(&b)) {
+            if (da > b.LengthSq_unk()) {
                 Swap_unk(m14C0[j], m14C0[k]);
             }
         }

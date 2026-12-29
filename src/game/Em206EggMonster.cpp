@@ -245,7 +245,7 @@ static inline float TargetDist_unk(Em206EggMonster* e) {
     atn::Vector3 d;
     d = e->m1584->mPos - e->mPos;
     PSVECNormalize(&d, &d);
-    return PSVECMag(&d);
+    return d.Length_unk();
 }
 
 void Em206EggMonster::vf10() {
@@ -707,7 +707,7 @@ inline void Em206EggMonster::StartRun_unk() {
     m158C = -1;
     atn::Vector3 tp = m14B0;
     atn::Vector3 d = tp - mPos;
-    m15A4 = PSVECMag(&d);
+    m15A4 = d.Length_unk();
     atn::Vector3 rot = d.GetNormalize().ToRotation_unk();
     m15A8 = rot.y - mRot.y;
     m15A8 = WrapDeg_unk(57.295776f * m15A8);
@@ -789,7 +789,7 @@ int Em206EggMonster::fn_802C38E4() {
         if (target != 0) {
             atn::Vector3 tp = target->mPos;
             atn::Vector3 d = tp - mPos;
-            float dist = PSVECMag(&d);
+            float dist = d.Length_unk();
             WrapDeg_unk(57.295776f * (d.GetNormalize().ToRotation_unk().y - mRot.y));
             atn::Vector3 from = mPos;
             atn::Vector3 to = m1584->mPos;
@@ -836,7 +836,7 @@ int Em206EggMonster::fn_802C38E4() {
         int index = ((GameScene*)routes)->fn_803C17FC(0x13);
         if (index != 0) {
             atn::Vector3 d = routes->m98.mData[index - 1].mPos - mPos;
-            if (PSVECMag(&d) < 150.0f) {
+            if (d.Length_unk() < 150.0f) {
                 next = 3;
             }
         }
@@ -1050,7 +1050,7 @@ void Em206EggMonster::fn_802C4E80(int id, float radius, float angle) {
         if (kind == 0x40F || kind == 0x410 || kind == 0x412) {
             atn::Vector3 p = g->vf54();
             atn::Vector3 d(p.x - mPos.x, 0.0f, p.z - mPos.z);
-            float dist = PSVECMag(&d);
+            float dist = d.Length_unk();
             atn::ColliSphere* size = (atn::ColliSphere*)g->vf50();
             if (size != 0) {
                 dist -= size->mSphere.mRadius;
@@ -1112,7 +1112,7 @@ extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, flo
 
 // inferred: distance between two points (as in gmk/WindyItem.cpp; name invented)
 static inline float AimDistance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECMag(&(a - b));
+    return (a - b).Length_unk();
 }
 
 // inferred: screen position of `pos` (name invented)

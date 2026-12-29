@@ -365,7 +365,7 @@ void Em202MothersSpider::vf3C(HitMsg_unk* msg, int) {
             msg->m10 = lbl_807C7030;
         }
     }
-    float len = PSVECSquareMag(&msg->m10);
+    float len = msg->m10.LengthSq_unk();
     if (!((float)__fabs(len) < 1.1920929e-7f) && len >= 25.0f) {
         PSVECNormalize(&msg->m10, &msg->m10);
         msg->m10 *= 4.9f;
@@ -450,7 +450,7 @@ void Em202MothersSpider::vfFC() {
     if (m55C == 7) {
         mRoute.fn_80126214();
         atn::Vector3 dir = mRoute.m58;
-        mag = PSVECMag(&dir);
+        mag = dir.Length_unk();
         if (mag > 0.0001f) {
             rot = dir.GetNormalize().ToRotation_unk();
         }
@@ -459,7 +459,7 @@ void Em202MothersSpider::vfFC() {
         // inferred: first value overwritten at once: the original keeps 1.0e16 in .sdata2 (0x8088391C) between the constants
         // of this function (-1.5707964 and 2.5), before those of vf170 (the only one that reads it)
         float dist = 1.0e16f;
-        dist = PSVECMag(&dir);
+        dist = dir.Length_unk();
         PSVECNormalize(&dir, &dir);
         dir.fn_80139F60();
         float yaw = dir.y;
@@ -572,7 +572,7 @@ void Em202MothersSpider::vf178() {
 void Em202MothersSpider::vf17C() {
     atn::Vector3 d;
     SetFlat_unk(d, mPos.x - m1968->mPos.x, mPos.z - m1968->mPos.z);
-    if (PSVECSquareMag(&d) < 100.0f) {
+    if (d.LengthSq_unk() < 100.0f) {
         m14F8 = 0;
         vf180();
     } else {
@@ -675,7 +675,7 @@ gs::WarpPoint* Em202MothersSpider::vf170() {
     float bestDist = 1.0e16f;
     for (unsigned int i = 0; i < m14C0.size(); i++) {
         atn::Vector3 d = center - m14C0[i]->mPos;
-        float dist = PSVECSquareMag(&d);
+        float dist = d.LengthSq_unk();
         if (bestDist > dist) {
             bestDist = dist;
             best = m14C0[i];

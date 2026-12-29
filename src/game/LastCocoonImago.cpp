@@ -703,7 +703,7 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& target, float move, float 
     m634 = result.m34 != 0 ? *(int*)result.m34 : -1;
     atn::Vector3 moved = vel + (pos - oldPos);
     float lean = 0.0f;
-    if (PSVECSquareMag(&moved) > 0.001f && move > 0.001f) {
+    if (moved.LengthSq_unk() > 0.001f && move > 0.001f) {
         lean = atn::WrapAngle_unk(moved.GetNormalize().ToRotation_unk().y - mRot.y);
     }
     lean *= 2.0f;
@@ -1216,7 +1216,7 @@ void LastCocoonImago::fn_8045DF34() {
         PlayerTask* player = lbl_8087F8A0->mHead;
         atn::Vector3 d = player->mPos - mPos;
         d.y = 0.0f;
-        if (PSVECMag(&d) < 80.0f) {
+        if (d.Length_unk() < 80.0f) {
             int ok = player->fn_8016DDB0(0);
             if (player->m55C == 6 && player->m560 == 4) {
                 ok = 1;
@@ -1355,7 +1355,7 @@ extern "C" int fn_80051B70(const atn::Vector3* line, const CharaTask::Sphere_unk
 #include "game/AimResult_unk.h"
 // inferred: helpers of the arrow (as in gmk/WindyItem.cpp; names invented)
 static inline float AimDistance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECMag(&(a - b));
+    return (a - b).Length_unk();
 }
 static inline void VecPut_unk(atn::Vector3& d, const atn::Vector3& v) {
     d = v;

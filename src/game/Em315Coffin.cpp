@@ -685,7 +685,7 @@ void Em315Coffin::fn_80315964() {
     atn::Vector3 from = mColli.m48;
     atn::Vector3 to = mC58.mC4->mColli.m48;
     atn::Vector3 dir = to - from;
-    float len = PSVECMag(&dir);
+    float len = dir.Length_unk();
     if (!((float)__fabs(len) < 1.1920929e-7f)) {
         PSVECNormalize(&dir, &dir);
     }

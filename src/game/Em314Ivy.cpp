@@ -503,7 +503,7 @@ void Em314Ivy::vf108() {
         float frame = mMotion.mTracks[0].m08;
         if (m14E4 == 0 && 22.0f <= frame && frame <= 30.0f) {
             if (mC58.mC4 != 0) {
-                m14E0 = PSVECSquareMag(&(mC58.mC4->mPos - mPos));
+                m14E0 = (mC58.mC4->mPos - mPos).LengthSq_unk();
             }
             if (m14E0 < m1508 * m1508) {
                 fn_8031319C(mC58.mC4);
@@ -520,7 +520,7 @@ void Em314Ivy::vf108() {
         }
         if (m14E4 == 0 && mC58.mC4 != 0) {
             atn::Vector3 d = mC58.mC4->mPos - mPos;
-            if (!((float)__fabs(PSVECSquareMag(&d)) < 1.1920929e-7f)) {
+            if (!((float)__fabs(d.LengthSq_unk()) < 1.1920929e-7f)) {
                 PSVECNormalize(&d, &d);
             }
             rot = d.ToRotation_unk();
@@ -623,7 +623,7 @@ void Em314Ivy::fn_80312EF8() {
                 }
             }
             atn::Vector3 d = p->mPos - mPos;
-            float dist = PSVECSquareMag(&d);
+            float dist = d.LengthSq_unk();
             if (dist < m14E0) {
                 mC58.mC4 = p;
                 m14E0 = dist;

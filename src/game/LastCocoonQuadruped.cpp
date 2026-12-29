@@ -623,7 +623,7 @@ void LastCocoonQuadruped::fn_80462038(const atn::Vector3& target, int arg, float
     }
     float lean = 0.0f;
     atn::Vector3 vel(move + (pos - oldPos));
-    if (PSVECSquareMag(&vel) > 0.001f && speed > 0.001f) {
+    if (vel.LengthSq_unk() > 0.001f && speed > 0.001f) {
         lean = atn::WrapAngle_unk(vel.GetNormalize().ToRotation_unk().y - mRot.y);
     }
     lean *= 2.0f;
@@ -678,7 +678,7 @@ void LastCocoonQuadruped::vf24() {
         walkSpeed = 0.0f;
         runSpeed = 0.1f * (rate / hi - 1.0f) + 1.0f;
     }
-    if (LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - mPos) > 62500.0f) {
+    if ((atn::RenderManager::instance_->mCamera.mPos - mPos).LengthSq_unk() > 62500.0f) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         if (blend < 0.5f) {
@@ -1511,7 +1511,7 @@ void LastCocoonQuadruped::fn_80468534(atn::Vector3* pos, float* angle, const atn
         atn::Vector3 v = MultVec_unk(m.m, dir);
         lbl_8087EE98->fn_8004D388(&result, &from, &v, 0x80000000, &mColli, 0, m620);
         v = result.m10;
-        float sq = LengthSq_unk(v - from);
+        float sq = (v - from).LengthSq_unk();
         if (sq > best) {
             yaw = atn::WrapAngle_unk(3.1415927f + a);
             best = sq;
@@ -1544,7 +1544,7 @@ atn::Vector3 LastCocoonQuadruped::fn_804687B0(int* id, int kind8, int kind4) {
         if (e.m08 == kind8 && e.m04 == kind4) {
             gs::WarpPoint* place = FindRoutePlace3_unk(e.mId);
             if (place != 0) {
-                float dist = LengthSq_unk(place->mPos - center);
+                float dist = (place->mPos - center).LengthSq_unk();
                 if (dist > maxDist) {
                     maxDist = dist;
                     result = place->mPos;

@@ -388,7 +388,7 @@ int EnemyJill::fn_8032F204() {
     ColliManager_unk* world;
     int result = 0;
     atn::Vector3 d = mC58.mC4->mPos - mPos;
-    if (PSVECMag(&d) > 45.0f) {
+    if (d.Length_unk() > 45.0f) {
         atn::Vector3 from(mPos);
         world = lbl_8087EE98;
         atn::Vector3 to(mC58.mC4->mPos);
@@ -413,7 +413,7 @@ int EnemyJill::fn_8032F314() {
     float base = 6.2831855f * (rand() % 1001 / 1000.0f) + -3.1415927f;
     CharaTask* target = mC58.mC4;
     atn::Vector3 to = target->mPos - mPos;
-    if (PSVECSquareMag(&to) < 0.0001f) {
+    if (to.LengthSq_unk() < 0.0001f) {
         to.Set_unk(0.0f, 0.0f, 1.0f);
     } else {
         PSVECNormalize(&to, &to);
@@ -442,7 +442,7 @@ int EnemyJill::fn_8032F314() {
 
 int EnemyJill::fn_8032F608() {
     atn::Vector3 d = mC58.mC4->mPos - mPos;
-    PSVECMag(&d);
+    d.Length_unk();
     if (m55C == 6) {
         return 0;
     }
@@ -667,7 +667,7 @@ static inline float LerpAngle_unk(float to, float from, float t) {
 inline void EnemyJill::TurnTo_unk(float t) {
     if (mC58.mC4 != 0) {
         atn::Vector3 dir = mC58.mC4->mPos - mPos;
-        if (!(atn::Abs_unk(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
+        if (!(atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f)) {
             PSVECNormalize(&dir, &dir);
         }
         atn::Vector3 rot = dir.ToRotation_unk();
@@ -744,7 +744,7 @@ void EnemyJill::fn_80330218() {
             AttackTarget_unk(1.0f);
         } else {
             atn::Vector3 d = mC58.mC4->mPos - mPos;
-            if (PSVECMag(&d) < 25.0f) {
+            if (d.Length_unk() < 25.0f) {
                 AttackTarget_unk(1.0f);
             } else if (m14BC > 120) {
                 ResetState_unk();
@@ -944,7 +944,7 @@ void EnemyJill::fn_80331DAC() {
             if (a < -180.0f) {
                 a += 360.0f;
             }
-            float dist = PSVECMag(&d);
+            float dist = d.Length_unk();
             if (-25.0f < a && a < 25.0f && dist < 40.0f) {
                 mC58.mC4->fn_8015C988(this, m14E4);
             }
@@ -993,7 +993,7 @@ void EnemyJill::fn_803326C0() {
     SetStep_unk();
     m58C = 8;
     atn::Vector3 d = mC58.mC4->mPos - mPos;
-    if (PSVECMag(&d) < 25.0f) {
+    if (d.Length_unk() < 25.0f) {
         mFlag5 = 0;
         AttackTarget_unk(1.0f);
     } else {

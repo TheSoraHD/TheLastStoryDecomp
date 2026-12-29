@@ -581,7 +581,7 @@ void Em403WarLion::fn_80324A38(const atn::Vector3& target, int arg, float speed,
     mFlag3 = WarLionIsLanded_unk(result);
     float lean = 0.0f;
     atn::Vector3 vel(move + (pos - oldPos));
-    if (PSVECSquareMag(&vel) > 0.001f && speed > 0.001f) {
+    if (vel.LengthSq_unk() > 0.001f && speed > 0.001f) {
         lean = atn::WrapAngle_unk(vel.GetNormalize().ToRotation_unk().y - mRot.y);
     }
     lean *= 2.0f;
@@ -635,7 +635,7 @@ void Em403WarLion::vf24() {
         walkSpeed = 0.0f;
         dashSpeed = 1.0f + 0.1f * (rate / dashMin - 1.0f);
     }
-    if (PSVECSquareMag(&(atn::RenderManager::instance_->mCamera.mPos - mPos)) > 62500.0f) {
+    if ((atn::RenderManager::instance_->mCamera.mPos - mPos).LengthSq_unk() > 62500.0f) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         if (blend < 0.5f) {
@@ -1509,7 +1509,7 @@ void Em403WarLion::fn_8032A3D4(atn::Vector3* pos, float* angle, const atn::Vecto
         lbl_8087EE98->fn_8004D388(&result, &from, &v, 0x80000000, &mColli, 0, m620);
         v = result.m10;
         atn::Vector3 d = v - from;
-        float sq = PSVECSquareMag(&d);
+        float sq = d.LengthSq_unk();
         if (sq > best) {
             yaw = atn::WrapAngle_unk(3.1415927f + a);
             best = sq;
@@ -1543,7 +1543,7 @@ atn::Vector3 Em403WarLion::fn_8032A650(int* id, int a, int b) {
             gs::WarpPoint* place = fn_80121F00()->fn_8013C504()->FindPlace_unk(e->mPlace);
             if (place != 0) {
                 atn::Vector3 d = place->mPos - mean;
-                float len = PSVECSquareMag(&d);
+                float len = d.LengthSq_unk();
                 if (len > best) {
                     best = len;
                     result = place->mPos;

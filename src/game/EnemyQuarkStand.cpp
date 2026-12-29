@@ -731,7 +731,7 @@ void EnemyQuarkStand::fn_80348568() {
     CharaTask* target = m14B0;
     atn::Vector3 d(target->mPos.x - mPos.x, target->mPos.y, target->mPos.z - mPos.z);
     d.y = 0.0f;
-    float len = PSVECMag(&d);
+    float len = d.Length_unk();
     int walk = 1;
     if (len < m1CE0 && len > 0.0f) {
         PSVECNormalize(&d, &d);
@@ -1665,7 +1665,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
         }
         CharaTask* leader = lbl_8087F8A0->mHead;
         atn::Vector3 d(leader->mPos.x - mPos.x, 0.0f, leader->mPos.z - mPos.z);
-        float dist = PSVECMag(&d);
+        float dist = d.Length_unk();
         if (m14B8 >= 1800 && dist < 80.0f) {
             bool can = leader->fn_8016DDB0(0);
             if (leader->m55C == 6 && leader->m560 == 4) {
@@ -1929,7 +1929,7 @@ void EnemyQuarkStand::fn_80351480(int near) {
     CharaTask* target = m14B0;
     atn::Vector3 dir = m160C - target->mPos;
     dir.y = 0.0f;
-    if (PSVECSquareMag(&dir) < 0.0001f) {
+    if (dir.LengthSq_unk() < 0.0001f) {
         QuarkSetPos_unk(dir, QuarkFrontOf_unk(m14B0));
     } else {
         PSVECNormalize(&dir, &dir);

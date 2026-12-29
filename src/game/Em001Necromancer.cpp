@@ -248,7 +248,7 @@ inline int Em001Necromancer::CountNear_unk(float dist) {
     for (; p != 0; p = p->mNext) {
         if (!p->mStatus.IsState_unk(0x20)) {
             atn::Vector3 d = p->mPos - pos;
-            if (PSVECSquareMag(&d) < dist * dist) {
+            if (d.LengthSq_unk() < dist * dist) {
                 count++;
             }
         }
@@ -457,7 +457,7 @@ void Em001Necromancer::vf40(HitMsg_unk* msg) {
         if (attacker != 0) {
             atn::Vector3 pos;
             atn::Vector3 d = attacker->mPos - mPos;
-            if (PSVECMag(&d) < 30.0f) {
+            if (d.Length_unk() < 30.0f) {
                 pos = mPos;
                 pos.y += 8.0f;
                 BattleTask* mgr = lbl_8087F048;
@@ -488,11 +488,11 @@ void Em001Necromancer::fn_80245F14() {
     atn::Vector3 rot = mRot;
     atn::Vector3 target = m1510->mPos;
     atn::Vector3 d = target - mPos;
-    PSVECMag(&d);
+    d.Length_unk();
     if (m55C == 7) {
         mRoute.fn_80126214();
         atn::Vector3 move = mRoute.m58;
-        dist = PSVECMag(&move);
+        dist = move.Length_unk();
         if (dist > 0.0001f) {
             rot = move.GetNormalize().ToRotation_unk();
         }
@@ -712,10 +712,10 @@ int Em001Necromancer::fn_802470CC(int* index, atn::Vector3* pos, float* rot) {
     for (unsigned int i = 0; i < m14C4.size() - 1; i++) {
         for (unsigned int j = m14C4.size() - 1; j > i; j--) {
             atn::Vector3 a = m14C4[j]->mPos - mPos;
-            float da = PSVECSquareMag(&a);
+            float da = a.LengthSq_unk();
             unsigned int k = j - 1;
             atn::Vector3 b = m14C4[k]->mPos - mPos;
-            if (da > PSVECSquareMag(&b)) {
+            if (da > b.LengthSq_unk()) {
                 Swap_unk(m14C4[j], m14C4[k]);
             }
         }

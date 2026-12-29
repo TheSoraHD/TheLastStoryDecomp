@@ -572,7 +572,7 @@ void Em305Vampire::vf11C() {
         } else {
             gs::WarpPoint* place = m14E8[m1560];
             atn::Vector3 d(mPos.x - place->mPos.x, 0.0f, mPos.z - place->mPos.z);
-            if (PSVECSquareMag(&d) < 100.0f) {
+            if (d.LengthSq_unk() < 100.0f) {
                 m1560++;
                 if (m1560 >= (int)m14E8.size()) {
                     m1560 = 0;
@@ -697,8 +697,8 @@ inline int Em305Vampire::NearestWeakenPoint_unk() {
     for (unsigned int i = 0; i < m14E8.size(); i++) {
         atn::Vector3 d;
         __VecCopy(&d.x, &(mPos - m14E8[i]->mPos).x);
-        if (PSVECSquareMag(&d) < best) {
-            best = PSVECSquareMag(&d);
+        if (d.LengthSq_unk() < best) {
+            best = d.LengthSq_unk();
             found = i;
         }
     }

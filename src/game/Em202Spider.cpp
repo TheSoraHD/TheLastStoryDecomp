@@ -148,7 +148,7 @@ int Em202Spider::vf0C() {
 inline float FlatDistSq_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 d;
     SetFlat_unk(d, a.x - b.x, a.z - b.z);
-    return PSVECSquareMag(&d);
+    return d.LengthSq_unk();
 }
 
 // inferred: effect `efp` on the model (names invented)
@@ -419,7 +419,7 @@ void Em202Spider::vf3C(HitMsg_unk* msg, int) {
     if (m58C == 12) {
         msg->m10 *= 0.0f;
     }
-    float len = PSVECSquareMag(&msg->m10);
+    float len = msg->m10.LengthSq_unk();
     if (!((float)__fabs(len) < 1.1920929e-7f) && len >= 25.0f) {
         PSVECNormalize(&msg->m10, &msg->m10);
         msg->m10 *= 4.9f;
@@ -806,7 +806,7 @@ void Em202Spider::fn_80280184() {
     m1520++;
     if (m1504 <= 0) {
         atn::Vector3 d = m14EC->mPos - mPos;
-        float dist = PSVECSquareMag(&d);
+        float dist = d.LengthSq_unk();
         if (dist < 2500.0f) {
             fn_80281344(m14EC);
             m151C = 0;
@@ -815,7 +815,7 @@ void Em202Spider::fn_80280184() {
     } else {
         gs::WarpPoint* place = FindRoutePlace3_unk(m1504);
         SetFlat_unk(flat, mPos.x - place->mPos.x, mPos.z - place->mPos.z);
-        if (PSVECSquareMag(&flat) < 100.0f) {
+        if (flat.LengthSq_unk() < 100.0f) {
             ResetState_unk();
             m151C = 0;
             return;
@@ -1069,7 +1069,7 @@ void Em202Spider::fn_80281F88() {
     }
     float best = 1e16f;
     for (unsigned int i = 0; i < m14CC.size(); i++) {
-        float dist = LengthSq_unk(wall - m14CC[i]->mPos);
+        float dist = (wall - m14CC[i]->mPos).LengthSq_unk();
         if (best > dist) {
             best = dist;
             outer = i;
@@ -1083,8 +1083,8 @@ void Em202Spider::fn_80281F88() {
         Wrap_unk(a, n);
         int b = outer / 2 + 1;
         Wrap_unk(b, n);
-        float da = LengthSq_unk(center - m14C0[a]->mPos);
-        if (da > LengthSq_unk(center - m14C0[b]->mPos)) {
+        float da = (center - m14C0[a]->mPos).LengthSq_unk();
+        if (da > (center - m14C0[b]->mPos).LengthSq_unk()) {
             needle = a;
         } else {
             needle = b;
@@ -1097,8 +1097,8 @@ void Em202Spider::fn_80281F88() {
     Wrap_unk(a, n);
     int b = needle + 1;
     Wrap_unk(b, n);
-    float da = LengthSq_unk(center - m14C0[a]->mPos);
-    if (da > LengthSq_unk(center - m14C0[b]->mPos)) {
+    float da = (center - m14C0[a]->mPos).LengthSq_unk();
+    if (da > (center - m14C0[b]->mPos).LengthSq_unk()) {
         m14F4[1] = m14C0[a]->mId;
     } else {
         m14F4[1] = m14C0[b]->mId;

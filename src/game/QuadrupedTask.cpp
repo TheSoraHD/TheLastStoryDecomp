@@ -134,7 +134,7 @@ void QuadrupedTask::vf10() {
         return;
     }
     atn::Vector3 d2 = atn::RenderManager::instance_->mCamera.mPos - mPos;
-    fn_80148B38(PSVECSquareMag(&d2));
+    fn_80148B38(d2.LengthSq_unk());
 }
 
 
@@ -521,7 +521,7 @@ void QuadrupedTask::fn_80567968(const atn::Vector3& target, int arg, float speed
     mFlag3 = QuadIsLanded_unk(result);
     float lean = 0.0f;
     atn::Vector3 vel(move + (pos - oldPos));
-    if (PSVECSquareMag(&vel) > 0.001f && speed > 0.001f) {
+    if (vel.LengthSq_unk() > 0.001f && speed > 0.001f) {
         lean = atn::WrapAngle_unk(vel.GetNormalize().ToRotation_unk().y - mRot.y);
     }
     lean *= 2.0f;
@@ -576,7 +576,7 @@ void QuadrupedTask::vf24() {
         walkSpeed = 0.0f;
         dashSpeed = 1.0f + 0.1f * (rate / dashMin - 1.0f);
     }
-    if (PSVECSquareMag(&(atn::RenderManager::instance_->mCamera.mPos - mPos)) > 62500.0f) {
+    if ((atn::RenderManager::instance_->mCamera.mPos - mPos).LengthSq_unk() > 62500.0f) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         if (blend < 0.5f) {

@@ -185,7 +185,7 @@ inline void Em005DoppelGanger::Move_unk() {
     if (m55C == 7) {
         mRoute.fn_80126214();
         atn::Vector3 move = mRoute.m58;
-        dist = PSVECMag(&move);
+        dist = move.Length_unk();
         if (dist > 0.0001f) {
             rot = move.GetNormalize().ToRotation_unk();
         }
@@ -349,7 +349,7 @@ void Em005DoppelGanger::vf10() {
         CopyRobotTask* robot = m14FC;
         if (robot != 0) {
             atn::Vector3 d = robot->mPos - m1530;
-            if (PSVECMag(&d) < m153C) {
+            if (d.Length_unk() < m153C) {
                 m1544++;
                 if (HpRate_unk() > 0.5f) {
                     mStatus.m04 -= 0.02f * (float)MaxHp_unk(mStatus) / 30.0f;
@@ -408,7 +408,7 @@ void Em005DoppelGanger::vf10() {
                         CopyRobotTask* robot = m14FC;
                         if (robot != 0) {
                             atn::Vector3 d = m1530 - robot->mPos;
-                            if (PSVECMag(&d) <= m153C) {
+                            if (d.Length_unk() <= m153C) {
                                 if (sOffsetC_unk.x > mPos.x) {
                                     m1530.x += m153C;
                                 } else {
@@ -660,7 +660,7 @@ void Em005DoppelGanger::vf3C(HitMsg_unk* msg, int) {
             return;
         }
         if (m58C == 11 || m58C == 10 || m58C == 6) {
-            if (PSVECSquareMag(&msg->m10) > 0.0001f) {
+            if (msg->m10.LengthSq_unk() > 0.0001f) {
                 PSVECNormalize(&msg->m10, &msg->m10);
             }
             msg->m10 *= 8.0f;
@@ -726,7 +726,7 @@ void Em005DoppelGanger::vf40(HitMsg_unk* hit) {
         int kind = m560;
         if (kind - 20U <= 3 && ++m1520 >= m1524 && m1470.m00 != 14) {
             SetState_unk(PlayerState_unk(14));
-            if (kind != 23 && PSVECMag(&m6B8) > 0.01f) {
+            if (kind != 23 && m6B8.Length_unk() > 0.01f) {
                 PSVECNormalize(&m6B8, &m6B8);
                 m6B8 *= 5.0f;
                 mFlag5 = 0;
@@ -768,7 +768,7 @@ void Em005DoppelGanger::fn_80252E6C() {
             if (mC58.mC4 != 0) {
                 atn::Vector3 d = mC58.mC4->mPos - mPos;
                 d.y = 0.0f;
-                dist = PSVECMag(&d);
+                dist = d.Length_unk();
             }
             if (dist < 40.0f) {
                 ResetStep_unk();
@@ -1019,7 +1019,7 @@ int ControlCall::vf0C() {
             }
             atn::Vector3 d = e->mPos - bullet->m10;
             d.y = 0.0f;
-            if (PSVECMag(&d) > bullet->m5C * bullet->m28) {
+            if (d.Length_unk() > bullet->m5C * bullet->m28) {
                 PSVECNormalize(&d, &d);
                 PlayerState_unk st(1);
                 st.m04 = rand() % 10;

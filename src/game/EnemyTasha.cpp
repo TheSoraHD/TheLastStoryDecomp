@@ -475,7 +475,7 @@ void EnemyTasha::vfFC() {
 int EnemyTasha::fn_8035738C(float rate, float limit) {
     if (mC58.mC4 != 0) {
         atn::Vector3 dir = mC58.mC4->mPos - mPos;
-        if (!(atn::Abs_unk(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
+        if (!(atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f)) {
             PSVECNormalize(&dir, &dir);
         }
         atn::Vector3 rot = dir.ToRotation_unk();
@@ -504,7 +504,7 @@ void EnemyTasha::fn_803576F8(float radius) {
         }
         float sign = rand() % 2 == 0 ? 1.0f : -1.0f;
         float angle = sign * atn::DegToRad_unk(m152C + (m1530 - m152C) * ((float)(rand() % 1001) / 1000.0f));
-        if (!(atn::Abs_unk(PSVECSquareMag(&diff)) < 1.1920929e-7f)) {
+        if (!(atn::Abs_unk(diff.LengthSq_unk()) < 1.1920929e-7f)) {
             front = diff.GetNormalize();
         }
         Mtx m;
@@ -727,7 +727,7 @@ void EnemyTasha::vf104() {
             vf100(8);
         } else if (!mControl) {
             if (mFlag31) {
-                if (PSVECSquareMag(&diff) < m14FC * m14FC) {
+                if (diff.LengthSq_unk() < m14FC * m14FC) {
                     int attack = m16C4;
                     int n = m14D4 >= 1 ? 4 : 2;
                     if (attack == -1) {
@@ -748,8 +748,8 @@ void EnemyTasha::vf104() {
                     vf100(8);
                 }
             } else if (rand() % 10 == 0 || m16C4 == 2) {
-                if (PSVECSquareMag(&diff) < m1524 * m1524 &&
-                    PSVECSquareMag(&diff) > (m1524 - 10.0f) * (m1524 - 10.0f)) {
+                if (diff.LengthSq_unk() < m1524 * m1524 &&
+                    diff.LengthSq_unk() > (m1524 - 10.0f) * (m1524 - 10.0f)) {
                     ColliManager_unk* colli = lbl_8087EE98;
                     const atn::Vector3* to = &mC58.mC4->mPos;
                     if (colli->fn_8004ED34(0, &mPos, to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
@@ -803,7 +803,7 @@ void EnemyTasha::vf104() {
         break;
     case 16:
         if (mFlag31) {
-            if (PSVECSquareMag(&diff) < m1524 * m1524 && TashaHitWall_unk(this) == 0) {
+            if (diff.LengthSq_unk() < m1524 * m1524 && TashaHitWall_unk(this) == 0) {
                 vf100(11);
             } else {
                 vf100(6);
@@ -911,7 +911,7 @@ void EnemyTasha::vf108() {
             mFlag31 = 1;
         }
         atn::Vector3 move = mC58.m0C.m58;
-        zero = PSVECSquareMag(&move);
+        zero = move.LengthSq_unk();
         if (zero > 0.0001f) {
             rot = move.GetNormalize().ToRotation_unk();
         } else {
@@ -1150,7 +1150,7 @@ int EnemyTasha::fn_8035A9F4() {
     CharaTask* target = mC58.mC4;
     atn::Vector3 dir(target->mPos.x - mPos.x, target->mPos.y, target->mPos.z - mPos.z);
     dir.y = 0.0f;
-    float dist = PSVECMag(&dir);
+    float dist = dir.Length_unk();
     if (dist > 12.0f) {
         PSVECNormalize(&dir, &dir);
         atn::ColliResult_unk result;

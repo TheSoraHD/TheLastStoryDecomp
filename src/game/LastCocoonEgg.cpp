@@ -641,8 +641,8 @@ void LastCocoonEgg::fn_80455638() {
             PSVECNormalize(&dir, &dir);
             atn::Vector3 d = seg->m20 - seg->m04;
             d.y = 0.0f;
-            if (PSVECSquareMag(&d) < 2.25f) {
-                dir *= PSVECMag(&d);
+            if (d.LengthSq_unk() < 2.25f) {
+                dir *= d.Length_unk();
             } else {
                 dir *= 1.5f;
             }
@@ -650,7 +650,7 @@ void LastCocoonEgg::fn_80455638() {
             seg->m04.y = EggMix_unk(seg->m04.y, seg->m20.y, 0.2f);
             seg->m2C.SetIdentity();
             seg->m2C.fn_801479E4(seg->m04);
-            if (LengthSq_unk(atn::Vector3(seg->m04.x - seg->m20.x, seg->m04.y - seg->m20.y, seg->m04.z - seg->m20.z)) < 1.0f) {
+            if (atn::Vector3(seg->m04.x - seg->m20.x, seg->m04.y - seg->m20.y, seg->m04.z - seg->m20.z).LengthSq_unk() < 1.0f) {
                 lbl_8087F3C0->fn_80239DAC(seg, 0, 0);
                 DamageResult_unk damage;
                 damage.mType = 1;
@@ -677,7 +677,7 @@ void LastCocoonEgg::fn_80455E20() {
     mC58.mC8 = (int)mC58.mC4;
     for (unsigned int i = 0; i < m19A0.size(); i++) {
         atn::Vector3 d = m19A0[i].m00->mPos - mPos;
-        float dist = PSVECSquareMag(&d);
+        float dist = d.LengthSq_unk();
         if (dist > best && !m19A0[i].m00->mStatus.IsState_unk(0x20000)) {
             best = dist;
             target = m19A0[i].m00;

@@ -738,12 +738,12 @@ int AIManager::fn_80017128(CharaTask* chara) {
     float targetDist = 9999.0f;
     if (ai->mC4 != 0) {
         atn::Vector3 d = chara->mPos - ai->mC4->mPos;
-        targetDist = PSVECMag(&d) - ai->mC4->m5B0;
+        targetDist = d.Length_unk() - ai->mC4->m5B0;
     }
     float followDist = 9999.0f;
     if (ai->mCC != 0) {
         atn::Vector3 d = chara->mPos - ai->mCC->mPos;
-        followDist = PSVECMag(&d);
+        followDist = d.Length_unk();
     }
     float life = 0.0f;
     float mana = 0.0f;
@@ -1219,7 +1219,7 @@ int AIManager::fn_80018D5C(const atn::Vector3* pos, float dir, int group, int ar
             }
             atn::Vector3 d;
             atn::VecAssign_unk(d, p.mPos - origin);
-            float dist = PSVECSquareMag(&d);
+            float dist = d.LengthSq_unk();
             PSVECNormalize(&d, &d);
             if (dist < min * min || max * max < dist) {
                 continue;
@@ -1304,7 +1304,7 @@ int AIManager::fn_80019254(int point, const atn::Vector3* pos, int group, int ar
             }
             atn::Vector3 d;
             atn::VecAssign_unk(d, p.mPos - origin);
-            float dist = PSVECSquareMag(&d);
+            float dist = d.LengthSq_unk();
             PSVECNormalize(&d, &d);
             if (max * max < dist) {
                 continue;
@@ -1394,7 +1394,7 @@ int AIManager::fn_800197A4(atn::Vector3* out, int* kind, CharaTask* chara, const
     float bestDist = 1.0e16f;
     float limit = CosDeg_unk(angle);
     atn::Vector3 away = enemy - self;
-    float enemyDist = PSVECSquareMag(&away);
+    float enemyDist = away.LengthSq_unk();
     if (!((float)__fabs(enemyDist) < 1.1920929e-7f)) {
         PSVECNormalize(&away, &away);
     }
@@ -1414,7 +1414,7 @@ int AIManager::fn_800197A4(atn::Vector3* out, int* kind, CharaTask* chara, const
         points[0] = &scene->mAC.mData[link->mFrom];
         points[1] = &scene->mAC.mData[link->mTo];
         atn::Vector3 side = points[1]->mPos - points[0]->mPos;
-        float linkLen = PSVECSquareMag(&side);
+        float linkLen = side.LengthSq_unk();
         SafeNormalize_unk(&side);
         if (arg == 0) {
             atn::Vector3 toEnemy = enemy - link->mMid;
@@ -1455,7 +1455,7 @@ int AIManager::fn_800197A4(atn::Vector3* out, int* kind, CharaTask* chara, const
                 continue;
             }
             atn::Vector3 to = p->mPos - self;
-            float dist = PSVECSquareMag(&to);
+            float dist = to.LengthSq_unk();
             if (dist > 0.0f) {
                 PSVECNormalize(&to, &to);
             }
@@ -1467,11 +1467,11 @@ int AIManager::fn_800197A4(atn::Vector3* out, int* kind, CharaTask* chara, const
             }
             if (arg == 0) {
                 atn::Vector3 a = enemy - self;
-                if (PSVECSquareMag(&a) > 0.0f) {
+                if (a.LengthSq_unk() > 0.0f) {
                     PSVECNormalize(&a, &a);
                 }
                 atn::Vector3 b = enemy - points[k]->mPos;
-                float e = PSVECSquareMag(&b);
+                float e = b.LengthSq_unk();
                 if (e > 0.0f) {
                     PSVECNormalize(&b, &b);
                 }
@@ -1524,7 +1524,7 @@ int AIManager::fn_80019E88(atn::Vector3* out, int* kind, int point, gs::HideLink
         return 0;
     }
     atn::Vector3 dir = to.mPos - from.mPos;
-    float len = PSVECMag(&dir);
+    float len = dir.Length_unk();
     if (len > 0.0f) {
         PSVECNormalize(&dir, &dir);
     }

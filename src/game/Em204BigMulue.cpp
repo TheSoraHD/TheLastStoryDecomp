@@ -274,7 +274,7 @@ void Em204BigMulue::vf10() {
         PlayerTask* player = lbl_8087F8A0->mHead;
         atn::Vector3 pos;
         atn::Vector3 d = mPos - player->mPos;
-        if (PSVECMag(&d) < 80.0f && !IsFlag6_unk(player) && !IsFlag31_unk(player) &&
+        if (d.Length_unk() < 80.0f && !IsFlag6_unk(player) && !IsFlag31_unk(player) &&
             (player->m55C != 6 || player->m560 == 4)) {
             GameUI* ui = lbl_8087F490;
             if (ui != 0) {
@@ -602,7 +602,7 @@ void Em204BigMulue::vf104() {
                 vf100(13);
                 m1548 = 0;
             } else {
-                if (PSVECSquareMag(&d) < m14FC * m14FC) {
+                if (d.LengthSq_unk() < m14FC * m14FC) {
                     switch (m14D4) {
                     case 0:
                         if (rand() % 10 < 7) {
@@ -901,7 +901,7 @@ int Em204BigMulue::fn_802B0430(int state, float* over) {
     default:
         return 0;
     }
-    float dist = DistSq_unk(mC58.mC4->mPos, mPos);
+    float dist = (mC58.mC4->mPos - mPos).LengthSq_unk();
     if (dist > (float)far) {
         result = 1;
         if (over != 0) {
@@ -918,7 +918,7 @@ int Em204BigMulue::fn_802B0430(int state, float* over) {
     from.y += 15.0f;
     dir.y += 15.0f;
     if ((fn_801404F8())->fn_8004ED34(&res, &from, &dir, fn_80179D44() | 0x80000000, 0, 0) != 0) {
-        dist = DistSq_unk(res.m10, mPos);
+        dist = (res.m10 - mPos).LengthSq_unk();
         if (dist < (float)near) {
             result = -1;
             if (over != 0) {
@@ -964,7 +964,7 @@ int Em204BigMulue::fn_802B07F0(int range) {
         fn_802B12D8(&target, 1.0f, 0.1f, 10.0f);
         fn_802B17AC((float)m150C, 1.0f, 0.0f);
     }
-    return PSVECSquareMag(&(target - mPos)) < (float)(range * range);
+    return (target - mPos).LengthSq_unk() < (float)(range * range);
 }
 
 // codegen: the yaw read into a local and the debug distance by LengthSq_unk (mutation sweep); the stack order of
@@ -1063,7 +1063,7 @@ int Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float lim
     } else {
         atn::VecAssign_unk(d, MuluePosOf_unk(mC58.mC4) - mPos);
     }
-    if (!((float)__fabs(PSVECSquareMag(&d)) < 1.1920929e-7f)) {
+    if (!((float)__fabs(d.LengthSq_unk()) < 1.1920929e-7f)) {
         PSVECNormalize(&d, &d);
     }
     float ty = d.ToRotation_unk().y;

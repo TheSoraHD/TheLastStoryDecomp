@@ -843,7 +843,7 @@ inline void CountNear_unk(Em301LShade* e, int* outNear, int* outCount) {
     for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
         if ((c->mStatus.m0C & 0x20) != 0x20) {
             count++;
-            if (LengthSq_unk(c->mPos - center) < radius * radius) {
+            if ((c->mPos - center).LengthSq_unk() < radius * radius) {
                 near++;
             }
         }

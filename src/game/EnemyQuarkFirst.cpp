@@ -294,7 +294,7 @@ float QuarkLerpAngle_unk(float a, float b, float rate) {
 bool QuarkTurn_unk(EnemyQuarkFirst* self, float rate, float limit) {
     if (self->m14E4 != 0) {
         atn::Vector3 dir = self->m14E4->mPos - self->mPos;
-        if (!((float)__fabs(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
+        if (!((float)__fabs(dir.LengthSq_unk()) < 1.1920929e-7f)) {
             PSVECNormalize(&dir, &dir);
         }
         atn::Vector3 rot = dir.ToRotation_unk();
@@ -313,7 +313,7 @@ bool QuarkTurn_unk(EnemyQuarkFirst* self, float rate, float limit) {
 static inline void QuarkTurnOnly_unk(EnemyQuarkFirst* self, float rate) {
     if (self->m14E4 != 0) {
         atn::Vector3 dir = self->m14E4->mPos - self->mPos;
-        if (!((float)__fabs(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
+        if (!((float)__fabs(dir.LengthSq_unk()) < 1.1920929e-7f)) {
             PSVECNormalize(&dir, &dir);
         }
         atn::Vector3 rot = dir.ToRotation_unk();
@@ -517,7 +517,7 @@ void EnemyQuarkFirst::vf104() {
             vf100(7);
         } else if (mControl.get() == 0) {
             if (mFlag31) {
-                if (PSVECSquareMag(&dir) < m14E8 * m14E8) {
+                if (dir.LengthSq_unk() < m14E8 * m14E8) {
                     vf100(1);
                 } else {
                     vf100(7);
@@ -655,7 +655,7 @@ void EnemyQuarkFirst::vf108() {
             }
             {
                 atn::Vector3 step = mC58.m0C.m58;
-                dist = PSVECSquareMag(&step);
+                dist = step.LengthSq_unk();
                 if (dist > 0.0001f) {
                     rot = step.GetNormalize().ToRotation_unk();
                 } else {
@@ -693,7 +693,7 @@ void EnemyQuarkFirst::vf108() {
             }
             {
                 atn::Vector3 step = mC58.m0C.m58;
-                dist = PSVECSquareMag(&step);
+                dist = step.LengthSq_unk();
                 if (dist > 0.0001f) {
                     rot = step.GetNormalize().ToRotation_unk();
                 } else {
@@ -911,7 +911,7 @@ int EnemyQuarkFirst::fn_803383E4() {
     atn::Vector3 dir = target->mPos - mPos;
     dir.y = 0.0f;
 
-    float dist = PSVECMag(&dir);
+    float dist = dir.Length_unk();
     if (dist > 12.0f) {
         PSVECNormalize(&dir, &dir);
         atn::ColliResult_unk result;
