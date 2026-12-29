@@ -7,6 +7,7 @@
 #include "atn/SoundRef.h"
 #include "atn/DrawHelper.h"
 #include "std/string_members.h"
+#include "atn/Se_unk.h"
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
@@ -84,7 +85,6 @@ void LogMessageTask::vf10() {
 }
 
 extern "C" GameTask* lbl_8087F430;
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 extern "C" double sin(double x);
 
 inline bool HasFlag_unk(unsigned int flags, unsigned int flag) {

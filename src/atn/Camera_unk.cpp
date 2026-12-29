@@ -4,15 +4,10 @@
 #include "math/VecAssign_unk.h"
 #include "sdk/mtx.h"
 #include <math.h>
+#include "atn/Pad_unk.h"
 
 
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A58D0(void* pad, int port);
-extern "C" int fn_800A58F8(void* pad, int port);
-extern "C" int fn_800A55D4(void* pad, int port, int button);           // inferred: button held
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg);   // inferred: stick axis
-extern "C" float fn_800A5648(void* pad, int port, int button);          // inferred: analog button
 
 using namespace atn;
 

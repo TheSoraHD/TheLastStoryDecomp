@@ -36,7 +36,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: collision world (lbl_8087EE98)
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
 #include "atn/net/Manager.h"
 extern "C" atn::net::Manager* lbl_8087F628;

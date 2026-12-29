@@ -9,10 +9,9 @@
 #include "std/vector.h"
 #include <boost/bind.hpp>
 #include "nw4r/math/triangular.h"
+#include "atn/Util_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
-extern "C" float fn_800DC288(const char* s);        // inferred: string to float
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" int fn_802180A8(const char* name);       // inferred: motion id from its name
 // inferred: reads a node edit from a "NODE_EDIT" line (as in game/EquipItemData.cpp)
 extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);
@@ -20,7 +19,6 @@ extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);
 extern "C" void fn_80099010(void* pose, atn::Model::NodeRes_unk* node);   // inferred: resets a pose
 extern "C" void fn_80098948(void* dst, int arg, void* a, void* b, float t); // inferred: blends two poses
 // inferred: pose of the node `hash` of a motion at `frame`; zero on success
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 #include "atn/MotionBuffer.h"
 

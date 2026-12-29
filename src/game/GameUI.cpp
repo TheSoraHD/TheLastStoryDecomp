@@ -17,6 +17,10 @@
 #include "atn/D2A_TaskApi_unk.h"
 #include "atn/D2A_TaskInstance.h"
 #include "sdk/mtx.h"
+#include "atn/Se_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/NumberFormat_unk.h"
+#include "atn/Pad_unk.h"
 
 // inferred: d2anime task with an end frame (GameUI 0x3EC); names invented
 struct GameUIDuration_unk : public atn::D2A_Task {
@@ -63,7 +67,6 @@ struct GameUIGauge_unk : public atn::D2A_Task {};
 extern "C" int sprintf(char* s, const char* format, ...);
 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 // inferred: sounds of the HUD and their table (.rodata of this unit, as in the original)
 extern "C" {
 extern const char lbl_80750558[] = "SE_UI001_012";
@@ -82,10 +85,7 @@ extern const char* const lbl_80750618[14] = {lbl_80750558, lbl_80750568, lbl_807
 }
 
 extern "C" GameTask* lbl_8087F430;
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" SkillEffectManager* lbl_8087F9E8;
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: message table (lbl_8087F1E4, as in game/MenuCommonTask.cpp)
 extern "C" const wchar_t lbl_808813D0;
 #include "atn/TextTable_unk.h"
@@ -95,7 +95,6 @@ inline ItemParamEntry_unk* GetItem_unk(int id) {
     return id > 0 ? fn_80211480(id) : 0;
 }
 extern "C" void fn_80444CF8(wchar_t* text, int item, int count, int rare); // inferred: item name
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);       // inferred: wide sprintf
 #include "MP/Manager2.h"
 extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session (MP/Manager2.h)
 // inferred: sets one component of a layout parameter by name (name invented)
@@ -105,7 +104,6 @@ inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, con
 inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-extern "C" atn::EffectManager* lbl_8087F3C0;
 
 // inferred: bit `i` of `mask` is set (name invented)
 inline bool __IsBit_unk(unsigned int mask, int i) {
@@ -1387,11 +1385,9 @@ inline SetConfig* GetSetConfig_unk() {
     return SetConfig::sInstance;
 }
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-inline void* GetPad_unk() {
+inline Pad_unk* GetPad_unk() {
     return lbl_8087EF70;
 }
-extern "C" int fn_800A58D0(void* pad, int port); // inferred: second stick available
 
 // inferred: other managers
 extern "C" Event::Manager* fn_8000DB1C();                   // inferred: returns lbl_8087F540
@@ -2852,7 +2848,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings (line colour
 extern "C" PlayerParam_unk* fn_80219160(int member, int level); // db/PlayerParam_unk.cpp
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: starts the effects of owner
 extern "C" bool fn_803E4DD4(CharaTask* chara); // inferred: filter of the enemies with icons
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: message of each skill icon (.rodata of this unit; defined here, after the double of the functions
 // above, as in the original)
 extern "C" {

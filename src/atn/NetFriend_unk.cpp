@@ -8,8 +8,8 @@
 #include "std/string_members.h"
 #include "atn/net/Manager.h"
 #include "sdk/os.h"
+#include "atn/NumberFormat_unk.h"
 
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" unsigned int fn_800DC500(const void* data, unsigned long len); // inferred: hash
 extern "C" int DWC_CheckDirtyFlag(void* data);
 extern "C" unsigned long long DWC_CreateFriendKey(void* userData);
@@ -83,7 +83,6 @@ extern "C" wchar_t* wcsncpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 // inferred: wide to multibyte text with the font
 
 // codegen: debug report of every friend (two inline levels: they give the registers of the original loop)

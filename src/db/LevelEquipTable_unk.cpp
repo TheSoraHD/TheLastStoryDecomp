@@ -9,7 +9,6 @@ extern "C" int atoi(const char* s);
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
 
 // inferred: one row of /boot/level_equip_table.csv (0x24 bytes, no constructor). The ids are
 // written with a two letter prefix that is skipped.

@@ -25,18 +25,18 @@
 #include "game/GameSceneFind_unk.h"
 #include "atn/TextTable_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "atn/NumberFormat_unk.h"
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" double cos(double x);
 
 extern "C" GameTask* lbl_8087F430;
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 // inferred: player manager (lbl_8087F8A0)
 extern "C" PlayerManager* lbl_8087F8A0;
 // inferred: next character of the player lists (PlayerTask::mNext)
@@ -50,7 +50,6 @@ extern "C" int fn_80051B70(const Segment_unk* line, const atn::ColliSphereShape_
 // inferred: zero vector
 extern "C" atn::Vector3 lbl_807C7030;
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" int fn_800C3118(const char* group); // inferred: nonzero when the sound group is loaded
 extern "C" atn::SoundRef fn_800C344C(const char* name, const atn::Vector3& pos, int arg2, int arg3, float volume);
 extern "C" double sqrt(double x);
@@ -60,13 +59,11 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 namespace atn {
 class EffectManager;
 }
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 // inferred: effect `efp` on the model (shared with gmk/FlamingArrow, Em315Coffin and the Quark enemies)
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
                             const atn::Vector3& rot, int a5, int a6, int a7, float scale);
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 // inferred: effect `efp` on a model with no offset (name invented)

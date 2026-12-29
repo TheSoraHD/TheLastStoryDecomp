@@ -24,32 +24,28 @@
 #include "game/DamageResult_unk.h"
 #include "game/GameSceneFind_unk.h"
 #include "atn/TextTable_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "atn/NumberFormat_unk.h"
+#include "atn/Se_unk.h"
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 namespace atn {
 class EffectManager;
 }
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameTask* lbl_8087F430;
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" int rand();
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 #include "math/Color4f_unk.h"
 
 // inferred: element of the reallocation buffer by index (names invented); in fn_802DD1B4 the address of the
@@ -127,7 +123,6 @@ static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
 inline CameraShake_unk* Shake_unk() {
     return &((GameTask*)lbl_8087F430)->mCamera.mShake;
 }
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (the rain at 0x2AC)
 
 // inferred: default command of fn_802DC8B0 (first object of .data)
 static KrakenCommand_unk sDefaultCommand_unk = {8, 0};

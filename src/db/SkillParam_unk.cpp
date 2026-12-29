@@ -9,7 +9,6 @@ extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" int atoi(const char* s);
 extern "C" unsigned long wcslen(const wchar_t* s);
 
-extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int flag); // inferred: loads a file
 
 #include "db/SkillParam_unk.h"
 

@@ -5,18 +5,17 @@
 #include "atn/ColliBase.h"
 #include "game/GameTask.h"
 #include "sdk/mtx.h"
+#include "atn/Pad_unk.h"
 
 extern "C" double sqrt(double x);
 extern "C" double cos(double x);
 
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
 
 // codegen: weak copies of small inlines (getters of the pad, the camera and its rotation, cosine,
 // dot product, horizontal length, rotation setter); the original calls them out of line in
 // fn_801C346C (inline budget exceeded)
-inline void* GetPad_unk() {
+inline Pad_unk* GetPad_unk() {
     return lbl_8087EF70;
 }
 // codegen: weak copies of another file (the original calls them out of line)
@@ -43,7 +42,6 @@ static inline atn::Vector3 GetDir_unk(const atn::Camera& camera) {
 extern "C" GameTask* lbl_8087F430;
 
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 atn::Vector3 fn_8017C9AC(CharaTask* chara); // inferred: position of the character's eyes
 
 namespace chr {

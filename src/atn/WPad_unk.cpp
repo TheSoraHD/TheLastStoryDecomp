@@ -25,7 +25,6 @@ extern "C" void WPADControlMotor(int chan, unsigned int command);
 
 // inferred: engine heap
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 extern "C" {
 

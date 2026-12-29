@@ -2,18 +2,17 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "atn/SoundRef.h"
+#include "atn/Se_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" void fn_80232B7C(const void* owner, int group);
 
 #include "atn/EffectManager.h"
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 // inferred: debug menu
 // lbl_8087EF10 (debug menu root) is declared in the headers
 

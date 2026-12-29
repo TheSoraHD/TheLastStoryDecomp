@@ -3,13 +3,12 @@
 #include "atn/Memory.h"
 #include <stdio.h>
 #include "atn/DrawHelper.h"
+#include "atn/Util_unk.h"
 
 // atn/MindowsCommon.cpp: debug menu items (atn::MindowsCommon and subclasses) and the menu itself.
 
 using namespace atn;
 
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 atn::Mindows_unk* lbl_8087EF10;
 

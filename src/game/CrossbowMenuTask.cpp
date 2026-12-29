@@ -10,12 +10,12 @@
 #include "game/GameTask.h"
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
+#include "atn/NumberFormat_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int rand();
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: sets the value of the pane `name` (name invented)
 static inline void SetPaneValue2_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);

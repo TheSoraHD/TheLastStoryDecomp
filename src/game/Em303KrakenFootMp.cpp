@@ -10,13 +10,12 @@
 #include "game/PlayerTask.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0 (as in game/Em209BigGolem.cpp)
@@ -24,7 +23,6 @@ namespace atn {
 class EffectManager;
 }
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 // inferred: node position (name invented, as in game/Em209BigGolem.cpp)
 static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {

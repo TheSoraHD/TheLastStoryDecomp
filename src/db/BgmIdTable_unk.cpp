@@ -10,7 +10,6 @@ extern "C" int sprintf(char* dst, const char* fmt, ...);
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
 
 // inferred: one row of /boot/bgm_id_table.csv (0x28 bytes, no constructor: __nwa without
 // __construct_new_array)

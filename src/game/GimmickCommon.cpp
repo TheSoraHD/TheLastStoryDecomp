@@ -66,14 +66,13 @@
 #include "atn/RenderManager.h"
 #include "game/TownTask.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" unsigned long strlen(const char* s);
 extern "C" char* strstr(const char* s, const char* find);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" unsigned int fn_800DC6B4(const char* s);   // inferred: string hash
 extern "C" atn::Matrix3x4 lbl_807C7060;              // inferred: identity matrix
 
 #include "game/GameConfig_unk.h"

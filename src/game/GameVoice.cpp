@@ -15,15 +15,14 @@
 #include "game/FriendManager.h"
 #include "game/GameConfig_unk.h"
 #include "atn/DebugMessages_unk.h"
+#include "atn/FileList.h"
+#include "atn/Se_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int rand();
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
-extern "C" int fn_8006AA20(const char* path);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume); // inferred: 3D sound
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 
 #include "game/VoiceEntry_unk.h"
 

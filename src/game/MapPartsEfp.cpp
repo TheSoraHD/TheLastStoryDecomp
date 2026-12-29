@@ -8,7 +8,6 @@ extern "C" int strcmp(const char* a, const char* b);
 extern "C" int rand();
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 
 MapPartsEfp* MapPartsEfp::fn_804965EC(atn::Task* parent, int type, atn::CsvTab* csv) {

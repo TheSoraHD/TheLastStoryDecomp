@@ -18,6 +18,8 @@
 #include "game/MapTask.h"
 #include "atn/Csv.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
 
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
 
@@ -63,7 +65,6 @@ MapPartsGimmickLoc::~MapPartsGimmickLoc() {
 }
 
 extern "C" int strcmp(const char* a, const char* b);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 // inferred: options of the part from the csv: POSITION x y z (a colour), HIDE_BIRDVIEW (hidden from the bird
 // view) and HIDE_BIRDVIEW_Y y (hidden below y)
@@ -599,8 +600,6 @@ void MapPartsGimmickLoc::fn_80499D60(MapPartsArea* areas) {
     }
 }
 
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
-extern "C" unsigned int fn_800DC6B4(const char* s);             // inferred: string hash
 
 // inferred: shows or hides the part when `hash` is the hash of its file name (or of "<all>"): picks the
 // variants and wakes the gimmicks, or stops the effects and the gimmicks

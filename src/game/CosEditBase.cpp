@@ -27,25 +27,21 @@
 #include "game/BattleTask.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "db/WeaponParam_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strstr(const char* s, const char* sub);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;                     // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 namespace atn {
 struct GraphicsDevice_unk;
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;                     // inferred: loading screen
 extern "C" atn::SoundRef fn_80117228(int id);      // inferred: plays a system sound effect
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 extern "C" int fn_80219558(int id); // inferred: party member of a character id (negative for others)
 extern "C" WeaponParamEntry_unk* fn_80206C50(int item); // inferred: item data
 extern "C" WeaponParamEntry_unk* fn_80206B14(int second, int item); // inferred: weapon data
@@ -55,7 +51,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 #include "atn/D2APoint_unk.h"
 
 #include "atn/RenderSetting_unk.h"
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (the motion blur at 0x240)
 
 
 extern "C" ChaseManager* lbl_8087F098;

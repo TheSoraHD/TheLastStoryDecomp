@@ -16,22 +16,20 @@
 #include "atn/DrawHelper.h"
 #include "game/GameTask.h"
 #include "atn/EffectManager.h"
+#include "atn/Util_unk.h"
+#include "atn/Se_unk.h"
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 // inferred: collision world (lbl_8087EE98)
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: the field task (lbl_8087F430); the frustum of its camera tests the spawn points
 extern "C" GameTask* lbl_8087F430;

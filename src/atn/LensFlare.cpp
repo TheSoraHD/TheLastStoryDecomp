@@ -16,10 +16,6 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // inferred: debug menu entries
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 // inferred: screen limits and alpha range (.sdata of this unit, values of the original; the zeros stay in .sdata
 // with explicit_zero_data)

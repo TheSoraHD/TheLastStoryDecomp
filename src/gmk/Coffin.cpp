@@ -8,10 +8,11 @@
 #include "game/PlayerTask.h"
 #include "game/GameTask.h"
 #include "game/BattleTask.h"
+#include "atn/Util_unk.h"
+#include "atn/Se_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
@@ -19,7 +20,6 @@ namespace atn {
 class EffectManager;
 }
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: field counters (lbl_8087F430)
 extern "C" GameTask* lbl_8087F430;
@@ -30,7 +30,6 @@ class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct HitInfo_unk;
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: field counter of the character inside each coffin (by GimmickCommon::m4C)
 struct CoffinSlot_unk {

@@ -13,6 +13,8 @@
 #include "game/MenuCommonTask.h"
 #include "db/ItemParam_unk.h"
 #include "db/WeaponParam_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 namespace std {
 // inferred: own copy of the insert of one element, see its definition below
@@ -23,14 +25,11 @@ ShopIdentifyEntry_unk* vector<ShopIdentifyEntry_unk>::__insert_one_unk(ShopIdent
 } // namespace std
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound effect
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" const wchar_t* fn_801170C8(int a, int id, const wchar_t* arg); // inferred: formatted message text
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 
 namespace atn {
 struct D2A_TextParam_unk;
@@ -347,7 +346,7 @@ int ShopIdentify::fn_805892CC(int* cursor, int remove) {
 void ShopIdentify::fn_8058944C() {
     fn_805847EC(1);
     mTopCursor = mScroll.mCursor;
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         switch (mTopCursor) {
         case 0:
@@ -373,7 +372,7 @@ void ShopIdentify::fn_805895B4() {
     fn_80584808(1);
     mCursor = mScroll.mCursor;
     mScrollTop = mScroll.mTop;
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         Inventory* party = Inventory::instance_;
         ShopIdentifyEntry_unk* entry = &mItems[mCursor];
@@ -421,7 +420,7 @@ inline void ShiftIndices_unk(std::vector<ShopIdentifyEntry_unk>* items, const in
 
 void ShopIdentify::fn_805897D4() {
     if (mResult->IsEnd_unk()) {
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         if (fn_800A555C(pad, 0, 4) || fn_800A555C(pad, 0, 5)) {
             mItems[mCursor].mDone = 1;
             int num = (Inventory::instance_)->fn_80444564(mItems[mCursor].mItem);

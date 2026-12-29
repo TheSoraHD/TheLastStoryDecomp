@@ -12,6 +12,7 @@
 #include "game/NpcTask.h"
 #include "game/PlayerTask.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" unsigned long strlen(const char* s);
@@ -21,7 +22,6 @@ extern "C" int rand();
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 extern "C" double sqrt(double x);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;      // inferred: player manager
 extern "C" GameConfig_unk* lbl_8087F0A8;

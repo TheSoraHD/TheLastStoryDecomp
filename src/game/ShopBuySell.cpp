@@ -16,15 +16,14 @@
 #include "db/ItemParam_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "db/EquipParam_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound effect
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 extern "C" int abs(int x);
 
 
@@ -345,7 +344,7 @@ void ShopBuySell::vf20(int result) {
 void ShopBuySell::fn_80585D08() {
     fn_805847EC(1);
     mTopCursor = mScroll.mCursor;
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         int select = mTopCursor;
         if (mKind == 4) {
@@ -375,7 +374,7 @@ void ShopBuySell::fn_80585E80() {
     fn_80584808(1);
     mCursor = mScroll.mCursor;
     mScrollTop = mScroll.mTop;
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         int error = fn_8058482C(&mEntries64.mData[mCursor]);
         if (error == 0) {
@@ -394,7 +393,7 @@ void ShopBuySell::fn_80585E80() {
 
 void ShopBuySell::fn_80585FD4() {
     fn_80580B50();
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         fn_805849E8(&mEntries64.mData[mCursor], m25B24);
         vf38((const char*)mFile.fn_80470580(), mFile.fn_8047059C());

@@ -22,7 +22,6 @@ extern "C" int lbl_8087F434;
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
 // inferred: text (the float after the color is evaluated after it, see game/GameSaveTask.cpp)
 
 const char* const lbl_80885C78 = "savedata.dat"; // inferred: name of the save file

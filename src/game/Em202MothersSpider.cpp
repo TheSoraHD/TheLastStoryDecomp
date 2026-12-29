@@ -12,12 +12,12 @@
 #include "game/GameTask.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/Se_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" double cos(double x);
 extern "C" double sqrt(double x);
 
@@ -34,12 +34,10 @@ extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float 
 extern "C" int fn_80051B70(const Segment_unk* line, const atn::ColliSphereShape_unk* sphere);
 // inferred: zero vector
 extern "C" atn::Vector3 lbl_807C7030;
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0 (as in game/Em202Spider.cpp)
 namespace atn {
 class EffectManager;
 }
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 

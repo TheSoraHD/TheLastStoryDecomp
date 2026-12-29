@@ -17,18 +17,14 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "game/MenuCommonTask.h"
 #include "atn/D2A_Task.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int strcmp(const char* a, const char* b);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system sound effect
-extern "C" void fn_800D2338(atn::Task* task);        // inferred: deletes the task
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
-extern "C" int fn_800A58D0(void* pad, int port);
 
 // inferred: pane setters of a page task (names invented)
 inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value);
@@ -39,7 +35,6 @@ static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
 }
 // inferred: functions on the d2anime task of a page (names unknown)
 extern "C" void fn_803DD160(atn::D2A_Task* task, chr::CharaData_unk* data);
-
 
 
 // inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
@@ -599,7 +594,7 @@ void NewCampPartsStatus::fn_80528574(atn::D2A_Task* base, int* count, NewCampSta
 }
 
 void NewCampPartsStatus::fn_80528694() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int page = mPage;
     m80 = page;
     m84 = mSets.mSize;
@@ -671,7 +666,7 @@ void NewCampPartsStatus::fn_805288BC(int state) {
 
 void NewCampPartsStatus::fn_805289A8() {
     fn_80528694();
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 5)) {
         ((NewCampTask*)m48)->fn_8052DEEC(0);
         fn_80117228(8);
@@ -686,7 +681,7 @@ void NewCampPartsStatus::fn_805289A8() {
 }
 
 void NewCampPartsStatus::fn_80528A90() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     m80 = mSkill;
     m84 = mSets[mPage].mSkills.mSize;
     fn_80510D64(1, 3);

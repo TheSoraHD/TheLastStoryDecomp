@@ -24,10 +24,11 @@
 #include "atn/Lerp_unk.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 // First file of CosEditProtector (game/CosEditPalette_unk.cpp has the palette and part pages).
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 struct GameTask;
 extern "C" GameTask* lbl_8087F430; // inferred: field
 extern "C" int fn_80117214(int index); // inferred: palette slot of a colour index
@@ -45,12 +46,8 @@ inline void SetUV_unk(atn::D2A_Task* task, const char* name, const CosEditUV_unk
 extern "C" const char* fn_8020BD78(int index); // inferred: name of a colour
 extern "C" int fn_8020BDE0(int index);         // inferred: palette id of a colour cell
 extern "C" int fn_8020BE10(int index);         // inferred: part id of a part cell
-extern "C" void fn_800D2338(atn::Task* task);  // inferred: deletes a task
 extern "C" atn::Vector3 lbl_807C7030;          // inferred: zero vector
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;                                // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" int fn_800A58D0(void* pad, int port);              // inferred: second stick available
 extern "C" atn::SoundRef fn_80117228(int id);                 // inferred: plays a system sound effect
 static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
@@ -1250,7 +1247,7 @@ void CosEditProtector::fn_801D463C(atn::D3Anime** out, CosEditList_unk* lists, i
 
 void CosEditProtector::vf2C() {
     if (mLoadCount == 0 && mA88 <= 0 && !fn_801CE4CC()) {
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         if (m1F0 == 0 && mF4 == 0 && mFC == 0 && mF0 == 0) {
             int dir = 0;
             if (m7C == 0 || m7C == 4) {

@@ -10,14 +10,13 @@
 #include "atn/DebugMessages_unk.h"
 #include <math.h>
 #include "sdk/gxvert.h"
+#include "atn/FileList.h"
 
 // inferred: font manager (file name unknown). Loads the font textures and their glyph tables
 // ("gly" files) and the SJIS/unicode conversion table, measures and draws text.
 
 extern "C" int sprintf(char* buf, const char* format, ...);
 extern "C" int fn_8006BA30();                                        // inferred: nonzero outside Japan
-extern "C" int fn_8006AA20(const char* path);                        // inferred: the file exists
-extern "C" void fn_8006AD24(std::string& path, const std::string& ext); // inferred: adds an extension
 
 using namespace atn;
 
@@ -263,7 +262,6 @@ static inline float Kerning_unk() {
 namespace atn {
 struct GraphicsDevice_unk;
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 
 // inferred: writes a vertex to the FIFO (names invented)
 static inline void SendVertex3_unk(const FontVertex_unk& v) {

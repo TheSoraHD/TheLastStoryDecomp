@@ -20,6 +20,8 @@
 #include "atn/Scene.h"
 #include "atn/EfpHandle_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
 
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 
@@ -27,8 +29,6 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int rand();
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" MP::Manager2* lbl_8087F610; // inferred: arena session
@@ -38,8 +38,6 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct OptionColorOut_unk;
 extern "C" void fn_8020C4C8(int* palettes, OptionParts_unk* parts, OptionColorOut_unk* out);
 extern "C" void fn_8020CC64(atn::Model* model, OptionParts_unk* parts, OptionColorOut_unk* out);
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
-extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
 
 // inferred: model of the parts every character wears under the item (slots 0 and 1 of a costume)
 static const char* const sBaseModels[4] = {"pc101_up_z.chr", "pc101_lo_z.chr", "", ""};

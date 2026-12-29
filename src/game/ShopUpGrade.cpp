@@ -23,6 +23,9 @@
 #include "game/BattleTask.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/NumberFormat_unk.h"
+#include "atn/Pad_unk.h"
 
 namespace std {
 // inferred: push_back of the entries (0x805969D4): the fast path goes through the base class, the reallocation through
@@ -47,17 +50,13 @@ extern "C" void fn_804A39EC(ShopD2A_unk* anime, int arg1, int repeat, float fram
 extern "C" void fn_804A3A68(ShopLayout_unk* layout, int arg1, int repeat, float frame, float speed);
 extern "C" GameTask* lbl_8087F430; // inferred: field
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518; // inferred: loader
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 static inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
@@ -562,7 +561,7 @@ void ShopUpGrade::fn_8058C74C() {
     fn_805847EC(1);
     mTopCursor = mScroll.mCursor;
     m26078 = sMenus[mMode].mItems[mTopCursor];
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         switch (m26078) {
         case 0:
@@ -631,7 +630,7 @@ void ShopUpGrade::fn_8058CA44() {
     }
     mCursors[mTab] = mScroll.mCursor;
     mTops[mTab] = mScroll.mTop;
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         int error = fn_8058D7F8(&mItems[mCursors[mTab]]);
         if (error == 0) {
@@ -980,7 +979,6 @@ inline bool operator!=(const ShopSortIter_unk<T>& x, const ShopSortIter_unk<T>& 
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
-extern "C" int fn_800DD3FC(wchar_t* out, const wchar_t* format, ...); // inferred: swprintf
 
 // codegen: in an unnamed namespace (local linkage: the L"%s" of the predicates goes to the file pool
 // @wstringBase0 as in the original, not to a weak @STRING@)

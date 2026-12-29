@@ -4,10 +4,10 @@
 #include "atn/Memory.h"
 #include "game/CharaTask.h"
 #include "atn/RenderManager.h"
+#include "atn/Util_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int rand();

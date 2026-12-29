@@ -156,8 +156,6 @@ static unsigned int CountFrames_unk(FrameQueue_unk* queue) {
     return size + 1;
 }
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
 
 // inferred: first object of .rodata; no reference left in the code
 extern const int lbl_807316B8[4] = {0xFF, 0, 0, 0};

@@ -2,9 +2,8 @@
 #include "atn/FileList.h"
 #include "atn/Memory.h"
 #include "atn/TextTable_unk.h"
+#include "atn/NumberFormat_unk.h"
 
-extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int flag); // inferred: loads a file
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);         // inferred: wide sprintf
 extern "C" unsigned long wcslen(const wchar_t* s);
 
 // inferred: defined here (just before this unit in the .sbss of the .dol)

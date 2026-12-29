@@ -12,8 +12,6 @@
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" char* strcpy(char* dst, const char* src);
 
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
-extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
 
 #include "Event/Manager.h"
 

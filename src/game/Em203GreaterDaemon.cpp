@@ -23,6 +23,9 @@
 #include "game/GameSceneFind_unk.h"
 #include "atn/TextTable_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "atn/NumberFormat_unk.h"
 
 // codegen: empty release assert (some state functions of the original are not auto-inlined)
 
@@ -30,10 +33,7 @@ extern "C" unsigned long strlen(const char* s);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 // inferred: input state of the field (as in game/EnemyJill.cpp); the rumble block at 0x900
 inline void SetCameraLookPos_unk(GameCamera& camera, const atn::Vector3& pos) {
     camera.mTarget.mPos = pos;
@@ -67,8 +67,6 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 namespace atn {
 class EffectManager;
 }
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: skill effect manager (class unknown, as in gmk/HealPoint.cpp)
 class SkillEffect;
 class SkillEffectManager;
@@ -126,7 +124,6 @@ extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
     return m;
 }
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
@@ -146,7 +143,6 @@ extern "C" inline void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg
 extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg);
 #include "math/Color4f_unk.h"
 struct HomingParam_unk;
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 // inferred: homing parameters with their defaults (the constants are pooled before the values set by
 // the callers); name invented

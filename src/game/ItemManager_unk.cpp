@@ -18,6 +18,7 @@
 #include "game/InventoryExp_unk.h"
 #include "game/BattleTask.h"
 #include "game/GameConfig_unk.h"
+#include "atn/NumberFormat_unk.h"
 
 extern "C" const char* fn_8020BD3C(int index); // inferred: name of the group of a colour (db/PaletteTable_unk)
 extern "C" const char* fn_8020BD78(int index); // inferred: name of an effect palette
@@ -628,7 +629,6 @@ static inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
     }
     return &lbl_808813D0;
 }
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 
 // inferred: text of `count` items `code` (game/GameUI, gmk/DropItem, game/BattleResult); 0 without a name
 extern "C" int fn_80444CF8(wchar_t* text, int code, int count, int rare) {

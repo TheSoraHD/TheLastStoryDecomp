@@ -8,19 +8,19 @@
 #include "game/PlayerTask.h"
 #include "math/Vec.h"
 #include "game/BattleTask.h"
+#include "atn/Util_unk.h"
+#include "atn/Se_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" int atoi(const char* s);
 extern "C" int strcmp(const char* a, const char* b);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;  // inferred: player manager
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 namespace atn {
 class EffectManager;
 }
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" int rand();
 // inferred: effect manager methods (as in game/CharaTask.cpp)
@@ -29,7 +29,6 @@ BattleTask* fn_8013A194();
 extern "C" void fn_802F0964(BattleTask* mgr, CharaTask* owner, HitInfo_unk* bullet, int id, float f, int time,
                             int c); // inferred: fires a bullet (weak copy, game/Em306GurgBeast.cpp)
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 Em312DarkServant::Em312DarkServant(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14D8(1), m14DC(0), m14E0(0), m14E4(50.0f), m14E8(40.0f), m1570(900),

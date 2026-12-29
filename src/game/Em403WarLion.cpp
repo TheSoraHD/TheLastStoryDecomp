@@ -52,7 +52,6 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 // inferred: length of a motion, 30 frames when it is missing (as in game/CharaTask.cpp); name invented
@@ -79,11 +78,9 @@ class EffectManager;
 }
 #include "math/Color4f_unk.h"
 #include "atn/Copy_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: collision world and its ray tests (as in gmk/Cannonball.cpp)
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 ColliManager_unk* fn_801404F8();
 
 // inferred: plays an effect on the model (name invented, as in game/Em002Skelton.cpp)

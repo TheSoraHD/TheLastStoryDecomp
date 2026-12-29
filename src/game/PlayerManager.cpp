@@ -24,7 +24,6 @@ class MapTask;
 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
-extern "C" void fn_800D2338(atn::Task* task);
 
 PlayerManager* PlayerManager::fn_80549D8C(atn::Task* parent) {
     if (parent != 0 && lbl_8087F8A0 == 0) {

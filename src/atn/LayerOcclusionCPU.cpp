@@ -20,10 +20,7 @@
 // inferred: aligned array allocation (size, align, heap, name, file, line)
 extern "C" void* fn_800848B4(unsigned long size, int align, int heap, const char* name, const char* file, int line);
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" void fn_800C0D4C(void* data, int arg1, int w, int h); // inferred: flushes a texture
-
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (atn/RenderSetting_unk.h)
 
 
 // inferred: identity matrix (.bss)

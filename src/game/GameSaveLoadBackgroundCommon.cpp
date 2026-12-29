@@ -17,7 +17,6 @@ extern "C" int lbl_8087F434;
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
 // inferred: text (the float after the color is evaluated after it, see game/GameSaveTask.cpp)
 
 // inferred: 8-byte zero object at the start of .rodata, passed as name and file to new[]

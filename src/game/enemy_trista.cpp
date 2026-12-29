@@ -9,22 +9,19 @@
 #include "game/GameTask.h"
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
+#include "atn/Util_unk.h"
+#include "atn/Se_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: debug menu entries (as in gmk/SwingObject.cpp)
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" int fn_80041A28(int arg, CharaTask* chara, CharaTask* target);
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 #include "game/GameCameraSetMode_unk.h"
 extern "C" GameTask* lbl_8087F430;
 

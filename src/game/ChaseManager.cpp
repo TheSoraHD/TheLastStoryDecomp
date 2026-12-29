@@ -21,7 +21,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 namespace atn {
 class EffectManager;
 }
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: m50-m58 of the chase settings read as one vector (camera offset)
 inline atn::Vector3& ChaseCameraOffset_unk(GameConfig_unk* config) {

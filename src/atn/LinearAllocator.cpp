@@ -12,7 +12,6 @@
 
 #include "atn/RenderSetting_unk.h"
 #include "sdk/os.h"
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 extern "C" {
 unsigned long lbl_8087EF88;       // inferred: largest use of the temporary buffer

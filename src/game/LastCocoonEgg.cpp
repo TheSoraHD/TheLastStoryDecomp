@@ -22,9 +22,8 @@
 #include "math/Color4f_unk.h"
 #include "atn/ColorU32_unk.h"
 #include "sdk/mtx.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
+#include "atn/Se_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameTask* lbl_8087F430;
@@ -314,7 +313,6 @@ void LastCocoonEgg::vf10() {
     fn_8045531C();
 }
 
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 // inferred: colour and colour matrix row arithmetic of the post effect blend of vf14 (names invented)
 inline atn::Color operator*(const atn::Color& a, float s) {
     return atn::Color(a.r * s, a.g * s, a.b * s, a.a * s);

@@ -14,8 +14,6 @@ extern "C" int atoi(const char* s);
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: frame time (name invented)
 static inline float GetFrameTime_unk() {

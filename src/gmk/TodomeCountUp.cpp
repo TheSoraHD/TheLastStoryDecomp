@@ -7,10 +7,10 @@
 #include "game/ResHandle.h"
 #include "game/GameTask.h"
 #include "game/CharaTask.h"
+#include "atn/Se_unk.h"
 
 extern "C" char* strcpy(char* dst, const char* src);
 // inferred: plays the sound `name` at `pos`
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 class GameTask;
 extern "C" GameTask* lbl_8087F430;

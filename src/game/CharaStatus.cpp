@@ -780,7 +780,6 @@ int CharaStatus::fn_8012E534() {
 
 extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int slot);
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
 }

@@ -7,15 +7,14 @@
 #include "std/string_members.h"
 #include "atn/D2A_Manager.h"
 #include "atn/Color.h"
+#include "atn/Util_unk.h"
+#include "atn/NumberFormat_unk.h"
 
 // Instances of d2anime files: each one keeps its own frame and pane values and applies them to the
 // D2A_Task of the file (shared by all the instances of the same path) before drawing it. Three
 // instantiations: <64, 8> (GameUI), <32, 8> (menus, D3AnimeInstance) and <8, 2> (GameUI).
 
-extern "C" unsigned int fn_800DC6B4(const char* s);                  // inferred: string hash
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" unsigned long wcslen(const wchar_t* s);
-extern "C" void fn_800D2338(atn::Task* task); // inferred: kills the task
 
 // inferred: functions of the d2anime layout at D2A_Data + 0x10 (automatic names)
 

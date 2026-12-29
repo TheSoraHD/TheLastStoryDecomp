@@ -10,13 +10,12 @@
 #include "game/GimmickCommon.h"
 #include "game/GimmickManager.h"
 #include "game/BattleTask.h"
+#include "atn/Se_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" unsigned long strlen(const char* s);
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 // inferred: RGBA colour (names invented)
 typedef EffectColor_unk Color4f_unk;
 #include "game/VoiceEntry_unk.h"
@@ -27,7 +26,6 @@ struct Manager2; // MP/Manager2.h
 extern "C" MP::Manager2* lbl_8087F610; // inferred: arena mode (as in game/CharaTask.cpp)
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: sound effects of chr::ControlAttractHateCharge (start and end)
 static const char* const sSe[] = {"SE_BTCOM_026", "SE_BTCOM_040"};
 

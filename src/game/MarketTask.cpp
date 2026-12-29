@@ -6,9 +6,9 @@
 #include "game/Input_unk.h"
 #include "game/TownTask.h"
 #include "db/ItemParam_unk.h"
+#include "atn/Se_unk.h"
 
 extern "C" int rand();
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 
 extern "C" ItemParamEntry_unk* fn_802114E0(int index);
 extern "C" ItemParamEntry_unk* fn_80211480(int id);           // inferred: item of an id

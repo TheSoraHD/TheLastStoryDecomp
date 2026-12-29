@@ -72,6 +72,11 @@
 #include "std/string_members.h"
 #include "atn/Lerp_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Se_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/NumberFormat_unk.h"
+#include "atn/Pad_unk.h"
+#include "atn/FileList.h"
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 BattleTask* lbl_8087F048; // .sbss of this unit
@@ -84,7 +89,6 @@ extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Mana
 extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
 extern "C" atn::EfpFile* fn_800EFDA0(int id); // inferred: skill effect of row `id`
 extern "C" const char* fn_800EFE3C(int id);   // inferred: sound of row `id`
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" int fn_80219558(int id); // inferred: party member kind of a character id
 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
@@ -787,7 +791,6 @@ extern "C" PlayerManager* fn_8000D9E8(); // inferred: player manager (weak copy 
 inline PlayerTask* PlayerManager::GetHead_unk() {
     return mHead;
 }
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 // codegen: weak copies of game/BattleTask.cpp (C names, called out of line by other files too)
 extern "C" inline void* fn_800F7F90() {
@@ -949,7 +952,6 @@ inline BattleShots_unk::iterator BattleShots_unk::erase(iterator it) {
     return it;
 }
 
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 
 // inferred: values of the panes of a d2anime layout (names invented, as game/BattleResult.cpp)
 static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
@@ -963,7 +965,6 @@ static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* nam
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, int a, int b, float f2);
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);                      // inferred: wide sprintf
 extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
 extern "C" double sin(double x);
 extern "C" double asin(double x);
@@ -1972,7 +1973,6 @@ struct MeleeTargetLess_unk {
 // with the class iterator of std::vector
 extern "C" double cos(double x);
 extern "C" double sqrt(double x);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // codegen: CharaTask::CanAct_unk with the second flag read by value (register order of the original, as
 // IsTarget_unk of chr/ControlChant); names invented
@@ -4322,10 +4322,7 @@ void BattleTask::fn_801021B4(atn::ColliBase* obj, int a, int b) {
     }
 }
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
 extern "C" atn::Vector2_unk lbl_807C7028; // inferred: zero 2D vector (atn/Math_unk.cpp)
 // inferred: playing with less than 5 ... (m50C) in multiplayer (inlined; name invented)
 static inline int StateOf_unk(const MP::Manager2* arena) { return arena->mStateVar.mValue; }
@@ -5324,7 +5321,6 @@ void BattleTask::fn_801067D0(CharaTask* chara, atn::Model* model) {
     PlayEfp_unk(lbl_8087F3C0, &mEfp365DC, model);
 }
 
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path (as game/CharaTask.cpp)
 
 // inferred: the weapon has a condition of the kinds (inlined; name invented)
 inline bool HasCond_unk(Arms* arms, int kind, int kind2) {
@@ -5994,7 +5990,6 @@ void BattleTask::fn_80108F38(const atn::Vector3* pos, int status) {
 }
 
 #include "db/SkillGrowth_unk.h"
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 // inferred: battle log message `id` about `chara` (formats of the message table, pairs of 8 bytes); `value` is the
@@ -6274,7 +6269,6 @@ atn::Vector3 BattleTask::fn_80109950(CharaTask* chara) {
 }
 
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision manager
 
 // inferred: the character is in one of the busy controls (6: 4..11, 29, 30); inlined, name invented
 inline bool IsControlIn_unk(CharaTask* chara, int control, int lo, int hi) {

@@ -13,7 +13,6 @@
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
 
 #include "db/BattleEffSeTable_unk.h"
 

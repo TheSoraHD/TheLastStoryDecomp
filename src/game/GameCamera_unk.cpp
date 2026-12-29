@@ -31,14 +31,14 @@
 #include "atn/Lerp_unk.h"
 #include "game/SkillEffectManager.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;     // inferred: collision manager
 
 // .sdata of this unit (values of the original; the zeros need explicit_zero_data, approved 2026-11-19 for
 // any unit, so that they stay in .sdata and not in .sbss)
@@ -130,7 +130,6 @@ inline CameraShake_unk::CameraShake_unk() : mFrame(0), mLength(0), mWidth(0.0f),
 // inferred: zero offsets of the render camera (declared in game/GameCamera.h)
 inline GameCameraOffset_unk::GameCameraOffset_unk() : mPos(0.0f, 0.0f, 0.0f), mTarget(0.0f, 0.0f, 0.0f), mFovy(0.0f) {}
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 
 // inferred: builds the three cameras and the parameters, then resets the camera (fn_8037DD00) and registers its
 // debug menu
@@ -164,7 +163,6 @@ GameCamera::GameCamera()
 // inferred: the camera at 0x00 is a member (destroyed with -1)
 GameCamera::~GameCamera() {}
 
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 // inferred: angle of the csv in radians (a normal function that fn_8037E12C inlines: its constant goes before the ones of
 // fn_8037DD00, .sdata2 0x80885920); name invented
 float CsvAngle_unk(const char* s) { return 0.017453292f * fn_800DC288(s); }
@@ -305,7 +303,6 @@ void GameCamera::fn_8037DD00() {
 
 extern "C" int atoi(const char* s);
 extern "C" int strcmp(const char* a, const char* b);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 // inferred: reads the camera csv of the map (lines "camera, gun|sword, mode, 13 parameters" Length..AutoLockOnSpeed,
 // then LockOnLength, LockOnReleaseLength, LockOnTheta): m34 (OffsetRotY) is not in the csv and keeps its 0.0f
@@ -645,8 +642,6 @@ void GameCameraParam_unk::fn_8037F830(const GameCameraParam_unk& a, const GameCa
 }
 
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis (as in Em306GurgBeast)
 
 // inferred: interpolation (b - a) * t + a (as in RedMp)
 static inline atn::Vector3 LerpV_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
@@ -682,8 +677,6 @@ inline ColliManager_unk* fn_801404F8() {
 }
 
 extern "C" double asin(double x);
-extern "C" int fn_800A58D0(void* pad, int port);             // inferred: classic controller connected
-extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
@@ -2238,9 +2231,6 @@ static inline void AddViewHeight_unk(atn::Vector3* p) {
 }
 
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pads
-extern "C" int fn_800A58D0(void* pad, int port);                          // inferred: classic controller connected
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
 
 // inferred: attribute (id) of the floor under `pos` (ray of 5 up and down, else a sphere of 20), -1 without it
 static inline int FloorId_unk(const atn::Vector3& pos) {
@@ -3989,7 +3979,6 @@ void GameCamera::fn_803903E0(const atn::Vector3* target, float angle, int arg) {
 }
 
 // ---- fn_80390A88: free camera of the tactical view ----
-extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
 
 // inferred: normalizes `v` unless it is (almost) zero
 static inline void SafeNormalize_unk(atn::Vector3* v) {

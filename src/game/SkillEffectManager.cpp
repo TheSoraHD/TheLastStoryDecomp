@@ -37,7 +37,6 @@ extern "C" int fn_8059A298(atn::Vector3* pos, atn::Vector3* rot, int arg); // in
 namespace atn {
 class EffectManager;
 }
-extern "C" atn::EffectManager* lbl_8087F3C0; // inferred: effect manager of the efp files
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: names the next effect of `owner`
 extern "C" unsigned long strlen(const char* s);
 // inferred: weapon of a character (CharaTask keeps it as chr::CharaPart_unk)

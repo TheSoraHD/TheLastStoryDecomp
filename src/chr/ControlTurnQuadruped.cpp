@@ -6,9 +6,7 @@
 
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
 namespace chr {
 

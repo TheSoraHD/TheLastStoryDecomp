@@ -12,8 +12,6 @@
 // inferred: d2anime task functions (automatic names)
 
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-
 // inferred: sphere test (inlined; name invented)
 static inline bool IsCulled_unk(Frustum_unk* frustum, const atn::Sphere& sphere) {
     return frustum->fn_8004FF58(&sphere) == 0;

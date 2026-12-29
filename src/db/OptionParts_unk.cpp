@@ -7,29 +7,25 @@
 #include "gmk/SeTable.h"
 #include "std/string.h"
 #include "std/string_members.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
 extern "C" int sprintf(char* buf, const char* format, ...);
 extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
-extern "C" float fn_800DC288(const char* s);        // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);          // inferred: string to number
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: hash of a name
 
 // inferred: resource manager (lbl_8087F518): loads a whole file / releases it
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
 
 // inferred: index of an equipment letter (db/EquipParam_unk.cpp)
 extern "C" int fn_8020F064(const char* letter);
 
 // inferred: helpers of the path names (directory, name without extension, joined path)
 std::string fn_8006B0C8(const std::string& path);
-extern "C" std::string fn_8006B2D8(const std::string& path);
-extern "C" std::string fn_8006AFF8(const std::string& dir, const std::string& name);
 
 // inferred: colour chosen for a "color" row (0x14 bytes)
 struct OptionColorOut_unk {

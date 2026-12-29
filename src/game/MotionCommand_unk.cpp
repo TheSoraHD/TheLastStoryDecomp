@@ -16,21 +16,17 @@
 #include "std/string_members.h"
 #include "game/MapTask.h"
 #include "atn/EffectManager.h"
+#include "atn/Util_unk.h"
+#include "atn/Se_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s);        // inferred: string to float
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" unsigned int fn_800DC12C(const char* s); // inferred: string to flags
 extern "C" const char* fn_80218218(int motion);     // inferred: motion name
 
-extern "C" atn::EffectManager* lbl_8087F3C0;
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
 }

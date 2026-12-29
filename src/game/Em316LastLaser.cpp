@@ -18,6 +18,7 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "sdk/mtx.h"
+#include "atn/Se_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
@@ -32,7 +33,6 @@ extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flag) {
 namespace atn {
 class EffectManager;
 }
-extern "C" atn::EffectManager* lbl_8087F3C0;
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
@@ -42,7 +42,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 extern "C" int atoi(const char* s);
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: plays `efp` on `model` with default placement (as CoffinEffect_unk of game/Em315Coffin.cpp)
@@ -538,7 +537,6 @@ void Em316LastLaser::vfEC() {
 inline atn::Vector3 atn::Vector3::operator-() const {
     return atn::Vector3(-x, -y, -z);
 }
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: state 9: the laser sweeps from m150C along m1524 for 90 frames and hurts the character it hits (skill
 // 0x76E); then back to the wait with a new delay

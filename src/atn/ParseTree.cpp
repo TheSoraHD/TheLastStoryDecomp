@@ -4,8 +4,8 @@
 #include "std/new.h"
 #include "std/msl_common.h"
 #include <string.h>
+#include "atn/Util_unk.h"
 
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 // inferred: offset of the next free node in ParseTree::m08
 static int sNodeOffset;

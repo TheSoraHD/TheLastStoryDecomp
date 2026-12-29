@@ -42,6 +42,7 @@
 #include "atn/DrawHelper.h"
 #include "game/AiTarget.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
@@ -50,7 +51,6 @@ extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" int rand();
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 struct GameTask;
@@ -61,7 +61,6 @@ extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v); // inferred: size (
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
 extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
 extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext); // inferred: sets the extension
@@ -78,7 +77,6 @@ extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group
 extern "C" int fn_800C3118(const char* group); // inferred: the sound group is loaded
 extern "C" void fn_800C317C();
 extern "C" void fn_800C31EC();
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes a task
 extern "C" void fn_803EC374(atn::Task* parent, gs::Gimmick* gimmick); // inferred: creates a gimmick of the scene
 extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index); // inferred: creates a gimmick
 #include "game/GameSaveData.h"

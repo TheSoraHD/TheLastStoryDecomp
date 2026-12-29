@@ -4,12 +4,12 @@
 #include "std/vector.h"
 #include "std/string_members.h"
 #include "atn/D2A_MessageTable_unk.h"
+#include "atn/Util_unk.h"
 
 // Table of texts by id of the d2anime menus: a UTF-16 CSV (id, text) read with atn::CsvU into one
 // text buffer. Names invented (file between atn_d2a_message and atn_d2a_reference).
 
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int (atn/Util_unk.cpp)
 
 // inferred: line of the CSV while reading (0x10 bytes)
 struct D2A_TextLine_unk {

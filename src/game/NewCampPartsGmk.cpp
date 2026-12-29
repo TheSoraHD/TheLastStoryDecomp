@@ -11,9 +11,9 @@
 #include "atn/Light_unk.h"
 #include "atn/Scene.h"
 #include "atn/CameraVector_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" char* strstr(const char* s, const char* sub);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 
 
 // inferred: name invented (an inline: the value is set after the manager is loaded, 0x80512CF4)
@@ -28,7 +28,6 @@ inline void PlayEfp_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::V
 }
 
 #include "atn/RenderSetting_unk.h"
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 // inferred: model names searched in the "menu_back" nodes (0x8075B32C)

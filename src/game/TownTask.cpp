@@ -17,6 +17,7 @@
 #include "game/MapPartsArea.h"
 #include "game/MapPartsRain.h"
 #include "game/GameTask.h"
+#include "atn/FileList.h"
 
 extern "C" MiniMapTask* fn_804A7EA4(atn::Task* parent, const char* path); // inferred: creates the minimap (game/MiniMapTask.cpp)
 extern "C" GameTask* lbl_8087F430;
@@ -97,7 +98,6 @@ int TownTask::vf0C() {
 
 extern "C" PlayerManager* lbl_8087F8A0;
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 inline const ColorMatrixParam_unk& TownGetE_unk(const atn::Scene& p) {
     return p.mColorMatrixSet != 0 ? p.mColorMatrix : lbl_8087EFA8->m324;
 }
@@ -497,8 +497,6 @@ inline bool TownInside_unk(const atn::Vector3& pos, float minX, float maxX, floa
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
-extern "C" void fn_800D2338(void* task); // inferred: deletes the task
 
 // codegen: loads the blocks around the player (all of them with the debug setting); `reload` is set by
 // vf0C on the first frame (the NPC loaders do not wait for the map part then)

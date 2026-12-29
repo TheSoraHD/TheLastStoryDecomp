@@ -4,18 +4,15 @@
 #include "atn/GraphicsDevice.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/Memory.h"
+#include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);    // inferred: string to integer (atoi)
 
 // inferred: debug menu (class unknown): groups, toggles and sliders
 
 #include "atn/Mindows_unk.h" // inferred: the debug menu (lbl_8087EF10; its root at 0x10)
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 atn::RenderConfig* lbl_8087EFA8; // inferred: the instance (.sbss of this unit, 0x8087EFA8)
 
 // inferred: creates the render settings

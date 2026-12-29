@@ -31,6 +31,7 @@
 #include "atn/FixedArray.h"
 #include "atn/EffectManager.h"
 #include "sdk/mtx.h"
+#include "atn/Se_unk.h"
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
@@ -44,19 +45,15 @@ Bullet::~Bullet() {}
 
 extern "C" GameTask* lbl_8087F430;
 
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: sets the owner of the next effects
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision manager
 
 extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" int fn_8005361C(atn::ColliResult_unk* result, const atn::ColliCapsuleShape_unk* seg,
                            const atn::ColliSphereShape_unk* sphere); // inferred: segment against sphere
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" int rand();
 
 // inferred: sound effects of the bullets

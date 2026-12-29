@@ -22,6 +22,10 @@
 #include "atn/TextTable_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "std/vector_object_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "atn/NumberFormat_unk.h"
+#include "atn/Se_unk.h"
 
 namespace std {
 
@@ -43,10 +47,7 @@ extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
 extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" double sqrt(double x);
 extern "C" double sin(double x);
 
@@ -60,21 +61,15 @@ extern "C" inline GameTask* fn_80121F00() {
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: player manager
 extern "C" atn::Vector3 lbl_807C7030;   // inferred: zero vector
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 namespace atn {
 class EffectManager;
 }
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" SkillEffectManager* lbl_8087F9E8;
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 // codegen: weak copies of other files, called out of line
 extern "C" bool fn_800E0AB0(const IntVector_unk* v);
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v);

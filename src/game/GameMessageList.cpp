@@ -7,8 +7,8 @@
 #include "game/GameTask.h"
 #include "game/CharaTask.h"
 #include "std/string_replace_unk.h"
+#include "atn/Util_unk.h"
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" int fn_800DC1DC(const wchar_t* s);                 // inferred: wide string to int
 extern "C" unsigned int fn_80209120(const char* name);        // inferred: id of a character name
 
 // inferred: parses the message CSV: a first pass counts the messages and the text length, the second

@@ -16,13 +16,11 @@
 // drawn afterwards, with a near fade ("Effect" debug menu: FadeNear, FadeNearWidth). Names invented.
 
 // inferred: debug menu entries (see atn/LensFlare.cpp)
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 // inferred: renderer (automatic names)
 // inferred: the graphics device (atn/GraphicsDevice.h)
 typedef atn::GraphicsDevice_unk EffectRender_unk;
-extern "C" EffectRender_unk* lbl_8087EEE0;
 
 // inferred: vertex of a strip (position and uv)
 #include "atn/EffectVertex_unk.h"

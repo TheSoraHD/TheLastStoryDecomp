@@ -25,6 +25,9 @@
 #include "game/DamageResult_unk.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include "atn/FileList.h"
+#include "atn/Se_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" int strcmp(const char* a, const char* b);
@@ -35,7 +38,6 @@ extern "C" int rand();
 extern "C" double cos(double x);
 extern "C" double sqrt(double x);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 #include "db/WeaponParam_unk.h"
 // inferred: shield of the arena (fn_800457A4 makes a part, as in game/CharaTask.cpp; fn_80206C50 returns the
 // weapon data of an item id, as in gmk/DropItem.cpp)
@@ -45,17 +47,13 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" GameTask* fn_80121F00();
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: arena UI (lbl_8087F490); fn_803E6850 shows a counter (as in game/Em003LesserDaemon.cpp)
 extern "C" GameUI* lbl_8087F490;
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 #include "game/HitParam_unk.h"
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
 extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
@@ -1053,7 +1051,6 @@ void Em201ZanGurgFinal::fn_802684C0() {
     }
 }
 
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: homing parameters with their defaults (as ZesyaHoming_unk of game/Em101LittleZesya.cpp)
 struct ZanHoming_unk : public HomingParam_unk {
     ZanHoming_unk() {

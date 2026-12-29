@@ -13,6 +13,8 @@
 #include "std/string_members.h"
 #include "sdk/os.h"
 #include <string.h>
+#include "atn/FileList.h"
+#include "atn/Util_unk.h"
 
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
@@ -58,17 +60,14 @@ int NANDCreate(const char* path, unsigned char perm, unsigned char attr); // inf
 
 
 // inferred: file name of a path in the temporary folder, and its final path
-extern "C" std::basic_string<char> fn_8006B174(const std::basic_string<char>& path);
 std::basic_string<char> fn_8006B0C8(const std::basic_string<char>& path);
 
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 extern "C" std::basic_string<wchar_t> fn_801F0758(atn::D2A_StringTable_unk* table, int key);
 

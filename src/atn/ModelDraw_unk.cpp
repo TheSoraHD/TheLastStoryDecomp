@@ -171,13 +171,11 @@ inline void atn::RenderManager::Push_unk(const DrawCmd_unk& cmd) {
     mCmds.push_back(cmd);
 }
 
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render options
 
 // inferred: render state cache (lbl_8087EEE0)
 namespace atn {
 struct GraphicsDevice_unk;
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 // inferred: default textures (lbl_8087EEB0)
 

@@ -11,7 +11,6 @@
 #include "sdk/mtx.h"
 
 #include "atn/GraphicsDevice.h"
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 
 // ModelNode_unk, ModelJoint_unk, ModelData_unk, ModelPose_unk: atn/ModelPose_unk.h
 

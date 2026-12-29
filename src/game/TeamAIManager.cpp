@@ -12,14 +12,13 @@
 #include "game/GameTask.h"
 #include "game/GameScene.h"
 #include "game/CharaTask.h"
+#include "atn/Pad_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // inferred: debug drawing (as in game/GameSaveTask.cpp)
 // inferred: line from `from` to `to`
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 

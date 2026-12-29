@@ -173,4 +173,6 @@ struct GraphicsDevice_unk {
 // declare them so).
 extern "C" void fn_80071220();
 
+extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // the device (created by fn_80071220)
+
 #endif

@@ -21,6 +21,8 @@
 #include "game/GameScene.h"
 #include "atn/TextTable_unk.h"
 #include "sdk/mtx.h"
+#include "atn/NumberFormat_unk.h"
+#include "atn/Util_unk.h"
 
 // inferred: debug menu entries (as in game/Em101LittleZesya.cpp)
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
@@ -29,7 +31,6 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" int rand();
 extern "C" double acos(double x);
 extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 struct GameTask;
 // inferred: kind and value of a damage record (inline; name invented)
 inline void SetDamage_unk(DamageResult_unk& damage, int kind, int value) {
@@ -37,12 +38,10 @@ inline void SetDamage_unk(DamageResult_unk& damage, int kind, int value) {
     damage.mDamage = value;
 }
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: debug drawing (lbl_8087EEB0, as in gmk/Brazier.cpp)
 // inferred: camera and projection to the screen (as in MP/D2AMpMenuCockpit.cpp)
 // inferred: panes of a d2anime layout (as in include/MP/D2AMpMenu_unk.h)
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop);

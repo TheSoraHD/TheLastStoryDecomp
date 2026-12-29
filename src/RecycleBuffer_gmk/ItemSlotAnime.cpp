@@ -21,6 +21,7 @@
 #include "game/DamageResult_unk.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "db/TreasureBoxTable_unk.h"
+#include "atn/Se_unk.h"
 
 extern "C" bool fn_80213E60(ItemParamEntry_unk* item, int kind, int sub, int num); // inferred: db/ItemRare_unk.cpp
 extern "C" GameTask* lbl_8087F430; // inferred: the field task
@@ -289,7 +290,6 @@ gmk::ItemSlotTextCache* lbl_8087F4FC; // .sbss of this unit
 static inline gmk::ItemSlotTextCache*& TextCache_unk() { return lbl_8087F4FC; } // name invented
 
 
-
 namespace gmk {
 
 // inferred: clears a text pane (name invented)
@@ -498,9 +498,6 @@ int ItemSlotAnime::fn_8044E610() {
     return mState == 2 && m20 != 0 && m24 > 0;
 }
 
-
-
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: shows the rare item at once
 void ItemSlotAnime::fn_8044E644() {

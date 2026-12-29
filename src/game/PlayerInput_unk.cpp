@@ -8,16 +8,9 @@
 #include "string.h"
 #include "game/GameTask.h"
 #include "game/TacView.h"
+#include "atn/Pad_unk.h"
 
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" int fn_800A5584(void* pad, int port, int button);
-extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
-extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
-extern "C" int fn_800A5870(void* pad, int port, int axis, float threshold); // inferred: remote swung
-extern "C" int fn_800A58D0(void* pad, int port); // inferred: classic controller connected
 
 extern "C" GameTask* lbl_8087F430;
 extern "C" TacView* lbl_8087F9F8; // inferred: tactics view
@@ -35,7 +28,7 @@ extern "C" inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
 // inferred: weak copies 0x801156BC and 0x801156C4 of Event/Path.cpp
-inline void* GetPad_unk() {
+inline Pad_unk* GetPad_unk() {
     return lbl_8087EF70;
 }
 inline SetConfig* GetSetConfig_unk() {

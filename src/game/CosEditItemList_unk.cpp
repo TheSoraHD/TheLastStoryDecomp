@@ -23,16 +23,16 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "db/ItemParam_unk.h"
 #include "db/WeaponParam_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/NumberFormat_unk.h"
+#include "atn/Pad_unk.h"
 
 // Third file of CosEditProtector (inferred file name, game/CosEditProtector.cpp and
 // game/CosEditPalette_unk.cpp have the rest): the equipment lists of the costume menu (states 0, 2,
 // 3, 11-13), their item lists and the std::sort copies of the lists.
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s);          // inferred: string hash
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;                                // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 extern "C" atn::SoundRef fn_80117228(int id);                 // inferred: plays a system sound effect
 extern "C" const wchar_t* fn_80116FC0(int a, int id);         // inferred: system text
 extern "C" GameTask* lbl_8087F430;                            // inferred: field
@@ -89,7 +89,7 @@ void CosEditProtector::fn_801D80BC() {
         mSelect->fn_801E7EA8(0, 1);
         break;
     }
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         if (m1B98 == 4) {
             if (lbl_8087F430->fn_80370174(0xC6) == 0) {
@@ -153,7 +153,6 @@ void CosEditProtector::fn_801D80BC() {
 }
 
 extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int a, int b); // inferred: moves a list cursor
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);                  // inferred: wide sprintf
 extern "C" const wchar_t lbl_808813D0;
 #include "atn/TextTable_unk.h"
 #include "db/CharaIdTable_unk.h" // fn_8020924C: character data (its name and face icon)
@@ -201,7 +200,7 @@ void CosEditProtector::fn_801D8560() {
             }
         }
     }
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         if (mB34[m1E4].mSize != 0 && m80 < (int)mB34[m1E4].mSize) {
             CharaTask* chara = SelectedChara_unk(this);
@@ -311,7 +310,7 @@ void CosEditProtector::fn_801D8CC4() {
             MenuCommonTask::sInstance->fn_804A3C24(data->mText, 0);
         }
     }
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         if (fn_801D5420(fn_801CF334()->mFace, m1E4) == 0) {
             fn_80117228(0xB);
@@ -398,7 +397,7 @@ void CosEditProtector::fn_801D8CC4() {
 // inferred: state 11, the best equipment page: A applies it (state 12) or takes everything off
 // (state 13), B goes back
 void CosEditProtector::fn_801D924C() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         switch (m1BBC) {
         case 1:

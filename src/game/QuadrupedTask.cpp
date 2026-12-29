@@ -45,14 +45,12 @@ extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 
 extern "C" void fn_8031F2A4(atn::Model* model, boost::function<void(atn::MotionBuffer*, int)> callback);
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 extern "C" int rand();
 extern "C" double sqrt(double x);
 extern "C" double sin(double x);
 extern "C" double cos(double x);
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em208Queen.cpp)
 static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {

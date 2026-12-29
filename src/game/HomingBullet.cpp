@@ -11,6 +11,7 @@
 #include "game/BattleTask.h"
 #include "game/DamageResult_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Se_unk.h"
 
 extern "C" double cos(double x);
 
@@ -24,15 +25,12 @@ static inline float CosF_unk(float x) {
     return cos(x);
 }
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 extern "C" GameTask* lbl_8087F430;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: inlined here (the local static is shared with the out-of-line copy in CharaTask.cpp)
 inline CharaListeners_unk* fn_8014F8F4() {

@@ -13,11 +13,11 @@
 #include "game/MapPartsGimmickLoc_unk.h"
 #include "game/MapInstance_unk.h"
 #include "game/MapPartsLocatorSet.h"
+#include "atn/Util_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" double cos(double x);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" atn::Vector3 lbl_807C7030;              // inferred: zero vector
 
 #include "atn/AABB_unk.h"

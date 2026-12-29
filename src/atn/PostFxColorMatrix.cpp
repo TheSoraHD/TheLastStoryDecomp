@@ -12,8 +12,6 @@
 // inferred: rows of the color matrix (atn::Vector4_unk; operators in atn/Vector4_unk.h)
 typedef atn::Vector4_unk ColorVec4_unk;
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
 
 // codegen: clamp limits (0.0f, 1.0f) of the time and of the four components, kept as globals in .sdata.
 // The original keeps the zeros in .sdata, which MWCC only does with explicit_zero_data (approved exception,

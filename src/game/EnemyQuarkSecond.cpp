@@ -32,6 +32,8 @@
 #include "game/GameScene.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/Se_unk.h"
 
 inline MapTask* GameTask::GetCurrentMap() {
     if (m10D8 != 0) {
@@ -45,8 +47,6 @@ extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
 extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" GameTask* lbl_8087F430;
@@ -268,8 +268,6 @@ namespace atn {
 template EquipItemData*& FixedArray_unk<EquipItemData*, 4>::operator[](int i);
 } // namespace atn
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg, int arg2, float volume); // inferred: plays a sound
 // codegen: accessors inlined by the small callers and called out of line by the functions over the
 // inline budget (the original links the weak copies of other units: game/Em201ZanGurgFinal.cpp,
 // game/Em203GreaterDaemonRedMp.cpp, game/PlayerInput_unk.cpp, Event/Puppeteer_CharaTask.cpp ...)
@@ -297,7 +295,6 @@ extern "C" inline void fn_8028CFB8(GameCamera* input, int frames, float a, float
 // a body: its constants are in the pool of that unit)
 extern "C" float fn_8029F3AC(CharaStatus* status);
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 // inferred: size of a vector (weak copy 0x800E0AA8 of atn/WordWrap_unk.cpp) and element i (weak copy
 // 0x8028B74C of game/Em203GreaterDaemon.cpp)
 // codegen: asserts of the debug build, empty in release: with them fn_8033A7A0 goes over the inline budget and

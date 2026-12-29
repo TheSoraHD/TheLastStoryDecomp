@@ -13,9 +13,9 @@
 #include "game/GameTask.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" GameTask* lbl_8087F430;
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 // inferred: per type data, indexed by type - 0x385
 // inferred: data of each type (.data of this unit; the offsets mOfs are zero in the original, so they are left out)
 extern "C" {
@@ -30,7 +30,6 @@ namespace atn {
 class EffectManager;
 }
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
 // inferred: node position (name invented, as in game/Em205Ogre.cpp)

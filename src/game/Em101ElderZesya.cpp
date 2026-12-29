@@ -23,16 +23,18 @@
 #include "game/GameSceneFind_unk.h"
 #include "atn/TextTable_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
+#include "atn/Se_unk.h"
+#include "atn/NumberFormat_unk.h"
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 // inferred: kind of each barrier (rodata table 0x80743CF0: indexes into the HitRange_unk values)
 static const int sBarrierKinds_unk[4] = {3, 0, 1, 4};
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 // inferred: debug menu entries (as in gmk/SwingObject.cpp)
 
 struct Gimmick_unk {
@@ -76,12 +78,10 @@ extern "C" void fn_8003EA3C(ElderDamage_unk* result, HitInfo_unk* data, CharaTas
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 namespace atn {
 class EffectManager;
 }
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 
@@ -103,9 +103,7 @@ static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 

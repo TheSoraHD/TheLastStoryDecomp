@@ -12,10 +12,10 @@
 #include "game/GameTask.h"
 #include "atn/ColliBase.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector (.bss, 0x10 bytes)
 
 

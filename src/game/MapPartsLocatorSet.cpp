@@ -9,15 +9,12 @@
 #include "std/string_members.h"
 #include <boost/function.hpp>
 #include "atn/RenderManager.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" float fn_800DC288(const char* s);         // inferred: string to float
-extern "C" unsigned int fn_800DC6B4(const char* s);  // inferred: string hash
-extern "C" int fn_8006AA20(const char* path);        // inferred: the file exists
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
-extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
 std::string fn_8006B0C8(const std::string& path);            // inferred: directory of a path
 
 
@@ -27,8 +24,6 @@ std::string fn_8006B0C8(const std::string& path);            // inferred: direct
 
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
-
-
 
 
 MapPartsLocatorSet* MapPartsLocatorSet::SetTask(atn::Task* parent, int type, atn::CsvTab& csv) {

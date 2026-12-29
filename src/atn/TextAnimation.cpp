@@ -12,7 +12,6 @@
 // instance lbl_8087F008). Names of the functions are not known; the ones called from other files are
 // `extern "C"` with the object as first argument (Event/Dialog declares them that way).
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" double floor(double x);
 
 // inferred: floorf of MSL (float wrapper of floor; weak copy 0x800DAD48)
@@ -82,7 +81,6 @@ inline void vector<atn::TextAnimEntry_unk>::__push_unk(size_type, const atn::Tex
 } // namespace std
 
 using namespace atn;
-
 
 
 static void fn_800D98C8(Vector3* out, float t);

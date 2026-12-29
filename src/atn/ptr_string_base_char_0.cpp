@@ -7,11 +7,11 @@
 #include "std/tree.h"
 #include "atn/AudioMap_unk.h"
 #include <stdlib.h>
+#include "atn/Util_unk.h"
 
 // The real file reads /boot/voice_table.csv: per character id, 43 voice names and 8 parameters.
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 
 // inferred: resource manager (lbl_8087F518): loads a whole file / releases it
 namespace atn {

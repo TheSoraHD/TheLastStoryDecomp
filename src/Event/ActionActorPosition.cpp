@@ -14,6 +14,8 @@
 #include "atn/Color.h"
 #include "std/string_substr.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
 
 // Actor actions of the events: processors with vf08 (per frame) and vf0C (phase), as in
 // Event/ActionCameraMode. Class names from the RTTI; vtables in the order Material, Wind, Setting,
@@ -158,8 +160,6 @@ namespace Event {
 // inferred: getters compiled in another file (weak copies in Event/DebugInfo_unk)
 extern "C" Manager* fn_8000DB1C();              // inferred: returns lbl_8087F540
 extern "C" int strcmp(const char* a, const char* b);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 
 // inferred: the event manager by reference and its time step (the original reads the global again between the
 // step and the call of the curve). Names invented.

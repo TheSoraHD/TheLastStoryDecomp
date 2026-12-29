@@ -8,7 +8,6 @@
 #include "sdk/os.h"
 
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" void fn_800C0FBC(void* image, int format, int width, int height); // inferred: untiles an image
 extern "C" void fn_8006945C(const unsigned char* src, int width, int height, unsigned char* dst); // inferred: DXT1
 

@@ -6,10 +6,8 @@
 #include "atn/Shader_unk.h"
 #include "atn/LH_Model.h"
 #include "atn/Memory.h"
+#include "atn/Util_unk.h"
 
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: data of a loaded shader file (LoadModel::m5C)
 struct ShaderFile_unk {

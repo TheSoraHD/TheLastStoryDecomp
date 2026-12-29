@@ -27,7 +27,6 @@ inline void vector<atn::FileList::Entry>::__push_unk(size_type, const atn::FileL
 } // namespace std
 
 // inferred: resource manager (lbl_8087F518, atn::Loader): releases a buffer of fn_8046DC5C
-extern "C" atn::Loader* lbl_8087F518;
 
 
 // inferred: language suffixes of the localised files, indexed by the language (0 Japanese)
@@ -125,7 +124,6 @@ extern "C" std::string fn_8006AC08(const std::string& path) {
 // "basic_string: out_of_range" follows the strings of fn_8006AC08 in the pool
 template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;
 
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 
 // inferred: sets the extension of `path` to `ext` (replaces the current one or adds ".ext")
 extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext) {

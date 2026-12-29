@@ -5,7 +5,6 @@
 #include "atn/RenderManager.h"
 #include "sdk/mtx.h"
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" unsigned char lbl_8087EFB0; // inferred: z pre-pass active
 
 

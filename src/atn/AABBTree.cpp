@@ -6,7 +6,6 @@
 #include "atn/RenderManager.h"
 #include "atn/RenderSetting_unk.h"
 
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 
 namespace atn {
 

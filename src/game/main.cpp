@@ -22,6 +22,7 @@
 #include "atn/ResRef_unk.h"
 #include "sdk/os.h"
 #include "sdk/sc.h"
+#include "atn/Pad_unk.h"
 
 extern "C" void OSInit();
 extern "C" void DVDInit();
@@ -50,7 +51,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" Event::Manager* lbl_8087F540;
 
 #include "atn/LoadManager.h"
-extern "C" atn::Loader* lbl_8087F518;
 
 extern "C" WPad_unk* lbl_8087F018;
 
@@ -60,11 +60,8 @@ extern "C" WPad_unk* lbl_8087F018;
 namespace atn {
 struct GraphicsDevice_unk;
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" void fn_8006BA54(unsigned char lang);
 extern "C" void fn_80071220();
 extern "C" void fn_80089620(void* owner);

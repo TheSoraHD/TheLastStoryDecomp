@@ -13,21 +13,20 @@
 #include "atn/ColliBase.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/Se_unk.h"
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int rand();
 extern "C" double acos(double x);
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" GameTask* lbl_8087F430;
 #include "game/U16Table_unk.h"
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 // inferred: debug drawing (lbl_8087EEB0) and camera (atn::RenderManager::instance_)
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg, int arg2, float volume); // inferred: plays a sound
 
 #include "math/Color4f_unk.h"
 // inferred: converts a [0,1] float channel to 0..255 (as in atn/D2A_Line.cpp)

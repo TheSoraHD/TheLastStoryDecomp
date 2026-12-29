@@ -20,7 +20,6 @@ extern "C" void fn_803B84DC(char* name); // inferred: name of the save file
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;            // inferred: font
 // inferred: converts a wide string with the font (as in game/CharaTask.cpp)
 
 static const char sPathStr[] = "/savebanner/savebanner_xx.u16";

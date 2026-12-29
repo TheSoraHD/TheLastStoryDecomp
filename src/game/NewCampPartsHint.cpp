@@ -11,17 +11,15 @@
 #include "std/string_members.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system sound effect
-extern "C" void fn_800D2338(atn::Task* task);        // inferred: deletes the task
 extern "C" void fn_804A436C(int* cursor, int count, int wrap, int step, int arg); // inferred: moves a cursor
 extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int a, int b); // inferred: moves a list cursor
 extern "C" void fn_804A4930(atn::Task* task, int top, int count, int page); // inferred: scroll bar
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 
 
 static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
@@ -454,7 +452,7 @@ void NewCampPartsHint::fn_80516004() {
     if (category != mCategory) {
         ResetList_unk();
     }
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 5)) {
         fn_80117228(8);
         ((NewCampTask*)m48)->fn_8052DEEC(0);
@@ -470,7 +468,7 @@ void NewCampPartsHint::fn_80516004() {
 }
 
 void NewCampPartsHint::fn_8051640C() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int cursor = mCursor;
     fn_804A4494(&mCursor, &mTop, mList.size(), 10, 1, 3);
     if (cursor != mCursor) {

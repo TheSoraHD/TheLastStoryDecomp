@@ -19,12 +19,13 @@
 #include "game/GameUI.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" int atoi(const char* s);
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 extern "C" GameTask* lbl_8087F430;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" double cos(double x);
@@ -34,10 +35,8 @@ extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // i
 BattleTask* fn_8013A194();                   // inferred: effect/bullet manager (weak copy of another file)
 ColliManager_unk* fn_801404F8();                         // inferred: collision world (weak copy of another file)
 extern "C" GameConfig_unk* fn_800F52F8();
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" double sqrt(double x);
 // inferred: weak copies emitted after vf108 (fn_802F0964 is also called by game/Em312DarkServant.cpp,
 // fn_802F0998 by gmk/Cannonball.cpp and gmk/FlamingArrow.cpp)
@@ -53,10 +52,6 @@ inline float GameConfig_unk::fn_802F0998() const {
 }
 
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button);           // inferred: button triggered
-extern "C" int fn_800A55D4(void* pad, int port, int button);           // inferred: button held
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg);  // inferred: stick axis
 extern "C" atn::Vector3 lbl_807C7030;                // inferred: zero vector
 // inferred: name invented (as in game/CharaTask.cpp)
 inline float LengthSq_unk(const atn::Vector3& v) {

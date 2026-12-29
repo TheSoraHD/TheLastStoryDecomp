@@ -6,6 +6,7 @@
 #include "std/string.h"
 #include "Event/EventSpVector_unk.h"
 #include "Event/PathCubic.h"
+#include "atn/FileList.h"
 
 namespace std {
 // codegen: the long bit read through an inline function returning bool (0x8057DC74: cntlzw/srwi twice, with the first
@@ -148,7 +149,6 @@ inline void __vec_event_buf_unk<Event::Path>::__append_n_unk(unsigned int n, con
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" bool fn_800696B4();            // inferred: the platform is little endian (game/IffChunkFile_unk)
-extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int flag); // inferred: loads a file
 
 namespace std {
 

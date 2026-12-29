@@ -6,6 +6,8 @@
 #include "atn/SoundManager.h"
 #include "atn/SoundRef.h"
 #include "atn/D2A_Manager.h"
+#include "atn/NumberFormat_unk.h"
+#include "atn/Se_unk.h"
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
 
@@ -13,8 +15,6 @@ extern "C" void* memset(void* dst, int c, unsigned long n);
 struct MenuMsg_unk;
 extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 #include "atn/TextTable_unk.h"
-extern "C" int fn_800DD3FC(wchar_t* dst, const wchar_t* fmt, ...); // inferred: swprintf
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 
 
 // inferred: color with a constructor (initialized by the __sinit)

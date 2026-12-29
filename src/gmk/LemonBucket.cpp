@@ -9,14 +9,14 @@
 #include "game/PlayerTask.h"
 #include "game/CharaManager.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/Se_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" ChaseManager* lbl_8087F098;

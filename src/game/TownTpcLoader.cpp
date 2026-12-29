@@ -25,7 +25,6 @@ static inline void ClearMarker_unk(GameUI* ui, atn::Task* chara) {
 
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameUI* lbl_8087F490;
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 
 
 TownTpcLoader* TownTpcLoader::fn_805B9B08(atn::Task* parent, int cellX, int cellZ, atn::Task* wait) {

@@ -24,15 +24,16 @@
 #include "game/HomeButtonMenu.h"
 #include "atn/Lerp_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/Se_unk.h"
+#include "atn/Pad_unk.h"
+#include "atn/FileList.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 #include "db/TutorialTable_unk.h"
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int a, int b, float volume); // inferred: plays a sound
 namespace atn {
 class Font_unk;
 }
@@ -52,7 +53,6 @@ extern "C" inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 
 // HomeButtonMenu: game/HomeButtonMenu.h
 
@@ -465,13 +465,9 @@ void TutorialTask::vf14() {
 }
 
 extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path
-extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); // inferred: joins two paths
 extern "C" std::string fn_8006B46C(const std::string& path); // inferred
-extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext); // inferred: changes the extension (atn/FileList)
 extern "C" int fn_8006BA30(); // inferred: language
 extern "C" const char* fn_8006BA38(); // inferred: language code
-extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
 
 // inferred: reads the pages of the csv (layout, camera, motion, movie: the name in lower case is looked up in
 // sMovies for the localized movies)
@@ -582,7 +578,6 @@ void TutorialTask::fn_805BBD7C() {
 }
 
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision of the map
 
 // inferred: free position of the camera around the character: the camera of the page looks from the
 // character (and from the nearest route point) in the direction of the page; when the 20 units in front hit

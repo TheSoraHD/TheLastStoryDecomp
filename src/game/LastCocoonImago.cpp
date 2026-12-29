@@ -24,6 +24,8 @@
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include "atn/FileList.h"
+#include "atn/Se_unk.h"
 
 extern "C" BattleTask* lbl_8087F048; // inferred: battle manager
 extern "C" GameTask* lbl_8087F430;
@@ -32,7 +34,6 @@ extern "C" atn::Vector3 lbl_807C7030;        // inferred: zero vector
 extern "C" int fn_80051B14(const atn::ColliSphereShape_unk* s, const atn::ColliCapsuleShape_unk* c); // inferred: hit test
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); // inferred: a + b
 
 // inferred: the three attacks of the imago: nodes, two values, a radius and the wait before the first one
 // (names invented)
@@ -145,7 +146,6 @@ int LastCocoonImago::vf0C() {
 }
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" double sqrt(double x);
 // inferred: plays an effect on the model with the default color and scale (as in game/LastCocoonEgg.cpp)
@@ -676,8 +676,6 @@ void LastCocoonImago::vf54() {
 }
 
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: helpers of the walk (names invented)
 static inline float FrameTime_unk() {
@@ -1116,7 +1114,6 @@ void LastCocoonImago::vfEC() {
 
 extern "C" double tan(double x);
 extern "C" double atan(double x);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 #include "atn/Xsca_unk.h"
 // inferred: camera of the game task (as GameCam_unk of game/Em309Ghoul.cpp; name invented)
 static inline const Camera_unk& GameCam_unk(const GameTask* task) {

@@ -25,11 +25,11 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/EffectManager.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes a task
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
     return (atn::D2A_Task*)anime->GetTask();
 }
@@ -53,7 +53,6 @@ static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* nam
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: plays an effect with the default color and scale (name invented)
 static inline void PlayEfp_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
@@ -81,8 +80,6 @@ struct MapSelectRouteEffect_unk {
 extern "C" atn::SoundRef fn_80117228(int id);                   // inferred: plays a system sound effect
 // inferred: changes the map
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 // inferred: mtx = mtx * scale(s) (same helper as game/Arms.cpp; name invented)
 static inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
     atn::Matrix3x4 t;
@@ -121,7 +118,6 @@ static inline int IsCastleCamp_unk(int type, int id) {
     }
     return ret;
 }
-extern "C" int fn_800DC12C(const char* s); // inferred: atoi
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" unsigned long strlen(const char* s);
 extern "C" int sprintf(char* s, const char* format, ...);
@@ -1087,7 +1083,7 @@ void NewCampPartsMapSelect::fn_8051FB7C(int state) {
 }
 
 void NewCampPartsMapSelect::fn_8051FD20() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     fn_805212BC();
     if (fn_800A555C(pad, 0, 5)) {
         if (((NewCampTask*)m48)->mOpen.mMenu == 2) {
@@ -1452,7 +1448,6 @@ int NewCampPartsMapSelect::fn_80521010() {
     return ret;
 }
 
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
 
 // inferred: position of the model of a point (relative to m4800); two forms: the loop of fn_805212BC reads the
 // translation first, the block of the point found subtracts in place (and tests the model the other way round)

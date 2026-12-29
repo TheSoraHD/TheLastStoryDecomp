@@ -13,11 +13,10 @@
 #include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
 #include <math.h>
+#include "atn/Util_unk.h"
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 
 extern "C" int fn_800D1C60(int mode); // inferred: converts a blend mode (atn/Shader_unk.cpp)
 extern "C" int fn_800D1CD4(int mode); // inferred: converts a blend factor
@@ -31,8 +30,6 @@ extern "C" {
 void GXInitTexObjWrapMode(GXTexObj* obj, int wrapS, int wrapT);
 }
 
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path (atn/FileList)
 
 // inferred: loads the texture of `path` (atn/Texture_unk; the second one keeps the image)

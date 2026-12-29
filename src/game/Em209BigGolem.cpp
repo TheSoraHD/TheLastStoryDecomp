@@ -11,7 +11,6 @@ namespace atn {
 class EffectManager;
 }
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 
 // inferred: node position (name invented)
 static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {

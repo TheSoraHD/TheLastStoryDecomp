@@ -34,14 +34,10 @@
 #include <stdlib.h>
 #include <math.h>
 #include "atn/ColorF_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
 
-extern "C" float fn_800DC288(const char* s); // inferred: atof
-extern "C" int fn_800DC12C(const char* s);   // inferred: atoi
-extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
-extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext); // inferred: changes the extension
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (frame speed at 0x3A4)
 // inferred: base of the locked cache (scratch for the node matrices); name invented
 #define LOCKED_CACHE_UNK ((atn::Matrix3x4*)0xE0000000)
 extern "C" int sprintf(char* buf, const char* fmt, ...);
@@ -60,7 +56,6 @@ inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& 
     return r;
 }
 
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 
 // inferred: skin matrices of the weighted vertex blocks (the paired-single versions 0x8009A0F8/0x8009A2C0
 // work on the locked cache; 0x80090C58/0x800910D4 on main memory and advance the output pointer)
@@ -1132,7 +1127,6 @@ void ModelBase::vf10(RenderManager* view) {
 namespace atn {
 struct GraphicsDevice_unk;
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (include/atn/GraphicsDevice.h)
 
 // inferred: blinking of the materials of m15C in the pass 10 (value in [0, 1] moved by sBlinkStep in the
 // direction sBlinkDir); names invented

@@ -4,15 +4,13 @@
 #include "std/string_members.h"
 #include "std/ios_init.h"
 #include "math/DegToRad_unk.h"
+#include "atn/Util_unk.h"
 
 // Effect sequences (.efp text files: "EffectSequencer", "EffectLine", "Effect" blocks with
 // Frame/Pos/Rot/Scl/Color/Parent and "Throw" sub-blocks). Name of the file invented (its pool
 // starts with "EffectSequencer").
 
 extern "C" int sprintf(char* buf, const char* format, ...);
-extern "C" int fn_800DC12C(const char* s);          // inferred: string to int (atn/Util_unk.cpp)
-extern "C" float fn_800DC288(const char* s);        // inferred: string to float (atn/Util_unk.cpp)
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: CRC-32 of a string (atn/Util_unk.cpp)
 
 #include "atn/TextParser_unk.h"
 

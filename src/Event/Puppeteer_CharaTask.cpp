@@ -3,6 +3,7 @@
 #include "atn/ReleaseAssert_unk.h"
 #include "std/vector.h"
 #include "atn/ColorF_unk.h"
+#include "atn/Util_unk.h"
 
 // inferred: the material colors saved by an actor (m158 and m170 of Event::Actor). Not used by name: it completes
 // std::vector<ColorF_unk> before std::vector<int> (game/IntVector_unk.h, read by Event/Actor.h), and the "Memory allocation
@@ -46,8 +47,6 @@ extern "C" GameTask* lbl_8087F430; // inferred: the field
 extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int atoi(const char* s);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_800D2338(atn::Task* task);       // inferred: removes the task
 extern "C" PlayerManager* lbl_8087F8A0;             // inferred: the party manager
 // inferred: motion resource info (as in game/CharaTask.cpp: fn_802096A8 looks it up by the motion name)
 #include "db/CharaMotionParam_unk.h"

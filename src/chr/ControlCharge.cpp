@@ -23,6 +23,8 @@
 #include "game/BattleTask.h"
 #include "math/VecAssign_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Pad_unk.h"
+#include "atn/Se_unk.h"
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
@@ -48,8 +50,6 @@ static inline bool IsInArena_unk() {
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
 #include "game/TacView.h"
 extern "C" TacView* lbl_8087F9F8; // inferred: the tactical view
 extern "C" GameTask* lbl_8087F430;
@@ -59,12 +59,8 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" unsigned long strlen(const char* s);
 extern "C" int rand();
 #include "game/VoiceEntry_unk.h"
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
 // inferred: facing direction of the rotation `rot` (name invented, as in chr/ControlCdnStone.cpp)
 static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {

@@ -19,9 +19,7 @@ extern "C" MP::Manager2* lbl_8087F610;
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" GameTask* lbl_8087F430;
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
 // inferred: random float in [0, max] (name invented)
 static inline float RandTo_unk(float max) {

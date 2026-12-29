@@ -283,4 +283,6 @@ public:
 // inferred: the old name of atn::RenderConfig::GodRay (used by the units written before it was found)
 typedef atn::RenderConfig::GodRay GodRayParam_unk;
 
+extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings (created by fn_800B95C4)
+
 #endif

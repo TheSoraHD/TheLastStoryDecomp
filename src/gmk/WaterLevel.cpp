@@ -6,15 +6,14 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" double fabs(double x);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 namespace atn {
 struct Camera;

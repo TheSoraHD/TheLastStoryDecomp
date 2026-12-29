@@ -12,8 +12,6 @@
 #include "atn/Color.h"
 
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
 // inferred: 2D texture matrix (atn/TextureDraw_unk.cpp)
 extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s, float tx, float ty);
 

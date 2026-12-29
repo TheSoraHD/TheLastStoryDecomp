@@ -14,7 +14,6 @@ namespace atn {
 class EffectManager;
 }
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 
 // inferred: plays an effect on the model (name invented)
 static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {

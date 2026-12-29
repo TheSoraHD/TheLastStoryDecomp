@@ -16,9 +16,6 @@
 #include "sdk/mtx.h"
 
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-
 extern "C" void fn_800C0D4C(void* image, int format, int width, int height); // inferred: converts to texture tiles
 extern "C" void fn_800A981C(GXTexObj* src, void* dst, int width, int height, int format, const float* weights,
                             int forward, float dx, float dy);

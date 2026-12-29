@@ -17,7 +17,6 @@ void GXSetTevColorS10(int id, GXColorS10 color);
 namespace atn {
 struct GraphicsDevice_unk;
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 extern "C" void fn_805B4DF0() {
     GXSetZMode(1, 7, 0);

@@ -12,6 +12,9 @@
 #include "atn/SoundRef.h"
 #include "std/string_substr.h"
 #include "atn/D2A_TaskInstanceC.h"
+#include "atn/Se_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strcat(char* dst, const char* src);
@@ -23,18 +26,11 @@ extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int arg4
 extern "C" void fn_804A4930(MenuLayout_unk* layout, int pos, int count, int page);
 extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group
 extern "C" void fn_800C3124(const char* group); // inferred: releases a sound group
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 extern "C" atn::SoundRef fn_80117228(int id);
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 
 // inferred: event flags of the field
@@ -155,7 +151,7 @@ void LibraryTask::vf10() {
     switch (mState) {
     case 2: {
         fn_804A4494(&mCursor, &mTop, mBooks.size(), 10, 1, 3);
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         if (fn_800A555C(pad, 0, 4)) {
             fn_800C31F4(sSeTable[0], 0, -1, 1.0f);
             vf1C(3);
@@ -574,7 +570,7 @@ void BookTask::fn_8046A9D0() {
 }
 
 void BookTask::fn_8046ACDC() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 5)) {
         fn_800C31F4(sSeTable[1], 0, -1, 1.0f);
         vf1C(2);

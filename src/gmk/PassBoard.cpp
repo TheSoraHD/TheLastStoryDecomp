@@ -7,11 +7,11 @@
 #include "game/MapTask.h"
 #include "game/MapInstance_unk.h"
 #include "game/MapPartsLocatorSet.h"
+#include "atn/Util_unk.h"
+#include "atn/Se_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 
 // inferred: names of the objects of each board, indexed by GimmickCommon::m4C - 1 (0x80753960)
 struct PassBoardNames_unk {
@@ -28,7 +28,6 @@ const PassBoardNames_unk lbl_80753960[4] = {
 };
 }
 extern "C" GameTask* lbl_8087F430;
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 // inferred: sound of the board (the name is its own object, pointed to from .sdata2)
 static const char sSeName_unk[] = "SE_DG040_008";
 static const char* const sSe_unk = sSeName_unk;

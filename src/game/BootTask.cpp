@@ -11,7 +11,6 @@
 // inferred: sound engine (lbl_8087EE90)
 extern "C" void fn_802144A8();                                               // inferred: loads the sound tables
 extern "C" int fn_803CE148();
-extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 
 #include "game/GameConfig_unk.h"
 extern "C" GameConfig_unk* lbl_8087F0A8;

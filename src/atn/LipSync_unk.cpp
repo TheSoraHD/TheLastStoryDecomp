@@ -3,9 +3,8 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "atn/Model_unk.h"
+#include "atn/Util_unk.h"
 
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 #define LS_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define LS_MAX(a, b) ((a) > (b) ? (a) : (b))

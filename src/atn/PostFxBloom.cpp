@@ -10,8 +10,6 @@
 #include <math.h>
 
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
 // inferred: translation matrix by value (names invented)
 static inline atn::Matrix3x4 MakeTrans_unk(const atn::Vector3& v) {
     atn::Matrix3x4 m;

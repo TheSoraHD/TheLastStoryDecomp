@@ -5,20 +5,18 @@
 #include "atn/Memory.h"
 #include "gmk/SeTable.h"
 #include "std/string.h"
+#include "atn/Util_unk.h"
 
-extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 
 // inferred: the font (lbl_8087EEC8) converts UTF-16 text to the game encoding
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;
 
 // inferred: resource manager (lbl_8087F518): loads a whole file / releases it
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 

@@ -12,7 +12,6 @@
 #include "sdk/mtx.h"
 #include <stdlib.h>
 #include <math.h>
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 #include "math/VecAssign_unk.h"
 #include "atn/EffectVertex_unk.h"
 #include "atn/EffectTexturePair_unk.h"

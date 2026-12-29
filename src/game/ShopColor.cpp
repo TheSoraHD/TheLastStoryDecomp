@@ -10,19 +10,17 @@
 #include "atn/TextTable_unk.h"
 #include "game/MenuCommonTask.h"
 #include "db/ItemParam_unk.h"
+#include "atn/NumberFormat_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: swprintf
-extern "C" int fn_800DC12C(const char* s);                          // inferred: string to int
-extern "C" unsigned int fn_800DC6B4(const char* s);                 // inferred: string hash
 extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound effect
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 
 static inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
@@ -125,7 +123,7 @@ void ShopColor::vf10() {
         fn_80587E3C();
         break;
     case 8: {
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         if (fn_800A555C(pad, 0, 4) || fn_800A555C(pad, 0, 5)) {
             fn_80117228(2);
             vf1C(7);
@@ -292,7 +290,7 @@ void ShopColor::vf20(int result) {
 void ShopColor::fn_80587D10() {
     fn_805847EC(1);
     mTopCursor = mScroll.mCursor;
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         switch (mTopCursor) {
         case 0:
@@ -314,7 +312,7 @@ void ShopColor::fn_80587E3C() {
     fn_80584808(1);
     mCursor = mScroll.mCursor;
     mScrollTop = mScroll.mTop;
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         ShopColorEntry_unk* entry = &mColors[mCursor];
         int error = fn_80588004(entry);

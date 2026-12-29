@@ -27,6 +27,7 @@
 #include "atn/SceneColorMatrix_unk.h"
 #include "std/vector_object_unk.h"
 #include "math/VecAssign_unk.h"
+#include "atn/Util_unk.h"
 
 namespace std {
 
@@ -80,7 +81,6 @@ inline void __vec_storage_unk<MapPartsAreaParam_unk>::__shrink_unk(unsigned int 
 
 // codegen: copies of inline functions of other classes that the original emits here (their caller,
 // fn_80494354, is not written yet: then they become the weak copies of inline functions again)
-extern "C" float fn_800DC288(const char* text);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
@@ -102,7 +102,6 @@ MapPartsArea* MapPartsArea::fn_80491F94(atn::Task* parent, int type, const char*
 }
 
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: names invented (same inline in game/CharaTask.cpp and game/ColliAttrManager.cpp)
@@ -153,7 +152,6 @@ int MapPartsArea::vf0C() {
     return 0;
 }
 
-extern "C" int fn_800DC12C(const char* text); // inferred: atoi
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path
 

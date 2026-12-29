@@ -29,6 +29,10 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
 #include "std/string_members.h"
+#include "atn/Se_unk.h"
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/NumberFormat_unk.h"
 TacView* lbl_8087F9F8; // .sbss of this unit: the instance
 
 // inferred: sector (0 ahead, 1-7 clockwise, 8 none) of the direction `dir` seen from above
@@ -60,7 +64,6 @@ int fn_805A6D20(const atn::Vector3& dir) {
 }
 
 extern "C" int rand();
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 // inferred: sounds of the view (fn_805A70D4)
 static const char* const sSoundNames[10] = {
@@ -187,9 +190,7 @@ extern "C" double sqrt(double x);
 extern "C" GameTask* lbl_8087F430;
 extern "C" PlayerManager* lbl_8087F8A0;
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad input
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button pressed
 extern "C" bool fn_800A55FC(void* pad, int port, int button); // inferred: button released
 extern "C" int fn_80219558(int id); // inferred: party member of a character id
 // inferred: not written yet; they take the view as first argument (symbols without a C++ name)
@@ -1011,8 +1012,6 @@ void TacView::fn_805AA4C8(SkillEffect* effect) {
 extern "C" GameTask* lbl_8087F430;
 extern "C" PlayerManager* lbl_8087F8A0;
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad input
-extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
 
 void TacView::fn_805AA4E4() {
     if (mA70 != 0) {
@@ -1611,7 +1610,6 @@ void TacView::fn_805ABE74() {
 }
 
 // ---- fn_805AC758: windows of the character under the cursor ----
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: layout parameters by name (as the free helpers of game/GameUI.cpp; names invented)
 static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
@@ -1633,7 +1631,6 @@ class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float space); // inferred: width
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" unsigned long wcslen(const wchar_t* s);
 
 

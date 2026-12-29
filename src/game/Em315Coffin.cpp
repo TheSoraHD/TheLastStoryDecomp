@@ -11,6 +11,8 @@
 #include "atn/Lerp_unk.h"
 #include "atn/EffectManager.h"
 #include "sdk/mtx.h"
+#include "atn/Se_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int strcmp(const char* a, const char* b);
@@ -21,7 +23,6 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 namespace atn {
 class EffectManager;
 }
-extern "C" atn::EffectManager* lbl_8087F3C0;
 // codegen: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
@@ -42,8 +43,6 @@ extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int a, int b, int c, float scale);
 ColliManager_unk* fn_801404F8();
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 // inferred: color as four floats (as ColorF_unk in game/Em305VampireMp.cpp)
 struct ColorF_unk {

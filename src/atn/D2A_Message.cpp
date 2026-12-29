@@ -4,9 +4,9 @@
 #include "std/vector.h"
 #include "atn/DrawHelper.h"
 #include "atn/WordWrap_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 
 // inferred: functions of the string tables (automatic names)
 extern "C" void fn_801F0670(atn::D2A_StringTable_unk* table, int key, std::basic_string<wchar_t> value, int arg);

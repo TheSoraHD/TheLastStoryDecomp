@@ -7,7 +7,6 @@
 
 // inferred: collision object behind lbl_8087EE98 (class unknown)
 struct ColliManager_unk; // inferred: the collision world (atn/ColliManager_unk.h)
-extern "C" ColliManager_unk* lbl_8087EE98;
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 

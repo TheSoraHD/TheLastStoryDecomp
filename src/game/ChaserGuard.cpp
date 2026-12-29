@@ -20,6 +20,8 @@
 #include "game/GameConfig_unk.h"
 #include "game/ChaseManager.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
+#include "atn/Se_unk.h"
 
 namespace std {
 // codegen: push_back of the target ids (ChaserGuard::ChaserGuard): the steps of std/vector.h, but the first
@@ -52,7 +54,6 @@ inline void vector<int>::__insert_realloc_unk(size_type n, const int& x) {
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" int strcmp(const char* a, const char* b);
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 extern "C" double acos(double x);
 extern "C" double fabs(double x);
 extern "C" GameTask* lbl_8087F430;
@@ -66,13 +67,10 @@ inline GameConfig4DC_unk* GetChaseParam_unk() {
 }
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 // inferred: debug drawing (lbl_8087EEB0), font (lbl_8087EEC8) and camera (atn::RenderManager::instance_)
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg, int arg2, float volume); // inferred: plays a sound
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 // inferred: front direction for a rotation around y (as in CharaTask.cpp)

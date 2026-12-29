@@ -12,9 +12,6 @@
 #include "atn/Color.h"
 
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-
 extern "C" void fn_800C0D4C(void* image, int format, int width, int height); // inferred: converts to texture tiles
 
 // inferred: scales an indirect matrix until its values are below 1 (exp gets the scale exponent)

@@ -53,6 +53,9 @@
 #include "math/VecAssign_unk.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Se_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/Pad_unk.h"
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" GameTask* lbl_8087F430;
@@ -79,7 +82,6 @@ static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
     return v;
 }
 // inferred: target in front of the character within radius/theta
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 // inferred: target searches of the effect manager (in front / around)
 extern "C" double cos(double x);
 extern "C" double sin(double x);
@@ -92,12 +94,9 @@ extern "C" void fn_804491F4(int* a, int* b, int level, int exp, int arg4, float 
 extern "C" void fn_80449448(int* a, int* b, int level, int cap);
 // inferred: popup texts (lbl_8087F8A8, as in gmk/FlyObjManager.cpp)
 extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int atoi(const char* s);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" bool* fn_802185F4(); // inferred: motions in use
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 // inferred: multiplayer session (lbl_8087F610)
 namespace MP {
 struct Manager2; // MP/Manager2.h
@@ -202,7 +201,6 @@ int BattleCharaTask::vf0C() {
 }
 
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 atn::Vector3 fn_8017C9AC(CharaTask* chara); // inferred: position of the character's eyes
 
 // inferred: skill effect manager (lbl_8087F9E8, as in gmk/HealPoint.cpp)
@@ -472,9 +470,7 @@ static inline atn::Vector3 NodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis (as in game/GameTask.cpp)
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad of the stick
 // inferred: target in front of the character for the cover actions (game/BattleTask.cpp, BattleAim_unk)
 
 // inferred: button of the cover attack (2 with the attack type A); name invented

@@ -33,4 +33,14 @@ void FileFreeBuffer(char* buf, bool own);
 
 } // namespace atn
 
+// inferred: paths and files (free functions of atn/FileList.cpp)
+extern "C" {
+int fn_8006AA20(const char* name);
+std::string& fn_8006AD24(std::string& path, const std::string& ext);
+std::string fn_8006AFF8(const std::string& a, const std::string& b);
+std::string fn_8006B174(const std::string& path);
+std::string fn_8006B2D8(const std::string& path);
+void* fn_8006BA8C(const char* path, unsigned long* size, int own); // inferred: loads a file
+}
+
 #endif

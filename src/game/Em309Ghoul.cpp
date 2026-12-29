@@ -22,10 +22,12 @@
 #include "game/GameSceneFind_unk.h"
 #include "atn/TextTable_unk.h"
 #include "sdk/mtx.h"
+#include "atn/NumberFormat_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/Se_unk.h"
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" double sqrt(double x);
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 // inferred: debug drawing (lbl_8087EEB0, see game/CharaTask.cpp)
 
@@ -33,7 +35,6 @@ extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 namespace atn {
 class EffectManager;
 }
-extern "C" atn::EffectManager* lbl_8087F3C0;
 // codegen: [0,1] float channel to 0..255 (name invented; with `?:` the channels take the registers of
 // fn_80301DDC; by const float& the saved FPR of fn_80304B40 are those of the original)
 inline unsigned int GhoulToU8_unk(const float& f) {
@@ -70,7 +71,6 @@ extern "C" inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data by id
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // codegen: loaded scene (name invented; register order of the searches of the constructor)
@@ -1046,11 +1046,8 @@ inline void GhoulEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" atn::Vector3 lbl_807C7030;
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" double tan(double x);
 extern "C" double atan(double x);
 #include "atn/Xsca_unk.h"

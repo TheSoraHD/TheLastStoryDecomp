@@ -13,9 +13,6 @@
 #include <stdlib.h>
 
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-
 #include "atn/GraphicsDevice.h" // inferred: the clear color (ARGB) of the graphics device
 
 

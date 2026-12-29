@@ -20,16 +20,15 @@
 #include "atn/TextTable_unk.h"
 #include "game/GameConfig_unk.h"
 #include "atn/D2A_Manager.h"
+#include "atn/Util_unk.h"
+#include "atn/NumberFormat_unk.h"
+#include "atn/Pad_unk.h"
 
 extern "C" MenuD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: creates a D2A anime
 extern "C" void fn_805115D0(MenuD2A_unk* anime, int arg1, int arg2, float a, float b);
 extern "C" void fn_805114D4(atn::Task* anime, int arg1, int arg2, float a, float b);
-extern "C" void* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
 extern "C" atn::SoundRef fn_80117228(int id);
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 #include "atn/D2APoint_unk.h"
 // inferred: sets the value `index` of the pane `name` (name invented)
 static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
@@ -41,7 +40,6 @@ static inline D2APoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* nam
 static inline void SetPaneValue2_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 MenuCommonTask* MenuCommonTask::sInstance;
 
@@ -211,7 +209,7 @@ void MenuCommonTask::fn_804A313C() {
 void MenuCommonTask::vf10() {
     m9C = 0;
     m48 = 0;
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (m4C != 0) {
         if (m50->IsEnd_unk()) {
             if (fn_800A555C(pad, 0, 4) != 0 || fn_800A555C(pad, 0, 5) != 0) {
@@ -452,7 +450,7 @@ void MenuCommonTask::fn_804A4300(const wchar_t* text) {
 // inferred: moves a list cursor with up/down (wrapping or clamping) and plays `sound` when it moved
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound) {
     if (count > 0) {
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         int old = *cursor;
         if (fn_800A55AC(pad, 0, 0x1A) != 0 || fn_800A55AC(pad, 0, 0) != 0) {
             if (--*cursor < 0) {
@@ -494,7 +492,7 @@ extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int arg4
             end += page;
             last = old == --end;
         }
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         if (fn_800A55AC(pad, 0, 0) != 0 || fn_800A55AC(pad, 0, 0x1A) != 0) {
             (*cursor)--;
             if (first) {
@@ -1110,7 +1108,6 @@ void MenuCommonTask::fn_804A71F0(void* layout, atn::D2A_Common* element, atn::D2
     ApplyColors_unk(color, color, color2);
 }
 
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 
 // inferred: draws the name of an item at the top right
 void MenuCommonTask::fn_804A7DD4(int id) {

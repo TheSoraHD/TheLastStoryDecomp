@@ -17,17 +17,16 @@
 #include "game/GameUI.h"
 #include "game/GameChoiceWindow.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" HitInfo_unk* fn_80219E6C(int id);
 // inferred: debug menu entries (as in gmk/SwingObject.cpp)
 #include "atn/RenderSetting_unk.h"
 #include "atn/Lerp_unk.h"
 #include "chr/ControlAttackBase.h"
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 // codegen: const info (the load of info->m20 is scheduled into the prologue only through a const pointer)
@@ -168,7 +167,6 @@ namespace atn {
 class EffectManager;
 }
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
 // inferred: plays an effect on the model (name invented, as in game/Em002Skelton.cpp)
@@ -408,7 +406,6 @@ int EnemyJill::fn_8032F0EC() {
 
 // inferred: collision world and its ray test (as in game/EnemyTrista.cpp)
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
 int EnemyJill::fn_8032F204() {
     if (mC58.mC4 == 0) {

@@ -12,8 +12,6 @@
 
 // inferred: engine memory manager (class of atn/SmallAllocator_8.cpp; opaque here)
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
 
 // inferred: scalar lerp (a const float& helper; with plain floats the FPRs of the fade loop differ)
 static inline float Lerp1_unk(const float& a, const float& b, float t) { return t * (b - a) + a; }

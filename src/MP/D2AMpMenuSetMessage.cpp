@@ -402,7 +402,7 @@ void D2AMpMenuSetMessage::vf10() {
 }
 
 int D2AMpMenuSetMessage::fn_804C9C88(int rows, int cols) {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int result = 0;
     int cursor = mE4;
     if (cols != 0) {
@@ -494,7 +494,7 @@ void D2AMpMenuSetMessage::fn_804C9EF8() {
 }
 
 void D2AMpMenuSetMessage::fn_804CA250() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int cursor = mE4;
     int top = mEC;
     fn_804CAD90();

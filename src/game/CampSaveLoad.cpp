@@ -20,6 +20,9 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
 #include "std/string_substr.h"
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/NumberFormat_unk.h"
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
@@ -36,9 +39,6 @@ extern "C" int fn_803BEB54(SaveSlot_unk* slot); // inferred: nonzero if the slot
 
 // inferred: pad input (lbl_8087EF70); names invented
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
 static inline int IsTriggered_unk(int button) {
     return lbl_8087EF70 != 0 ? fn_800A555C(lbl_8087EF70, 0, button) : 0;
 }
@@ -52,7 +52,6 @@ extern "C" atn::SoundRef fn_80117228(int id);
 // inferred: creates a message window task
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: 2D point of a d2anime pane (names invented)
 // inferred: position of the pane `hash` of `layout`
 // inferred: sets the value `index` of the pane `name` (name invented)
@@ -60,7 +59,6 @@ static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* nam
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 
 // inferred: slot chosen in the save menu (-1: none); read by 0x8039BDB4
 extern "C" int lbl_8087D990;
@@ -187,7 +185,6 @@ extern "C" void fn_804A3B60(atn::Task* layout, int arg1, int repeat, float frame
 inline void SetPane_unk(atn::D2A_Task* anime, const char* name, float value) {
     anime->mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (screen size)
 
 // inferred: layout of a task through two accessors (allocated after the text of the same call); names invented
 static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
@@ -280,7 +277,6 @@ int CampSaveLoad::vf0C() {
 inline void SetPaneText_unk(atn::D2A_Task* anime, const char* name, const wchar_t* text) {
     anime->mData.m10.fn_801FEE08(fn_800DC6B4(name), text);
 }
-extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 
 
 // inferred: sets a text or a value of the pane `name` of a layout (names invented)
@@ -380,7 +376,6 @@ void CampSaveLoad::vf10() {
     }
 }
 
-extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
 // inferred: button held (name invented)
 inline int IsHeld_unk(int button) {
     return lbl_8087EF70 != 0 ? fn_800A55D4(lbl_8087EF70, 0, button) : 0;
@@ -516,7 +511,6 @@ void CampSaveLoad::vf1C() {}
 void CampSaveLoad::vf20() {}
 
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: system text
-extern "C" int fn_800A58D0(void* pad, int port);      // inferred: nonzero with the classic controller
 // inferred: the "delete" button of the current pad (name invented)
 inline int IsDeleteTriggered_unk() {
     if (lbl_8087EF70 == 0) {
@@ -674,7 +668,6 @@ void CampSaveLoad::fn_8011979C() {
 extern "C" GameSaveData_unk* lbl_8087F460; // inferred: current save data (game/GameSaveData_unk)
 
 
-
 // inferred: state 5: waits for the save, load or delete (m16C) of the slot m128
 void CampSaveLoad::fn_8011999C() {
     m14C++;
@@ -769,7 +762,6 @@ void CampSaveLoad::fn_8011999C() {
 MP::SaveElemB_unk::~SaveElemB_unk() {}
 
 extern "C" int fn_8006BA30(); // inferred: language of the game
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: swprintf
 extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 
 // codegen: sets a text of a layout with every argument by reference (name invented; approved by the user

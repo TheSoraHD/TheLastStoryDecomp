@@ -12,6 +12,7 @@
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Se_unk.h"
 
 extern "C" GameTask* lbl_8087F430;
 
@@ -20,7 +21,6 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 namespace atn {
 class EffectManager;
 }
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" PlayerManager* lbl_8087F8A0;
 // inferred: next character of the player lists (PlayerTask::mNext)
@@ -31,7 +31,6 @@ extern "C" double cos(double x);
 extern "C" int rand();
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 struct HomingParam_unk;
 
 // inferred: route points the spider escapes to

@@ -17,12 +17,11 @@
 #include "atn/DebugMessages_unk.h"
 #include "sdk/os.h"
 #include "sdk/sc.h"
+#include "atn/Util_unk.h"
+#include "atn/FileList.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 
-
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: hash of a name
-extern "C" int fn_800DC12C(const char* s);          // inferred: atoi
 
 // inferred: per-frame callbacks (also run by atn::LoadHandle and main)
 #include "atn/FrameCallbacks_unk.h"
@@ -111,8 +110,6 @@ extern "C" int fn_8006BA6C();                          // inferred: current lang
 extern "C" void fn_8006A9A4(std::string& path);        // inferred: path normalisation
 extern "C" std::string fn_8006B53C(const std::string& path);
 extern "C" std::string fn_8006B594(const std::string& path);
-extern "C" int fn_8006AA20(const char* path);          // inferred: the file exists
-extern "C" void fn_8006AD24(std::string& path, const std::string& name); // inferred: replaces the file name
 extern "C" void AIInit(void* stack);
 extern "C" void AXInit();
 
@@ -774,7 +771,6 @@ void AudioDevice::fn_8004A388(int on) {
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
 
 // inferred: reads the sound id table (rsid.csv: label, id, bit, flag, bank)
 void AudioDevice::fn_8004A3FC(const char* path) {

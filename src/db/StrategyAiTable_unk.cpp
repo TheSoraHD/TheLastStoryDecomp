@@ -11,7 +11,6 @@ extern "C" int strcmp(const char* a, const char* b);
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
 
 
 static const char sFileNameStr[] = "/boot/strategy_ai_table.csv";

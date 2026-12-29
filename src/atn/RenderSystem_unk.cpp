@@ -19,7 +19,6 @@
 #include "sdk/vi.h"
 #include "sdk/gxvert.h"
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 #include "atn/Sphere.h"
 #include "atn/Texture_unk.h"
 #include "math/Vec.h"
@@ -63,7 +62,6 @@ atn::RenderManager* atn::RenderManager::instance_;
 atn::Scene* lbl_8087EFB8;
 #include "atn/RenderSetting_unk.h"
 
-extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings
 namespace atn {
 class PostFxManager;
 }

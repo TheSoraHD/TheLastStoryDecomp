@@ -16,10 +16,8 @@
 namespace atn {
 struct GraphicsDevice_unk;
 }
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 // inferred: ray test against the map (start, end, hit), returns nonzero on hit
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
 // inferred: draws the drops as lines (1) or points (0)
 static int sRainLines = 1;

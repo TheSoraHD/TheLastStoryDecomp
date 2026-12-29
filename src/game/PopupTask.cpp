@@ -21,20 +21,18 @@
 #include "game/PlayerTask.h"
 #include "game/CharaManager.h"
 #include "atn/TextTable_unk.h"
+#include "atn/Util_unk.h"
+#include "atn/NumberFormat_unk.h"
+#include "atn/Se_unk.h"
 
 extern "C" int rand();
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: number of a text
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 extern "C" void* __construct_array(void* block, void (*ctor)(), void (*dtor)(), unsigned long size,
                                    unsigned long n);
 extern "C" void __destroy_arr(void* block, void (*dtor)(), unsigned long size, unsigned long n);
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
-extern "C" void fn_800D2338(atn::Task* task);                                   // inferred: deletes the task
-extern "C" unsigned int fn_800DC6B4(const char* s);                             // inferred: string hash
 // inferred: sets the value `index` of the pane `name` (as in game/MenuCommonTask.cpp)
 PopupTask* lbl_8087F8A8; // inferred: the instance (.sbss of this unit, 0x8087F8A8)
 static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
@@ -298,7 +296,6 @@ static inline void PopupPlace_unk(PopupEntry_unk* e, PopupAnime_unk* PopupEntry_
     SetPaneValue_unk(&(e->*anime)->mTask->mData.m10, "basePoint", 4, z);
 }
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 namespace atn {
 class Font_unk;

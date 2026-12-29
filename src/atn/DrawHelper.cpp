@@ -24,7 +24,6 @@
 #include <math.h>
 #include "sdk/gxvert.h"
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" void fn_8006C7FC();
 extern "C" void fn_8006C858(); // inferred: destroys the font manager (atn/Font_unk.cpp)
 extern "C" unsigned long wcslen(const wchar_t* s);

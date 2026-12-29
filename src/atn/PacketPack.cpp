@@ -7,6 +7,8 @@
 #include "sdk/os.h"
 #include "sdk/sc.h"
 #include <stdlib.h>
+#include "atn/Se_unk.h"
+#include "atn/Pad_unk.h"
 
 // inferred: reallocation of the push_back of the listeners of the characters (constructor of MP::Manager2). Declared before
 // MP/Manager2.h and defined at the end of the file: the "Memory allocation failure" literal of the listeners (0x80791748) is then
@@ -51,7 +53,6 @@ public:
 #include "atn/RenderSetting_unk.h"
 #include "game/GameTask.h"
 
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes a task
 
 // inferred: packed motion state of a model slot (9 bytes, sent over the network); names invented
 struct PackedMotion_unk {
@@ -510,8 +511,6 @@ extern "C" int fn_804D0140(int arg) {
     return 0;
 }
 
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
-
 
 // inferred: sets a row of the color matrix member by member
 inline void SetRow_unk(RsVector4_unk& row, float x, float y, float z, float w) {
@@ -677,16 +676,12 @@ namespace MP {
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
 inline atn::Loader* ResMgr_unk() {
     return lbl_8087F518;
 }
-extern "C" void* lbl_8087EF70;
-inline void* GetPad_unk() {
+inline Pad_unk* GetPad_unk() {
     return lbl_8087EF70;
 }
-extern "C" int fn_800A555C(void* pad, int port, int button);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }

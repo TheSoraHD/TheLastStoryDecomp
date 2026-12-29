@@ -2,16 +2,14 @@
 #include "atn/LoadManager.h"
 #include "atn/FileList.h"
 #include "game/GameConfig_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 
 // inferred: resource manager (lbl_8087F518): loads a whole file
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
 
 // inferred: chase parameters of the global object lbl_8087F0A8 (only the members set here;
 // names from the CSV keys)

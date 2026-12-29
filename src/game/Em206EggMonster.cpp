@@ -24,6 +24,7 @@
 
 #include "game/GameCameraSetMode_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Se_unk.h"
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
@@ -34,7 +35,6 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 namespace atn {
 class EffectManager;
 }
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
 #include "math/Color4f_unk.h"
@@ -45,7 +45,6 @@ extern "C" double sqrt(double x);
 extern "C" double sin(double x);
 extern "C" int rand();
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 // inferred: angle wrap to [-180, 180] (name invented)
 static inline float WrapDeg_unk(float deg) {
     float d = fmod(deg, 360.0);
@@ -1177,7 +1176,6 @@ void Em206EggMonster::vf54() {
 // inferred: segment against sphere test; the segment is the camera eye and its point at 800 (contiguous in the original)
 extern "C" int fn_80051B70(const Segment_unk* line, const atn::Vector3* sphere);
 extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 #include "game/AimResult_unk.h"
 
@@ -1355,7 +1353,6 @@ __declspec(noinline) int Em206EggMonster::fn_802C69BC() {
     return 0;
 }
 
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: flight of the thrown egg (m14F4): it explodes after m14D8 frames, sticks to the character it
 // hits or stays where it falls on the ground

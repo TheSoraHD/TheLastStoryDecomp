@@ -68,6 +68,7 @@
 #include "game/Np131LivingArmor.h"
 #include "atn/RenderManager.h"
 #include "sdk/mtx.h"
+#include "atn/Se_unk.h"
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" int strcmp(const char* a, const char* b);
@@ -90,7 +91,6 @@ typedef atn::Camera Camera_unk;
 // inferred: segment against sphere test; the segment is the camera eye and its point at 800 (contiguous in the original)
 extern "C" int fn_80051B70(const Segment_unk* line, const atn::Vector3* sphere);
 extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 // inferred: reference to a flag of the data files ("G" = global flag, else event flag); names invented
 // inferred: half size of the mark (passed to GameUI::fn_803E3050) and its screen center
