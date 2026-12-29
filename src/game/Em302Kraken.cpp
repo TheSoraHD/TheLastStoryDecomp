@@ -267,7 +267,7 @@ int Em302Kraken::vf0C() {
             mStatus.m18 |= 0xC21D;
             mStatus.m18 |= 0x3800000;
             for (unsigned int i = 0; i < fn_800E0AA8((const Count4_unk*)&m1678); i++) {
-                (*At_unk(&m1678, i))->fn_802E2468((int)this);
+                (*At_unk(&m1678, i))->fn_802E2468(this);
             }
             fn_802DDBB0();
             m14B0 = 1;
@@ -522,7 +522,7 @@ boost::function<void()> Em302Kraken::vfB4(CharaTask* chara) {
     fn_8016E970(3);
     m1600 = 0;
     chr::ControlThrustForKraken* next =
-        new ((MemoryTag)0, "", "", 0) chr::ControlThrustForKraken(chara, (int)this, chara->mPos);
+        new ((MemoryTag)0, "", "", 0) chr::ControlThrustForKraken(chara, this, chara->mPos);
     return boost::bind(&CharaTask::fn_80178208, chara, next);
 }
 
@@ -1080,13 +1080,13 @@ void Em302Kraken::fn_802DC3D0() {
     m1654 = g;
 }
 
-void Em302Kraken::fn_802DC5B4(int arg) {
+void Em302Kraken::fn_802DC5B4(Em303KrakenFoot* foot) {
     m14C8 = 0;
     m14C4 = 0;
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 15;
     fn_8016E970(3);
-    m1600 = arg;
+    m1600 = foot;
 }
 
 // inferred: starts state 2 (dead)

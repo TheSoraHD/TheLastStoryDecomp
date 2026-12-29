@@ -116,7 +116,7 @@ public:
     atn::Matrix3x4 m18BC;
     atn::Vector3 m18EC;
     atn::Vector3 m18F8;
-    MtxPtr m1904; // inferred: node matrix "catch_point" (vf0C)
+    atn::Matrix3x4* m1904; // inferred: node matrix "catch_point" (vf0C)
     CharaTask* m1908; // inferred: character caught by the egg (released by fn_80457C48)
     CharaTask* m190C; // inferred: last attacker that came near (vf10)
     int m1910;        // inferred: frames before m190C is forgotten

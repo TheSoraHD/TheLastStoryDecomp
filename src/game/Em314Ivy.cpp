@@ -640,9 +640,9 @@ int Em314Ivy::vfF8() {
 void Em314Ivy::fn_8031319C(CharaTask* target) {
     m14E4 = target;
     if (target != 0) {
-        m14E8 = mMotion.GetNodeMtx_unk("catch_point");
+        m14E8 = (atn::Matrix3x4*)mMotion.GetNodeMtx_unk("catch_point");
         if (m14E8 != 0) {
-            m14E4->fn_801595BC((int)m14E8, 25, 0x1D8, -1);
+            m14E4->fn_801595BC(m14E8, 25, 0x1D8, -1);
             chr::ControlCaught* control = (chr::ControlCaught*)m14E4->mControl.get();
             if (control != 0) {
                 control->m18 = 0;

@@ -6,6 +6,7 @@
 #include "atn/SoundRef.h"
 
 class EnemyQuarkStand;
+class Em302Kraken;
 class Bullet;
 
 namespace chr {
@@ -57,7 +58,7 @@ public:
 
 class ControlThrustForKraken : public ControlBase {
 public:
-    ControlThrustForKraken(Chara_unk* chara, int kraken, atn::Vector3 target); // 0x80194550
+    ControlThrustForKraken(Chara_unk* chara, Em302Kraken* kraken, atn::Vector3 target); // 0x80194550
     virtual int vf0C();
     virtual atn::Vector3 vf14() const;
     atn::Vector3 mTarget; // 0x08
@@ -157,7 +158,7 @@ public:
 
 class ControlMatHold : public ControlBase {
 public:
-    ControlMatHold(Chara_unk* chara, int mtx); // 0x801978C0
+    ControlMatHold(Chara_unk* chara, atn::Matrix3x4* mtx); // 0x801978C0
     virtual int vf0C();
     virtual boost::function<void()> vf10() const;
     virtual void vf1C();
@@ -192,7 +193,7 @@ public:
 
 class ControlThrownAway : public ControlBase {
 public:
-    ControlThrownAway(Chara_unk* chara, int mtx, int frames); // 0x80199348
+    ControlThrownAway(Chara_unk* chara, atn::Matrix3x4* mtx, int frames); // 0x80199348
     virtual ~ControlThrownAway();
     virtual int vf0C();
     virtual atn::Vector3 vf14() const;
@@ -202,7 +203,7 @@ public:
 
 class ControlThrownAvoid : public ControlBase {
 public:
-    ControlThrownAvoid(Chara_unk* chara, int mtx, const atn::Vector3& dir); // 0x80199788
+    ControlThrownAvoid(Chara_unk* chara, atn::Matrix3x4* mtx, const atn::Vector3& dir); // 0x80199788
     virtual int vf0C();
     virtual boost::function<void()> vf10() const;
     virtual atn::Vector3 vf14() const;
@@ -240,7 +241,7 @@ public:
 
 class ControlThreadCatch : public ControlBase {
 public:
-    ControlThreadCatch(Chara_unk* chara, int a, int b); // 0x8019B29C
+    ControlThreadCatch(Chara_unk* chara, CharaTask* other, int b); // 0x8019B29C
     virtual ~ControlThreadCatch();
     virtual int vf0C();
     virtual boost::function<void()> vf10() const;

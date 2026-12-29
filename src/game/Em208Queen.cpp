@@ -663,7 +663,7 @@ void Em208Queen::fn_802CB1CC() {
     } else if (m14BC == 5) {
         if (m14D0 != 0) {
             if (m14D0->mType != 2 && m14D0->m1208 == 0) {
-                m14D0->fn_8015BAF0((int)&m14DC, 300);
+                m14D0->fn_8015BAF0(&m14DC, 300);
                 m14CC += 0.5f;
             }
             m14CC = m14CC < 1.0f ? m14CC : 1.0f;
@@ -704,7 +704,7 @@ void Em208Queen::fn_802CB43C() {
             Mtx m;
             PSMTXRotRad(m, 'y', mRot.y);
             PSMTXMultVec(m, &dir, &dir);
-            m14D0->fn_8015BDD8((int)&m14DC, dir);
+            m14D0->fn_8015BDD8(&m14DC, dir);
             m14CC += 0.5f;
             CharaStatus* status = &m14D0->mStatus;
             int hp = (int)status->m04;

@@ -40,7 +40,7 @@ public:
     atn::Vector3 m14D4; // inferred: rotation kept while catching (y from the spawn description)
     float m14E0;
     CharaTask* m14E4; // inferred: caught character
-    void* m14E8;      // inferred: matrix of the "catch_point" node
+    atn::Matrix3x4* m14E8; // inferred: matrix of the "catch_point" node
     int m14EC;        // inferred: "SkillId"
     int m14F0;        // inferred: "HideWaitFrame"
     int m14F4;        // inferred: "ReleaseWaitFrame"

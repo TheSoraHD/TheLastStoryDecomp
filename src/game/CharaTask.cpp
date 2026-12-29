@@ -3887,7 +3887,7 @@ void CharaTask::fn_80145334() {
     }
     m1154.fn_8007A7BC(&mMotion);
     if (__IsDragged_unk(this)) {
-        CharaTask* other = (CharaTask*)mF50; // inferred: mF50 holds the character dragging this one
+        CharaTask* other = mF50;
         mPos = other->mPos;
         mRot = other->mRot;
         atn::Vector3 offset(0.0f, 0.0f, 12.0f);
@@ -6680,7 +6680,7 @@ void CharaTask::fn_8015076C(int id, const atn::Vector3& dir, const atn::Vector3&
                     if (msg != 0 && (msg->mData->mAC & 0x20000000) == 0x20000000) {
                         power = 0.6f;
                     }
-                    fn_8015D8C0(dir, msg != 0 ? (int)msg->mAttacker : 0, power);
+                    fn_8015D8C0(dir, msg != 0 ? msg->mAttacker : 0, power);
                 }
             }
         } else if (msg != 0 && msg->mData->m90.Check(0x20000) && mStatus.IsState_unk(0x20000)) {
@@ -8065,8 +8065,8 @@ void CharaTask::Stripped2_unk() {
     fn_80178208(0);
 }
 
-void CharaTask::fn_801595BC(int a, int count, int motion, int releaseMotion) {
-    fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlCaught(this, a, count, motion, releaseMotion));
+void CharaTask::fn_801595BC(atn::Matrix3x4* mtx, int count, int motion, int releaseMotion) {
+    fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlCaught(this, mtx, count, motion, releaseMotion));
 }
 
 void CharaTask::fn_801598B4(CharaTask* a, int b, int c) {
@@ -8100,8 +8100,8 @@ void CharaTask::fn_8015AC48(int motion) {
     fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlRelease(this, motion));
 }
 
-void CharaTask::fn_8015AF40(int a) {
-    fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlMatHold(this, a));
+void CharaTask::fn_8015AF40(atn::Matrix3x4* mtx) {
+    fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlMatHold(this, mtx));
 }
 
 void CharaTask::fn_8015B238() {
@@ -8116,18 +8116,18 @@ void CharaTask::fn_8015B808(const atn::Vector3& dir, int a) {
     fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlThrown(this, dir, a));
 }
 
-void CharaTask::fn_8015BAF0(int a, int b) {
-    chr::ControlThrownAway* control = new ((MemoryTag)0, "", "", 0) chr::ControlThrownAway(this, a, b);
+void CharaTask::fn_8015BAF0(atn::Matrix3x4* mtx, int frames) {
+    chr::ControlThrownAway* control = new ((MemoryTag)0, "", "", 0) chr::ControlThrownAway(this, mtx, frames);
     fn_80178208(control);
 }
 
-void CharaTask::fn_8015BDD8(int a, const atn::Vector3& dir) {
-    chr::ControlThrownAvoid* control = new ((MemoryTag)0, "", "", 0) chr::ControlThrownAvoid(this, a, dir);
+void CharaTask::fn_8015BDD8(atn::Matrix3x4* mtx, const atn::Vector3& dir) {
+    chr::ControlThrownAvoid* control = new ((MemoryTag)0, "", "", 0) chr::ControlThrownAvoid(this, mtx, dir);
     fn_80178208(control);
 }
 
-void CharaTask::fn_8015C0C0(int a, int b) {
-    chr::ControlThreadCatch* control = new ((MemoryTag)0, "", "", 0) chr::ControlThreadCatch(this, a, b);
+void CharaTask::fn_8015C0C0(CharaTask* spider, int main) {
+    chr::ControlThreadCatch* control = new ((MemoryTag)0, "", "", 0) chr::ControlThreadCatch(this, spider, main);
     fn_80178208(control);
 }
 
@@ -8166,11 +8166,11 @@ void CharaTask::fn_8015D5B0(const atn::Vector3& a, const atn::Vector3& b) {
     fn_80178208(control);
 }
 
-void CharaTask::fn_8015D8C0(const atn::Vector3& dir, int a, float f) {
+void CharaTask::fn_8015D8C0(const atn::Vector3& dir, CharaTask* attacker, float f) {
     if (m50 == 0xAAE77) {
         return;
     }
-    chr::ControlGuard* control = new ((MemoryTag)0, "", "", 0) chr::ControlGuard(this, f, dir, a);
+    chr::ControlGuard* control = new ((MemoryTag)0, "", "", 0) chr::ControlGuard(this, f, dir, attacker);
     fn_80178208(control);
 }
 
@@ -9172,8 +9172,8 @@ void CharaTask::fn_8016C1E0(CharaTask* other) {
     fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlThrustForCrab(this, other));
 }
 
-void CharaTask::fn_8016C4D8(int a, const atn::Vector3& v) {
-    fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlThrustForKraken(this, a, v));
+void CharaTask::fn_8016C4D8(Em302Kraken* kraken, const atn::Vector3& v) {
+    fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlThrustForKraken(this, kraken, v));
 }
 
 void CharaTask::fn_8016C7D8(CharaTask* holder) {
@@ -10128,12 +10128,12 @@ void CharaTask::fn_8017518C() {
 // codegen: name invented; inlined into fn_8017547C (the extra inline level gives the ptmf
 // temporaries of the second chain the stack slots of the target)
 static void StartDragged_unk(CharaTask* chara, CharaTask* dragger) {
-    chara->fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlDraggedStart(chara, (int)dragger));
+    chara->fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlDraggedStart(chara, dragger));
 }
 
 void CharaTask::fn_8017547C(CharaTask* other) {
     if (other != 0 && (other->mStatus.m0C & 0x20) == 0x20) {
-        fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlDraggingStart(this, (int)other));
+        fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlDraggingStart(this, other));
         StartDragged_unk(other, this);
     }
 }

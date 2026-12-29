@@ -591,7 +591,7 @@ static inline void CatchOne_unk(Em202ForestSpider* self, CharaTask* c, int idx, 
     self->m1538[idx].m28.m[1][3] = waist.y;
     self->m1538[idx].m28.m[2][3] = waist.z;
     self->m1538[idx].m04 = 1;
-    self->m1538[idx].m88->fn_8015C0C0((int)self, self->m1538[idx].m0C);
+    self->m1538[idx].m88->fn_8015C0C0(self, self->m1538[idx].m0C);
     atn::Vector3 pos = self->m1538[idx].m28.GetTrans_unk();
     fn_800C344C("SE_EM202_012", &pos, 0, -1, 1.0f);
     fn_80232B7C(0, 0);
@@ -1301,7 +1301,7 @@ void Em202ForestSpider::fn_80279280() {
                         t->m28.fn_801479E4(result.m10);
                         fn_800F7FA0()->fn_80239DAC(t, 100, 1);
                         t->m04 = 1;
-                        t->m88->fn_8015C0C0((int)this, t->m0C);
+                        t->m88->fn_8015C0C0(this, t->m0C);
                         fn_800C344C("SE_EM202_012", &t->m28.GetTrans_unk(), 0, -1, 1.0f);
                         fn_800F7FA8(fn_800F7FA0(), 0, 0);
                         fn_80276AE4(fn_800F7FA0(), &t->mA4, 0, t->m28.GetTrans_unk(), t->m10.ToRotation_unk(), -1, -1,

@@ -824,7 +824,7 @@ void Em204Mulue::fn_802A8BBC() {
                 found->mStatus.fn_8013322C(0x80);
                 found->fn_80166A54();
             }
-            found->fn_801595BC((int)&m1614, 20, -1, -1);
+            found->fn_801595BC(&m1614, 20, -1, -1);
             m1644 = found;
             m14B0 = found;
             SetState_unk(11);

@@ -10,12 +10,12 @@ namespace chr {
 // inferred: held by another character; mCount is decreased by button presses (0x801A2468)
 class ControlCaught : public ControlBase {
 public:
-    ControlCaught(Chara_unk* chara, int arg, int count, int motion, int releaseMotion); // 0x801A2290
+    ControlCaught(Chara_unk* chara, atn::Matrix3x4* mtx, int count, int motion, int releaseMotion); // 0x801A2290
     virtual int vf0C();                     // 0x801A2414
     virtual boost::function<void()> vf10() const; // 0x801A24E4
     virtual void vf1C();                    // 0x801A24E0
 
-    int m08;            // 0x08: also stored in Chara_unk::mF1C
+    atn::Matrix3x4* mMtx; // 0x08: inferred: matrix the character follows (CharaTask::mF1C)
     int mCount;         // 0x0C
     int mMotion;        // 0x10
     int mReleaseMotion; // 0x14

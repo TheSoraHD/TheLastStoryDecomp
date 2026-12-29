@@ -324,7 +324,7 @@ int HomingBullet::vf1C(CharaTask* chara, const atn::Vector3* pos) {
                 if (res == 1) {
                     float scale = lbl_8087F048->fn_8010B250(m68->m3C - chara->mStatus.mParamB.m34, 0);
                     atn::Vector3 push = dir * scale * 5.0f;
-                    chara->fn_8015D8C0(push, (int)m88, 0.1f);
+                    chara->fn_8015D8C0(push, m88, 0.1f);
                     fn_800C344C("SE_BTCOM_015", pos, 0, -1, 2.0f);
                 }
             }

@@ -38,8 +38,8 @@ Em303KrakenFootMp::Em303KrakenFootMp(atn::Task* parent, EnemyInfo_unk* info)
     m1510.LoadRequest("/effect/ef_bd006.efp");
 }
 
-void Em303KrakenFootMp::fn_802E5B30(int value) {
-    m14F0 = value;
+void Em303KrakenFootMp::fn_802E5B30(Em302KrakenMp* kraken) {
+    m14F0 = kraken;
 }
 
 // inferred: helpers of the state functions (names invented, as in game/Em303KrakenFoot.cpp)

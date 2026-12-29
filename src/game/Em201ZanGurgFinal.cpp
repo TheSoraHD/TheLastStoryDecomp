@@ -529,7 +529,7 @@ void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
                     fn_8026C4E8(msg->mAttacker);
                     m1504 = 0;
                 } else {
-                    fn_8015D8C0(dir, (int)msg->mAttacker, 0.1f);
+                    fn_8015D8C0(dir, msg->mAttacker, 0.1f);
                     SetM6B8_unk(dir * 0.9f);
                     fn_802657FC(this, 0);
                     fn_8026AF24();
@@ -1766,7 +1766,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                 if (r2 != 0) {
                     float scale = lbl_8087F048->fn_8010B250(Minus_unk(data->m3C, chara->mStatus.mParamB.m34), 0);
                     atn::Vector3 v = dir * scale * 4.0f;
-                    chara->fn_8015D8C0(v, (int)this, 0.1f);
+                    chara->fn_8015D8C0(v, this, 0.1f);
                     fn_800C344C("SE_BTCOM_015", &at, 0, -1, 2.0f);
                     // the shield falls next to the hit character (not fn_8026D0F8(1): it keeps its matrix and
                     // falls 20 units from the character, not 40 from the hand of the boss)

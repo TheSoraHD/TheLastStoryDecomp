@@ -11,14 +11,14 @@ namespace chr {
 // inferred: start of dragging another character (motion 0x218)
 class ControlDraggingStart : public ControlBase {
 public:
-    ControlDraggingStart(Chara_unk* chara, int target); // 0x801B2888
+    ControlDraggingStart(Chara_unk* chara, CharaTask* target); // 0x801B2888
     virtual int vf0C();
 };
 
 // inferred: start of being dragged (motion 0x21A); continues with ControlDragged
 class ControlDraggedStart : public ControlBase {
 public:
-    ControlDraggedStart(Chara_unk* chara, int target); // 0x801B2984
+    ControlDraggedStart(Chara_unk* chara, CharaTask* dragger); // 0x801B2984
     virtual int vf0C();
     virtual boost::function<void()> vf10() const;
 };
