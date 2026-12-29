@@ -251,7 +251,7 @@ inline void __destroy_entries_unk(__entry_unk* first, unsigned int n) {
 // codegen: the start index in an enum: the first entry in r20 (0x80542EF0) and the buffer in r15 (0x80542ECC)
 inline void __destroy_front_entries_unk(__entry_unk* data, unsigned int start, unsigned int n) {
     __entry_index_unk index = (__entry_index_unk)start;
-    __destroy_entries_unk(__entry_advance_unk(data, (unsigned int)index), n);
+    __destroy_entries_unk(__entry_advance_unk(data, index), n);
 }
 template <>
 inline void __vec_split_unk<__entry_unk>::__destroy_front_unk() {
