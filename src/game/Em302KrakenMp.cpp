@@ -1,5 +1,6 @@
 #include "db/CharaIdTable_unk.h"
 #include "atn/SoundRef.h"
+#include "atn/NumberFormat_unk.h"
 #include "MP/Manager2.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"

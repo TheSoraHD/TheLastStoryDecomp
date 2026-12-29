@@ -12,7 +12,6 @@
 #include <boost/lambda/lambda.hpp>
 #include "macros.h"
 #include "atn/RenderManager.h"
-#include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager

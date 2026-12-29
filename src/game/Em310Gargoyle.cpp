@@ -1,6 +1,5 @@
 #include "game/Em310Gargoyle.h"
 #include "atn/ReleaseAssert_unk.h"
-#include "atn/ReleaseAssert_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/Color.h"
 #include "game/GameScene.h"

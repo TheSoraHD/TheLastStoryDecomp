@@ -1,5 +1,6 @@
 #include "game/GameConfig_unk.h"
 #include "atn/Pad_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "atn/net/Manager.h"

@@ -1,5 +1,6 @@
 #include "db/CharaIdTable_unk.h"
 #include "atn/EffectManager.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/XsfCurveSet_unk.h"

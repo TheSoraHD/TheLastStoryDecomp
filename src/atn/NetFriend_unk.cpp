@@ -5,6 +5,7 @@
 
 #include "std/string.h"
 #include "atn/Font_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "std/string_members.h"
 #include "atn/net/Manager.h"
 #include "sdk/os.h"
@@ -332,7 +333,6 @@ int MpFriendList_unk::fn_8050F404() {
     return -1;
 }
 
-extern "C" std::basic_string<wchar_t> fn_8050F470(unsigned long long key);
 
 // inferred: friend key of the list as text
 std::basic_string<wchar_t> MpFriendList_unk::fn_8050F464() {

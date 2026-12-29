@@ -38,7 +38,6 @@
 #include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
 #include <string.h>
-#include "atn/Pad_unk.h"
 
 extern "C" int fn_800C310C(const char* name); // inferred: nonzero while the message group loads
 namespace atn {

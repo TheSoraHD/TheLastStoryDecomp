@@ -1,5 +1,6 @@
 #include "game/GameMessageList.h"
 #include "atn/SoundRef.h"
+#include "atn/NumberFormat_unk.h"
 #include "gmk/RandomMerchant.h"
 #include "game/GameTask.h"
 #include "game/GameScene.h"

@@ -1,5 +1,6 @@
 #include "game/GameConfig_unk.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "MP/Manager2.h"
 #include "atn/EffectManager.h"
 #include "macros.h"
@@ -21,7 +22,6 @@
 #include "game/MapTask.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "game/GameUI.h"
-#include "atn/Util_unk.h"
 #include "game/CharaListeners_unk.h"
 
 extern "C" int rand();

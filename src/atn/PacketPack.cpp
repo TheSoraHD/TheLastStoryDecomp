@@ -2,6 +2,7 @@
 // atn::net::PacketPack methods themselves are in atn/PPDATAU.cpp. One translation unit: a single
 // string pool and a single .sdata2 pool for the whole range.
 #include "atn/ReleaseAssert_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "std/vector.h"
 #include "sdk/mtx.h"
 #include "sdk/os.h"

@@ -1,5 +1,6 @@
 #include "game/EnemyManager.h"
 #include "atn/SoundRef.h"
+#include "atn/NumberFormat_unk.h"
 #include "db/CharaIdTable_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"

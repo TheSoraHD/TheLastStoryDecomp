@@ -4,6 +4,7 @@
 // "" for MP::Text::fn_80505DD0 (0x8075B034) and "begin"/"PVP"/... (0x8075B038) used from offset 0 by
 // fn_805061C8. Names of the table structs invented.
 #include "atn/Array_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/Font_unk.h"
 #include "atn/AudioDevice.h"
 #include "atn/Csv.h"

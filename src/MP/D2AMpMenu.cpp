@@ -3,6 +3,7 @@
 #include "MP/D2AMpMenu.h"
 #include "MP/Manager2.h"
 #include "atn/D2A_Common.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "MP/MpLevel_unk.h"

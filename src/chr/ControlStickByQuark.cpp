@@ -3,7 +3,6 @@
 // chr/ControlStickByQuark.h (their implicit destructors are emitted at the end of the file).
 #include "db/CharaIdTable_unk.h"
 #include "atn/ReleaseAssert_unk.h"
-#include "atn/ReleaseAssert_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"

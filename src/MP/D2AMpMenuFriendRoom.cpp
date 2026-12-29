@@ -1,5 +1,6 @@
 #include "MP/D2AMpMenu_unk.h"
 #include "atn/D2A_Task.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/D2A_Data.h"
 #include "MP/Manager2.h"
 #include "atn/net/Manager.h"

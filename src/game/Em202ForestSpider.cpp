@@ -1,5 +1,6 @@
 #include "math/VecAssign_unk.h"
 #include "atn/ReleaseAssert_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "db/CharaIdTable_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"

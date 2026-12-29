@@ -2,6 +2,7 @@
 // "/database/online/message_table_xx.u16". The tables of the online mode that follow it in the DOL
 // are in MP/MpRewardTable_unk.cpp.
 #include "atn/Array_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/Font_unk.h"
 #include "atn/AudioDevice.h"
 #include "atn/Csv.h"

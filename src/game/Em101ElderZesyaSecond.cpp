@@ -1,5 +1,6 @@
 #include "db/CharaIdTable_unk.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/EffectManager.h"
 #include "game/SkillEffectManager.h"
 #include "game/Em101ElderZesyaSecond.h"

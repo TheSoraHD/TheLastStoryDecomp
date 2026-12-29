@@ -1,5 +1,6 @@
 #include "game/GameUI.h"
 #include "atn/D2A_Data.h"
+#include "atn/NumberFormat_unk.h"
 #include "MP/Manager2.h"
 #include "atn/GraphicsDevice.h"
 #include "MP/D2AMpMenu_unk.h"

@@ -2,6 +2,7 @@
 // "psycho") and their restore controls; the out-of-line virtuals of ControlBase are at the end.
 #include "db/CharaIdTable_unk.h"
 #include "atn/RenderSetting_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "game/GameConfig_unk.h"
 #include "chr/ControlCdn.h"
 #include "chr/ControlDamage.h"

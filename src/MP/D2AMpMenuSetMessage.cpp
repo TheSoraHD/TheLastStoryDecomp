@@ -2,6 +2,7 @@
 // first functions are reconstructed so far.
 #include "db/CharaIdTable_unk.h"
 #include "atn/SoundRef.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "game/GameConfig_unk.h"
