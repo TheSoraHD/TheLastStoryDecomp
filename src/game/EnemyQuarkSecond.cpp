@@ -831,25 +831,6 @@ inline void EnemyQuarkSecond::Fall_unk() {
     }
 }
 
-// inferred: plays `efp` on the model with the default color (inlined: its locals are laid out in
-// declaration order, as PlayEffectB_unk of game/Em301LShade.cpp); name invented
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model, float scale) {
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, scale);
-}
-
 // inferred: starts a jump to `t` (inlined in the jump attacks; the target by value, the rotation with
 // ToRotationZ_unk, the direction flattened on the member); name invented
 inline void EnemyQuarkSecond::SetJump_unk(atn::Vector3 t) {
@@ -1715,7 +1696,7 @@ void EnemyQuarkSecond::fn_80341BEC() {
             m14B4++;
             m14BC = 1;
             fn_80232B7C(&m1610, 0);
-            PlayEffect_unk(&m1610, &mMotion, 4.0f);
+            PlayEffectB_unk(&m1610, &mMotion, 4.0f);
             fn_800C344C("SE_SP007_001", &mPos, 0, -1, 1.0f);
         }
     } else {
@@ -1802,25 +1783,6 @@ void EnemyQuarkSecond::fn_80342BC8() {
     SetJump_unk(target);
 }
 
-// inferred: same as PlayEffect_unk with the locals declared pos, rot, color (as PlayEffect_unk of
-// game/Em301LShade.cpp); name invented
-inline void PlayEffectA_unk(atn::EfpFile* efp, atn::Model* model, float scale) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, scale);
-}
-
 void EnemyQuarkSecond::fn_80342FB4() {
     ResetState_unk();
     fn_8016E970(3);
@@ -1829,7 +1791,7 @@ void EnemyQuarkSecond::fn_80342FB4() {
     PlayMotion_unk(0x15C, 0, 1.0f);
     m16C8 = 0;
     fn_80232B7C(this, 0x3F0);
-    PlayEffectA_unk(&m15A4, &mMotion, 1.0f);
+    PlayEffect_unk(&m15A4, &mMotion);
 }
 
 // inferred: action 2: jumps at the target with the effect "ef_bs079b.efp" (state 10)
@@ -1842,7 +1804,7 @@ void EnemyQuarkSecond::fn_8034315C() {
     atn::Vector3 target = m14B0->mPos;
     SetJump_unk(target);
     fn_80232B7C(this, 0x3F1);
-    PlayEffectA_unk(&m1698, &mMotion, 1.0f);
+    PlayEffect_unk(&m1698, &mMotion);
 }
 
 // inferred: action 3: jumps to the farther of the places 3 and 4 (state 15, as fn_80342674)

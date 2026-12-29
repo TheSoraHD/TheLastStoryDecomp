@@ -26,7 +26,7 @@ static inline void PlayEffect_unk(atn::EffectManager* effects, atn::EfpFile* efp
 }
 
 // codegen: on the effect manager of the game; the instance is read after the colour is set, not before
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model, float scale = 1.0f) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -40,11 +40,11 @@ static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, scale);
 }
 
 // codegen: the same with the colour declared first (order of the three locals in the stack)
-static inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model, float scale = 1.0f) {
     Color4f_unk color;
     atn::Vector3 rot;
     atn::Vector3 pos;
@@ -58,7 +58,7 @@ static inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, scale);
 }
 
 // inferred: at a place of the world, white

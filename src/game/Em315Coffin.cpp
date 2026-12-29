@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "game/PlayEffect_unk.h"
 #include "game/Em315Coffin.h"
 #include "atn/ColliManager_unk.h"
 #include "game/BattleTask.h"
@@ -617,23 +618,6 @@ void Em315Coffin::fn_80315654() {
     mColli.m20 = 0x80;
 }
 
-// inferred: plays `efp` on `model` with default placement (name invented)
-inline void CoffinEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    fn_800F7FA0()->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 inline void CoffinMulRot_unk(atn::Matrix3x4* m, const atn::Vector3& rot) {
     atn::Matrix3x4 t;
@@ -667,8 +651,8 @@ void Em315Coffin::fn_80315964() {
         dir.Normalize_unk();
     }
     fn_80232B7C(this, 0);
-    CoffinEffect_unk(&m1564, &mMotion);
-    CoffinEffect_unk(&m157C, &mC58.mC4->mMotion);
+    PlayEffect_unk(fn_800F7FA0(), &m1564, &mMotion);
+    PlayEffect_unk(fn_800F7FA0(), &m157C, &mC58.mC4->mMotion);
     m1588 = TransMtx_unk(from);
     atn::Vector3 rot = dir.ToRotation_unk();
     CoffinMulRot_unk(&m1588, rot);
