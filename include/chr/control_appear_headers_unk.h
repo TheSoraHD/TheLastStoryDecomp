@@ -76,8 +76,6 @@
 #include "gmk/CharaPathMove.h"
 #include "gmk/RandomItem.h"
 #include "game/EnemyJill.h"
-#include "gmk/Leaf.h"
-#include "game/MarketTask.h"
-#include "chr/ControlDropDown.h"
+#include "MP/Popup.h"
 
 #endif
