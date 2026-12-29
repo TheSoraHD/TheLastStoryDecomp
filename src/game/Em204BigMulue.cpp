@@ -1161,15 +1161,6 @@ void Em204BigMulue::fn_802B1B08(int on) {
     }
 }
 
-// inferred: shot of a sting (BulletShot_unk with defaults, as MulueShot_unk of game/Em204Mulue.cpp)
-struct BigMulueShot_unk : public BulletShot_unk {
-    BigMulueShot_unk() {
-        m10 = 0;
-        m14 = 0.0f;
-        m18 = 1.0f;
-    }
-};
-
 // codegen: shot at `to` from the hips (name invented)
 // The two addresses of the shot go through locals of an enum type: the compiler propagates pointers, structs of one field
 // and references, and then `&dir` and `&(to - hips)` have 30 neighbours instead of 28 and leave r26/r27 (0x802B1D24)
@@ -1182,7 +1173,7 @@ static inline void BigMulueFire_unk(Em204BigMulue* self, const atn::Vector3& to)
     if (bullet != 0) {
         atn::Vector3 hips = GetNodePos_unk(self->GetModel_unk()->GetNodeMtx_unk("hips"));
         atn::Vector3 dir = (to - hips).GetNormalize();
-        BigMulueShot_unk shot;
+        StingShot_unk shot;
         BigMulueWord_unk effect = (BigMulueWord_unk)(int)&self->m1A6C;
         shot.m00 = 2.0f;
         shot.m04 = (atn::EffFile*)effect;

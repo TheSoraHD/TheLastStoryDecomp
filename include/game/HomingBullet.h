@@ -17,6 +17,21 @@ struct HomingParam_unk {
     int mCount;         // 0x20
 };
 
+// inferred: homing parameters with their defaults (name invented)
+struct HomingDefaults_unk : public HomingParam_unk {
+    HomingDefaults_unk() {
+        mTarget = 0;
+        mAccel = 0.0f;
+        m08 = -1.0f;
+        mMaxSpeed = 10.0f;
+        mTurn = 0.09424778f;
+        mTime = 300.0f;
+        mDelay = 5.0f;
+        mNode = 0;
+        mCount = -1;
+    }
+};
+
 // inferred: from RTTI "HomingBullet" (vtable at 0x8078F2B8, base Bullet)
 class HomingBullet : public Bullet {
 public:

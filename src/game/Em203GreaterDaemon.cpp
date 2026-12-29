@@ -131,21 +131,6 @@ extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mod
 struct HomingParam_unk;
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-// inferred: homing parameters with their defaults (the constants are pooled before the values set by
-// the callers); name invented
-struct DaemonHoming_unk : public HomingParam_unk {
-    DaemonHoming_unk() {
-        mTarget = 0;
-        mAccel = 0.0f;
-        m08 = -1.0f;
-        mMaxSpeed = 10.0f;
-        mTurn = 0.09424778f;
-        mTime = 300.0f;
-        mDelay = 5.0f;
-        mNode = 0;
-        mCount = -1;
-    }
-};
 extern "C" void PSMTXIdentity(Mtx m);
 
 Em203GreaterDaemon::Em203GreaterDaemon(atn::Task* parent, EnemyInfo_unk* info)
@@ -1238,7 +1223,7 @@ void Em203GreaterDaemon::fn_8028D5C8() {
             atn::Vector3 spine = ((atn::Matrix3x4*)GetModel_unk()->GetNodeMtx_unk("spine"))->GetTrans_unk();
             atn::Vector3 dir = spine - head;
             RotateZ_unk(dir, 0.7853982f);
-            DaemonHoming_unk param;
+            HomingDefaults_unk param;
             param.mTarget = this;
             param.mDelay = 5.0f;
             param.mAccel = 0.3f;
@@ -1781,7 +1766,7 @@ void Em203GreaterDaemon::fn_8029101C(PlayerTask* target, float angle) {
     atn::Vector3 dir(2.0f, 0.0f, 2.0f);
     TurnMtx_unk(dir, RotZ_unk(angle));
     TurnMtx_unk(dir, fn_800109E0(mRot));
-    DaemonHoming_unk param;
+    HomingDefaults_unk param;
     param.mTarget = target;
     param.mDelay = 10.0f;
     param.mAccel = 0.6f;

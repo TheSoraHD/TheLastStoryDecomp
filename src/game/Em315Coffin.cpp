@@ -13,6 +13,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/MatColor_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int atoi(const char* s);
@@ -37,21 +38,6 @@ extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int a, int b, int c, float scale);
 ColliManager_unk* fn_801404F8();
-
-// inferred: color as four floats (as ColorF_unk in game/Em305VampireMp.cpp)
-struct ColorF_unk {
-    ColorF_unk() {}
-    ColorF_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
-    GXColor ToGX() const {
-        GXColor c;
-        c.r = (unsigned char)(255.0f * r);
-        c.g = (unsigned char)(255.0f * g);
-        c.b = (unsigned char)(255.0f * b);
-        c.a = (unsigned char)(255.0f * a);
-        return c;
-    }
-    float r, g, b, a;
-};
 
 // inferred: statics of the file (.sdata 0x8087DC40/0x8087DC44)
 // codegen: the original keeps the zero in .sdata, which MWCC only does with explicit_zero_data (approved
@@ -147,7 +133,7 @@ void Em315Coffin::fn_80313AAC(const char* text, int length) {
             if (m1634 != 0) {
                 m1658 = mMotion.fn_80092954("em315_02");
                 if (m1658 != 0) {
-                    ColorF_unk c(m1658->mColor);
+                    MatColor_unk c(m1658->mColor);
                     c.a = 0.0f;
                     m1658->mColor = c.ToGX();
                 }
@@ -305,7 +291,7 @@ void Em315Coffin::vf104() {
     if (m1638.IsActive_unk()) {
         m1638.Update_unk();
         if (m1658 != 0) {
-            ColorF_unk c(m1658->mColor);
+            MatColor_unk c(m1658->mColor);
             c.a = m1638.mValue;
             m1658->mColor = c.ToGX();
         }

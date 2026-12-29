@@ -954,21 +954,6 @@ void Em201ZanGurgFinal::fn_802684C0() {
     }
 }
 
-// inferred: homing parameters with their defaults (as ZesyaHoming_unk of game/Em101LittleZesya.cpp)
-struct ZanHoming_unk : public HomingParam_unk {
-    ZanHoming_unk() {
-        mTarget = 0;
-        mAccel = 0.0f;
-        m08 = -1.0f;
-        mMaxSpeed = 10.0f;
-        mTurn = 0.09424778f;
-        mTime = 300.0f;
-        mDelay = 5.0f;
-        mNode = 0;
-        mCount = -1;
-    }
-};
-
 // inferred: fires bullet `skill` (name invented)
 inline void Shoot_unk(CharaTask* owner, int skill, const atn::Vector3* pos, const atn::Vector3* dir, HomingParam_unk* param) {
     BattleTask* mgr = lbl_8087F048;
@@ -991,7 +976,7 @@ void Em201ZanGurgFinal::fn_8026860C() {
         atn::Vector3 pos1 = GetNodePos_unk(mMotion.GetNodeMtx_unk("ef_locater01"));
         atn::Vector3 pos2 = GetNodePos_unk(mMotion.GetNodeMtx_unk("ef_locater02"));
         if (m14C0 == 1) {
-            ZanHoming_unk param;
+            HomingDefaults_unk param;
             param.mTarget = m14B8;
             param.mTurn = 0.94247788f;
             param.mNode = fn_800DC6B4("hips");

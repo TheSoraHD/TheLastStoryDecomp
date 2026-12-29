@@ -1055,21 +1055,6 @@ void EnemyQuarkSecond::fn_8033D750() {
     }
 }
 
-// codegen: homing parameters with their defaults (as ZanHoming_unk of game/Em201ZanGurgFinal.cpp, but the
-// pool of this unit has no default turn: the caller always sets it)
-struct QuarkHoming_unk : public HomingParam_unk {
-    QuarkHoming_unk() {
-        mTarget = 0;
-        mAccel = 0.0f;
-        m08 = -1.0f;
-        mMaxSpeed = 10.0f;
-        mTime = 300.0f;
-        mDelay = 5.0f;
-        mNode = 0;
-        mCount = -1;
-    }
-};
-
 // inferred: party member that can be targeted (as IsTarget2_unk of game/Em201ZanGurgFinal.cpp)
 inline bool IsBurstTarget_unk(CharaTask* c) {
     bool free;

@@ -35,6 +35,7 @@
 #include "game/VecHelpers_unk.h"
 #include "game/ListClear_unk.h"
 #include "game/PlayerList_unk.h"
+#include "game/MatColor_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: camera settings block of the field (as CameraParam_unk of chr/ControlBreakOpen.cpp)
@@ -92,43 +93,6 @@ inline void std::__vec_split_unk<EnemyTask*>::__push_front_unk(EnemyTask** first
 
 
 extern "C" int rand();
-
-// inferred: float color converted from/to GXColor (as in game/GimmickCommon.cpp); names invented
-struct ShadeColor_unk {
-    ShadeColor_unk() {}
-    ShadeColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    // inferred: half color of the second material (the products come out as c.a * s ... c.r * s)
-    ShadeColor_unk operator*(float s) const { return ShadeColor_unk(r * s, g * s, b * s, a * s); }
-    float r, g, b, a;
-};
-inline void ToColorF_unk(ShadeColor_unk* c, GXColor gx) {
-    c->r = gx.r / 255.0f;
-    c->g = gx.g / 255.0f;
-    c->b = gx.b / 255.0f;
-    c->a = gx.a / 255.0f;
-}
-// inferred: the same conversion returning the color: the second material of each pair (outer) is read
-// into the color of the first through a temporary (its stores stay in the original)
-inline ShadeColor_unk ToColorV_unk(GXColor gx) {
-    ShadeColor_unk c;
-    c.r = gx.r / 255.0f;
-    c.g = gx.g / 255.0f;
-    c.b = gx.b / 255.0f;
-    c.a = gx.a / 255.0f;
-    return c;
-}
-// inferred: second color of the material (0x1C)
-inline GXColor& MaterialColor2_unk(Material_unk* m) {
-    return m->m1C;
-}
-inline GXColor ToGX_unk(const ShadeColor_unk& c) {
-    GXColor gx;
-    gx.r = (unsigned char)(255.0f * c.r);
-    gx.g = (unsigned char)(255.0f * c.g);
-    gx.b = (unsigned char)(255.0f * c.b);
-    gx.a = (unsigned char)(255.0f * c.a);
-    return gx;
-}
 
 // inferred: names invented
 inline float MIN_unk(float a, float b) {
@@ -474,45 +438,42 @@ void Em301LShade::vf10() {
             m1508 = 1;
         }
     {
-        ShadeColor_unk c;
-        ToColorF_unk(&c, mMotion.fn_80092954("em301_inner")->mColor);
+        MatColor_unk c(mMotion.fn_80092954("em301_inner")->mColor);
         c.r = m15E4 == 0 ? MIN_unk(1.0f, 0.02f + c.r) : MIN_unk(0.05f, 0.005f + c.r);
         c.g = m15E4 == 0 ? MIN_unk(0.5f, 0.01f + c.g) : MIN_unk(0.2f, 0.01f + c.g);
-        mMotion.fn_80092954("em301_inner")->mColor = ToGX_unk(c);
-        MaterialColor2_unk(mMotion.fn_80092954("em301_inner")) = ToGX_unk(c * 0.5f);
-        c = ToColorV_unk(mMotion.fn_80092954("em301_outer")->mColor);
+        mMotion.fn_80092954("em301_inner")->mColor = c.ToGX();
+        mMotion.fn_80092954("em301_inner")->m1C = (c * 0.5f).ToGX();
+        c = MatColor_unk(mMotion.fn_80092954("em301_outer")->mColor);
         c.r = m15E4 == 0 ? MIN_unk(1.0f, 0.02f + c.r) : MIN_unk(0.05f, 0.005f + c.r);
         c.g = m15E4 == 0 ? MIN_unk(0.5f, 0.01f + c.g) : MIN_unk(0.2f, 0.01f + c.g);
-        mMotion.fn_80092954("em301_outer")->mColor = ToGX_unk(c);
-        MaterialColor2_unk(mMotion.fn_80092954("em301_outer")) = ToGX_unk(c * 0.5f);
+        mMotion.fn_80092954("em301_outer")->mColor = c.ToGX();
+        mMotion.fn_80092954("em301_outer")->m1C = (c * 0.5f).ToGX();
     }
     } else if (m58C == 2) {
     {
-        ShadeColor_unk c;
-        ToColorF_unk(&c, mMotion.fn_80092954("em301_inner")->mColor);
+        MatColor_unk c(mMotion.fn_80092954("em301_inner")->mColor);
         c.r = m15B8 == 0 ? MIN_unk(1.0f, 0.02f + c.r) : MIN_unk(0.05f, 0.005f + c.r);
         c.g = m15B8 == 0 ? MIN_unk(0.5f, 0.01f + c.g) : MIN_unk(0.2f, 0.01f + c.g);
-        mMotion.fn_80092954("em301_inner")->mColor = ToGX_unk(c);
-        MaterialColor2_unk(mMotion.fn_80092954("em301_inner")) = ToGX_unk(c * 0.5f);
-        c = ToColorV_unk(mMotion.fn_80092954("em301_outer")->mColor);
+        mMotion.fn_80092954("em301_inner")->mColor = c.ToGX();
+        mMotion.fn_80092954("em301_inner")->m1C = (c * 0.5f).ToGX();
+        c = MatColor_unk(mMotion.fn_80092954("em301_outer")->mColor);
         c.r = m15B8 == 0 ? MIN_unk(1.0f, 0.02f + c.r) : MIN_unk(0.05f, 0.005f + c.r);
         c.g = m15B8 == 0 ? MIN_unk(0.5f, 0.01f + c.g) : MIN_unk(0.2f, 0.01f + c.g);
-        mMotion.fn_80092954("em301_outer")->mColor = ToGX_unk(c);
-        MaterialColor2_unk(mMotion.fn_80092954("em301_outer")) = ToGX_unk(c * 0.5f);
+        mMotion.fn_80092954("em301_outer")->mColor = c.ToGX();
+        mMotion.fn_80092954("em301_outer")->m1C = (c * 0.5f).ToGX();
     }
     } else {
     {
-        ShadeColor_unk c;
-        ToColorF_unk(&c, mMotion.fn_80092954("em301_inner")->mColor);
+        MatColor_unk c(mMotion.fn_80092954("em301_inner")->mColor);
         c.r = m15E4 == 0 ? MAX_unk(0.0f, c.r - 0.02f) : MAX_unk(0.0f, c.r - 0.005f);
         c.g = m15E4 == 0 ? MAX_unk(0.0f, c.g - 0.01f) : MAX_unk(0.0f, c.g - 0.01f);
-        mMotion.fn_80092954("em301_inner")->mColor = ToGX_unk(c);
-        MaterialColor2_unk(mMotion.fn_80092954("em301_inner")) = ToGX_unk(c * 0.5f);
-        c = ToColorV_unk(mMotion.fn_80092954("em301_outer")->mColor);
+        mMotion.fn_80092954("em301_inner")->mColor = c.ToGX();
+        mMotion.fn_80092954("em301_inner")->m1C = (c * 0.5f).ToGX();
+        c = MatColor_unk(mMotion.fn_80092954("em301_outer")->mColor);
         c.r = m15E4 == 0 ? MAX_unk(0.0f, c.r - 0.02f) : MAX_unk(0.0f, c.r - 0.005f);
         c.g = m15E4 == 0 ? MAX_unk(0.0f, c.g - 0.01f) : MAX_unk(0.0f, c.g - 0.01f);
-        mMotion.fn_80092954("em301_outer")->mColor = ToGX_unk(c);
-        MaterialColor2_unk(mMotion.fn_80092954("em301_outer")) = ToGX_unk(c * 0.5f);
+        mMotion.fn_80092954("em301_outer")->mColor = c.ToGX();
+        mMotion.fn_80092954("em301_outer")->m1C = (c * 0.5f).ToGX();
     }
         if (m58C != 6 && m58C != 7 && m58C != 9) {
             if (++m14F4 >= m14F8) {

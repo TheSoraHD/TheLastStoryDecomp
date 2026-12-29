@@ -23,6 +23,7 @@
 #include "game/PlayerManager.h"
 #include "game/VecHelpers_unk.h"
 #include "game/BeastHelpers_unk.h"
+#include "game/MatColor_unk.h"
 
 // inferred: event flags counted by fn_8031FE4C (lbl_80749898) and route places of the retreat
 // (lbl_807498A4)
@@ -146,11 +147,6 @@ void Em401_01_WhiteLeoPard::vf10() {
     }
 }
 
-// inferred: color as four floats (as in game/Em315Coffin.cpp)
-struct LeoColor_unk {
-    LeoColor_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
-    float r, g, b, a;
-};
 extern "C" double sin(double x);
 
 // inferred: pulses the alpha of the "em405_efc" material every 120 frames; draws the view fan in debug
@@ -159,10 +155,10 @@ void Em401_01_WhiteLeoPard::vf14() {
     m155C = (m155C + 1) % 120;
     float t = (float)m155C / 120.0f;
     Material_unk* material = mMotion.fn_80094B6C("em405_efc");
-    LeoColor_unk diffuse(material->mColor);
+    MatColor_unk diffuse(material->mColor);
     float s = (float)sin(6.2831855f * t);
     diffuse.a = 0.5f * (1.0f + s);
-    mMotion.fn_80094958("em405_efc", &diffuse, &LeoColor_unk(material->m20), &LeoColor_unk(material->m1C));
+    mMotion.fn_80094958("em405_efc", &diffuse, &MatColor_unk(material->m20), &MatColor_unk(material->m1C));
     if (lbl_8087F0A8->mDrawCharaColli != 0) {
         lbl_8087EEB0->fn_80063484(20, mPos.x, 3.0f + mPos.y, mPos.z, mRot.y, 0.0f, 12.0f, 1.5707964f, 0xFFFF0000);
     }

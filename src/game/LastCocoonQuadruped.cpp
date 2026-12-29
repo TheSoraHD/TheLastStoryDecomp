@@ -33,6 +33,7 @@
 #include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/BeastHelpers_unk.h"
+#include "game/HomingBullet.h"
 
 // inferred: nodes of the hit spheres (vf50, vf54)
 static const char* const sSphereNodes_unk[3] = {"head", "waist", "spine"};
@@ -1173,36 +1174,6 @@ void LastCocoonQuadruped::fn_804655AC() {
     }
 }
 
-// inferred: homing parameters with their defaults (as ZanHoming_unk in game/Em201ZanGurgFinal.cpp); name
-// invented
-struct QuadHoming_unk : public HomingParam_unk {
-    QuadHoming_unk() {
-        mTarget = 0;
-        mAccel = 0.0f;
-        m08 = -1.0f;
-        mMaxSpeed = 10.0f;
-        mTurn = 0.09424778f;
-        mTime = 300.0f;
-        mDelay = 5.0f;
-        mNode = 0;
-        mCount = -1;
-    }
-};
-
-// inferred: copy of the shot parameters of a bullet built in place (Bullet::GetShot_unk makes one more
-// copy); name invented
-struct QuadShot_unk {
-    QuadShot_unk(const Bullet& b)
-        : m00(b.m5C), m04(b.m60), m08(b.m64), m0C(b.m68), m10(b.m6C), m14(b.m70), m18(b.m74) {}
-    float m00;
-    atn::EffFile* m04;
-    atn::EfpFile* m08;
-    HitInfo_unk* m0C;
-    int m10;
-    float m14;
-    float m18;
-};
-
 // inferred: helpers of fn_80465B88 (names invented; the blocks are inline in the original: their locals are under
 // those of the function)
 static inline atn::Vector3 JumpOffStep_unk(const atn::Vector3& v) {
@@ -1262,7 +1233,7 @@ void LastCocoonQuadruped::fn_80465B88() {
             float dist = dir.Length_unk();
             dir.Normalize_unk();
             HitInfo_unk* data = fn_80219E6C(0x5BA);
-            QuadHoming_unk param;
+            HomingDefaults_unk param;
             param.mTarget = m14B8;
             param.mTurn = 0.12566371f;
             param.mDelay = 0.0f;
@@ -1293,7 +1264,7 @@ void LastCocoonQuadruped::fn_80465B88() {
     }
     for (int i = 0; i < 32; i++) {
         HomingBullet* b = &lbl_8087F048->mHomings[i];
-        if (b->HasFlag_unk(0x10000) && QuadShot_unk(*b).m0C != 0 && QuadShot_unk(*b).m0C->mId == 0x5BA &&
+        if (b->HasFlag_unk(0x10000) && b->GetShot_unk().m0C != 0 && b->GetShot_unk().m0C->mId == 0x5BA &&
             b->m88 != this) {
             b->m04 |= 0x800;
         }

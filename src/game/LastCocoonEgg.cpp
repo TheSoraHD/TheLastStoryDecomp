@@ -27,6 +27,7 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
+#include "game/MatColor_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: sets flags of the parameters (weak copy of other files, as in game/Em201ZanGurgFinal.cpp)
@@ -521,21 +522,11 @@ void LastCocoonEgg::fn_80454F08() {
     mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
 }
 
-// inferred: color as four floats (as LeoColor_unk in game/Em401_01_WhiteLeoPard.cpp); name invented
-struct EggColor_unk {
-    EggColor_unk() {}
-    EggColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    EggColor_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
-    EggColor_unk operator-(const EggColor_unk& o) const { return EggColor_unk(r - o.r, g - o.g, b - o.b, a - o.a); }
-    EggColor_unk operator+(const EggColor_unk& o) const { return EggColor_unk(r + o.r, g + o.g, b + o.b, a + o.a); }
-    EggColor_unk operator*(float s) const { return EggColor_unk(r * s, g * s, b * s, a * s); }
-    float r, g, b, a;
-};
-inline EggColor_unk operator*(const atn::Vector4_unk& v, float s) {
-    return EggColor_unk(v.x * s, v.y * s, v.z * s, v.w * s);
+inline MatColor_unk operator*(const atn::Vector4_unk& v, float s) {
+    return MatColor_unk(v.x * s, v.y * s, v.z * s, v.w * s);
 }
 // inferred: name invented
-inline EggColor_unk EggLerp_unk(const EggColor_unk& a, const EggColor_unk& b, float t) {
+inline MatColor_unk EggLerp_unk(const MatColor_unk& a, const MatColor_unk& b, float t) {
     return (b - a) * t + a;
 }
 
@@ -546,11 +537,11 @@ static atn::Vector4_unk sGlowColor_unk(0.8f, 0.8f, 0.8f, 1.0f);
 void LastCocoonEgg::fn_8045531C() {
     Material_unk* material = mMotion.fn_80094B6C("light");
     if (material != 0) {
-        EggColor_unk color(0.0f, 0.0f, 0.0f, 1.0f);
+        MatColor_unk color(0.0f, 0.0f, 0.0f, 1.0f);
         if (m14E0 != 0) {
             if (m58C == 8) {
-                EggColor_unk base(material->mColor);
-                color = EggLerp_unk(base, EggColor_unk(1.0f, 1.0f, 1.0f, 1.0f), 0.1f);
+                MatColor_unk base(material->mColor);
+                color = EggLerp_unk(base, MatColor_unk(1.0f, 1.0f, 1.0f, 1.0f), 0.1f);
             } else {
                 m14D8 += m14DC;
                 if (m14D8 > 120.0f) {
@@ -561,7 +552,7 @@ void LastCocoonEgg::fn_8045531C() {
             }
             color.a = 1.0f;
         }
-        mMotion.fn_80094958("light", &color, &EggColor_unk(material->m20), &EggColor_unk(material->m1C));
+        mMotion.fn_80094958("light", &color, &MatColor_unk(material->m20), &MatColor_unk(material->m1C));
     }
 }
 

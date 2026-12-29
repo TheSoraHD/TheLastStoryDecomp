@@ -26,6 +26,7 @@
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/MatColor_unk.h"
 
 extern "C" int atoi(const char* s);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
@@ -43,12 +44,6 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
 }
-// inferred: color as four floats (as ColorF_unk in game/Em315Coffin.cpp)
-struct ColorF_unk {
-    ColorF_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    ColorF_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
-    float r, g, b, a;
-};
 
 // codegen: the zero members are in the initializer list (declaration order: the stores of m16E8 by
 // its ResHandle constructor fall between m16E4 and m16EC, and the li of the per-phase defaults are scheduled
@@ -535,8 +530,8 @@ void Em003LesserDaemon::fn_8024BE94() {
     }
     for (unsigned int i = 0; i < 6; i++) {
         Material_unk* mat = mMotion.fn_80094B6C(sMaterials[i]);
-        ColorF_unk color(m1648, m1648, m1648, 1.0f);
-        mMotion.fn_80094958(sMaterials[i], &color, &ColorF_unk(mat->m20), &ColorF_unk(mat->m1C));
+        MatColor_unk color(m1648, m1648, m1648, 1.0f);
+        mMotion.fn_80094958(sMaterials[i], &color, &MatColor_unk(mat->m20), &MatColor_unk(mat->m1C));
     }
     float light;
     if (m58C == 2) {
@@ -559,8 +554,8 @@ void Em003LesserDaemon::fn_8024BE94() {
     {
         const char* name = sLight;
         Material_unk* mat = mMotion.fn_80094B6C(name);
-        ColorF_unk color(light, light, light, 1.0f);
-        mMotion.fn_80094958(name, &color, &ColorF_unk(mat->m20), &ColorF_unk(mat->m1C));
+        MatColor_unk color(light, light, light, 1.0f);
+        mMotion.fn_80094958(name, &color, &MatColor_unk(mat->m20), &MatColor_unk(mat->m1C));
     }
     if (m58C == 1 || m58C == 12) {
         m16C8 += 0.02f;
@@ -571,8 +566,8 @@ void Em003LesserDaemon::fn_8024BE94() {
     {
         const char* name = sWepLight;
         Material_unk* mat = mMotion.fn_80094B6C(name);
-        ColorF_unk color(m16C8, m16C8, m16C8, 1.0f);
-        mMotion.fn_80094958(name, &color, &ColorF_unk(mat->m20), &ColorF_unk(mat->m1C));
+        MatColor_unk color(m16C8, m16C8, m16C8, 1.0f);
+        mMotion.fn_80094958(name, &color, &MatColor_unk(mat->m20), &MatColor_unk(mat->m1C));
     }
 }
 

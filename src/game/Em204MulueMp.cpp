@@ -30,14 +30,6 @@ extern "C" int rand();
 extern "C" double sqrt(double x);
 #include "math/Color4f_unk.h"
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
-// inferred: shot of a sting (BulletShot_unk with defaults; name invented)
-struct MulueMpShot_unk : public BulletShot_unk {
-    MulueMpShot_unk() {
-        m10 = 0;
-        m14 = 0.0f;
-        m18 = 1.0f;
-    }
-};
 
 // codegen: helpers of game/Em204Mulue.cpp (angle wrap to [-180, 180] and radians to degrees), called
 // out of line from fn_802B6F80
@@ -793,7 +785,7 @@ void Em204MulueMp::fn_802B55B0(int aimed, int arg) {
                 if (bullet == 0) {
                     return;
                 }
-                MulueMpShot_unk shot;
+                StingShot_unk shot;
                 shot.m00 = 2.0f;
                 shot.m04 = &m1524;
                 shot.m08 = 0;
