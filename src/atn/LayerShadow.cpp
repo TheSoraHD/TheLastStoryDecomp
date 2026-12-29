@@ -90,7 +90,7 @@ inline void DepthMtx_unk(atn::Matrix3x4* m, float n, float range, float scale) {
 inline void PlanesDepthMtx_unk(atn::Matrix3x4* m, const float& n, float f, float scale) {
     DepthMtx_unk(m, n, f - n, scale);
 }
-inline void LightDepthMtx_unk(atn::Matrix3x4* m, const float& n, float f, const float& scale) {
+inline void LightDepthMtx_unk(atn::Matrix3x4* m, float n, float f, const float& scale) {
     PlanesDepthMtx_unk(m, n, f, scale);
 }
 

@@ -98,7 +98,7 @@ int EffectManager::fn_80239D58(const void* owner, int group) {
 static inline EffectEntry_unk* DataOf_unk(EffectEntry_unk* const& data) {
     return data;
 }
-static inline unsigned int SizeOf_unk(const unsigned int& size) {
+static inline unsigned int SizeOf_unk(unsigned int size) {
     return size;
 }
 
