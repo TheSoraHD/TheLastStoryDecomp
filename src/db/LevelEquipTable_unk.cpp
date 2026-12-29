@@ -2,14 +2,7 @@
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 
-extern "C" unsigned long strlen(const char* s);
 extern "C" int atoi(const char* s);
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
 
 // inferred: one row of /boot/level_equip_table.csv (0x24 bytes, no constructor). The ids are
 // written with a two letter prefix that is skipped.

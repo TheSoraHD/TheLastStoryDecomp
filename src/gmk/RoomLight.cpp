@@ -5,14 +5,10 @@
 #include "game/MapManager.h"
 #include "atn/RenderManager.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
-namespace atn {
-struct Camera;
-}
 typedef atn::Camera Camera_unk;
 
 // inferred: sets the light of a map part (callback of fn_80491528)

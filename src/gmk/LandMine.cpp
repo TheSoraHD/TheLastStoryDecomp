@@ -7,22 +7,17 @@
 #include "game/CharaManager.h"
 #include "game/BattleTask.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "game/PlayerTask.h"
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: bullets
-class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
 
 namespace gmk {
 

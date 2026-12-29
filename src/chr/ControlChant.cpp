@@ -32,7 +32,6 @@ namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610;
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: RGBA colour of the effects
 typedef EffectColor_unk Color4f_unk;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -55,18 +54,12 @@ extern "C" void fn_8003F030(DamageResult_unk* result, HitInfo_unk* data, CharaTa
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" unsigned long strlen(const char* s);
 extern "C" int rand();
 extern "C" GameTask* lbl_8087F430;
 // inferred: tactics manager (TacView, as in game/CharaTask.cpp)
 // inferred: party manager (as in game/CharaTask.cpp)
 extern "C" PlayerManager* lbl_8087F8A0;
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" int fn_80219558(int id);
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int slot);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" float PSVECMag(const atn::Vector3* v);
 extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, atn::Vector3* axb);

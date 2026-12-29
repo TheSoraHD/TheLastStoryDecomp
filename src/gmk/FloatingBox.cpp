@@ -7,8 +7,6 @@
 #include "game/GimmickManager.h"
 #include "game/PlayerTask.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" double sin(double x);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name

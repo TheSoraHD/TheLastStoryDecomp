@@ -157,7 +157,6 @@ namespace Event {
 // inferred: getters compiled in another file (weak copies in Event/DebugInfo_unk)
 extern "C" Manager* fn_8000DB1C();              // inferred: returns lbl_8087F540
 extern "C" void PSMTXTranspose(const Mtx src, Mtx dst);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 

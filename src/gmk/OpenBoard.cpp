@@ -9,8 +9,6 @@
 #include "game/PlayerTask.h"
 #include "atn/RenderManager.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 // inferred: float variables in .sdata used only here (values 0; zero data of .sdata needs explicit_zero_data,
@@ -25,12 +23,7 @@ float lbl_8087DFBC = 0.0f;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" void PSMTXInverse(const Mtx src, Mtx inv);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: plays an effect on a model (names invented)
 // inferred: plays an effect on a model (the vectors and the color are locals; names invented)

@@ -9,8 +9,6 @@
 #include "game/PlayerTask.h"
 #include "game/CharaManager.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
@@ -20,7 +18,6 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" ChaseManager* lbl_8087F098;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 
 static const char* const sSe[] = {"SE_EVCOM_013", "SE_DGCOM_010"};

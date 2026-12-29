@@ -19,7 +19,6 @@
 extern "C" int rand();
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" int fn_802180A8(const char* name);        // inferred: motion id from its name
-extern "C" atn::Vector3 lbl_807C7030;                // inferred: zero vector
 
 // inferred: current character and its link with 16 known characters (set by AI/AiUtil_unk)
 extern "C" CharaTask* lbl_8087EE60;
@@ -595,8 +594,6 @@ extern "C" int fn_8001BF4C(CharaTask* chara) {
 extern "C" int fn_8001BF58(CharaTask* chara) {
     return lbl_8087EE68->fn_80018BAC(chara);
 }
-
-extern "C" SkillEffectManager* lbl_8087F9E8;
 
 extern "C" int fn_8001BF64(CharaTask* chara) {
     int count = 0;

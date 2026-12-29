@@ -3,26 +3,12 @@
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
-
-// inferred: the font (lbl_8087EEC8) converts UTF-16 text to the game encoding
-namespace atn {
-class Font_unk;
-}
-extern "C" atn::Font_unk* lbl_8087EEC8;
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
 
 #include "db/PaletteTable_unk.h"
 

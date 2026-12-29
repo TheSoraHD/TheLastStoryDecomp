@@ -12,7 +12,6 @@
 #include "macros.h"
 #include "atn/RenderManager.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
@@ -22,9 +21,6 @@ inline PlayerTask* FindPlayer_unk(int id) {
     return lbl_8087F8A0->Find_unk(id);
 }
 
-namespace atn {
-struct Camera;
-}
 typedef atn::Camera Camera_unk;
 
 // inferred: sets the light of a map part (callback of fn_80491528). It is at 0x804225E0, just

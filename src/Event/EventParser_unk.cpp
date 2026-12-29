@@ -144,7 +144,6 @@ inline void __vec_event_buf_unk<Event::Path>::__append_n_unk(unsigned int n, con
 #include "Event/EffectListsSet_unk.h"
 #include "std/vector_object_cap_unk.h"
 
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" bool fn_800696B4();            // inferred: the platform is little endian (game/IffChunkFile_unk)
 extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int flag); // inferred: loads a file

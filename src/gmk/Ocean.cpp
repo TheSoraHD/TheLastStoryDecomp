@@ -2,7 +2,6 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" double sin(double x);
 extern "C" double modf(double x, double* ip);

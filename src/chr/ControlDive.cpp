@@ -11,7 +11,6 @@
 
 extern "C" int rand();
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" double fmod(double x, double y);
 
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 // inferred: nearest route point (stored in RouteWalker_unk::mDestPoint)

@@ -22,14 +22,11 @@ namespace atn {
 
 } // namespace atn
 
-extern "C" atn::Vector3 lbl_807C7030;      // inferred: zero vector
-
 namespace Event {
 
 } // namespace Event
 
 extern "C" atn::RenderConfig* lbl_8087EFA8; namespace atn {
-class RenderManager;
 }
 
 namespace Event {

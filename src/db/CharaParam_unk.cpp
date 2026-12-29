@@ -9,17 +9,7 @@
 
 inline CharaStatusClearPair_unk::CharaStatusClearPair_unk() { memset(this, 0, sizeof(*this)); }
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
 extern "C" float fn_800DC288(const char* s);        // inferred: string to float
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: hash of a name
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
 
 // inferred: current field of the CSV reader (weak copy of an inline accessor of atn::CsvBase in
 // another file; its name is unknown)

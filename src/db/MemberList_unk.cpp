@@ -5,12 +5,6 @@
 
 extern "C" int atoi(const char* s);
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
-
 
 static const char sFileNameStr[] = "/boot/member_list.csv";
 static const char sCampFileNameStr[] = "/boot/member_camp_list.csv";

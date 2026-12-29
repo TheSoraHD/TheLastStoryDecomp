@@ -11,7 +11,6 @@
 #include "game/GameTask.h"
 #include "math/VecAssign_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
@@ -20,7 +19,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: next character of the player list (0x14AC)
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
@@ -28,7 +26,6 @@ extern "C" GameTask* lbl_8087F430;
 // inferred: finds the place where `chara` stands in the route tables
 
 #include "game/GameUI.h"
-extern "C" GameUI* lbl_8087F490;
 
 
 // inferred: plays an effect at the gimmick (name invented)

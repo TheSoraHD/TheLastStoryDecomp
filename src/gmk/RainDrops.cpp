@@ -2,10 +2,7 @@
 #include "gmk/RainDrops.h"
 #include "atn/Memory.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 
 namespace gmk {

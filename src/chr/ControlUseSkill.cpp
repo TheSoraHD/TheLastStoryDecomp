@@ -4,7 +4,6 @@
 #include "game/BattleTask.h"
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-class GameTask;
 extern "C" GameTask* lbl_8087F430; // inferred: field manager (as in game/CharaTask.cpp)
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 // inferred: parameters of fn_8003EA3C (defined in game/CharaTask.cpp)

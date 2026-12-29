@@ -9,9 +9,6 @@
 #include "math/VecAssign_unk.h"
 #include "gmk/GimmickMath_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" unsigned long strlen(const char* s);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
 extern "C" double sin(double x);
@@ -22,7 +19,6 @@ extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: unknown manager; ((GameTask*)mgr)->fn_80370A78(0) == 1 starts the bats (class unknown)
-class GameTask;
 extern "C" GameTask* lbl_8087F430;
 
 

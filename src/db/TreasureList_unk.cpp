@@ -4,12 +4,6 @@
 
 extern "C" int atoi(const char* s);
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
-
 #include "db/TreasureList_unk.h"
 
 static const char sFileNameStr[] = "/boot/treasure_list.csv";

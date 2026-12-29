@@ -10,7 +10,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 #include "atn/net/Manager.h"
 #include "game/CharaListeners_unk.h"
-extern "C" atn::net::Manager* lbl_8087F628;
 
 
 namespace gmk {

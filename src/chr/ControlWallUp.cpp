@@ -15,9 +15,7 @@
 
 extern "C" int rand();
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" HitInfo_unk* fn_80219E6C(int id);           // inferred: bullet/skill data by id
 
-class GameTask;
 extern "C" GameTask* lbl_8087F430;
 
 // inferred: arena mode object (lbl_8087F610)
@@ -29,9 +27,6 @@ extern "C" MP::Manager2* lbl_8087F610;
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
-
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 

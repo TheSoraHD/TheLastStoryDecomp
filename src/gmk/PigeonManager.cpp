@@ -11,8 +11,6 @@
 #include "atn/RenderManager.h"
 #include "gmk/GimmickMath_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
@@ -22,8 +20,6 @@ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared len
 extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: collision world (lbl_8087EE98)
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" double sqrt(double x);
 extern "C" double sin(double x);
 extern "C" double cos(double x);

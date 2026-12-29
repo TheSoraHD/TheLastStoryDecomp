@@ -152,8 +152,6 @@ inline void vector<Event::ActionParam_unk>::__append_unk(size_type n) {
 }
 } // namespace std
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-
 extern "C" const Event::ParamDef_unk* fn_80008210(int id, int* count, int variant); // inferred: attributes of a command
 
 namespace Event {

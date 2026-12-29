@@ -99,14 +99,9 @@ inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& 
 #include "math/VecAssign_unk.h"
 #include "atn/Lerp_unk.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-
 extern "C" Event::Manager* fn_8000DB1C(); // inferred: returns lbl_8087F540 (weak copy of another file)
 
 // inferred: screen (lbl_8087EEE0)
-namespace atn {
-struct GraphicsDevice_unk;
-}
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
@@ -123,10 +118,7 @@ inline void vector<Event::PathPoint_unk>::__push_unk(size_type, const Event::Pat
 } // namespace std
 
 extern "C" int rand();
-extern "C" double sin(double x);
-extern "C" double cos(double x);
 extern "C" double sqrt(double x);
-extern "C" double atan2(double y, double x);
 extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
 extern "C" void PSQUATMultiply(const atn::Quaternion_unk* a, const atn::Quaternion_unk* b, atn::Quaternion_unk* ab);
 extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
@@ -158,7 +150,6 @@ extern "C" atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot);
 inline void atn::SoundManager::SetListener_unk(const atn::Vector3& pos, const atn::Vector3& rot) {
     mListener.fn_800C7F08(pos, rot);
 }
-extern "C" atn::SoundManager* lbl_8087EFE8;
 // inferred: weak copy 0x80116E64
 inline atn::SoundManager* GetSoundMgr_unk() {
     return lbl_8087EFE8;

@@ -14,9 +14,6 @@
 #include "game/PlayerTask.h"
 #include "game/MapTask.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" int atoi(const char* s);
 extern "C" double sqrt(double x);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
@@ -27,7 +24,6 @@ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared len
 #include "math/Color4f_unk.h"
 #include "game/CharaListeners_unk.h"
 #include "gmk/GimmickEffect_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
@@ -36,8 +32,6 @@ struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610; // inferred: arena mode
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-struct HitInfo_unk;
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
 // inferred: map id test of the "IF" blocks (see game/GimmickStateCommand.cpp)
 extern "C" bool fn_80216AFC(const char* id, int* type, int* map, int* point);
 extern "C" GameTask* lbl_8087F430;

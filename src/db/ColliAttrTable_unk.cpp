@@ -2,15 +2,8 @@
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 extern "C" int fn_800DC12C(const char* s); // inferred: string to int
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
 
 #include "db/ColliAttrTable_unk.h"
 

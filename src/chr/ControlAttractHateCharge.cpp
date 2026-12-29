@@ -12,7 +12,6 @@
 #include "game/BattleTask.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" unsigned long strlen(const char* s);
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);

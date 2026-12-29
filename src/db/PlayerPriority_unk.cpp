@@ -5,12 +5,6 @@
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
-
 // inferred: one priority of a player: kind 1-5 = ATK/DEF/MATK/MDEF/AGI, 6 = a number in mValue
 struct PlayerPriorityItem_unk {
     int mKind;

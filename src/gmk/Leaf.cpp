@@ -12,9 +12,6 @@
 #include "game/NpcTask.h"
 #include "game/PlayerTask.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" unsigned long strlen(const char* s);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
 extern "C" double sin(double x);

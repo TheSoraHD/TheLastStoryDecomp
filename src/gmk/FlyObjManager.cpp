@@ -6,8 +6,6 @@
 #include "atn/Memory.h"
 #include "gmk/GimmickMath_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int rand();
 extern "C" int swprintf(wchar_t* buf, unsigned long size, const wchar_t* format, ...);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float

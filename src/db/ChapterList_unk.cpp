@@ -4,18 +4,10 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 extern "C" int atoi(const char* s);
 extern "C" int sprintf(char* dst, const char* fmt, ...);
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
 
 // inferred: loaders of the other /boot tables (db/*_unk.cpp)
 extern "C" void fn_80204958();

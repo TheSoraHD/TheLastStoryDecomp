@@ -68,7 +68,6 @@ int Popup::vf0C() {
     return 0;
 }
 
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 extern "C" atn::Task* lbl_8087F430;                          // inferred: field task
 extern "C" float PSVECSquareMag(const atn::Vector3* v);       // inferred: squared length
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);

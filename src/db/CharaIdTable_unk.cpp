@@ -7,7 +7,6 @@
 #include "std/string.h"
 #include "std/string_members.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
@@ -18,12 +17,6 @@ extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 extern "C" int fn_805A52F4(const char* s);    // inferred: value of a name (hash or id)
 extern "C" int fn_80219544(int member);       // inferred: character id of a party member
 extern "C" int fn_8006BA30();                 // inferred: language check (the short name is the long one)
-
-// inferred: the font (lbl_8087EEC8) converts UTF-16 text to the game encoding
-namespace atn {
-class Font_unk;
-}
-extern "C" atn::Font_unk* lbl_8087EEC8;
 
 // inferred: loads a whole file / releases it
 extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int arg);

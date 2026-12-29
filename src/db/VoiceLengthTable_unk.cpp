@@ -5,15 +5,8 @@
 #include "std/string_members.h"
 
 extern "C" int atoi(const char* s);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: hash of a name
 // inferred: copy of a path with the language suffix ("_xx") replaced
 extern "C" std::string fn_8006B53C(const std::string& path);
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
 
 // inferred: one row of /boot/voice_length_table_xx.csv (8 bytes, no constructor)
 struct VoiceLengthEntry_unk {

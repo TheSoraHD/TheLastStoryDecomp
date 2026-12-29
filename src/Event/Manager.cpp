@@ -325,30 +325,21 @@ inline void __vec_split_unk<Event::Curve_unk>::__append_copies_unk(unsigned int 
 
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (frame speed at 0x3A4)
-
 // inferred: zoom of the damage effect at the start and at the end of the event flash (fn_80481A20)
 float lbl_8087E088 = 0.05f;
 float lbl_8087E08C = -0.6f;
 extern "C" GameConfig_unk* lbl_8087F0A8;     // inferred: game settings
-extern "C" atn::Vector3 lbl_807C7030;        // inferred: zero vector
 extern "C" atn::Vec2_unk lbl_807C7028;    // inferred: zero 2D vector
 extern "C" void fn_8054E574();               // inferred: creates the action processors (Event/ActionActorBehavior.cpp)
 extern "C" void fn_8054F380();               // inferred: deletes the action processors (Event/ActionActorBehavior.cpp)
 extern "C" void fn_800D94F8(atn::Task* parent); // inferred: creates the screen capture fade
 extern "C" void fn_800D2338(atn::Task* task);   // inferred: removes the task
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" std::string fn_800DC980(const char* format, ...); // inferred: formatted string
 extern "C" char* fn_8006BA8C(const char* path, unsigned long* size, int arg); // inferred: loads a file
 extern "C" int fn_8006AA20(const char* path);                        // inferred: the file exists
 extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group (atn/Se_unk.cpp)
-namespace atn {
-class TextAnimation; // inferred: the text animation (atn/TextAnimation.h)
-}
-extern "C" atn::TextAnimation* lbl_8087F008;                     // inferred: text renderer (Event/Dialog.cpp)
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" Event::Manager* fn_8000DB1C();        // inferred: returns lbl_8087F540
 // inferred: .sbss of the unit (0x8087F540-0x8087F550): the manager and the instances of the two
 // sequence roots created by it

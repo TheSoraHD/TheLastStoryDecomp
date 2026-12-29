@@ -7,12 +7,6 @@
 extern "C" int atoi(const char* s);
 extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
-
 #include "db/ArrowSet_unk.h"
 
 // codegen: reallocation of vector<int> (inlined in fn_80207310): the capacity read before the growth travels in a

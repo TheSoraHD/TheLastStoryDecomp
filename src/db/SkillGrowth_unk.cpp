@@ -2,19 +2,11 @@
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
-extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 
 struct HitInfo_unk;
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id (db/SkillParam_unk)
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
 
 #include "db/SkillGrowth_unk.h"
 

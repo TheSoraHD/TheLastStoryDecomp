@@ -12,9 +12,6 @@
 #include "atn/ColliBase.h"
 #include "chr/ControlMath_unk.h"
 
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis

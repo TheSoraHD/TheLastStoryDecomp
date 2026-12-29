@@ -4,7 +4,6 @@
 #include "std/string.h"
 #include "std/string_members.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" float fn_800DC288(const char* s);        // inferred: string to float
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: hash of a name

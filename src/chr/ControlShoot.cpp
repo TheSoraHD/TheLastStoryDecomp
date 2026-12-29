@@ -4,7 +4,6 @@
 #include "game/CrossbowMenuTask.h"
 #include "game/BattleTask.h"
 
-class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: the field task (lbl_8087F430)
 extern "C" GameTask* lbl_8087F430;

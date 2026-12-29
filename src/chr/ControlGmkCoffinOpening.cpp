@@ -3,8 +3,6 @@
 #include "game/CharaTask.h"
 #include <boost/bind.hpp>
 
-extern "C" double atan2(double y, double x);
-
 float lbl_8087DA08 = -0.5f; // inferred: ground height used by ControlGmkCoffinGetUp (.sdata, global)
 extern "C" void fn_80547708(void* arg, chr::GmkTarget_unk* target);
 

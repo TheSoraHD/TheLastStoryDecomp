@@ -28,10 +28,6 @@
 // Everything below is inferred from Event::Dialog (0x802280B4..0x80229DF0); names are invented.
 
 
-namespace Event {
-class Dialog;
-}
-
 extern "C" int fn_8006AA20(const char* path); // inferred: nonzero if the file exists
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;

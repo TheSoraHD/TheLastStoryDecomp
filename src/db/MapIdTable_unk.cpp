@@ -4,8 +4,6 @@
 #include "atn/Memory.h"
 #include "db/MapIdTable_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
@@ -16,22 +14,11 @@ extern "C" float fn_800DC288(const char* s);  // inferred: string to float
 extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 extern "C" float fn_800DC3CC(const wchar_t* s); // inferred: wide string to float
 
-// inferred: the font (lbl_8087EEC8) converts UTF-16 text to the game encoding
-namespace atn {
-class Font_unk;
-}
-extern "C" atn::Font_unk* lbl_8087EEC8;
 // codegen: weak getter of the font (a `lwz r3, lbl_8087EEC8; blr` copy in the DOL)
 static inline atn::Font_unk* GetFont_unk() { return lbl_8087EEC8; }
 // inferred: copy / conversion of a text to buf + pos, returning the next position (db/CharaIdTable_unk)
 extern "C" int fn_80208B70(const char** out, const char* src, char* buf, int pos);
 extern "C" int fn_80208A3C(const char** out, const wchar_t* src, char* buf, int pos);
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
 
 
 static const char sFileNameStr[] = "/boot/map_id_table_xx.u16";

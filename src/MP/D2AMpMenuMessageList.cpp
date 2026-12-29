@@ -12,15 +12,12 @@
 #include "MP/D2AMpMenuMessageList.h"
 #include "MP/D2AMpMenuLobby.h"
 
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-
 extern "C" int DWC_GetNumConnectionHost();
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 extern "C" int fn_806A8E70();
 
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
-class GameTask;
 extern "C" GameTask* lbl_8087F430;
 
 // inferred: debug text drawing

@@ -13,13 +13,7 @@
 #include "MP/MpReward_unk.h"
 #include "game/GameSaveData.h"
 
-extern "C" int atoi(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" unsigned long wcslen(const wchar_t* s);
-extern "C" int rand();
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text (shared by the text tables)
 
 
 namespace MP {

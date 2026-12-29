@@ -6,8 +6,6 @@
 #include "atn/ColliBase.h"
 
 extern "C" int rand();
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 // inferred: field (lbl_8087F430, as in game/CharaTask.cpp)
 extern "C" GameTask* lbl_8087F430;
 

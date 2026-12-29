@@ -22,8 +22,6 @@ inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
 }
 } // namespace std
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int rand();
 extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
 extern "C" float fn_800DC288(const char* s);  // inferred: string to float
@@ -31,7 +29,6 @@ extern "C" int fn_800DC12C(const char* s);    // inferred: string to int
 extern "C" void fn_8032AF90(gmk::PathData_unk* path, std::vector<atn::Vector3>* points); // inferred: builds the path
 #include "std/vector_vec3_unk.h"
 // inferred: debug drawing
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: clear of a vector of trivially destructible elements (MSL erases the range; name

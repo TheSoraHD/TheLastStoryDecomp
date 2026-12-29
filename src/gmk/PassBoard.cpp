@@ -9,10 +9,7 @@
 #include "game/MapPartsLocatorSet.h"
 #include "gmk/GimmickMath_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 
 // inferred: names of the objects of each board, indexed by GimmickCommon::m4C - 1 (0x80753960)
 struct PassBoardNames_unk {

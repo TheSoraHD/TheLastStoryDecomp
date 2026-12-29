@@ -1268,9 +1268,6 @@ static inline int ApproachOrCast_unk() {
     return -1;
 }
 
-extern "C" void fn_8001C088();
-extern "C" void fn_8001C1C0(unsigned char* script);
-
 // inferred: this global sentinel is registered with the destructor for its three linked buckets.
 
 // inferred: three-word MSL string header; the high bit selects the heap-buffer representation.
@@ -1405,12 +1402,8 @@ struct AIScriptMapL1_unk {
     AIScriptMapL2_unk mTree;
 };
 
-// inferred: the script map (its static initializer is 0x8003E688 and its destructor 0x8003E6B8; the node of the
-// global destructor chain is 0x807C6B78)
-extern "C" AIScriptMapL1_unk lbl_807C6B84;
 AIScriptMapL1_unk lbl_807C6B84;
 
-extern "C" int memcmp(const void*, const void*, unsigned long);
 // inferred: finds the insertion position for a key and returns the last visited node
 template <class Node, class Key>
 Node* ScriptTreeFind_unk<Node, Key>::FindInsertPos_unk(void* tree, const Key* key, Node** parent, bool* insertLeft,
@@ -1446,9 +1439,6 @@ struct AIStringWithAllocator_unk {
 };
 extern "C" AIStringWithAllocator_unk* fn_8001E0B8(AIStringWithAllocator_unk* dst, const AIStringWithAllocator_unk* src, const unsigned int* allocator);
 
-
-extern "C" void fn_8001E1D0(void* result, void* tree, const AIStringWithAllocator_unk* value);
-extern "C" void fn_8001C068(CharaTask* chara, const char* name);
 
 // inferred: copies the script's variable blocks from the input to the output state and resets the
 // target list (leader = head of the player manager)
@@ -1509,7 +1499,6 @@ extern "C" void fn_8001C1C0(unsigned char* script) {
         }
     }
 }
-extern "C" void fn_8001C284();
 
 // codegen: accessors of the global AI state; fn_8001C088 calls them (noinline as in MP/CryptMP)
 extern "C" __declspec(noinline) AiScriptInput_unk* fn_8001C260() {

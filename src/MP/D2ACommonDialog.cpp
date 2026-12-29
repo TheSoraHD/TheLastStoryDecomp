@@ -7,8 +7,6 @@
 #include "std/string_members.h"
 
 // inferred: splits a text in lines (see game/MenuCommonTask.cpp)
-// inferred: moves a list cursor (game/MenuCommonTask.cpp)
-extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound);
 
 namespace MP {
 

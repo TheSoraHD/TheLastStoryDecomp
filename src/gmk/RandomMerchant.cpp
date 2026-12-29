@@ -16,7 +16,6 @@
 #include "atn/DebugMessages_unk.h"
 #include "gmk/GimmickMath_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
 extern "C" int sprintf(char* s, const char* format, ...);
@@ -37,9 +36,7 @@ extern "C" void itow(int value, wchar_t* buf, int radix);
 extern "C" void fn_800DD8A8(wchar_t* buf, const wchar_t* format, int count, ...); // inferred: formats a message
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: item manager and shop (classes unknown)
-class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" GameUI* lbl_8087F490;
 
 
 namespace gmk {

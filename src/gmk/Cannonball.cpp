@@ -23,21 +23,13 @@
 #include "game/CharaListeners_unk.h"
 #include "gmk/GimmickEffect_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int atoi(const char* s);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" float PSVECMag(const atn::Vector3* v);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: sounds
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
@@ -51,10 +43,6 @@ extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 // inferred: arena (lbl_8087F610)
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
-extern "C" MP::Manager2* lbl_8087F610;
 extern "C" inline MP::Manager2* fn_800F7F90() {
     return lbl_8087F610;
 }
@@ -95,9 +83,6 @@ extern "C" inline GameConfig_unk* fn_800F52F8() {
 inline float GameConfig_unk::fn_802F0998() const {
     return -98.1f / (float)(m030 * m030);
 }
-// inferred: collision world and its tests
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
@@ -111,7 +96,6 @@ extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void fn_800F80B8(MtxPtr mtx, const atn::Vector3* rot);
 extern "C" void fn_80316E38(atn::Model* model, MtxPtr mtx);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
 // inferred: hit request of the explosion when the bullet is of kind 3 (0x20 bytes; names invented)
 struct CannonHit_unk {
     CannonHit_unk() {

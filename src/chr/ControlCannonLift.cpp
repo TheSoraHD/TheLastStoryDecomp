@@ -17,13 +17,8 @@
 
 // inferred: arena mode object (lbl_8087F610, class unknown); slots of the cannons
 #include "MP/PPRequestData_unk.h"
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
-extern "C" MP::Manager2* lbl_8087F610;
 
 #include "atn/net/Manager.h"
-extern "C" atn::net::Manager* lbl_8087F628;
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 

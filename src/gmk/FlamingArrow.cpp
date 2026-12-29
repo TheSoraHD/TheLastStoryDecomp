@@ -18,9 +18,7 @@
 #include "atn/Color.h"
 #include "game/GameSceneFind_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int rand();
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data
 
 // inferred: frame time (class unknown)
 extern "C" GameConfig_unk* fn_800F52F8();

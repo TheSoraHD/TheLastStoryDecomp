@@ -43,7 +43,6 @@ void AppendName_unk(std::string& s, const char* p) {
 }
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int atoi(const char* s);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
@@ -1691,14 +1690,11 @@ void Actor::fn_80012D0C(float speed) {
 extern "C" inline int fn_80013444(const atn::Vector3* a, const atn::Vector3* b) {
     return !(a->x == b->x && a->y == b->y && a->z == b->z);
 }
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 namespace Event {
 
 // inferred: name of the model file of a part of the costume of the hero ("pc101_up_.chr"...). Not in the
 // .dol (no callers: the linker strips it); it is here for its literals, which the original pool has
 // between "seatpoint" and "eye_R"
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" char* strcat(char* dst, const char* src);
 void MakeCostumePartName_unk(char* name, int part) {
     strcpy(name, "");
     strcat(name, "pc101_");

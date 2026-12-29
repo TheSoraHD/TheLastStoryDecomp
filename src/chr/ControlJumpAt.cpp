@@ -11,9 +11,6 @@ extern "C" int rand();
 
 
 
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: `from` moved toward `to` by the fraction `t` (name invented, as in

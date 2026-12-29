@@ -9,7 +9,6 @@
 #include "MP/D2ACommonDialog.h"
 #include "game/MenuCommonTask.h"
 
-struct PPPlayer_unk;
 // inferred: the rules of the local player (names invented)
 inline unsigned int fn_804D9C14_unk(MP::Manager2* s) {
     return s->fn_804D9C14(s->fn_804EB870(), 0);
@@ -18,7 +17,6 @@ inline void fn_804D824C_unk(MP::Manager2* s) {
     s->fn_804D824C(s->fn_804EB870(), 0);
 }
 
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 extern "C" int fn_804FB620(MP::Manager2* s, int mode); // inferred: highest value of the first rule
 
 

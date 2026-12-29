@@ -22,18 +22,13 @@ static inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
 // inferred: graphics device (lbl_8087EEE0, atn/GraphicsDevice.cpp)
-namespace atn {
-struct GraphicsDevice_unk;
-}
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 extern "C" std::string fn_800DC980(const char* format, ...); // inferred: formatted string
 extern "C" int fn_802180A8(const char* name);                // inferred: motion id from its name
 extern "C" int fn_8006AA20(const char* path);                // inferred: nonzero if the file exists
 extern "C" int rand();
-extern "C" char* strstr(const char* s, const char* find);
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" float PSVECMag(const atn::Vector3* v);
 

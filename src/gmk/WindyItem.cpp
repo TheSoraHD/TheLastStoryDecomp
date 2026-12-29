@@ -16,29 +16,23 @@
 #include "game/PopupTask.h"
 #include "atn/EffectManager.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
 extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
 extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
 extern "C" GameTask* lbl_8087F430; // inferred: field task
-extern "C" int rand();
 extern "C" float PSVECMag(const atn::Vector3* v);
 extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
 extern "C" int fn_80450B60(int item);
-struct ItemParamEntry_unk; // db/ItemParam_unk.h
 extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data
 extern "C" bool fn_80216AFC(const char* name, int* type, int* map, int* point); // inferred: parses a map id
 struct WindTable_unk; // db/RandomItemTable_unk.cpp: a "begin,Wind" block of random_item_table.csv
 extern "C" WindTable_unk* fn_8021D990(int level); // inferred: random table of the wind items
 extern "C" bool fn_8021D9D4(WindTable_unk* table, int* item, char* name, int index); // inferred: random item
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;                     // inferred: collision world
 
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 extern "C" {
@@ -116,9 +110,6 @@ void WindyItem::Start() {
     }
 }
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: point of a segment of a path at `u` (0..1); name invented
 inline atn::Vector3 Point_unk(const gmk::WindyPath_unk& path, int i, float u) {
             if (i < 0) {
@@ -546,7 +537,6 @@ void gmk::WindyItem::fn_804392C0() {
 // inferred: helpers of the spline compiled in another file (weak copies, C names as in
 // Event/ActionActorPosition.cpp and game/Em403WarLion.cpp)
 extern "C" void fn_8032B7F0(gmk::WindyPath_unk* path, const float* y, gmk::WindyCoef_unk* out); // inferred: solve
-extern "C" void fn_8032BE88(gmk::WindyLengths_unk* v, unsigned int n);                // inferred: resize
 extern "C" float fn_8032C1EC(gmk::WindyPath_unk* path, int i);                        // inferred: segment length
 
 // inferred: builds the spline through the points (same code as Event::PathSpline_unk::Build_unk)

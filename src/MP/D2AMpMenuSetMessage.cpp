@@ -17,8 +17,6 @@
 #include "MP/D2AMpMenuMessageList.h"
 #include "MP/D2AMpMenuSetMessage.h"
 
-extern "C" CharaIdEntry_unk* fn_8020924C(int id);
-
 extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "atn/TextTable_unk.h"
 extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar

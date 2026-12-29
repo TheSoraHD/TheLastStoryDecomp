@@ -56,20 +56,13 @@ namespace atn {
 
 } // namespace atn
 
-class NewStaffRoll;
-
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (frame speed at 0x3A4)
 // inferred: color gradation on / off (same arguments)
 namespace atn {
 
-struct Camera;
 } // namespace atn
 typedef atn::Camera Camera_unk;
 #include "Event/MessageLayoutPos_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects (the event manager; the group is the action)
-extern "C" unsigned int fn_800DC6B4(const char* str);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" int fn_800A58D0(void* pad, int port); // inferred: classic controller connected
@@ -78,8 +71,6 @@ extern "C" int fn_800A58D0(void* pad, int port); // inferred: classic controller
 
 // inferred: cloud map shadow (scale, position, rate)
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;                                // inferred: collision world
 
 // inferred: preset color matrices of ActionColorMatrix (identity, mono, sepia, negative, brightness and
 // contrast)
@@ -188,13 +179,8 @@ inline AudioEntry_unk* FindAudio_unk(EventManager_unk* manager, int id) {
 
 
 // inferred: text of the dialog balloons (atn, lbl_8087F008); the type is the one of Event/Dialog.cpp
-namespace atn {
-class TextAnimation; // inferred: the text animation (atn/TextAnimation.h)
-}
-extern "C" atn::TextAnimation* lbl_8087F008;
 extern "C" wchar_t* fn_800DC3C8(wchar_t* s, const wchar_t* delim, wchar_t** context); // inferred: wcstok
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" unsigned long wcslen(const wchar_t* s);
 
 namespace Event {
 

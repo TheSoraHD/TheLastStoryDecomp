@@ -5,18 +5,9 @@
 #include "db/PlayerParam_unk.h"
 #include "atn/Memory.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
-extern "C" int fn_80219558(int id); // inferred: player index (0-6) of a chara id (db/ReverbPresetParam_unk)
 extern "C" int fn_8021AF98(int id); // inferred: skill id of a skill growth entry (db/SkillGrowth_unk)
-struct HitInfo_unk;
 extern "C" HitInfo_unk* fn_8021AFF4(int id); // inferred: skill data of a skill growth entry
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 

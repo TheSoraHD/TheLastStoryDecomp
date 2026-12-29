@@ -4,12 +4,6 @@
 
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-extern "C" atn::Loader* lbl_8087F518;
-
 // codegen: one column of /boot/market_price.csv (58 prices, 0xE8 bytes); the inline constructor
 // is emitted out of line (fn_802178C4) for __construct_new_array
 struct MarketPrice_unk {
