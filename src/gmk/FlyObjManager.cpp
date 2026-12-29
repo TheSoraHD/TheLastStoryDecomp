@@ -9,8 +9,8 @@
 #include <stdlib.h>
 #include "gmk/WindyItem.h"
 #include "sdk/cstdio_unk.h"
+#include "db/HairBackControl_unk.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 // inferred: item manager and popup text (classes unknown)
 extern "C" void fn_804491F4(int* a, int* b, int arg2, int arg3, int arg4, float rate);
 

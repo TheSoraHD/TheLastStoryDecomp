@@ -20,11 +20,11 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayerManager.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
 #include "gmk/GimmickMath_unk.h"
 #include "gmk/GimmickEffect_unk.h"
+#include "db/HairBackControl_unk.h"
 
 // codegen: flag test through an accessor (the flags are loaded again before they are changed)
 inline bool IsColliOn_unk(const atn::ColliBase* colli) {

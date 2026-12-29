@@ -5,11 +5,11 @@
 #include <stdlib.h>
 #include "atn/EffectApi_unk.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "atn/EffectManager.h"
 #include "math/Color4f_unk.h"
 #include "gmk/GimmickEffect_unk.h"
+#include "db/HairBackControl_unk.h"
 // inferred: debug menu
 // lbl_8087EF10 (debug menu root) is declared in the headers
 

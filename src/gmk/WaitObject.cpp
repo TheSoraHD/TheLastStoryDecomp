@@ -22,8 +22,8 @@
 #include "atn/EffectApi_unk.h"
 #include "sdk/cstdio_unk.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 #include "math/Color4f_unk.h"
+#include "db/HairBackControl_unk.h"
 // inferred: clamps (MAX/MIN macros: the value is computed again; names invented)
 #define Max_unk(a, b) ((a) > (b) ? (a) : (b))
 #define Min_unk(a, b) ((a) < (b) ? (a) : (b))

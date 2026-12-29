@@ -14,13 +14,13 @@
 #include <stdlib.h>
 #include "atn/EffectApi_unk.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
 
 #include "atn/ModelCamera_unk.h"
 #include "gmk/GimmickEffect_unk.h"
 #include "math/SafeNormalize_unk.h"
+#include "db/HairBackControl_unk.h"
 // inferred: inlined (its literals are @STRING@ objects in .sdata, shared with game/CharaTask.cpp)
 inline void CreateCamera_unk(atn::Model* model) {
     model->m208.reset(new ((MemoryTag)6, "", "", 0) ModelCamera_unk());

@@ -14,9 +14,9 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayerManager.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
+#include "db/HairBackControl_unk.h"
 
 // inferred: field counter of the character inside each coffin (by GimmickCommon::m4C)
 struct CoffinSlot_unk {

@@ -5,9 +5,9 @@
 #include "atn/Memory.h"
 #include "atn/EffectApi_unk.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
+#include "db/HairBackControl_unk.h"
 
 namespace gmk {
 

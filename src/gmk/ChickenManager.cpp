@@ -12,8 +12,8 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/PlayerManager.h"
+#include "db/HairBackControl_unk.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 // inferred: sound effects (calm and scared flock)
 static const char* const sSe[] = {"SE_TWGIM_007", "SE_TWGIM_008"};

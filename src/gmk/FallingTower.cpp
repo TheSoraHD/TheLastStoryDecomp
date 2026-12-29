@@ -7,10 +7,10 @@
 #include <stdlib.h>
 #include <math.h>
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
 #include "gmk/GimmickMath_unk.h"
+#include "db/HairBackControl_unk.h"
 
 // inferred: limits of the wave blend factor (.sdata; the zero needs explicit_zero_data, approved 2026-11-19 for the
 // units that need it to link)

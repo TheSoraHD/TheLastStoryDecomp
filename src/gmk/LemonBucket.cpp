@@ -13,9 +13,7 @@
 #include <stdlib.h>
 #include "gmk/CameraDist_unk.h"
 #include "game/PlayerManager.h"
-
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-
+#include "db/HairBackControl_unk.h"
 
 static const char* const sSe[] = {"SE_EVCOM_013", "SE_DGCOM_010"};
 

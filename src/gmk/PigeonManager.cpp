@@ -13,8 +13,8 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/PlayerManager.h"
+#include "db/HairBackControl_unk.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 // inferred: collision world (lbl_8087EE98)
 
 // inferred: sound effects (the second one is the flock)

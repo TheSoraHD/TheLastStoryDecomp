@@ -4,8 +4,8 @@
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "db/HairBackControl_unk.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 namespace gmk {
 

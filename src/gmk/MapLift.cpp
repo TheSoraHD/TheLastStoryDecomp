@@ -17,8 +17,8 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include "math/Constants_unk.h"
+#include "db/HairBackControl_unk.h"
 
-extern "C" int fn_802180A8(const char* s);   // inferred: motion id from its name
 // inferred: motion length (m08->m10)
 // inferred: pose of the node `node` of the motion at `frame`
 

@@ -11,11 +11,11 @@
 #include "atn/EffectApi_unk.h"
 #include "MP/Manager2.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
 #include "game/CharaListeners_unk.h"
 #include "gmk/GimmickEffect_unk.h"
+#include "db/HairBackControl_unk.h"
 // inferred: bullets
 namespace MP {
 struct Manager2; // MP/Manager2.h

@@ -21,11 +21,11 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayerManager.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
 #include "game/CharaListeners_unk.h"
 #include "gmk/GimmickEffect_unk.h"
+#include "db/HairBackControl_unk.h"
 // inferred: the field task (lbl_8087F430); the frustum of its camera tests the spawn points
 // inferred: name invented
 inline PPPlayer_unk* GetArenaEntry_unk(int i) {

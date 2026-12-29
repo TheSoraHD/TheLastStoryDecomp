@@ -9,8 +9,8 @@
 #include "atn/Util_unk.h"
 #include <math.h>
 #include "game/PlayerManager.h"
+#include "db/HairBackControl_unk.h"
 
-extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" int fn_80051CD8(const CharaTask::Sphere_unk* sphere, const void* box); // inferred: sphere in box
 
 // inferred: bounding box of the model resource; names invented. The corners are returned by value from
