@@ -465,9 +465,7 @@ void TacView::vf10() {
         camera->m4B4.mActive = 0;
         camera->fn_8037F744();
         if (lbl_8087F0A8->mInput.fn_801231D0(0) != 0) {
-            // inferred: the user of the order is the word at m54 + 0, set to the commanded character by fn_805A96D4
-            // (the original loads this + 0x54); m54.mChara is the target of the skill
-            lbl_8087EE68->fn_800183E0((CharaTask*)m54.mType, m48.m04, (HitInfo_unk*)m54.m54[m54.m4C], 0);
+            lbl_8087EE68->fn_800183E0(m54.mUser, m48.m04, (HitInfo_unk*)m54.m54[m54.m4C], 0);
             mAim.mMode = 0;
             TacViewNextSlot_unk(this);
             mLayouts.m1C = 0;
@@ -624,24 +622,24 @@ void TacView::vf10() {
             int any = 0;
             for (int i = 0; i < mCharas.size(); i++) {
                 TacViewChara_unk* c = &mCharas[i];
-                if (c->mType != 0 && c->m4C >= 0) {
+                if (c->mUser != 0 && c->m4C >= 0) {
                     any = 1;
-                    if (c->m64[c->m4C] == 8 && static_cast<BattleCharaTask*>((CharaTask*)c->mType)->fn_800EE794(0) != 0 &&
-                        ((CharaTask*)c->mType)->fn_80160324()) {
-                        ((CharaTask*)c->mType)->fn_8016034C();
+                    if (c->m64[c->m4C] == 8 && static_cast<BattleCharaTask*>(c->mUser)->fn_800EE794(0) != 0 &&
+                        c->mUser->fn_80160324()) {
+                        c->mUser->fn_8016034C();
                     }
-                    if (((CharaTask*)c->mType)->fn_80160324() && static_cast<BattleCharaTask*>((CharaTask*)c->mType)->m1470.m00 != 0) {
-                        ((CharaTask*)c->mType)->fn_8016034C();
+                    if (c->mUser->fn_80160324() && static_cast<BattleCharaTask*>(c->mUser)->m1470.m00 != 0) {
+                        c->mUser->fn_8016034C();
                     }
                     if (c->m94 != 0 && lbl_8087F9E8 != 0) {
                         for (int j = 0; j < 4; j++) {
                             if (c->m64[j] == 4 && c->m54[j] != 0) {
-                                lbl_8087F9E8->fn_8059C2A8((CharaTask*)c->mType, (HitInfo_unk*)c->m54[j]);
+                                lbl_8087F9E8->fn_8059C2A8(c->mUser, (HitInfo_unk*)c->m54[j]);
                             }
                         }
                         for (int j = 0; j < 6; j++) {
                             if (sIds[j] > 0) {
-                                SkillMgr_unk()->fn_8059C2A8((CharaTask*)c->mType, fn_80219E6C(sIds[j]));
+                                SkillMgr_unk()->fn_8059C2A8(c->mUser, fn_80219E6C(sIds[j]));
                             }
                         }
                     }
@@ -681,7 +679,7 @@ void TacView::vf14() {}
 // (each aim is written in place: the original has no common helper; the AI commands 6-11 compare cmd - 6)
 void TacView::fn_805A96D4(CharaTask* chara, int dir) {
     m54.m4C = dir;
-    m54.mType = (int)chara;
+    m54.mUser = chara;
     HitInfo_unk* skill = (HitInfo_unk*)m54.m54[dir];
     if (skill != 0) {
         if (skill->m64 == 0) {
@@ -693,8 +691,8 @@ void TacView::fn_805A96D4(CharaTask* chara, int dir) {
         }
     }
     if (chara->fn_80160324()) {
-        m54.m0C = (int)chara->mF7C;
-        m54.m10 = (int)chara->m638;
+        m54.m0C = chara->mF7C;
+        m54.m10 = chara->m638;
     }
     m54.m14 = chara->fn_8017AC08();
     if (lbl_8087EE68 != 0 && lbl_8087EE68->fn_800185B4(chara, 0) != 0) {
@@ -703,7 +701,7 @@ void TacView::fn_805A96D4(CharaTask* chara, int dir) {
         m54.m18.fn_8003E918();
     }
     m54.m94 = 1;
-    CharaTask* user = (CharaTask*)m54.mType;
+    CharaTask* user = m54.mUser;
     CharaTask* target = m54.mChara;
     int kind = fn_80219558(user->m50);
     int cmd = m54.m64[m54.m4C];
@@ -1198,11 +1196,10 @@ void TacView::fn_805AA94C(const atn::Vector3* pos, atn::Vector3* move, int free,
                     if (!sel.fn_805AB1C0()) {
                         continue;
                     }
-                    if (mA78 == 1 && sel.mState == 0 && ((CharaTask*)m54.mType)->fn_8016F3D0(sel.m04, 1)) {
+                    if (mA78 == 1 && sel.mState == 0 && m54.mUser->fn_8016F3D0(sel.m04, 1)) {
                         continue;
                     }
-                    // inferred: the slot starts as TacViewChara_unk (type, character, object), as in fn_805AB828
-                    atn::Vector3 d = ((const TacViewChara_unk*)slot)->fn_805AE138() - *pos;
+                    atn::Vector3 d = sel.fn_805AE138() - *pos;
                     float len = d.x * d.x + d.z * d.z;
                     if (len > 0.0f) {
                         d.Normalize_unk();
@@ -1239,7 +1236,7 @@ void TacView::fn_805AA94C(const atn::Vector3* pos, atn::Vector3* move, int free,
                         for (int k = 0; k < 3; k++) {
                             next = slot->mNear[order[k]];
                             if (next != 0 && !(mA78 == 1 && next->mSel.mState == 0 &&
-                                               ((CharaTask*)m54.mType)->fn_8016F3D0(next->mSel.m04, 1))) {
+                                               m54.mUser->fn_8016F3D0(next->mSel.m04, 1))) {
                                 static_cast<TacViewSel_unk&>(m48) = next->mSel;
                                 mA80 = 10;
                                 fn_805A70D4(8, 1.0f);
@@ -1360,9 +1357,7 @@ void TacView::fn_805AB828(int mode) {
         for (unsigned int j = 0; j < mSlots.size(); j++) {
             TacViewSlot_unk* other = &mSlots[j];
             if (j != i && other->mSel.fn_805AB1C0()) {
-                // inferred: the slot starts as TacViewChara_unk (type, character, object)
-                atn::Vector3 dir = ((const TacViewChara_unk*)other)->fn_805AE138() -
-                                   ((const TacViewChara_unk*)slot)->fn_805AE138();
+                atn::Vector3 dir = other->mSel.fn_805AE138() - slot->mSel.fn_805AE138();
                 float len = dir.LengthSqXZ_unk();
                 if (len > 0.0f) {
                     dir.Normalize_unk();
@@ -1430,7 +1425,7 @@ void TacView::fn_805ABE74() {
     if (chara->mStatus.m228 < 1.0f) {
         m54.m50[0] = 0;
     }
-    m54.mObj = (AiTargetObj_unk*)fn_805AA390(chara); // inferred: the kind of the charged skill (see fn_805AE188)
+    m54.m08 = fn_805AA390(chara);
     switch (kind) {
     case 0:
         m54.m64[1] = 6;
@@ -1648,7 +1643,7 @@ void TacView::fn_805AC758() {
         if (lbl_8087F8A0 != 0) {
             CharaTask* head = lbl_8087F8A0->mHead;
         }
-        atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(((const TacViewChara_unk*)&m48)->fn_805AE138());
+        atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(m48.fn_805AE138());
         mLayouts.mSelect->MeltTask();
         mLayouts.mSelect->mFrame = 15.0f;
         SetPaneValue_unk(&mLayouts.mSelect->mData.m10, "basePoint", 0, 320.0f);
@@ -1707,7 +1702,7 @@ void TacView::fn_805AC758() {
                     ((HitInfo_unk*)m54.m54[i])->mName, 1, 1, 0.0f));
                 mLayouts.mDirs[i]->SetText_unk("text", ((HitInfo_unk*)m54.m54[i])->mName);
                 mLayouts.mDirs[i]->SetText_unk("textSub", ((HitInfo_unk*)m54.m54[i])->mName);
-                if (i == (int)m54.mObj) {
+                if (i == m54.m08) {
                     mLayouts.mDirs[i]->SetValue0_unk("skipSelect", 1.0f);
                 } else {
                     mLayouts.mDirs[i]->SetValue0_unk("skipSelect", 0.0f);
@@ -1883,20 +1878,20 @@ void TacView::fn_805AE034(SkillEffect* target) {
     }
 }
 
-atn::Vector3 TacViewChara_unk::fn_805AE138() const {
-    if (mType == 0) {
-        return mChara->fn_801781B0();
+atn::Vector3 TacViewSel_unk::fn_805AE138() const {
+    if (mState == 0) {
+        return m04->fn_801781B0();
     }
-    if (mType == 1) {
-        return mObj->m10;
+    if (mState == 1) {
+        return mTarget->m10;
     }
     return lbl_807C7030;
 }
 
 void TacViewChara_unk::fn_805AE188() {
-    mType = 0;
+    mUser = 0;
     mChara = 0;
-    mObj = (AiTargetObj_unk*)1; // inferred: the original stores 1 here
+    m08 = 1;
     m0C = 0;
     m10 = 0;
     m14 = 0;

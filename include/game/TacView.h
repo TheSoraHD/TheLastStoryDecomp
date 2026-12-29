@@ -31,14 +31,13 @@ struct TacViewEntry_unk {
 // inferred: character entry of TacView (0x98 bytes; TacView + 0x54 and the 16 entries at 0xF0). Names invented.
 struct TacViewChara_unk {
     TacViewChara_unk() { fn_805AE188(); } // weak copy 0x805A757C
-    atn::Vector3 fn_805AE138() const; // inferred: position of the entry
     void fn_805AE188();               // inferred: reset
 
-    int mType;                // inferred: 0 character, 1 object
-    CharaTask* mChara;
-    AiTargetObj_unk* mObj;
-    int m0C;
-    int m10;
+    CharaTask* mUser;  // inferred: character that carries out the command (fn_805A96D4)
+    CharaTask* mChara; // inferred: target of the skill
+    int m08;           // inferred: kind of the charged skill (fn_805AA390; 1 after a reset), the direction that skips the selection
+    CharaTask* m0C;    // inferred: magic target of the user (CharaTask::mF7C)
+    HitInfo_unk* m10;  // inferred: magic of the user (CharaTask::m638)
     int m14;
     AiTarget m18;
     int m4C;
@@ -62,7 +61,8 @@ struct TacViewSel_unk {
         m04 = chara;
     }
     bool fn_805AB1C0() const { return mState != 2; }
-    int mState;
+    atn::Vector3 fn_805AE138() const; // inferred: position of the target
+    int mState;     // inferred: 0 character, 1 magic circle, 2 none
     CharaTask* m04; // inferred: character (TacView::m48, compared by GameUI)
     SkillEffect* mTarget; // inferred: magic circle aimed at (owner m08)
 };
