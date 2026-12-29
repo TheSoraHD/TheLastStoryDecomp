@@ -10,18 +10,10 @@
 #include <math.h>
 #include "game/PlayerManager.h"
 #include "db/HairBackControl_unk.h"
+#include "atn/AABB_unk.h"
 
 extern "C" int fn_80051CD8(const CharaTask::Sphere_unk* sphere, const void* box); // inferred: sphere in box
 
-// inferred: bounding box of the model resource; names invented. The corners are returned by value from
-// inline getters and assigned (temporary + copy, one load feeding both stores), as in gmk/OpenBoard.
-struct Box_unk {
-    Box_unk() {}
-    atn::Vector3 mMin;
-    atn::Vector3 mMax;
-};
-static inline atn::Vector3 BoxMin_unk(const atn::Model::Res_unk* r) { return r->mMin; }
-static inline atn::Vector3 BoxMax_unk(const atn::Model::Res_unk* r) { return r->mMax; }
 static inline float AbsF_unk(float x) {
     if (x < 0.0f) {
         x = -x;
@@ -49,9 +41,9 @@ FloatingBox::~FloatingBox() {}
 int FloatingBox::vf0C() {
     if (fn_803EC91C() == 0) {
         atn::Model::Res_unk* res = mModel.GetRes_unk();
-        Box_unk box;
-        box.mMin = BoxMin_unk(res);
-        box.mMax = BoxMax_unk(res);
+        atn::AABB_unk box;
+        box.mMin = atn::Vector3(res->mMin);
+        box.mMax = atn::Vector3(res->mMax);
         atn::Vector3 size;
         size.x = AbsF_unk(box.mMax.x - box.mMin.x) / 2.0f;
         size.y = AbsF_unk(box.mMax.y - box.mMin.y) / 2.0f;
@@ -86,9 +78,9 @@ void FloatingBox::vf10() {
         return;
     }
     atn::Model::Res_unk* res = mModel.GetRes_unk();
-    Box_unk box;
-    box.mMin = BoxMin_unk(res);
-    box.mMax = BoxMax_unk(res);
+    atn::AABB_unk box;
+    box.mMin = atn::Vector3(res->mMin);
+    box.mMax = atn::Vector3(res->mMax);
     atn::Vector3 size;
     size.x = 1.1f * (AbsF_unk(box.mMax.x - box.mMin.x) / 2.0f);
     size.y = AbsF_unk(box.mMax.y - box.mMin.y) / 2.0f;

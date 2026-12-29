@@ -9,6 +9,7 @@
 #include "game/MapPartsLocatorSet.h"
 #include "atn/Util_unk.h"
 #include "gmk/GimmickMath_unk.h"
+#include "game/MatColor_unk.h"
 
 
 // inferred: names of the objects of each board, indexed by GimmickCommon::m4C - 1 (0x80753960)
@@ -29,20 +30,6 @@ const PassBoardNames_unk lbl_80753960[4] = {
 static const char sSeName_unk[] = "SE_DG040_008";
 static const char* const sSe_unk = sSeName_unk;
 
-
-// inferred: colour with float components converted to a GXColor (names invented)
-struct PassColor_unk {
-    PassColor_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
-    GXColor ToGX_unk() const {
-        GXColor c;
-        c.r = (unsigned char)(255.0f * r);
-        c.g = (unsigned char)(255.0f * g);
-        c.b = (unsigned char)(255.0f * b);
-        c.a = (unsigned char)(255.0f * a);
-        return c;
-    }
-    float r, g, b, a;
-};
 
 namespace gmk {
 
@@ -161,9 +148,9 @@ void PassBoard::vf10() {
     for (int i = 0; i < 2; i++) {
         Material_unk* material = mModel.fn_80092954(mMaterials[i]);
         if (material != 0) {
-            PassColor_unk color(material->mColor);
+            MatColor_unk color(material->mColor);
             color.a = rate;
-            material->mColor = color.ToGX_unk();
+            material->mColor = color.ToGX();
             material->fn_8007FAF0(3);
         }
     }

@@ -24,6 +24,7 @@ float lbl_8087DFBC = 0.0f;
 }
 #pragma pop
 #include "math/Color4f_unk.h"
+#include "atn/AABB_unk.h"
 // inferred: plays an effect on a model (names invented)
 // inferred: plays an effect on a model (the vectors and the color are locals; names invented)
 inline void PlayEfp3_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
@@ -37,16 +38,7 @@ inline void PlayEfp3_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model*
 inline float BoardAbs_unk(float x) {
     return x < 0.0f ? -x : x;
 }
-// inferred: bounding box (names invented)
-struct BoardBox_unk {
-    BoardBox_unk() {}
-    atn::Vector3 mMin;
-    atn::Vector3 mMax;
-};
-
 // inferred: corners of the bounding box of the model resource (names invented)
-static inline atn::Vector3 BoxMin_unk(const atn::Model::Res_unk* r) { return r->mMin; }
-static inline atn::Vector3 BoxMax_unk(const atn::Model::Res_unk* r) { return r->mMax; }
 
 namespace gmk {
 
@@ -99,8 +91,6 @@ void OpenBoard::Start() {
 }
 
 // inferred: opens the board (motion frame) by the distance of the nearest player in front of it
-// The bounding box matches with the corners returned by value from inline getters and assigned (temporary +
-// copy), and the half width with `/ 2.0f`; the interpolation computes the delta before storing the value.
 void OpenBoard::vf10() {
     if (m54 == 0) {
         Start();
@@ -109,9 +99,9 @@ void OpenBoard::vf10() {
         return;
     }
     atn::Model::Res_unk* res = mModel.GetRes_unk();
-    BoardBox_unk box;
-    box.mMin = BoxMin_unk(res);
-    box.mMax = BoxMax_unk(res);
+    atn::AABB_unk box;
+    box.mMin = atn::Vector3(res->mMin);
+    box.mMax = atn::Vector3(res->mMax);
     float half = BoardAbs_unk(box.mMax.x - box.mMin.x) / 2.0f;
     atn::Matrix3x4 inv(*(atn::Matrix3x4*)mModel.mMtx.m);
     PSMTXInverse(inv.m, inv.m);

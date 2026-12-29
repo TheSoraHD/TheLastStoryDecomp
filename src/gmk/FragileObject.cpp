@@ -26,6 +26,7 @@
 #include "math/Color4f_unk.h"
 #include "game/CharaListeners_unk.h"
 #include "gmk/GimmickEffect_unk.h"
+#include "game/MatColor_unk.h"
 #include "db/HairBackControl_unk.h"
 namespace MP {
 struct Manager2; // MP/Manager2.h
@@ -34,20 +35,6 @@ struct Manager2; // MP/Manager2.h
 // debug menu (see gmk/Cannon.cpp)
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 #define __MIN_unk(a, b) ((a) < (b) ? (a) : (b))
-
-// inferred: float color (as in game/GimmickCommon.cpp)
-struct FragileColor_unk {
-    FragileColor_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
-    GXColor ToGX() const {
-        GXColor c;
-        c.r = (unsigned char)(255.0f * r);
-        c.g = (unsigned char)(255.0f * g);
-        c.b = (unsigned char)(255.0f * b);
-        c.a = (unsigned char)(255.0f * a);
-        return c;
-    }
-    float r, g, b, a;
-};
 
 
 namespace gmk {
@@ -684,7 +671,7 @@ void FragileGlow_unk::fn_803F42C8(atn::Model* model) {
         }
     }
     float a = mFrom + t * (mTo - mFrom);
-    FragileColor_unk color(mMaterial->mColor);
+    MatColor_unk color(mMaterial->mColor);
     color.a = a;
     mMaterial->mColor = color.ToGX();
     if (a < 0.99f) {

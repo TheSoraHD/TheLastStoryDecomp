@@ -30,19 +30,9 @@
 inline bool IsColliOn_unk(const atn::ColliBase* colli) {
     return (colli->mFlags & 1) == 1;
 }
-// inferred: oriented box assigned to atn::ColliBox::m3C (size, then matrix)
-struct OnOffBox_unk {
-    OnOffBox_unk() {}
-    OnOffBox_unk(const atn::Vector3& size, const atn::Matrix3x4& mtx) {
-        mMtx = mtx;
-        mSize = size;
-    }
-    atn::Vector3 mSize;
-    atn::Matrix3x4 mMtx;
-};
 // inferred: names invented
-inline void SetBox_unk(atn::ColliBox* colli, const OnOffBox_unk& box) {
-    *(OnOffBox_unk*)&colli->m3C = box;
+inline void SetBox_unk(atn::ColliBox* colli, const atn::ColliBoxShape_unk& box) {
+    colli->m3C = box;
     colli->fn_800577D8();
 }
 inline void SetSphere_unk(atn::ColliSphere* colli, const atn::Vector3& center, float radius) {
@@ -205,7 +195,7 @@ void OnOff::vf10() {
 void OnOff::fn_803F8324() {
     if (mHasBox != 0) {
         atn::Matrix3x4 mtx;
-        OnOffBox_unk box;
+        atn::ColliBoxShape_unk box;
         __MtxCopy(mtx.m, mMtx.m);
         MtxPtr mp = mtx.m; // codegen: the address stays in r3 from the copy to the call
         atn::Vector3 pos = mtx.GetTrans_unk();

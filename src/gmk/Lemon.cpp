@@ -18,15 +18,8 @@ char lbl_807C88A0[0x40];
 }
 extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
 #include "atn/ColliManager_unk.h"
+#include "atn/Segment_unk.h"
 // inferred: sphere passed to the collision test
-// inferred: segment from the base to the top of the object (unused)
-struct LemonSegment_unk {
-    LemonSegment_unk() {}
-    LemonSegment_unk(const atn::Vector3& a, const atn::Vector3& b) : mA(a), mB(b) {}
-    atn::Vector3 mA;
-    atn::Vector3 mB;
-};
-
 // codegen: the four members are cleared from one local: with four literal zeros the `li r10, 0` of 0x80415FA8 comes out in r0
 // and the 60 instructions of the first block of Lemon::fn_80415F6C in another order
 inline atn::ColliResult_unk::ColliResult_unk(int) {
@@ -177,10 +170,10 @@ void Lemon::fn_80415F6C() {
     if (m54 != 2) {
         return;
     }
-    LemonSegment_unk seg;
+    Segment_unk seg;
     mVel.y += -98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030);
-    seg.mA = m6C;
-    seg.mB = m6C + atn::Vector3(0.0f, mRadius, 0.0f);
+    seg.mStart = m6C;
+    seg.mEnd = m6C + atn::Vector3(0.0f, mRadius, 0.0f);
     atn::ColliResult_unk res(0);
     atn::ColliSphereShape_unk sphere;
     sphere.mCenter = m6C;
