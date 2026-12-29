@@ -1240,8 +1240,7 @@ static inline int FindArea_unk(const char* name) {
     }
     return -1;
 }
-// NONMATCHING: 99.97% (logica revisada 2026-12-23) - `lis`/`addi` of @stringBase0 in one virtual register in the original (hoisted by the
-// optimizer), two in ours: the loop of FindArea_unk is between the two literals (causas11 qC)
+
 void NewCampPartsMapSelect::fn_80520634() {
     atn::Csv csv;
     MapSelectPoint_unk point;
@@ -1270,6 +1269,10 @@ void NewCampPartsMapSelect::fn_80520634() {
                 point.m6C[i].mB = fn_800DC12C(text.c_str() + 2);
             }
         }
+        // inferred: address nobody reads (the array leaves no code); the original has lis/addi of the string base in one
+        // register (r29, 0x80520744 and 0x80520754), which needs one more address taken out of this loop by the optimizer
+        const MapSelectRouteEffect_unk* effects = sRouteEffects;
+        int last[2] = {(int)effects};
         mPoints.push_back(point);
     } while (csv.fn_8005BBF8());
     mParam.fn_80473F88();
