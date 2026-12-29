@@ -18,10 +18,6 @@ static inline int GetLink_unk(int a, int b) {
 }
 
 
-// inferred: frame of motion track 0 (name invented)
-static inline float Frame_unk(atn::Model* motion) {
-    return motion->mTracks[0].m08;
-}
 // inferred: squared length on the xz plane (name invented)
 static inline float LengthXZSq_unk(const atn::Vector3& v) {
     return v.x * v.x + v.z * v.z;
@@ -134,7 +130,7 @@ void MeetingSpot::vf10() {
         break;
     case 3: {
         atn::Model* motion = &mChara[0]->mMotion;
-        float frame = Frame_unk(motion);
+        float frame = motion->mTracks[0].m08;
         if (frame >= motion->fn_80097D7C(0)) {
             fn_803FD328(4);
         }
@@ -189,7 +185,7 @@ void MeetingSpot::vf10() {
         break;
     case 6: {
         atn::Model* motion = &mChara[1]->mMotion;
-        float frame = Frame_unk(motion);
+        float frame = motion->mTracks[0].m08;
         if (frame >= motion->fn_80097D7C(0)) {
             fn_803FD328(7);
         }
@@ -205,7 +201,7 @@ void MeetingSpot::vf10() {
         break;
     case 8: {
         atn::Model* motion = &mChara[1]->mMotion;
-        float frame = Frame_unk(motion);
+        float frame = motion->mTracks[0].m08;
         if (frame >= motion->fn_80097D7C(0)) {
             fn_803FD328(9);
         }
@@ -213,7 +209,7 @@ void MeetingSpot::vf10() {
     }
     case 9: {
         atn::Model* motion = &mChara[0]->mMotion;
-        float frame = Frame_unk(motion);
+        float frame = motion->mTracks[0].m08;
         if (frame >= motion->fn_80097D7C(0)) {
             fn_803FD328(10);
         }

@@ -17,7 +17,6 @@
 extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
 extern "C" void itow(int value, wchar_t* buf, int radix);
 
-static inline Pad_unk* GetPad_unk() { return lbl_8087EF70; }
 static inline void SetPaneValue3_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
@@ -265,7 +264,7 @@ void D2AMpMenuFriend::fn_804B79F4() {
     int cursor = m2E0;
     int top = m2C8;
     int decide = Decide_unk(&m2E0, 0);
-    Pad_unk* pad = GetPad_unk();
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A55AC(pad, 0, 0x1A) != 0 || fn_800A55AC(pad, 0, 0) != 0) {
         m2E0--;
         if (m2C8 != 0) {
@@ -421,7 +420,7 @@ void D2AMpMenuFriend::fn_804B83F4() {
         return;
     }
     if (m248 == 0) {
-        Pad_unk* pad = GetPad_unk();
+        Pad_unk* pad = lbl_8087EF70;
         int cursor = m2E4;
         if (fn_800A55AC(pad, 0, 0x1A) != 0 || fn_800A55AC(pad, 0, 0) != 0) {
             m2E8[m2E4]++;

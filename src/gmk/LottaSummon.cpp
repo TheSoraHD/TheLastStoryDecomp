@@ -39,8 +39,6 @@ inline void PlayEfp2_unk(GimmickCommon* owner, atn::EfpFile* efp, int arg) {
 
 // inferred: names invented
 static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }
-static inline void SetRot_unk(CharaTask* chara, const atn::Vector3& rot) { chara->mRot = rot; }
-
 // inferred: direction behind a rotation around y (name invented)
 inline atn::Vector3 Back_unk(CharaTask* chara) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
@@ -120,7 +118,7 @@ void LottaSummon::vf10() {
                 atn::Vector3 rot;
                 if (routes != 0 && ((GameScene*)routes)->fn_803CCA84(mNpc, &pos, &rot) != 0) {
                     SetPos_unk(mNpc, pos);
-                    SetRot_unk(mNpc, rot);
+                    mNpc->mRot = rot;
                 }
                 mNpc = 0;
             }
