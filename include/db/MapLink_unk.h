@@ -16,4 +16,10 @@ struct MapLinkJump_unk {
 
 extern "C" MapLinkJump_unk* fn_80216544(int id, int chapter, int flag); // inferred: route data of the map table
 
+extern "C" void fn_802150F0();
+extern "C" const wchar_t* fn_802168BC(int id);
+extern "C" int fn_80216908(int id);
+extern "C" int fn_80216954(int index);
+extern "C" int fn_80216988();
+
 #endif

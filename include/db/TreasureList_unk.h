@@ -12,4 +12,6 @@ struct TreasureListEntry_unk {
 
 extern "C" TreasureListEntry_unk* fn_8021ECD0(int); // inferred: chest data of an id
 
+extern "C" void fn_8021EB04();
+
 #endif

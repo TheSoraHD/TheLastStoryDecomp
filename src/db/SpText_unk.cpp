@@ -10,8 +10,6 @@ extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred:
 extern "C" int fn_8006BA30();                                       // inferred: language
 
 #include "db/CharaIdTable_unk.h"
-extern "C" CharaIdEntry_unk* fn_80209294(int index);
-extern "C" unsigned int fn_802092F8();
 
 #include "atn/ptr_string_base.h"
 

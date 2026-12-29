@@ -11,4 +11,6 @@ struct StrategyAiEntry_unk {
 // inferred: row with id `id` and kind `kind` (db/StrategyAiTable_unk.cpp)
 extern "C" StrategyAiEntry_unk* fn_8021CF08(int id, int kind);
 
+extern "C" void fn_8021CCC4();
+
 #endif

@@ -14,8 +14,6 @@ extern "C" float fn_800DC288(const char* s);        // inferred: string to float
 // inferred: current field of the CSV reader (weak copy of an inline accessor of atn::CsvBase in
 // another file; its name is unknown)
 
-extern "C" CharaIdEntry_unk* fn_802091E8(int member);
-
 // inferred: accessor of the resource manager (weak copy fn_8020A3E4)
 inline atn::Loader* ResMgr_unk() {
     return lbl_8087F518;

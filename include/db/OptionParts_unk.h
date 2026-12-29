@@ -93,4 +93,7 @@ struct OptionLevelList_unk {
 // inferred: level list of a letter and slot
 extern "C" OptionLevelList_unk* fn_8020DB18(int letter, int slot);
 
+extern "C" void fn_8020D688();
+extern "C" void fn_8020DB58();
+
 #endif

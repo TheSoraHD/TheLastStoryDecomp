@@ -43,4 +43,8 @@ extern "C" EquipParamEntry_unk* fn_8020EE60(int index);         // inferred: ent
 extern "C" int fn_8020EF04(int code);                          // inferred: whether an item code is equipment
 extern "C" EquipParamEntry_unk* fn_8020EFEC(int code);          // inferred: entry of an item code
 
+extern "C" void fn_8020DF88();
+extern "C" int fn_8020EE8C(const char* name);
+extern "C" int fn_8020F064(const char* letter);
+
 #endif

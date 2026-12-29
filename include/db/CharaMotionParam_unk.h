@@ -22,4 +22,6 @@ struct CharaAttackParam_unk {
 extern "C" CharaMoveParam_unk* fn_802096A8(const char*);   // inferred: move row of a motion name
 extern "C" CharaAttackParam_unk* fn_802097C4(const char*); // inferred: attack row of a motion name
 
+extern "C" void fn_80209300();
+
 #endif

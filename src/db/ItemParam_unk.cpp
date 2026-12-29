@@ -201,8 +201,6 @@ extern "C" void fn_80211244() {
     }
 }
 
-extern "C" int fn_8021150C(int id);
-
 // inferred: entry of an item id, 0 if none
 extern "C" ItemParamEntry_unk* fn_80211480(int id) {
     int index = fn_8021150C(id);

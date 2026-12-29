@@ -93,7 +93,6 @@ extern "C" int fn_80208B70(const char** out, const char* src, char* buf, int pos
 }
 
 extern "C" void fn_80208BE8(const char* path);
-extern "C" int fn_80209184(const wchar_t* id);
 
 extern "C" void fn_80208BE0() {
     fn_80208BE8(sFileName);

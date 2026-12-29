@@ -41,4 +41,6 @@ struct InitSetting_unk {
 
 extern "C" InitSetting_unk* fn_80210AC4(); // inferred: the settings (db/InitSetting_unk.cpp)
 
+extern "C" void fn_80210244();
+
 #endif
