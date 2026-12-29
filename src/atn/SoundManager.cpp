@@ -14,7 +14,6 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // The callback and its argument are pointers passed as integers: long gives the same code as int
 // and holds a pointer in a 64-bit build (PC port).
 // inferred: debug drawing (atn::DrawHelper)
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 namespace atn {
 
@@ -174,8 +173,6 @@ extern "C" void fn_800CB7F8(atn::SoundCore& sound, int frames) {
 extern "C" void fn_800CB7FC(atn::SoundCore& sound) {
     sound.fn_800CA3D4();
 }
-
-
 
 using atn::SoundCategory_unk;
 using atn::SoundManager;
@@ -626,8 +623,6 @@ inline void SoundManager::SetPlayerParam_unk(const SoundCategory_unk& param) {
         fn_800D0240(param.m00, param.mVolume, 0);
     }
 }
-
-
 
 void SoundManager::fn_800D0240(int player, float volume, int frames) {
     SoundCategory_unk* p = GetPlayer_unk(player);

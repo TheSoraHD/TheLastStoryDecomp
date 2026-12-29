@@ -27,7 +27,6 @@
 
 extern "C" void fn_8006C7FC();
 extern "C" void fn_8006C858(); // inferred: destroys the font manager (atn/Font_unk.cpp)
-extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" int fn_800760E8(int n, int arg); // inferred: vertex format of the 3D texture commands
 

@@ -13,10 +13,6 @@
 
 extern "C" int sprintf(char* s, const char* format, ...);
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
 #include "atn/LoadManager.h"
 
 static const char sFileNameStr[] = "/boot/voice_table.csv";
@@ -57,7 +53,6 @@ VoiceEntry_unk* lbl_8087F350; // inferred: entries
 int lbl_8087F354;             // inferred: number of entries
 char* lbl_8087F358;           // inferred: buffer with all the names
 }
-
 
 // codegen: the name map of the voice table: the std::map<unsigned int, const char*> of
 // atn/AudioMap_unk.h with the insert of MSL (only this file inserts in a map of this type; the

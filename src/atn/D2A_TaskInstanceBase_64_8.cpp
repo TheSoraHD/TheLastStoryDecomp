@@ -14,7 +14,6 @@
 // D2A_Task of the file (shared by all the instances of the same path) before drawing it. Three
 // instantiations: <64, 8> (GameUI), <32, 8> (menus, D3AnimeInstance) and <8, 2> (GameUI).
 
-extern "C" unsigned long wcslen(const wchar_t* s);
 
 // inferred: functions of the d2anime layout at D2A_Data + 0x10 (automatic names)
 

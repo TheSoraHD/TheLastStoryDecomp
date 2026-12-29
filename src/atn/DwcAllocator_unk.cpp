@@ -6,11 +6,7 @@
 #include "atn/MemoryManager.h"
 #include "atn/Memory.h"
 
-
-
-
 // inferred: network manager (its mutex: lock 0x80509A88, unlock 0x80509A90)
-extern "C" atn::net::Manager* lbl_8087F628;
 
 IAllocator* lbl_8087F878;
 

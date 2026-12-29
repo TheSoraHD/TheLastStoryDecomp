@@ -15,8 +15,6 @@
 #include <stdlib.h>
 #include "atn/Pad_unk.h"
 
-extern "C" unsigned long wcslen(const wchar_t* s);
-extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 extern "C" int fn_8006BA30(); // inferred: language
 extern "C" int fn_804F7F18();
 

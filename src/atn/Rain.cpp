@@ -12,12 +12,7 @@
 #include <stdlib.h>
 #include "sdk/gxvert.h"
 
-// inferred: render state and debug menu functions (automatic names)
-namespace atn {
-struct GraphicsDevice_unk;
-}
 // inferred: ray test against the map (start, end, hit), returns nonzero on hit
-struct ColliManager_unk;
 
 // inferred: draws the drops as lines (1) or points (0)
 static int sRainLines = 1;
@@ -67,7 +62,6 @@ Rain::~Rain() {}
 void Rain::fn_800B1C1C() {
     atn::RenderManager::instance_->AddRender(this, 8, -1.0f);
 }
-
 
 void Rain::vf10(RenderManager* camera) {
     if (camera->m2F8 == 8) {

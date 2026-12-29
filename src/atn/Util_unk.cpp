@@ -181,10 +181,6 @@ extern "C" std::string fn_800DC980(const char* format, ...) {
     return std::string(buf);
 }
 
-namespace std {
-class exception;
-}
-
 namespace boost {
 // inferred: the game is built with BOOST_NO_EXCEPTIONS: the handler does nothing
 void throw_exception(const std::exception& e) {}

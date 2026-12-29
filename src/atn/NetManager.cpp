@@ -61,11 +61,9 @@ extern "C" int DWC_CheckProfanityAsync(const wchar_t** words, int num, const cha
                                        void* result, int* badwordsNum);
 extern "C" int DWC_CheckProfanityProcess();
 extern "C" int DWC_RnkInitialize(const char* secretKey, void* userData);
-extern "C" int DWC_RnkShutdown();
 extern "C" int DWC_RnkPutScoreAsync(unsigned long category, int region, long score, void* data,
                                     unsigned long size);
 extern "C" int DWC_RnkGetScoreAsync(int mode, unsigned long category, int region, void* param);
-extern "C" int DWC_RnkCancelProcess();
 extern "C" int DWC_RnkProcess();
 extern "C" int DWC_RnkGetState();
 extern "C" int DWC_RnkResGetRow(void* out, unsigned long index);

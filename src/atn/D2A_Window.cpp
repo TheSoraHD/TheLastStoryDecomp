@@ -5,15 +5,7 @@
 #include "atn/Color.h"
 #include "atn/DrawHelper.h"
 
-// inferred: texture lookup and 2D renderer (classes unknown, automatic names)
 namespace atn {
-class D2A_Manager;
-}
-extern "C" atn::D2A_Manager* lbl_8087F138;
-
-namespace atn {
-
-class D2A_Window;
 
 // inferred: [0,1] float channel to 0..255 (name invented). Written with ifs: with this cost the
 // inline candidates of D2A_Window::vf18 go over budget and are all called, as in the original.
@@ -44,7 +36,6 @@ inline unsigned int fn_ColorToU32(const D2A_DrawColor& c) {
     unsigned int a = (c.a >= 1.0f) ? 255 : (c.a <= 0.0f) ? 0 : (unsigned int)(c.a * 255.0f + 0.5f);
     return (a << 24) | (r << 16) | (g << 8) | b;
 }
-
 
 D2A_Window::D2A_Window(D2A_Data* owner, int id) : D2A_Common(owner, id), m130(Vector2_unk(1.0f, 1.0f)) {
     mType = 3;

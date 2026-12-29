@@ -10,7 +10,6 @@
 // tracks and the elements (textures, messages, frames, lines, references and windows). Names
 // invented (file between D2A_Window and D3Anime; called by D2A_Task::vf0C).
 
-struct D2A_MessageTable_unk;
 // inferred: text of an id from the table of texts (atn/D2A_MessageTable_unk.cpp)
 // inferred: functions of the layout and the elements (automatic names)
 // inferred: resolves the variables of the expression byte code (atn/ParseTree.cpp)

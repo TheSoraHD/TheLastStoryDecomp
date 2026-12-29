@@ -49,7 +49,6 @@ extern "C" void fn_8006A950(char* path) {
         path++;
     }
 }
-extern "C" char* fn_8006B404(char* path);
 
 namespace atn {
 

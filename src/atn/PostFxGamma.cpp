@@ -15,7 +15,6 @@
 extern "C" void fn_800C0D4C(void* image, int format, int width, int height); // inferred: converts to texture tiles
 
 // inferred: scales an indirect matrix until its values are below 1 (exp gets the scale exponent)
-extern "C" void fn_800ACFC8(float m[2][3], int* exp);
 
 // inferred: limits of the ramp values (writable globals in .sdata; names invented)
 // inferred: in .sdata in the original (zero data of .sdata needs explicit_zero_data, approved 2026-11-19)

@@ -24,9 +24,7 @@ extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extens
 // inferred: engine memory manager (see atn/DwcAllocator_unk.cpp)
 
 extern "C" void fn_8046C1C8();
-struct _FILE_unk;
 extern "C" _FILE_unk* fopen(const char* path, const char* mode);
-extern "C" int fprintf(_FILE_unk* file, const char* format, ...);
 extern "C" int fclose(_FILE_unk* file);
 
 #include "atn/D2APoint_unk.h"
@@ -36,11 +34,6 @@ class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
-struct Pad_unk;
-namespace atn {
-class NandManager;
-}
-extern "C" atn::NandManager* lbl_8087EF68;
 
 extern "C" atn::Loader* lbl_8087F518 = 0;
 

@@ -29,7 +29,6 @@
 #include "sdk/mtx.h"
 #include <math.h>
 
-
 extern "C" {
 void GXSetTevColor(int id, GXColor color);
 void GXSetArray(int attr, const void* base, unsigned char stride);
@@ -39,7 +38,6 @@ void GXCallDisplayList(const void* list, unsigned int size);
 // inferred: PSMTXInverse + transpose (normal matrix of a position matrix)
 // inferred: texture matrix from scale, rotation (sin, cos) and translation
 extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s, float tx, float ty);
-
 
 // inferred: texture of a shader (12 bytes, ShaderTexEntry_unk of atn/Shader_unk.h)
 struct DrawTexEntry_unk {
@@ -144,7 +142,6 @@ static inline TexStage_unk* FindStage_unk(Material_unk* mat, DrawTexEntry_unk* e
     return entry->mBind;
 }
 
-
 #include "atn/DrawModel_unk.h"
 
 // inferred: draw command of a mesh (include/atn/DrawCmd_unk.h)
@@ -156,13 +153,11 @@ inline DrawCmd_unk::DrawCmd_unk(unsigned int flags, Material_unk* mat, DrawMesh_
       mArg2(cb.mArg2) {}
 extern "C" void fn_800BC438(DrawCmd_unk* cmd); // inferred: computes the sort key
 
-
 template <class T, int N>
 inline void DrawQueue_unk<T, N>::push_back(const T& v) {
     new (&mData[mSize]) T(v);
     mSize++;
 }
-
 
 // inferred: queues a draw command (inlined)
 inline void atn::RenderManager::Push_unk(const DrawCmd_unk& cmd) {
@@ -171,18 +166,10 @@ inline void atn::RenderManager::Push_unk(const DrawCmd_unk& cmd) {
     mCmds.push_back(cmd);
 }
 
-
-// inferred: render state cache (lbl_8087EEE0)
-namespace atn {
-struct GraphicsDevice_unk;
-}
-
 // inferred: default textures (lbl_8087EEB0)
 
 extern "C" unsigned char lbl_8087EFB0; // inferred: shadow pass
 extern "C" ShaderManager_unk* lbl_8087EFE0;
-extern "C" float lbl_8087D81C;
-
 
 #include "atn/DrawEntry_unk.h"
 

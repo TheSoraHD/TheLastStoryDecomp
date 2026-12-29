@@ -30,9 +30,6 @@ struct MemoryLock_unk {
     OSMutex* mMutex;
 };
 
-extern "C" void* fn_80081E54(void* allocator, unsigned long size);
-extern "C" void fn_800820BC(void* allocator, void* p);
-extern "C" void* fn_80082260(void* allocator, unsigned long size);
 
 static const atn::SmallPoolConfig_unk sSmall8Config[8] = {
     {4, 0x100}, {8, 0x80}, {0x10, 0x200}, {0x20, 0x400}, {0x30, 0x100}, {0x40, 0x80}, {0x50, 0x40}, {0x60, 0x80},

@@ -21,11 +21,6 @@
 // inferred: functions of the d2anime layout at D2A_Data + 0x10 (automatic names)
 extern "C" void fn_801FFA04(void* data, int size, atn::D2A_Data* d2a, void* textures, int arg);
 
-namespace atn {
-class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
-}
-
-
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop) {
     if (parent != 0) {
         return new ((MemoryTag)8, "", "", 0) atn::D2A_Task(parent, path, loop);

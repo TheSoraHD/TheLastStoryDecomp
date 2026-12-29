@@ -9,7 +9,6 @@
 
 #include "std/vector_wstring_push_unk.h"
 
-extern "C" unsigned long wcslen(const wchar_t* s);
 
 // inferred: font of the game texts and the width of one character
 namespace atn {

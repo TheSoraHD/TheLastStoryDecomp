@@ -8,12 +8,6 @@
 // keeps its automatic name: the file also emits the weak copies of atn::CsvPipe (SetData, vtable and
 // RTTI of atn::CsvBase<char, '|', '\r', '"'>) used for the level column.
 
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
-
 #include "db/BattleEffSeTable_unk.h"
 
 static const char sFileNameStr[] = "/boot/battle_eff_se_table.csv";

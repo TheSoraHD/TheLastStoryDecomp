@@ -7,7 +7,6 @@
 #include <string.h>
 #include <math.h>
 
-extern "C" double fabs(double x);
 
 // inferred: RVL SDK (KPAD/WPAD) functions, names unknown
 extern "C" void WPADRegisterAllocator(void* (*alloc)(unsigned int), int (*free)(void*));

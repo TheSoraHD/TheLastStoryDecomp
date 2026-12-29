@@ -16,12 +16,10 @@
 // per icon kind), the window textures and the table of texts, and replaces the "$xx" tags of the
 // texts by icons. Names invented (atn_d2a_manager.cpp, from the class name of the RTTI).
 
-extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" int wcsncmp(const wchar_t* a, const wchar_t* b, unsigned long n); // inferred: wcsncmp
 
 // inferred: setters of the layout at D2A_Data + 0x10 (automatic names)
 
-struct Pad_unk;
 
 namespace atn {
 class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)

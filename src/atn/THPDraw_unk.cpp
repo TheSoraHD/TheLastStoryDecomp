@@ -8,14 +8,8 @@
 #include "sdk/mtx.h"
 #include "sdk/gxvert.h"
 
-
 extern "C" {
 void GXSetTevColorS10(int id, GXColorS10 color);
-}
-
-// inferred: engine renderer (global 0x8087EEE0); fn_800763FC loads a texture object into a map
-namespace atn {
-struct GraphicsDevice_unk;
 }
 
 extern "C" void fn_805B4DF0() {

@@ -23,7 +23,6 @@ using namespace atn;
 atn::Font_unk* lbl_8087EEC8;
 const char* lbl_8087D730 = "cp932_unicode.tbl";
 
-
 // inferred: texture name of a font
 extern "C" void fn_8006C6A0(char* buf, int font, int style, int size, int town) {
     if (font == 1) {
@@ -258,10 +257,6 @@ static inline float Kerning_unk() {
 }
 
 // inferred: text drawing with GX (0x1798 bytes)
-
-namespace atn {
-struct GraphicsDevice_unk;
-}
 
 // inferred: writes a vertex to the FIFO (names invented)
 static inline void SendVertex3_unk(const FontVertex_unk& v) {
@@ -520,7 +515,6 @@ extern "C" float fn_8006F17C(Font_unk* self, unsigned int c, int proportional, i
     }
     return w;
 }
-
 
 // inferred: SJIS to wide string; returns the number of characters written with the terminator
 int Font_unk::fn_8006F2F0(wchar_t* dst, const char* src, unsigned int size) {

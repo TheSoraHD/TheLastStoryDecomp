@@ -23,11 +23,8 @@ Task* fn_8010EB58(Task* const parent);
 
 Task* fn_80365708(Task* parent, const GameTask::Option& option); // inferred: GameTask creator
 
-
-
 #include "MP/Manager2.h"
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: GameTask::Option is passed by value to SequenceUnitParam1 (copied by the caller)
 template <>

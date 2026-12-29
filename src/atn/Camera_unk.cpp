@@ -6,9 +6,6 @@
 #include <math.h>
 #include "atn/Pad_unk.h"
 
-
-struct Pad_unk;
-
 using namespace atn;
 
 

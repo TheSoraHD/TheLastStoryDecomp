@@ -16,7 +16,6 @@ struct ShaderFile_unk {
     atn::ShaderDesc_unk** m34;
 };
 
-struct Material_unk;
 Material_unk* fn_800C4A90(ShaderTex_unk* shader);
 
 static const char* sShaderFiles[] = {

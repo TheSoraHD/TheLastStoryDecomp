@@ -56,7 +56,6 @@ inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& 
     return r;
 }
 
-
 // inferred: skin matrices of the weighted vertex blocks (the paired-single versions 0x8009A0F8/0x8009A2C0
 // work on the locked cache; 0x80090C58/0x800910D4 on main memory and advance the output pointer)
 extern "C" void fn_80098948(MotionPose_unk* out, unsigned int n, const MotionPose_unk* a, const MotionPose_unk* b, float t);
@@ -64,8 +63,6 @@ extern "C" void fn_8009A490(Mtx* out, const Mtx* a, const Mtx* b, int n, const M
 extern "C" void fn_8009A504(Mtx* out, const Mtx* a, const Mtx* mats, const int* index, int n, const Mtx root);
 extern "C" void fn_8009A0F8(atn::Matrix3x4* out, const atn::Matrix3x4* mats, const SkinWeight2_unk* w, int n);
 extern "C" void fn_8009A2C0(atn::Matrix3x4** out, const atn::Matrix3x4* mats, const SkinWeight3_unk* w, int n);
-extern "C" void fn_80090C58(atn::Matrix3x4** out, const atn::Matrix3x4* mats, const SkinWeight3_unk* w, int n);
-extern "C" void fn_800910D4(atn::Matrix3x4** out, const atn::Matrix3x4* mats, const SkinWeight4_unk* w, int n);
 
 #include "atn/MotionCmd_unk.h"
 #include "atn/DebugMessages_unk.h"
@@ -90,7 +87,6 @@ inline int RenderManager::GetPass_unk() const {
 }
 
 } // namespace atn
-
 
 MaterialSet_unk::~MaterialSet_unk() {
     for (unsigned int i = 0; i < mMaterials.size(); i++) {
@@ -513,7 +509,6 @@ int ModelBase::fn_8008B140() {
 }
 } // namespace atn
 
-
 namespace atn {
 
 int ModelBase::vf20() {
@@ -797,7 +792,6 @@ void ModelBase::fn_8008C950() {
     mSphere.mRadius = BoxSize_unk(res->GetMax_unk(), res->GetMin_unk()).Length_unk() * 0.5f;
     CalcMatrixStack(0, ModelNodeCallback_unk());
 }
-
 
 // inferred: matrix of a node (name invented); the weak copy of operator[] const (0x80091C00) comes after fn_80091A90, its
 // first user
@@ -1098,7 +1092,6 @@ static inline void CalcSphere_unk(ModelBase* model) {
     model->GetModel_unk()->fn_80094F98();
 }
 
-
 // inferred: draw: picks the level of detail (with the LOD bias of the render settings in the shadow and
 // reflection passes), updates the skinning matrices for the view and draws (fn_8008E818)
 void ModelBase::vf10(RenderManager* view) {
@@ -1123,10 +1116,6 @@ void ModelBase::vf10(RenderManager* view) {
     }
 }
 } // namespace atn
-
-namespace atn {
-struct GraphicsDevice_unk;
-}
 
 // inferred: blinking of the materials of m15C in the pass 10 (value in [0, 1] moved by sBlinkStep in the
 // direction sBlinkDir); names invented
@@ -1234,7 +1223,6 @@ void ModelBase::fn_8008E818(RenderManager* view) {
     fn_8009B93C(&entry);
 }
 } // namespace atn
-
 
 // inferred: corners of the box of the meshes of a joint by value (names invented)
 static inline atn::Vector3 JointBoxMin_unk(const ModelJoint_unk* joint) {
@@ -1661,7 +1649,6 @@ inline void EraseEdit_unk(SimpleVector<Model::NodeEdit_unk>& v, Model::NodeEdit_
     }
 }
 
-
 // inferred: appends a bone to the fixed array (name invented)
 inline void PushBone_unk(Model* model, PBoneInterface* bone) {
     model->m384.push_back(bone);
@@ -1670,7 +1657,6 @@ inline void PushBone_unk(Model* model, PBoneInterface* bone) {
 } // namespace atn
 
 // inferred: out[i] = root * b[i] * a[i]
-extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint);
 
 // inferred: quicksort of the engine for the node lists (selection sort up to 20 elements, pivot from the
 // median of two positions moved by a rotating offset and the last element); names invented
@@ -1877,7 +1863,6 @@ void Model::fn_80092A00(float alpha) {
         m104.mMaterials[i]->m3C = (int)(255.0f * alpha);
     }
 }
-
 
 int LodOf_unk(Model* model); // defined before fn_80095300
 

@@ -37,7 +37,6 @@ public:
 };
 } // namespace MP
 
-
 #include "db/CharaIdTable_unk.h"
 #include "db/BulletParam_unk.h"
 #include "atn/Font_unk.h"
@@ -52,7 +51,6 @@ public:
 #include "atn/RenderSetting_unk.h"
 #include "game/GameTask.h"
 
-
 // inferred: packed motion state of a model slot (9 bytes, sent over the network); names invented
 struct PackedMotion_unk {
     unsigned short mMotion; // 0x00
@@ -64,9 +62,6 @@ struct PackedMotion_unk {
     unsigned char m07 : 7;
     signed char mSpeed;     // 0x08: speed * 12.7
 };
-
-
-extern "C" GameTask* lbl_8087F430;
 
 // inferred: name and value of the debug key of the matchmaking (as atn/NetManager.cpp; its weak objects are
 // emitted here first)
@@ -190,7 +185,6 @@ extern "C" int fn_804CF424(atn::Model* model) {
     return best;
 }
 
-
 // inferred: two bytes of a network id (copied byte by byte)
 struct PPId_unk {
     unsigned char m00;
@@ -223,11 +217,6 @@ struct PackedChara_unk {
     unsigned char m13_1 : 1;
     unsigned char m13_0 : 1;
 };
-
-namespace MP {
-struct Manager2;
-}
-extern "C" MP::Manager2* lbl_8087F610; // inferred: MP::Manager2 instance
 
 namespace std {
 // codegen: buffer of the player slots: zeroed by member initializers (the original passes `&buf` again to every helper
@@ -326,7 +315,6 @@ extern "C" int fn_804CF634(CharaTask* chara) {
 }
 
 #include "game/BattleTask.h"
-extern "C" BattleTask* lbl_8087F048; // inferred: battle manager (as game/BattleCharaTask.cpp)
 // inferred: battle manager (weak copy 0x8013A194 of another file)
 static inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
@@ -475,7 +463,6 @@ extern "C" void fn_804CF640(const PackedChara_unk* in, CharaTask* chara) {
     PPSetTargets_unk(chara, in);
 }
 
-
 void atn::ColliBase::fn_804D0090(int on) {
     if (on) {
         this->mFlags |= 1;
@@ -509,7 +496,6 @@ extern "C" int fn_804D0140(int arg) {
     }
     return 0;
 }
-
 
 // inferred: sets a row of the color matrix member by member
 inline void SetRow_unk(RsVector4_unk& row, float x, float y, float z, float w) {
@@ -611,10 +597,8 @@ extern "C" MP::PacketPackMP* lbl_8087F61C; // inferred: instance of MP::PacketPa
 #include "MP/MpLevel_unk.h"
 #include "game/ResHandle.h"
 
-
 // codegen: getter of the packer (out of line, see MP/CryptMP.cpp)
 atn::net::PacketPack* fn_804AE3BC();
-extern "C" void* lbl_8087F600;
 // lbl_8087F628 (atn::net::Manager instance): see atn/net/Manager.h
 // inferred: the network manager and the packer exist and the data of the message is ready
 #define PP_NO_DATA_UNK (lbl_8087F628 == 0 || fn_804AE3BC() == 0 || fn_804AE3BC()->GetWorkBuffer_unk() == 0)
@@ -627,14 +611,11 @@ void fn_8050A7F4(unsigned int aid, const void* data);
 void fn_8050A8A4(unsigned int aid, const void* data);
 void fn_8050A960(unsigned int aid, const void* data);
 void fn_8050A980(unsigned int aid, const void* data);
-struct NetPlayerInfo_unk;
 void fn_8050A72C(unsigned int aid, const NetPlayerInfo_unk* info);
 void fn_8050A990(unsigned int aid, const unsigned char* data);
 } // namespace net
 } // namespace atn
 
-extern "C" unsigned char DWC_GetMyAID();
-extern "C" int fn_806A8E40();
 // inferred: weak copies used by the receive loop (fn_804EE040) and by fn_804D25D0
 extern "C" inline int fn_804D5F40(PPPlayerArray_unk* players) {
     return players->size();
@@ -660,21 +641,14 @@ inline int atn::net::Manager::fn_804D6348() {
 #include "atn/LH_Binary.h"
 #include "atn/Color.h"
 
-
 #include "game/ErrorManager.h"
 
 #include "atn/net/NetRanking.h"
 #include "MP/D2AMpMenuCockpit.h"
 #include "MP/D2AMpMenuResult.h"
 
-namespace MP {
-} // namespace MP
-
 // inferred: weak copies called by vf10 after fn_804D6688 (names invented)
 
-namespace atn {
-class Loader;
-}
 inline atn::Loader* ResMgr_unk() {
     return lbl_8087F518;
 }
@@ -741,14 +715,12 @@ extern "C" void fn_80506D94(void* obj, void* data, int size);
 extern "C" void fn_804F60E0(int result, atn::net::NetRankData_unk* data);
 extern "C" void fn_8050E618(int kind);
 extern "C" int fn_804F7EC8(void* data, int size);
-extern "C" int fn_804F7EF0(void* data, int size);
 extern "C" int fn_804F7F18();
 extern "C" int fn_804F7F34();
 extern "C" int fn_804EE040(unsigned int aid, void* data, unsigned int size);
 extern "C" int fn_804ED768(void* data, int init);
 extern "C" int fn_804EDB0C(int index, void* param);
 extern "C" int fn_804EDCCC(unsigned char* userData, void* param);
-extern "C" unsigned char lbl_8087F614;
 extern "C" bool fn_804DC684(PPManager2_unk* mgr);
 // inferred: copy of the character information of a player (0x30 bytes at PPPlayer_unk + 4); names invented
 template <int N>
@@ -759,14 +731,8 @@ struct PPWordBlock_unk {
     }
     int m[N];
 };
-extern "C" void fn_804D00B8(int index, int value);
 extern "C" int fn_804FAB40(PPManager2_unk* mgr, int value, PPPlayer_unk* player, int* seq, unsigned int flush);
-extern "C" long long fn_804CF194();
-extern "C" void fn_804CF190(atn::Task* task);
-extern "C" int fn_804CF634(CharaTask* chara);
 void fn_804D0164();
-extern "C" int fn_804D0140(int arg);
-extern "C" int fn_804D00DC(unsigned short key);
 
 // inferred: messages with a size and an id, as in atn/NetManager.cpp (NetMsgStatic_unk 0x804D8188)
 struct NetMsgStatic_unk {
@@ -1171,7 +1137,6 @@ extern "C" int lbl_8087F604 = fn_800DC6B4("CustomData");
 
 MP::Manager2* lbl_8087F610; // .sbss of this unit
 unsigned char lbl_8087F614; // .sbss of this unit
-extern "C" MP::ManagerMP* lbl_8087F618;   // inferred: instance of MP::ManagerMP (copied to lbl_8087F628)
 MP::ManagerMP* lbl_8087F618; // .sbss of this unit
 MP::PacketPackMP* lbl_8087F61C; // .sbss of this unit
 
@@ -1199,7 +1164,6 @@ GameTask::Option lbl_807C8B10[3][10] = {
         GameTask::Option(3, 3, 1, 0, -1, 0, 0), GameTask::Option(3, 3, 1, 0, -1, 0, 0),
     },
 };
-
 
 inline CharaListeners_unk* fn_8014F8F4() {
     static CharaListeners_unk sListeners;
@@ -1642,7 +1606,6 @@ MP::Manager2::Manager2(atn::Task* parent)
 
 // inferred: stage of each index of the debug menu (0x80759B78: nothing uses it); name invented
 extern "C" const int lbl_80759B78[23] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 11, 13, 14, 15, 17, 18, 22, 23, 19, 20, 12};
-
 
 // inferred: clears a player slot
 void PPPlayer_unk::fn_804D1F6C() {
@@ -2984,7 +2947,6 @@ void MP::Manager2::vf10() {
     mgr->mFrame++;
 }
 
-
 // inferred: this machine is the server (inline of fn_804EB1AC)
 static inline int IsServer_unk() {
     unsigned char aid = lbl_8087F628->GetMyAid_unk();
@@ -3548,7 +3510,6 @@ int PPManager2_unk::fn_804DB408() const {
     return -1;
 }
 
-
 // inferred: key of the filter with an int value
 inline atn::net::NetFilterKey_unk::NetFilterKey_unk(const char* key, int value, unsigned int flags)
     : mKey(key), mType(2), mInt(value), mFlags(flags) {}
@@ -3724,7 +3685,6 @@ int PPManager2_unk::fn_804DC114(int id) {
     return 5;
 }
 
-
 // inferred: updates the room status (2 when the network is not local)
 void PPManager2_unk::fn_804DC358() {
     int mode = 2;
@@ -3758,7 +3718,6 @@ int PPManager2_unk::fn_804DC374(int mode) {
     return 1;
 }
 
-extern "C" std::basic_string<wchar_t> fn_8050F470(unsigned long long); // inferred: code as text
 extern "C" int wcscmp(const wchar_t*, const wchar_t*);
 
 extern "C" char* fn_800DC97C(int value, char* buf, int radix); // inferred: itoa (atn/Util_unk.cpp)
@@ -3836,7 +3795,6 @@ int PPManager2_unk::fn_804DC80C(int id) {
     return atoi(fields[4]);
 }
 
-
 // inferred: the status message of the friend `id` carries its own friend code (field 5)
 static inline bool IsOwnStatus_unk(PPManager2_unk* mgr, int id) {
     char* fields[6];
@@ -3894,7 +3852,6 @@ static inline unsigned int GetHostAid_unk(int i) {
     }
     return 0xFF;
 }
-
 
 // inferred: payload of the message 0x1034 (the tables m9984 and m998C); names invented
 struct PPMsgCpuTable_unk {
@@ -4285,7 +4242,6 @@ unsigned int PPManager2_unk::fn_804DD9CC(PPPlayer_unk* player, unsigned int valu
     return value;
 }
 
-
 // inferred: on the server: in a random order of the hosts, the players get a team: in mode 1 the one with fewer
 // players (at random when even) unless they already have one, else team 2
 void PPManager2_unk::fn_804DDA04() {
@@ -4334,7 +4290,6 @@ void PPManager2_unk::fn_804DDA04() {
 
 // inferred: state of the manager and the value set when a player slot is added (weak copies)
 
-
 // inferred: the server asks the other players for their state (message 0x1047)
 void PPManager2_unk::fn_804DDD50() {
     unsigned char aid = lbl_8087F628->GetMyAid_unk();
@@ -4359,7 +4314,6 @@ int PPManager2_unk::fn_804DDE34(int) {
     }
     return 1;
 }
-
 
 // inferred: fn_804DD574 for the hosts whose slot has no m00B0
 static inline void PPStartHosts_unk(PPManager2_unk* mgr) {
@@ -4784,8 +4738,6 @@ void PPManager2_unk::fn_804DF4B8() {
 template void MslSort_unk<PPPlayer_unk*, PPScoreLess_unk>(PPPlayer_unk*, PPPlayer_unk*, PPScoreLess_unk); // 0x804E291C
 
 extern "C" int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_unk* player);
-extern "C" bool fn_80206B9C(int code);                                 // inferred: whether an item code is a weapon
-extern "C" int fn_8020EF04(int code);                                 // inferred: whether an item code is equipment
 // inferred: experience in the online play (a word of the data saved by the game); name invented
 static inline int& PPExp_unk(MpFriendList_unk* list) {
     return list->mSave.mExp;
@@ -4901,7 +4853,6 @@ void PPManager2_unk::fn_804E448C() {
     fn_804AE3BC()->fn_8050DDDC(-1, 1);
 }
 
-struct ItemParamEntry_unk; // db/ItemParam_unk.h
 extern "C" ItemParamEntry_unk* fn_80211480(int code); // inferred: entry of an item code
 // inferred: adds the items won in the game to the save data and saves
 void PPManager2_unk::fn_804E49A4() {
@@ -4982,7 +4933,6 @@ int PPManager2_unk::fn_804E4C34() {
     return -1;
 }
 
-
 // inferred: winning team of the game (3 = none or draw)
 int PPManager2_unk::fn_804E4C5C() const {
     switch (this->mMode) {
@@ -5011,7 +4961,6 @@ int PPManager2_unk::fn_804E4C5C() const {
     }
     return 3;
 }
-
 
 // inferred: value of a player (m2B80.m6AFC for the players marked m30)
 int PPManager2_unk::fn_804E4D70(PPPlayer_unk* player) {
@@ -5111,9 +5060,6 @@ inline atn::Vector3* CharaTask::fn_804E81C4() {
     return &this->mFA4;
 }
 // inferred: copy of an entry of the character list (weak copy, as fn_804D8078)
-extern "C" int fn_804E650C(CharaTask* chara);
-extern "C" int fn_804CF424(atn::Model* model);
-extern "C" void fn_804CF374(PackedMotion_unk* out, atn::Model* model, int index);
 
 #include "game/DamageCalc_unk.h"
 static inline int IsSameTeam_unk(PPPlayer_unk* player, PPPlayer_unk* leader);
@@ -5504,7 +5450,6 @@ void PPManager2_unk::fn_804E5BC4() {
 extern "C" int fn_804E650C(CharaTask* chara) {
     return chara->mFlag15;
 }
-
 
 // inferred: per frame of the own player: flag m12 (local flag 0xFB is 3), the messages of the frame (table of 30
 // frames: 2 character states, 4 and 8 other updates) and the quick messages of the pad in the message list
@@ -5924,7 +5869,6 @@ void PPManager2_unk::fn_804E7AC0() {
     }
 }
 
-
 // inferred: payload of the message 0x103E (two halfwords); names invented
 struct PPMsgHalves_unk {
     unsigned short m00;
@@ -6022,7 +5966,6 @@ static inline PPPlayer_unk* FindByChara_unk(PPManager2_unk* mgr, CharaTask* char
     }
     return 0;
 }
-
 
 // inferred: player slot of the own aid
 static inline PPPlayer_unk* GetMyPlayer_unk() {
@@ -6437,7 +6380,6 @@ void PPManager2_unk::fn_804EAA68(int value) {
     atn::net::Manager* net = lbl_8087F628;
     net->m264 = value >= 8 ? 8 : value;
 }
-
 
 // inferred: random offset of a warp position (-2.5 to 2.5)
 static inline float RandWarpOffset_unk() {
@@ -7569,7 +7511,6 @@ extern "C" int fn_804EE040(unsigned int aid, void* data, unsigned int size) {
     return 0;
 }
 
-
 // inferred: empty traces of the receive loop, called on the packer (their arguments are still evaluated);
 // fn_804EE4E4 gives the data back unchanged
 void atn::net::PacketPack::fn_804EE4E0(unsigned int aid, unsigned short size) {}
@@ -7595,8 +7536,6 @@ static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, vo
         }
     }
 }
-
-
 
 // inferred: keeps a status entry of a message in a character status (name invented)
 static inline void PPAddEntry_unk(CharaStatus* status, const ArmsCond_unk& entry) {
@@ -7647,7 +7586,6 @@ static inline CharaTask* GetHitChara_unk(PPManager2_unk* mgr, const PPMsgCharaRe
 
 #include "game/Bullet.h"
 extern "C" atn::EffFile* fn_800EFD04(int id); // inferred: effect resources of a bullet (as gmk/BulletPoint.cpp)
-
 
 // inferred: half float of the messages (inverse of PackHalf_unk; 0 stays 0; as FromHalf_unk of game/ReplayBuffer)
 inline float UnpackHalf_unk(short h) {
@@ -7744,7 +7682,6 @@ void MpCharaRef_unk::fn_804EE904() {
         }
     }
 }
-
 
 // inferred: applies the state of a player received from another machine (only in the game, state 30)
 void PPPlayer_unk::fn_804EE9F0() {
@@ -8121,7 +8058,6 @@ extern "C" void fn_804EF0F0(unsigned int aid) {
     }
 }
 
-
 // inferred: message 7: hit received by a character (only in the game, state 30); the listeners are off during the
 // hit; a gimmick held by the character and released by the hit gets message 3
 extern "C" void fn_804EF9B4() {
@@ -8425,7 +8361,6 @@ extern "C" void fn_804F12A0() {
     ((PPManager2_unk*)lbl_8087F610)->mSet.m568 = data[0];
 }
 
-
 extern "C" void fn_804F135C() {
     if (PP_NO_DATA_UNK) {
         return;
@@ -8610,7 +8545,6 @@ void PPPlayer_unk::fn_804F1F34() {
     PPManager2_unk* mgr2 = (PPManager2_unk*)lbl_8087F610;
     mgr2->m99F4[this->mAid & 0xF] = 1;
 }
-
 
 // inferred: slot of the team player of network id `aid` (none for a main player id), searched in the manager in use
 // (kept in a local, as the original); name invented
@@ -9034,7 +8968,6 @@ extern "C" void fn_804F3AF0() {
     ((PPManager2_unk*)lbl_8087F610)->mSet.m5A8 = data[0];
 }
 
-
 // inferred: player slot of the own aid, searched with the count in a local (as GetMyPlayer_unk); name invented
 static inline PPPlayer_unk* PPOwnSlot_unk() {
     atn::net::Manager* net = lbl_8087F628;
@@ -9065,7 +8998,6 @@ extern "C" void fn_804F3BAC() {
         }
     }
 }
-
 
 // inferred: message 0x32: two halfwords handled by the manager (fn_804F50DC)
 void PPPlayer_unk::fn_804F3D80() {
@@ -9661,7 +9593,6 @@ extern "C" int fn_804F7F34() {
 
 #include "atn/RenderManager.h"
 
-
 // inferred: MP::Manager2::vf14 (vtable 0x807916E0): debug display of the connection, the network page and
 // the players and characters over their heads (m528, "Control info" of the debug menu)
 void MP::Manager2::vf14() {
@@ -9717,7 +9648,6 @@ void MP::Manager2::vf14() {
         }
     }
 }
-
 
 // inferred: one line of the network debug page
 static inline void PPDebugText_unk(int line, const wchar_t* text, unsigned int color) {
@@ -10031,7 +9961,6 @@ extern "C" int fn_804FAB40(PPManager2_unk* mgr, int value, PPPlayer_unk* player,
     return 1;
 }
 
-
 // note: the offset of L"%s" in @wstringBase0 (pool in .sdata in the original, not complete) is not seen by objdiff
 // inferred: shows the error dialog: the message `id` of the table, or (id -1) the restriction of the parental
 // controls, the last DWC error or the oldest queued error with its code; then the ranking is closed if it failed
@@ -10250,7 +10179,6 @@ void PPManager2_unk::fn_804FB668() {
     this->mSet.m5A4 = 0;
 }
 
-
 // inferred: plays an effect file at the origin, without model or owner
 inline void PlayEffect2_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
     lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, pos, rot, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
@@ -10258,7 +10186,6 @@ inline void PlayEffect2_unk(atn::EfpFile* efp, const atn::Vector3& pos, const at
 inline void PlayEffect_unk(atn::EfpFile* efp) {
     PlayEffect2_unk(efp, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(0.0f, 0.0f, 0.0f));
 }
-
 
 // inferred: back to the lobby: render settings, camera of the lobby, effects (be010_008.efp) and BGM
 void PPManager2_unk::fn_804FB674() {

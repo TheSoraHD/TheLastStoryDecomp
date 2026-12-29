@@ -20,10 +20,6 @@ extern "C" float fn_801F14FC(const wchar_t* text, float size, int arg1, int font
 extern "C" void fn_801F1658(std::vector<D2A_MsgPiece_unk>* pieces, std::basic_string<wchar_t>* line);
 
 #include "atn/D2A_IconRect_unk.h"
-namespace atn {
-class D2A_Manager;
-}
-extern "C" atn::D2A_Manager* lbl_8087F138;
 extern "C" float fn_801F1E7C(int icon, float size); // inferred: width of an icon
 
 namespace atn {

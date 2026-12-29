@@ -64,7 +64,6 @@ void VIConfigure(const GXRenderModeObj* rm);
 void VISetNextFrameBuffer(void* fb);
 }
 
-
 // SDK render modes
 extern "C" GXRenderModeObj GXNtsc480Int;
 extern "C" GXRenderModeObj GXNtsc480Prog;
@@ -73,7 +72,6 @@ extern "C" GXRenderModeObj GXMpal480Prog;
 extern "C" GXRenderModeObj GXPal528Int;
 extern "C" GXRenderModeObj GXEurgb60Hz480Int;
 extern "C" GXRenderModeObj GXEurgb60Hz480Prog;
-
 
 // inferred: frame submitted to the GPU and waiting for its copy to the XFB
 struct FrameEntry_unk {
@@ -156,7 +154,6 @@ static unsigned int CountFrames_unk(FrameQueue_unk* queue) {
     return size + 1;
 }
 
-
 // inferred: first object of .rodata; no reference left in the code
 extern const int lbl_807316B8[4] = {0xFF, 0, 0, 0};
 
@@ -175,9 +172,6 @@ unsigned short lbl_8087EEDC;     // inferred: draw sync token of the displayed f
 atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: the device (fn_80071220)
 
 extern "C" void fn_80072BDC();
-namespace atn {
-struct ShaderDesc_unk;
-}
 extern "C" GXTexRegion* fn_80076FD4(GXTexObj* obj, unsigned int id);
 extern "C" void fn_8009BF3C(void* mesh, void* material, void* lens, const float* color);
 
@@ -225,7 +219,6 @@ GraphicsDevice_unk::GraphicsDevice_unk()
       mOffset(0.0f, 0.0f), mViewX(0), mViewY(0), mViewW(0), mViewH(0), mXfb0(0), mXfb1(0),
       mCurrentXfb(0), mNextXfb(0), mShaderDesc(0), mShaderFlags(0), mShadow(0), mVtxFormat(0), mTexCache(0), mPrevRegionCallback(0) {}
 } // namespace atn
-
 
 // inferred: video and GX initialization
 int GraphicsDevice_unk::fn_800713D4(int width, int height) {
@@ -701,7 +694,6 @@ extern "C" void fn_80072E08(unsigned long retraceCount) {
     }
 }
 
-
 // inferred: GX resources used by the material set up by fn_80074EC8 (fn_80072F64); the effects added
 // after the material (fn_80073194 ...) take their stages and texture coordinates from here
 struct TevStats_unk {
@@ -861,7 +853,6 @@ extern "C" void fn_80072F64(TevStats_unk* stats, const atn::ShaderDesc_unk* desc
         }
     }
 }
-
 
 extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s, float tx, float ty);
 // inferred: projection parameters read through getters (the original loads the arguments right to left,
@@ -1063,7 +1054,6 @@ extern "C" void fn_80073194(TevStats_unk* stats, int flags, CharaLightData_unk* 
     GXSetTevAlphaOp(stage, 0, 0, 0, 1, 0);
 }
 
-
 // inferred: first free entry of a 4 bit mask (swap tables, konstant colors); 0 when all are used
 inline int AllocBit4_unk(int* mask) {
     for (int i = 0; i < 4; i++) {
@@ -1184,7 +1174,6 @@ extern "C" void fn_80073A6C(TevStats_unk* stats, int flags) {
     }
 }
 
-
 // inferred: 3x4 matrix cleared by its constructor
 struct ZeroMatrix3x4_unk : public atn::Matrix3x4 {
     ZeroMatrix3x4_unk() {
@@ -1280,7 +1269,6 @@ extern "C" void fn_800742C8(TevStats_unk* stats, int flags) {
     GXSetTevAlphaOp(stage2, 0, 0, 0, 1, 0);
 }
 
-
 // inferred: light map projected from the shadow camera on the model (simple light map, atn::RenderConfig
 // m18C set); the material color is multiplied (or added, mode 1) with it
 extern "C" void fn_800748D8(TevStats_unk* stats, int flags) {
@@ -1313,7 +1301,6 @@ extern "C" void fn_800748D8(TevStats_unk* stats, int flags) {
     GXSetTevAlphaIn(stage, 7, 7, 7, 0);
     GXSetTevAlphaOp(stage, 0, 0, 0, 1, 0);
 }
-
 
 // inferred: shadow projected from the camera of the shadow map (two TEV stages)
 extern "C" void fn_80074B24(TevStats_unk* stats, atn::ShadowMap_unk* shadow, int flags) {
@@ -1361,7 +1348,6 @@ extern "C" void fn_80074B24(TevStats_unk* stats, atn::ShadowMap_unk* shadow, int
     }
     GXSetTevAlphaOp(stage1, 0, 0, 0, 1, 0);
 }
-
 
 // inferred: effect of the light map (simple with atn::RenderConfig m18C set)
 static inline int LightMapMode_unk() {
@@ -1565,7 +1551,6 @@ static const int sBlendFactor[8] = {0, 1, 2, 3, 4, 5, 6, 7};
 extern const int lbl_807317A0[2] = {2, 3};
 static const int sCull[2] = {0, 2}; // GX_CULL_NONE, GX_CULL_BACK
 extern const int lbl_807317B0[2] = {1, 0};
-extern "C" int fn_800760E8(int numVerts, int prim);
 
 // inferred: full-screen viewport (atn/Layer2DBlur, atn/LayerOcclusionCPU)
 void GraphicsDevice_unk::fn_80075DEC() {

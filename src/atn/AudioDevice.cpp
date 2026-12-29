@@ -20,24 +20,14 @@
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
-
-
 // inferred: per-frame callbacks (also run by atn::LoadHandle and main)
 #include "atn/FrameCallbacks_unk.h"
-
 
 #include "atn/AudioDevice.h"
 
 using atn::AudioBank_unk;
 using atn::AudioDevice;
 using atn::Sound3DManager_unk;
-
-extern "C" int lbl_8087EE80;
-extern "C" int lbl_8087EE84;
-extern "C" unsigned int* lbl_8087EE88;
-extern "C" char* lbl_8087EE8C;
-extern "C" AudioDevice* lbl_8087EE90;
 
 int lbl_8087EE80;
 int lbl_8087EE84;
@@ -81,7 +71,6 @@ extern "C" void fn_800463A8() {
         lbl_8087EE90 = new ((MemoryTag)10, "", "", 0) AudioDevice;
     }
 }
-
 
 // inferred: allocation of the device buffers (aligned to 32, heap 10)
 static inline void* AudioAlloc_unk(unsigned long size) {
@@ -175,7 +164,6 @@ int AudioDevice::fn_80046EE0(const char* path) {
     return 1;
 }
 
-
 // inferred: shuts the device down
 void AudioDevice::fn_80047628() {
     UnloadBanks_unk();
@@ -222,7 +210,6 @@ __declspec(noinline) void AudioDevice::fn_80047B54(unsigned long size) {
     }
 }
 
-
 // inferred: starts the reverb and the remote speaker
 void AudioDevice::fn_80047C74() {
     if (m04 == 0) {
@@ -254,7 +241,6 @@ void AudioDevice::fn_80047D20() {
 extern "C" void fn_80047DBC(long result, DVDFileInfo* fileInfo) {
     ((AudioBank_unk*)fileInfo->block.userData)->mBusy = 0;
 }
-
 
 // inferred: updates the device and the loads of the banks
 void AudioDevice::fn_80047DCC() {
@@ -396,7 +382,6 @@ void AudioDevice::fn_80047DCC() {
         }
     }
 }
-
 
 // inferred: loads the banks `names` into the queue heap
 int AudioDevice::fn_8004829C(const char** names, unsigned int n) {
@@ -680,7 +665,6 @@ float AudioDevice::fn_80049E44(const atn::SoundCore* core) {
 
 #include "db/ReverbPreset_unk.h"
 
-
 #define AUDIO_MAX_UNK(a, b) ((a) > (b) ? (a) : (b))
 #define AUDIO_MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
 
@@ -716,7 +700,6 @@ void AudioDevice::fn_8004A03C() {
     m8BC = 0;
     m8C0 = 0;
 }
-
 
 // inferred: selects the reverb preset (0: none)
 void AudioDevice::fn_8004A1D4(int preset) {
@@ -766,11 +749,6 @@ void AudioDevice::fn_8004A388(int on) {
         AXSetCompressor(0);
         m8CC = 0;
     }
-}
-
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
 }
 
 // inferred: reads the sound id table (rsid.csv: label, id, bit, flag, bank)

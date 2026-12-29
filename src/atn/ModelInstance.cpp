@@ -11,20 +11,12 @@
 #include "atn/ModelInstance.h"
 #include "sdk/mtx.h"
 
-extern "C" double fabs(double x);
-
-namespace atn {
-class ModelInstance;
-}
-
-
 // inferred: plane {normal, distance} (name invented)
 struct InstPlane_unk {
     float Distance_unk(const atn::Vector3& p) const { return mDist + PSVECDotProduct(&mNormal, &p); }
     atn::Vector3 mNormal;
     float mDist;
 };
-
 
 // inferred: sphere without the copy constructor of atn::Sphere
 struct InstSphere2_unk {
@@ -33,7 +25,6 @@ struct InstSphere2_unk {
 };
 
 // inferred: axis-aligned box (min, max)
-
 
 // inferred: matrices saved while an instance draws the shared model
 static atn::Matrix3x4* lbl_8087EF40;
