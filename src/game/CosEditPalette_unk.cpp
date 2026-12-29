@@ -334,14 +334,13 @@ static inline int CellId_unk(const CosEditCell_unk* cell) {
     int id = cell->mId;
     return id;
 }
-// codegen: member and character in structs of one field: the original of 0x801D6188 gives them r25 and r24, behind the
-// palette (r27) and the loop (r26) and ahead of the pad (r23); with plain locals the pad takes r26. About 1000 forms tried
-struct MemberId_unk {
-    int v;
-};
-struct CharaPtr_unk {
-    CharaTask* p;
-};
+// inferred: face and character shown (names invented)
+static inline int ShownFace_unk(CosEditProtector* menu) {
+    return menu->fn_801CF334()->mFace;
+}
+static inline CharaTask* ShownChara_unk(CosEditProtector* menu) {
+    return menu->fn_801CF334()->mChara;
+}
 
 void CosEditProtector::fn_801D6188() {
     Pad_unk* pad = lbl_8087EF70;
@@ -349,13 +348,13 @@ void CosEditProtector::fn_801D6188() {
         CosEditCell_unk* cell = GetCell_unk();
         if (cell) {
             if (cell->mEnabled) {
-                MemberId_unk member = {fn_801CF334()->mFace};
-                CharaPtr_unk chara = {fn_801CF334()->mChara};
+                int member = ShownFace_unk(this);
+                CharaTask* chara = ShownChara_unk(this);
                 int id = CellId_unk(cell);
                 int slot = fn_80117214(m1BB8);
-                int* ids = (int*)&Inventory::instance_->mEquipShown[member.v];
+                int* ids = (int*)&Inventory::instance_->mEquipShown[member];
                 if (slot < 0 || id != ids[slot]) {
-                    SetEquip_unk(member.v, chara.p, slot, id, -1, 0);
+                    SetEquip_unk(member, chara, slot, id, -1, 0);
                 }
                 fn_80117228(0xF);
             } else {
@@ -585,11 +584,7 @@ void CosEditProtector::fn_801D6AB0() {
     }
 }
 
-// inferred: accessors of fn_801D6C1C (names invented): face of the shown character, a list of parts and the levels of
-// the option parts of a piece
-static inline int ShownFace_unk(CosEditProtector* menu) {
-    return menu->fn_801CF334()->mFace;
-}
+// inferred: accessors of fn_801D6C1C (names invented): a list of parts and the levels of the option parts of a piece
 typedef atn::FixedArray_unk<CosEditPart_unk, 128> CosEditPartList_unk;
 static inline CosEditPartList_unk* PartList_unk(CosEditProtector* menu) {
     CosEditPartList_unk* list = &menu->mPartLists[0];
