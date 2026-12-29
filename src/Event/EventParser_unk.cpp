@@ -6,23 +6,7 @@
 #include "std/string.h"
 #include "Event/EventSpVector_unk.h"
 #include "Event/PathVectors_unk.h"
-
-namespace std {
-// codegen: the long bit read through an inline function returning bool (0x8057DC74: cntlzw/srwi twice, with the first
-// word in r6). Name invented.
-template <class F>
-inline bool __long_bit_unk(const F& flags) { return flags.mIsLong; }
-template <>
-inline string::basic_string(const string& str) {
-    if (!__long_bit_unk(str.mFlags)) {
-        mRaw = str.mRaw;
-    } else {
-        __zero();
-        reserve(str.mLong.mSize);
-        do_replace(0, 0, str.mLong.mData, str.mLong.mData + str.mLong.mSize, random_access_iterator_tag());
-    }
-}
-}
+#include "Event/StringCopy_unk.h"
 
 namespace std {
 // codegen: copy of the vectors of Event::PathSpline_unk (as in Event/Sequence.cpp, 0x805455CC), with the ranges of Event/CopyRange_unk.h
@@ -88,7 +72,7 @@ inline void __vec_event_buf_unk<Event::Path>::__append_n_unk(unsigned int n, con
 #include "Event/MotionData.h"
 #include "std/string_members.h"
 #include "Event/EffectListsSet_unk.h"
-#include "std/vector_object_cap_unk.h"
+#include "Event/PathPointPush_unk.h"
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" bool fn_800696B4();            // inferred: the platform is little endian (game/IffChunkFile_unk)
@@ -97,10 +81,6 @@ extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int flag); /
 namespace std {
 
 // inferred: push_back of the data of the sequence (elements with a destructor, std/vector_object_unk.h)
-template <>
-inline void vector<Event::PathPoint_unk>::__push_unk(size_type, const Event::PathPoint_unk& x) {
-    __vec_object_cap_unk<Event::PathPoint_unk>::__push_unk(*this, x);
-}
 template <>
 inline void vector<Event::MotionData>::__push_unk(size_type, const Event::MotionData& x) {
     __vec_object_unk<Event::MotionData>::__push_unk(*this, x);

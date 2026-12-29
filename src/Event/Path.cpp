@@ -8,22 +8,7 @@
 #include "Event/EventSpVector_unk.h"
 #include "Event/PathCubic.h"
 #include "sdk/mtx.h"
-namespace std {
-// codegen: the long bit read through an inline function returning bool (0x80113158: cntlzw/srwi twice, with the first
-// word in r6). Name invented.
-template <class F>
-inline bool __long_bit_unk(const F& flags) { return flags.mIsLong; }
-template <>
-inline string::basic_string(const string& str) {
-    if (!__long_bit_unk(str.mFlags)) {
-        mRaw = str.mRaw;
-    } else {
-        __zero();
-        reserve(str.mLong.mSize);
-        do_replace(0, 0, str.mLong.mData, str.mLong.mData + str.mLong.mSize, random_access_iterator_tag());
-    }
-}
-}
+#include "Event/StringCopy_unk.h"
 
 #include "Event/CopyRange_unk.h"
 namespace std {
@@ -79,15 +64,7 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 #include "atn/Xsca_unk.h"
-#include "std/vector_object_cap_unk.h"
-
-namespace std {
-// inferred: push_back of the points of the paths (as in Event/EventParser_unk.cpp)
-template <>
-inline void vector<Event::PathPoint_unk>::__push_unk(size_type, const Event::PathPoint_unk& x) {
-    __vec_object_cap_unk<Event::PathPoint_unk>::__push_unk(*this, x);
-}
-} // namespace std
+#include "Event/PathPointPush_unk.h"
 
 extern "C" int rand();
 extern "C" double sqrt(double x);
