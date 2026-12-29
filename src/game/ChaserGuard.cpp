@@ -21,18 +21,18 @@
 #include "game/ChaseManager.h"
 
 namespace std {
-// inferred: push_back of the target ids (ChaserGuard::ChaserGuard): the steps of std/vector.h, but the first
+// codegen: push_back of the target ids (ChaserGuard::ChaserGuard): the steps of std/vector.h, but the first
 // element of the buffer goes through a local of its accessor, so the address of the new element is `(data + start)
 // + size` (add r4, r17, r0; stwx r20, r4, r3) and the new storage keeps 28 live neighbours (r17); names invented
 static inline int& __split_at_unk(__vec_split_unk<int>& buf) {
     int* first = buf.mData + buf.mStart;
     return first[buf.mSize];
 }
-static inline void __split_push_unk(__vec_split_unk<int>& buf, const int& x) {
+static inline void __split_push_unk(__vec_split_unk<int>& buf, int x) {
     __split_at_unk(buf) = x;
     buf.mSize++;
 }
-static inline void __split_append_unk(__vec_split_unk<int>& buf, unsigned int n, const int& x) {
+static inline void __split_append_unk(__vec_split_unk<int>& buf, unsigned int n, int x) {
     for (; n != 0; n--) {
         __split_push_unk(buf, x);
     }

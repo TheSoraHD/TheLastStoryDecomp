@@ -4,7 +4,7 @@
 // built by 0x80507790 and evaluated by 0x805077F0. Names invented.
 
 extern "C" double sqrt(double x);
-// inferred: fabs of a float through the double intrinsic, in two levels like fabsf/fabs of MSL (fabs and
+// codegen: fabs of a float through the double intrinsic, in two levels like fabsf/fabs of MSL (fabs and
 // frsp in different registers in the original: polyZeroes 0x80507BBC)
 static inline double dfabs_unk(double x) {
     return __fabs(x);
@@ -186,7 +186,7 @@ done:
     return b;
 }
 
-// inferred: the polynomial evaluated from its coefficients and degree (the loop of polyZeroes keeps them in
+// codegen: the polynomial evaluated from its coefficients and degree (the loop of polyZeroes keeps them in
 // registers; only the root finder goes through the Polynomial_unk)
 static inline float evalPolyCoeffs_unk(const float* c, int i, float x) {
     float r = c[i];
@@ -287,7 +287,7 @@ extern "C" int fn_80507BBC(float* Poly, int deg, float a, int a_closed, float b,
             s = e;
             ps = pe;
         }
-        // inferred: the last interval is always tested (skip cleared with the end point; li r28, 0)
+        // codegen: the last interval is always tested (skip cleared with the end point; li r28, 0)
         if (i == ndr) {
             e = b;
             skip = 0;
@@ -384,7 +384,7 @@ static inline void bezierToPower(float a1, float b1, float c1, float d1, float* 
 
 // inferred: engineBezierCreate
 extern "C" int fn_80508458(EngineBezier_unk* bezier, float* x, float* y) {
-    static int sToleranceInit; // inferred: a static of the function (its test is scheduled into the prologue)
+    static int sToleranceInit; // codegen: a static of the function (its test is scheduled into the prologue)
     if (!sToleranceInit) {
         init_tolerance();
         sToleranceInit = 1;

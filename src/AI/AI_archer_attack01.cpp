@@ -1,4 +1,4 @@
-// inferred: MSL __tree::find_insert_position (0x8003E530; name invented). MWCC emits the members of class templates
+// codegen: MSL __tree::find_insert_position (0x8003E530; name invented). MWCC emits the members of class templates
 // defined out of the class at the end of the file, in the reverse order of the DECLARATION of their templates: in the
 // original <map> comes before <string> (0x8003E4A4 is the copy of std::string(const char*)), so it is declared first
 template <class Node, class Key>
@@ -22,7 +22,7 @@ struct ScriptTreeFind_unk {
 
 struct AIStringWithAllocator_unk;
 
-// inferred: global AI state. The three objects are separate (the code addresses each one with its own
+// codegen: global AI state. The three objects are separate (the code addresses each one with its own
 // lis/addi except where MWCC derives lbl_807C6A40 from lbl_807C68C0 + 0x180), so they are defined
 // in this file in .bss order. Input and output blocks: AiScriptInput_unk / AiScriptOutput_unk (game/AiTarget.h).
 struct AiTargets_unk { // lbl_807C6B30 (0x48)
@@ -1141,7 +1141,7 @@ static inline int WaitRandom_unk() {
 }
 
 // inferred: attacks the target when it is closer than in.m30 (in.m1C: distance), otherwise waits
-// inferred: Command_unk(0) through one more inline level: used where the random wait is nested in
+// codegen: Command_unk(0) through one more inline level: used where the random wait is nested in
 // another step (the inline depth decides the stack order of the command arguments)
 static inline void Wait_unk(int frames) {
     Command_unk(0, frames, 0, 0, 0);
@@ -1166,7 +1166,7 @@ static inline int AttackNear_unk() {
     return WaitRandom2_unk();
 }
 
-// inferred: AttackNear_unk with the random wait one inline level deeper (used by em_type103/104)
+// codegen: AttackNear_unk with the random wait one inline level deeper (used by em_type103/104)
 static inline int WaitRandom3_unk() {
     if (lbl_807C68C0.mDone != 0) {
         Wait_unk(WaitDelay_unk());
@@ -1511,22 +1511,24 @@ extern "C" void fn_8001C1C0(unsigned char* script) {
 }
 extern "C" void fn_8001C284();
 
-// inferred: accessors of the global AI state; fn_8001C088 calls them (noinline as in MP/CryptMP)
+// codegen: accessors of the global AI state; fn_8001C088 calls them (noinline as in MP/CryptMP)
 extern "C" __declspec(noinline) AiScriptInput_unk* fn_8001C260() {
     return &lbl_807C68C0;
 }
 
+// codegen: noinline: the original calls it with bl
 extern "C" __declspec(noinline) AiScriptOutput_unk* fn_8001C26C() {
     return &lbl_807C6A40;
 }
 
+// codegen: noinline: the original calls it with bl
 extern "C" __declspec(noinline) AiTargets_unk* fn_8001C278() {
     return &lbl_807C6B30;
 }
 
 // inferred: registers each script name with a heap-3 instance in the global AI script tree.
 extern "C" void fn_8001C284() {
-    // inferred: a macro and not an inline: 64 inline candidates exceed MWCC's per-caller inline budget
+    // codegen: a macro and not an inline: 64 inline candidates exceed MWCC's per-caller inline budget
     // (docs/inlining.md R3) and none would be inlined; macro approved 2026-11-20
 #define REGISTER_AI_SCRIPT(NAME, CLASS) do { \
         std::string key(NAME); \
@@ -1833,7 +1835,7 @@ static inline void DeleteFactories_unk(AIScriptMap_unk& m, AIScriptMapNode_unk* 
     }
 }
 
-// inferred: empties the script map: deletes the factories in key order, then the nodes
+// codegen: empties the script map: deletes the factories in key order, then the nodes
 // noinline: fn_8001C1B8 is only a branch to it
 extern "C" __declspec(noinline) void fn_8001E730() {
     AIScriptMapNode_unk* end = lbl_807C6B84.mTree.End_unk();
@@ -1841,7 +1843,7 @@ extern "C" __declspec(noinline) void fn_8001E730() {
     lbl_807C6B84.mTree.clear();
 }
 
-// inferred: called with bl by fn_8001C1C0 (MWCC would inline it: noinline as in fn_8003DBA4)
+// codegen: called with bl by fn_8001C1C0 (MWCC would inline it: noinline as in fn_8003DBA4)
 // inferred: std::map<std::string, factory>::find on the script map (0x807C6B84, end node at +0x04 whose
 // left link is the root): the factory of the named script, 0 if there is none
 extern "C" __declspec(noinline) void* fn_8001EA18(const char* name) {
@@ -2220,7 +2222,7 @@ static inline int Combo_unk() {
     return 9;
 }
 
-// inferred: never inlined into vf40, its only caller (noinline as in MP/CryptMP)
+// codegen: never inlined into vf40, its only caller (noinline as in MP/CryptMP)
 __declspec(noinline) int AI::Script::AI_archer_attack01::fn_8001FB08() {
     if (lbl_807C6A40.mLocal[1] == 0) {
         if (lbl_807C68C0.mTargetDist < lbl_807C6A40.mLocal[2]) {
@@ -2498,7 +2500,7 @@ int AI::Script::AI_archer_guard01::vf2C() {
     return -1;
 }
 
-// inferred: never inlined into vf40, its only caller (noinline as in MP/CryptMP)
+// codegen: never inlined into vf40, its only caller (noinline as in MP/CryptMP)
 __declspec(noinline) int AI::Script::AI_archer_guard01::fn_800209F0() {
     if (lbl_807C6A40.mLocal[1] == 0) {
         if (lbl_807C68C0.mTargetDist < lbl_807C6A40.mLocal[2]) {
@@ -3404,7 +3406,7 @@ int AI::Script::AI_em_archer_attack02::vf14() {
     return -1;
 }
 
-// inferred: never inlined into vf40, its only caller (noinline as in MP/CryptMP)
+// codegen: never inlined into vf40, its only caller (noinline as in MP/CryptMP)
 __declspec(noinline) int AI::Script::AI_em_archer_attack02::fn_80023C84() {
     if (lbl_807C6A40.mLocal[1] == 0) {
         if (lbl_807C68C0.mTargetDist < lbl_807C6A40.mLocal[2]) {
@@ -3615,7 +3617,7 @@ int AI::Script::AI_em_scout::vf40() {
     return -1;
 }
 
-// inferred: reports that no hiding point was found (shared by the vf24 of em_scout, em_type106 and
+// codegen: reports that no hiding point was found (shared by the vf24 of em_scout, em_type106 and
 // fr_runaway). Not inline: MWCC inlines it into them and the linker removes its own copy; compiled
 // here, its message comes after the script names and before the one of em_scout::vf2C in the string
 // pool, as in the original (name invented)
@@ -3677,8 +3679,7 @@ int AI::Script::AI_em_scout::vf1C() {
     return 1;
 }
 
-// inferred: never inlined into vf0C, its only caller (noinline as in MP/CryptMP)
-__declspec(noinline) int AI::Script::AI_em_scout::fn_80024BC0() {
+int AI::Script::AI_em_scout::fn_80024BC0() {
     lbl_807C6A40.mValid = 1;
     lbl_807C6A40.mLocal[11] += 1;
     if (lbl_807C6A40.mLocal[5] >= 1) {
@@ -4532,7 +4533,7 @@ int AI::Script::AI_em_type103::vf08() {
     return 1;
 }
 
-// inferred: never inlined into vf40, its only caller (noinline as in MP/CryptMP)
+// codegen: never inlined into vf40, its only caller (noinline as in MP/CryptMP)
 __declspec(noinline) int AI::Script::AI_em_type103::fn_800281A0() {
     if (lbl_807C6A40.mLocal[1] == 0) {
         if (lbl_807C68C0.mTargetDist < lbl_807C6A40.mLocal[2]) {
@@ -4720,7 +4721,7 @@ int AI::Script::AI_em_type104::vf08() {
     return 1;
 }
 
-// inferred: never inlined into vf40, its only caller (noinline as in MP/CryptMP)
+// codegen: never inlined into vf40, its only caller (noinline as in MP/CryptMP)
 __declspec(noinline) int AI::Script::AI_em_type104::fn_80028D00() {
     if (lbl_807C6A40.mLocal[1] == 0) {
         if (lbl_807C68C0.mTargetDist < lbl_807C6A40.mLocal[2]) {
@@ -4864,7 +4865,7 @@ int AI::Script::AI_em_type105::vf2C() {
     return -1;
 }
 
-// inferred: never inlined into its caller (noinline as in MP/CryptMP)
+// codegen: never inlined into its caller (noinline as in MP/CryptMP)
 __declspec(noinline) int AI::Script::AI_em_type105::fn_80029500() {
     if (lbl_807C6A40.mLocal[1] == 0) {
         if (lbl_807C68C0.mTargetDist < lbl_807C6A40.mLocal[2]) {
@@ -4994,8 +4995,7 @@ int AI::Script::AI_em_type106::vf1C() {
     return 1;
 }
 
-// inferred: never inlined into vf0C, its only caller (noinline as in MP/CryptMP)
-__declspec(noinline) int AI::Script::AI_em_type106::fn_80029B68() {
+int AI::Script::AI_em_type106::fn_80029B68() {
     if (lbl_807C6A40.mLocal[5] >= 1) {
         lbl_807C6A40.mLocal[5] += 1;
         lbl_807C6A40.mValid = 1;
@@ -5290,7 +5290,7 @@ int AI::Script::AI_fr_archer_pick01::vf2C() {
     return -1;
 }
 
-// inferred: never inlined into vf40, its only caller (noinline as in MP/CryptMP)
+// codegen: never inlined into vf40, its only caller (noinline as in MP/CryptMP)
 __declspec(noinline) int AI::Script::AI_fr_archer_pick01::fn_8002AD40() {
     if (lbl_807C6A40.mLocal[1] == 0) {
         if (lbl_807C68C0.mTargetDist < lbl_807C6A40.mLocal[2]) {
@@ -6648,7 +6648,7 @@ int AI::Script::AI_fr_warppointescape::vf18() {
 }
 
 // inferred: picks the next warp point slot (m18..m38) after the current index m40
-__declspec(noinline) int AI::Script::AI_fr_warppointescape::fn_80030494() {
+int AI::Script::AI_fr_warppointescape::fn_80030494() {
     if (lbl_807C68C0.mDone != 0) {
         int n = lbl_807C6A40.mLocal[11];
         if (n < 1 && lbl_807C6A40.mLocal[1] != 0) {
@@ -6959,8 +6959,7 @@ int AI::Script::AI_jackal01::vf2C() {
     return -1;
 }
 
-// inferred: never inlined into vf40, its only caller (noinline as in MP/CryptMP)
-__declspec(noinline) int AI::Script::AI_jackal01::fn_800314B0() {
+int AI::Script::AI_jackal01::fn_800314B0() {
     if (lbl_807C6A40.mLocal[1] == 0) {
         if (fn_8001C01C(lbl_807C68C0.mChara) == 0 && fn_8001C038(lbl_807C68C0.mChara) == 0) {
             if (lbl_807C68C0.mTargetDist < lbl_807C6A40.mLocal[2]) {
@@ -8934,7 +8933,7 @@ int AI::Script::AI_quark01::vf3C() {
     return 1;
 }
 
-// inferred: never inlined into its callers (noinline as in MP/CryptMP)
+// codegen: never inlined into its callers (noinline as in MP/CryptMP)
 __declspec(noinline) int AI::Script::AI_quark01::fn_800384DC() {
     int state = fn_8003D298(lbl_807C6A40.mLocal[4], lbl_807C6A40.mLocal[5]);
     if (state == 10) {
@@ -9858,8 +9857,7 @@ int AI::Script::AI_sword_leaderguard03::vf0C() {
     return -1;
 }
 
-// inferred: never inlined into vf1C, its only caller (noinline as in MP/CryptMP)
-__declspec(noinline) int AI::Script::AI_sword_leaderguard03::fn_8003BEB0() {
+int AI::Script::AI_sword_leaderguard03::fn_8003BEB0() {
     if (rand() % 99 < lbl_807C6A40.mLocal[7]) {
         if (fn_8001BCB4(lbl_807C68C0.mChara, lbl_807C6A40.mLocal[20])) {
             if (fn_8001BC38(lbl_807C68C0.mChara, lbl_807C6A40.mLocal[20])) {
@@ -10072,8 +10070,8 @@ int AI::Script::AI_return_guard01::vf0C() {
 
 int AI::Script::AI_return_guard01::vf3C() { return -1; }
 
-// inferred: shared by many scripts and never inlined into them (noinline as in MP/CryptMP)
-extern "C" __declspec(noinline) int fn_8003CDB0() {
+// inferred: shared by many scripts
+extern "C" int fn_8003CDB0() {
     if (lbl_807C68C0.mTargetDist < fn_8001BD14(lbl_807C68C0.mChara)) {
         if (fn_8001BEB0(lbl_807C68C0.mChara)) {
             Command_unk(6, 1, 0, 0, 0);
@@ -10106,8 +10104,8 @@ extern "C" __declspec(noinline) int fn_8003CDB0() {
     return 6;
 }
 
-// inferred: shared by many scripts and never inlined into them (noinline as in MP/CryptMP)
-extern "C" __declspec(noinline) int fn_8003D084(CharaTask* target) {
+// inferred: shared by many scripts
+extern "C" int fn_8003D084(CharaTask* target) {
     if (fn_8001BF44(lbl_807C68C0.mChara, lbl_807C68C0.mChara)) {
         if (CanUseItem2_unk()) {
             lbl_807C6A40.mValid = 1;
@@ -10139,7 +10137,7 @@ extern "C" __declspec(noinline) int fn_8003D084(CharaTask* target) {
     return -1;
 }
 
-// inferred: shared by many scripts and never inlined into them (noinline as in MP/CryptMP)
+// codegen: shared by many scripts and never inlined into them (noinline as in MP/CryptMP)
 extern "C" __declspec(noinline) int fn_8003D298(int a, int b) {
     int result = Stamina_unk();
     if (result == 10) {
@@ -10161,8 +10159,8 @@ extern "C" __declspec(noinline) int fn_8003D298(int a, int b) {
     return -1;
 }
 
-// inferred: shared by many scripts and never inlined into them (noinline as in MP/CryptMP)
-extern "C" __declspec(noinline) int fn_8003D3F8() {
+// inferred: shared by many scripts
+extern "C" int fn_8003D3F8() {
     if (lbl_807C68C0.mTargetDist < lbl_807C68C0.m3C[2]) {
         if (fn_8001BEB0(lbl_807C68C0.mChara)) {
             Command_unk(7, 0, 0, 0, 0);
@@ -10195,8 +10193,8 @@ extern "C" __declspec(noinline) int fn_8003D3F8() {
     return 6;
 }
 
-// inferred: shared by many scripts and never inlined into them (noinline as in MP/CryptMP)
-extern "C" __declspec(noinline) int fn_8003D6E8() {
+// inferred: shared by many scripts
+extern "C" int fn_8003D6E8() {
     if (lbl_807C68C0.mTargetDist < lbl_807C68C0.m3C[2]) {
         if (lbl_807C68C0.mTargetDist >= lbl_807C68C0.m30[0] * 2) {
             if (fn_8001BEB0(lbl_807C68C0.mChara)) {
@@ -10241,7 +10239,7 @@ extern "C" __declspec(noinline) int fn_8003D6E8() {
     return -1;
 }
 
-// inferred: shared by many scripts and never inlined into them (noinline as in MP/CryptMP)
+// codegen: shared by many scripts and never inlined into them (noinline as in MP/CryptMP)
 extern "C" __declspec(noinline) int fn_8003DBA4() {
     if (lbl_807C68C0.mTargetDist < lbl_807C68C0.m30[1] || fn_8001BEB0(lbl_807C68C0.mChara)) {
         if (lbl_807C68C0.mTarget != 0) {
@@ -10294,7 +10292,7 @@ AIScriptMapNode_unk* AIScriptMap_unk::InsertNode_unk(AIScriptMapNode_unk* parent
     return node;
 }
 
-// inferred: frees a subtree; the release asserts of the parents are evaluated (as
+// codegen: frees a subtree; the release asserts of the parents are evaluated (as
 // AudioMap_unk::Destroy of atn/AudioDevice.cpp: without them MWCC expands three levels)
 void AIScriptMap_unk::Destroy_unk(AIScriptMapNode_unk* node) {
     if (node->mLeft != 0) {

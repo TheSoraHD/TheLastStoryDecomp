@@ -7,7 +7,7 @@
 #include "std/vector_object_unk.h"
 
 namespace std {
-// inferred: resize of the points of a curve (weak copy 0x8048A584, called by EffectLists_unk::Set_unk): the pieces of
+// codegen: resize of the points of a curve (weak copy 0x8048A584, called by EffectLists_unk::Set_unk): the pieces of
 // std/vector_object_unk.h with the inline level of each one that gives the stack slots of the original (dead growth at
 // 0x8-0x10, growth of the reallocation at 0x14-0x1C). Before the headers that use the vector. Names invented.
 static inline void __vec_points_check_unk(unsigned int n, unsigned int room) {
@@ -28,7 +28,7 @@ static inline unsigned int __vec_points_recommend_unk(unsigned int cap, const un
 static inline void __vec_points_grow_unk(unsigned int cap, const unsigned int& n) {
     __vec_points_recommend_unk(cap, n);
 }
-// inferred: expand_by: its growth is dead code
+// codegen: expand_by: its growth is dead code
 static inline void __vec_points_expand_unk(vector<atn::Vector3>& v, unsigned int n) {
     unsigned int cap = v.mCap;
     __vec_points_check_unk(n, 0x15555555 - cap);
@@ -71,7 +71,7 @@ struct Curve_unk;
 }
 
 namespace std {
-// inferred: the special members of the vectors destroyed by ~Manager (0x8047DF70) and ~EventCamera_unk (0x8047DC98).
+// codegen: the special members of the vectors destroyed by ~Manager (0x8047DF70) and ~EventCamera_unk (0x8047DC98).
 // The registers of both show how many temporaries each destroy loop has: `this` and the delete flag go before or
 // behind the sub-objects according to them. Declared before the headers whose inline destructors use them.
 // Storage of the strings: the same as in Event/DebugInfo_unk.cpp (the count and the end pointer from locals).
@@ -126,7 +126,7 @@ inline void __destroy_back_n_unk(T* p, unsigned int count) {
         p->~T();
     }
 }
-// inferred: destroy of the columns of the debug tables (the count of the columns behind the registers of the strings:
+// codegen: destroy of the columns of the debug tables (the count of the columns behind the registers of the strings:
 // 0x8047E118 in ~Manager)
 template <>
 inline void __vec_storage_unk<Event::DebugInfoColumn_unk>::__shrink_unk(unsigned int newSize) {
@@ -269,10 +269,6 @@ template __list_node_unk<int>* list<int>::__allocate();
 // inferred: weak copies 0x80482400 (behind its first user) and 0x8049003C (in front of the reallocation): the generic
 // ones of std/vector.h, specialized here for their place in the object file
 template <>
-inline void __vec_allocator_unk<Event::SceneSetting_unk>::construct(Event::SceneSetting_unk* p, const Event::SceneSetting_unk& x) {
-    new (p) Event::SceneSetting_unk(x);
-}
-template <>
 bool vector<Event::SceneSetting_unk>::__expand_by_unk(size_type n);
 template <>
 void vector<Event::SceneSetting_unk>::__insert_realloc_unk(size_type n, const Event::SceneSetting_unk& x);
@@ -285,7 +281,7 @@ inline void vector<Event::SceneSetting_unk>::__push_back_slow_unk(const Event::S
         __insert_realloc_unk(1, x);
     }
 }
-// inferred: the light settings keep the push_back of std/vector.h before the change of the capacity read: their
+// codegen: the light settings keep the push_back of std/vector.h before the change of the capacity read: their
 // slow path stays out of line (Event::fn_80481B9C calls expand_by 0x8049003C, construct 0x80482400 and the
 // reallocation 0x80490098)
 template <>
@@ -298,7 +294,7 @@ inline void vector<Event::SceneSetting_unk>::push_back(const Event::SceneSetting
     }
     __push_back_slow_unk(x);
 }
-// inferred: push_back of the color matrices of fn_80484088 (0x80484210): the pieces of std/vector_object_unk.h with
+// codegen: push_back of the color matrices of fn_80484088 (0x80484210): the pieces of std/vector_object_unk.h with
 // the size read directly in the test (it stays in r0 and the buffer &buf in r31, as in the original)
 template <>
 inline void vector<ColorMatrixParam_unk>::push_back(const ColorMatrixParam_unk& x) {
@@ -309,7 +305,7 @@ inline void vector<ColorMatrixParam_unk>::push_back(const ColorMatrixParam_unk& 
         Impl::__realloc_unk(*this, 1, x);
     }
 }
-// inferred: insertion of a curve in the buffer of a full vector, field by field: the zero of the three pointers is
+// codegen: insertion of a curve in the buffer of a full vector, field by field: the zero of the three pointers is
 // loaded after the size (0x8048B26C lwz r0, 0x8048B270 li r4): one of them goes through a local of an enum type,
 // which the optimizer does not propagate. Name invented.
 enum CurveWord_unk { CURVE_WORD_NONE };
@@ -554,7 +550,7 @@ int fn_8047BBBC(Sequence* seq, Cut* cut) {
 }
 #undef JUMP_LENGTH_UNK
 
-// inferred: the channel count is read in the loop test (a local count swaps the registers)
+// codegen: the channel count is read in the loop test (a local count swaps the registers)
 // inferred: first action of kind 0x2B (channels of the sections of kind 1) whose first parameter is
 // 0, following the cuts from the current one. Names invented.
 Action* fn_8047BFF4(Sequence* seq) {
@@ -808,7 +804,7 @@ void Manager::fn_8047E528() {
 }
 
 
-// inferred: adds a sequence that is not there yet. Nothing calls it, so the linker drops it, but the
+// codegen: adds a sequence that is not there yet. Nothing calls it, so the linker drops it, but the
 // original has it here: its weak copy of Sequence::GetId_unk (0x8047E5D4) is emitted before
 // fn_8047E5DC and its "vector length error" is in the string pool before "event2/%s.event". Body
 // invented from those two traces.
@@ -818,7 +814,7 @@ void Manager::AddSequence_unk(Sequence* seq) {
     }
 }
 
-// inferred: appends a sequence to the list (the sequence is evaluated before the list: register order of
+// codegen: appends a sequence to the list (the sequence is evaluated before the list: register order of
 // the original growth path)
 static inline void PushSequence_unk(Sequence* seq, SequenceList_unk& list) {
     list.push_back(seq);
@@ -857,7 +853,7 @@ int Manager::fn_8047E964(int id, int queue) {
     return 1;
 }
 
-// inferred: adds the sequence in the first free entry (inline: registers of the loop); name invented
+// codegen: adds the sequence in the first free entry (inline: registers of the loop); name invented
 static inline void AddPlaying_unk(Sequence** list, Sequence* seq) {
     for (int i = 0; i < 16; i++) {
         if (list[i] == 0) {
@@ -1073,6 +1069,7 @@ inline int KeptId_unk(const Manager* m) {
     return m->m2380;
 }
 
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) int Manager::fn_8047F580() {
     if (KeptId_unk(this) > 0) {
         Sequence* seq = FindSequence_unk(m2380);
@@ -1205,7 +1202,7 @@ extern "C" void fn_8047FABC(atn::SoundCore& sound, int frames) {
 }
 
 // inferred: end of an event: motion blur reset, normal speed, music and sounds stopped
-__declspec(noinline) void Manager::fn_8047FAD0() {
+void Manager::fn_8047FAD0() {
     MotionBlurParam_unk blur;
     blur.mEnabled = 1;
     blur.mDebug = 0;
@@ -1799,7 +1796,7 @@ inline MapTask* GetCurrentMap_unk() {
 
 // inferred: saves the render settings, the light settings of the scene and of the map areas, the
 // map and the BGM before an event (once: m1AB0.m00)
-// inferred: enum type of the old size of a cleared list, which the optimizer does not propagate (0x80483408 lwz r7).
+// codegen: enum type of the old size of a cleared list, which the optimizer does not propagate (0x80483408 lwz r7).
 // Name invented.
 enum ListSize_unk { LIST_SIZE_ZERO };
 void Manager::fn_80482ED8() {
@@ -1809,7 +1806,7 @@ void Manager::fn_80482ED8() {
     atn::RenderConfig* rs = lbl_8087EFA8;
     atn::RenderManager* view;
     if (rs != 0 && (view = atn::RenderManager::instance_) != 0) {
-        // inferred: two more copies of the pointer: the constants of the default parameters are loaded that much earlier
+        // codegen: two more copies of the pointer: the constants of the default parameters are loaded that much earlier
         // (0x80483080 li r7)
         atn::RenderConfig* p;
         atn::RenderConfig*& config = p;
@@ -1880,8 +1877,9 @@ void Manager::fn_80483714(int a, int b) {
         m1AB0.m00 = 0;
     }
 }
-// inferred: end of the saved state: restores the BGM (arg != 0), the sounds and the collision
+// codegen: end of the saved state: restores the BGM (arg != 0), the sounds and the collision
 // attributes
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) void Manager::fn_80483E94(int arg) {
     if (m1AB0.m00 != 0) {
         if (arg != 0 && m1D64 != -1 && GameBgm::sInstance != 0) {
@@ -2538,9 +2536,8 @@ void Manager::fn_80488534(Sequence* seq, int fade) {
     }
     m1F1C = 0;
 }
-// inferred: the cut of an index of the sequence, the sequence and the index by const& (one more inline level;
-// regperm, mixto4-20261213)
-static inline Cut* CutOf_unk(Sequence* const& seq, const int& index) {
+// codegen: the cut of an index of the sequence, the sequence by const& (one more inline level)
+static inline Cut* CutOf_unk(Sequence* const& seq, int index) {
     return seq->FindCutByIndex_unk(index);
 }
 
@@ -2556,9 +2553,9 @@ inline int FramesTo_unk(Sequence* seq, Cut* end) {
     return frames;
 }
 
-// inferred: the multi audio action of a sequence, read through an inline with the sequence by reference (name
-// invented; gives the registers of the original)
-static inline Action* MultiAudioOf_unk(Sequence* const& seq) { return fn_8047BFF4(seq); }
+// codegen: the multi audio action of a sequence, read through an inline (name invented; gives the
+// registers of the original)
+static inline Action* MultiAudioOf_unk(Sequence* seq) { return fn_8047BFF4(seq); }
 
 // inferred: starts the music `name` (null: the one of the multi audio action of the sequence, and its
 // stream if it starts within three frames)
@@ -2804,7 +2801,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
 }
 
 
-// inferred: sound data with the id `id`. The pointers of the loops are plain locals of the function, not results of an
+// codegen: sound data with the id `id`. The pointers of the loops are plain locals of the function, not results of an
 // accessor: the length of the inlined string comparison is allocated before them (r31 at 0x804890EC). Names invented.
 static inline bool IsSameId_unk(int a, int b) { return a == b; }
 static inline void FindVoiceData_unk(StringData*& out, DataList_unk<StringData>& list, int id) {
@@ -3061,7 +3058,7 @@ int Manager::fn_8048B3B8(int type) {
 // inferred: position inside the segment `segment` of a curve path (0 at its start). The same as
 // EffectLists_unk::GetRate_unk with the length read here: 0x8048B720 and the weak copy of GetPos_unk (0x8052DAD8) want
 // one node of difference in the block of the Bezier point. Name invented.
-static inline float GetSegmentRate_unk(const EffectLists_unk* path, const float& d, int segment) {
+static inline float GetSegmentRate_unk(const EffectLists_unk* path, float d, int segment) {
     return d == 0.0f ? 0.0f : d / path->mLengths[segment];
 }
 // inferred: EffectLists_unk::GetPos_unk with GetSegmentRate_unk. Name invented.
@@ -3408,7 +3405,7 @@ struct LightFixIntensity_unk {
 static inline atn::Vector3 ViewDir_unk(const EventCamera_unk* camera) {
     return (camera->mTarget - camera->mPos).GetNormalize();
 }
-// inferred: address of a light setting kept in a local of an enum type, which the optimizer does not propagate: the
+// codegen: address of a light setting kept in a local of an enum type, which the optimizer does not propagate: the
 // address goes behind the hash, the index and the configuration (r8 at 0x8048F240). Name invented.
 enum SettingAddress_unk { SETTING_ADDRESS_NONE };
 void fn_8048F1DC(MapArea* area, void* arg) {
@@ -3572,7 +3569,7 @@ inline bool vector<Event::SceneSetting_unk>::__expand_by_unk(size_type n) {
     __recommend_ref_unk(n);
     return false;
 }
-// inferred: reallocation of the light settings (weak copy 0x80490098): the address of the capacity kept by
+// codegen: reallocation of the light settings (weak copy 0x80490098): the address of the capacity kept by
 // reference and the growth of __vec_grow_sel_unk written in place (registers of the buffer constructor)
 template <>
 inline void vector<Event::SceneSetting_unk>::__insert_realloc_unk(size_type n, const Event::SceneSetting_unk& x) {

@@ -40,7 +40,7 @@ extern "C" void fn_8007A100() {
     lbl_8087EEF8 = new ((MemoryTag)6, "", "", 0) LightList_unk;
 }
 
-// inferred: erase of one element of the vector (an inline erase with the count of the elements moved
+// codegen: erase of one element of the vector (an inline erase with the count of the elements moved
 // in a local: the size accessor in the check gives the reload of mSize of the original)
 static inline void EraseAt_unk(LightList_unk* v, int index) {
     Light_unk* dst = v->begin() + index;

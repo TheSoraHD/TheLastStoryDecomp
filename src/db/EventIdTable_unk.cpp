@@ -2,7 +2,7 @@
 #include "atn/FileList.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
-#include "std/string_members.h" // inferred: the pool ends with the basic_string error messages
+#include "std/string_members.h" // codegen: the pool ends with the basic_string error messages
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strstr(const char* s, const char* sub);
@@ -39,7 +39,7 @@ static inline int ParseMode_unk(const char* mode) {
     return strcmp(mode, "ADD") ? 0 : 2;
 }
 
-// inferred: loads /boot/event_id_table.csv
+// codegen: loads /boot/event_id_table.csv
 // The unsigned index of the store and i declared after the entry give the registers of the original
 void EventIdTable_unk::fn_8020F248() {
     unsigned long size = 0;
@@ -97,7 +97,7 @@ EventIdEntry_unk* EventIdTable_unk::fn_8020F71C(int id) {
     return 0;
 }
 
-// inferred: id of the first entry whose name appears in `name`, -1 if none
+// codegen: id of the first entry whose name appears in `name`, -1 if none
 // The unsigned index makes MWCC increment i before the byte offset, as in the original
 int EventIdTable_unk::fn_8020F75C(const char* name) {
     int count = mEntries.mSize;
@@ -111,7 +111,7 @@ int EventIdTable_unk::fn_8020F75C(const char* name) {
     return -1;
 }
 
-// inferred: function with no caller left in the game (stripped by the linker); only the
+// codegen: function with no caller left in the game (stripped by the linker); only the
 // basic_string error messages of its weak copies remain at the end of the pool. Body and name
 // invented.
 std::string EventIdTable_unk::Stripped_unk(int id) {

@@ -46,7 +46,7 @@ struct SongInterp_unk {
     T mDelta;
 };
 
-// inferred: initial values of the interpolated distance and volumes (defined after the
+// codegen: initial values of the interpolated distance and volumes (defined after the
 // constructor: it reloads them and does not fold 0.1f)
 extern float sSongDistance_unk;
 extern float sSongMinVolume_unk;

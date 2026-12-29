@@ -358,7 +358,7 @@ public:
     void fn_8022BEAC(unsigned int max);
     void fn_8022C2A0();                    // inferred: release
     void fn_8022D078(float rate);          // inferred: update of the instances
-    void fn_802301EC(EffectInst_unk* inst, EffectParam_unk* param, float* mtx); // inferred: emits the particles of an instance
+    void fn_802301EC(EffectInst_unk* inst, EffectParam_unk* param, float* mtx); // codegen: emits the particles of an instance
     void fn_8022D478(int layer);           // inferred: draws a layer
     void fn_8022C3F0();                    // inferred: update
     void* fn_8022FAC4(void* res, int a, int b, const void* target, const atn::Vector3* pos, const atn::Vector3* rot,
@@ -369,7 +369,7 @@ public:
     int fn_80232BEC(const void* owner, int group, int count);
     int fn_80232D04(const void* owner, int group, int flag);
     void fn_80232E48();
-    void fn_80232ED4(int layer); // inferred: the argument is read (r4)
+    void fn_80232ED4(int layer); // codegen: the argument is read (r4)
     void fn_80232F84(int arg);
     int fn_80232FF4(const void* owner, int group, unsigned int flags);
     int fn_802330A4(const void* owner, int group, unsigned int flags);

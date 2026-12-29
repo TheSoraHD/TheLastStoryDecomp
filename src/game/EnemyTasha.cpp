@@ -210,7 +210,7 @@ inline bool EnemyTasha::IsCountered_unk(CharaTask* target) {
     return false;
 }
 
-// inferred: update of the current event and start of the next one (names invented; as inlines the registers of
+// codegen: update of the current event and start of the next one (names invented; as inlines the registers of
 // the event and of the battle manager are the ones of the original)
 static inline void TashaFire_unk(EnemyTasha* self) {
     self->FireEvent_unk();
@@ -383,7 +383,7 @@ int EnemyTasha::vf10C(HitMsg_unk* msg) {
         break;
     }
     }
-    // inferred: the original reloads the state after the range test (accessor)
+    // codegen: the original reloads the state after the range test (accessor)
     if ((IsAttacking_unk() && !(GetStateOf_unk(this) == 13 && m14BC == 1) && msg->mAttacker->m560 != 10 &&
          GetStateOf_unk(this) != 14) ||
         m1545 != 0) {
@@ -410,7 +410,7 @@ inline void EnemyTasha::ClampHp_unk() {
     }
 }
 
-// inferred: radians to degrees (name invented; not static: the constant is before those of vf40 in the original
+// codegen: radians to degrees (name invented; not static: the constant is before those of vf40 in the original
 // pool, so the helper was defined here; the linker drops its copy)
 float TashaToDeg_unk(float rad) {
     return 57.295776f * rad;
@@ -512,7 +512,7 @@ int EnemyTasha::fn_8035738C(float rate, float limit) {
     return 0;
 }
 
-// inferred: the offset built component by component (front * radius gives other FPRs) and copied into m1534
+// codegen: the offset built component by component (front * radius gives other FPRs) and copied into m1534
 // with __VecCopy from the temporary (VecAssign_unk / operator= cross r27/r28)
 void EnemyTasha::fn_803576F8(float radius) {
     atn::Vector3 front(0.0f, 0.0f, 0.0f);
@@ -937,7 +937,7 @@ static inline void TashaSwingEffect_unk(EnemyTasha* self) {
     }
 }
 
-// inferred: position of the jump of move 18 between frames 20 and 22 (names invented; two inline levels give the
+// codegen: position of the jump of move 18 between frames 20 and 22 (names invented; two inline levels give the
 // stack slots and the registers of the original)
 static inline atn::Vector3 TashaLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float frame) {
     float t = (frame - 20.0f) / 2.0f;

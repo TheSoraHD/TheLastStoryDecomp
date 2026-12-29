@@ -179,7 +179,7 @@ void GameSoundControl::vf10() {
     }
 }
 
-// inferred: state of BattleTask at 0x38CCC (only the two tested here are known; names invented). An enum: with int
+// codegen: state of BattleTask at 0x38CCC (only the two tested here are known; names invented). An enum: with int
 // locals the two loads change registers
 enum BattleSoundState_unk {
     BATTLE_SOUND_START_UNK = 1,

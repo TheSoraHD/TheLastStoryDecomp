@@ -1,4 +1,4 @@
-// inferred: file boundaries from the command name table (0x80752040, used by fn_803EF590 and the debug
+// codegen: file boundaries from the command name table (0x80752040, used by fn_803EF590 and the debug
 // menu 0x803F11F8) and the string pool 0x80752084 (used from 0x803EF780 to 0x803F1310).
 // The file holds the motion commands of the gimmicks (GimmickCommonB0_unk) and GimmickStateCommand.
 
@@ -78,7 +78,7 @@ inline bool operator!=(const VecIter_unk<T>& it, T* const& p) {
     return it.mPtr != p;
 }
 
-// inferred: push_back of the command list as a member of a class template with its body inside: the original emits
+// codegen: push_back of the command list as a member of a class template with its body inside: the original emits
 // its copy (0x803EFE64) in order of first use, before Resize_unk; the one of std/vector.h is defined out of the
 // class and goes behind all of them (name invented)
 template <class T>
@@ -113,7 +113,7 @@ GimmickCommonB0_unk::~GimmickCommonB0_unk() {
     fn_803F10AC(0);
 }
 
-// inferred: reads the motion commands ("MOTCMD motion frame command resource x y z scale node", with
+// codegen: reads the motion commands ("MOTCMD motion frame command resource x y z scale node", with
 // "IF map"/"ELSE"/"ENDIF" blocks) and loads their resources
 // The original is over the inlining budget and calls every inline function out of line (weak copies
 // 0x803EFCA8-0x803F069C follow it): the asserts of MapTask::GetMapType (game/MapTask.h) put it over.
@@ -226,7 +226,7 @@ int GimmickCommonB0_unk::fn_803F06B0() {
     return 0;
 }
 
-// inferred: position of a node matrix (name invented; read through an inline for the register order)
+// codegen: position of a node matrix (name invented; read through an inline for the register order)
 static inline atn::Vector3 NodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
@@ -425,7 +425,7 @@ void GimmickCommonB0_unk::fn_803F11F8(atn::MindowsFolder* menu) {
     for (unsigned int i = 0; i < (unsigned int)mCmds.mSize; i++) {
         GimmickMotionCmd_unk* cmd = &mCmds[i];
         char name[0x100];
-        // inferred: the pool has a second zero after "%s %s" (offset 0x44), as if the literal ended in \0
+        // codegen: the pool has a second zero after "%s %s" (offset 0x44), as if the literal ended in \0
         sprintf(name, "%s %s\0", fn_8021823C(cmd->mMotion), sCommandNames[cmd->mType]);
         atn::MindowsFolder* sub = group->fn_8008937C(name);
         sub->fn_800874C8("Frame", &cmd->mFrame, 0, 9999, 1, 0, 0);
@@ -450,7 +450,7 @@ GimmickStateCommand::~GimmickStateCommand() {
 }
 
 // inferred: starts the sounds of the gimmick sound table when the state changes
-// inferred: accessors of the state command (names invented; read through inlines for the register order)
+// codegen: accessors of the state command (names invented; read through inlines for the register order)
 static inline int IdOf_unk(const GimmickCommon* gimmick) {
     return gimmick->mId;
 }

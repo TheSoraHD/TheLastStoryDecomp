@@ -99,7 +99,7 @@ boost::function<void()> ControlGrapple::vf10() const {
     return boost::bind(&CharaTask::fn_8015E7A0, (CharaTask*)mChara, dir, -1, false);
 }
 
-// inferred: the test goes through the accessor IsFlag5_unk() (the original reloads the flag word
+// codegen: the test goes through the accessor IsFlag5_unk() (the original reloads the flag word
 // before clearing mFlag5)
 ControlGrappled::ControlGrappled(Chara_unk* chara, Chara_unk* holder)
     : ControlBase(chara), mHolder(holder), mCount(0x3C) {
@@ -176,7 +176,7 @@ boost::function<void()> ControlGrappled::vf10() const {
 
 } // namespace chr
 
-// inferred: hit position of a sweep result, returned by value (name invented; the copy through it
+// codegen: hit position of a sweep result, returned by value (name invented; the copy through it
 // gives the src/dst registers of the original in ControlGrappleThrown::vf0C)
 static inline atn::Vector3 HitPos_unk(const atn::ColliResult_unk& r) {
     return r.m10;

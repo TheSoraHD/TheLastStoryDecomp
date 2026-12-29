@@ -20,7 +20,7 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 class GameTask;
 extern "C" GameTask* lbl_8087F430;
 
-// inferred: flag test through an accessor (the flag word is loaded again before it is changed);
+// codegen: flag test through an accessor (the flag word is loaded again before it is changed);
 // name invented (same as in gmk/ReinforcePoint.cpp)
 static inline bool HasCharaFlag_unk(const CharaTask* chara, unsigned int flag) {
     return (chara->m54C & flag) == flag;
@@ -101,7 +101,7 @@ int ControlDuckUnderA::vf0C() {
     return ret;
 }
 
-// inferred: a-b is a segment local filled member by member (fn_80050A1C takes the segment by
+// codegen: a-b is a segment local filled member by member (fn_80050A1C takes the segment by
 // pointer: stack slots and registers of the original)
 ControlDuckUnderB::ControlDuckUnderB(Chara_unk* chara, const atn::Vector3& a, const atn::Vector3& b)
     : ControlInteractionBase(chara, 0x19, 0x4A) {

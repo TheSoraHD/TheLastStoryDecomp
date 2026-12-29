@@ -59,7 +59,7 @@ Em314Ivy::Em314Ivy(atn::Task* parent, EnemyInfo_unk* info)
     m14B4.vf0C(path);
 }
 
-// inferred: appends a hit sphere to a list (the sphere is evaluated before the list: register order of the
+// codegen: appends a hit sphere to a list (the sphere is evaluated before the list: register order of the
 // inlined push_back of the original)
 static inline void PushSphere_unk(const CharaTask::Item14_unk& sphere, atn::SimpleVector<CharaTask::Item14_unk>& list) {
     list.push_back(sphere);
@@ -67,7 +67,7 @@ static inline void PushSphere_unk(const CharaTask::Item14_unk& sphere, atn::Simp
 
 Em314Ivy::~Em314Ivy() {}
 
-// inferred: appends the spheres of one list to another (name invented; register order of vf0C); defined after
+// codegen: appends the spheres of one list to another (name invented; register order of vf0C); defined after
 // vf10: the weak copy of the Item14_unk constructor (and its 5.0f in .sdata2) comes out behind vf10
 static inline void PushSpheres_unk(atn::SimpleVector<CharaTask::Item14_unk>& from, atn::SimpleVector<CharaTask::Item14_unk>& to);
 
@@ -178,7 +178,7 @@ void Em314Ivy::fn_80310C64(const char* text, int length) {
     } while (csv.fn_8005BBF8());
 }
 
-// inferred: collision capsule on the reference node (local helper: in a static inline the stack slots of its
+// codegen: collision capsule on the reference node (local helper: in a static inline the stack slots of its
 // vectors are those of the original; the node position copied with __VecCopy for the r3/r4 of the copy)
 static inline void UpdateColli_unk(Em314Ivy* p) {
     atn::Vector3 base = p->mPos;

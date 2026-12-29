@@ -87,7 +87,7 @@ struct ShadowParam_unk {
 };
 
 // inferred: rain parameters
-// inferred: the values of RainParam_unk without its defaults: game/Em302Kraken.cpp builds one on the stack
+// codegen: the values of RainParam_unk without its defaults: game/Em302Kraken.cpp builds one on the stack
 // and copies it into RenderConfig::m2AC (with the constructor of RainParam_unk the temporary changes the code
 // of vf10 and vfB0); name invented
 struct RainParamValues_unk {

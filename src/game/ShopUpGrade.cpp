@@ -104,7 +104,7 @@ static const int sArmorRows[3] = {1, 3, 2};
 
 ShopUpGrade* ShopUpGrade::sInstance;
 
-// inferred: path of a layout through an inline (the loops of 0x8058AC90 keep it in a register)
+// codegen: path of a layout through an inline (the loops of 0x8058AC90 keep it in a register)
 static inline const char* Path_unk(const char* path) { return path; }
 
 inline WeaponParamEntry_unk::~WeaponParamEntry_unk() {}
@@ -723,7 +723,7 @@ void ShopUpGrade::fn_8058CF60() {
     }
 }
 
-// inferred: sets the text of a pane of a D2A anime (layout taken inside); the first sort name of
+// codegen: sets the text of a pane of a D2A anime (layout taken inside); the first sort name of
 // fn_8058D16C goes through it (register order of the original)
 inline void SetAnimeText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
     atn::D2A_Layout_unk* layout = &task->mData.m10;
@@ -932,7 +932,7 @@ static inline int IsTargetOf_unk(int mode, EquipParamEntry_unk* param) {
 // functions (0x8058ECD4-0x8058EEEC, 0x8058FE8C-0x8058FF08)
 // inferred: operator-/== copy the pointers to locals and >= is !(<) (the original reuses the loaded pointers
 // and materializes i < j in the partition of the inlined copies)
-// inferred: a class template and template functions (the original emits the operators with the templates of the sort:
+// codegen: a class template and template functions (the original emits the operators with the templates of the sort:
 // comparisons and swap before SortMedian_unk/SortSelect_unk, members after them, 0x8058ECD4-0x8058FF18)
 template <class T>
 class ShopSortIter_unk {
@@ -981,7 +981,7 @@ extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
 extern "C" int fn_800DD3FC(wchar_t* out, const wchar_t* format, ...); // inferred: swprintf
 
-// inferred: in an unnamed namespace (local linkage: the L"%s" of the predicates goes to the file pool
+// codegen: in an unnamed namespace (local linkage: the L"%s" of the predicates goes to the file pool
 // @wstringBase0 as in the original, not to a weak @STRING@)
 // inferred: order of the list (std::sort predicates): the items with a row first; the same item by member
 // (the bag last); then by the main parameter (higher first, by name when equal: A weapons, C protectors)
@@ -1078,7 +1078,7 @@ struct ShopUpGradeLessC_unk {
             }
             return false;
         }
-        // inferred: debug checks compiled out (they put Sort_unk<LessC_unk> over the inlining budget: the
+        // codegen: debug checks compiled out (they put Sort_unk<LessC_unk> over the inlining budget: the
         // original calls the predicate and the selection sort out of line there; 9 or more)
         SHOPUP_ASSERT_UNK(pa != 0);
         SHOPUP_ASSERT_UNK(pb != 0);
@@ -1314,7 +1314,7 @@ static inline Inventory* InventoryOf_unk() {
 static inline Inventory::Equip_unk* EquipOf_unk(int member) {
     return &Inventory::instance_->mEquip[member];
 }
-// inferred: count in a struct of one field, set before mItems is emptied: the original loads the zero of members.mSize
+// codegen: count in a struct of one field, set before mItems is emptied: the original loads the zero of members.mSize
 // in r4 at the start (0x8058DB1C) and stores it after the size of mItems (0x8058DB3C, 0x8058DB40). 150 natural forms tried
 struct ShopUpGradeCount_unk {
     unsigned int n;
@@ -1790,7 +1790,7 @@ void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
     }
 }
 
-// inferred: text of an entry of the table, read through an accessor (the original reads it twice, with two address
+// codegen: text of an entry of the table, read through an accessor (the original reads it twice, with two address
 // forms); names invented
 static inline const wchar_t* TextPtr_unk(TextTable_unk* table, int id) {
     return table->mStrings[id].mPtr;

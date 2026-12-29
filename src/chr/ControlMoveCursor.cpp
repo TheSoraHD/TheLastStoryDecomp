@@ -13,13 +13,13 @@ struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
 
-// inferred: weak copies of small inlines (getters of the pad, the camera and its rotation, cosine,
+// codegen: weak copies of small inlines (getters of the pad, the camera and its rotation, cosine,
 // dot product, horizontal length, rotation setter); the original calls them out of line in
 // fn_801C346C (inline budget exceeded)
 inline void* GetPad_unk() {
     return lbl_8087EF70;
 }
-// inferred: weak copies of another file (the original calls them out of line)
+// codegen: weak copies of another file (the original calls them out of line)
 inline atn::Camera* atn::RenderManager::fn_800F7258() {
     return &mCamera;
 }
@@ -58,7 +58,7 @@ void ControlMoveCursor::fn_801C3458(const CursorTarget_unk* target, float a, flo
     }
 }
 
-// inferred: the rotation matrices are raw Mtx viewed as atn::Matrix3x4 (as in ControlJumpAt): the
+// codegen: the rotation matrices are raw Mtx viewed as atn::Matrix3x4 (as in ControlJumpAt): the
 // original calls no constructor for them (no weak __ct__Q23atn9Matrix3x4Fv in the game), and this
 // function is over the inline budget (every inline is called)
 void ControlMoveCursor::fn_801C346C(const CursorTarget_unk* target, float maxDist, float maxRadius, float turn) {

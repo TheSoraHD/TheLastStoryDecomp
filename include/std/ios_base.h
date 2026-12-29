@@ -77,7 +77,7 @@ public:
             throw_failure("ios_base failure in exceptions");
         }
     }
-    // inferred: not static (the callers pass the stream in r3, 0x8023BB38)
+    // codegen: not static (the callers pass the stream in r3, 0x8023BB38)
     void throw_failure(const char* msg); // 0x8068B39C
 
 protected:

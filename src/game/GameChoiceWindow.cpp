@@ -46,7 +46,7 @@ struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings
 
-// inferred: creates the window, as fn_803B5470 and fn_803B612C for the other windows; unused, so removed
+// codegen: creates the window, as fn_803B5470 and fn_803B612C for the other windows; unused, so removed
 // by the linker (not in the DOL), but its literal is the first one of @stringBase0
 GameChoiceWindow* GameChoiceWindow::Create_unk(atn::Task* parent) {
     if (parent != 0) {
@@ -195,7 +195,7 @@ int GameChoiceWindow::fn_803B4C24() {
     return mState == 3;
 }
 
-// inferred: font size of the choices, in a normal function that the linker removed: its 13.0f (0x80885C38) goes before
+// codegen: font size of the choices, in a normal function that the linker removed: its 13.0f (0x80885C38) goes before
 // the 100000.0f (0x80885C3C) of its only user, which loads them the other way round (name invented)
 float ChoiceSize_unk() {
     return 13.0f;
@@ -423,7 +423,7 @@ int GameTextMessageWindow::vf0C() {
 }
 
 // inferred: the message has a talker name, the voice manager exists and has the voice (names invented)
-// inferred: the three tests are kept as flags cleared first, voice to name (li 0 / li 1 of each, 0x803B6A24); as a
+// codegen: the three tests are kept as flags cleared first, voice to name (li 0 / li 1 of each, 0x803B6A24); as a
 // struct they come after the flag of CanChoose_unk in the register allocation
 struct VoiceTest_unk {
     bool name, can, voice;
@@ -725,6 +725,6 @@ void GameTextMessageWindow::fn_803B78E8() {
     }
 }
 
-// inferred: instantiated at the end of the file: its error text goes before the ones of reserve and do_replace in
+// codegen: instantiated at the end of the file: its error text goes before the ones of reserve and do_replace in
 // the pool (0x8074FEF7)
 template std::basic_string<wchar_t> std::basic_string<wchar_t>::substr(unsigned long, unsigned long) const;

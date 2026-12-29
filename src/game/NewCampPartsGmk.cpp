@@ -21,7 +21,7 @@ inline void SetSystemM70_unk(atn::EffectManager* mgr, int v) {
     mgr->mSystem.m70 = v;
 }
 extern "C" void fn_80232B7C(const void* owner, int group);
-// inferred: plays an effect with the default color and scale (name invented; the color is a
+// codegen: plays an effect with the default color and scale (name invented; the color is a
 // temporary of an inlined function, below the others on the stack of 0x80512C90)
 inline void PlayEfp_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
     lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, pos, rot, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
@@ -82,7 +82,7 @@ NewCampPartsGmk* NewCampPartsGmk::fn_805128C0(atn::Task* parent) {
     return 0;
 }
 
-// inferred: not inline (its literals are in the pool, not @STRING@); inlined into fn_805128C0 and
+// codegen: not inline (its literals are in the pool, not @STRING@); inlined into fn_805128C0 and
 // its out-of-line copy stripped by the linker
 NewCampPartsGmk::NewCampPartsGmk(atn::Task* parent) : NewCampPartsBase(parent) {
     m98 = "menu_back";
@@ -99,7 +99,7 @@ int NewCampPartsGmk::vf4C() {
     return mEfp[0].IsLoading() != 0;
 }
 
-// inferred: inline helper; it gives the register order of the original (name invented)
+// codegen: inline helper; it gives the register order of the original (name invented)
 inline void NewCampPartsGmk::SetModel_unk(NewCampPartsModel_unk* model, int i) {
     unsigned int hash = model->mHash;
     if (hash == fn_800DC6B4(sGmkNames[i].mName)) {

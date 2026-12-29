@@ -85,7 +85,7 @@ public:
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" void C_MTXLookAt(Mtx m, const atn::Vector3* camPos, const atn::Vector3* camUp, const atn::Vector3* target);
 
-// inferred: initial values of the three SoundCore fades (.sdata: 1.0f, 0.0f, 0.0f). They are left
+// codegen: initial values of the three SoundCore fades (.sdata: 1.0f, 0.0f, 0.0f). They are left
 // outside the split: MWCC places zero-initialised variables in .sbss, not in .sdata.
 extern "C" float lbl_8087D930;
 extern "C" float lbl_8087D934;

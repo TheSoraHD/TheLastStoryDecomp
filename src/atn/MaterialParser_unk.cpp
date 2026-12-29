@@ -42,7 +42,7 @@ extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extens
 
 // inferred: loads the texture of `path` (atn/Texture_unk; the second one keeps the image)
 
-// inferred: compare of std/string.h with the length of memcmp kept in a struct of one field. The original passes the
+// codegen: compare of std/string.h with the length of memcmp kept in a struct of one field. The original passes the
 // arguments of memcmp from registers of their own in fn_8007C46C (0x8007E0B8 and 0x8007E1A8: lwz r5; mr r3,r6; mr r4,r18,
 // with the result of strlen still in r3); the plain expression is evaluated in place (cmplw r17; no mr). The other
 // functions of this file give the same code with both.
@@ -118,7 +118,7 @@ const float TexUv_unk::sRot = 0.0f;
 const float TexUv_unk::sTransU = 0.0f;
 const float TexUv_unk::sTransV = 0.0f;
 
-// inferred: deletes an object and clears the pointer (the destructor and the copies of the stages
+// codegen: deletes an object and clears the pointer (the destructor and the copies of the stages
 // are written with it: small enough for MWCC to inline them, as in the original)
 template <class T>
 inline void SafeDelete_unk(T*& p) {
@@ -141,8 +141,7 @@ static inline int FindName_unk(const char* const* table, const char* s, int len)
 }
 
 // inferred: skips the delimiters and returns the next token of `s` and its length (0 at the end).
-// The original calls it with bl everywhere (noinline: CLAUDE.md rule 2)
-__declspec(noinline) const char* fn_8007A994(const char* s, const char* delims, int* len) {
+const char* fn_8007A994(const char* s, const char* delims, int* len) {
     int n = 0;
     const char* start = s;
     while (*start != 0 && strchr(delims, *start) != 0) {
@@ -417,7 +416,7 @@ void TexStage_unk::fn_8007C018(const char* path, int keep) {
     }
 }
 
-// inferred: debug menu of a texture stage. Not static: MWCC emits it here (its literals go first in
+// codegen: debug menu of a texture stage. Not static: MWCC emits it here (its literals go first in
 // the pool, as in the original) and also inlines it in fn_800816B4; the linker strips the copy
 void TexStageMenu_unk(atn::MindowsFolder* parent, TexStage_unk* stage) {
     char buf[0x100];
@@ -491,7 +490,7 @@ inline TexStage_unk* Material_unk::FindStage_unk(int id) {
     return 0;
 }
 
-// inferred: the same search with the id by reference (the original keeps the id of an animation in r0, 0x8007E854)
+// codegen: the same search with the id by reference (the original keeps the id of an animation in r0, 0x8007E854)
 static inline TexStage_unk* FindStageRef_unk(Material_unk* mat, const int& id) {
     for (int i = 0; i < mat->m4A; i++) {
         if (mat->m0C[i].mId == id) {
@@ -654,7 +653,7 @@ void Sort_unk(T* first, T* last, Compare& comp) {
     }
 }
 
-// inferred: values of Lighting (m4C); an enum: MWCC keeps the branch of 2 : 3 (0x8007E1E4)
+// codegen: values of Lighting (m4C); an enum: MWCC keeps the branch of 2 : 3 (0x8007E1E4)
 enum MaterialLight_unk { kLight0_unk = 0, kLight2_unk = 2, kLight3_unk = 3 };
 
 // inferred: MSL sort without comparison argument (its functor is a local of the inline, 0x8007E4DC)
@@ -1081,7 +1080,7 @@ void Material_unk::fn_8007FAF0(int mode) {
 }
 
 // inferred: blend modes from a shader description
-// inferred: `desc` is const (the original loads desc->mA2C before saving r31)
+// codegen: `desc` is const (the original loads desc->mA2C before saving r31)
 void Material_unk::fn_8007FE5C(const atn::ShaderDesc_unk* desc) {
     int blend = fn_800D1C60(desc->mA2C);
     m14_21 = desc->mA28;
@@ -1242,7 +1241,7 @@ static inline void CopyStage_unk(const TexStage_unk& src, TexStage_unk& dst) {
 // inferred: stage of the material by index (names invented; the reference taken from it goes after the counters)
 static inline const TexStage_unk& StageAt_unk(const Material_unk& material, int i) { return material.m0C[i]; }
 
-// inferred: stage of a texture animation. The id is kept in a one field struct: in the original it takes r0 and the
+// codegen: stage of a texture animation. The id is kept in a one field struct: in the original it takes r0 and the
 // id of each stage r4, that is, it is assigned after all the temporaries of the search
 struct StageKey_unk {
     int mId;

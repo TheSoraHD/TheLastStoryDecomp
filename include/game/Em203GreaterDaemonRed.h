@@ -118,8 +118,8 @@ public:
     int fn_8029B704();
     void fn_8029BE7C();
     int fn_8029C564(int arg);
-    float Stripped1_unk(); // inferred: removed by the linker (constants only)
-    float Stripped2_unk(); // inferred: removed by the linker (constants only)
+    float Stripped1_unk(); // codegen: removed by the linker (constants only)
+    float Stripped2_unk(); // codegen: removed by the linker (constants only)
 
     CharaTask* m14B0; // inferred: target
     int m14B4;        // inferred: step of the state

@@ -164,7 +164,7 @@ public:
     float m110;
     float m114;
     int m118;
-// inferred: allocated with 0x120 bytes (fn_8049D704) while TownTask puts its first member at 0x11C (the
+// codegen: allocated with 0x120 bytes (fn_8049D704) while TownTask puts its first member at 0x11C (the
 // compiler reuses the tail padding): 8-byte aligned like MapPartsModel (probably through atn::Task)
 } __attribute__((aligned(8)));
 

@@ -105,7 +105,7 @@ int Em201ZanGurg::vf0C() {
         mStatus.m18 |= 0x3800000;
         m56C = 0.1f;
         mFlag24 = 0;
-        // inferred: the colours are temporaries passed by address (named locals or a reference helper give
+        // codegen: the colours are temporaries passed by address (named locals or a reference helper give
         // other registers for the flag word and the literal)
         mMotion.fn_80094958("em201_arm_l", &Color4_unk(0.49803925f, 0.49803925f, 0.49803925f, 0.0f),
                             &Color4_unk(1.0f, 1.0f, 1.0f, 0.0f), &Color4_unk(1.0f, 1.0f, 1.0f, 0.0f));
@@ -462,7 +462,7 @@ void Em201ZanGurg::fn_80264C88() {
     }
 }
 
-// inferred: debug menu of the enemy; removed by the linker, only its strings are left in the pool
+// codegen: debug menu of the enemy; removed by the linker, only its strings are left in the pool
 // (after "rightwepoint"). The group name "em305" is the one in the pool.
 void Em201ZanGurg::fn_DebugMenu_unk() {
     atn::MindowsFolder* group = m1704.Load("em305");
@@ -471,5 +471,5 @@ void Em201ZanGurg::fn_DebugMenu_unk() {
     group->fn_80087994("AttackFrequicy", &m16E4, 0, 0);
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

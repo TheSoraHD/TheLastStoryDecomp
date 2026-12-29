@@ -8,7 +8,7 @@
 #include "atn/LoadMotion.h"
 #include "std/string_substr.h"
 
-// inferred: the rest of the file starts the string pool with the literal of the std::string
+// codegen: the rest of the file starts the string pool with the literal of the std::string
 // substring constructor (used by the code of LH_Motion.cpp; its weak copy is kept at 0x80069BF4):
 // "basic_string: out_of_range", then the "" of Get_unk and the texts of reserve and do_replace,
 // instantiated after it (at namespace scope: an explicit instantiation goes in a namespace enclosing std)

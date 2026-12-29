@@ -202,7 +202,7 @@ void Rain::fn_800B23C8(atn::MindowsFolder* menu) {
 // inferred: larger of two values, both by value (the floor is loaded before the hit height)
 static inline float Max_unk(float a, float b) { return (a >= b) ? a : b; }
 
-// inferred: the ray ends are named locals built from temporaries (stack order of the original)
+// codegen: the ray ends are named locals built from temporaries (stack order of the original)
 void Rain::fn_800B257C(RainDrop_unk* drop, int randomY) {
     float x = RandRange_unk(mArea.mMin.x, mArea.mMax.x);
     float y = mArea.mMax.y;
@@ -228,15 +228,14 @@ void Rain::fn_800B257C(RainDrop_unk* drop, int randomY) {
     }
 }
 
-// inferred: (b - a) * t + a with the factor by reference (the shared Lerp_unk takes it by value, and the original keeps
-// `t` in a lower register than the differences); names invented
+// inferred: (b - a) * t + a; name invented
 template <class T>
-static inline T LerpRef_unk(const T& a, const T& b, const float& t) {
+static inline T LerpRef_unk(const T& a, const T& b, float t) {
     return (b - a) * t + a;
 }
-// inferred: interpolated count. `down` is never read: the original compares the two counts (`cmpw r0, r7` at 0x800B2998)
+// codegen: interpolated count. `down` is never read: the original compares the two counts (`cmpw r0, r7` at 0x800B2998)
 // and has no branch after it
-static inline int LerpCount_unk(int a, int b, const float& t) {
+static inline int LerpCount_unk(int a, int b, float t) {
     int down = 0;
     if (a > b) {
         down++;

@@ -81,7 +81,7 @@ TutorialTask::TutorialTask(atn::Task* parent, int id, CharaTask* chara)
     }
 }
 
-// inferred: sets the text of a pane of a D2A task (layout taken inside; text by const reference:
+// codegen: sets the text of a pane of a D2A task (layout taken inside; text by const reference:
 // register order of the original)
 inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* const& text) {
     atn::D2A_Layout_unk* layout = &task->mData.m10;
@@ -248,7 +248,7 @@ inline MenuCommonTask* GetMenuCommon_unk() { // inferred: weak copy 0x805BB58C
 inline SetConfig* GetSetConfig_unk() {
     return SetConfig::sInstance;
 }
-// inferred: inline here (defined out of line in game/PlayerInput_unk.cpp; the first call above is a bl)
+// codegen: inline here (defined out of line in game/PlayerInput_unk.cpp; the first call above is a bl)
 inline SetConfigControl_unk* SetConfig::fn_80122280() {
     return &mControl;
 }
@@ -591,9 +591,9 @@ extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision of the map
 // inferred: free position of the camera around the character: the camera of the page looks from the
 // character (and from the nearest route point) in the direction of the page; when the 20 units in front hit
 // the map, the direction turns by a quarter turn (four tries)
-// inferred: yaw kept negated, eye copied from the point before the start and the front vector before the
+// codegen: yaw kept negated, eye copied from the point before the start and the front vector before the
 // angle (registers of the original)
-__declspec(noinline) void TutorialTask::fn_805BC1C0() {
+void TutorialTask::fn_805BC1C0() {
     if (lbl_8087F430 != 0 && mChara != 0) {
         GameScene* scene = lbl_8087F430->m10D8;
         int point = scene->fn_803C1560(&mPos, mChara->fn_80179D44(), 0, 0, 1, -1.0f);
@@ -768,7 +768,7 @@ void TutorialPopup::vf10() {
     }
 }
 
-// inferred: comparison with a literal, the text by reference (its register, r26, is taken before the ones of the two
+// codegen: comparison with a literal, the text by reference (its register, r26, is taken before the ones of the two
 // temporary strings: 0x805BD0B4); name invented
 static inline bool IsText_unk(const std::string& s, const char* const& text) {
     return s.compare(text) == 0;

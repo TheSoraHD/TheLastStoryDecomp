@@ -133,12 +133,12 @@ static const NewCampOptionText_unk sSwapHelp[2] = {{0, 0xF4240}, {0, 0xF4257}};
 static inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
-// inferred: set a text/value of the pane `name` (names invented); the text through two levels, the outer one
+// codegen: set a text/value of the pane `name` (names invented); the text through two levels, the outer one
 // taking its arguments by reference (the arguments are kept in registers as in the original)
 inline void SetPaneTextV_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetPaneText_unk(atn::D2A_Layout_unk* const& layout, const char* const& name, const wchar_t* const& text) {
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* const& text) {
     SetPaneTextV_unk(layout, name, text);
 }
 // inferred: integer value of a pane (name invented)
@@ -266,7 +266,7 @@ void NewCampPartsOption::vf1C(NewCampScene_unk* scene) {
     m8C = 0;
 }
 
-// inferred: copies the definition of an option and shows its name; auto-inlined in vf20 and removed by
+// codegen: copies the definition of an option and shows its name; auto-inlined in vf20 and removed by
 // the linker (its string is in the pool before "changeCZ")
 void NewCampOptionItem_unk::SetDef_unk(const NewCampOptionDef_unk* def) {
     mChoices = def->mChoices;
@@ -274,7 +274,7 @@ void NewCampOptionItem_unk::SetDef_unk(const NewCampOptionDef_unk* def) {
     mAnime->GetTask()->SetText_unk("name", fn_80116EB8(&def->mName));
 }
 
-// inferred: the text converted through a pointer in a struct of one field, in a loop of one turn: the original takes
+// codegen: the text converted through a pointer in a struct of one field, in a loop of one turn: the original takes
 // &name out of the loop of the rows (addi r25, r1, 8 at 0x80522A0C) and passes it with `mr r4, r25` (0x80522A64), behind the
 // stack addresses of the copies (r31-r27); without them it is `addi r4, r1, 8`. About 400 forms tried
 struct NameRef_unk {
@@ -305,7 +305,7 @@ void NewCampPartsOption::fn_80522938() {
 }
 
 
-// inferred: swaps the texts of mInfo[6]/[7] and [12]/[13] (texts 0-1 and 2-3) and of [8]/[9] (texts 0-1). The
+// codegen: swaps the texts of mInfo[6]/[7] and [12]/[13] (texts 0-1 and 2-3) and of [8]/[9] (texts 0-1). The
 // destinations are written through mData and the sources through operator[]: with the same expression MWCC keeps
 // the address of the previous copy in a register; the original recomputes it for each copy
 void NewCampPartsOption::fn_80522DD8() {
@@ -344,7 +344,7 @@ void NewCampPartsOption::fn_80522DD8() {
     }
 }
 
-// inferred: shows the texts of the controller panes; auto-inlined in vf14 and removed by the linker
+// codegen: shows the texts of the controller panes; auto-inlined in vf14 and removed by the linker
 // (its string is in the pool before "reference")
 void NewCampPartsOption::SetInfo_unk(int i, int attack) {
     for (int k = 0; k < mInfo.size(); k++) {
@@ -896,7 +896,7 @@ void NewCampPartsOption::vf28() {
     m58 = -1.0f;
     m95 = 0;
     for (int i = 0; i < m4C; i++) {
-        if (strcmp(sFiles[i].mAnime, "\0") == 0) { // inferred: "\0" (two NUL bytes at 0x35B of the pool)
+        if (strcmp(sFiles[i].mAnime, "\0") == 0) { // codegen: "\0" (two NUL bytes at 0x35B of the pool)
             m50[i].mAnime = 0;
         }
     }
@@ -1049,7 +1049,7 @@ void NewCampPartsOption::fn_805251CC() {
     config->mSound.mVoiceVolume = 0.1f * mPages[5].mItems[2].mValue;
 }
 
-// inferred: difference through an inline with the operands as parameters (gives the constant registers of
+// codegen: difference through an inline with the operands as parameters (gives the constant registers of
 // fn_80525498; name invented)
 static inline float Diff_unk(float a, float b) {
     float r = a - b;
@@ -1277,7 +1277,7 @@ void NewCampPartsOption::fn_80525A08(int count, int ofs) {
         fn_805256C4(0, 0);
         fn_80117228(2);
     }
-    // inferred: the index and the offset of the option are locals of an enum (the original gives r0 to the table and r3 to
+    // codegen: the index and the offset of the option are locals of an enum (the original gives r0 to the table and r3 to
     // `mE4` and to `mE4 * 0x18`, which it reads and multiplies apart: 0x80525E40-0x80525E54); with integers or with
     // `&defs[mE4]` the table goes to r3
     enum OptionInt_unk { OPTION_INT_MAX_UNK = 0x7fffffff };

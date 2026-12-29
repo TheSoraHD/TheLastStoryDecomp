@@ -4,7 +4,7 @@
 #include "game/GameUI.h"
 #include "game/GameTask.h"
 
-// inferred: settings of the fixed mode of the field camera (GameCamera::m4FC position, m508 target,
+// codegen: settings of the fixed mode of the field camera (GameCamera::m4FC position, m508 target,
 // m514 fovy, m518 follow the character); built on the stack and copied into the camera
 struct CameraParam_unk {
     CameraParam_unk(float px, float py, float pz, float tx, float ty, float tz, float fov, int flag)
@@ -16,7 +16,7 @@ struct CameraParam_unk {
     int mFlag;
 };
 
-// inferred: copies the settings into the fixed mode of the field camera (task in r3 as in the original); the two vectors are copied
+// codegen: copies the settings into the fixed mode of the field camera (task in r3 as in the original); the two vectors are copied
 // through a atn::Vector3 pointer (second one at src + 0xC)
 static inline void SetFixedParam_unk(GameTask* task, const CameraParam_unk& param) {
     GameCamera& camera = task->mCamera;

@@ -4,7 +4,7 @@ namespace Event {
 struct Actor;
 class Path;
 }
-// inferred: the classes of the helpers are named here first: MWCC emits their weak copies in reverse order (0x80544650-
+// codegen: the classes of the helpers are named here first: MWCC emits their weak copies in reverse order (0x80544650-
 // 0x80545CE4: growth, buffer and move of Actor, buffer and move of Path, storage of Path and of Actor)
 namespace std {
 template <class T> struct __vec_event_reserve_unk;
@@ -20,7 +20,7 @@ typedef __vec_event_grow_unk<Event::Actor> __actor_grow_unk;
 #include "Event/PathCubic.h"
 
 namespace std {
-// inferred: copy of the vectors of Event::PathSpline_unk (0x805437E4): the count goes through an inline function,
+// codegen: copy of the vectors of Event::PathSpline_unk (0x805437E4): the count goes through an inline function,
 // as distance() of MSL (it gets its register after the new storage). Declared before Event/PathSpline.h, whose
 // implicit copy constructor uses them. Names invented.
 template <class T>
@@ -29,13 +29,7 @@ template <class T>
 const T* __copy_begin_unk(const vector<T>& v) { return v.mData; }
 template <class T>
 const T* __copy_end_unk(const vector<T>& v) { return v.mData + v.mSize; }
-template <>
-inline vector<Event::PathCubic_unk>::vector(const vector<Event::PathCubic_unk>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
-    __init_unk(__copy_begin_unk(x), __copy_end_unk(x));
-}
-// inferred: count of a range as a signed difference (distance() of MSL): in the move of vector<Event::Path> (0x805455CC)
+// codegen: count of a range as a signed difference (distance() of MSL): in the move of vector<Event::Path> (0x805455CC)
 // the counts take their registers behind the ends of the ranges
 template <class T>
 int __copy_dist_unk(const T* first, const T* last) { return last - first; }
@@ -44,14 +38,14 @@ inline void vector<Event::PathCubic_unk>::__init_unk(const Event::PathCubic_unk*
     size_type n = __copy_dist_unk(first, last);
     if (n != 0) {
         __check_length_unk(n);
-        // inferred: stored through a reference: the storage takes its register in front of the constants of the loop
+        // codegen: stored through a reference: the storage takes its register in front of the constants of the loop
         vector<Event::PathCubic_unk>& self = *this;
         self.mData = __vec_alloc_sel_unk<Event::PathCubic_unk>::alloc(n);
         self.mCap = n;
         __construct_at_end_unk(first, last);
     }
 }
-// inferred: the sum goes through an inline function (0x80545B44: the size in r3 and the count in r0)
+// codegen: the sum goes through an inline function (0x80545B44: the size in r3 and the count in r0)
 inline unsigned int __add_size_unk(unsigned int a, unsigned int b) { return a + b; }
 template <>
 inline void vector<float>::__construct_at_end_unk(const float*& first, const float* const& last) {
@@ -75,7 +69,7 @@ inline vector<float>::vector(const vector<float>& x) {
     MSL_VEC_ASSERT10_UNK;
     __init_unk(__copy_begin_unk(x), __copy_end_unk(x));
 }
-// inferred: the end of the range goes through an inline function, as end() of MSL, and is read again for the count: in
+// codegen: the end of the range goes through an inline function, as end() of MSL, and is read again for the count: in
 // the copy of Event::ActorAnim_unk (0x80543C00) it takes its register (r26, 0x80543E58) behind the new storage of the
 // first vector (r30, 0x80543C6C), and in the copy of IntVector_unk (0x805444C0) behind the count
 template <>
@@ -95,7 +89,7 @@ inline vector<int>::vector(const vector<int>& x) {
 } // namespace std
 #include "Event/Path.h"
 namespace std {
-// inferred: copy of vector<PathPoint_unk> as in Event/Path.cpp: the size in bytes and the new storage share one variable
+// codegen: copy of vector<PathPoint_unk> as in Event/Path.cpp: the size in bytes and the new storage share one variable
 // and __allocate only checks it (r17 at 0x8054577C, behind the constants of the loop)
 template <class T>
 unsigned int __copy_count2_unk(const T* first, const T* last) {
@@ -134,7 +128,7 @@ inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& 
 
 #include "math/Vec.h"
 namespace std {
-// inferred: copy of the points of a curve (0x80542684): the ends of the range go through inline functions, as begin() and
+// codegen: copy of the points of a curve (0x80542684): the ends of the range go through inline functions, as begin() and
 // end() of MSL, and the start is read again for the count: it takes its register (r30, 0x805426B0) in front of the end (r29)
 template <>
 inline vector<atn::Vector3>::vector(const vector<atn::Vector3>& x) {
@@ -147,7 +141,7 @@ inline vector<atn::Vector3>::vector(const vector<atn::Vector3>& x) {
         __check_length_unk(n);
         this->mData = __vec_alloc_sel_unk<atn::Vector3>::alloc(n);
         this->mCap = n;
-        // inferred: the loop written here (not through __construct_at_end_unk): in the move of the entries of the slow
+        // codegen: the loop written here (not through __construct_at_end_unk): in the move of the entries of the slow
         // push_back (0x80542D2C) the start keeps r19 and the end r29
         atn::Vector3* p = this->mData + this->mSize;
         for (; first != last; ++first, ++p) {
@@ -163,7 +157,7 @@ inline vector<atn::Vector3>::vector(const vector<atn::Vector3>& x) {
 // of an event. One TU with the inline virtuals of Event::StringData/DummyData (0x805430E8) and the
 // template instances emitted after them (vector growth, DataList_unk::SetOwner_unk...).
 #include "Event/Sequence.h"
-// inferred: never called (the linker removes it): storage of the lists of the sequence; the messages of
+// codegen: never called (the linker removes it): storage of the lists of the sequence; the messages of
 // std::vector<T>::__allocate of the lists of data are in the .data of this file in the original (0x80794480-0x807945E9), in
 // the order of the members mB8 to m184, and no function that is left uses those of mC4 to m144. Names invented.
 namespace Event {
@@ -192,7 +186,7 @@ void AllocLists_unk(Sequence* seq, std::vector<ActorPair_unk>* pairs, unsigned i
 #include "Event/EventVector_unk.h"
 
 namespace std {
-// inferred: the element is made one inline level deeper than in the generic loop (stack slots of the two iterator tags
+// codegen: the element is made one inline level deeper than in the generic loop (stack slots of the two iterator tags
 // of the strings: 0x8 and 0xC for the first one)
 inline void __construct_path_unk(Event::Path* p, const Event::Path& x) { new (p) Event::Path(x); }
 template <>
@@ -236,7 +230,7 @@ inline void __vec_event_buf_unk<Event::Path>::__push_front_loop_unk(Event::Path*
 #include "game/MapTask.h"
 #include "std/string_find_last_of.h"
 #include "Event/EffectListsSet_unk.h"
-// inferred: the messages of the out-of-line members of basic_string are in the pool of the original (weak
+// codegen: the messages of the out-of-line members of basic_string are in the pool of the original (weak
 // copies dropped by the linker)
 #include "std/string_substr.h"
 
@@ -274,13 +268,13 @@ extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int l
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
 
 namespace std {
-// inferred: copy of a list of equipment (0x80544294): the count is taken from the words, the bytes to move from the
+// codegen: copy of a list of equipment (0x80544294): the count is taken from the words, the bytes to move from the
 // pointers and the new size from the bytes: the difference is computed again for memmove (0x80544340) and shared by
 // the other two (r30, 0x805442BC and 0x8054436C)
 template <>
 inline void vector<chr::CharaEquip_unk*>::__copy_init_unk(chr::CharaEquip_unk* const* first, chr::CharaEquip_unk* const* last) {
     chr::CharaEquip_unk* const* end;
-    chr::CharaEquip_unk* const*& endRef = end; // inferred: the end in its register (r26, 0x805442B8) behind the storage
+    chr::CharaEquip_unk* const*& endRef = end; // codegen: the end in its register (r26, 0x805442B8) behind the storage
     endRef = last;
     size_type n = (const int*)end - (const int*)first;
     if (n != 0) {
@@ -294,12 +288,12 @@ inline void vector<chr::CharaEquip_unk*>::__copy_init_unk(chr::CharaEquip_unk* c
 } // namespace std
 
 namespace std {
-// inferred: slow path of push_back of the entries of m184 (0x805428A8). Same steps as __vec_event_unk
+// codegen: slow path of push_back of the entries of m184 (0x805428A8). Same steps as __vec_event_unk
 // (Event/EventVector_unk.h), all inlined here; how many levels each one goes through decides the stack slots of the
 // growth temporaries (8-0x10 for the dead growth of expand_by, 0x14-0x1C for the real one) and the registers. All the
 // names are invented.
 typedef Event::EffectEntry24_unk __entry_unk;
-// inferred: enum type: the optimizer does not propagate a local of it
+// codegen: enum type: the optimizer does not propagate a local of it
 enum __entry_index_unk { __entry_index_zero_unk = 0, __entry_index_max_unk = 0x7fffffff };
 
 inline __entry_unk* __entry_prev_unk(__entry_unk* p) { return p - 1; }
@@ -307,7 +301,7 @@ inline __entry_unk* __entry_advance_unk(__entry_unk* p, unsigned int n) {
     p += n;
     return p;
 }
-// inferred: the position goes through a function that returns it: it gets its register (r17) behind the one of the
+// codegen: the position goes through a function that returns it: it gets its register (r17) behind the one of the
 // destructor of its lists (r16, 0x80542F1C)
 inline void __destroy_entries_unk(__entry_unk* first, unsigned int n) {
     __entry_unk* last = first + n;
@@ -316,7 +310,7 @@ inline void __destroy_entries_unk(__entry_unk* first, unsigned int n) {
         last->~__entry_unk();
     }
 }
-// inferred: the start index in an enum: the first entry in r20 (0x80542EF0) and the buffer in r15 (0x80542ECC)
+// codegen: the start index in an enum: the first entry in r20 (0x80542EF0) and the buffer in r15 (0x80542ECC)
 inline void __destroy_front_entries_unk(__entry_unk* data, unsigned int start, unsigned int n) {
     __entry_index_unk index = (__entry_index_unk)start;
     __destroy_entries_unk(__entry_advance_unk(data, (unsigned int)index), n);
@@ -325,16 +319,6 @@ template <>
 inline void __vec_split_unk<__entry_unk>::__destroy_front_unk() {
     __destroy_front_entries_unk(this->mData, mStart, this->mSize);
     this->mSize = 0;
-}
-// inferred: the address of the allocator is kept in a local before the fields are cleared (r6, 0x8054297C)
-template <>
-inline __vec_split_gbase_unk<__entry_unk>::__vec_split_gbase_unk(void* alloc) {
-    void* a = alloc;
-    unsigned int* w = (unsigned int*)this;
-    w[0] = 0;
-    w[1] = 0;
-    w[2] = 0;
-    mAlloc = a;
 }
 template <>
 inline __vec_split_gbase_unk<__entry_unk>::~__vec_split_gbase_unk() {
@@ -393,7 +377,7 @@ inline void __push_entry_slow_unk(vector<__entry_unk>& v, const __entry_unk& x) 
 }
 template <>
 inline void vector<__entry_unk>::__push_back_slow_unk(const __entry_unk& x) {
-    // inferred: the assertions only count for the inlining budget: Sequence::fn_8054204C calls this function
+    // codegen: the assertions only count for the inlining budget: Sequence::fn_8054204C calls this function
     MSL_VEC_ASSERT10_UNK;
     MSL_VEC_ASSERT10_UNK;
     __push_entry_slow_unk(*this, x);
@@ -411,7 +395,7 @@ inline void vector<boost::shared_ptr<Event::Cut> >::__push_unk(size_type n, cons
     }
     __vec_sp_unk<boost::shared_ptr<Event::Cut> >::__push_slow_unk(*this, x);
 }
-// inferred: destroy loop of ~vector<shared_ptr<Cut>> (0x8053D4D0), as that of the reallocation buffer. The count is
+// codegen: destroy loop of ~vector<shared_ptr<Cut>> (0x8053D4D0), as that of the reallocation buffer. The count is
 // used through a reference: it lives in memory until the back end rewrites it, and the original keeps `this` in r25
 static inline void __destroy_cuts_unk(boost::shared_ptr<Event::Cut>* p, unsigned int& size, unsigned int newSize) {
     unsigned int n = size - newSize;
@@ -489,7 +473,7 @@ static const ParamDef_unk sSequenceParams_unk[27] = {
     {"backup_loc", fn_800DC880("backup_loc"), 2, ParamDefault_unk(0)},
 };
 
-// inferred: the assertions put the constructor over the inlining budget, as in the original
+// codegen: the assertions put the constructor over the inlining budget, as in the original
 inline void Sequence::SetFlag3_unk(int on) {
     SEQ_ASSERT100_UNK;
     SEQ_ASSERT100_UNK;
@@ -506,7 +490,7 @@ inline void Sequence::SetFlag3_unk(int on) {
     m98_3 = on != 0;
 }
 
-// inferred: the constructor passes the inlining budget: every inline it uses is called out of line
+// codegen: the constructor passes the inlining budget: every inline it uses is called out of line
 // (weak copies 0x8053D3E0-0x8053E658 behind it, in order of first use)
 Sequence::Sequence(atn::Task* parent) : atn::Task(parent), m50(0), m54(0), m94(0), mB4(0.0f), m190(-1), m194(1),
     m198(0.0f), m19C(0.0f), m1A0(0), m1A4(-1), mLabelCount(0), m1AC(0), m1BC(0), m1C0(0), m1CC(0), m1D0(0),
@@ -1004,7 +988,7 @@ void Sequence::fn_8053F818() {
     }
 }
 
-// inferred: instantiated here: its "basic_string: out_of_range" follows the strings of fn_8053F818 in the
+// codegen: instantiated here: its "basic_string: out_of_range" follows the strings of fn_8053F818 in the
 // pool (before "vector length error" of fn_80540A08)
 } // namespace Event
 
@@ -1178,7 +1162,7 @@ Cut* Sequence::fn_80540A08() {
 
 // inferred: index of a cut (-1 if missing)
 int Sequence::fn_80541198(Cut* cut) {
-    Cut* target = cut; // inferred: read once (0x805414CC: r6 in the inlined copy of fn_8054136C)
+    Cut* target = cut; // codegen: read once (0x805414CC: r6 in the inlined copy of fn_8054136C)
     for (unsigned int i = 0; i < mB8.size(); i++) {
         if (target == mB8[i].get()) {
             return i;
@@ -1254,7 +1238,7 @@ void Sequence::fn_8054136C(int label) {
     }
     if (label & 0x8000) {
         int index = label & ~0x8000;
-        Sequence* seq = this; // inferred: the search gives the cut its register (r5 at 0x80541398) before the index
+        Sequence* seq = this; // codegen: the search gives the cut its register (r5 at 0x80541398) before the index
         Cut* cut = seq->FindCutByIndex_unk(index);
         fn_80541520(fn_80541198(cut), 0);
     } else {
@@ -1459,7 +1443,7 @@ int Sequence::fn_80541CFC(int kind, int num) {
     return 0;
 }
 
-// inferred: actor of a character section (the id is read inside the inline: it gets its register after the actor);
+// codegen: actor of a character section (the id is read inside the inline: it gets its register after the actor);
 // name invented
 static inline Actor* SectionActor_unk(Sequence* seq, Section* section) {
     int id = section->m10;
@@ -1556,14 +1540,14 @@ void* Sequence::fn_805430BC(unsigned int index, int key) {
 
 // TAIL: the functions below come after all the others of the file
 
-// inferred: returns 1 (li r3, 0x1)
+// codegen: returns 1 (li r3, 0x1)
 int StringData::vf10() const { return 1; }
 
 void StringData::vf0C() {}
 
 void StringData::vf08() {}
 
-// inferred: returns 1 (li r3, 0x1)
+// codegen: returns 1 (li r3, 0x1)
 int DummyData::vf10() const { return 1; }
 
 void DummyData::vf0C() {}
@@ -1576,7 +1560,7 @@ T* DataList_unk<T>::Add_unk(const char* name, int arg) {
     return &this->back();
 }
 
-// inferred: never called (the linker removes it): makes room for `n` more paths; it emits here the weak copies of the
+// codegen: never called (the linker removes it): makes room for `n` more paths; it emits here the weak copies of the
 // reallocation of vector<Path> that the original keeps in this file (0x80544748, 0x80545290, 0x805455CC,
 // 0x80545B90) and that Event/EventParser_unk.cpp calls. It appends nothing: the copies that append (0x8057DB14,
 // 0x8057DC38, 0x8057E274) are in Event/EventParser_unk.cpp in the original
@@ -1586,7 +1570,7 @@ T* DataList_unk<T>::AddSlow_unk(const char*, int n) {
     return this->mData;
 }
 
-// inferred: never called (the linker removes it): see AllocLists_unk
+// codegen: never called (the linker removes it): see AllocLists_unk
 void GrowPaths_unk(Sequence* seq, int n) { seq->m154.AddSlow_unk("", n); }
 
 } // namespace Event

@@ -170,7 +170,7 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
             float yaw = atn::DegToRad_unk(arg->GetParam_unk(8)->m04.f);
             float pitch = atn::DegToRad_unk(arg->GetParam_unk(9)->m04.f);
             int keep = ParamValue_unk(arg->GetParam_unk(10));
-            // inferred: read and never used (0x8055AA08: cmpwi r0,11 without a branch, between the reads of 10 and 12)
+            // codegen: read and never used (0x8055AA08: cmpwi r0,11 without a branch, between the reads of 10 and 12)
             int fade = arg->GetParam_unk(11)->m04.i;
             int reset = arg->GetParam_unk(12)->m04.i;
             int head = arg->GetParam_unk(13)->m04.i;
@@ -441,12 +441,12 @@ inline void SetFogColor_unk(atn::Scene* view, unsigned int c) {
                                          (1.0f / 255.0f) * (c & 0xFF), (1.0f / 255.0f) * (c >> 24));
 }
 
-// inferred: copy of a haze setting (one inline level more, as atn::VecAssign_unk; name invented)
+// codegen: copy of a haze setting (one inline level more, as atn::VecAssign_unk; name invented)
 inline void HazeAssign_unk(HazeParam_unk& dst, const HazeParam_unk& src) {
     dst = src;
 }
 
-// inferred: phase 0 sets the effect of type param 0 (1 bloom, 2 fog, 3 wait, 4 damage, 5 rain, 6 haze,
+// codegen: phase 0 sets the effect of type param 0 (1 bloom, 2 fog, 3 wait, 4 damage, 5 rain, 6 haze,
 // 7 screen fade), phase 2 fades the screen back and phase 3 restores the settings. The haze vectors are
 // filled member by member: with the constructors the function goes over the inlining budget
 // (docs/inlining.md R3) and GetParam_unk is called out of line (32%). The bias/scale loops and the kernel
@@ -606,7 +606,7 @@ int ActionCameraEffect::vf0C(Action* arg, int phase) {
 
 // inferred: 0 to 1 over the fade in (m18 frames from the start), 1 to 0 over the fade out (m1C frames
 // before the end), 1 in between
-// inferred: read through a function (its register comes after the one of the action, vf08 of ActionCameraEffect)
+// codegen: read through a function (its register comes after the one of the action, vf08 of ActionCameraEffect)
 inline int FadeOut_unk(const Action* arg) {
     return arg->m1C;
 }
@@ -660,7 +660,7 @@ int ActionCameraEffect::vf08(Action* arg) {
     float now;
     fadeIn = arg->m18;
     now = manager->m198;
-    const int& fadeOut = FadeOut_unk(arg);
+    int fadeOut = FadeOut_unk(arg);
     start = arg->m10;
     end = arg->m14;
     switch (arg->GetParam_unk(0)->m04.i) {

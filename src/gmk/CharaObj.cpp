@@ -11,7 +11,7 @@ extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
 // inferred: plays a face motion on CharaTask::m1188
 namespace gmk {
-// inferred: creates the character of the file `path` (name invented). Also defined in gmk/CharaPathMove.cpp:
+// codegen: creates the character of the file `path` (name invented). Also defined in gmk/CharaPathMove.cpp:
 // inline in both files, its two empty names are weak .sdata objects emitted here (0x8087DFC0); in
 // CharaPathMove it is defined after its use and stays out of line (0x8043E134).
 inline GmkChara* CreateChara_unk(atn::Task* parent, const std::string& path) {

@@ -36,7 +36,7 @@ void LayerPostFx::vf1C() {
     Vec2_unk zero;
     zero.x = 0.0f;
     zero.y = 0.0f;
-    // inferred: the save is a direct paired-single copy (assigning through Vec2_unk::operator= swaps r4/r5)
+    // codegen: the save is a direct paired-single copy (assigning through Vec2_unk::operator= swaps r4/r5)
     __Vec2Copy(&mSaved.x, &lbl_8087EEE0->mOffset.x);
     lbl_8087EEE0->mOffset = zero;
     lbl_8087EEE0->fn_80071E04();

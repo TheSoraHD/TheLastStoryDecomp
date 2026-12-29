@@ -20,30 +20,13 @@ inline int fn_800D8828(atn::Texture_unk* tex) {
 inline int fn_800D884C(atn::Texture_unk* tex) {
     return GXGetTexObjHeight(&tex->mObj);
 }
-// inferred: asserts of the debug build, empty in release: they only count for the inline budget (with them
+// codegen: asserts of the debug build, empty in release: they only count for the inline budget (with them
 // vf14 goes over it and calls every inline out of line, as the original; about 80 are needed)
 #define TEX_ASSERT_UNK(x) ((void)0)
 inline int fn_800D8870(atn::Texture_unk* tex) {
     TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
     TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
-    TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
-    TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
-    TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
-    TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
-    TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
-    TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
-    TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
-    TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
-    TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
-    TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
-    TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
-    TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
-    TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
-    TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
-    TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
-    TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
-    TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
-    TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0); TEX_ASSERT_UNK(tex != 0);
+    TEX_ASSERT_UNK(tex != 0);
     if (tex->mImage != 0) {
         return (signed char)tex->m2F;
     }
@@ -78,7 +61,7 @@ void CompositeCacheHandle_unk::Release_unk() {
     }
 }
 
-// inferred: stripped by the linker (no callers): the pool has "CompositeTexture", "BaseTextureIntensity", "" and 0.0f
+// codegen: stripped by the linker (no callers): the pool has "CompositeTexture", "BaseTextureIntensity", "" and 0.0f
 // before the 1.0f of vf14, and the original emits the weak copies of the inline helpers
 // (0x800D8808-0x800D8C14) here, so a function between Release_unk and the constructor used them (a compositor of a
 // single layer?). Name and body invented; it uses them in the order of the copies.

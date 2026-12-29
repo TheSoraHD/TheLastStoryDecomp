@@ -1,6 +1,6 @@
 #include "std/string.h"
 namespace std {
-// inferred: the length through an unsigned int local: strlen of the literal in r27, behind the literal (r25)
+// codegen: the length through an unsigned int local: strlen of the literal in r27, behind the literal (r25)
 // (ActionSoundPlay::vf0C, 0x8055F81C-0x8055F82C)
 template <>
 inline unsigned long char_traits<char>::length(const char* s) {
@@ -319,7 +319,7 @@ static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* n
 }
 
 // inferred: integer value of a parameter (as ActionParam_unk::GetIndex_unk of Event/ActionActorPosition.cpp); name
-// inferred: accessors of the parameters of an action (order of the loads and of the registers)
+// codegen: accessors of the parameters of an action (order of the loads and of the registers)
 static inline float Float_unk(const ActionParam_unk* param) {
     return param->m04.f;
 }
@@ -350,7 +350,7 @@ int ActionAnimationPlay::vf08(Action* arg) {
     return 0;
 }
 
-// inferred: the frozen tests go through IsFlag_unk (the flag word is read twice)
+// codegen: the frozen tests go through IsFlag_unk (the flag word is read twice)
 int ActionAnimationPlay::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
@@ -449,11 +449,10 @@ union CheckState_unk {
     } s;
 };
 
-// inferred: a + (b - a) * t (the value is read again for the sum); name invented
-static inline float Lerp_unk(const float& a, const float& b, float t) {
+// codegen: a + (b - a) * t (the value is read again for the sum); name invented
+static inline float Lerp_unk(const float& a, float b, float t) {
     return (b - a) * t + a;
 }
-// logica revisada 2026-12-23
 int ActionCheck::vf08(Action* arg) {
     arg->fn_805381A0();
     EventManager_unk* manager = arg->fn_805381C8();
@@ -473,7 +472,7 @@ int ActionCheck::vf08(Action* arg) {
         d1.z = 0.0f;
         float size = d1.Length_unk();
         atn::Vector3 d2 = center - bottom;
-        d1.z = 0.0f; // inferred: slip of the original for d2.z (0x8055E92C writes 0.0f to d1.z again, nobody reads it)
+        d1.z = 0.0f; // codegen: slip of the original for d2.z (0x8055E92C writes 0.0f to d1.z again, nobody reads it)
         if (size > PSVECMag(&d2)) {
             size = PSVECMag(&d2);
         }
@@ -790,7 +789,7 @@ int ActionSoundPlay::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
         int is3D, noKeep, loop;
-        // inferred: the null of the first GetParam_unk copies this zero (mr r4, r27)
+        // codegen: the null of the first GetParam_unk copies this zero (mr r4, r27)
         struct Kept_unk {
             Kept_unk() : p(0) {}
             atn::SoundObject* p;
@@ -1278,7 +1277,7 @@ inline float Rate_unk(int frames) {
     return frames > 0 ? 1.0f / frames : 1.0f;
 }
 
-// inferred: the manager of the m1F0C store in a local (register and scheduling of the original)
+// codegen: the manager of the m1F0C store in a local (register and scheduling of the original)
 int ActionCloudMap::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
@@ -1551,7 +1550,7 @@ int ActionColorMatrix::vf08(Action* arg) {
     return 0;
 }
 
-// inferred: copy into the manager through a setter (with the assignment written in the caller the four
+// codegen: copy into the manager through a setter (with the assignment written in the caller the four
 // row pointers of the copy get their registers in reverse order)
 static inline void SetColorMatrix_unk(Event::Manager* mgr, const ColorMatrixParam_unk& param) {
     mgr->m1D70 = param;

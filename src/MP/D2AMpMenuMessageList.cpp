@@ -46,7 +46,7 @@ static inline int IsTriggered_unk(int button) {
 namespace MP {
 
 
-// inferred: const (the store of the __sinit is scheduled after the reload of the return address)
+// codegen: const (the store of the __sinit is scheduled after the reload of the return address)
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");
 D2AMpMenuMessageList* D2AMpMenuMessageList::sInstance;
 int D2AMpMenuMessageList::sPage;
@@ -93,7 +93,7 @@ static inline void ShowTexts_unk(D2AMpMenuMessageList* list, int show) {
     SetPaneText_unk(LayoutOf_unk(list->m48), "string0033(1)", show != 0 ? lbl_8087F86C->Get_unk(0x138) : L"");
     SetPaneText_unk(LayoutOf_unk(list->m48), "string0034(1)", show != 0 ? lbl_8087F86C->Get_unk(0x138) : L"");
 }
-// inferred: changes the state (one inline level above fn_804C35F0 in the original)
+// codegen: changes the state (one inline level above fn_804C35F0 in the original)
 static inline void ChangeState_unk(D2AMpMenuMessageList* list, int state) {
     list->fn_804C35F0(state);
 }

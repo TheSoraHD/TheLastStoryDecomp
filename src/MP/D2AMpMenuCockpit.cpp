@@ -202,7 +202,7 @@ void D2AMpMenuCockpit::UpdatePointPos_unk() {
         SetPaneValue_unk(&m4C->mData.m10, "pos0036", 0, 261.5f);
         SetPaneValue_unk(&m4C->mData.m10, "pos0037", 0, 378.5f);
         SetPaneValue_unk(&m4C->mData.m10, "pos0038", 0, 210.0f);
-        // inferred: the layout of the last pane is a separate local (register order of the copies
+        // codegen: the layout of the last pane is a separate local (register order of the copies
         // inlined in vf14)
         atn::D2A_Layout_unk* layout = &m4C->mData.m10;
         SetPaneValue_unk(layout, "pos0039", 0, 430.0f);
@@ -236,11 +236,11 @@ void D2AMpMenuCockpit::vf14() {
     }
 }
 
-// inferred: marks over the characters. The position of a mark (3 units above the neck) is written in
+// codegen: marks over the characters. The position of a mark (3 units above the neck) is written in
 // the loops, not in an inline (the vector temporaries keep the order of the original); the mode is
 // read before the team (register order of the two loads).
 // The on-screen test is written in each if (an inline bool function leaves its result in a register).
-// inferred: typed reference to the session (the original reloads lbl_8087F610 at the top of the player loop
+// codegen: typed reference to the session (the original reloads lbl_8087F610 at the top of the player loop
 // body; as SessionRef_unk of MP/D2AMpMenuLobby.cpp)
 static inline MP::Manager2*& SessionRef_unk() { return *(MP::Manager2**)&lbl_8087F610; }
 
@@ -304,7 +304,7 @@ void D2AMpMenuCockpit::fn_804B5B10() {
                     m70[i]->mFlags &= ~4;
                     SetPaneValue_unk(&m70[i]->mData.m10, "basePoint", 0, screen.x);
                     SetPaneValue_unk(&m70[i]->mData.m10, "basePoint", 1, screen.y);
-                    // inferred: text, then layout, then hash (register order of the original)
+                    // codegen: text, then layout, then hash (register order of the original)
                     {
                         const wchar_t* text =
                             lbl_8087F610->fn_804EB480(player) != 0 ? lbl_8087F86C->Get_unk(0x130) : info->mName;
@@ -391,7 +391,7 @@ void D2AMpMenuCockpit::fn_804B671C(int value, int which) {
     }
 }
 
-// inferred: text, name and layout in locals (in that order) and a direct call (register and
+// codegen: text, name and layout in locals (in that order) and a direct call (register and
 // instruction order of the original; same in D2AMpMenuSetRule::fn_804CECEC)
 void D2AMpMenuCockpit::fn_804B67E4(int message) {
     if (lbl_8087F490 != 0 && lbl_8087F490->m255C >= 0) {

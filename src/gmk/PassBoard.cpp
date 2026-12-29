@@ -84,7 +84,7 @@ GimmickCommon* PassBoard::fn_8042D628(atn::Task* parent, int id, int arg) {
 
 PassBoard::~PassBoard() {}
 
-// inferred: the cursor of the pairs is a named variable of the original: `mr r25, r31` (a copy of `this`), then
+// codegen: the cursor of the pairs is a named variable of the original: `mr r25, r31` (a copy of `this`), then
 // `addi r25, r25, 8` per name and the stores at 0x868/0x864 of it, in a register between those of `name` and
 // `names`. No subscript of mPairs gives that register (about 580 forms tried; rule for exhausted functions).
 // mColli.m0C is set even without a map (the original jumps there from both null checks).
@@ -151,7 +151,7 @@ static inline void SetColliBox_unk(PassBoard* self) {
     self->mColli.fn_800575BC(&pos, &self->m78, (atn::Vector3*)&self->mBox[6]);
 }
 
-// inferred: fades the materials and enables the collision box by the distance of the nearest pair
+// codegen: fades the materials and enables the collision box by the distance of the nearest pair
 // The stack of the original: the second rotation (collision box) and the sound are one inline level
 // deeper than the first rotation (SetColliBox_unk, PlaySe_unk), t above a in __MakeRotation_unk; the
 // float registers: the position of the pair as GetTrans_unk of its instance matrix, the two absolute

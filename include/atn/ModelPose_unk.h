@@ -103,7 +103,7 @@ struct ModelData_unk {
     const char* m50[1]; // inferred: material names (m30 of them)
 };
 
-// inferred: pose of a model, built on the stack to compute the joint matrices (constructor
+// codegen: pose of a model, built on the stack to compute the joint matrices (constructor
 // 0x800904E0; 0x4C bytes: frame of PBoneBasic::vf10); its two callbacks are destroyed inline. Names invented.
 struct ModelPose_unk {
     void fn_8009A5CC(int, const atn::Matrix3x4*, const atn::Matrix3x4*);

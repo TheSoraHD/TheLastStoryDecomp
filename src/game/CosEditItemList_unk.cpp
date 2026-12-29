@@ -43,7 +43,7 @@ static atn::Vector3 sHidePos(0.0f, -600.0f, 0.0f);
 static inline int SelectedFace_unk(CosEditBase* menu) {
     return menu->fn_801CF334()->mFace;
 }
-// inferred: equipment of a member; name invented
+// codegen: equipment of a member; name invented
 // (not static: the original emits the copies of GetEquip_unk and Order at the start of the file, 0x801D80A0; the
 // linker drops this one)
 Inventory::Equip_unk* EquipOf_unk(int member) {
@@ -443,7 +443,7 @@ void CosEditProtector::fn_801D9388() {
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 
 typedef MslIter_unk<CosEditItem_unk> CosEditItemIter_unk;
-// inferred: release asserts (empty). The original is over the inlining budget (R3) in the sorts with the two
+// codegen: release asserts (empty). The original is over the inlining budget (R3) in the sorts with the two
 // predicates in the anonymous namespace below and in fn_801E07A4 (their iterator operators, vector accessors,
 // selection sort and predicate are called out of line): the predicates and the begin()/end() of the weapon
 // lists are larger than their code; names invented
@@ -466,7 +466,7 @@ inline CosEditItemIter_unk CosEditEnd_unk(std::vector<CosEditItem_unk>& list);
 typedef MslIter_unk<CosEditWeaponItem_unk> CosEditWeaponIter_unk;
 inline CosEditWeaponIter_unk CosEditBegin_unk(std::vector<CosEditWeaponItem_unk>& list);
 inline CosEditWeaponIter_unk CosEditEnd_unk(std::vector<CosEditWeaponItem_unk>& list);
-// inferred: predicates of the std::sort of the lists: by kind (out of line, below), for the members who wear
+// codegen: predicates of the std::sort of the lists: by kind (out of line, below), for the members who wear
 // armour (physical defence first) and for the others (magic defence first); the members' own pieces first,
 // then by value and name
 extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
@@ -530,7 +530,7 @@ struct CosEditEquipLess_unk {
     }
 };
 } // namespace
-// inferred: absolute value that reuses its parameter (the registers of the four predicates below depend on it;
+// codegen: absolute value that reuses its parameter (the registers of the four predicates below depend on it;
 // name invented)
 inline float FAbs_unk(float x) {
     x = (float)__fabs(x);
@@ -588,7 +588,7 @@ inline void PushFront_unk(atn::FixedArray_unk<NewCampPair_unk*, 8>& list, NewCam
 
 static inline int MemberOf_unk(NewCampPair_unk* p) { return p->mId; }
 static inline CharaTask* CharaOf_unk(NewCampPair_unk* p) { return p->m04; }
-// inferred: empties a list of items; the sizes of the four lists are read into separate registers and the
+// codegen: empties a list of items; the sizes of the four lists are read into separate registers and the
 // stores come later (0x801D9910), so each step has its own local. Name invented
 static inline void ClearItems_unk(std::vector<CosEditItem_unk>& list) {
     unsigned int& size = list.mSize;
@@ -837,7 +837,7 @@ inline CosEditItemIter_unk CosEditEnd_unk(std::vector<CosEditItem_unk>& list) {
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 
 
-// inferred: equips the equipment entry on the member (a: puts the old one back in the inventory, b:
+// codegen: equips the equipment entry on the member (a: puts the old one back in the inventory, b:
 // takes the new one out); a full-body piece also fills the second slot, and taking one off puts the
 // preferred free piece in it. 0 when nothing changes
 // (fn_801DC8C8 is not auto-inlined in the original: one empty assert in it puts it over the threshold)
@@ -908,10 +908,10 @@ int CosEditProtector::fn_801DC42C(int member, CharaTask* chara, CosEditItem_unk*
 }
 
 
-// inferred: forgets the record of the equipment of the slot when the new item `id` is of another
+// codegen: forgets the record of the equipment of the slot when the new item `id` is of another
 // kind (or the slot was empty)
-void CosEditProtector::fn_801DC8C8(int member, int slot, int id) {
-    COSEDIT_ASSERT_UNK(slot >= 0 && slot < 4);
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void CosEditProtector::fn_801DC8C8(int member, int slot, int id) {
     EquipParamEntry_unk* cur = fn_8020ED84(slot, Inventory::instance_->mEquip[member].mProtectors[slot].mId);
     EquipParamEntry_unk* next = fn_8020ED84(slot, id);
     int index = slot + member * 4;
@@ -1145,7 +1145,7 @@ extern "C" void* fn_80218BB4(int member); // inferred: equipment priorities of a
 // inferred: free entry of the equipment list `slot` that the priorities of the member prefer (a: from
 // the item it wears)
 CosEditItem_unk* CosEditProtector::fn_801DCE88(int member, int slot, int a) {
-    EquipParamEntry_unk* item; // inferred: declared at the top (register numbering of the original)
+    EquipParamEntry_unk* item; // codegen: declared at the top (register numbering of the original)
     void* priorities = fn_80218BB4(member);
     CosEditItem_unk* result = 0;
     EquipParamEntry_unk* best = fn_801CFAA8(member, slot);
@@ -1239,7 +1239,7 @@ CosEditWeaponItem_unk* CosEditProtector::fn_801DD12C(NewCampPair_unk* member, in
     return 0;
 }
 
-// inferred: builds the lists of the two protector slots for the member: the pieces worn by the party
+// codegen: builds the lists of the two protector slots for the member: the pieces worn by the party
 // (enabled when both can swap them), then the free pieces of the inventory that the member can wear
 // (one entry per item, after the worn copies of the same piece); finally sorts them
 // (over the inlining budget as the original: Inventory::Order, Inventory::GetEquip_unk, the pair accessors of
@@ -1469,7 +1469,7 @@ struct CosEditWeaponRobeLess_unk {
     }
 };
 
-// inferred: builds the weapon list of the hand for the member: the weapons worn by the party (mB58, enabled
+// codegen: builds the weapon list of the hand for the member: the weapons worn by the party (mB58, enabled
 // when both can swap them), then the free weapons of the inventory that the member can hold (one entry per
 // item, after the worn copies of the same weapon); finally sorts it
 // (over the inlining budget as the original: asserts of the weapon begin()/end(); the unused

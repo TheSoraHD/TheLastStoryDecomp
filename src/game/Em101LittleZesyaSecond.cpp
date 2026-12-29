@@ -400,7 +400,7 @@ static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-// inferred: the two status tests written on the mask (with CharaStatus::IsState_unk the bool and the mask
+// codegen: the two status tests written on the mask (with CharaStatus::IsState_unk the bool and the mask
 // swap r0/r3/r4) and the attack range computed before them
 // inferred: chooses the next action: warp after 5 hits, the warp attacks every m14D0 actions, the normal
 // attack in range, otherwise the warp slash or a warp
@@ -712,5 +712,5 @@ int Em101LittleZesyaSecond::vfA8(int kind) {
 
 Em101LittleZesyaSecond::~Em101LittleZesyaSecond() {}
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

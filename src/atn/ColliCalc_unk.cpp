@@ -83,7 +83,7 @@ inline void SetTransformed_unk(Vector3& dst, const Matrix3x4* m, const Vector3& 
     dst = __Transform_unk(m, v);
 }
 
-// inferred: first vertex of the triangle in world space; returns the triangle, and the rest of the copy goes through that
+// codegen: first vertex of the triangle in world space; returns the triangle, and the rest of the copy goes through that
 // pointer: the original numbers it (r18) between the temporaries of the second vertex (r19) and of the first one (r17).
 // Name invented
 inline ColliCalcTriangle_unk* StartTriangle_unk(ColliCalcTriangle_unk* tri, const ColliTriangle_unk& src,
@@ -136,7 +136,7 @@ extern "C" int fn_80059660(ColliResult_unk* results, int max, const ColliSphereS
     return n;
 }
 
-// inferred: triangle in an object of one member (its register, r24, is behind the offset of the loop, r25); name invented
+// codegen: triangle in an object of one member (its register, r24, is behind the offset of the loop, r25); name invented
 struct ColliObjTriRef_unk {
     ColliObjTriangle_unk* p;
 };
@@ -215,7 +215,7 @@ inline Vector3 __Vec3_unk(const ColliVec_unk& p) {
 inline void __MtxTranslate_unk(Matrix3x4& m, const ColliVec_unk& p) {
     Mtx a;
     Mtx b;
-    const Vector3& v = __Vec3_unk(p);
+    Vector3 v = __Vec3_unk(p);
     PSMTXTrans(a, v.x, v.y, v.z);
     PSMTXConcat(m.m, a, b);
     __MtxCopy(m.m, b);
@@ -233,7 +233,7 @@ static inline void __MtxRotAxis_unk(Mtx r, char axis, float rad) {
 
 // inferred: rotation z * y * x
 inline void __MtxRotateXYZ_unk(Matrix3x4& m, const ColliVec_unk& p) {
-    const Vector3& v = __Vec3_unk(p);
+    Vector3 v = __Vec3_unk(p);
     Mtx b;
     Matrix3x4 r;
     MtxPtr rp = r.m;
@@ -248,7 +248,7 @@ inline void __MtxRotateXYZ_unk(Matrix3x4& m, const ColliVec_unk& p) {
 inline void __MtxScale_unk(Matrix3x4& m, const ColliVec_unk& p) {
     Mtx a;
     Matrix3x4 b;
-    const Vector3& v = __Vec3_unk(p);
+    Vector3 v = __Vec3_unk(p);
     PSMTXScale(a, v.x, v.y, v.z);
     PSMTXConcat(m.m, a, b.m);
     m = b;

@@ -3,7 +3,7 @@
 #include "atn/MemoryManager.h"
 #include "std/ios_init.h" // inferred: the __sinit (0x804AE7C4) constructs the MSL iostream statics
 
-// inferred: inline in the class (weak copy 0x804AE3C4); defined here so that atn/PPDATAU.cpp, which
+// codegen: inline in the class (weak copy 0x804AE3C4); defined here so that atn/PPDATAU.cpp, which
 // calls it, does not emit a copy
 inline int atn::net::PacketPack::vf0C() {
     return 0;
@@ -24,7 +24,7 @@ class Manager;
 extern "C" atn::net::Manager* lbl_8087F628;
 extern "C" atn::net::PacketPack* lbl_8087F62C;
 
-// inferred: getter of the packer, called out of line from about 200 places in the DOL (weak copy
+// codegen: getter of the packer, called out of line from about 200 places in the DOL (weak copy
 // emitted after its first user): it is never inlined
 __declspec(noinline) inline atn::net::PacketPack* fn_804AE3BC() {
     return lbl_8087F62C;

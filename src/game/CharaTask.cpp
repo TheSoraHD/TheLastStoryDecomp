@@ -121,11 +121,11 @@ extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 
-// inferred: globals returned by accessors that are called out of line
+// codegen: globals returned by accessors that are called out of line
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 
-// inferred: names of some status effects. The table itself is not in the DOL (unused, so the
+// codegen: names of some status effects. The table itself is not in the DOL (unused, so the
 // compiler drops it), but its strings are the first .rodata objects of the file (0x80737390) and are
 // reused by sStatusNames_unk below.
 static const char* const sBadStatusNames_unk[] = {
@@ -381,7 +381,7 @@ CharaTask::CharaTask(atn::Task* parent, int type, void* data)
 }
 
 
-// inferred: notifies the listeners of `id` (one more inline level: registers of the list and the index); name invented
+// codegen: notifies the listeners of `id` (one more inline level: registers of the list and the index); name invented
 static inline void NotifyListeners_unk(int id, CharaTask* chara, void* arg) {
     fn_8014F8F4()->fn_8014F860(id, chara, arg);
 }
@@ -456,7 +456,7 @@ extern "C" void fn_80089D70(Event::PoseKey_unk* edit, const char* node, const at
 
 #include "game/Color4_unk.h"
 
-// inferred: adds a model LOD read from the CSV; not an inline function (its "" is the file pool
+// codegen: adds a model LOD read from the CSV; not an inline function (its "" is the file pool
 // one), inlined in fn_801371AC and fn_80137B78 by -ipa file; name invented
 static void AddModelLod_unk(atn::Model* model, atn::CsvTab& csv, const char* node) {
     char path[0x100];
@@ -470,7 +470,7 @@ static void AddModelLod_unk(atn::Model* model, atn::CsvTab& csv, const char* nod
 
 // The node callback type needs std::allocator<function_base> (name of its functor manager) and boost::function's
 // extra copies.
-// inferred: the loops over the equipment models of fn_8013655C; the index, the flag and the pointer are locals of these
+// codegen: the loops over the equipment models of fn_8013655C; the index, the flag and the pointer are locals of these
 // inlines (registers of the original); names invented
 static inline bool IsEquipLoading_unk(CharaTask* chara) {
     bool loading = false;
@@ -811,7 +811,7 @@ void CharaTask::fn_80137E68(atn::Model* model, atn::CsvTab* csv) {
     }
 }
 
-// inferred: node index by name, -1 for an empty name (not inline: its "" is the file pool one); name
+// codegen: node index by name, -1 for an empty name (not inline: its "" is the file pool one); name
 // invented
 static int GetNodeIndex_unk(atn::Model* model, const char* name) {
     if (strcmp(name, "") == 0) {
@@ -914,7 +914,7 @@ void CharaTask::fn_80138528() {
     }
 }
 
-// inferred: parses "path=<id>,<id>,..." entries of the parameter string (the iterator members are
+// codegen: parses "path=<id>,<id>,..." entries of the parameter string (the iterator members are
 // called out of line: weak copies 0x801360C4, 0x801360D8, 0x80138A50)
 void CharaTask::vf2C(const char* params, int arg) {
     std::string str(params);
@@ -1348,7 +1348,7 @@ inline float SkillEffect::fn_8013C544() {
     return m5C * m28;
 }
 
-// inferred: moves the character for its current mode (mC58.mMode); called by fn_80139560 with the
+// codegen: moves the character for its current mode (mC58.mMode); called by fn_80139560 with the
 // speed, direction and rate passed to vf34.
 // Not inline: the original is a global function with its literals in the file pool, and fn_80139560
 // still matches.
@@ -2034,7 +2034,7 @@ inline bool CharaTask::HasRideParts_unk() {
     return false;
 }
 
-// inferred: mFlag31 read through a const pointer, as fn_8013C3A8 (the original reloads the word); name invented
+// codegen: mFlag31 read through a const pointer, as fn_8013C3A8 (the original reloads the word); name invented
 static inline int IsFalling_unk(const CharaTask* chara) {
     return chara->mFlag31;
 }
@@ -2889,7 +2889,7 @@ inline atn::Vector3 DirY_unk(float angle) {
     return dir;
 }
 
-// inferred: name invented (the original reloads the flag word here)
+// codegen: name invented (the original reloads the flag word here)
 static inline int Flag5Of_unk(const CharaTask* c) {
     return c->mFlag5;
 }
@@ -2903,7 +2903,7 @@ static inline float LengthXZ_unk(const atn::Vector3& v) {
 // inferred: motions of the ledge movement to each side with mFlag5; names invented
 enum HangMotion_unk { HANG_L_unk = 0x1B7, HANG_R_unk = 0x1B8 };
 
-// inferred: accessors, names invented (they give the operand order of dt and the registers of the copy of mC14)
+// codegen: accessors, names invented (they give the operand order of dt and the registers of the copy of mC14)
 static inline float SpeedOf_unk(const CharaTask* c) { return c->mMotion.m350; }
 static inline const atn::Vector3& DirOf_unk(const CharaTask* c) { return c->mC14; }
 
@@ -3614,12 +3614,12 @@ static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
 static inline void GetCol_unk(const atn::Matrix3x4& m, int i, atn::Vector3& v) {
     __Vec3Set_unk(v, m.m[0][i], m.m[1][i], m.m[2][i]);
 }
-// inferred: same, into a matrix object (one more inline level); name invented
+// codegen: same, into a matrix object (one more inline level); name invented
 static inline void SetMtx_unk(const Mtx src, atn::Matrix3x4& dst) {
     __MtxCopySD_unk(src, dst.m);
 }
 
-// inferred: m = m * rotation around an axis; m = m * scale; largest scale of the matrix. The temporaries of the
+// codegen: m = m * rotation around an axis; m = m * scale; largest scale of the matrix. The temporaries of the
 // original sit on the stack as locals of these inlines; names invented
 static inline void MtxRotateAxis_unk(atn::Matrix3x4& m, char axis, float angle) {
     Mtx t;
@@ -3700,7 +3700,7 @@ void atn::Matrix3x4::fn_80144ED4(float rad) {
     __MtxCopy(m, t);
 }
 
-// inferred: the two heights of fn_80145334 (rising, and cut at a height); plain functions, inlined there (the linker
+// codegen: the two heights of fn_80145334 (rising, and cut at a height); plain functions, inlined there (the linker
 // drops the copies): their 50.0f and 60.0f are in the pool before the constants of fn_80144F4C; names invented
 float RiseHeight_unk(CharaTask* chara) {
     float height = 50.0f;
@@ -3747,7 +3747,7 @@ extern "C" gmk::Ocean* fn_80418318(); // inferred: the ocean (ground follow) use
 extern "C" int fn_802185FC(const char* name);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
-// inferred: WrapAngle_unk with the period as a float constant (the pool of this file holds
+// codegen: WrapAngle_unk with the period as a float constant (the pool of this file holds
 // (double)6.2831855f, not 6.283185307179586); name invented
 inline float __WrapAngleF_unk(float a) {
     a = fmod(a, 6.2831855f);
@@ -4603,7 +4603,7 @@ int CharaTask::fn_80148334() {
 void CharaTask::vf50() {
     m624.clear();
     m624.reserve(1, 3);
-    // inferred: name of the list for the debug output (unused in release; its literal stays in the pool)
+    // codegen: name of the list for the debug output (unused in release; its literal stays in the pool)
     const char* name = "DamageSphereList";
     Item14_unk item;
     item.m04.mRadius = m5B0;
@@ -4720,7 +4720,7 @@ inline atn::Quaternion_unk atn::Quaternion_unk::fn_801498F0(const Vector3& rot) 
     return q;
 }
 
-// inferred: node matrix hook (bound as a pointer to member at 0x8077A72C). It calls all its inline
+// codegen: node matrix hook (bound as a pointer to member at 0x8077A72C). It calls all its inline
 // helpers out of line (too many to inline), so they are emitted after it as weak copies.
 // inferred: the node chunk is read as a ModelNodeDesc_unk; the context is not used
 void CharaTask::fn_80148CC4(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk,
@@ -4998,7 +4998,7 @@ inline bool IsArenaWaiting_unk(MP::Manager2* arena) {
 
 // inferred: bit 3 clear (name invented)
 static inline bool NotFlag8_unk(unsigned int f) { return !((f & 8) == 8); }
-// inferred: configuration through its getter (out of line: fn_800F52F8); name invented
+// codegen: configuration through its getter (out of line: fn_800F52F8); name invented
 static inline GameConfig_unk* Config_unk() { return lbl_8087F0A8; }
 // inferred: name invented
 static inline int DrawCharaOf_unk(const GameConfig_unk* config) { return config->mDrawChara; }
@@ -5685,7 +5685,7 @@ inline void CharaTask::SetEmoteMtx_unk() {
     __MtxCopy(mtx->m, r);
 }
 
-// inferred: the character recovers from a state (0x100 or 0x10000); the shared part (static so
+// codegen: the character recovers from a state (0x100 or 0x10000); the shared part (static so
 // that the sound name stays in the file pool)
 // inferred: flag accessors that keep the bit (names invented)
 static inline int LedgeBit_unk(const CharaTask* c) { return c->mFlag31; }
@@ -5846,7 +5846,7 @@ static inline bool IsEventScene_unk(GameTask* scene) {
 static inline bool IsEventRunning_unk() {
     return IsEventScene_unk(lbl_8087F430) && HasEventManager_unk();
 }
-// inferred: collision result that fn_8014C540 declares and never reads (name invented); the original still stores its
+// codegen: collision result that fn_8014C540 declares and never reads (name invented); the original still stores its
 // zeros (stw r0 at 1060, 1064, 1068 and 1072(r1), 0x14CC-0x14E0) and its frame is 0x50 bytes larger
 struct LocalResult_unk {
     LocalResult_unk() {}
@@ -6066,7 +6066,7 @@ static inline void Translate_unk(atn::Matrix3x4& mtx, const atn::Vector3& v) {
     MulBy_unk(mtx, t);
 }
 
-// inferred: reference to a matrix passed by value (the original keeps the source address in r3 and the part in r4);
+// codegen: reference to a matrix passed by value (the original keeps the source address in r3 and the part in r4);
 // names invented
 struct MtxRef_unk {
     const atn::Matrix3x4* mMtx;
@@ -6077,7 +6077,7 @@ static inline void SetOffset_unk(chr::CharaPart_unk* part, MtxRef_unk ref) {
 }
 
 
-// inferred: attaches the weapons to the hand nodes (body of fn_8014EF48, inlined in fn_8014DEE4;
+// codegen: attaches the weapons to the hand nodes (body of fn_8014EF48, inlined in fn_8014DEE4;
 // static so that its literals stay in the file pool); name invented
 static inline void AttachWeapons_unk(CharaTask* chara) {
     if (chara->m648 == 0) {
@@ -6095,7 +6095,7 @@ static inline void AttachWeapons_unk(CharaTask* chara) {
         chara->m64C->m224 = chara->mMotion.GetNodeMtx_unk("leftwepoint");
         atn::Matrix3x4 mtx;
         atn::Matrix3x4* p = &mtx;
-        const atn::Vector3& rot = atn::Vector3(3.1415927f, 3.1415927f, 0.0f);
+        atn::Vector3 rot = atn::Vector3(3.1415927f, 3.1415927f, 0.0f);
         p->SetIdentity();
         if (0.0f != rot.z) {
             Rotate_unk(*p, 'z', rot.z);
@@ -6352,7 +6352,7 @@ void CharaTask::fn_8014EEC4(int keep) {
     }
 }
 
-// inferred: one level more than fn_8014DEE4 (order of the matrices on the stack); name invented
+// codegen: one level more than fn_8014DEE4 (order of the matrices on the stack); name invented
 static inline void AttachToHands_unk(CharaTask* chara) {
     AttachWeapons_unk(chara);
 }
@@ -6403,7 +6403,7 @@ void CharaTask::fn_8014F4FC(int a, int b) {
     }
 }
 
-// inferred: the erase indexes with an unsigned value (as the loop of fn_8014F4FC); with the same
+// codegen: the erase indexes with an unsigned value (as the loop of fn_8014F4FC); with the same
 // int index the compiler keeps &mData[index] across the delete
 void CharaTask::fn_8014F5D4(int index, int a, int b) {
     delete mParts[index];
@@ -8109,7 +8109,7 @@ void CharaTask::fn_80157444(HitInfo_unk* hit, const atn::Vector3& pos, float) {
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
         PSMTXRotRad(m, 'y', GetRot_unk()->y);
         PSMTXMultVec(m, &front, &front);
-        // inferred: z-first copy called directly (dir.Assign_unk(front) swaps the address registers)
+        // codegen: z-first copy called directly (dir.Assign_unk(front) swaps the address registers)
         __VecCopyZFirst(&dir.x, &front.x);
     }
     fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlAttackNext(this, dir));
@@ -8137,7 +8137,7 @@ void CharaTask::fn_8015783C(HitInfo_unk* hit, const atn::Vector3& pos, float dis
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
         PSMTXRotRad(m, 'y', GetRot_unk()->y);
         PSMTXMultVec(m, &front, &front);
-        // inferred: z-first copy called directly (dir.Assign_unk(front) swaps the address registers)
+        // codegen: z-first copy called directly (dir.Assign_unk(front) swaps the address registers)
         __VecCopyZFirst(&dir.x, &front.x);
     }
     fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlMultiAttack(this, dir));
@@ -8165,7 +8165,7 @@ void CharaTask::fn_80157C34(HitInfo_unk* hit, const atn::Vector3& pos, float) {
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
         PSMTXRotRad(m, 'y', GetRot_unk()->y);
         PSMTXMultVec(m, &front, &front);
-        // inferred: z-first copy called directly (dir.Assign_unk(front) swaps the address registers)
+        // codegen: z-first copy called directly (dir.Assign_unk(front) swaps the address registers)
         __VecCopyZFirst(&dir.x, &front.x);
     }
     fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlSideWallAttack(this, dir));
@@ -8227,7 +8227,7 @@ bool CharaTask::fn_80158BB4() {
     return true;
 }
 
-// inferred: no caller is left in the game (removed by the linker); it is what emits the weak copy
+// codegen: no caller is left in the game (removed by the linker); it is what emits the weak copy
 // of ControlBase::vf20 at this position. Name invented.
 float CharaTask::GetControlF20_unk() {
     if (mControl) {
@@ -8261,7 +8261,7 @@ void CharaTask::fn_80158EF0(int a) {
     fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlAttackSetup(this, a));
 }
 
-// inferred: name invented (inlined; static because its "" goes to the file pool)
+// codegen: name invented (inlined; static because its "" goes to the file pool)
 static void StartWallUp_unk(CharaTask* chara, const atn::Vector3& pos, const atn::Vector3& normal) {
     chara->m13AC = 0;
     chara->fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlWallUp(chara, pos, normal));
@@ -9056,7 +9056,7 @@ void CharaTask::fn_80167F1C() {
     }
 }
 
-// inferred: the four rows, from references (the original keeps the address of the last one in a register);
+// codegen: the four rows, from references (the original keeps the address of the last one in a register);
 // names invented
 static inline void SetRows_unk(ColorMatrixParam_unk& dst, const RsVector4_unk& r0, const RsVector4_unk& r1,
                                const RsVector4_unk& r2, const RsVector4_unk& r3) {
@@ -9431,7 +9431,7 @@ inline bool IsControl63_unk(CharaTask* chara) {
     return result;
 }
 
-// inferred: the motion state with the inline test of IsControl63_unk; the original has these two inline levels on each
+// codegen: the motion state with the inline test of IsControl63_unk; the original has these two inline levels on each
 // side of the test; names invented
 inline bool IsMotion63_unk(CharaTask* chara) {
     return IsControl63_unk(chara);
@@ -9571,7 +9571,7 @@ int CharaTask::fn_8016E484() {
 }
 
 
-// inferred: same as fn_8016E71C(show, 1) with the equipment loop of fn_8016E800 written out
+// codegen: same as fn_8016E71C(show, 1) with the equipment loop of fn_8016E800 written out
 // (inlining fn_8016E71C gives the loop registers in the other order)
 inline void CharaTask::SetPartsVisible_unk(int show) {
     if (show) {
@@ -9933,7 +9933,7 @@ int CharaTask::fn_80171F3C(const atn::Vector3* pos, const atn::Vector3* dest) {
     return lbl_8087F430->fn_8036DBC0(pos, dest, this);
 }
 
-// inferred: starts chr::ControlGuardMountle (shared by fn_801720AC and fn_801725EC; name invented;
+// codegen: starts chr::ControlGuardMountle (shared by fn_801720AC and fn_801725EC; name invented;
 // static so that its "" goes to the file pool)
 static void StartMountle_unk(CharaTask* chara, const atn::Vector3& dir) {
     chara->fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlGuardMountle(chara, dir));
@@ -10165,7 +10165,7 @@ int CharaTask::fn_80172EFC(atn::Vector3* pos, atn::Vector3* move) {
     from.y += 10.0f;
     to.y += 10.0f;
     to += dir * (5.0f + (3.0f + m620));
-    // inferred: in two steps (the original keeps 0x80000020 in a register)
+    // codegen: in two steps (the original keeps 0x80000020 in a register)
     unsigned int group = 0x80000000;
     unsigned int mask = group + 0x20;
     atn::ColliResult_unk result;
@@ -10174,7 +10174,7 @@ int CharaTask::fn_80172EFC(atn::Vector3* pos, atn::Vector3* move) {
             PSVECDotProduct(&result.m28, &-dir) > 0.8660254f) {
             atn::Vector3 hit(result.m04);
             atn::Vector3 normal(result.m28);
-            // inferred: distance of a nearest search that nobody reads: the 1e16f of this local is in the pool (0x80881B3C)
+            // codegen: distance of a nearest search that nobody reads: the 1e16f of this local is in the pool (0x80881B3C)
             // between the two dot product limits of this function (0x80881B38 and 0x80881B40)
             float best = 1e16f;
             bool blocked = false;
@@ -10252,7 +10252,7 @@ int CharaTask::fn_8017380C(const atn::Vector3* pos, const atn::Vector3* move) {
     return 0;
 }
 
-// inferred: z-first copy through one more inline level (gives the dst/src registers of the
+// codegen: z-first copy through one more inline level (gives the dst/src registers of the
 // original in fn_80174104); name invented
 static inline void AssignZ_unk(atn::Vector3& dst, const atn::Vector3& src) {
     dst.Assign_unk(src);
@@ -10359,7 +10359,7 @@ void CharaTask::fn_8017518C() {
     fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlCannonThrow(this, mF6C, mF78));
 }
 
-// inferred: name invented; inlined into fn_8017547C (the extra inline level gives the ptmf
+// codegen: name invented; inlined into fn_8017547C (the extra inline level gives the ptmf
 // temporaries of the second chain the stack slots of the target)
 static void StartDragged_unk(CharaTask* chara, CharaTask* dragger) {
     chara->fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlDraggedStart(chara, (int)dragger));
@@ -10787,7 +10787,7 @@ void Median3_unk(T* a, T* b, T* c, Compare& comp) {
     }
 }
 
-// inferred: the selection sort and its min_element are written in the loop (as inlines `end` and `it` swap
+// codegen: the selection sort and its min_element are written in the loop (as inlines `end` and `it` swap
 // r30/r27); the second pivot offset goes through a local (`n3`), as in atn/RenderSystem_unk.cpp
 template <class T, class Compare>
 void Sort_unk(T* first, T* last, Compare comp) {
@@ -10898,7 +10898,7 @@ inline BattleChara_unk* GetEffectSlots_unk() {
     return lbl_8087F048 != 0 ? CharasOf_unk(lbl_8087F048) : 0;
 }
 
-// inferred: the slot address is computed through the accessor CharasOf_unk of the battle task (the original
+// codegen: the slot address is computed through the accessor CharasOf_unk of the battle task (the original
 // builds it in r4 before moving it to r26); the 2*pi double is the known .rodata pool noise.
 // inferred: sorts the characters around this one (m125C: angle, character) and sets mFlag10 when
 // they surround it
@@ -11065,7 +11065,7 @@ void CharaTask::fn_80178208(chr::ControlBase* control) {
 }
 
 
-// inferred: arena modes 0 and 1; the registers of the original need the two inline levels; names invented
+// codegen: arena modes 0 and 1; the registers of the original need the two inline levels; names invented
 inline bool IsArenaModeOf_unk(const MP::Manager2* arena) {
     bool result = true;
     if (arena->mMode != 0 && arena->mMode != 1) {
@@ -11114,7 +11114,7 @@ int CharaTask::fn_801784BC(SkillEffect* bullet, int flag) {
     return result;
 }
 
-// inferred: attacker of a recorded hit, and a flag as a value type of one field (names invented)
+// codegen: attacker of a recorded hit, and a flag as a value type of one field (names invented)
 static inline CharaTask* HitAttacker_unk(const CharaHit_unk* hit) {
     return hit->m10;
 }

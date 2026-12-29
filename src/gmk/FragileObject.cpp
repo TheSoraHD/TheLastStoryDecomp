@@ -157,7 +157,7 @@ void FragileObject::Start() {
     vf40(&msg);
 }
 
-// inferred: loops over the parts in inlines (registers of the counter and the offset); names invented
+// codegen: loops over the parts in inlines (registers of the counter and the offset); names invented
 inline void UpdateGlows_unk(atn::SimpleArray<FragileGlow_unk>& glows, atn::Model* model) {
     for (unsigned int i = 0; i < glows.size(); i++) {
         glows[i].fn_803F42C8(model);
@@ -670,7 +670,7 @@ void FragileObject::vf70(int state) {
     }
 }
 
-// inferred: float sqrt and radius read through inlines (registers after sqrt); names invented
+// codegen: float sqrt and radius read through inlines (registers after sqrt); names invented
 inline float GlowRadius_unk(CharaTask* c) {
     return c->m5B0;
 }

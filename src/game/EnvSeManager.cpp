@@ -22,7 +22,7 @@ extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" float PSVECSquareMag(const atn::Vector3* v);
 
-// inferred: accessor of the engine (weak copy 0x8035FC00, called when the inline budget runs out)
+// codegen: accessor of the engine (weak copy 0x8035FC00, called when the inline budget runs out)
 inline atn::AudioDevice* GetEngine_unk() {
     return lbl_8087EE90;
 }
@@ -197,7 +197,7 @@ void EnvSeManager::fn_8035E858() {
     }
 }
 
-// inferred: the first test reads the state through a reference (the original reads mBgmState again
+// codegen: the first test reads the state through a reference (the original reads mBgmState again
 // for the `== 2` test)
 void EnvSeManager::fn_8035EA2C() {
     if (m74 > 0) {
@@ -321,7 +321,7 @@ void EnvSeManager::fn_8035ECCC() {
     }
 }
 
-// inferred: the loop is an inline of one level (in the function the counter and the offset take swapped
+// codegen: the loop is an inline of one level (in the function the counter and the offset take swapped
 // registers)
 static inline void StopRecords_unk(atn::SimpleArray<EnvSeRecord_unk>& records) {
     for (unsigned int i = 0; i < records.size(); i++) {
@@ -511,7 +511,7 @@ void EnvSeManager::fn_8035F3D4() {
     }
 }
 
-// inferred: the search is an inline of one level (with the loop in the function the counter of point
+// codegen: the search is an inline of one level (with the loop in the function the counter of point
 // sounds and the offset take swapped registers)
 static inline EnvSePoint* FindPoint_unk(atn::SimpleArray<EnvSeRecord_unk>& records, int id) {
     int n = 0;
@@ -531,7 +531,7 @@ EnvSePoint* EnvSeManager::fn_8035FF44(int id) {
     return FindPoint_unk(mRecords, id);
 }
 
-// inferred: the test reads the current id through a reference (the original reads m84 again before
+// codegen: the test reads the current id through a reference (the original reads m84 again before
 // storing it in m88)
 void EnvSeManager::fn_8035FF94(int id, int fade, int wait) {
     EnvSeArea_unk* area = FindArea_unk(id);
@@ -792,5 +792,5 @@ void EnvSeData_unk::fn_80360B40(atn::Csv* csv) {
     csv->fn_8005B9CC();
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

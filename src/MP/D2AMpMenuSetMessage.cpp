@@ -885,7 +885,7 @@ void D2AMpMenuSetMessage::fn_804CBCD0() {
     }
 }
 
-// inferred: as SetPaneValue2_unk on the layout of a D2A task (the layout is taken inside: register order
+// codegen: as SetPaneValue2_unk on the layout of a D2A task (the layout is taken inside: register order
 // of the original in fn_804CC618)
 inline void SetTaskValue2_unk(MpD2A_unk* task, const char* name, int index, float value) {
     atn::D2A_Layout_unk* layout = &task->mData.m10;

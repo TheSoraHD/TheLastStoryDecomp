@@ -77,7 +77,7 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 extern "C" std::basic_string<wchar_t> fn_801F0758(atn::D2A_StringTable_unk* table, int key);
 
-// inferred: text of a pane (weak copy; called out of line by many menus)
+// codegen: text of a pane (weak copy; called out of line by many menus)
 extern "C" inline std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, int key, int table) {
     return fn_801F0758(&text->mTables[table], key);
 }
@@ -205,7 +205,7 @@ inline int NandManager::Exists_unk(const char* path) {
     return 0;
 }
 
-// inferred: path of the temporary copy of the file being saved (written out in each step in the
+// codegen: path of the temporary copy of the file being saved (written out in each step in the
 // original: the format string is in @stringBase0)
 static inline void TmpPath_unk(const atn::NandManager* nand, char* buf) {
     std::basic_string<char> name = fn_8006B174(std::basic_string<char>(nand->GetPath_unk()));
@@ -1059,7 +1059,7 @@ extern "C" int fn_800A5218(const char* path, int offset, const void* data, int s
     return 1;
 }
 
-// inferred: synchronous read of a file. No caller is left in the game (stripped by the linker):
+// codegen: synchronous read of a file. No caller is left in the game (stripped by the linker):
 // only its two strings remain in the pool, after the "/" of fn_800A5218. Body and name invented.
 extern "C" void OSPanic(const char* file, int line, const char* msg, ...);
 extern "C" int NANDRead(NANDFileInfo* info, void* buf, unsigned long size);

@@ -57,7 +57,7 @@ struct __vec_split_unk<U16RunPair_unk> : public __vec_split_base_unk<U16RunPair_
     unsigned int mStart;
 };
 
-// inferred: reallocation of push_back inlined in fn_803CCF68/fn_803CD598: the capacity is read through an alias and
+// codegen: reallocation of push_back inlined in fn_803CCF68/fn_803CD598: the capacity is read through an alias and
 // passed by value to the growth (r27 in the original, 0x803CD67C, ahead of the constants of the loop: with a plain
 // local it goes behind them). Same steps as __alloc_split_unk of std/vector.h
 static inline unsigned int __run_max_unk() { return (unsigned int)-1 / sizeof(U16RunPair_unk); }

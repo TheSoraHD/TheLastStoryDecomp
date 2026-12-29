@@ -44,7 +44,7 @@ struct __hold_ptr_unk;
 
 namespace detail {
 
-// inferred: reference counts at 0x04/0x08; release() is out of line (0x806952C4)
+// codegen: reference counts at 0x04/0x08; release() is out of line (0x806952C4)
 class shared_ptr_deleter_common {
 public:
     shared_ptr_deleter_common() : mUseCount(1), mWeakCount(1) {}
@@ -77,7 +77,7 @@ public:
 
 } // namespace detail
 
-// inferred: holds the pointer while the control block is allocated (released afterwards; its
+// codegen: holds the pointer while the control block is allocated (released afterwards; its
 // destructor survives as dead code in 0x8013A40C)
 template <class T, class D>
 struct __hold_ptr_unk {

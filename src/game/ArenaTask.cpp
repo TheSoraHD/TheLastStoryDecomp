@@ -100,7 +100,7 @@ void ArenaTask::vf10() {
                 if (n != 0) {
                     int index = rand() % n;
                     atn::Vector3 rot;
-                    // inferred: the character in a local for the rotation and the position; the original
+                    // codegen: the character in a local for the rotation and the position; the original
                     // reloads e.mChara for the rotation store (all three through the local: 98.0%)
                     CharaTask* chara = e.mChara;
                     rot.Assign_unk(chara->mRot);
@@ -174,7 +174,7 @@ static inline void AddEntry_unk(ArenaTask* self, BattleChara_unk* slot) {
     self->mEntries.PushBack_unk(ArenaTask::Entry_unk(slot->mChara));
 }
 
-// inferred: collects the spawn points of the arena (ids from 50000; name invented). The counter is the one
+// codegen: collects the spawn points of the arena (ids from 50000; name invented). The counter is the one
 // of the caller's first loop (same register in both loops in the original)
 static inline void AddSpawns_unk(ArenaTask* self, GameScene* table, int& i) {
     for (i = 0; i < table->m78.size(); i++) {
@@ -298,7 +298,7 @@ void ArenaTask::fn_80043D58(int side) {
     }
 }
 
-// inferred: function of this file removed by the linker (nothing calls it; name invented). Trace in the original: 8 zero
+// codegen: function of this file removed by the linker (nothing calls it; name invented). Trace in the original: 8 zero
 // bytes after @wstringBase0 (0x80777390, 0x10 bytes) that no unit reads: a L"" at the end of the pool, aligned to 8.
 const wchar_t* fn_EmptyText_unk() {
     return L"";

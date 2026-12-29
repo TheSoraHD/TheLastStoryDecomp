@@ -47,7 +47,7 @@ public:
 
     static EnvSePoint* fn_8036111C(atn::Task* parent, int id);
 
-    // inferred: weak copy 0x8035FC08 (EnvSeManager::fn_8035F3D4 calls it out of line); name invented
+    // codegen: weak copy 0x8035FC08 (EnvSeManager::fn_8035F3D4 calls it out of line); name invented
     void SetLinked_unk(int linked) { m64 = linked; }
 
     int m64; // inferred: no update while set (joined by a line)

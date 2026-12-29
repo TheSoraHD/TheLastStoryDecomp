@@ -95,7 +95,7 @@ extern "C" void fn_8020C4C8(int* palettes, OptionParts_unk* parts, OptionColorOu
     }
 }
 
-// inferred: search of the option parts by key; the number of parts is kept in the object. One object for the
+// codegen: search of the option parts by key; the number of parts is kept in the object. One object for the
 // "hide" and "base_hide" rows (registers of 0x8020C5D4: r18 in the first search, r17 in the second one, both after
 // the locals of the two searches)
 struct OptionPartFinder_unk {
@@ -284,7 +284,7 @@ extern "C" void fn_8020CC64(atn::Model* model, OptionParts_unk* parts, OptionCol
         base = fn_8006AFF8(dir + "/textures/", base);
         std::string paths[6];
         atn::CompositeLayerDesc_unk layers[6];
-        // inferred: the address of the paths in a local of an integer type that the optimizer does not propagate:
+        // codegen: the address of the paths in a local of an integer type that the optimizer does not propagate:
         // the original sets the register of the path (addi r22, r1, 0xa8 at 0x8020D1AC) before the one of the layer
         // (addi r23, r25, 0x20 at 0x8020D1B4), but gives it a lower register
         PathsAddr_unk addr = (PathsAddr_unk)(unsigned long)paths;

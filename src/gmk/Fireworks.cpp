@@ -86,7 +86,7 @@ void Fireworks::Start() {
     vf40(&msg);
 }
 
-// inferred: the delay is decremented through one more inline level (r6/r7 of the element and its
+// codegen: the delay is decremented through one more inline level (r6/r7 of the element and its
 // first member come out as in the original; the unsigned subscript gives the per-iteration offset)
 template <class T> static inline void FwDec_unk(T& v) { v--; }
 

@@ -32,7 +32,7 @@ struct CameraKeyBase_unk {
     float mAngle;      // 0x18
     float mRate;       // 0x1C: inferred: lerp rate towards the key
 };
-// inferred: key of the title: derived from the generic one (its implicit constructor is one more inline level: order of the
+// codegen: key of the title: derived from the generic one (its implicit constructor is one more inline level: order of the
 // stores of the NewTitleTask constructor)
 struct TitleCameraKey_unk : public CameraKeyBase_unk {};
 

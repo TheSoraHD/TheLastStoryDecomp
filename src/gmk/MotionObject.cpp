@@ -242,13 +242,10 @@ void MotionObject::fn_804137F4() {
     }
 }
 
-// The int index compared as unsigned gives the loop registers of the original. The three
-// release asserts keep it out of line (the original calls it from vf10 while PlayEfp_unk is inlined).
-void MotionObject::fn_804139D8() {
+// The int index compared as unsigned gives the loop registers of the original.
+// codegen: noinline: the original calls it from vf10 with bl, while PlayEfp_unk is inlined
+__declspec(noinline) void MotionObject::fn_804139D8() {
     atn::Model* model = vf38();
-    ((void)0);
-    ((void)0);
-    ((void)0);
     if (model != 0) {
         for (unsigned int i = 0; i < (unsigned int)mFades[m54].mSize; i++) {
             mFades[m54][i].fn_803EBE74(model);

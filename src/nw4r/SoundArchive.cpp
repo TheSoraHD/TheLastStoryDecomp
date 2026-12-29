@@ -134,7 +134,7 @@ ut::FileStream* SoundArchive::detail_OpenFileStream(unsigned long id, void* pBuf
     const char* extPath = fileInfo.extFilePath;
     if (extPath != 0) {
         if (lbl_8087EE88[id >> 5] & (1 << (id & 31))) {
-            // inferred: both formats end with an explicit NUL (the pool has two NULs after each)
+            // codegen: both formats end with an explicit NUL (the pool has two NULs after each)
             char path[FILE_PATH_MAX];
             const char* name = strrchr(extPath, '/');
             if (name != 0) {

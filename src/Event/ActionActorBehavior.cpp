@@ -1,4 +1,4 @@
-// inferred: strlen declared before std/string.h: declared from inside a file named string.h MWCC takes it
+// codegen: strlen declared before std/string.h: declared from inside a file named string.h MWCC takes it
 // as an intrinsic and keeps lbl_8087F540 in a register across the call (the original reloads it, fn_8054FBE0)
 #include "std/msl_common.h"
 #include "game/SetConfig.h"
@@ -378,7 +378,7 @@ inline Cut* CutAt_unk(Sequence* seq, int i) {
     return seq->IsCutIndex_unk(i) ? seq->mB8[i].get() : 0;
 }
 
-// inferred: empties the list, from its first node to its end node (not list::clear(), whose const_iterator
+// codegen: empties the list, from its first node to its end node (not list::clear(), whose const_iterator
 // temporaries give the two positions of the second jump the other saved registers; name invented)
 inline void ClearList_unk(std::list<int>& list) {
     list.erase(list.begin(), &list.mTail);

@@ -1,7 +1,7 @@
 #ifndef STD_VECTOR_OBJECT_UNK_H
 #define STD_VECTOR_OBJECT_UNK_H
 
-// inferred: push_back of std::vector for elements with a constructor or a destructor of their own (weak copies 0x802ACD3C,
+// codegen: push_back of std::vector for elements with a constructor or a destructor of their own (weak copies 0x802ACD3C,
 // 0x802AD3D4, 0x801F19D0, 0x800DAD6C; inlined in the readers of Event/EventParser_unk.cpp, 0x80576F70). Same
 // algorithm as std/vector.h, split into the helpers of MSL (expand_by, __recommend, __split_buffer, __construct):
 // each helper has its own inline level, which decides the stack slots of its temporaries. A separate header: a
@@ -65,7 +65,7 @@ struct __vec_object_unk {
         v.mSize++;
     }
 
-    // inferred: growth of the capacity for n more elements; dead code in push_back (it stays in the elements copied
+    // codegen: growth of the capacity for n more elements; dead code in push_back (it stays in the elements copied
     // with the asm of math/Vec.h: 0x802AD3D4, ParseDUID_unk)
     static void __recommend_grow_unk(vector<T>& v, const unsigned int& n) {
         unsigned int cap = v.mCap;
@@ -143,7 +143,7 @@ struct __vec_object_unk {
     }
 };
 
-// inferred: out of the class so that its message goes to the file pool (as in std/vector.h)
+// codegen: out of the class so that its message goes to the file pool (as in std/vector.h)
 template <class T>
 bool __vec_object_unk<T>::__expand_by_unk(vector<T>& v, unsigned int n) {
     if (n > v.max_size() - v.mCap) {

@@ -138,7 +138,8 @@ HitInfo_unk::HitInfo_unk() {
     m64 = 4;
 }
 
-// inferred: adds the lengths of the two texts of a row (with room for the terminators)
+// codegen: adds the lengths of the two texts of a row (with room for the terminators)
+// codegen: noinline: the original calls it with bl
 extern "C" __declspec(noinline) void fn_80219F1C(atn::CsvU* csv, int* a, int* b) {
     *b += wcslen(csv->fn_8005B9CC()) + 2;
     *b += wcslen(csv->fn_8005B9CC()) + 2;

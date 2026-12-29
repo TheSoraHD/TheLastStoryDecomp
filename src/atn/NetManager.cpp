@@ -640,7 +640,7 @@ int Manager::fn_8050A100() {
     return 1;
 }
 
-// inferred: function removed by the linker; it explains the "" of the string pool after " and "
+// codegen: function removed by the linker; it explains the "" of the string pool after " and "
 void Manager::Stripped1_unk() {
     strcpy(m10, "");
 }
@@ -758,25 +758,8 @@ void fn_8050A990(unsigned int aid, const unsigned char* data) {
     }
 }
 
-// 0x8050AA6C: inferred: send callback (release asserts: the original calls it out of line from
-// fn_8050AA8C)
-void fn_8050AA6C(int size, unsigned char aid, void* param) {
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
+// 0x8050AA6C: codegen: send callback. codegen: noinline: the original calls it from fn_8050AA8C with bl
+__declspec(noinline) void fn_8050AA6C(int size, unsigned char aid, void* param) {
     lbl_8087F628->mStats.AddSend_unk(size);
 }
 
@@ -785,24 +768,8 @@ void fn_8050AA8C(int size, int aid) {
     fn_8050AA6C(size, aid, 0);
 }
 
-// 0x8050AA98: inferred: receive callback (release asserts: called out of line from fn_8050AAD0)
-void fn_8050AA98(unsigned char aid, void* data, int size, void* param) {
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
+// 0x8050AA98: codegen: receive callback. codegen: noinline: called from fn_8050AAD0 with bl
+__declspec(noinline) void fn_8050AA98(unsigned char aid, void* data, int size, void* param) {
     lbl_8087F628->mStats.AddRecv_unk(size);
     if (lbl_8087F628->mCallbacks.mRecv != 0) {
         lbl_8087F628->mCallbacks.mRecv(aid, data, size);
@@ -1552,7 +1519,7 @@ inline void Manager::Cleanup_unk() {
     SOFinish();
 }
 
-// inferred: accessors of the manager and of the id of its match (the original reloads both); names invented
+// codegen: accessors of the manager and of the id of its match (the original reloads both); names invented
 static inline Manager* const& NetRef_unk() {
     return lbl_8087F628;
 }

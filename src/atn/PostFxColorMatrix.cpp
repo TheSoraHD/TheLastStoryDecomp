@@ -15,7 +15,7 @@ typedef atn::Vector4_unk ColorVec4_unk;
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
-// inferred: clamp limits (0.0f, 1.0f) of the time and of the four components, kept as globals in .sdata.
+// codegen: clamp limits (0.0f, 1.0f) of the time and of the four components, kept as globals in .sdata.
 // The original keeps the zeros in .sdata, which MWCC only does with explicit_zero_data (approved exception,
 // only around the zero definitions; without it they go to .sbss).
 extern "C" {
@@ -54,7 +54,7 @@ namespace atn {
 
 PostFxColorMatrix::PostFxColorMatrix() : mOwner(0), mTime(0.0f) {}
 
-// inferred: "1.0f - s" and "1.0f - k" written in the loops (hoisted by the compiler) and the gray vector built
+// codegen: "1.0f - s" and "1.0f - k" written in the loops (hoisted by the compiler) and the gray vector built
 // from lum[i] directly give the FPR allocation and scheduling of the original
 void PostFxColorMatrix::fn_800AA8DC() {
     atn::Scene* owner = atn::RenderManager::instance_->fn_800C1424();

@@ -28,7 +28,7 @@ public:
     void fn_8026474C(); // inferred: state 9 (charges the magic)
     void fn_802648CC(); // inferred: state 10 (casts the magic)
     void fn_80264C88(); // inferred: state 12 (counterattack)
-    void fn_DebugMenu_unk(); // inferred: removed by the linker (only its strings are left)
+    void fn_DebugMenu_unk(); // codegen: removed by the linker (only its strings are left)
     inline void StartCounter_unk(CharaTask* attacker);
     inline void StartKnockback_unk(const atn::Vector3& dir);
     inline void SelectAttack_unk();

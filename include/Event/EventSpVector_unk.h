@@ -1,7 +1,7 @@
 #ifndef EVENT_EVENTSPVECTOR_UNK_H
 #define EVENT_EVENTSPVECTOR_UNK_H
 
-// inferred: vectors of boost::shared_ptr of the event tree (channels of Event::Section, actions of
+// codegen: vectors of boost::shared_ptr of the event tree (channels of Event::Section, actions of
 // Event::Channel, labels and sections of Event::Cut, cuts of Event::Sequence). Their push_back differs from
 // the generic one of std/vector.h: the original keeps max_size() in a register and divides it at run time
 // (a local of the growth), keeps an unreachable copy of the fast path after the length check of expand_by,
@@ -71,13 +71,13 @@ struct __vec_sp_unk {
     // Event::Channel::Channel does not count as the first user of sp_counted_base::destroy (its copy goes behind
     // fn_8053A510 in the original)
     static void __shrink_loop_unk(__vec_storage_unk<T>&, unsigned int);
-    // inferred: destroy loop of the reallocation buffer, three levels below its destructor; the end pointer
+    // codegen: destroy loop of the reallocation buffer, three levels below its destructor; the end pointer
     // is computed by the caller and the count in the loop function (register order of the loop)
     static void __shrink_buf_unk(T* data, unsigned int& size, unsigned int newSize) { __shrink_buf2_unk(data, size, newSize); }
     static void __shrink_buf2_unk(T* data, unsigned int& size, unsigned int newSize) {
         __destroy_back_unk(data + size, size, newSize);
     }
-    // inferred: the step is a reference: the back end does not turn the loop into a counted one, so the free of the
+    // codegen: the step is a reference: the back end does not turn the loop into a counted one, so the free of the
     // buffer keeps reading its storage through `this` (lwz r3, 0x0(r30); Event::Channel 0x8053A510)
     static void __destroy_back_unk(T* p, unsigned int& size, unsigned int newSize) {
         unsigned int n = size - newSize;
@@ -108,7 +108,7 @@ void __vec_sp_unk<T>::__shrink_loop_unk(__vec_storage_unk<T>& v, unsigned int ne
     }
 }
 
-// inferred: fast path, then expand_by (whose growth is dead code and which always fails: the copy of the
+// codegen: fast path, then expand_by (whose growth is dead code and which always fails: the copy of the
 // fast path after it is unreachable) and the reallocation
 template <class T>
 void __vec_sp_unk<T>::__push_slow_unk(vector<T>& v, const T& x) {

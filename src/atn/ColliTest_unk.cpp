@@ -10,7 +10,7 @@
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 
-// inferred: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
+// codegen: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
 inline atn::Vector3 atn::Vector3::operator-() const {
     return atn::Vector3(-x, -y, -z);
 }
@@ -211,7 +211,7 @@ float ColliCapsuleShape_unk::fn_80050E18(const ColliCapsuleShape_unk* b, Vector3
 
 extern "C" double sqrt(double x);
 
-// inferred: a plain function that the compiler expands in its callers and the linker drops: its constant goes in .sdata2 (0x80880950)
+// codegen: a plain function that the compiler expands in its callers and the linker drops: its constant goes in .sdata2 (0x80880950)
 // before the 1e-5f of fn_80051684, which does not load it (name invented)
 bool IsZeroF_unk(float f) {
     if (atn::Abs_unk(f) < 1.1920929e-7f) {
@@ -670,7 +670,7 @@ extern "C" int fn_8005339C(ColliResult_unk* r, const ColliSphereShape_unk* s, co
     float rs = s->mRadius;
     Vector3 c = *(const Vector3*)tri->mCenter;
     PSMTXMultVec(mtx->m, &c, &c);
-    // inferred: cache aligned local read through a reference: the original realigns the stack to 64 bytes
+    // codegen: cache aligned local read through a reference: the original realigns the stack to 64 bytes
     // (clrlwi r11, r1, 26 at 0x8005339C) and no object of the frame needs it
     float rtAligned __attribute__((aligned(64))) = tri->mRadius * scale;
     float& rt = rtAligned;

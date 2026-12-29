@@ -4,6 +4,7 @@
   python3 tools/decomp/sobra.py [--kinds A,D,...] [--apply] [--time SECONDS] [--all | <unit...>]   (after a build)
 
 Kinds: A  statement ((void)0);                          -> nothing
+       B  the empty asserts of a function (macros too)  -> nothing, or noinline, or as few as possible
        D  local `const T& x = ...`                      -> `T x = ...`
        E  explicit specialization                       -> nothing (whole definition)
        N  __declspec(noinline)                          -> nothing
@@ -21,7 +22,7 @@ it removes, except the ones of a function that goes away whole (I): read the dif
 """
 import os, re, struct, subprocess, sys, tempfile, time
 
-ALL = 'A,D,E,N,I,V,R,L,P,Q,C'
+ALL = 'B,A,D,E,N,I,V,R,L,P,Q,C'
 
 
 def elf(p):
@@ -281,9 +282,11 @@ def cands(t, kind):
             if re.search(r'\bpush\b', m[0]):
                 st.append(m)
             elif re.search(r'\bpop\b', m[0]) and st:
-                p = st.pop()
-                C.append(('P', [(p.start(), p.end(), ''), (m.start(), m.end(), '')], ''))
-            elif not st:
+                p = st.pop()        # with the pragmas right after the push, which last until the pop
+                q = re.compile(r'(?:#pragma [^\n]*\n)+').match(t, p.start())
+                if m.start() >= q.end():
+                    C.append(('P', [(p.start(), q.end(), ''), (m.start(), m.end(), '')], ''))
+            elif not st and 'explicit_zero_data on' not in m[0]:
                 C.append(('P', [(m.start(), m.end(), '')], ''))
     elif kind == 'I':
         C = inline_cands(t, b)
@@ -325,6 +328,89 @@ def cands(t, kind):
     return C
 
 
+def assert_groups(t):
+    """{(start, end) of a function: [(start, end) of its empty asserts]}"""
+    b = blank(t)
+    macs = re.findall(r'^#define (\w+)(?:\([\w, ]*\))? \(\(void\)0\)[ \t]*\r?$', t, re.M)
+    rx = '|'.join([r'\(\(void\)0\)'] + [r'\b%s\b(?:\([^;\n]*?\))?' % m for m in macs])
+    G = {}
+    for m in re.finditer(r'[ \t]*(?:%s);' % rx, b):
+        f = func_of(b, m.start())
+        if f:
+            G.setdefault(f, []).append((m.start(), m.end()))
+    return G
+
+
+def head_of(b, body):
+    """start of the definition whose body starts at `body`, or None when it is not a plain function"""
+    i = b.rfind('\n', 0, body) + 1
+    while i and not re.match(r'[A-Za-z_]', b[i:]):
+        i = b.rfind('\n', 0, i - 1) + 1
+    return i if re.match(r'(extern "." )?[\w:<>*& ~]+\(', b[i:]) and '__declspec' not in b[i:body] else None
+
+
+def drop_asserts(t, keep, f, spots):
+    """the text without the asserts of f, except the first `keep`; the lines left blank go away"""
+    out = t[f[0]:f[1]]
+    for a, e in reversed(spots[keep:]):
+        a, e = a - f[0], e - f[0]
+        ls, le = out.rfind('\n', 0, a) + 1, out.find('\n', e)
+        rest = out[ls:a] + out[e:le]
+        if not re.sub(r'//.*', '', rest).strip():
+            a, e = ls, le + 1
+        out = out[:a] + out[e:]
+    return t[:f[0]] + out + t[f[1]:]
+
+
+def asserts(u, t, same, emitted):
+    """kind B. same(text) tells whether the object is the reference; emitted, names of the functions of the object"""
+    done = n = 0
+    seen = set()
+    while True:
+        G = [(f, s) for f, s in sorted(assert_groups(t).items()) if t[t.rfind('\n', 0, f[0]) + 1:f[0]] not in seen]
+        if not G:
+            return t, done, n
+        f, s = G[0]
+        h = t[t.rfind('\n', 0, f[0]) + 1:f[0]]
+        seen.add(h)
+        n += len(s)
+        x = drop_asserts(t, 0, f, s)
+        b = blank(x)
+        how = None
+        if same(x):
+            t, how = x, 'nada'
+        i = head_of(b, f[0])
+        if not how and i is not None:
+            y = x[:i] + '__declspec(noinline) ' + x[i:]
+            if same(y):
+                t, how = y, 'noinline'
+        if not how:             # noinline in the inline functions of the .cpp that the object calls
+            I = [m.start() for m in re.finditer(r'^(?:static )?inline [^\n;={]*?[\s*&:](\w+)\(', b, re.M) if m[1] in emitted]
+            y = x
+            for i in reversed(I):
+                y = y[:i] + '__declspec(noinline) ' + y[i:]
+            if I and same(y):
+                for i in I:     # only the ones that are needed
+                    k = [m.start() for m in re.finditer(r'__declspec\(noinline\) (?=(?:static )?inline )', y)]
+                    for q in k:
+                        z = y[:q] + y[q + 21:]
+                        if same(z):
+                            y = z
+                            break
+                    else:
+                        break
+                t, how = y, 'noinline en las que llama'
+        if not how and len(s) > 1:
+            lo, hi = 0, len(s)
+            while hi - lo > 1:
+                m = (lo + hi) // 2
+                lo, hi = (lo, m) if same(drop_asserts(t, m, f, s)) else (m, hi)
+            if hi < len(s):
+                t, how = drop_asserts(t, hi, f, s), 'quedan %d' % hi
+        done += len(s) if how and how[0] == 'n' else len(s) - int(how.split()[1]) if how else 0
+        print(u, 'B', len(s), ' '.join(h.split())[:90], '->', how or 'hacen falta', flush=True)
+
+
 def put(t, C):
     for a, e, x in sorted((x for c in C for x in c[1]), key=lambda x: -x[0]):
         t = t[:a] + x + t[e:]
@@ -349,7 +435,7 @@ def unit(u, kinds, apply, limit):
     if not os.path.exists(f) or not os.path.exists(o):
         return {}
     t0 = t = open(f, encoding='latin1', newline='').read()
-    if not any(cands(t, k) for k in kinds):
+    if not any(assert_groups(t) if k == 'B' else cands(t, k) for k in kinds):
         return {}
     cmd = subprocess.run(['ninja', '-t', 'commands', '-s', o], capture_output=True, text=True).stdout.strip().split('\n')[-1].split(' && ')[0]
     ref = elf(o)
@@ -385,6 +471,12 @@ def unit(u, kinds, apply, limit):
             return a + keep(good + a, C[h:])
 
         for k in kinds:
+            if k == 'B':
+                names = {re.sub(r'__.*', '', x[0]) for x in ref[1] if x[4] == 2} | {x[0] for x in ref[1]}
+                if assert_groups(t):
+                    t, g, m = asserts(u, t, lambda x: obj(x) == ref, names)
+                    tot['B'] = [g, m]
+                continue
             for rnd in range(6):
                 C, rest = overlap(cands(t, k))
                 if k == 'C':        # only of integers: an | with them has to compile

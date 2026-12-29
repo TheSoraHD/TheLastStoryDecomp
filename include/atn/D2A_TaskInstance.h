@@ -115,7 +115,7 @@ public:
     void SetText_unk(const char* name, const wchar_t* text);
     void SetNumber_unk(const char* name, int value, int digits);
     void SetInt_unk(const char* name, int value);
-    void SetFloat_unk(const char* name, float value); // inferred: removed by the linker
+    void SetFloat_unk(const char* name, float value); // codegen: removed by the linker
     D2A_DrawRect GetRect_unk(const char* name);
     D2A_Layout_unk* GetLayout_unk(); // inferred: layout of the shared task (inline)
     // inferred: weak copies in game/GameUI.cpp (0x803D2148, 0x803D218C, 0x803D2A60, 0x803D737C,

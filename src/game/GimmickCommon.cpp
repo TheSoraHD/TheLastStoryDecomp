@@ -86,7 +86,7 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 #define __MIN_unk(a, b) ((a) < (b) ? (a) : (b))
 
-// inferred: rotation matrix z * y * x (inlined twice in 0x803ECBD4). Written out instead of
+// codegen: rotation matrix z * y * x (inlined twice in 0x803ECBD4). Written out instead of
 // using __MtxRotate: the angle is read through the vector after the 0.0f constant is loaded,
 // and the rotation matrix is above the product on the stack.
 static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
@@ -319,7 +319,7 @@ GimmickCommon::~GimmickCommon() {
     }
 }
 
-// inferred: the string pool has an extra NUL after each sprintf format of this unit (offsets
+// codegen: the string pool has an extra NUL after each sprintf format of this unit (offsets
 // 0x11, 0x92 and 0x9F of 0x80751DD0), so the formats are written with an explicit "\0"
 void GimmickCommon::fn_803EC758(char* name) {
     sprintf(name, "gm%03d_%03d_%04d\0", mId / 1000, mId % 1000, m4C);

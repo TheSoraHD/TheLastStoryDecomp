@@ -33,7 +33,7 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-// inferred: [0,1] float channel to 0..255 (name invented; with `?:` the channels take the registers of
+// codegen: [0,1] float channel to 0..255 (name invented; with `?:` the channels take the registers of
 // fn_80301DDC; by const float& the saved FPR of fn_80304B40 are those of the original)
 inline unsigned int GhoulToU8_unk(const float& f) {
     return f >= 1.0f ? 255 : (f <= 0.0f ? 0 : (unsigned int)(f * 255.0f + 0.5f));
@@ -53,20 +53,7 @@ extern "C" chr::CharaData_unk* fn_8020A81C(const char* name); // inferred: chara
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameTask* lbl_8087F430;
 // inferred: accessors (weak copies of other files, as in game/Em310Gargoyle.cpp and gmk/Cannonball.cpp)
-// inferred: empty release asserts (rule of the autoinline threshold, as GARGOYLE_ASSERT_UNK in
-// game/Em310Gargoyle.cpp): the original calls every inline helper of fn_802FFFF8 out of line
-#define GHOUL_ASSERT_UNK(x) ((void)0)
 extern "C" inline GameTask* fn_80121F00() {
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
     return lbl_8087F430;
 }
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
@@ -87,10 +74,10 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double fmod(double x, double y);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
-// inferred: loaded scene (name invented; register order of the searches of the constructor)
+// codegen: loaded scene (name invented; register order of the searches of the constructor)
 static inline GameScene* GhoulScene_unk() { return lbl_8087F430->m10D8; }
 
-// inferred: GameScene::FindPlace_unk with the id first (register order; name invented)
+// codegen: GameScene::FindPlace_unk with the id first (register order; name invented)
 static inline gs::WarpPoint* GhoulFindPlaceId_unk(int id, GameScene* table) {
     for (unsigned int i = 0; i < table->m78.size(); i++) {
         if (id == table->m78[i].mId) {
@@ -943,7 +930,7 @@ void Em309Ghoul::fn_80300AD8() {
     lbl_8087F3C0->fn_8023A8B4(&m15A0, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-// inferred: the rotation matrices of the three axes are function-scope locals (stack order of the original)
+// codegen: the rotation matrices of the three axes are function-scope locals (stack order of the original)
 void Em309Ghoul::fn_80300DF4() {
     m14F0 = 0;
     m14F4 = 0;

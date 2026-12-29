@@ -797,7 +797,7 @@ inline atn::Matrix3x4& QuadRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3
     return m;
 }
 
-// inferred: m = rotation(rot) z, y, x through Matrix3x4::RotateAxis_unk (names invented; two inline levels give
+// codegen: m = rotation(rot) z, y, x through Matrix3x4::RotateAxis_unk (names invented; two inline levels give
 // the stack slots of the original: the angles below every saved position)
 static inline void BuildRotation_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     m.SetIdentity();
@@ -867,7 +867,7 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* mtx, const atn::NodeChunk&
 class GimmickManager;
 class GimmickCommon;
 extern "C" GimmickManager* fn_80279790();                // inferred: GimmickManager::instance_
-// inferred: radians to degrees and wrap to [-180, 180] (as in game/Em204MulueMp.cpp; called out of line here: the
+// codegen: radians to degrees and wrap to [-180, 180] (as in game/Em204MulueMp.cpp; called out of line here: the
 // linker drops these copies, but their constants keep their place in .sdata2)
 extern "C" inline float fn_802A7964(float rad) {
     return 57.295776f * rad;
@@ -1029,7 +1029,7 @@ void LastCocoonQuadruped::fn_80463610() {
     }
 }
 
-// inferred: stripped by the linker (no callers); only its literals are left in @stringBase0: "ef_eye" and "",
+// codegen: stripped by the linker (no callers); only its literals are left in @stringBase0: "ef_eye" and "",
 // between "SE_EM206_027" and "vector length error" (name and body invented)
 void LastCocoonQuadrupedEye_unk(LastCocoonQuadruped* chara) {
     const void* node = chara->mMotion.GetNodeMtx_unk("ef_eye");
@@ -1134,7 +1134,7 @@ void LastCocoonQuadruped::fn_80464608() {
 }
 
 
-// inferred: PlayEfp_unk through one more inline level (gives the stack slots of the original; name invented)
+// codegen: PlayEfp_unk through one more inline level (gives the stack slots of the original; name invented)
 inline void PlayEfpWrap_unk(atn::EfpFile* efp, void* model) {
     PlayEfp_unk(efp, model);
 }
@@ -1338,7 +1338,6 @@ static inline void StartDive_unk(LastCocoonQuadruped* self, CharaTask* target) {
 
 // inferred: mode 16: on the gimmick 0x455 (the player of mode 15); shoots the homing skill 0x5BA at it
 // every 120 frames, jumps off after 1200 frames (mode 17) or when the gimmick drops it (mode 18)
-// logica revisada 2026-12-23
 void LastCocoonQuadruped::fn_80465B88() {
     GimmickCommon* g = GimmickManager::instance_->fn_803EEE10(0x455, (int)m15AC);
     if (g->vf5C() == 0 || m18E8 != 0) {
@@ -1535,7 +1534,6 @@ void LastCocoonQuadruped::fn_804678F4() {
     mRot = m1568.GetNormalize().ToRotation_unk();
 }
 
-// logica revisada 2026-12-23
 void LastCocoonQuadruped::fn_80467C18(CharaTask* target, atn::Vector3 pos) {
     SetMode_unk(15);
     mMotion.m34C = 1;
@@ -1640,7 +1638,7 @@ int LastCocoonQuadruped::fn_80468038(int* count, atn::Vector3* pos, float* angle
 }
 
 
-// inferred: dir turned by the matrix (name invented; through an inline the addresses of the copy and of
+// codegen: dir turned by the matrix (name invented; through an inline the addresses of the copy and of
 // dir take the registers of the original, as in Em403WarLion fn_8032A3D4)
 static inline atn::Vector3 MultVec_unk(const Mtx m, const atn::Vector3& dir) {
     atn::Vector3 v;
@@ -1742,7 +1740,7 @@ atn::Vector3 LastCocoonQuadruped::fn_80468A08(int id, int* next) {
 #include "game/GameSceneFind_unk.h"
 extern "C" void fn_8032AF90(QuadRoutes_unk* path, std::vector<atn::Vector3>* pts); // inferred: builds the path
 
-// inferred: over the inlining budget (docs/inlining.md R3, push_back of std/vector_vec3_unk.h): the Vector3
+// codegen: over the inlining budget (docs/inlining.md R3, push_back of std/vector_vec3_unk.h): the Vector3
 // copies, GameScene::FindPlace_unk and the vector members (weak copies of game/Em403WarLion.cpp) are calls
 int LastCocoonQuadruped::fn_80468B68(QuadRoutes_unk* path, int id, int* next, int last) {
     int id2 = 0;

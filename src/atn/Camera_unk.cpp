@@ -74,7 +74,7 @@ inline Matrix3x4 RotZYX_unk(const Vector3& rot) {
     return m;
 }
 
-// inferred: rotation rot_z * rot_x * rot_y (name invented)
+// codegen: rotation rot_z * rot_x * rot_y (name invented)
 // (the work matrices are declared at the top in this order: their stack slots match the original)
 inline void RotZXY_unk(Matrix3x4* p, float x, float y, float z) {
     Mtx ry;

@@ -93,7 +93,7 @@ DialogHead::DialogHead(atn::Task* parent, CharaTask* chara)
     mMotion.m1DC = &lbl_8087F0A8->mDialog.mScenes[0][0];
 }
 
-// inferred: the camera of a model parameter written through a reference accessor (with SetCamera_unk the
+// codegen: the camera of a model parameter written through a reference accessor (with SetCamera_unk the
 // copy takes other address registers)
 static inline Camera_unk& CameraRef_unk(ModelCameraParam_unk* param) { return param->mCamera; }
 
@@ -213,7 +213,7 @@ void DialogHead::vf10() {
     mMotion.fn_80097E80(1);
     mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
     fn_80148B38(1.0f);
-    // inferred: the original keeps the dead `lwz m524; cmpwi` of a first choice of the mode, overwritten
+    // codegen: the original keeps the dead `lwz m524; cmpwi` of a first choice of the mode, overwritten
     // below (dead stores, approved 2026-12-12)
     int mode = 4;
     if (m524 != 0) {
@@ -253,9 +253,9 @@ void DialogHead::vf14() {
     atn::RenderManager::instance_->AddRender(this, 0x10, 10.0f);
 }
 
-// inferred: the camera copied through an accessor and the equipment read through a `const&` alias
+// codegen: the camera copied through an accessor and the equipment read through a `const&` alias
 // (scheduling of the copy and registers of the loop; casi100-20261211)
-// inferred: camera of a render view through an accessor (scheduling of the copy; as MiniMapTask::vf18)
+// codegen: camera of a render view through an accessor (scheduling of the copy; as MiniMapTask::vf18)
 static inline const Camera_unk& CameraOf_unk(atn::RenderManager* view) {
     return view->mCamera;
 }
@@ -378,7 +378,7 @@ int DialogHead::fn_80227A94(char* path, int kind, int arg, int right) {
     return fn_8006AA20(path);
 }
 
-// inferred: instantiated right after its first use, as in atn/FileUtil_unk: its "basic_string:
+// codegen: instantiated right after its first use, as in atn/FileUtil_unk: its "basic_string:
 // out_of_range" follows the strings of fn_80227A94 in the pool (the linker drops the copy)
 } // namespace Event
 // inferred: explicit instantiation at namespace scope (standard C++), at the same place in the unit
@@ -408,5 +408,5 @@ void DialogHead::fn_80227F78(LipSyncData_unk* data) {
 
 } // namespace Event
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

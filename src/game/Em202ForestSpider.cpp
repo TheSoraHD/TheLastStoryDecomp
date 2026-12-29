@@ -566,7 +566,7 @@ void Em202ForestSpider::vfF8() {
     mC58.mC4 = m14D4;
 }
 
-// inferred: target and "StopDist" read through inlines (registers of the original; names invented)
+// codegen: target and "StopDist" read through inlines (registers of the original; names invented)
 static inline CharaTask* TargetOf_unk(const Em202ForestSpider* spider) {
     return spider->m14D4;
 }
@@ -713,7 +713,7 @@ void Em202ForestSpider::vf10C() {
     }
 }
 
-// inferred: catch block of vf110 as an inline (the original mirrors its stack slots; name invented)
+// codegen: catch block of vf110 as an inline (the original mirrors its stack slots; name invented)
 static inline void CatchOne_unk(Em202ForestSpider* self, CharaTask* c, int idx, int main) {
     self->fn_80278634(c, idx, main);
     atn::Vector3 waist = ((atn::Matrix3x4*)c->GetModel_unk()->GetNodeMtx_unk("waist"))->GetTrans_unk();
@@ -1303,6 +1303,7 @@ void Em202ForestSpider::fn_80277DC4() {
     }
 }
 
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) int Em202ForestSpider::fn_8027819C() {
     unsigned int alive = 0;
     if (m14B0.size() == 0) {
@@ -1359,7 +1360,7 @@ int Em202ForestSpider::fn_8027851C(CharaTask* chara) {
     return 1;
 }
 
-// inferred: rotation z/y/x and scale of a matrix; every step is an inline of its own, as in game/Em206EggMonster.cpp
+// codegen: rotation z/y/x and scale of a matrix; every step is an inline of its own, as in game/Em206EggMonster.cpp
 // (stack order of the original; names invented)
 static inline void ThreadAxes_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     if (0.0f != rot.z) {
@@ -1475,12 +1476,12 @@ void Em202ForestSpider::fn_802790A0(int index) {
     t->m88 = 0;
 }
 
-// inferred: accessors of the gimmick list (weak copies 0x80279788-0x802797D4, emitted after fn_80279280 that calls
+// codegen: accessors of the gimmick list (weak copies 0x80279788-0x802797D4, emitted after fn_80279280 that calls
 // them out of line; the GimmickMsg_unk constructor is the one at 0x802797A8)
 extern "C" inline GimmickManager* fn_80279790() {
     return GimmickManager::instance_;
 }
-// inferred: asserts of the debug build, empty in release: with them fn_80279280 goes over the inline budget as the
+// codegen: asserts of the debug build, empty in release: with them fn_80279280 goes over the inline budget as the
 // original (docs/inlining.md R3)
 #define SPIDER_ASSERT_UNK(x) ((void)0)
 #define SPIDER_ASSERT10_UNK(x)                                                                                 \
@@ -1506,7 +1507,7 @@ extern "C" inline int fn_80267B20(CharaTask* chara) {
 extern "C" inline int fn_80267B28(CharaTask* chara) {
     return chara->m560;
 }
-// inferred: weak copies of other files called out of line below
+// codegen: weak copies of other files called out of line below
 extern "C" atn::EffectManager* fn_800F7FA0();
 extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg);
 extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg);
@@ -1516,7 +1517,7 @@ ColliManager_unk* fn_801404F8(); // inferred: collision world
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 extern "C" int fn_801A03F4(atn::ColliBase* poly);           // inferred: the polygon belongs to a character
 
-// inferred: updates the four threads: a caught character drags the tip; a free tip flies on, breaks the webs of
+// codegen: updates the four threads: a caught character drags the tip; a free tip flies on, breaks the webs of
 // the gimmicks of type 1 it crosses and catches the character it hits; then the thread is stretched from the head
 // to the tip. Over the inline budget as the original (every inline is called out of line)
 void Em202ForestSpider::fn_80279280() {
@@ -1613,5 +1614,5 @@ void Em202ForestSpider::fn_802797DC() {
     (m1960.Load("em202_FSpider"))->fn_80087994("DebugDisp", &m1964, 0, 0);
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

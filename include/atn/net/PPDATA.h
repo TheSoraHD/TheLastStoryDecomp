@@ -15,7 +15,7 @@ public:
 
     PPDATA() { vf08(); }
     virtual void vf08();     // 0x8050DBCC: clears the queue
-    virtual void vf0C() = 0; // inferred: reloads m00
+    virtual void vf0C() = 0; // codegen: reloads m00
 };
 
 // inferred: unreliable queue (vtable 0x80793140)

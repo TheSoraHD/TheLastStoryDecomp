@@ -88,7 +88,7 @@ static inline void WarLionClear_unk(V& v) {
     unsigned int n = WarLionSize_unk(v);
     v.mSize = WarLionSize_unk(v) - n;
 }
-// inferred: empties two lists; both sizes are read first (registers of 0x80322D8C-0x80322DA0)
+// codegen: empties two lists; both sizes are read first (registers of 0x80322D8C-0x80322DA0)
 template <class A, class B>
 static inline void WarLionClear2_unk(A& a, B& b) {
     unsigned int n = WarLionSize_unk(a);
@@ -96,7 +96,7 @@ static inline void WarLionClear2_unk(A& a, B& b) {
     a.mSize = WarLionSize_unk(a) - n;
     b.mSize = WarLionSize_unk(b) - m;
 }
-// inferred: vector that its constructor clears twice (names invented); the original computes `this + 0x15fc`
+// codegen: vector that its constructor clears twice (names invented); the original computes `this + 0x15fc`
 // before the stores of the constructor (0x80322C9C), as with six stores more that the compiler drops
 struct WarLionVec_unk : public atn::Vector3 {
     WarLionVec_unk() : atn::Vector3(0.0f, 0.0f, 0.0f) { Clear_unk(); }
@@ -162,7 +162,7 @@ public:
     int IsRaging_unk() { return m15EC > 0; }
 
     inline void SetState_unk(int state);
-    void fn_DebugMenu_unk(); // inferred: removed by the linker (only its strings are left)
+    void fn_DebugMenu_unk(); // codegen: removed by the linker (only its strings are left)
     void fn_803241E8();
     void fn_80324A38(const atn::Vector3& rot, int arg, float a, float b);
     void fn_803256F8(atn::MotionBuffer* nodes, int count); // inferred: node pose callback

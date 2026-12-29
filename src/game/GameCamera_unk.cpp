@@ -105,7 +105,7 @@ extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
     return m;
 }
 
-// inferred: rotation matrix of a pitch and a yaw (name invented; the rotation vector is its temporary, so it goes
+// codegen: rotation matrix of a pitch and a yaw (name invented; the rotation vector is its temporary, so it goes
 // below the matrices of fn_800109E0 on the stack, as in the original)
 static inline atn::Matrix3x4 RotXY_unk(float x, float y) {
     return fn_800109E0(atn::Vector3(x, y, 0.0f));
@@ -409,7 +409,7 @@ void GameCameraModeParam_unk::fn_8037E89C(int mode, const GameCameraParam_unk& p
     }
 }
 
-// inferred: function without calls that the linker removed: the weak copy of the copy constructor (0x8037E964) goes after
+// codegen: function without calls that the linker removed: the weak copy of the copy constructor (0x8037E964) goes after
 // fn_8037E89C, which does not use it (name invented)
 GameCameraParam_unk GetModeParam_unk(const GameCameraModeParam_unk& mode) {
     return mode.mParam;
@@ -712,7 +712,7 @@ static inline bool StickTurned_unk(const atn::Vector2_unk& s, const atn::Vector2
 // roll); the right stick (or the buttons 2/3) turns the eye (mA14) and the pitch (mA10 -> mA0C). The eye is then
 // pulled out of the walls (CollisionMode m9F4: 1 = eight sweeps from the target, 2 = the same smoothed over the
 // last eight eyes m98C with a cubic B-spline) and the target moved m0C to the side
-// inferred: accessors and small helpers of fn_8037F9AC (the scheduling windows and the slots of the temporaries only fall
+// codegen: accessors and small helpers of fn_8037F9AC (the scheduling windows and the slots of the temporaries only fall
 // where the original has them with these levels); names invented
 static inline atn::Matrix3x4 TurnY_unk(float a) {
     atn::Matrix3x4 m;
@@ -744,7 +744,7 @@ static inline const atn::Vector3& LastTarget_unk(const GameCamera* c) {
 static inline float MoveSpeed_unk(const CharaTask* c) {
     return c->m570;
 }
-// inferred: a += v * k (order of the operands of the fmadds; name invented)
+// codegen: a += v * k (order of the operands of the fmadds; name invented)
 static inline void AddScaled_unk(float& a, float v, float k) {
     a += v * k;
 }
@@ -753,14 +753,14 @@ static inline int Flag5_unk(const CharaTask* c) {
     return c->mFlag5;
 }
 
-// inferred: the original computes 1.0f - 1.0f at run time (fsubs f29, f0, f0): the parameter is written again inside the
+// codegen: the original computes 1.0f - 1.0f at run time (fsubs f29, f0, f0): the parameter is written again inside the
 // inline (name invented)
 static inline float Inv_unk(float t) {
     t = 1.0f - t;
     return t;
 }
 
-// inferred: B-spline over the last positions of the camera, clamped at both ends (name and parameters invented; the
+// codegen: B-spline over the last positions of the camera, clamped at both ends (name and parameters invented; the
 // original keeps the last index in a register, li r4, 7 and cmpw r5, r4 at 0x80381FC8/0x80381FF8)
 static inline void Smooth_unk(atn::Vector3& out, const atn::Vector3* p, int n, int c, int k) {
     float w;
@@ -1295,7 +1295,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
     m8EC = 0;
 }
 
-// inferred: camera of the town (m6FC): looks at the character m6FC.m10 above it from m6FC.m00 away, turning towards
+// codegen: camera of the town (m6FC): looks at the character m6FC.m10 above it from m6FC.m00 away, turning towards
 // its yaw at the speed m6FC.m2C (immediately with m8EC); lower pitch near the centre cell of the town; the eye is
 // moved in front of the walls (m880 frames back out), and the target goes m6FC.m0C beside the character
 // (over the inlining budget: the accessors are weak copies)
@@ -1595,7 +1595,7 @@ struct CameraSphere_unk {
 extern "C" int fn_80051B70(const atn::Vector3* line, const CameraSphere_unk* sphere);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
-// inferred: the options (by reference: the original reloads the pointer for the null test); name invented
+// codegen: the options (by reference: the original reloads the pointer for the null test); name invented
 static inline SetConfig* const& Config_unk() {
     return SetConfig::sInstance;
 }
@@ -1624,7 +1624,7 @@ static inline atn::Matrix3x4 HalfPitch_unk(float pitch, float yaw) {
 static inline void BlendView_unk(GameCamera* c, const float& base) {
     float t = (float)c->m83C / 6.0f;
     float fovy = fn_800F8524(c->m85C, 0.6f * base, t);
-    const atn::Vector3& v = LerpV_unk(c->m84C, c->m840, t);
+    atn::Vector3 v = LerpV_unk(c->m84C, c->m840, t);
     c->mCamera.mFovy = fovy;
     c->mCamera.mTarget = v;
 }
@@ -2274,7 +2274,7 @@ static inline atn::Vector3 RaisedBy_unk(const atn::Vector3& p, float height) {
     return r;
 }
 
-// inferred: the map has a ceiling (one inline level more than HasCeiling_unk, as in AddViewHeight_unk)
+// codegen: the map has a ceiling (one inline level more than HasCeiling_unk, as in AddViewHeight_unk)
 static inline bool MapHasCeiling_unk() {
     return HasCeiling_unk();
 }
@@ -3161,7 +3161,7 @@ void GameCamera::fn_8038C928(const CharaTask* chara) {
     fn_80392964(0, 1, 0, 0);
 }
 
-// inferred: event camera at m774.m0C from the head of the character (turned by m774.m28 degrees, facing it), looking
+// codegen: event camera at m774.m0C from the head of the character (turned by m774.m28 degrees, facing it), looking
 // m774.m00 away with the pitch m774.m08 and the fovy m774.m04; blended with an eased curve while the timer m424 runs
 // the pitch rotation goes through RotRad_unk (with the direct call the head + offset sum is scheduled against
 // the stores of the front vector)
@@ -3413,7 +3413,7 @@ void GameCamera::fn_8038E23C(const CharaTask* chara, const GameCameraParam_unk* 
 // inferred: keeps the eye out of the walls: on maps with ceilings (MapTask::mEC) the eye is put under the ceiling
 // above it, then a ray from the character to the eye (at the same height) pulls it in front of the wall; while it
 // keeps hitting (m89C, up to 8 frames) the eye is blended back towards the current camera position
-// inferred: the ray ends are shared by both rays and the flags of the second test are declared before the mask
+// codegen: the ray ends are shared by both rays and the flags of the second test are declared before the mask
 // (register order of the original)
 void GameCamera::fn_8038E540(const CharaTask* chara, GameCameraParam_unk* param, atn::Vector3* pos, atn::Vector3* target,
                              const atn::Vector3* charaPos) {
@@ -4011,7 +4011,7 @@ static inline bool TacViewMoving_unk(TacView* view) {
     return moving;
 }
 
-// inferred: HasCeiling_unk as one condition (the flags come out in the registers of fn_80390A88; name invented)
+// codegen: HasCeiling_unk as one condition (the flags come out in the registers of fn_80390A88; name invented)
 static inline bool HasCeil_unk() {
     return lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0 && lbl_8087F430->GetCurrentMap()->mEC != 0;
 }
@@ -4323,7 +4323,7 @@ void GameCamera::fn_803920C8() {
 }
 
 
-// inferred: fovy of the blend target by reference (the original reloads it after the test)
+// codegen: fovy of the blend target by reference (the original reloads it after the test)
 static inline const float& FovyOf_unk(const GameCameraTarget_unk& t) {
     return t.m24;
 }
@@ -4371,7 +4371,7 @@ void GameCamera::fn_803928C0() {
     m1F4.mFovy = mOffset.mFovy + fovy;
 }
 
-// inferred: the camera copy is the implicit operator= of atn::Camera (weak copy 0x80392A04, over the inlining
+// codegen: the camera copy is the implicit operator= of atn::Camera (weak copy 0x80392A04, over the inlining
 // budget here)
 void GameCamera::fn_80392964(int a, int b, int c, int d) {
     m1F4 = mCamera;

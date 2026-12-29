@@ -26,7 +26,7 @@ extern "C" int fn_804FB620(MP::Manager2* s, int mode); // inferred: highest valu
 
 static inline atn::D2A_TextParam_unk* FindPane_unk(atn::D2A_Layout_unk* layout, const char* name) { return layout->fn_801FEC74(name); }
 
-// inferred: fn_804CE61C keeps the pad in a register numbered as an inline result
+// codegen: fn_804CE61C keeps the pad in a register numbered as an inline result
 static inline void* GetPad_unk() { return lbl_8087EF70; }
 
 namespace MP {
@@ -322,7 +322,7 @@ void D2AMpMenuSetRule::vf14() {
 
 #include "MP/MpPoint_unk.h"
 
-// inferred: the first text is set with text, name and layout in locals (in that order) and a direct call
+// codegen: the first text is set with text, name and layout in locals (in that order) and a direct call
 // (register and instruction order of the original)
 void D2AMpMenuSetRule::fn_804CECEC() {
     wchar_t unused0[0x20] = {0};
@@ -352,16 +352,8 @@ void D2AMpMenuSetRule::fn_804CECEC() {
     RefreshRows_unk();
 }
 
-// inferred: the original calls this function from vf10 instead of inlining it; seven empty
-// statements (release asserts) put it over the auto-inline threshold (six are not enough)
-void D2AMpMenuSetRule::fn_804CEF84() {
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
+// codegen: noinline: the original calls it from vf10 with bl
+__declspec(noinline) void D2AMpMenuSetRule::fn_804CEF84() {
     m6C[0] = 0;
     m6C[1] = 0;
     ReadTime_unk();

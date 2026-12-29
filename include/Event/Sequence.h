@@ -26,7 +26,7 @@ namespace atn {
 class D2A_Task;
 }
 
-// inferred: assertions compiled out (they only count for the inlining budget)
+// codegen: assertions compiled out (they only count for the inlining budget)
 #define SEQ_ASSERT_UNK(x) ((void)0)
 #define SEQ_ASSERT10_UNK                                                                                          \
     SEQ_ASSERT_UNK(0);                                                                                              \
@@ -67,7 +67,7 @@ template <class T>
 class DataList_unk : public std::vector<T> {
 public:
     DataList_unk() : mOwner(0) {}
-    // inferred: the assertions put the destructor of Event::Sequence over the inlining budget (it calls
+    // codegen: the assertions put the destructor of Event::Sequence over the inlining budget (it calls
     // the member destructors out of line)
     ~DataList_unk() {
         SEQ_ASSERT100_UNK;
@@ -86,12 +86,12 @@ public:
         }
         return true;
     }
-    // inferred: appends a new entry made from the owner and returns it (r3 = &back()); defined at the end of
+    // codegen: appends a new entry made from the owner and returns it (r3 = &back()); defined at the end of
     // Event/Sequence.cpp (the one of the actors, 0x80543108) and in Event/EventParser_unk.cpp. Declared before
     // SetOwner_unk, as its copy comes out before 0x805436B0
     T* Add_unk(const char* name, int arg);
     void SetOwner_unk(Sequence* owner);
-    // inferred: never called (the linker removes it); defined for Event::Path at the end of Event/Sequence.cpp
+    // codegen: never called (the linker removes it); defined for Event::Path at the end of Event/Sequence.cpp
     // to emit the weak copies of the reallocation of vector<Path> there. Name invented.
     T* AddSlow_unk(const char*, int);
 
@@ -154,11 +154,11 @@ struct FloatVector_unk : public std::vector<float> {};
 // their lengths and the total. The members are weak copies first emitted by Event/Manager.cpp
 // (0x8048A264-0x8048AF9C). Names invented.
 struct EffectLists_unk {
-    // inferred: clear of a list of elements without a destructor: the old size goes through a local of an enum type,
+    // codegen: clear of a list of elements without a destructor: the old size goes through a local of an enum type,
     // which the optimizer does not propagate (0x8048A290 lwz r0, 0x8048A2A0 lwz r6). Names invented.
     enum Count_unk { COUNT_ZERO };
     EffectLists_unk() { Clear_unk(); } // inferred: built by the reader of "CURV" (Event/EventParser_unk)
-    // inferred: the zero of the number of segments is loaded first (0x8048A294 li r5)
+    // codegen: the zero of the number of segments is loaded first (0x8048A294 li r5)
     void Clear_unk() {
         Count_unk none = COUNT_ZERO;
         mPoints.clear();
@@ -167,7 +167,7 @@ struct EffectLists_unk {
         mLengths.mSize -= lengths;
         m1C = none;
     }
-    // inferred: the copy is in an inline helper over the inline budget: Set_unk keeps its tiny members
+    // codegen: the copy is in an inline helper over the inline budget: Set_unk keeps its tiny members
     // (size, operator[]) and calls Clear_unk, the two resize and fn_8048A968 (docs/inlining.md, R5)
     void Set_unk(const std::vector<atn::Vector3>& points) {
         SEQ_ASSERT100_UNK;
@@ -244,7 +244,7 @@ struct ListEntry_unk {
 typedef ListEntry_unk<EffectLists_unk> EffectEntry24_unk;
 } // namespace Event
 namespace std {
-// inferred: storage of a vector of these entries: as the generic one of std/vector.h, but clear takes the end pointer
+// codegen: storage of a vector of these entries: as the generic one of std/vector.h, but clear takes the end pointer
 // before the count (weak copy 0x8053E588: the end in r30 and the count in r29). A partial specialization and not one of
 // clear() alone: the weak copy of the original comes out with those of the other templates (0x8053E3B0-0x8053E658)
 template <class U>
@@ -395,7 +395,7 @@ public:
     // inferred: inlined by the reader of "SEMS" (Event/EventParser_unk.cpp); name invented
     inline void SetMessage_unk(const char* name); // inferred: defined in Event/EventParser_unk.cpp
 
-    // inferred: flag setters (called out of line by the constructor)
+    // codegen: flag setters (called out of line by the constructor)
     inline void SetFlag3_unk(int on); // inferred: defined in Event/Sequence.cpp
     void SetFlag4_unk(int on) { m98_4 = on != 0; }
     void SetFlag7_unk(int on) { m98_7 = on != 0; }

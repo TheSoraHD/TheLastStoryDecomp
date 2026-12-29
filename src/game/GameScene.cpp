@@ -126,7 +126,7 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" PlayerManager* lbl_8087F8A0;
 extern "C" atn::SoundManager* lbl_8087EFE8;
 
-// inferred: element of a list of the scene for the functions before vf14: a member defined out of its class template and
+// codegen: element of a list of the scene for the functions before vf14: a member defined out of its class template and
 // not `inline` (MWCC inlines it), so that these uses of SimpleArray::operator[] do not count as the first ones: the
 // original has the weak copies of operator[] for MovePoint, HidePoint, AiArea, InteractionPoint and InteractionConnection
 // after vf14. Name invented.
@@ -167,7 +167,7 @@ inline SimpleArray<int>& SimpleArray<int>::operator=(const SimpleArray<int>& o) 
 }
 } // namespace atn
 
-// inferred: paths of the scene script and of the message table of a map (inline: "li r0, 1" before the
+// codegen: paths of the scene script and of the message table of a map (inline: "li r0, 1" before the
 // test; names invented)
 static inline bool GetScenePath_unk(char* out, int area, int map, int sub) {
     char name[0x100];
@@ -853,7 +853,7 @@ inline int CheckTime_unk(const int* cond) {
     return ok;
 }
 
-// inferred: the map is showing its default camera (an inline bool: the original reloads mDefaultCamera
+// codegen: the map is showing its default camera (an inline bool: the original reloads mDefaultCamera
 // for the call after the comparison)
 static inline bool IsDefaultCamera_unk(const MapTask* map) {
     return map->mCamera == map->mDefaultCamera;
@@ -1234,7 +1234,7 @@ void GameScene::fn_803C380C(int* values, atn::Csv& csv) {
     }
 }
 
-// inferred: specialization for int (weak copy 0x8000E18C): its "vector length error" enters the string pool before
+// codegen: specialization for int (weak copy 0x8000E18C): its "vector length error" enters the string pool before
 // the names of the member templates below, which the generic push_back (generated after them) does not give
 namespace std {
 template <>
@@ -2002,7 +2002,7 @@ extern "C" gs::NpcSetPoint* fn_803C795C(const atn::SimpleArray<gs::NpcSetPoint>*
 
 typedef gs::CharaGroup<gs::NpcSetPoint> NpcGroup_unk;
 
-// inferred: a group is shown at this time of the day (IsShown_unk with the condition and the scene in locals:
+// codegen: a group is shown at this time of the day (IsShown_unk with the condition and the scene in locals:
 // register order of fn_803CA0F4; name invented)
 static inline bool IsGroupShown_unk(const NpcGroup_unk& g) {
     int when;
@@ -2115,12 +2115,12 @@ void GameScene::fn_803CA530() {
     }
 }
 
-// inferred: facing of an event box through an inline (registers of the second rotation; name invented)
+// codegen: facing of an event box through an inline (registers of the second rotation; name invented)
 static inline float BoxYaw_unk(const gs::EventBox& box) {
     return box.m14;
 }
 
-// inferred: the counter n is reused for the gimmick index (registers of the original); scale as a
+// codegen: the counter n is reused for the gimmick index (registers of the original); scale as a
 // temporary and the boxes by reference give the stack slots of the original
 void GameScene::fn_803CA604() {
     int reset = 0;
@@ -2282,14 +2282,14 @@ static inline float DotV_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECDotProduct(&a, &b);
 }
 
-// inferred: sum through an inline with the operands as parameters (operand order and destination of the
+// codegen: sum through an inline with the operands as parameters (operand order and destination of the
 // fadds of the height in fn_803CB044; name invented)
 static inline float Sum_unk(float b, float a) {
     float t = a + b;
     return t;
 }
 
-// inferred: the stack slots match with the distance, up and the normal as temporaries
+// codegen: the stack slots match with the distance, up and the normal as temporaries
 int GameScene::fn_803CB044(GameSceneRoute_unk* out, CharaTask* chara, int check, int point) {
     ColliManager_unk* world;
     atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
@@ -2954,7 +2954,7 @@ template locale::id numpunct<char>::id;
 
 #include "std/string_members.h"
 
-// inferred: instantiated here: "basic_string::reserve length_error" and the two literals of do_replace end the string
+// codegen: instantiated here: "basic_string::reserve length_error" and the two literals of do_replace end the string
 // pool of the original (0x807500DC + 0x3E0; the linker drops the copies)
 template void std::string::reserve(std::string::size_type);
 template std::string& std::string::do_replace(std::string::size_type pos, std::string::size_type n1, const char* j1,

@@ -228,7 +228,7 @@ struct HomingParam_unk;
 extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
-// inferred: pieces of vf10 (stack order and saved registers of the original; names invented)
+// codegen: pieces of vf10 (stack order and saved registers of the original; names invented)
 static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
     return (b - a) * t + a;
 }
@@ -266,7 +266,7 @@ static inline void Hit_unk(LastCocoonImago* s) {
         lbl_8087EEB0->fn_80063D3C(s->mPos, s->mStatus.mParamB.m28 + bullet->m40, 0.0f, 0xFFFF0000);
     }
 }
-// inferred: one inline level more than Charge_unk (stack order of the original)
+// codegen: one inline level more than Charge_unk (stack order of the original)
 static inline void StartCharge_unk(LastCocoonImago* s) {
     s->Charge_unk();
 }
@@ -689,7 +689,6 @@ static inline atn::Vector3 Friction_unk(const atn::Vector3& v, float dt) {
 
 // inferred: turns towards `rot` and walks (when `move` is over a third) at `speed`, with gravity, the push
 // m6B8 and the collision sweep; leans with the turn (m584)
-// logica revisada 2026-12-23
 void LastCocoonImago::fn_8045ABB4(const atn::Vector3& target, float move, float speed) {
     if (m197C != 0) {
         move = 0.0f;
@@ -970,14 +969,13 @@ void LastCocoonImago::vf80(const atn::Vector3& pos, const atn::Vector3& dir) {
 }
 
 extern "C" double sin(double x);
-// inferred: pulse of the glow of the body (frame counter m1978, `speed` degrees per frame); name invented. The glow is
+// codegen: pulse of the glow of the body (frame counter m1978, `speed` degrees per frame); name invented. The glow is
 // computed in fn_8045CB24: returned by the inline, MWCC knows the three channels are equal and multiplies only one
 static inline float ImagoPulse_unk(const int& frame, float speed) {
     return MIN(1.0f, 0.5f * (float)sin(atn::DegToRad_unk(speed * frame)) + 0.5f);
 }
 // inferred: colours of the body parts: pulsing glow, faded in and out by the frame of the motion in the
 // modes 9, 10 and 12
-// logica revisada 2026-12-23
 void LastCocoonImago::fn_8045CB24() {
     float r, g, b;
     r = 0.6f * ImagoPulse_unk(m1978, 4.0f) + 0.2f;
@@ -1096,7 +1094,7 @@ void LastCocoonImago::vf38(int enable) {
 
 void LastCocoonImago::vfEC() {
     if (m18F8->m54 == 5 && m18F8->vf38() != 0) {
-        // inferred: the model is read again before each access (a local per access keeps the constants
+        // codegen: the model is read again before each access (a local per access keeps the constants
         // out of the saved registers)
         atn::Model* model = m18F8->vf38();
         model->mTracks[0].m0C = 1.0f;
@@ -1125,7 +1123,7 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 static inline const Camera_unk& GameCam_unk(const GameTask* task) {
     return task->mCamera.mCamera;
 }
-// inferred: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
+// codegen: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
 // invented)
 static inline void ImagoAxesOf_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     if (r.y != 0.0f) {
@@ -1166,7 +1164,6 @@ static inline void PlayEfpM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, void
 // inferred: mode 12: the camera follows the xsca curves "cm000_em206_00" around the imago until the motion ends
 // (then the capsules are disabled), effects and sounds at fixed frames, and from frame 200 the field camera
 // blends back and the imago goes to mode 14 (motions 0x2F, 0x30) and tells the gimmick m18F8 (message 3)
-// logica revisada 2026-12-23
 void LastCocoonImago::fn_8045D3A4() {
     XsfCurveSet_unk* curve = ((Xsca_unk*)m1964.fn_804786F8())->fn_805BDCBC(0);
     atn::Vector3 eye;
@@ -1404,6 +1401,7 @@ void LastCocoonImago::fn_8045E780() {
     }
 }
 
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) void LastCocoonImago::fn_8045EB60() {
     int fromHang = m58C == 14;
     SetMode_unk(2);
@@ -1467,7 +1465,6 @@ static inline int ImagoCanSee_unk(const atn::Vector3& eye, const CharaTask::Sphe
 // inferred: arrow of the weak point `index` (sphere of m624): when the field camera looks around and the sphere is
 // in front of it and visible, the UI shows the target (and the hint of the attack once); otherwise, when it is
 // near (800) and visible, the UI shows it too
-// logica revisada 2026-12-23
 void LastCocoonImago::fn_8045EDEC(int index) {
     GameTask* field = (GameTask*)lbl_8087F430;
     CharaTask::Sphere_unk ball = m624.mData[index].m04;

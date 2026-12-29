@@ -397,7 +397,7 @@ public:
     char mC5[0xC8 - 0xC5];
     int mState;                      // 0x0C8: 8 and more: online (the MP menus compare it with 8)
     unsigned int mFrame;             // 0x0CC
-    unsigned long long mD0;          // 0x0D0: inferred: 64-bit argument of fn_80509B20/fn_80509B4C (stored as r5:r6)
+    unsigned long long mD0;          // 0x0D0: codegen: 64-bit argument of fn_80509B20/fn_80509B4C (stored as r5:r6)
     NetFilterKey_unk mKeys[8];       // 0x0D8
     union {
         unsigned int mFlagsWord;     // 0x1F8

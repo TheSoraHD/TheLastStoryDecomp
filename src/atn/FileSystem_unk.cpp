@@ -60,7 +60,7 @@ PfsArchive_unk* Loader::fn_8046F460(const char* path) {
     return 0;
 }
 
-// inferred: the loop runs over const_iterators (registers of the list end and the iterator)
+// codegen: the loop runs over const_iterators (registers of the list end and the iterator)
 int Loader::fn_8046F4D4(const char* path) {
     const std::list<PfsArchive_unk*>& mounted = mMounted;
     for (std::list<PfsArchive_unk*>::const_iterator it = mounted.begin(); it != mounted.end(); ++it) {
@@ -71,7 +71,7 @@ int Loader::fn_8046F4D4(const char* path) {
     return 0;
 }
 
-// inferred: the loop runs over const_iterators (registers of the list end and the iterator)
+// codegen: the loop runs over const_iterators (registers of the list end and the iterator)
 int Loader::fn_8046F544(FileList* out, const char* dir, const char* ext, int flags) {
     int count = 0;
     const std::list<PfsArchive_unk*>& mounted = mMounted;
@@ -242,7 +242,7 @@ void* PfsArchive_unk::fn_8046FD2C(int index) {
     return (char*)((PfsHandle_unk*)&mData)->fn_80470564() + mEntries[index].mOffset;
 }
 
-// inferred: function without calls, dropped by the linker: the string pool of the original starts with "pfs"
+// codegen: function without calls, dropped by the linker: the string pool of the original starts with "pfs"
 // (0x80755B88), which no function of the .dol uses (approved 2026-12-22 for the strings of dropped functions)
 bool IsPfsName_unk(const char* path) { return strstr(path, "pfs") != 0; }
 

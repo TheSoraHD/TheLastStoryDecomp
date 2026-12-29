@@ -70,7 +70,7 @@ CrossbowMenuTask* CrossbowMenuTask::fn_801E9398(atn::Task* parent) {
     return sInstance;
 }
 
-// inferred: not inline; auto-inlined in fn_801E9398 and stripped by the linker (its path stays in the string pool)
+// codegen: not inline; auto-inlined in fn_801E9398 and stripped by the linker (its path stays in the string pool)
 CrossbowMenuTask::CrossbowMenuTask(atn::Task* parent)
     : atn::Task(parent), m150(0), m154(1), m158(0x65), m15C(1), m160(1) {
     m48 = fn_801F3FF8(this, "/data/d2anime/ui_bowgun_select.d2a", 0);

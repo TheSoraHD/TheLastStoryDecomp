@@ -155,7 +155,7 @@ static inline float Gravity_unk() {
     return -98.1f / (lbl_8087F0A8->m030 * lbl_8087F0A8->m030);
 }
 
-// inferred: speed of the bullet, read again for the final scale (name invented)
+// codegen: speed of the bullet, read again for the final scale (name invented)
 static inline float BulletSpeed_unk(HitInfo_unk* bullet) {
     return bullet->m4C;
 }

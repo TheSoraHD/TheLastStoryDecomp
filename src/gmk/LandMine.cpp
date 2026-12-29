@@ -86,7 +86,7 @@ void LandMine::Start() {
     m78.z = 0.0f;
     mRadius = mDesc->m40;
     mBulletId = mDesc->m24;
-    // inferred: the sphere is filled field by field in a local (with the constructor the 0.0f and
+    // codegen: the sphere is filled field by field in a local (with the constructor the 0.0f and
     // the radius swap their float registers)
     atn::ColliSphere::Sphere_unk s;
     s.mCenter = m6C;

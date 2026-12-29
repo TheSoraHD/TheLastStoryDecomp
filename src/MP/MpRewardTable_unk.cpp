@@ -243,7 +243,7 @@ int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
 // that is not positive) into `out`; returns 0 if there were none.
 extern "C" int fn_80506C10(atn::FixedArray_unk<int, 16>* out, MpRewardPair_unk* pairs) {
     atn::FixedArray_unk<int, 16> values;
-    // inferred: nobody reads `last` (name invented): the original keeps a counter that it never reads (r7: li at
+    // codegen: nobody reads `last` (name invented): the original keeps a counter that it never reads (r7: li at
     // 0x80506C1C, addi at 0x80506CB4) in a loop that runs on the count register and is not unrolled
     int last[2] = {0};
     for (int i = 0; i < 16; ++i) {
@@ -289,7 +289,7 @@ extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 extern "C" int fn_80209184(const wchar_t* id); // inferred: character id
 extern "C" int fn_8021F3E8(const char* name);
 
-// inferred: the list of a category by its offset in bytes. An enum local is not propagated by the optimizer: with four of
+// codegen: the list of a category by its offset in bytes. An enum local is not propagated by the optimizer: with four of
 // them the address is not shared by the whole push_back in the loop of fn_80506D94, as in the original (add r27 at
 // 0x80507064, add r28 at 0x80507080, lwzx/stwx of the size at 0x805070CC, 0x80507248 and behind). Names invented.
 enum ListOffset_unk { LIST_OFFSET_ZERO };
@@ -361,7 +361,7 @@ extern "C" void fn_80506D94(MpMessageTable_unk* table, const wchar_t* data, unsi
         e.mBits.m04 = fn_800DC1DC(csv.fn_8005B9CC());
         e.m10 = fn_80209184(csv.fn_8005B9CC());
         e.m0C = fn_8021F3E8(name);
-        // inferred: table->mCategories[category].push_back(e) written out (see ListOffset_unk): o1 for the tests, o2 for the
+        // codegen: table->mCategories[category].push_back(e) written out (see ListOffset_unk): o1 for the tests, o2 for the
         // capacity and the size at the end, o3 for the size copied, o4 for the data. `first` and `cur` are enum locals too:
         // their loads come before the addresses that the rest of the function keeps (r27, r28)
         ListOffset_unk o1 = (ListOffset_unk)(category * sizeof(MpMessageCategory_unk));

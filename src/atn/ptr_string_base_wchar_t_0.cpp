@@ -19,11 +19,11 @@ void TextTable_unk::fn_8020C028() {
     }
 }
 
-// inferred: never called, so the linker removed it; it explains why the weak destructor of
+// codegen: never called, so the linker removed it; it explains why the weak destructor of
 // ptr_string_base comes before the constructor (0x8020C07C)
 TextTable_unk::~TextTable_unk() {}
 
-// inferred: the locals are declared in the order the original allocates its saved registers
+// codegen: the locals are declared in the order the original allocates its saved registers
 // (pos, then the text of the second pass, then the index, then the total)
 TextTable_unk::TextTable_unk() {
     int pos = 0;

@@ -111,7 +111,7 @@ int fn_800A5870(Pad_unk* pad, int port, int axis, float threshold) {
     return ret;
 }
 
-// inferred: the port is translated in place (the parameter reused: manager in r3, table in r5)
+// codegen: the port is translated in place (the parameter reused: manager in r3, table in r5)
 unsigned int fn_800A58D0(Pad_unk* pad, int port) {
     port = sPortMap[port];
     return FlagBit0_unk(lbl_8087F018, port);
@@ -154,7 +154,7 @@ int fn_800A5AA4(Pad_unk* pad, int port) {
     return false;
 }
 
-// inferred: a tail call that passes the caller's second argument (GameTask: 5, 10) in r4 unchanged
+// codegen: a tail call that passes the caller's second argument (GameTask: 5, 10) in r4 unchanged
 void fn_800A5B30(Pad_unk* pad, int sensitivity) {
     lbl_8087F018->fn_800DF16C(sensitivity);
 }

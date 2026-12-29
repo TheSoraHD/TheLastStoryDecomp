@@ -64,7 +64,7 @@ void Layer2D::vf14(void* arg) {
 void Layer2D::vf1C() {
     atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
     rs->fn_80071E04();
-    // inferred: the projection is built in an inner block and copied out (stack order of the
+    // codegen: the projection is built in an inner block and copied out (stack order of the
     // original: the copy above the ortho matrix)
     Matrix44_unk proj;
     {
@@ -73,7 +73,7 @@ void Layer2D::vf1C() {
         int w = rs->mWidth;
         float fh = h;
         float fw = w;
-        float zfar = -100.0f; // inferred: locals give the .sdata2 order of the original (-100.0f, 0.0f)
+        float zfar = -100.0f; // codegen: locals give the .sdata2 order of the original (-100.0f, 0.0f)
         C_MTXOrtho(ortho.m, 0.0f, fh, 0.0f, fw, 0.0f, zfar);
         __Mtx44Copy(proj.m, ortho.m);
     }

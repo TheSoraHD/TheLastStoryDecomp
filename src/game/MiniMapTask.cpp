@@ -157,7 +157,7 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
-// inferred: alpha of a material of the model (rgb kept): translucent below 0.99 (draw mode 3 and the model flag
+// codegen: alpha of a material of the model (rgb kept): translucent below 0.99 (draw mode 3 and the model flag
 // 0x10), else mode 1. A normal function that vf14 inlines three times and the linker removes: its 0.99f
 // (0x80887278) goes before the constants of vf14 in the pool (name invented)
 void MiniMapSetLayerAlpha_unk(atn::Model* model, const char* name, float alpha) {
@@ -511,7 +511,7 @@ void MiniMapTask::fn_804AAFCC(CharaTask* chara) {
 }
 
 // inferred: second draw pass of the minimap model with the minimap camera
-// inferred: camera of a render view through an accessor (scheduling of the copy; name invented)
+// codegen: camera of a render view through an accessor (scheduling of the copy; name invented)
 static inline const atn::Camera& CameraOf_unk(atn::RenderManager* view) {
     return view->mCamera;
 }
@@ -531,11 +531,11 @@ void MiniMapTask::vf18(atn::RenderManager* view) {
 // ---- vf10: draw of the minimap into a 256x256 texture and of that texture with the mask (over the
 // inlining budget in the original: the accessors are weak copies) ----
 // inferred: flag 4 of the model (the model has transparent parts)
-// inferred: empty release assert
+// codegen: empty release assert
 #define MM_ASSERT_UNK(x) ((void)0)
 #define MM_ASSERT10_UNK(x) MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x); MM_ASSERT_UNK(x)
 #define MM_ASSERT100_UNK(x) MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x); MM_ASSERT10_UNK(x)
-// inferred: the release build keeps the cost of the empty asserts of this accessor, which puts vf10 over the
+// codegen: the release build keeps the cost of the empty asserts of this accessor, which puts vf10 over the
 // inlining budget (the original calls every inline of vf10 out of line); about 280 are needed
 extern "C" inline unsigned int fn_804ABF08(atn::Model* model) {
     MM_ASSERT100_UNK(model != 0);
@@ -544,23 +544,23 @@ extern "C" inline unsigned int fn_804ABF08(atn::Model* model) {
     return (model->mFlags >> 4) & 1;
 }
 #include "atn/PostFxManager.h"
-__declspec(noinline) inline void atn::PostFxManager::fn_804ABF14() {
+inline void atn::PostFxManager::fn_804ABF14() {
     this->mAlloc.mUsed = 0;
 }
-extern "C" __declspec(noinline) inline atn::PostFxManager* fn_804ABF20() {
+extern "C" inline atn::PostFxManager* fn_804ABF20() {
     return lbl_8087EF8C;
 }
-__declspec(noinline) inline void atn::GraphicsDevice_unk::fn_804ABF28(int value) {
+inline void atn::GraphicsDevice_unk::fn_804ABF28(int value) {
     this->fn_80076760(3, value);
 }
 // inferred: GXSetTexCoordGen (the SDK inline)
-extern "C" __declspec(noinline) inline void fn_804ABF34(int dst, int func, int src, unsigned int mtx) {
+extern "C" inline void fn_804ABF34(int dst, int func, int src, unsigned int mtx) {
     GXSetTexCoordGen2(dst, func, src, mtx, 0, 0x7D);
 }
-extern "C" __declspec(noinline) inline GXTexObj* fn_804ABF40(atn::Texture_unk* texture) {
+extern "C" inline GXTexObj* fn_804ABF40(atn::Texture_unk* texture) {
     return (GXTexObj*)texture;
 }
-__declspec(noinline) inline atn::Texture_unk* atn::RenderManager::fn_804ABF44() {
+inline atn::Texture_unk* atn::RenderManager::fn_804ABF44() {
     return &this->m74C;
 }
 

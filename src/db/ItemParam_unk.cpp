@@ -424,7 +424,7 @@ extern "C" void fn_80212790() {
 }
 
 // inferred: builds the upgraded weapon of a level from its base weapon
-// inferred: `base` is const (the original loads base->mId before saving r31)
+// codegen: `base` is const (the original loads base->mId before saving r31)
 void WeaponParamEntry_unk::fn_80212840(const WeaponParamEntry_unk* base, int level) {
     WeaponParamEntry_unk* orig = fn_80206B14(base->mKind, base->mId % 1000);
     level += base->mId / 1000;

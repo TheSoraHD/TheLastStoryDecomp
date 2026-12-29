@@ -355,7 +355,7 @@ inline int IsSaving_unk(atn::NandManager* save) {
     return saving;
 }
 
-// inferred: draws a string with the OS font (name invented; as an inline the registers of the first loop
+// codegen: draws a string with the OS font (name invented; as an inline the registers of the first loop
 // come out as in the original)
 static inline void DrawString_unk(ErrorManager* m, const char* msg, int y) {
     char text[0x100];
@@ -369,7 +369,7 @@ static inline void DrawString_unk(ErrorManager* m, const char* msg, int y) {
         int cx;
         void* image;
         p = OSGetFontTexture(p, &image, &cx, &cy, &width);
-        // inferred: not get(); a reference to get() here emits its weak copy behind fn_803646C4 (the original has
+        // codegen: not get(); a reference to get() here emits its weak copy behind fn_803646C4 (the original has
         // it behind fn_80364BE8)
         OSFontHeader* font = (OSFontHeader*)&*m->mFont;
         GXTexObj obj;
@@ -607,13 +607,13 @@ struct ErrColor_unk {
     float r, g, b, a;
 };
 
-// inferred: draws one line of the message with the OS font (name invented; DrawString_unk has to be inlined
+// codegen: draws one line of the message with the OS font (name invented; DrawString_unk has to be inlined
 // one level deeper for its locals to get the original registers and stack slots)
 static inline void DrawLine_unk(ErrorManager* m, const char* msg, int y) {
     DrawString_unk(m, msg, y);
 }
 
-// inferred: clears the screen before drawing the message with the OS font when the layouts are not available
+// codegen: clears the screen before drawing the message with the OS font when the layouts are not available
 // (name invented; gfx has to come from an inline for the loop registers to match)
 static inline atn::GraphicsDevice_unk* BeginFontDraw_unk() {
     atn::GraphicsDevice_unk* gfx;

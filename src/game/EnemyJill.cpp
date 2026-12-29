@@ -29,7 +29,7 @@ extern "C" HitInfo_unk* fn_80219E6C(int id);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
-// inferred: const info (the load of info->m20 is scheduled into the prologue only through a const pointer)
+// codegen: const info (the load of info->m20 is scheduled into the prologue only through a const pointer)
 EnemyJill::EnemyJill(atn::Task* parent, const EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14CC(0), m14D0(0), m14D4(0), m14D8(0), m14DC(0),
       m14E8(0), m1570(-1), m1578(0), m157C(40), m1580(9.0f), m1584(0.3f), m1588(0.0f), m1590(0),
@@ -189,8 +189,8 @@ static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
 }
 
 
-// inferred: accessors kept out of line (weak copies of other files; C names)
-// inferred: field accessor (weak copy 0x80121F00; inlined unless the caller is over the inline budget)
+// codegen: accessors kept out of line (weak copies of other files; C names)
+// codegen: field accessor (weak copy 0x80121F00; inlined unless the caller is over the inline budget)
 extern "C" inline GameTask* fn_80121F00() {
     return (GameTask*)lbl_8087F430;
 }
@@ -482,7 +482,7 @@ int EnemyJill::fn_8032F608() {
     return 0;
 }
 
-// inferred: function stripped by the linker (no caller left); only its constants remain in .sdata2 between
+// codegen: function stripped by the linker (no caller left); only its constants remain in .sdata2 between
 // those of fn_8032F314 and fn_8032F828 (3.1415927f, the ToRotation_unk constants and 57.295776f). Body and name
 // invented: what matters is the order of its literals (as CharaTask::Stripped1_unk)
 float EnemyJill::Stripped1_unk() {
@@ -524,7 +524,7 @@ static inline unsigned int CountOf_unk(const JillRing_unk& ring) {
     return ring.mCount;
 }
 
-// inferred: the count of the history read through CountOf_unk, Pop_unk in both updates, the rate of the
+// codegen: the count of the history read through CountOf_unk, Pop_unk in both updates, the rate of the
 // history kept in `one` and the best index in `i` (register order of the original; from a regperm run)
 void EnemyJill::fn_8032F828() {
     float weights[5];
@@ -970,7 +970,6 @@ static inline void UpdateColorMatrix_unk(atn::RenderConfig* params, EnemyJill* j
     BlendColorMatrix_unk(params, jill, jill->m1574);
 }
 
-// logica revisada 2026-12-23
 void EnemyJill::fn_80331898() {
     if (m55C == 6) {
         if (mMotion.mTracks[0].m08 >= 10.0f) {

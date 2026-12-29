@@ -12,7 +12,7 @@ extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" atn::net::Manager* lbl_8087F628;
 extern "C" int fn_8050BA68(unsigned char** aids); // inferred: list of connected aids
 
-// inferred: getter of the packer (out of line, see MP/CryptMP.cpp)
+// codegen: getter of the packer (out of line, see MP/CryptMP.cpp)
 atn::net::PacketPack* fn_804AE3BC();
 
 extern "C" void* lbl_8087F600;
@@ -97,7 +97,7 @@ void PPDATAR::vf0C() {
     m00 = lbl_8087E468;
 }
 
-// inferred: whether an iterator is not at the end of the list, through the address of the end node in a local (names
+// codegen: whether an iterator is not at the end of the list, through the address of the end node in a local (names
 // invented): the address (r31) is computed in the loop and hoisted behind the one of the strings (0x8050DC78)
 static inline bool NotEnd_unk(const std::list<PPUser_unk>::iterator& it, std::list<PPUser_unk>* list) {
     std::__list_node_base_unk* end = &list->mTail;
@@ -174,7 +174,7 @@ void PacketPack::fn_8050DEA8() {
             }
         }
     }
-    // inferred: walked with const_iterator (the copy of the end keeps its own register: r31 is the count, 0x8050DEC0)
+    // codegen: walked with const_iterator (the copy of the end keeps its own register: r31 is the count, 0x8050DEC0)
     const std::list<PPUser_unk>& l = mUsers;
     std::list<PPUser_unk>::const_iterator end = l.end();
     for (std::list<PPUser_unk>::const_iterator it = l.begin(); it != end; ++it) {

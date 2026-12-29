@@ -107,7 +107,7 @@ inline void LaserTrace::Reset_unk() {
     m38.fn_800CB5C8(0, 0);
 }
 
-// inferred: a number of points (name invented). An enum: the copy of an integer is propagated by the compiler
+// codegen: a number of points (name invented). An enum: the copy of an integer is propagated by the compiler
 enum LaserCount_unk {
     LASER_COUNT_NONE_UNK = 0,
     LASER_COUNT_MAX_UNK = 0x7FFFFFFF
@@ -118,7 +118,7 @@ static inline void CloseGap_unk(LaserIt_unk it, LaserIt_unk end) {
     memmove(it, it + 1, (end - it - 1) * sizeof(*it));
 }
 
-// inferred: the same as Reset_unk for the destructor (names invented). The number of points is a local of the
+// codegen: the same as Reset_unk for the destructor (names invented). The number of points is a local of the
 // destructor, written before each comparison and each erase: the iterator goes to r29 after `this` in ~LaserTrace
 // (0x8031D594) and to r31 before it in the copy inlined in ~Em316LastLaser (0x8031B594)
 static inline void ReleasePoints_unk(LaserTrace* trace, LaserCount_unk& count) {
@@ -237,7 +237,7 @@ static inline atn::Matrix3x4& MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::
     return m;
 }
 
-// inferred: iterator of the trail passed to erase(): a struct of one field (the original reads mData into r4 at
+// codegen: iterator of the trail passed to erase(): a struct of one field (the original reads mData into r4 at
 // 0x8031C48C and computes `it + 1` after the end: the copy of the iterator is not propagated); name invented
 struct LaserPos_unk {
     LaserPos_unk(LaserIt_unk p) : mPtr(p) {}
@@ -295,7 +295,7 @@ static inline void PickTarget_unk(Em316LastLaser* self) {
     self->m14B8 = best;
 }
 
-// inferred: position of the "spine1" node of the target, or 10 over its feet (name invented). Static functions of
+// codegen: position of the "spine1" node of the target, or 10 over its feet (name invented). Static functions of
 // the file: the literal is in @stringBase0 (an inline member would put it in @STRING@)
 static inline atn::Vector3 SpinePos_unk(CharaTask* target) {
     MtxPtr mtx = target->GetModel_unk()->GetNodeMtx_unk("spine1");
@@ -320,7 +320,7 @@ inline atn::Vector3 CharaPos_unk(CharaTask* chara) {
     return chara->mPos;
 }
 
-// inferred: turns to a point or to a character (names invented). The levels give the stack slots of the original: the
+// codegen: turns to a point or to a character (names invented). The levels give the stack slots of the original: the
 // copy of the position over the temporaries of the rotation (0xBC, 0xB0, 0xA4, 0x98)
 static inline void TurnToPos_unk(CharaTask* self, const atn::Vector3& pos) {
     self->mRot = (pos - self->mPos).GetNormalize().ToRotation_unk();
@@ -350,7 +350,6 @@ inline void Em316LastLaser::UpdateColli_unk() {
 }
 
 // inferred: update: picks the nearest free player, runs the state and casts the laser forward
-// logica revisada 2026-12-23
 void Em316LastLaser::vf10() {
     int state = m58C;
     mC58.mC8 = (int)mC58.mC4;
@@ -438,7 +437,7 @@ void Em316LastLaser::vf3C(HitMsg_unk* hit, int) {
     vf40(hit);
 }
 
-// inferred: the time step read after the gravity (registers of the two globals)
+// codegen: the time step read after the gravity (registers of the two globals)
 void Em316LastLaser::vf40(HitMsg_unk* hit) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         atn::Vector3 epos;
@@ -518,7 +517,7 @@ void Em316LastLaser::vf80(const atn::Vector3& pos, const atn::Vector3& offset) {
 }
 
 
-// inferred: two levels of inline in the original (the stack slots of the locals of Appear_unk are in the
+// codegen: two levels of inline in the original (the stack slots of the locals of Appear_unk are in the
 // order of vf80, each level reverses them); a member forwarder swaps r30/r31 (name invented)
 static inline void AppearAt_unk(Em316LastLaser* self, const atn::Vector3& pos, const atn::Vector3& offset) {
     self->Appear_unk(pos, offset);
@@ -534,7 +533,7 @@ void Em316LastLaser::vfEC() {
     mPos += m14F0;
 }
 
-// inferred: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
+// codegen: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
 inline atn::Vector3 atn::Vector3::operator-() const {
     return atn::Vector3(-x, -y, -z);
 }
@@ -592,9 +591,9 @@ void Em316LastLaser::fn_8031D2BC() {
     lbl_8087F3C0->fn_80239DAC(this, 0x66, 0);
 }
 
-// inferred: weak copies of other files called out of line by the functions over the inline budget below (as in
+// codegen: weak copies of other files called out of line by the functions over the inline budget below (as in
 // game/Em316LaserSphere.cpp and game/Em201ZanGurgFinal.cpp)
-// inferred: asserts of the debug build, empty in release: with them fn_8031D350 and LaserTrace::fn_8031E8BC go over
+// codegen: asserts of the debug build, empty in release: with them fn_8031D350 and LaserTrace::fn_8031E8BC go over
 // the inline budget as the original (docs/inlining.md R3)
 #define LASER_ASSERT_UNK(x) ((void)0)
 #define LASER_ASSERT10_UNK(x)                                                                                  \
@@ -704,7 +703,6 @@ LaserTrace::LaserTrace()
     m28.__shrink_unk(0);
 }
 
-// logica revisada 2026-12-23
 LaserTrace::~LaserTrace() {
     LaserCount_unk count;
     Release_unk(this, count);
@@ -726,7 +724,7 @@ static LaserPoint_unk** Back_unk(LaserList_unk* list) {
     return &(*list)[list->size() - 1];
 }
 
-// inferred: new segment from the end of the trail (m10) to `pos`, its effect placed at `pos` (name keeps the
+// codegen: new segment from the end of the trail (m10) to `pos`, its effect placed at `pos` (name keeps the
 // address). Static functions of the file in the original: local symbols without a name at 0x8031D6DC/0x8031E078
 // and their literals in @stringBase0 (an inline member would put them in @STRING@). Inlined in fn_8031D6DC, called
 // by fn_8031E8BC
@@ -751,7 +749,7 @@ static inline void fn_8031E078(LaserTrace* t, const atn::Vector3& pos) {
 }
 
 
-// inferred: the end of the laser moved to `pos`: the last segment is stretched, or a new one is started when the
+// codegen: the end of the laser moved to `pos`: the last segment is stretched, or a new one is started when the
 // laser turned or the segment is long enough; over the inline budget as the original
 void LaserTrace::fn_8031E8BC(const atn::Vector3& pos, const atn::Vector3& normal) {
     if (m04 == 0) {

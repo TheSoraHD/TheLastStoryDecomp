@@ -95,7 +95,7 @@ public:
     size_type max_size() const { return 0x7FFFFFFE; }
     // inferred: weak copy 0x80042218 (char, game/AreaEffConfig.cpp)
     bool empty() const { return size() == 0; }
-    // inferred: two empty asserts: under R5 of docs/inlining.md the destructors of classes with two
+    // codegen: two empty asserts: under R5 of docs/inlining.md the destructors of classes with two
     // strings (boost::char_separator, the tokenizer) count as more than 4 statements in the original
     // (called out of line in LoadSeTableTask::vf0C, 0x803EEEDC); no other function changes
     ~basic_string();
@@ -146,7 +146,7 @@ public:
         }
     }
 
-    // inferred: inlined at 0x80476220: two short strings are copied word by word. The copy and the
+    // codegen: inlined at 0x80476220: two short strings are copied word by word. The copy and the
     // size go through a reference to *this and the long flag is tested once (boost::tokenizer::assign
     // 0x8020A5D4 stores through the addi'd address of the second string; atn::AudioDevice fn_80046EE0
     // reuses the flag)
@@ -203,7 +203,7 @@ public:
     // inferred: boost::char_separator (0x800EC7F0) assigns with replace(0, size(), first, last)
     template <class Iterator>
     basic_string& assign(Iterator first, Iterator last) {
-        size_type n = size(); // inferred: a local (0x800EC7F0, 0x800ED4E0: the iterators go straight to r6/r7)
+        size_type n = size(); // codegen: a local (0x800EC7F0, 0x800ED4E0: the iterators go straight to r6/r7)
         return replace(0, n, first, last);
     }
     template <class Iterator>
@@ -230,7 +230,7 @@ public:
         }
         return do_replace(sz, 0, p, p + n, random_access_iterator_tag());
     }
-    // inferred: the body of append itself, not a call to it: the two random_access_iterator_tag temporaries of
+    // codegen: the body of append itself, not a call to it: the two random_access_iterator_tag temporaries of
     // do_replace take their stack slots in the order of one inline level less (atn/FileList fn_8006AD24)
     basic_string& operator+=(const basic_string& str) {
         size_type sz = size();
@@ -260,10 +260,10 @@ public:
     // those files (a definition here would renumber the @N of every file that includes this header)
     basic_string& operator=(T);
     // inferred: inlined in operator==(const basic_string&, const T*) (0x8000EB8C, char)
-    // inferred: matches the weak copy 0x8000EB8C: n2 is const and passed by address to __min (a
+    // codegen: matches the weak copy 0x8000EB8C: n2 is const and passed by address to __min (a
     // constant n2 stays folded and a strlen result stays in its register: game/CharaTask 0x8013CB68),
     // the first __min takes the size first, and the tail returns directly
-    // inferred: `pos1` clamped, not tested with the error of compare(pos1, n1, s, n2): the .data of game/CharaTask
+    // codegen: `pos1` clamped, not tested with the error of compare(pos1, n1, s, n2): the .data of game/CharaTask
     // (0x8077C6CC) does not have the string "basic_string: out_of_range" of a copy of that error, although compare(const T*)
     // is inlined there; the size keeps operator== out of line in atn/EffectSequencer_unk (0x802438D4)
     int __compare_unk(size_type pos1, size_type n1, const T* s, const size_type n2) const {
@@ -379,7 +379,7 @@ private:
     // inferred: read through a word pointer, so the long bit is reloaded after stores that may
     // alias (inlined compare in EquipItemData::EquipItemData, 0x80363284)
     bool is_long() const { return *(const unsigned long*)this >> 31; }
-    // inferred: clears the three words through a word pointer (the object address then stays in
+    // codegen: clears the three words through a word pointer (the object address then stays in
     // a register for the calls that follow, 0x804732DC)
     void __zero() {
         __msl_size_t (&a)[3] = mRaw.mWords;
@@ -441,7 +441,7 @@ bool operator==(const basic_string<T, Tr, A>& lhs, const basic_string<T, Tr, A>&
     return lhs.size() == rhs.size() && lhs.compare(rhs) == 0;
 }
 
-// inferred: called out of line (weak copy 0x8000EB8C, char); inlined as `!(s == "")` in
+// codegen: called out of line (weak copy 0x8000EB8C, char); inlined as `!(s == "")` in
 // atn/MaterialParser_unk (0x8007B260, 0x80080C20), where its compare keeps the original stack slots
 template <class T, class Tr, class A>
 bool operator==(const basic_string<T, Tr, A>& lhs, const T* rhs) {

@@ -13,7 +13,7 @@ extern "C" int fn_802386FC(void* res, int frames); // inferred: (EffectRes_unk.c
 
 
 // The 16-bit values are read and written as short (with unsigned short MWCC uses lhzu) and the 64-bit result is a double
-// (inferred: its two words stay on the stack, 0x802373B4 and 0x8023740C, although nobody reads them).
+// (codegen: its two words stay on the stack, 0x802373B4 and 0x8023740C, although nobody reads them).
 // inferred: swaps `data` in place following `desc`; returns the size processed
 extern "C" int fn_802371BC(unsigned char* data, const SwapDesc_unk* desc) {
     int size = 0;

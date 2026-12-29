@@ -165,7 +165,7 @@ void NewCampPartsTop::vf10() {
     }
 }
 
-// inferred: zero declared first and assigned after one (saved FPRs f30/f29 of the loop constants); the value
+// codegen: zero declared first and assigned after one (saved FPRs f30/f29 of the loop constants); the value
 // of enableLoad in a local declared after them and set in an if/else (f29 of the original), a second local in
 // the other branch
 void NewCampPartsTop::vf14() {

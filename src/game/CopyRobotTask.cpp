@@ -63,7 +63,7 @@ inline void* GetCharaId_unk(const EnemyInfo_unk* info) {
     return (void*)id;
 }
 
-// inferred: const info (the load of info->m20 is scheduled into the prologue only through a const pointer)
+// codegen: const info (the load of info->m20 is scheduled into the prologue only through a const pointer)
 CopyRobotTask::CopyRobotTask(atn::Task* parent, const EnemyInfo_unk* info)
     : EnemyTask(parent, GetCharaId_unk(info)), m14B0(0), m14B4(0), m14B8(0) {
     m54C |= 0x2000;
@@ -257,5 +257,5 @@ void CopyRobotTask::fn_801CCD00(int state) {
     }
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

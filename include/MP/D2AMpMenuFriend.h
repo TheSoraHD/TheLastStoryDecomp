@@ -38,7 +38,7 @@ public:
     void fn_804B9960();          // inferred: sets the digits of the code
     unsigned int fn_804B9B68(wchar_t* text); // inferred: deletes the selected friend
     void fn_804B9D40();          // inferred: closes the task
-    void UpdateScrollBar_unk();  // inferred: not inline (its literals are in @stringBase0)
+    void UpdateScrollBar_unk();  // codegen: not inline (its literals are in @stringBase0)
 
     void Add_unk(MpD2A_unk* task) {
         if (mTasks.size() < 0x20) {

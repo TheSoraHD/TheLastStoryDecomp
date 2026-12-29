@@ -189,7 +189,7 @@ ControlSlip::ControlSlip(Chara_unk* chara, int stop) : ControlBase(chara), mStop
     }
 }
 
-// inferred: motion and frame first, read through `motion` (mChara in r5 as in the original)
+// codegen: motion and frame first, read through `motion` (mChara in r5 as in the original)
 int ControlSlip::vf0C() {
     Motion_unk* motion = &mChara->mMotion;
     float frame = motion->mTracks[0].m08;

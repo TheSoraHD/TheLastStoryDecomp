@@ -235,13 +235,9 @@ void Em401_01_WhiteLeoPard::vf3C(HitMsg_unk* msg, int) {
     fn_8031FD34(msg);
 }
 
-// inferred: counts the damage and knocks the leopard back (reaction to a hit)
-void Em401_01_WhiteLeoPard::fn_8031FD34(HitMsg_unk* msg) {
-    // empty release asserts (as in MP/CryptMP): keep the function above the autoinline threshold
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
+// codegen: counts the damage and knocks the leopard back (reaction to a hit)
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Em401_01_WhiteLeoPard::fn_8031FD34(HitMsg_unk* msg) {
     m1560 += m15A0 / 8;
     if (m58C == 6 && m55C == 6 && m560 - 22U <= 1) {
         m58C = 0;
@@ -623,7 +619,7 @@ static inline float Clamp01_unk(float x) {
     return x;
 }
 
-// inferred: chooses the movement motions (same code as Em403WarLion::vf24; m500/m508 read before the rate
+// codegen: chooses the movement motions (same code as Em403WarLion::vf24; m500/m508 read before the rate
 // give the comparison registers of the original)
 void Em401_01_WhiteLeoPard::vf24() {
     if (mFlag6) {
@@ -733,7 +729,7 @@ void Em401_01_WhiteLeoPard::fn_80321724(atn::MotionBuffer* nodes, int count) {
 
 // inferred: turns the neck with the lean and the waist with m14C0.y (node matrix callback; as in Em403WarLion)
 void Em401_01_WhiteLeoPard::fn_80321900(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk) {
-    // inferred: matrix pointer declared up front (as QuadrupedTask::fn_805688CC; keeps the saved register)
+    // codegen: matrix pointer declared up front (as QuadrupedTask::fn_805688CC; keeps the saved register)
     atn::Matrix3x4* p;
     if (mLook.fn_8012A288(mtx, (ModelNodeDesc_unk*)&chunk) != 0) {
         return;
@@ -779,7 +775,7 @@ void Em401_01_WhiteLeoPard::fn_80321900(atn::Matrix3x4* mtx, const atn::NodeChun
     }
 }
 
-// inferred: mFlag31 read through an int accessor: the original reloads the flag word 0x12A4 for it
+// codegen: mFlag31 read through an int accessor: the original reloads the flag word 0x12A4 for it
 // (a bool accessor adds two cntlzw); name invented (as QuadrupedTask)
 static inline int OnLedge_unk(const CharaTask* chara) {
     return chara->mFlag31;
@@ -901,7 +897,7 @@ void Em401_01_WhiteLeoPard::fn_80322AD4() {
 }
 
 
-// inferred: debug menu of the enemy; removed by the linker, only its strings are left in the pool (after
+// codegen: debug menu of the enemy; removed by the linker, only its strings are left in the pool (after
 // "tale"), as Em403WarLion::fn_DebugMenu_unk. The calls and the ranges are guesses.
 void Em401_01_WhiteLeoPard::fn_DebugMenu_unk() {
     atn::MindowsFolder* group = m158C.Load("em401_01_WhiteLeoPard");

@@ -23,7 +23,7 @@ struct D2A_Shadow_unk {
     float r, g, b, a;
 };
 
-// inferred: register an animated value in the layout (names invented; with this extra inline
+// codegen: register an animated value in the layout (names invented; with this extra inline
 // level the registers of the original come out, as in D2A_Message)
 inline void Add_unk(D2A_Layout_unk* layout, D2A_IntAnim_unk& anim) {
     layout->mIntAnims.PushBackRef_unk(anim);

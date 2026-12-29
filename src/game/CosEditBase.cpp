@@ -71,7 +71,7 @@ static atn::Vector3 sPrevPos = sCenter + atn::Vector3(-700.0f, 0.0f, 100.0f);
 static atn::Vector3 sMainPos = sCenter;
 static atn::Vector3 sNextPos = sCenter + atn::Vector3(700.0f, 0.0f, 100.0f);
 
-// inferred: allocation of a piece of equipment for fn_801CEA98 (name invented). Not static: MWCC emits
+// codegen: allocation of a piece of equipment for fn_801CEA98 (name invented). Not static: MWCC emits
 // it here, so the "" of new opens the string pool as in the original, and inlines it into its caller
 // (the linker drops the copy).
 chr::CharaEquip_unk* NewCharaEquip_unk(int slot, int item, int index, CharaTask* chara, void* data, int c) {
@@ -147,7 +147,7 @@ CosEditBase::CosEditBase(atn::Task* parent)
 
 CosEditBase::~CosEditBase() {}
 
-// inferred: inline helper of vf10 (its temporaries are below the caller's on the stack)
+// codegen: inline helper of vf10 (its temporaries are below the caller's on the stack)
 inline void SetCharaRot_unk(CosEditBase* self) {
     if (self->mChara[0]) {
         self->mChara[0]->fn_801E9218(atn::Vector3(0.0f, self->mE0, 0.0f), sScale);
@@ -400,6 +400,7 @@ void CosEditBase::vf14() {
 
 void CosEditBase::vf64() {}
 
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) NewCampPair_unk* CosEditBase::fn_801CDD9C(int step) {
     if (!mChara[0]) {
         return 0;
@@ -487,7 +488,7 @@ static inline bool IsFace_unk(int id, int face) {
 }
 static inline bool IsPair_unk(const CostumeEditChara* chara, int id) { return id == chara->mFace; }
 // inferred: the character of one side becomes the main one and the main one goes to the other side
-static inline void Shift_unk(CostumeEditChara* const& from, CostumeEditChara*& main, CostumeEditChara*& to) {
+static inline void Shift_unk(CostumeEditChara* from, CostumeEditChara*& main, CostumeEditChara*& to) {
     CostumeEditChara* old = main;
     to = old;
     main = from;
@@ -633,7 +634,7 @@ void CosEditBase::fn_801CEA50(int member, CharaTask* chara, int slot, int a, int
 }
 
 // inferred: shows item `item` in `slot` on `chara` and on every character using the same model
-// inferred: the parameter `a` (not read) is reused for the inventory index (registers of the original)
+// codegen: the parameter `a` (not read) is reused for the inventory index (registers of the original)
 void CosEditBase::fn_801CEA98(int member, CharaTask* chara, int slot, int item, int a, int b, int c, int d) {
     a = slot + member * 4;
     if (b) {

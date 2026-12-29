@@ -149,7 +149,7 @@ void atn::LH_MotionSet::fn_80477694(const char* path) {
     ((atn::LoadMotionSet*)this->mCore)->m70 = 1;
 }
 
-// inferred: loop over the entries in an inline (gives the counter/offset registers of the original);
+// codegen: loop over the entries in an inline (gives the counter/offset registers of the original);
 // name invented
 inline void ApplyMotions_unk(atn::LoadMotionSet* core, atn::Model* model) {
     for (unsigned int i = 0; i < core->mEntries.size(); i++) {

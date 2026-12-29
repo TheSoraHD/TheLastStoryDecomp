@@ -226,7 +226,7 @@ struct Manager2;
 extern "C" MP::Manager2* lbl_8087F610; // inferred: MP::Manager2 instance
 
 namespace std {
-// inferred: buffer of the player slots: zeroed by member initializers (the original passes `&buf` again to every helper
+// codegen: buffer of the player slots: zeroed by member initializers (the original passes `&buf` again to every helper
 // of resize, 0x804D7FC0-0x804D7FFC, instead of keeping it in a register), and freed without a destroy loop (r4 = 0 and
 // r0 = the storage in the weak copy 0x804FC9C0)
 template <>
@@ -240,9 +240,9 @@ inline __vec_split_gbase_unk<PPPlayer_unk>::~__vec_split_gbase_unk() {
     }
 }
 
-// inferred: construction of a slot one inline level deeper (registers of the copy at 0x804D7078)
+// codegen: construction of a slot one inline level deeper (registers of the copy at 0x804D7078)
 static inline void __pp_construct2_unk(PPPlayer_unk* p, const PPPlayer_unk& x) { __pp_construct_unk(p, x); }
-// inferred: resize of the player slots (weak copy 0x804D6688, called by MP::Manager2::vf10): the new slots are
+// codegen: resize of the player slots (weak copy 0x804D6688, called by MP::Manager2::vf10): the new slots are
 // copies of default constructed ones; the reallocation calls the helpers of __vec_pp_unk (out of line in the original)
 template <>
 inline void vector<PPPlayer_unk>::__append_realloc_unk(size_type n) {
@@ -537,7 +537,7 @@ const char* lbl_80791018[36] = {
     "VO_AR003_012", "VO_AR003_030", "VO_AR003_120", "VO_AR003_230", "VO_AR003_360", "VO_AR003_490",
     "VO_AR003_580", "VO_AR003_630", "VO_AR003_640", "VO_AR003_650", "VO_AR003_670", "VO_AR003_680",
 };
-// inferred: two voices that nothing uses (the linker removed the pointers from .sdata; their names stay in .rodata,
+// codegen: two voices that nothing uses (the linker removed the pointers from .sdata; their names stay in .rodata,
 // 0x80759AF0 and 0x80759B00)
 const char* sVoiceA_unk = "VO_AR001_210";
 const char* sVoiceB_unk = "VO_AR003_620";
@@ -564,7 +564,7 @@ void fn_804D0164() {
 // ---- player slots of MP::Manager2 and the message handlers of the receive loop (fn_804EE040, switch
 // over the message id, jumptable_807912DC) ----
 #include "atn/MemoryManager.h"
-// inferred: the messages of the basic_string members are in the string pool of the original (before
+// codegen: the messages of the basic_string members are in the string pool of the original (before
 // "CustomData" of __sinit), as game/GimmickManager.cpp
 #include "std/string_members.h"
 #include "MP/PacketPackMP.h"
@@ -610,7 +610,7 @@ extern "C" MP::PacketPackMP* lbl_8087F61C; // inferred: instance of MP::PacketPa
 #include "game/ResHandle.h"
 
 
-// inferred: getter of the packer (out of line, see MP/CryptMP.cpp)
+// codegen: getter of the packer (out of line, see MP/CryptMP.cpp)
 atn::net::PacketPack* fn_804AE3BC();
 extern "C" void* lbl_8087F600;
 // lbl_8087F628 (atn::net::Manager instance): see atn/net/Manager.h
@@ -658,11 +658,6 @@ inline int atn::net::Manager::fn_804D6348() {
 #include "atn/LH_Binary.h"
 #include "atn/Color.h"
 
-// inferred: empty asserts of the inline accessors (MP::Manager2::GetM50C_unk, GetRoom_unk below): the original
-// vf10 is over the inlining budget and calls every inline accessor out of line; 700 asserts are needed in
-// GetM50C_unk (600 are not enough)
-#define PP_ASSERT_UNK(x) ((void)0)
-
 extern "C" void OSSleepTicks(long long ticks);
 
 #include "game/ErrorManager.h"
@@ -695,7 +690,7 @@ extern "C" inline atn::EffectManager* fn_800F7FA0() {
 extern "C" inline PPManager2_unk* fn_800F7F90() {
     return (PPManager2_unk*)lbl_8087F610;
 }
-// inferred: the MP::Manager2 instance as a reference (the inlined player loops reload it at each use)
+// codegen: the MP::Manager2 instance as a reference (the inlined player loops reload it at each use)
 static inline PPManager2_unk*& PPManager2Ref_unk() {
     return *(PPManager2_unk**)&lbl_8087F610;
 }
@@ -729,7 +724,7 @@ static inline bool PPAddRequestM_unk(unsigned char a, int b, unsigned char c) {
     req->m15 = c;
     return true;
 }
-// inferred: friend list of the network manager (an inline level: the registers of fn_804E448C follow it); name
+// codegen: friend list of the network manager (an inline level: the registers of fn_804E448C follow it); name
 // invented
 static inline MpFriendList_unk* PPFriendList_unk() {
     return &lbl_8087F628->mFriendList;
@@ -806,7 +801,7 @@ inline T* PPNetMsg_unk<T, N>::GetData_unk() {
     return &mData;
 }
 
-// inferred: the same message inlined by the small senders (the drafts call PPNetMsg_unk out of line, see
+// codegen: the same message inlined by the small senders (the drafts call PPNetMsg_unk out of line, see
 // the notes of s12h-20261109)
 template <class T, int N = sizeof(T)>
 struct NetMsgI_unk {
@@ -1153,7 +1148,7 @@ extern "C" inline bool fn_804D664C(PPManager2_unk* mgr) {
 inline int GameBgm::fn_804D6664() {
     return this->m84 != 0 ? this->mNext.mId : this->mReq.mId;
 }
-// inferred: members of the containers that vf10 calls out of line (weak copies 0x804D6688, 0x804D80FC and 0x804D810C: template
+// codegen: members of the containers that vf10 calls out of line (weak copies 0x804D6688, 0x804D80FC and 0x804D810C: template
 // members, emitted behind the plain ones); names invented
 template <class V, class T>
 struct PPList2_unk {
@@ -1397,7 +1392,7 @@ struct PPDebugNames_unk {
     }
 };
 
-// inferred: push_back of the listeners, inlined in the constructor of MP::Manager2 (0x804D0E58-0x804D1178): the steps of
+// codegen: push_back of the listeners, inlined in the constructor of MP::Manager2 (0x804D0E58-0x804D1178): the steps of
 // std/vector.h written for this element. The original keeps the temporaries of the first capacity check (0x1C, 0x14 and
 // 0x18 of the stack) above those of the second (0x08, 0x10 and 0x0C), and reads the capacity again for each of them.
 typedef std::vector<CharaListener_unk> ListenerVector_unk;
@@ -1437,7 +1432,7 @@ static inline void ExpandListeners_unk(unsigned int n, unsigned int cap) {
     CheckListeners_unk(n, cap);
     NextListeners_unk(cap, n);
 }
-// inferred: start of the elements of the new buffer (offset in a local: slwi r5, r4, 3; add r7, r27, r5)
+// codegen: start of the elements of the new buffer (offset in a local: slwi r5, r4, 3; add r7, r27, r5)
 static inline CharaListener_unk* ListenerStart_unk(ListenerSplit_unk& buf) {
     unsigned int offset = buf.mStart * sizeof(CharaListener_unk);
     return (CharaListener_unk*)((char*)buf.mData + offset);
@@ -3183,7 +3178,7 @@ void PPManager2_unk::fn_804D8910() {
     fn_804AE3BC()->fn_8050DDDC(-1, 1);
 }
 
-// inferred: address of the sequence of an aid in one of the arrays of the manager (`offset`: word of the array).
+// codegen: address of the sequence of an aid in one of the arrays of the manager (`offset`: word of the array).
 // The original adds aid * 4 to the manager first, then the high half of the offset, and keeps that sum in a saved
 // register (add r3, r30, r0; addis r18, r3, 1; lwz -0x65ac(r18) at 0x804D9C8C; same at 0x804D91F0): &mgr->m9A54[aid]
 // always adds the high half before the index
@@ -3385,7 +3380,7 @@ void PPManager2_unk::fn_804DA48C(int value) {
 }
 
 #include "game/AiTarget.h"
-// inferred: `player` is in the team of the own player: inline copy of fn_804EB4AC that reads the manager through
+// codegen: `player` is in the team of the own player: inline copy of fn_804EB4AC that reads the manager through
 // its getter (the registers of the inlined search in fn_804DA4A0 and fn_804E8BF4 follow it; fn_804EB4AC itself
 // reads lbl_8087F610 directly). Name invented
 static inline int PPIsOwnTeam_unk(PPPlayer_unk* player) {
@@ -3518,7 +3513,7 @@ void PPManager2_unk::fn_804DA690() {
 #include "game/PopupTask.h"
 static inline PPPlayer_unk* FindByChara_unk(PPManager2_unk* mgr, CharaTask* chara);
 
-// inferred: the score before the change (read again in the original)
+// codegen: the score before the change (read again in the original)
 static inline int PPReadScore_unk(const int& score) {
     return score;
 }
@@ -3535,7 +3530,7 @@ void PPManager2_unk::fn_804DB1C4(CharaTask* chara, int points) {
                 if (old != player->mDCScore) {
                     PopupTask* popup = lbl_8087F8A8;
                     if (popup != 0) {
-                        // inferred: the address of the returned position is passed as is (MWCC accepts it): with a
+                        // codegen: the address of the returned position is passed as is (MWCC accepts it): with a
                         // named local the function is not auto-inlined by fn_804E4EB0, fn_804EB934 and fn_804F3EEC
                         popup->fn_8054D794(8, L"", &player->mRef.mChara->vf58(), player->mDCScore - old, 0, 1, 0, 0, 0, 1, -1, -1);
                     }
@@ -3628,7 +3623,7 @@ int PPManager2_unk::fn_804DBD08(int mode) {
 const char* lbl_80791190[] = {"0", "1", "2", "3", "4", "5"};
 // inferred: game mode written in the second field of the status string (names of modes 0-2)
 const char* lbl_807911A8[] = {"0", "1", "2"};
-// inferred: field of the game mode (0 with no mode, "9" off line). Not inline: inlined by MWCC (auto inline) in
+// codegen: field of the game mode (0 with no mode, "9" off line). Not inline: inlined by MWCC (auto inline) in
 // fn_804DC114, fn_804DC450 and fn_804DC684, and its own copy removed by the linker; its "9" goes to
 // @stringBase0 here, before the "," of fn_804DBE24, as in the original
 const char* GetModeField_unk(int mode) {
@@ -3810,7 +3805,7 @@ int PPManager2_unk::fn_804DC450(int status) {
 }
 
 // inferred: writes the own status string: room status 0, mode "9" (off line, GetModeField_unk), name (none in state 0x8B) and friend code
-extern "C" __declspec(noinline) bool fn_804DC684(PPManager2_unk* mgr) {
+extern "C" bool fn_804DC684(PPManager2_unk* mgr) {
     if (mgr->mStateVar.mValue == -1) {
         return 0;
     }
@@ -4675,7 +4670,7 @@ int PPManager2_unk::fn_804DE884() {
 }
 
 #include "atn/DrawHelper.h"
-// inferred: debug text in two lines, without calls (the linker removes it). The pool of the original has 16.0f and 15.0f
+// codegen: debug text in two lines, without calls (the linker removes it). The pool of the original has 16.0f and 15.0f
 // (0x80887604, 0x80887608) between the constants of fn_804DE884 and those of fn_804EAA84, which do not use them
 void PPDebugLines_unk(float x, float y, const char* first, const char* second) {
     lbl_8087EEB0->fn_800616C0(x, y, 0.0f, 16.0f, 16.0f, first, 0xFFFFFFFF, 0.0f, 1, 1, 0);
@@ -4761,7 +4756,7 @@ int PPManager2_unk::fn_804DF404() {
 
 #include "game/MslSort_unk.h"
 
-// inferred: order of the players by score (higher first): predicate of the std::sort at the end of fn_804DF4B8
+// codegen: order of the players by score (higher first): predicate of the std::sort at the end of fn_804DF4B8
 // (not written yet); defined after its user, so the sort calls it out of line (0x804E09AC). Name invented
 struct PPScoreLess_unk {
     bool operator()(const PPPlayer_unk& a, const PPPlayer_unk& b) const { return a.mD58 > b.mD58; }
@@ -4938,8 +4933,8 @@ int PPManager2_unk::fn_804E4A20() {
     return 0x19640;
 }
 
-// inferred: result of the game for the player (0, 1 or 2) by game mode (called out of line by fn_804E4D70)
-extern "C" __declspec(noinline) int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_unk*) {
+// codegen: result of the game for the player (0, 1 or 2) by game mode (called out of line by fn_804E4D70)
+extern "C" int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_unk*) {
     int result;
     if (mgr->mMode == 0) {
         if (mgr->m2B80.m04 == 0) {
@@ -5115,7 +5110,7 @@ inline int CharaTask::fn_804E80B8() {
 inline float CharaTask::fn_804E80C0() {
     return this->m588;
 }
-// inferred: 25 empty asserts: fn_804E7AC0 calls every accessor with bl (over the inline budget,
+// codegen: 25 empty asserts: fn_804E7AC0 calls every accessor with bl (over the inline budget,
 // docs/inlining.md R3); this helper is the candidate that tips it over
 extern "C" inline void fn_804E80C8(PPHalfVec_unk* dst, const atn::Vector3* v) {
     MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v);
@@ -5144,7 +5139,7 @@ struct PPMsgDown_unk {
     unsigned char mDown;
     unsigned char mValue;
 };
-// inferred: the limit is read again after its test (0x804E51E4 and 0x804E5214); name invented
+// codegen: the limit is read again after its test (0x804E51E4 and 0x804E5214); name invented
 static inline const int& TimeLimit_unk(const PPManager2_unk* mgr) { return mgr->mSet.m564; }
 static inline int PPRemain_unk(const PPManager2_unk* mgr) {
     if (TimeLimit_unk(mgr) >= 0) {
@@ -5851,7 +5846,7 @@ void PPManager2_unk::fn_804E7628() {
     }
 }
 
-// inferred: sends the state of the own character, of the characters of this aid and of the other
+// codegen: sends the state of the own character, of the characters of this aid and of the other
 // characters (messages 0x1017 and 0x101E)
 // Over the inline budget as in the original (the padded fn_804E80C8): every accessor is called with bl.
 void PPManager2_unk::fn_804E7AC0() {
@@ -6101,7 +6096,7 @@ inline void PPSendGimmick_unk(GimmickCommon* gimmick, GimmickMsg_unk* msg) {
     gimmick->vf40(msg);
     fn_8014F8F4()->mEnabled = enabled;
 }
-// inferred: aid of the server as atn::net::Manager::GetServerAid_unk, with the two cases as statements: the value keeps the
+// codegen: aid of the server as atn::net::Manager::GetServerAid_unk, with the two cases as statements: the value keeps the
 // register of a local of the inline (r20, 0x804E9884) and is truncated again for the comparison (clrlwi r4, r20, 24)
 static inline unsigned char PPServerAid_unk(const atn::net::Manager* net) {
     if (net->mC215 == 0) {
@@ -6122,7 +6117,7 @@ static inline unsigned char PPServerAid_unk(const atn::net::Manager* net) {
 // go back (messages 6 and 1). In the game (state 30) a new server drops what the old one held. In the lobby of game
 // mode 1 the teams are cleared when a player left; in the game fn_804E9C64 follows
 void PPManager2_unk::fn_804E9360() {
-    // inferred: MWCC does not run its IRO optimizer on a function that names an aligned variable: the original keeps the server
+    // codegen: MWCC does not run its IRO optimizer on a function that names an aligned variable: the original keeps the server
     // test as a value (subf; cntlzw; srwi. at 0x804E9590), loads lbl_8087F628 after the choice of the aid (0x804E9434) and one
     // zero per inlined message and list (r17, r18, r22-r28)
     bool left __attribute__((aligned(4))) = false;
@@ -6250,7 +6245,7 @@ void PPManager2_unk::fn_804E9360() {
 #include "game/EnemyManager.h"
 
 namespace std {
-// inferred: the buffer of the reallocation is allocated by the member of vector, as for pointers and numbers, and the
+// codegen: the buffer of the reallocation is allocated by the member of vector, as for pointers and numbers, and the
 // old entries are moved by the loop itself, without the dispatch of the generic member (0x804E9C64: r18 = the
 // buffer, r19 = the storage, r20 = the capacity; r3 = destination and r4 = source in the loop 0x804EA19C)
 template <>
@@ -6601,7 +6596,7 @@ int PPManager2_unk::fn_804EB26C(int* count) {
             if (!player->mFlags.m28) {
                 all = 0;
             }
-            // inferred: the second test reads the flags as a word (the original loads it again for the bit of m28)
+            // codegen: the second test reads the flags as a word (the original loads it again for the bit of m28)
             if ((player->mFlagWord >> 28) & 1) {
                 n++;
             }
@@ -6754,7 +6749,7 @@ PPCharaEntry_unk* PPManager2_unk::fn_804EB814(CharaTask* chara) {
 }
 
 // inferred: slot of the own player
-// inferred: the aid as unsigned int puts it in r5 and the offset in r4, as in the original
+// codegen: the aid as unsigned int puts it in r5 and the offset in r4, as in the original
 PPPlayer_unk* PPManager2_unk::fn_804EB870() {
     unsigned int aid = lbl_8087F628->GetMyAid_unk();
     for (int i = 0; i < (int)this->mPlayers.size(); i++) {
@@ -6939,7 +6934,7 @@ extern "C" void fn_804EB934(const int kind, CharaTask* chara, void* arg) {
     case 6:
     case 7: {
         HitEvent_unk* ev = (HitEvent_unk*)arg;
-        // inferred: the manager of the loop also has a reference name, and it is written again next to the locals `cur`
+        // codegen: the manager of the loop also has a reference name, and it is written again next to the locals `cur`
         // (0x804EC410, 0x804EC838) without being read: r25 and r27 there, and r27 in the points (0x804EBFA4)
         PPManager2_unk* list;
         PPManager2_unk*& again = list;
@@ -7645,7 +7640,7 @@ static inline CharaTask* GetHitAttacker_unk(PPManager2_unk* mgr, const PPMsgChar
     }
     return 0;
 }
-// inferred: the search of GetHitAttacker_unk with the character read through the slot (fn_804EFF74, whose
+// codegen: the search of GetHitAttacker_unk with the character read through the slot (fn_804EFF74, whose
 // registers differ from the other inlined copies); name invented
 static inline CharaTask* GetHitChara_unk(PPManager2_unk* mgr, const PPMsgCharaRef_unk* data) {
     switch (data->mKind) {
@@ -7920,7 +7915,7 @@ static inline void PPSetTarget_unk(MpCharaRef_unk* ref, const PackedChara_unk* i
         ref->mChara->mC58.mC4 = PPTargetOfId_unk(fn_800F7F90(), &in->m10);
     }
 }
-// inferred: slot of the player of a character; the count is kept and the global read again for the slots (0x804F0F28-
+// codegen: slot of the player of a character; the count is kept and the global read again for the slots (0x804F0F28-
 // 0x804F0F90, 0x804CFDC8); name invented
 static inline PPPlayer_unk* PPSlotOf_unk(CharaTask* chara) {
     for (int i = 0; i < (int)((PPManager2_unk*)lbl_8087F610)->mPlayers.size(); i++) {
@@ -7945,7 +7940,7 @@ static inline PPCharaEntry_unk* PPEntryOf_unk(CharaTask* chara) {
     int index = PPIndexOf_unk(chara);
     return index >= 0 ? &((PPManager2_unk*)lbl_8087F610)->mCharas[index] : 0;
 }
-// inferred: slot of a character, the slots read again from the instance (0x804CFDC8); name invented
+// codegen: slot of a character, the slots read again from the instance (0x804CFDC8); name invented
 static inline PPPlayer_unk* PPSlotOfAgain_unk(PPManager2_unk* mgr, CharaTask* chara) {
     for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
         if (PPManager2Ref_unk()->mPlayers[i].mFlags.mActive == 1 && PPManager2Ref_unk()->mPlayers[i].mRef.mChara == chara) {
@@ -7977,7 +7972,7 @@ static inline PPCharaEntry_unk* PPEntryIn_unk(CharaTask* chara) {
     int index = PPIndexIn_unk(mgr, chara);
     return index >= 0 ? &mgr->mCharas[index] : 0;
 }
-// inferred: the same with the entries read again from the instance (0x804CFF48); name invented
+// codegen: the same with the entries read again from the instance (0x804CFF48); name invented
 static inline PPCharaEntry_unk* PPEntryAgain_unk(CharaTask* chara) {
     int index = PPIndexAgain_unk(PPManager2Ref_unk(), chara);
     return index >= 0 ? &((PPManager2_unk*)lbl_8087F610)->mCharas[index] : 0;
@@ -8209,7 +8204,7 @@ void PPPlayer_unk::fn_804EFE98() {
     }
 }
 
-extern "C" __declspec(noinline) int fn_804F1060();
+extern "C" int fn_804F1060();
 #include "game/HitUtil_unk.h"
 // inferred: -v component by component (as HitNeg_unk of BattleTask; name invented)
 static inline atn::Vector3 PPNeg_unk(const atn::Vector3& v) {
@@ -8397,7 +8392,8 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
     }
 }
 
-// inferred: number of status effects of message 10 (called by fn_804EFF74 in every iteration)
+// codegen: number of status effects of message 10 (called by fn_804EFF74 in every iteration)
+// codegen: noinline: the original calls it with bl
 extern "C" __declspec(noinline) int fn_804F1060() {
     return 6;
 }
@@ -9136,7 +9132,7 @@ static inline int PPTeamSize_unk(PPManager2_unk* mgr, CharaTask* chara) {
     }
     return n;
 }
-// inferred: the same with the mode read from the instance (the third size of fn_804F3EEC keeps the mode of the first
+// codegen: the same with the mode read from the instance (the third size of fn_804F3EEC keeps the mode of the first
 // and loads lbl_8087F610 again, 0x804F42F0); name invented
 static inline int PPTeamSizeNow_unk(PPManager2_unk* mgr, CharaTask* chara) {
     if (((PPManager2_unk*)lbl_8087F610)->mMode == 0) {
@@ -9169,7 +9165,7 @@ static inline PPPlayer_unk* PPSlotOfAid_unk(unsigned int aid) {
     }
     return 0;
 }
-// inferred: the same with the slots read from the instance directly: the original keeps the count of the first search and
+// codegen: the same with the slots read from the instance directly: the original keeps the count of the first search and
 // loads lbl_8087F610 again (0x804F3FE8); name invented
 static inline PPPlayer_unk* PPSlotOfAidNow_unk(unsigned int aid) {
     for (int i = 0; i < (int)PPManager2Ref_unk()->mPlayers.size(); i++) {
@@ -10034,7 +10030,7 @@ struct PPMsgSeq_unk {
 };
 // inferred: sends `value` to the server with the next sequence number of the slot; with `seq` the request is
 // queued (answer expected) and its number returned there
-extern "C" __declspec(noinline) int fn_804FAB40(PPManager2_unk* mgr, int value, PPPlayer_unk* player, int* seq, unsigned int flush) {
+extern "C" int fn_804FAB40(PPManager2_unk* mgr, int value, PPPlayer_unk* player, int* seq, unsigned int flush) {
     NetMsgI_unk<PPMsgSeq_unk> msg(0x1036);
     PPMsgSeq_unk* data = &msg.mData;
     unsigned char next = player->m0D52++;
@@ -10553,7 +10549,7 @@ int PPManager2_unk::fn_804FC7E0(atn::FixedArray_unk<gs::WarpPoint*, 32>* list, i
     return 1;
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);
 
 // inferred: see its declaration at the top

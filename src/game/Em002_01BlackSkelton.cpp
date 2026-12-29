@@ -56,7 +56,7 @@ Em002_01BlackSkelton::Em002_01BlackSkelton(atn::Task* parent, void* data)
 
 Em002_01BlackSkelton::~Em002_01BlackSkelton() {}
 
-// inferred: words read into locals of an enum type (names invented): m14A8 in r6 and the number of m14BC in r9, loaded
+// codegen: words read into locals of an enum type (names invented): m14A8 in r6 and the number of m14BC in r9, loaded
 // before the stores of the block (0x80247854, 0x80247864); integers are propagated and the four loads change places
 enum SkeltonWord_unk {
     SKELTON_WORD_NONE_UNK = 0,

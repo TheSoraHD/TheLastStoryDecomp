@@ -10,7 +10,7 @@ extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 
-// inferred: NAND file info (0xA0 bytes reserved on the stack)
+// codegen: NAND file info (0xA0 bytes reserved on the stack)
 extern "C" int NANDGetHomeDir(char* out);
 extern "C" int NANDGetStatus(const char* path, NANDStatus* stat);
 extern "C" int NANDSeek(NANDFileInfo* info, int offset, int whence);

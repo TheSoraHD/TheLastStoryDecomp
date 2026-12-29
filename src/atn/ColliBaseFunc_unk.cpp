@@ -367,7 +367,6 @@ inline float DistSq_unk(const Vector3& a, const Vector3& b) {
 
 // inferred: moving sphere query: moves the sphere by `move` in steps, sliding along the hit
 // triangles; returns nonzero when something was hit
-// logica revisada 2026-12-23
 int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, const Vector3* move, unsigned int mask, const ColliBase* ignore, int attr, float radius) {
     if (radius <= 0.0f) {
         return 0;
@@ -675,7 +674,6 @@ int ColliManager_unk::fn_8004ECC0(Vector3* hit, const Vector3* from, const Vecto
 }
 
 // inferred: segment query: nearest hit to the start (long segments are tested by steps of 200)
-// logica revisada 2026-12-23
 int ColliManager_unk::fn_8004ED34(ColliResult_unk* result, const Vector3* from, const Vector3* to, unsigned int mask, const ColliBase* ignore, int attr) {
     Segment_unk seg;
     seg.mStart = *from;

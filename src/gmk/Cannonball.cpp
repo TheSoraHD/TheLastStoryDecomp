@@ -203,7 +203,7 @@ inline MtxPtr GetNode_unk(atn::Model* model, const char* name) {
     }
     return mtx;
 }
-// inferred: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
+// codegen: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
 inline atn::Vector3 atn::Vector3::operator-() const {
     return atn::Vector3(-x, -y, -z);
 }

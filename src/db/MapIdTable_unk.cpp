@@ -21,7 +21,7 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
-// inferred: weak getter of the font (a `lwz r3, lbl_8087EEC8; blr` copy in the DOL)
+// codegen: weak getter of the font (a `lwz r3, lbl_8087EEC8; blr` copy in the DOL)
 static inline atn::Font_unk* GetFont_unk() { return lbl_8087EEC8; }
 // inferred: copy / conversion of a text to buf + pos, returning the next position (db/CharaIdTable_unk)
 extern "C" int fn_80208B70(const char** out, const char* src, char* buf, int pos);
@@ -88,7 +88,7 @@ extern "C" bool fn_80216AFC(const char* id, int* type, int* map, int* point) {
     return true;
 }
 
-// inferred: count declared first and assigned after the table (register order of fn_802174F4)
+// codegen: count declared first and assigned after the table (register order of fn_802174F4)
 static inline MapId_unk* Find_unk(const char* id) {
     unsigned int count;
     MapId_unk* entry;

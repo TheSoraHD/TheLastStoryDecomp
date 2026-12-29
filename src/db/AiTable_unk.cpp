@@ -47,7 +47,7 @@ static const char* const sFileName = sFileNameStr; // inferred: .rodata array + 
 static AiTableEntry_unk* sEntries;
 static unsigned int sCount;
 
-// inferred: type of an id from its two-letter prefix ("em_0012" -> 2), -1 if unknown.
+// codegen: type of an id from its two-letter prefix ("em_0012" -> 2), -1 if unknown.
 // GetType_unk and GetNumber_unk are not static: they are emitted and stripped by the linker
 // (their literals come first in the string pool)
 int GetType_unk(const char* id) {
@@ -146,5 +146,5 @@ extern "C" AiTableEntry_unk* fn_80204E04(int type, int id) {
     return 0;
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

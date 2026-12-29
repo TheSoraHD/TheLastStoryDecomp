@@ -144,13 +144,13 @@ public:
     void fn_8046F8B8(unsigned int* hashes, unsigned int count); // inferred: references cached resources
     void fn_8046F96C(unsigned int* hashes, unsigned int count); // inferred: releases them
 
-    // inferred: getters (weak copies 0x8046D184..0x8046D1C4, out of line in fn_8046CC90)
+    // codegen: getters (weak copies 0x8046D184..0x8046D1C4, out of line in fn_8046CC90)
     int fn_8046D184() { return m400C; }
     int fn_8046D18C() { return m4008; }
     char* fn_8046D194() { return m3F08; }
     std::string& fn_8046D1C4() { return m4010; }
 
-    // inferred: lookup of a resource by path hash. The early return gives the bne+b of 0x80472E5C;
+    // codegen: lookup of a resource by path hash. The early return gives the bne+b of 0x80472E5C;
     // the result goes out through a reference so that it is written straight into the caller's
     // variable (r30) instead of coming back in r3.
     template <class T>

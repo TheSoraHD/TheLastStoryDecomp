@@ -58,7 +58,7 @@ extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 // inferred: element `i` of a vector (weak copy 0x802DEE18, emitted after its definition below vf0C); name invented
 template <class T>
 T* At_unk(std::vector<T>* v, unsigned int i);
-// inferred: size and empty of a vector, out of line (weak copies kept in atn/WordWrap_unk.cpp)
+// codegen: size and empty of a vector, out of line (weak copies kept in atn/WordWrap_unk.cpp)
 struct Count4_unk;
 extern "C" int fn_800E0AA8(const Count4_unk* c);
 extern "C" bool fn_800E0AB0(const Count4_unk* c);
@@ -234,7 +234,7 @@ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, EnemyInfo_unk* info)
     m157C.LoadRequest("/effect/ef_bs029c.efp");
     m15CC.LoadRequest("/effect/ef_bd005.efp");
     ClearList_unk(m15E8);
-    // inferred: also reset here, and overwritten below: the original gives the zero of the last store its
+    // codegen: also reset here, and overwritten below: the original gives the zero of the last store its
     // register after the size of the first list only (li r7; the store at the end is the only one left)
     m1644 = 0;
     ClearList_unk(m15F4);
@@ -866,7 +866,6 @@ static inline BattleTask* Battle_unk() {
 
 // inferred: state 4 (shades): marks the ground under the target at frame 15 (and fires a bullet there),
 // fires the shades at frame 65 (as Em302Kraken::fn_802DA718)
-// logica revisada 2026-12-23
 void Em302KrakenMp::fn_802E094C() {
     HitInfo_unk* skill = fn_80219E6C(m1500);
     if (m14E8 > 120) {
@@ -1148,7 +1147,7 @@ void Em302KrakenMp::vf114(const SpecialState_unk* state) {
     m15E4 = *(const short*)&state->m0A;
 }
 
-// inferred: the named offset of the second return takes the upper stack slot, as in the original
+// codegen: the named offset of the second return takes the upper stack slot, as in the original
 atn::Vector3 Em302KrakenMp::vfAC() {
     if (m624.mSize == 0) {
         return mPos + atn::Vector3(0.0f, 15.0f, 0.0f);
@@ -1157,5 +1156,5 @@ atn::Vector3 Em302KrakenMp::vfAC() {
     return m624.mData[0].m04.mCenter + offset;
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

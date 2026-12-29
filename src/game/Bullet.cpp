@@ -176,7 +176,7 @@ void Bullet::fn_8010F018(const BulletShot_unk* shot, const atn::Vector3* pos, co
     }
 }
 
-// inferred: `shot` is const (the original loads shot->m04 before saving r31)
+// codegen: `shot` is const (the original loads shot->m04 before saving r31)
 void Bullet::fn_8010F26C(const BulletShot_unk* shot) {
     lbl_8087F3C0->mSystem.mLayer = 3;
     if (shot->m04 != 0) {
@@ -208,7 +208,7 @@ void Bullet::fn_8010F41C() {
     lbl_8087F3C0->mSystem.mLayer = 0;
 }
 
-// inferred: over the inline budget as the original (empty asserts in Translate_unk), with the flag tests written
+// codegen: over the inline budget as the original (empty asserts in Translate_unk), with the flag tests written
 // out (the original does not call HasFlag_unk)
 void Bullet::fn_8010F4BC() {
     if (m94 >= 0.0f && (m04 & 0x20) == 0x20 && m9C != 0) {
@@ -245,7 +245,7 @@ inline void atn::Matrix3x4::fn_8010F668() {
     m[2][3] = 0.0f;
 }
 
-// inferred: asserts of the debug build, empty in release: they only count for the inline budget (with them
+// codegen: asserts of the debug build, empty in release: they only count for the inline budget (with them
 // Bullet::fn_8010F4BC goes over it and calls its helpers out of line, as the original)
 #define BULLET_ASSERT_UNK(x) ((void)0)
 inline void atn::Matrix3x4::Translate_unk(const Vector3& v) {
@@ -267,63 +267,7 @@ inline void atn::Matrix3x4::Translate_unk(const Vector3& v) {
     BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
     BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
     BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
-    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
+    BULLET_ASSERT_UNK(this != 0); BULLET_ASSERT_UNK(this != 0);
     Mtx r;
     Mtx t;
     PSMTXTrans(t, v.x, v.y, v.z);

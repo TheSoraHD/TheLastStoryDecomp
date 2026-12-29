@@ -338,12 +338,12 @@ static inline CharaTask* SelectedChara_unk(CosEditBase* menu) {
     return menu->fn_801CF334()->mChara;
 }
 
-// inferred: palette of a cell through an inline (a temporary: r27, the first of 0x801D6188)
+// codegen: palette of a cell through an inline (a temporary: r27, the first of 0x801D6188)
 static inline int CellId_unk(const CosEditCell_unk* cell) {
     int id = cell->mId;
     return id;
 }
-// inferred: member and character in structs of one field: the original of 0x801D6188 gives them r25 and r24, behind the
+// codegen: member and character in structs of one field: the original of 0x801D6188 gives them r25 and r24, behind the
 // palette (r27) and the loop (r26) and ahead of the pad (r23); with plain locals the pad takes r26. About 1000 forms tried
 struct MemberId_unk {
     int v;
@@ -545,7 +545,7 @@ int CosEditProtector::fn_801D6A88() {
     return 0;
 }
 
-// inferred: values in structs of one field: the original of 0x801D6AB0 loads the zero of the two counts first (li r8, 0 at
+// codegen: values in structs of one field: the original of 0x801D6AB0 loads the zero of the two counts first (li r8, 0 at
 // 0x801D6AC4, stored at 0x801D6AF8) and gives r31, r30 and r29 to the slot, the list data and the level in that order; with
 // plain locals the data loses to the level and the zero takes r0. About 170 forms tried
 struct ListCount_unk {
@@ -611,7 +611,7 @@ static inline OptionLevelList_unk* LevelsOf_unk(chr::CharaEquip_unk* equip, int 
 
 void CosEditProtector::fn_801D6C1C(int cursor) {
     CosEditPartList_unk* list = PartList_unk(this);
-    int n = 0; // inferred: list shown (only the first one is used; kept in a register in the original)
+    int n = 0; // codegen: list shown (only the first one is used; kept in a register in the original)
     m84 = list->size();
     m8C = 13;
     if (m80 >= m84) {

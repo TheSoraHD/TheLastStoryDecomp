@@ -32,7 +32,7 @@ struct SkillEffect {
     void fn_8059A1FC(int keep);         // inferred: stops its efp effect
     int fn_8059A264(); // inferred: nonzero when the effect uses its own copy of the hit data (m80)
 
-    // inferred: active, position and reach of a magic circle (out of line in game/CharaTask.cpp, which follows one)
+    // codegen: active, position and reach of a magic circle (out of line in game/CharaTask.cpp, which follows one)
     bool fn_8013C514();
     atn::Vector3* fn_8013C53C();
     float fn_8013C544();

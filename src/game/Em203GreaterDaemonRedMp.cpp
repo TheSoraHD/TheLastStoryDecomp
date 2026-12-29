@@ -51,7 +51,7 @@ extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" double sqrt(double x);
 extern "C" double sin(double x);
-// inferred: empty release assert (some functions of the original are not auto-inlined)
+// codegen: empty release assert (some functions of the original are not auto-inlined)
 #define ASSERT_UNK(x) ((void)0)
 #define ASSERT10_UNK(x) ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x)
 #define ASSERT100_UNK(x) ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x)
@@ -93,7 +93,7 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 extern "C" SkillEffectManager* lbl_8087F9E8;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-// inferred: weak copies of other files, called out of line
+// codegen: weak copies of other files, called out of line
 extern "C" bool fn_800E0AB0(const IntVector_unk* v);
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v);
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
@@ -399,7 +399,7 @@ void Em203GreaterDaemonRedMp::vf10() {
         if (m1654 > 0) {
             model = &m164C->mMotion;
             int node = model->GetNodeNoByName("head", 0);
-            // inferred: GetNodeMtx_unk(name) written out: the matrix in a local gives the registers of `model` and `field`
+            // codegen: GetNodeMtx_unk(name) written out: the matrix in a local gives the registers of `model` and `field`
             MtxPtr mtx;
             if (node < 0) {
                 mtx = 0;
@@ -599,7 +599,7 @@ inline int Em203GreaterDaemonRedMp::IsNearEnd_unk(float margin) {
     return frame >= mMotion.fn_80097D7C(0) - margin;
 }
 
-// inferred: start of the dash (m157C) written through a reference accessor (name invented; with the member
+// codegen: start of the dash (m157C) written through a reference accessor (name invented; with the member
 // written directly the copies of the two points cross r3/r4)
 static inline atn::Vector3& DashFromOf_unk(Em203GreaterDaemonRedMp* daemon) {
     return daemon->m157C;
@@ -1259,7 +1259,8 @@ void Em203GreaterDaemonRedMp::fn_802A2070() {
     }
 }
 
-// inferred: starts the hovering to the route point m1570 (kind 0: state 7, 1: state 8)
+// codegen: starts the hovering to the route point m1570 (kind 0: state 7, 1: state 8)
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) void Em203GreaterDaemonRedMp::fn_802A239C(int kind) {
     if (kind == 0) {
         m58C = 7;
@@ -1489,7 +1490,7 @@ int Em203GreaterDaemonRedMp::fn_802A3D6C(HitInfo_unk* skill) {
     return skill != 0;
 }
 
-// inferred: weak copies called out of line here (the function is over the inline budget)
+// codegen: weak copies called out of line here (the function is over the inline budget)
 extern "C" CharaManager<PlayerTask>* fn_8000D9E8();
 extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr);
 extern "C" EnemyTask* fn_801A03EC(EnemyTask* enemy);            // inferred: next enemy
@@ -1509,7 +1510,7 @@ extern "C" inline float fn_802A40A8(float min, float max) {
 
 // inferred: default homing parameters of the shots of fn_802A3D80 (as DaemonHoming_unk of
 // game/Em203GreaterDaemon.cpp)
-// inferred: the empty asserts only count for the inline budget of fn_802A3D80 (the original calls every
+// codegen: the empty asserts only count for the inline budget of fn_802A3D80 (the original calls every
 // inline function out of line there, docs/inlining.md R3)
 extern "C" inline void fn_802A4120(HomingParam_unk* param) {
     ASSERT100_UNK(param != 0); ASSERT100_UNK(param != 0); ASSERT100_UNK(param != 0);
@@ -1532,7 +1533,7 @@ inline int GetCount_unk(CharaManager<T>* manager) {
 
 // inferred: fires the laser (m14E8) at the leader (single) or at every player and every other enemy
 // that can act (names invented)
-// inferred: over the inline budget in the original (R3 of docs/inlining.md: every helper, push_back,
+// codegen: over the inline budget in the original (R3 of docs/inlining.md: every helper, push_back,
 // CanAct_unk, GetTrans_unk, DegToRad_unk... is called with bl): the asserts of fn_802A4120 put it there
 void Em203GreaterDaemonRedMp::fn_802A3D80(int single) {
     if (m14E8 == 0) {
@@ -1585,7 +1586,7 @@ void Em203GreaterDaemonRedMp::fn_802A3D80(int single) {
 // inferred: the route point nearest to the daemon among the high hover points (m156C)
 
 
-// inferred: route table of the game task through a getter that takes the task (registers of the original; as
+// codegen: route table of the game task through a getter that takes the task (registers of the original; as
 // in game/Em101ElderZesya.cpp; name invented)
 static inline GameScene* TableOf_unk(GameTask* task) {
     return task->m10D8;
@@ -1785,7 +1786,7 @@ int Em203GreaterDaemonRedMp::fn_802A49C8() {
     return mPos.y > 30.0f;
 }
 
-// inferred: dead function (the linker removed it) with the strings of the debug menu, the last ones of the pool (0x80745D25)
+// codegen: dead function (the linker removed it) with the strings of the debug menu, the last ones of the pool (0x80745D25)
 void Em203GreaterDaemonRedMpMenu_unk(atn::MindowsFolder* parent, int* values) {
     atn::MindowsFolder* group = parent->fn_8008937C("em203_GreaterDaemon");
     group->fn_80087994("DebugDisp", &values[0], 0, 0);
@@ -1796,5 +1797,5 @@ void Em203GreaterDaemonRedMpMenu_unk(atn::MindowsFolder* parent, int* values) {
     group->fn_800874C8("GroundBreathTime", &values[5], 0, 999, 1, 0, 0);
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

@@ -58,7 +58,7 @@ struct LastCocoonEggShake_unk {
     float mX;
     float mY;
 };
-// inferred: called out of line by LastCocoonEgg::vf10 (over the inlining budget in the original)
+// codegen: called out of line by LastCocoonEgg::vf10 (over the inlining budget in the original)
 __declspec(noinline) inline void LastCocoonEggShake_unk::fn_80454538() {
     if (m00 < mFrames) {
         m00++;

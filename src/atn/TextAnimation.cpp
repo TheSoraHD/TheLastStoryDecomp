@@ -21,7 +21,7 @@ inline float floorf(float x) {
 
 #include "std/vector.h"
 namespace std {
-// inferred: copy of the lists of times (m60), as in Event/Sequence.cpp: the end of the range goes through an inline
+// codegen: copy of the lists of times (m60), as in Event/Sequence.cpp: the end of the range goes through an inline
 // function (r24, behind the count and the new storage: 0x800DB72C) and the new storage is written through a
 // reference (r26, in front of the constants: 0x800DBA38). Names invented.
 template <class T>
@@ -45,7 +45,7 @@ inline vector<float>::vector(const vector<float>& x) {
 
 #include "atn/TextAnimation.h"
 
-// inferred: the size in a local of its own (as gmk/CharaPathMove.cpp: the loop of ~TextAnimation that destroys m60
+// codegen: the size in a local of its own (as gmk/CharaPathMove.cpp: the loop of ~TextAnimation that destroys m60
 // opens r27, 0x800DBE2C, before the loop of m48 takes its registers)
 namespace std {
 template <>
@@ -65,15 +65,6 @@ inline void __vec_storage_unk<Event::PathLengths_unk>::__shrink_unk(unsigned int
 namespace std {
 
 // inferred: push_back of elements with a destructor (std/vector_object_unk.h)
-template <>
-inline void __vec_object_unk<Event::PathLengths_unk>::__construct_unk(Event::PathLengths_unk* p, const Event::PathLengths_unk& x) {
-    new (p) vector<float>(x);
-}
-template <>
-inline void __vec_object_unk<Event::PathLengths_unk>::__push_fast_unk(vector<Event::PathLengths_unk>& v, unsigned int n, const Event::PathLengths_unk& x) {
-    new (v.mData + n) vector<float>(x);
-    v.mSize++;
-}
 // inferred: the lists of times are moved as raw bytes (memcpy and memset), as the strings
 template <>
 inline void __vec_object_unk<Event::PathLengths_unk>::__push_front_unk(
@@ -116,7 +107,7 @@ extern "C" TextAnimation* fn_800D94F8(Task* parent) {
     return lbl_8087F008;
 }
 
-// inferred: clear() of a vector of numbers as in MSL (the size read again by reference)
+// codegen: clear() of a vector of numbers as in MSL (the size read again by reference)
 template <class T> static inline const unsigned int& SizeOf_unk(const std::vector<T>& v) { return v.mSize; }
 template <class T> static inline void Clear_unk(std::vector<T>& v) { unsigned int n = SizeOf_unk(v); v.mSize = SizeOf_unk(v) - n; }
 
@@ -285,7 +276,7 @@ struct TextAnimArray_unk {
     T* mData;
 };
 
-// inferred: appends a character (one level of inline: the iterator tags at sp+0x8 and sp+0xC, 0x800D9E2C)
+// codegen: appends a character (one level of inline: the iterator tags at sp+0x8 and sp+0xC, 0x800D9E2C)
 static inline void TextAnimAppend_unk(std::basic_string<wchar_t>& text, const std::basic_string<wchar_t>& ch) {
     text += ch;
 }
@@ -317,7 +308,7 @@ static inline void TextAnimEffect_unk(const TextAnimation* self, const TextAnimE
     }
 }
 
-// inferred: Color::ToU32 with the channel by reference (the copy of the value of atn/Color.h takes the register
+// codegen: Color::ToU32 with the channel by reference (the copy of the value of atn/Color.h takes the register
 // of the constants of the loop: f28-f31, 0x800D9CC0)
 static inline unsigned int TextAnimToU8_unk(const float& f) {
     unsigned int u = f >= 1.0f ? 255 : (f <= 0.0f ? 0 : (unsigned int)(f * 255.0f + 0.5f));
@@ -378,7 +369,7 @@ void TextAnimation::fn_800D9960(TextAnimEntry_unk* entry, int count, int index) 
                 break;
             }
             float pitch = 0.0f; // inferred: spacing between characters (always 0)
-            // inferred: never read: the int to float slot of the next conversion is sp+0x288, not sp+0x280
+            // codegen: never read: the int to float slot of the next conversion is sp+0x288, not sp+0x280
             // (0x800D9D9C), so there is one more conversion before it
             float total = pitch * count;
             float spacing = pitch * (count - 1);

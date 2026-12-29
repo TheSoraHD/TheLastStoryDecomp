@@ -32,7 +32,7 @@ static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, vo
     }
 }
 
-// inferred: flag test through an accessor (the flag word is loaded again before it is changed);
+// codegen: flag test through an accessor (the flag word is loaded again before it is changed);
 // name invented
 static inline bool HasCharaFlag_unk(const CharaTask* chara, unsigned int flag) {
     return (chara->m54C & flag) == flag;

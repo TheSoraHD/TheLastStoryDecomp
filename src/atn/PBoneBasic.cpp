@@ -183,7 +183,7 @@ void PBoneBasic::vf10() {
     if (angles.z > m58) {
         angles.z = m58;
     }
-    // inferred: never read; the original keeps its three dead stores (local approved 2026-11-20)
+    // codegen: never read; the original keeps its three dead stores (local approved 2026-11-20)
     Vector3 axis(1.0f, 0.0f, 0.0f);
     m14 = Vector3(1.0f, 0.0f, 0.0f);
     Matrix3x4 local;

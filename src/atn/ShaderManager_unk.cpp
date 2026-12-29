@@ -120,7 +120,7 @@ static inline ShaderTex_unk* NewShader_unk(atn::LH_Model* model, atn::ShaderDesc
     return new ((MemoryTag)6, "", "", 0) ShaderTex_unk(model, desc);
 }
 
-// inferred: loads the shader files [i, end) and builds their shaders (name invented; removed by the linker
+// codegen: loads the shader files [i, end) and builds their shaders (name invented; removed by the linker
 // once inlined). The counter is the parameter: the original gives it a register after those of the push_back
 void ShaderManager_unk::LoadShaders_unk(unsigned int i, unsigned int end) {
     for (; i < end; i++) {
@@ -135,7 +135,7 @@ void ShaderManager_unk::LoadShaders_unk(unsigned int i, unsigned int end) {
     }
 }
 
-// inferred: iterator of the shaders over the pointer iterator of the vector, returned by value by its begin: gives
+// codegen: iterator of the shaders over the pointer iterator of the vector, returned by value by its begin: gives
 // the last register to the iterator of CreateLODs_unk and keeps `lis r18` of __files (names invented)
 struct ShaderPtrIter_unk {
     ShaderPtrIter_unk(ShaderTex_unk** p) : mPtr(p) {}
@@ -162,7 +162,7 @@ static inline ShaderIter_unk End_unk(std::vector<ShaderTex_unk*>& v) {
     return ShaderIter_unk(v.end());
 }
 
-// inferred: one LOD list per shader (name invented; removed by the linker once inlined)
+// codegen: one LOD list per shader (name invented; removed by the linker once inlined)
 void ShaderManager_unk::CreateLODs_unk() {
     atn::MindowsFolder* group = lbl_8087EFA8->m04C->fn_8008937C("ShaderLODs");
     for (ShaderIter_unk it = Begin_unk(mShaders); it != End_unk(mShaders); ++it) {

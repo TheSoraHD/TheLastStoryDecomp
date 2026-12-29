@@ -1,7 +1,7 @@
 #ifndef DB_HATEPARAM_UNK_H
 #define DB_HATEPARAM_UNK_H
 
-// inferred: one row of /boot/hate_param.csv (0x6C bytes; the empty constructor is out of line,
+// codegen: one row of /boot/hate_param.csv (0x6C bytes; the empty constructor is out of line,
 // fn_8021021C, called through __construct_new_array)
 struct HateParamEntry_unk {
     HateParamEntry_unk();

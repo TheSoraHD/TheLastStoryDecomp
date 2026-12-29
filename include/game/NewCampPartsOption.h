@@ -57,7 +57,7 @@ struct NewCampOptionItem_unk {
     // inferred: kinds 10 and 11 are bars (option_bar*.d2a)
     bool IsBar_unk() const { return (unsigned int)(mKind - 10) <= 1; }
     void fn_80526358(int cursor, atn::D3Anime* page); // inferred: places and updates the d2anime
-    void SetDef_unk(const NewCampOptionDef_unk* def); // inferred: removed by the linker
+    void SetDef_unk(const NewCampOptionDef_unk* def); // codegen: removed by the linker
 
     int mKind;   // 0x00: inferred: d2anime of NewCampOptionPage_unk::fn_805266BC
     int mIndex;  // 0x04
@@ -130,7 +130,7 @@ public:
     void fn_80525800();             // inferred: input of the pages
     void fn_80525A08(int count, int ofs); // inferred: input of a list of options
     void fn_80525F08();             // inferred: input of the button swap
-    void SetInfo_unk(int i, int attack); // inferred: removed by the linker
+    void SetInfo_unk(int i, int attack); // codegen: removed by the linker
 
     float mD4;    // inferred: scroll of the boards
     int mD8;      // inferred: mode

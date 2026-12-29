@@ -35,7 +35,7 @@ namespace MP {
 
 
 
-// inferred: const (the store of the __sinit is scheduled after the reload of the return address)
+// codegen: const (the store of the __sinit is scheduled after the reload of the return address)
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");
 D2AMpMenuResult* D2AMpMenuResult::sInstance;
 
@@ -493,7 +493,7 @@ void D2AMpMenuResult::fn_804C7408() {
     }
 }
 
-// inferred: layout of a task (two levels: register of the layout in the calls that set a text)
+// codegen: layout of a task (two levels: register of the layout in the calls that set a text)
 static inline atn::D2A_Layout_unk* LayoutOfData_unk(atn::D2A_Data* data) {
     return &data->m10;
 }
@@ -504,7 +504,7 @@ static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
 static inline int NextExp_unk(MP::Manager2* m, int exp) {
     return m->m610.fn_80507610(exp) != 0 ? m->m610.fn_80507610(exp)->mNext : m->m610.mLevels.mData->mExp;
 }
-// inferred: result of the game (as an inline call it keeps the register of the original)
+// codegen: result of the game (as an inline call it keeps the register of the original)
 static inline PPResult_unk* ResultOf_unk(MP::Manager2* m) {
     return &m->m2B80;
 }
@@ -675,7 +675,7 @@ bool D2AMpMenuResult::fn_804C8204() {
     return result;
 }
 
-// inferred: the session manager through a reference: the second read of the global is not a common subexpression of
+// codegen: the session manager through a reference: the second read of the global is not a common subexpression of
 // the first one (register of `rank`)
 static inline MP::Manager2*& SessionRef_unk() {
     return *(MP::Manager2**)&lbl_8087F610;

@@ -78,7 +78,7 @@ public:
     // inferred: same body as fn_800C3990 for the other unit types
     template <class T>
     int Regist_unk(const T& unit);
-    // inferred: one inline level more around push_back: the stack slots of the vector growth come out as
+    // codegen: one inline level more around push_back: the stack slots of the vector growth come out as
     // in the original (0x80574304)
     // (a template, so that the other files do not instantiate push_back)
     template <class T>

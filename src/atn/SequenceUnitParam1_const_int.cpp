@@ -41,7 +41,7 @@ struct DebugMap_unk {
     GameTask::Option mOption;
 };
 
-// inferred: registers the BootTask sequence. Inline and defined first: the boost::function
+// codegen: registers the BootTask sequence. Inline and defined first: the boost::function
 // invoker/manager of fn_8010EB58 are emitted at the start of the file (0x805727A4) while the
 // SequenceUnit constructor is emitted with the users of fn_80572BA0; the name comes from the
 // constructor so that "BootTask" stays in @stringBase0 (an inline puts it in @STRING@)
@@ -187,7 +187,7 @@ void SequenceBoot_unk::fn_80572BA0() {
     mHolders[0]->Regist_unk(SequenceHolder::SequenceUnit("BootTask", fn_8010EB58));
 }
 
-// inferred: not inline (its literals are in @stringBase0); defined after its caller Create_unk, which
+// codegen: not inline (its literals are in @stringBase0); defined after its caller Create_unk, which
 // inlines it, so that no out-of-line copy and no weak copies are emitted here (order of the .dol)
 SequenceBoot_unk::SequenceBoot_unk(Task* parent) : mParent(parent) {
     mHolders[0] = new ((MemoryTag)1, "", "", 0) SequenceHolder;

@@ -61,7 +61,7 @@ char* lbl_8087F358;           // inferred: buffer with all the names
 }
 
 
-// inferred: the name map of the voice table: the std::map<unsigned int, const char*> of
+// codegen: the name map of the voice table: the std::map<unsigned int, const char*> of
 // atn/AudioMap_unk.h with the insert of MSL (only this file inserts in a map of this type; the
 // original emits InsertNode and FindInsertPos here). Names invented.
 template <class K, class V>
@@ -92,7 +92,7 @@ public:
         void* mAlloc;
         Node* mNode;
     };
-    // inferred: std::pair<iterator, bool> of insert (the bool bound to a const reference: true and false are read from
+    // codegen: std::pair<iterator, bool> of insert (the bool bound to a const reference: true and false are read from
     // .sdata, 0x8021F904). With a destructor: the original keeps the stores of the result, which nobody reads
     struct InsertResult_unk {
         InsertResult_unk(Node* const& f, const bool& s) : first(f), second(s) {}
@@ -115,13 +115,13 @@ public:
 
 };
 
-// inferred: id of a row of the table: "xx1_2_3" gives 123 (the first two characters are a prefix). Here the original keeps the text in a register (r21, 0x8021F738), before its
+// codegen: id of a row of the table: "xx1_2_3" gives 123 (the first two characters are a prefix). Here the original keeps the text in a register (r21, 0x8021F738), before its
 // length (r18), and fn_8021FC00 computes name + 2 each time (0x8021FC44, 0x8021FC78)
 static int ParseRowId_unk(const char* name) {
     if (name == 0 || strlen(name) <= 2) {
         return -1;
     }
-    // inferred: a struct of one field (with a plain local the two registers are swapped)
+    // codegen: a struct of one field (with a plain local the two registers are swapped)
     struct {
         const char* v;
     } p;
@@ -379,9 +379,9 @@ typename VoiceNameMap_unk<K, V>::Node* VoiceNameMap_unk<K, V>::FindInsertPos(con
     return parent;
 }
 
-// inferred: explicit instantiation: "tree::insert length error" goes before the strings of std::string in the pool
+// codegen: explicit instantiation: "tree::insert length error" goes before the strings of std::string in the pool
 template VoiceNameMap_unk<unsigned int, const char*>::Node* VoiceNameMap_unk<unsigned int, const char*>::InsertNode(
     Node* parent, bool left, bool leftmost, const Value& value);
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

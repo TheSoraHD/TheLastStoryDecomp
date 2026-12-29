@@ -324,7 +324,7 @@ float QuarkLerpAngle_unk(float a, float b, float rate) {
 
 // inferred: turns towards m14E4 by `rate` of the difference; true if the turn reaches `limit` degrees (always with 0:
 // the original keeps the dead comparison, 0x80335EC4-0x80335EC8); name invented
-// inferred: plain functions, as QuarkLerpAngle_unk above (the linker drops them): their constants come in the original
+// codegen: plain functions, as QuarkLerpAngle_unk above (the linker drops them): their constants come in the original
 // .sdata2 before those of vf100, which inlines them
 bool QuarkTurn_unk(EnemyQuarkFirst* self, float rate, float limit) {
     if (self->m14E4 != 0) {
@@ -492,7 +492,7 @@ void EnemyQuarkFirst::vf100(int state) {
     case 2:
         vf44();
         fn_8016E970(2);
-        // inferred: motion 0x36 played once and restarted (loop 0, force 1: li r6, 0 / li r7, 1 in the original)
+        // codegen: motion 0x36 played once and restarted (loop 0, force 1: li r6, 0 / li r7, 1 in the original)
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.fn_80097C08(0, 0x36, 0.0f, 0, 1, 1, 0.1f);
@@ -669,7 +669,7 @@ static inline atn::Vector3 FrontOf_unk(const CharaTask* c) {
     PSMTXMultVec(m, &dir, &dir);
     return dir;
 }
-// inferred: as QuarkPlayEffect_unk, with the vectors below the color on the stack; chained assignments (separate ones put
+// codegen: as QuarkPlayEffect_unk, with the vectors below the color on the stack; chained assignments (separate ones put
 // vf108 over the inlining budget) (name invented)
 static inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;

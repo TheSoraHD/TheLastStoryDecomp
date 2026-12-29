@@ -176,7 +176,7 @@ static inline bool IsKind_unk(int id, int kind) {
     return false;
 }
 
-// inferred: network manager, by reference (read again after the null test); name invented
+// codegen: network manager, by reference (read again after the null test); name invented
 static inline MP::Manager2* const& NetManager_unk() {
     return lbl_8087F610;
 }
@@ -211,7 +211,7 @@ static inline TreasureItem_unk* ItemAt_unk(TreasureBox_unk* box, int i) {
     return &box->mItems[i];
 }
 
-// inferred: picks a random item of a box by its chances (-1 if none)
+// codegen: picks a random item of a box by its chances (-1 if none)
 // The flags are read through a reference: the masks of each loop keep the register order of the original
 int TreasureBox_unk::fn_8021E5A4(unsigned int flags) {
     unsigned int value = flags;

@@ -122,7 +122,7 @@ PostFxGamma::PostFxGamma() : mNumFrames(0), mFrame(0) {
 }
 
 // inferred: rebuilds the ramps when the parameters change
-// inferred: the gamma of the settings is read at a byte offset (i * 4): the original advances that offset (r5) before
+// codegen: the gamma of the settings is read at a byte offset (i * 4): the original advances that offset (r5) before
 // the pointer to mParams (r6) and the counter (r10) at the end of the unrolled loop; an index gives it last
 void PostFxGamma::fn_800AD340() {
     const GammaParams_unk* p;
@@ -145,7 +145,8 @@ static inline void ConvertImage_unk(void* image, const GXTexObj* obj) {
     width = GXGetTexObjWidth(obj);
     fn_800C0D4C(image, GXGetTexObjFmt(obj), width, height);
 }
-// inferred: builds the ramp texture (one row per exponent)
+// codegen: builds the ramp texture (one row per exponent)
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) void PostFxGamma::fn_800AD484() {
     unsigned char* data = (unsigned char*)mRamp.mImage;
     for (int y = 0; y < GXGetTexObjHeight(&mRamp.mObj); y++) {

@@ -249,7 +249,7 @@ static inline GXColor Black_unk() {
     c.a = 0;
     return c;
 }
-// inferred: helpers of fn_80234CD8 (levels of inline from the stack and the registers of the original; names invented)
+// codegen: helpers of fn_80234CD8 (levels of inline from the stack and the registers of the original; names invented)
 static inline float Axis_unk(const atn::Matrix3x4& m, int i) {
     atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
     return PSVECMag(&v);
@@ -331,7 +331,7 @@ extern "C" void fn_80234CD8() {
         SortByDepth_unk((EffectModelItem_unk**)sBuckets, sModels, sModelCount, 0x400, sModelFar, sModelNear);
         lbl_8087EEE0->fn_80071E04();
         restore = 0;
-        // inferred: a flag that nobody reads, written through a reference: the original loads instance_ again at 0x80234D7C
+        // codegen: a flag that nobody reads, written through a reference: the original loads instance_ again at 0x80234D7C
         // (lwz r3, instance_ after li r28, 1) although it is still in r3; ~35 natural forms share the load
         int far;
         int& flag = far;
@@ -540,14 +540,14 @@ void GXSetIndTexOrder(int indStage, int texCoord, int texMap);
 void GXSetIndTexCoordScale(int indStage, int scaleS, int scaleT);
 }
 
-// inferred: the flags of a queued strip by an accessor (its register follows the device in the original); name invented
+// codegen: the flags of a queued strip by an accessor (its register follows the device in the original); name invented
 static inline unsigned int FlagsOf_unk(const EffectStrip_unk* item) {
     return item->mFlags;
 }
 
-// inferred: transparent black by value (its stack slot is the one of a temporary); name invented
+// codegen: transparent black by value (its stack slot is the one of a temporary); name invented
 
-// inferred: four weights as a temporary (stack slot below the screen positions); name invented
+// codegen: four weights as a temporary (stack slot below the screen positions); name invented
 struct Weight4_unk {
     Weight4_unk(float a, float b, float c, float d) {
         m[0] = a;
@@ -558,7 +558,7 @@ struct Weight4_unk {
     float m[4];
 };
 
-// inferred: empties the sort lists; a plain function, inlined in fn_802368B0 (the linker drops the copy): its 999999.0f
+// codegen: empties the sort lists; a plain function, inlined in fn_802368B0 (the linker drops the copy): its 999999.0f
 // and -999999.0f are in the pool before the constants of fn_80235BF8; name invented
 void ResetSort_unk() {
     sStripCount = 0;
@@ -739,7 +739,7 @@ void EffectSystem_unk::fn_802368B0(void* arg) {
 }
 
 
-// inferred: copies `v` into `d` and normalizes it (the temporary of `v` stays in the caller: stack
+// codegen: copies `v` into `d` and normalizes it (the temporary of `v` stays in the caller: stack
 // slots of the original); name invented
 inline void NormalizeTo_unk(atn::Vector3& d, const atn::Vector3& v) {
     d = v;

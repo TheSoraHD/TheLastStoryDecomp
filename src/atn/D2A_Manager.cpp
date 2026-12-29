@@ -165,7 +165,7 @@ static const D2A_IconDef_unk sIconDefs[0x60] = {
     {L"$MSt", 4, 8, 0, 0, 1.5f, 0.0f, 0.2f, 1.2f, 1.4f},
 };
 
-// inferred: rectangle of the table, with the copy of __Vec4Copy (math/Vec.h) with the source first, as PSVECCopy(src, dst)
+// codegen: rectangle of the table, with the copy of __Vec4Copy (math/Vec.h) with the source first, as PSVECCopy(src, dst)
 // of the SDK: the address of the table goes in the register before that of the first temporary (r3 and r4, 0x801F1EAC)
 struct D2A_TableUV_unk {
     D2A_TableUV_unk(float u0, float v0, float u1, float v1) : x(u0), y(v0), z(u1), w(v1) {}
@@ -295,10 +295,10 @@ inline void SetIconUV_unk(atn::D2A_Task* task, const char* name, const D2A_IconU
     task->SetParam2_unk(name, uv);
 }
 
-// inferred: SetIconParamA_unk reached through two inline levels, the outer one with the value first (the original
+// codegen: SetIconParamA_unk reached through two inline levels, the outer one with the value first (the original
 // evaluates the value before the layout); names invented
-inline void SetIconParamRef_unk(atn::D2A_Layout_unk* const& layout, const char* const& name, const int& index,
-                                const float& value) {
+inline void SetIconParamRef_unk(atn::D2A_Layout_unk* const& layout, const char* name, int index,
+                                float value) {
     SetIconParamA_unk(layout, name, index, value);
 }
 inline void SetIconParamRev_unk(float value, int index, const char* name, atn::D2A_Layout_unk* layout) {

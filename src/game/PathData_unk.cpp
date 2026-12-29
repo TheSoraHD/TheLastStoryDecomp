@@ -115,7 +115,7 @@ static inline void BuildSpline_unk(Event::PathSpline_unk& s, std::vector<atn::Ve
     s.Build_unk(&pts[0], n);
 }
 
-// inferred: rebuilds the path from its points (the body of fn_8054875C; here the sizes of the cleared lists are
+// codegen: rebuilds the path from its points (the body of fn_8054875C; here the sizes of the cleared lists are
 // read by reference: r0, r4, r0, r8 in fn_80547EA0 and r4, r0, r4, r0 in the function itself; name invented)
 static inline void Rebuild_unk(Event::Path* path) {
     if (path->mPoints.mSize >= 2) {

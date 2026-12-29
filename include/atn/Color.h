@@ -3,7 +3,7 @@
 
 namespace atn {
 
-// inferred: [0,1] float channel to 0..255 (conditional expression in a local: the if/return form swaps the
+// codegen: [0,1] float channel to 0..255 (conditional expression in a local: the if/return form swaps the
 // registers of ToU32 0x800F8348; without the local D2A_Window::vf18 inlines ToU32)
 inline unsigned int ColorToU8_unk(float f) {
     unsigned int u = f >= 1.0f ? 255 : (f <= 0.0f ? 0 : (unsigned int)(f * 255.0f + 0.5f));
@@ -21,7 +21,7 @@ struct Color {
         b = b_;
         a = a_;
     }
-    // inferred: 0xAARRGGBB value (0x800F8014, defined in game/BattleTask.cpp; the callers use the `this` it
+    // codegen: 0xAARRGGBB value (0x800F8014, defined in game/BattleTask.cpp; the callers use the `this` it
     // returns in r3)
     explicit Color(unsigned int);
     // inferred: weak copy 0x800D8BB4
@@ -39,7 +39,7 @@ struct Color {
         unsigned int ua = ColorToU8_unk(a);
         return (ua << 24) | (ur << 16) | (ug << 8) | ub;
     }
-    // inferred: members, while operator* is free (weak copy 0x8047CF48 of Event/Manager): only so do the
+    // codegen: members, while operator* is free (weak copy 0x8047CF48 of Event/Manager): only so do the
     // blends of MapTask::fn_804A0F80 give the registers of the original
     Color operator-(const Color& o) const { return Color(r - o.r, g - o.g, b - o.b, a - o.a); }
     Color operator+(const Color& o) const { return Color(r + o.r, g + o.g, b + o.b, a + o.a); }

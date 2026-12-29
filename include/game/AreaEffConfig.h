@@ -18,7 +18,7 @@ struct AreaEffEntry_unk {
     atn::SimpleArray<atn::static_string<32> > mNames;    // 0x18
 };
 
-// inferred: name from the RTTI (vtable 0x807772E8; vf10/vf14 are atn::Task's own empty functions,
+// codegen: name from the RTTI (vtable 0x807772E8; vf10/vf14 are atn::Task's own empty functions,
 // whose weak copies 0x8004312C/0x80043128 the original emits in this file). Loads a CSV of colors per group (created by
 // the map parts, fn_80494354; read by MapManager and MapPartsGimmickLoc).
 class AreaEffConfig : public atn::Task {

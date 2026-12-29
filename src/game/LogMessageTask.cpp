@@ -42,7 +42,7 @@ LogMessageTask* LogMessageTask::fn_80478714(atn::Task* parent) {
     return sInstance;
 }
 
-// inferred: not inline; auto-inlined in fn_80478714 and stripped by the linker
+// codegen: not inline; auto-inlined in fn_80478714 and stripped by the linker
 LogMessageTask::LogMessageTask(atn::Task* parent) : atn::Task(parent), mAlpha(0.0f), mTimer(300) {}
 
 LogMessageTask::~LogMessageTask() {
@@ -102,7 +102,7 @@ inline unsigned int ToRGBA_unk(const LogColor_unk& c) {
     return (a << 24) | (r << 16) | (g << 8) | b;
 }
 
-// inferred: a + (b - a) * t of two colours (by value: its temporaries go below the results on the stack); name invented
+// codegen: a + (b - a) * t of two colours (by value: its temporaries go below the results on the stack); name invented
 static inline LogColor_unk Lerp_unk(const LogColor_unk& a, const LogColor_unk& b, float t) {
     return (b - a) * t + a;
 }
@@ -216,7 +216,7 @@ struct WTextRef_unk {
     unsigned long size() const { return wcslen(c_str()); }
     const wchar_t* mText;
 };
-// inferred: not inline; auto-inlined in fn_8047961C (defined after it, so the address of the temporary is
+// codegen: not inline; auto-inlined in fn_8047961C (defined after it, so the address of the temporary is
 // kept in a register)
 template <int N>
 bool FixedWString_unk<N>::operator==(const wchar_t* s) const {
@@ -227,7 +227,7 @@ bool FixedWString_unk<N>::operator==(const wchar_t* s) const {
     return wmemcmp(b.c_str(), a, n) == 0;
 }
 
-// inferred: not inline (auto-inlined in vf14, which is defined before them)
+// codegen: not inline (auto-inlined in vf14, which is defined before them)
 LogColor_unk LogColor_unk::operator+(const LogColor_unk& o) const {
     return LogColor_unk(r + o.r, g + o.g, b + o.b, a + o.a);
 }

@@ -102,7 +102,7 @@ int InteractionSpot::vf0C() {
     return 0;
 }
 
-// inferred: field table of the game task through a getter (it takes r7, behind the result and the offsets of the
+// codegen: field table of the game task through a getter (it takes r7, behind the result and the offsets of the
 // three searches: 0x80428CA8); name invented
 static inline GameScene* Table_unk() {
     return lbl_8087F430->m10D8;
@@ -174,7 +174,7 @@ void InteractionSpot::vf10() {
 
 // inferred: picks the farthest free NPC (between 50 and 150 units) that can walk to the nearer spot
 // and faces it
-// inferred: length of the forward vector (z), through a normal function that fn_8042917C inlines and the linker
+// codegen: length of the forward vector (z), through a normal function that fn_8042917C inlines and the linker
 // drops: its 1.0f is in .sdata2 (0x8088670C) in front of the 2500.0f that fn_8042917C uses first; name invented
 float FrontZ_unk() {
     return 1.0f;

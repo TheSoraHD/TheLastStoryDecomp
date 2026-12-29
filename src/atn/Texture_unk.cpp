@@ -63,7 +63,7 @@ int atn::Texture::fn_800D59B8() {
     return 0;
 }
 
-// inferred: allocates a screen sized RGBA8 texture. The original has its own copy of the body of
+// codegen: allocates a screen sized RGBA8 texture. The original has its own copy of the body of
 // fn_800D5B58 (width/height read first, the release written out, the size inside the call): calling
 // fn_800D5B58 loads the height first and keeps the size in another register (99.69-99.86%).
 int atn::Texture_unk::fn_800D5A3C() {

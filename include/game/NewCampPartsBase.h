@@ -136,7 +136,7 @@ public:
     inline atn::Vector3 fn_8052DEA4();
     inline atn::Vector3 fn_8052DEB8();
 
-    static NewCampPartsBase* Create_unk(atn::Task* parent); // inferred: removed by the linker
+    static NewCampPartsBase* Create_unk(atn::Task* parent); // codegen: removed by the linker
     NewCampPartsBase(atn::Task* parent); // 0x8050F93C
     virtual ~NewCampPartsBase();         // 0x8050FA7C
     virtual int vf0C();                  // 0x8051007C
@@ -206,7 +206,7 @@ public:
     int m90;
     unsigned char m94;
     unsigned char m95;
-    unsigned char m96; // inferred: the list must be read again
+    unsigned char m96; // codegen: the list must be read again
     unsigned char m97;
     std::string m98;
     atn::Vector3 mA4;                    // inferred: "OffsetPos"

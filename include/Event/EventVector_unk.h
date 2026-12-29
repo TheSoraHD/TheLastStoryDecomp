@@ -76,7 +76,7 @@ unsigned int __vec_event_grow_unk<T>::__grow_by_unk(vector<T>& v, unsigned int n
     return cap;
 }
 
-// inferred: the assertions only count for the inlining budget (R5 of docs/inlining.md: without them the
+// codegen: the assertions only count for the inlining budget (R5 of docs/inlining.md: without them the
 // function is small enough to be inlined into the slow path)
 template <class T>
 void __vec_event_reserve_unk<T>::__reserve_unk(__vec_split_gbase_unk<T>& buf, unsigned int, unsigned int cap) {
@@ -109,7 +109,7 @@ void __vec_event_buf_unk<T>::__push_front_loop_unk(T* first, T* last) {
     }
 }
 
-// inferred: only for DataList_unk<Path>::AddSlow_unk of Event/Sequence.cpp (a function that the linker removes): the
+// codegen: only for DataList_unk<Path>::AddSlow_unk of Event/Sequence.cpp (a function that the linker removes): the
 // reallocation without new elements. The assertions only count for the inlining budget (the growth, the storage and the
 // move are called, as in __realloc_unk)
 template <class T>
@@ -173,7 +173,7 @@ inline __vec_split_gbase_unk<Event::Path>::~__vec_split_gbase_unk() {
     }
 }
 
-// inferred: the buffer of the reallocation of push_back<Actor> and push_back<Path> is cleared member by member
+// codegen: the buffer of the reallocation of push_back<Actor> and push_back<Path> is cleared member by member
 // (through the words of the generic constructor its address stays in a register: DataList_unk<Actor>::Add_unk
 // 0x80543108, ParseACID_unk 0x8057B4A0, __push_back_slow_unk<Path> 0x8057DB14)
 template <>
@@ -181,7 +181,7 @@ inline __vec_split_gbase_unk<Event::Actor>::__vec_split_gbase_unk(void* alloc) :
 template <>
 inline __vec_split_gbase_unk<Event::Path>::__vec_split_gbase_unk(void* alloc) : mData(0), mSize(0), mCap(0), mAlloc(alloc) {}
 
-// inferred: push_back<Actor> one inline level deeper than the generic one (register of the new element below that of
+// codegen: push_back<Actor> one inline level deeper than the generic one (register of the new element below that of
 // the argument: 0x80543108, 0x8057B4A0). Name invented.
 inline void __push_actor_unk(vector<Event::Actor>* v, const Event::Actor& x) {
     vector<Event::Actor>::size_type n = v->size();
@@ -226,7 +226,7 @@ inline void vector<Event::Path>::push_back(const Event::Path& x) {
     }
 }
 
-// inferred: the copies of vector<ColorF_unk> (weak copy 0x80544398) and vector<Event::ActorPair_unk> (0x80543F60): the end
+// codegen: the copies of vector<ColorF_unk> (weak copy 0x80544398) and vector<Event::ActorPair_unk> (0x80543F60): the end
 // of the range through a reference: it takes its register (r31) in front of the start. Only __init_unk is specialized: the
 // copy constructors stay generic, so their weak copies come out in the order of use (Event/Sequence.cpp).
 template <>

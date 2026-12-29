@@ -98,7 +98,7 @@ struct D2A_Reader_unk {
         buf[len] = 0;
         s = buf;
     }
-    // inferred: N tables of D2A_Anim_unk<N> (or D2A_TexAnim_unk); the array of keys in a reference (its
+    // codegen: N tables of D2A_Anim_unk<N> (or D2A_TexAnim_unk); the array of keys in a reference (its
     // address folds into the accesses and its base is a plain temporary: registers of 0x80200ED0)
     template <class G>
     void ReadTracks(G* group) {
@@ -171,7 +171,7 @@ static inline void ReadTexture_unk(D2A_Reader_unk* reader, const char* name, D2A
     fn_80201794(reader, name, element);
 }
 
-// inferred: growth of vector<float*>::resize (0x802002A4): as __append_unk of std/vector.h, with the capacity
+// codegen: growth of vector<float*>::resize (0x802002A4): as __append_unk of std/vector.h, with the capacity
 // passed by value to the checks and the buffer allocated by an inline level of its own (it stays in memory).
 // Kept here so that std/vector.h does not change for the other units.
 typedef unsigned long Size_unk;
@@ -275,7 +275,7 @@ static inline void ReadNames_unk(D2A_Reader_unk* reader, D2A_Buffer_unk<D2A_Name
     }
 }
 
-// inferred: count kept in an object (registers of 0x801FFA04). Name invented.
+// codegen: count kept in an object (registers of 0x801FFA04). Name invented.
 struct Count_unk {
     unsigned int mCount;
 };
@@ -437,7 +437,7 @@ extern "C" int fn_801FFA04(const char* file, int size, D2A_Data* d2a, D2A_Messag
     }
 
     if (table != 0) {
-        // inferred: the element through a reference (registers of 0x80200D5C)
+        // codegen: the element through a reference (registers of 0x80200D5C)
         D2A_MessageData_unk* element;
         D2A_MessageData_unk*& e = element;
         for (unsigned int i = 0; i < d2a->mElements.mSize; i++) {
@@ -528,7 +528,7 @@ extern "C" void fn_80200ED0(D2A_Reader_unk* reader, const char* name, D2A_Common
     }
 }
 
-#include "atn/D2A_Texture.h" // inferred: after the main loader (the texture header changes its registers)
+#include "atn/D2A_Texture.h" // codegen: after the main loader (the texture header changes its registers)
 
 // inferred: reads a texture element
 extern "C" void fn_80201794(D2A_Reader_unk* reader, const char* name, D2A_Common* element) {

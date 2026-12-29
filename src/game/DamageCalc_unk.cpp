@@ -85,14 +85,14 @@ inline void ClearBuffs_unk(CharaTask* attacker, DamageResult_unk* result, unsign
     }
 }
 
-// inferred: damage between two statuses (two levels of inline, the outer one with its arguments by const
+// codegen: damage between two statuses (two levels of inline, the outer one with its arguments by const
 // reference: order of the address computations of the original)
 static inline void ApplyDamage_unk(DamageResult_unk* result, HitInfo_unk* data, CharaStatus* attacker,
                                    CharaStatus* target, unsigned int flags, const DamageParam_unk* param) {
     fn_80040B44(result, data, attacker, target, flags, param);
 }
-static inline void CalcDamage_unk(DamageResult_unk* const& result, HitInfo_unk* const& data, CharaStatus* const& attacker,
-                                  CharaStatus* const& target, const unsigned int& flags, const DamageParam_unk* const& param) {
+static inline void CalcDamage_unk(DamageResult_unk* result, HitInfo_unk* data, CharaStatus* attacker,
+                                  CharaStatus* const& target, unsigned int flags, const DamageParam_unk* param) {
     ApplyDamage_unk(result, data, attacker, target, flags, param);
 }
 int fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* target,

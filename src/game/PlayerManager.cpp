@@ -53,7 +53,7 @@ inline void SetId_unk(PlayerTask* p, int id) {
     p->m58 = id;
 }
 
-// inferred: the id is declared at the top between head and player (the original reuses r30 for the id
+// codegen: the id is declared at the top between head and player (the original reuses r30 for the id
 // and the head); a separate local in the else branch fixes the player register there
 void PlayerManager::fn_80549F14(int mode) {
     PlayerTask* head;
@@ -95,7 +95,7 @@ void PlayerManager::vf1C() {
     }
 }
 
-// inferred: the table of the field is read through its weak getters (fn_80121F00, GameTask::fn_8013C504),
+// codegen: the table of the field is read through its weak getters (fn_80121F00, GameTask::fn_8013C504),
 // the ids through accessors and the counter of the team loop is declared before the manager (registers
 // of the original)
 void PlayerManager::fn_8054A09C(PlayerTask* player, int swap) {

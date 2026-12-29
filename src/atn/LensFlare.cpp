@@ -198,7 +198,7 @@ void LensFlare::vf10(RenderManager* arg) {
 
 } // namespace atn
 
-// inferred: half size of the sun quad (name invented). An ordinary function, inlined in fn_80078938 and removed by the linker: its constant
+// codegen: half size of the sun quad (name invented). An ordinary function, inlined in fn_80078938 and removed by the linker: its constant
 // is in the pool (0x80880AF0) before those of fn_8007786C
 float LensSunSize_unk() {
     return 50.0f;
@@ -229,7 +229,7 @@ extern "C" void fn_8007786C(const atn::Vector3& center, const atn::Vector3& righ
 
 namespace atn {
 
-// inferred: accessors of the render manager's camera and free vector operations (names invented). The sun quad depends on them: with the
+// codegen: accessors of the render manager's camera and free vector operations (names invented). The sun quad depends on them: with the
 // members of Vector3, or one accessor less, its instructions and registers come out in another order
 static inline const Camera& LensCamera_unk(const RenderManager* rm) { return rm->mCamera; }
 static inline const Vector3& LensEye_unk(const Camera& camera) { return camera.mPos; }
@@ -238,7 +238,7 @@ static inline Vector3 LensAdd_unk(const Vector3& a, const Vector3& b) { return V
 static inline Vector3 LensSub_unk(const Vector3& a, const Vector3& b) { return Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
 static inline Vector3 LensMul_unk(const Vector3& a, float s) { return Vector3(a.x * s, a.y * s, a.z * s); }
 
-// inferred: draws the elements along the line from the screen center to the sun (`alpha`: their opacity); the
+// codegen: draws the elements along the line from the screen center to the sun (`alpha`: their opacity); the
 // quad of the sun itself is built but not drawn (dead code of the original)
 void LensFlare::fn_80078938(float alpha) {
     RenderManager* rm = RenderManager::instance_;

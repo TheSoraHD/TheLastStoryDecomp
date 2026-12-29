@@ -17,7 +17,7 @@ struct LipSyncKey_unk {
     float mTime; // inferred: target weight of the mouth motion
 };
 
-// inferred: array of keys {count, keys}; the destructor of LipSyncData_unk calls this one (one more
+// codegen: array of keys {count, keys}; the destructor of LipSyncData_unk calls this one (one more
 // inline level, seen in Event::DialogHead and Event::Dialog). Name invented.
 struct LipSyncKeys_unk {
     LipSyncKeys_unk() : mCount(0), mKeys(0) {}
@@ -55,7 +55,7 @@ struct LipSyncData_unk : public LipSyncKeys_unk {
     int m08; // inferred: second field of the CSV
 };
 
-// inferred: object at CharaTask+0x1154 (constructor 0x8007A75C called out of line; class unknown)
+// codegen: object at CharaTask+0x1154 (constructor 0x8007A75C called out of line; class unknown)
 struct Chara1154_unk {
     Chara1154_unk();
     void fn_8007A7BC(atn::Model* model); // inferred: per-frame update (CharaTask::fn_80145334)

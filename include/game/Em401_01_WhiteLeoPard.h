@@ -26,7 +26,7 @@ public:
     inline void LookAt_unk(CharaTask* target);
     void fn_803202E0(); // inferred: moves towards the target or along the route (states 0, 1, 3, 4)
     void fn_803209E0(const atn::Vector3& rot, int arg, float speed, float rate); // inferred: as Em403WarLion::fn_80324A38
-    void fn_DebugMenu_unk(); // inferred: removed by the linker (only its strings are left)
+    void fn_DebugMenu_unk(); // codegen: removed by the linker (only its strings are left)
     void fn_803227A0(); // inferred: starts the jump (state 7)
     void fn_80322AD4(); // inferred: state 7: jump
     void fn_80321724(atn::MotionBuffer* nodes, int count); // inferred: node pose callback

@@ -83,7 +83,7 @@ LibraryTask* LibraryTask::fn_80468F54(atn::Task* parent) {
     return sInstance;
 }
 
-// inferred: creates one item of the list from its path (the path is an argument, so it gets its register
+// codegen: creates one item of the list from its path (the path is an argument, so it gets its register
 // before the offset of the loop, as game/SelectMember)
 static inline MenuLayout_unk* NewItem_unk(LibraryTask* self, const char* path) {
     return D2A_TaskInstance32_unk::Create(self, path);
@@ -337,7 +337,7 @@ static inline void SwapBooks_unk(LibraryBooks_unk& v, LibraryBookBuf_unk& buf) {
     buf.mSize = 0;
 }
 
-// inferred: same as the generic member, but the buffer is freed through a pointer to it instead of by its
+// codegen: same as the generic member, but the buffer is freed through a pointer to it instead of by its
 // destructor: the original keeps its address in r19 (addi r19, r1, 0x14; cmpwi r19, 0 before the
 // free), behind the new storage (mr r20, r3); the `this` of the destructor goes in front of it
 template <>
@@ -663,7 +663,7 @@ void BookTask::fn_8046AE7C() {
     m60[1]->fn_801F4DDC("textObj", lbl_8087E040);
 }
 
-// inferred: instantiated right after its first use, as in atn/FileUtil_unk: its "basic_string:
+// codegen: instantiated right after its first use, as in atn/FileUtil_unk: its "basic_string:
 // out_of_range" follows the strings of fn_8046AE7C in the pool (the linker drops the copy)
 template std::basic_string<wchar_t> std::basic_string<wchar_t>::substr(std::basic_string<wchar_t>::size_type pos,
     std::basic_string<wchar_t>::size_type n) const;
@@ -674,7 +674,7 @@ static inline int FontText_unk(int size, const wchar_t* text, char* out, atn::Fo
     return font->fn_8006F420(out, text, size);
 }
 
-// inferred: the CsvU address in a saved register as in the original (empty ~CsvBase())
+// codegen: the CsvU address in a saved register as in the original (empty ~CsvBase())
 void BookTask::fn_8046B798(const void* data, unsigned int size) {
     mPages.Free_unk();
     atn::CsvU csv((const wchar_t*)data, size / 2);
@@ -715,5 +715,5 @@ void BookTask::fn_8046B798(const void* data, unsigned int size) {
 
 LibraryPage_unk::LibraryPage_unk() {}
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<wchar_t>::reserve(std::basic_string<wchar_t>::size_type);

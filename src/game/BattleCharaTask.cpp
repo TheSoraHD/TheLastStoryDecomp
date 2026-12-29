@@ -482,7 +482,7 @@ extern "C" Pad_unk* lbl_8087EF70; // inferred: pad of the stick
 static inline bool IsFlag6_unk(const CharaTask* c) {
     return c->mFlag6;
 }
-// inferred: every flag and count test of fn_800E4278 goes through an accessor (the flag word stays in r0 and
+// codegen: every flag and count test of fn_800E4278 goes through an accessor (the flag word stays in r0 and
 // the tested values in r3); names invented
 static inline bool HasFlag6_unk(const CharaTask* c) { return c->mFlag6 != 0; }
 static inline bool HasFlag5_unk(const CharaTask* c) { return c->mFlag5 != 0; }
@@ -492,7 +492,7 @@ static inline bool IsUntargetable_unk(const CharaTask* c) { return (c->m54C & 0x
 static inline bool NoHeldGimmick_unk(const CharaTask* c) { return c->m1208 == 0; }
 static inline bool NotDragging_unk(const CharaTask* c) { return c->mF54 == 0; }
 // inferred: drops the lock-on target when it can no longer be targeted (name invented)
-// inferred: the reload of the global in fn_800E4278 (config is also in a local there)
+// codegen: the reload of the global in fn_800E4278 (config is also in a local there)
 static inline GameConfig_unk* Config_unk() { return lbl_8087F0A8; }
 static inline void ReleaseTarget_unk(CharaTask* self) {
     CharaTask* const& target = self->mFC4;
@@ -1263,7 +1263,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* field, int a, int b) {
                     attack = 0;
                 }
             } else {
-                const CharaFlagsA_unk& flags = *(const CharaFlagsA_unk*)&mFlagsA_unk;
+                CharaFlagsA_unk flags = *(const CharaFlagsA_unk*)&mFlagsA_unk;
                 if (flags.mFlag6) {
                     mFC0 = 0;
                     mFlag5 = 0;
@@ -2379,7 +2379,7 @@ inline void BattleCharaTask::UpdateIdle_unk() {
     UpdateFree_unk();
 }
 
-// inferred: update of the party members and enemies with a weapon (types 1-3; fn_800E589C for the player); the side
+// codegen: update of the party members and enemies with a weapon (types 1-3; fn_800E589C for the player); the side
 // direction in SideDir_unk puts its vectors at the bottom of the stack, as in the original
 void BattleCharaTask::fn_800E9ED8() {
     switch (m58C) {
@@ -2518,7 +2518,7 @@ void BattleCharaTask::vfF0() {
         return;
     }
     mColli.mFlags &= ~1;
-    // inferred: read through a const view (the original reloads the flag word for mFlag25 after the test)
+    // codegen: read through a const view (the original reloads the flag word for mFlag25 after the test)
     if (((const BattleCharaTask*)this)->mFlag16) {
         if (mF50 == 0 && !fn_80175AEC() && !(m55C == 6 && m560 == 0x65)) {
             if (m1450 > 0) {
@@ -2961,6 +2961,7 @@ inline bool IsSameGroup_unk(CharaTask* chara, CharaTask* self) {
     return true;
 }
 
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) int BattleCharaTask::fn_800EE640(CharaTask* chara) {
     if (chara == 0) {
         return 0;

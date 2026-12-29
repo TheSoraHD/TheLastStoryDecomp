@@ -21,7 +21,7 @@ extern "C" atn::Loader* lbl_8087F518;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 
-// inferred: the constructor is emitted out of line (fn_80219018) for __construct_new_array
+// codegen: the constructor is emitted out of line (fn_80219018) for __construct_new_array
 inline PlayerParam_unk::PlayerParam_unk() : mPlayer(-1), mLevel(0) {
     memset(mSkills, 0, sizeof(mSkills));
     memset(mSlots, 0, sizeof(mSlots));
@@ -35,7 +35,7 @@ static const char* const sDemoFileName = sDemoFileNameStr;
 
 static PlayerParam_unk* sEntries;
 
-// inferred: writes a skill into the entries of a player from its slot (the next one if the slot is
+// codegen: writes a skill into the entries of a player from its slot (the next one if the slot is
 // below the level) to the last. The test and the loop are together in one inline: outside it the
 // compiler takes player * 32 out of the loop; the original computes it again (slwi 80218D74, 80218E1C).
 // The counter and the entry belong to the caller: with locals of the inline they take r4/r21, not r6/r22
@@ -52,7 +52,7 @@ static inline void FillSkill_unk(int player, int& slot, int level, int skill, in
     }
 }
 
-// inferred: rows (level, skill, slot) of a player up to "end"; player is a const& to the result of
+// codegen: rows (level, skill, slot) of a player up to "end"; player is a const& to the result of
 // atoi (r28, before data and slot in the original)
 static inline void ReadPlayer_unk(atn::Csv& csv, const int& player, int& slot, int& i, PlayerParam_unk*& entry) {
     slot = 0;
@@ -124,7 +124,7 @@ extern "C" PlayerParam_unk* fn_80219160(int player, int level) {
     return found;
 }
 
-// inferred: the two searches by chara go through one more inline level than fn_8021946C (register order)
+// codegen: the two searches by chara go through one more inline level than fn_8021946C (register order)
 static inline PlayerParam_unk* Skills_unk(int player, int level) {
     return fn_80219160(player, level);
 }

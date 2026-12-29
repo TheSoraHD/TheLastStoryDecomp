@@ -34,7 +34,7 @@ struct ActorColors_unk {
 #include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
 
-// inferred: never called (the linker removes it): its direct uses make reserve and do_replace come out behind ~basic_string and in
+// codegen: never called (the linker removes it): its direct uses make reserve and do_replace come out behind ~basic_string and in
 // front of ~__vec_split_unk<int> (0x80013D60-0x800142C4). Name invented.
 void AppendName_unk(std::string& s, const char* p) {
     s.reserve(16);
@@ -89,7 +89,7 @@ T* DataList_unk<T>::Find_unk(int id) {
 }
 } // namespace Event
 
-// inferred: loaded data of the first level of the model (weak copy 0x8000DD04)
+// codegen: loaded data of the first level of the model (weak copy 0x8000DD04)
 // The empty asserts put the callers that keep it out of line over the inline budget, as in the
 // original (Event::Actor::fn_8000DB24 and fn_8000E474 call all their inlines).
 inline atn::Model::Res_unk* atn::Model::fn_8000DD04() {
@@ -110,7 +110,7 @@ inline atn::Model::Res_unk* atn::Model::fn_8000DD04() {
 
 namespace Event {
 // inferred: largest of three values (std::max by reference)
-inline float MaxScale_unk(const float& a, const float& b) {
+inline float MaxScale_unk(float a, const float& b) {
     return (a > b) ? a : b;
 }
 
@@ -417,7 +417,7 @@ void Actor::fn_8000DB24(Sequence* seq, int kind, int id) {
     }
 }
 
-// inferred: instantiated behind their first caller, as in the original (their "vector length error" opens the
+// codegen: instantiated behind their first caller, as in the original (their "vector length error" opens the
 // string pool)
 } // namespace Event
 namespace Event {
@@ -706,7 +706,7 @@ inline bool ToBool_unk(unsigned int v) {
     return v != 0;
 }
 
-// inferred: bit 24 of m18 (m18_7), read from the word: the original reloads m18 after the test (inlined;
+// codegen: bit 24 of m18 (m18_7), read from the word: the original reloads m18 after the test (inlined;
 // name invented)
 static inline bool IsNoReset_unk(const unsigned int& flags) {
     return ((flags >> 24) & 1) == 1;
@@ -744,7 +744,7 @@ void Actor::fn_8000F1EC() {
         m18_21 = ToBool_unk(GetChara_unk()->mFlag18);
         m18_22 = ToBool_unk(GetChara_unk()->m1220.m10);
         CharaTask* chara = ((Puppeteer<CharaTask>*)m1C)->m48;
-        // inferred: the list is emptied here, with the old data in a local: it takes its register (r7, 0x8000F35C) behind
+        // codegen: the list is emptied here, with the old data in a local: it takes its register (r7, 0x8000F35C) behind
         // the character (r6, 0x8000F358)
         const atn::SimpleVector<PoseKey_unk>& edits = chara->GetModel_unk()->mD8;
         atn::SimpleVector<PoseKey_unk>& saved = m24.m00;
@@ -1080,7 +1080,7 @@ inline void Actor::SetRotation_unk(const atn::Vector3& rot) {
     }
 }
 
-// inferred: written out and not through SetRotation_unk: the original keeps the matrix of the case 3 at the
+// codegen: written out and not through SetRotation_unk: the original keeps the matrix of the case 3 at the
 // top of the frame, as when the body sits one inline level higher than in fn_80011420
 void Actor::fn_80010490(const atn::Vector3& rot) {
     switch (m20) {
@@ -1178,7 +1178,7 @@ inline void atn::Vector3::fn_80011410(const atn::Matrix3x4& m) {
 namespace Event {
 
 // inferred: front of the actor (z axis of its rotation)
-// inferred: const (the original loads m20 before saving r31)
+// codegen: const (the original loads m20 before saving r31)
 atn::Vector3 Actor::fn_800112E0() const {
     atn::Vector3 front;
     switch (m20) {
@@ -1319,7 +1319,7 @@ void Actor::fn_800119C0(int kind, int motion, int arg3, int frames, void* seqp, 
 }
 
 
-// inferred: character of a puppet (0 if none), the pointer by reference: it is read again for the model (0x80011EE0 r4,
+// codegen: character of a puppet (0 if none), the pointer by reference: it is read again for the model (0x80011EE0 r4,
 // 0x80011F34 r3). Name invented.
 template <class T>
 static inline CharaTask* CharaOf_unk(T* const& puppet) {
@@ -1593,7 +1593,7 @@ CharaTask* Actor::fn_80012934() {
     return 0;
 }
 
-// inferred: model of the actor (same code as fn_80012A1C; the compiler inlines it in fn_800119C0 and fn_80012054, which
+// codegen: model of the actor (same code as fn_80012A1C; the compiler inlines it in fn_800119C0 and fn_80012054, which
 // are in front of it: the weak copy of vf38 comes out behind this function, 0x80012A14)
 atn::Model* Actor::fn_8001296C() {
     switch (m20) {
@@ -1643,7 +1643,7 @@ atn::Model* Actor::fn_80012A1C() {
 }
 
 // inferred: matrix of the node `node` (name hash) of the actor, its world matrix for 0
-// inferred: const (the original loads m20 before saving r31 and r30)
+// codegen: const (the original loads m20 before saving r31 and r30)
 MtxPtr Actor::fn_80012AC4(unsigned int node) const {
     switch (m20) {
     case 7:
@@ -1668,7 +1668,7 @@ MtxPtr Actor::fn_80012AC4(unsigned int node) const {
     return 0;
 }
 
-// inferred: never called (the linker removes it): first use of `+=` (weak copy 0x80012C88, behind fn_80012AC4). Name invented.
+// codegen: never called (the linker removes it): first use of `+=` (weak copy 0x80012C88, behind fn_80012AC4). Name invented.
 void Actor::Offset_unk(const atn::Vector3& v) {
     mC4 += v;
 }
@@ -1839,7 +1839,7 @@ static inline ColorF_unk MatColor_unk(GXColor c) {
 // inferred: restores the material colours of the model from the ones saved by Actor::vf08 (m158/m164 copied
 // to m170/m17C) and sets them back on the materials (ActionActorMaterial::vf0C)
 void Actor::fn_80013558() {
-    // inferred: m17C is emptied before the count of m170 is put to 0: the original loads m170 (lwz r0,372) and m17C
+    // codegen: m17C is emptied before the count of m170 is put to 0: the original loads m170 (lwz r0,372) and m17C
     // (lwz r4,384) first and subtracts later (0x8001357C-0x80013594); two clear() swap r0/r4 in either order
     unsigned int count = m170.mSize;
     m17C.clear();

@@ -30,7 +30,7 @@ int lbl_8087F184;
 }
 
 // inferred: loads the table (called from db/ChapterList_unk)
-// inferred: C-style declarations at the top; their order gives the registers of the original
+// codegen: C-style declarations at the top; their order gives the registers of the original
 extern "C" void fn_802078C4() {
     int offset;
     const char* levels;

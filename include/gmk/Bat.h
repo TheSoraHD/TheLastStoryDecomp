@@ -9,7 +9,7 @@ namespace gmk {
 
 class Bat;
 
-// inferred: one bat of gmk::Bat (0x42C bytes; constructor and destructor out of line for the
+// codegen: one bat of gmk::Bat (0x42C bytes; constructor and destructor out of line for the
 // new[] of the gimmick). It flies along two quadratic curves: start -> mEnd with the control point
 // mCtrl. Names invented.
 struct BatUnit_unk {

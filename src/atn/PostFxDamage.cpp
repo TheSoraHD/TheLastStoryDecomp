@@ -15,7 +15,7 @@ extern "C" void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
 extern "C" void GXSetTevAlphaOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
 extern "C" void GXSetTevKAlphaSel(int stage, int sel);
 
-// inferred: local copy of the tint (the original copies the four floats through registers)
+// codegen: local copy of the tint (the original copies the four floats through registers)
 struct DamageColor_unk {
     DamageColor_unk(const atn::Color& c) {
         float r_ = c.r;
@@ -45,7 +45,7 @@ static inline void SetKColors_unk(GXColor k0, GXColor k1) {
     GXSetTevKColor(0, k0);
     GXSetTevKColor(1, k1);
 }
-// inferred: the K colors of the blur: weights 0-3 in the first one, weight 4 in the red of the second one
+// codegen: the K colors of the blur: weights 0-3 in the first one, weight 4 in the red of the second one
 // (each built in its helper: stack order of the original)
 static inline GXColor MakeK0_unk(const float* weights, float inv) {
     GXColor k0 = {(unsigned char)(255.0f * weights[0] * inv), (unsigned char)(255.0f * weights[1] * inv),
@@ -57,7 +57,7 @@ static inline GXColor MakeK1_unk(const float* weights, float inv) {
     k1.r = (unsigned char)(255.0f * weights[4] * inv);
     return k1;
 }
-// inferred: one more inline level over SetKColors_unk (order of the argument copies of the original)
+// codegen: one more inline level over SetKColors_unk (order of the argument copies of the original)
 static inline void LoadKColors_unk(GXColor k0, GXColor k1) {
     SetKColors_unk(k0, k1);
 }
@@ -93,7 +93,7 @@ extern "C" void fn_800AB774(GXTexObj* src, void* dst, int width, int height, int
     GXSetTexCoordGen2(2, 1, 4, 0x24, 0, 0x7D);
     GXSetTexCoordGen2(3, 1, 4, 0x27, 0, 0x7D);
     GXSetTexCoordGen2(4, 1, 4, 0x2A, 0, 0x7D);
-    float invw = 1.0f / width; // inferred: in a local (float registers of the original)
+    float invw = 1.0f / width; // codegen: in a local (float registers of the original)
     float sx = length * invw;
     float sy = length * (1.0f / height);
     atn::Matrix3x4 m0;
@@ -152,7 +152,7 @@ static inline void SetZoomMtx_unk(float (*m)[4], float zoom) {
     m[1][3] = m[0][3] = -(float)(off * 0.5);
 }
 
-// inferred: scale of a TEV stage (GXTevScale of the SDK). An enum: with an int MWCC turns the last comparison into
+// codegen: scale of a TEV stage (GXTevScale of the SDK). An enum: with an int MWCC turns the last comparison into
 // mfcr/rlwinm.
 enum TevScale_unk { TEV_SCALE_1_unk, TEV_SCALE_2_unk, TEV_SCALE_4_unk };
 

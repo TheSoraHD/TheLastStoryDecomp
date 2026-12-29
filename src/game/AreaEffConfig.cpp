@@ -75,7 +75,7 @@ inline atn::SimpleArray<atn::static_string<32> >::SimpleArray(const atn::SimpleA
     }
 }
 
-// inferred: push_back of the rows (weak copy 0x800427C8). The same steps as the generic one of std/vector.h, but the
+// codegen: push_back of the rows (weak copy 0x800427C8). The same steps as the generic one of std/vector.h, but the
 // number of inline levels of each step decides the order of the registers: the ones of the element built in place (r27,
 // r26, r25 at 0x800427FC-0x800428B8), of the appended one, of the moved ones and of the destruction of the buffer
 // (r25-r27 at 0x80042D18-0x80042DFC). Names invented.
@@ -153,7 +153,7 @@ inline void vector<AreaEffEntry_unk>::__push_unk(size_type n, const AreaEffEntry
 }
 } // namespace std
 
-// inferred: the new size of the buffer is a value kept from before the swaps, in a struct of one field: the original
+// codegen: the new size of the buffer is a value kept from before the swaps, in a struct of one field: the original
 // loads the 0 into r4 before the three swaps (0x80042624) and stores it once, at the end (0x80042648)
 template <>
 inline void std::vector<atn::static_string<32> >::__swap_out_unk(std::__vec_split_unk<atn::static_string<32> >& buf) {
@@ -167,7 +167,7 @@ inline void std::vector<atn::static_string<32> >::__swap_out_unk(std::__vec_spli
     buf.mSize = cleared.n;
 }
 
-// inferred: not called (the linker drops it): the original has the weak copies of the assignment of the color
+// codegen: not called (the linker drops it): the original has the weak copies of the assignment of the color
 // (0x80042108) and of c_str() (0x8004212C) in front of the ones of the vectors, so an inline function in front of
 // fn_80041D44 already used them
 inline void SetRow_unk(AreaEffEntry_unk& row, const std::string& kind, int type, const atn::D2A_DrawColor& color) {
@@ -230,7 +230,7 @@ static inline const atn::static_string<32>& NameAt_unk(const atn::SimpleArray<at
     return *(const atn::static_string<32>*)((const char*)names.mData + offset);
 }
 
-// inferred: the inner loop steps a byte offset of its own, declared between the two counts: it takes r27, between
+// codegen: the inner loop steps a byte offset of its own, declared between the two counts: it takes r27, between
 // count (r28, 0x80043038) and n (r26, 0x8004305C); an indexed loop puts it in front of count
 const atn::D2A_DrawColor* AreaEffConfig::fn_80043014(int type, const char* name) {
     if (name != 0) {

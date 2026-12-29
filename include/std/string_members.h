@@ -124,7 +124,7 @@ basic_string<T, Tr, A>& basic_string<T, Tr, A>::do_replace(size_type pos, size_t
     size_type new_sz = n2 + (sz - rlen);
     size_type tail = sz - (pos + rlen);
     if (new_sz >= cap) {
-        // inferred: the new capacity in its own local (0x80013F78: the rounding shares the register of cap)
+        // codegen: the new capacity in its own local (0x80013F78: the rounding shares the register of cap)
         size_type ncap = (cap + (16 / sizeof(T) - 1)) & ~(16 / sizeof(T) - 1);
         while (ncap < new_sz + 1) {
             ncap = (ncap * 2 + (16 / sizeof(T) - 1)) & ~(16 / sizeof(T) - 1);

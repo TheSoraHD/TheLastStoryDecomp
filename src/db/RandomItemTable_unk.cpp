@@ -20,7 +20,7 @@ extern "C" atn::Loader* lbl_8087F518;
 #define RI_MAX(a, b) ((a) > (b) ? (a) : (b))
 #define RI_MIN(a, b) ((a) < (b) ? (a) : (b))
 
-// inferred: one item of a random slot (0x18 bytes); the destructor is not inline (it is the first
+// codegen: one item of a random slot (0x18 bytes); the destructor is not inline (it is the first
 // function of the file), the constructor is emitted out of line (fn_8021D574)
 struct RandomItem_unk {
     RandomItem_unk() : mItem(0), mRate(10) {}
@@ -57,7 +57,7 @@ struct WindTable_unk {
     RandomSlot_unk mSlots[5];
 };
 
-// inferred: a "begin" block of /boot/marchant_item_table.csv (0x108 bytes, up to 16 items); the
+// codegen: a "begin" block of /boot/marchant_item_table.csv (0x108 bytes, up to 16 items); the
 // constructor is emitted out of line (fn_8021DE50)
 struct MerchantTable_unk {
     MerchantTable_unk() { memset(this, 0, sizeof(MerchantTable_unk)); }

@@ -487,7 +487,7 @@ static inline unsigned int FlagsOf_unk(const CharaTask* chara) {
     unsigned int flags = chara->mFlags;
     return flags;
 }
-// inferred: CharaTask::CanAct_unk with the second flag read by value (register order of the original)
+// codegen: CharaTask::CanAct_unk with the second flag read by value (register order of the original)
 static inline bool IsRunning_unk(CharaTask* chara) {
     return !chara->IsFlag_unk(4) && (FlagsOf_unk(chara) & 1) != 1;
 }

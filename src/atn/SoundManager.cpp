@@ -287,7 +287,7 @@ void SoundManager::fn_800CE368() {
     }
 }
 
-// inferred: the first erase of fn_800CE6E0 goes through one more inline level than the second (register
+// codegen: the first erase of fn_800CE6E0 goes through one more inline level than the second (register
 // order of its copy loop); name invented
 static inline void EraseLog_unk(SoundLog_unk& log, SoundLogEntry_unk* it) {
     log.erase(it);
@@ -553,7 +553,7 @@ void SoundManager::fn_800CFFB8(const SoundCategory_unk& param) {
     }
 }
 
-// inferred: setters of the parameter tables; each one applies the change to the sounds that use the
+// codegen: setters of the parameter tables; each one applies the change to the sounds that use the
 // entry (only Volume and FxSend of the players are also called out of line)
 inline void SoundManager::SetPlayerMute_unk(int player, int mute, int frames) {
     SoundCategory_unk* p = GetPlayer_unk(player);

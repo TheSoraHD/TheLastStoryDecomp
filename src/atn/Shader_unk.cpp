@@ -304,7 +304,7 @@ void ShaderLOD_unk::fn_800C4F70(atn::MindowsFolder* parent) {
 }
 
 namespace std {
-// inferred: insert of one element of the list (0x800C507C): the generic one of std/vector.h, with the growth check and
+// codegen: insert of one element of the list (0x800C507C): the generic one of std/vector.h, with the growth check and
 // the second copy one inline level below (as the list of game/ShopIdentify, 0x8058A3AC); names invented
 static inline bool __expand_list_unk(vector<ShaderLODEntry_unk>& v, unsigned int n) {
     vector<ShaderLODEntry_unk>& list = v;

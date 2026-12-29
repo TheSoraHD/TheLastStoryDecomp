@@ -88,7 +88,7 @@ class Font_unk;
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 // inferred: wide to multibyte text with the font
 
-// inferred: debug report of every friend (two inline levels: they give the registers of the original loop)
+// codegen: debug report of every friend (two inline levels: they give the registers of the original loop)
 static inline void ReportFriends_unk(MpFriendList_unk* list) {
     unsigned char status[0x110];
     char buf[0x200];
@@ -268,7 +268,7 @@ extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" void fn_806AC0A0(const char* keyValues, int arg); // inferred: DWC buddy status data
 
-// inferred: calls fn_8050F198, defined below and inlined by -ipa file (stack slots and registers)
+// codegen: calls fn_8050F198, defined below and inlined by -ipa file (stack slots and registers)
 // inferred: sets the own name (reported to the friends as "\name\<name>"); with `save`, writes the list
 void MpFriendList_unk::fn_8050EFCC(const wchar_t* name, int save) {
     if (wcscmp(this->mName, name) == 0) {
@@ -465,5 +465,5 @@ void MpFriendList_unk::fn_8050F8C4(unsigned int disconnected) {
     }
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

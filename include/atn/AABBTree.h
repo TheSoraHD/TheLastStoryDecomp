@@ -34,7 +34,7 @@ public:
         Node* mChildren[4];    // 0x34
     };
 
-    // inferred: result of an insertion (returned in r3/r4; names invented)
+    // codegen: result of an insertion (returned in r3/r4; names invented)
     struct Handle {
         Handle() : mTree(0), mNode(0) {}
         Handle(AABBTree* tree, Node* node) : mTree(tree), mNode(node) {}

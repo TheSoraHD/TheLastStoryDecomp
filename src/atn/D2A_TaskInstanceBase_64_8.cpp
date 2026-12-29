@@ -19,7 +19,7 @@ extern "C" void fn_800D2338(atn::Task* task); // inferred: kills the task
 
 // inferred: functions of the d2anime layout at D2A_Data + 0x10 (automatic names)
 
-// inferred: setters of the layout of a task (names invented; the extra inline level gives the
+// codegen: setters of the layout of a task (names invented; the extra inline level gives the
 // order of the argument loads of the original)
 inline void SetLayoutValue_unk(atn::D2A_Task* task, unsigned int id, float value) {
     task->mData.m10.fn_801FECE0(id, value);
@@ -436,7 +436,7 @@ template void D2A_TaskInstanceBase<8, 2>::SetValue0_unk(const char* name, float 
 template void D2A_TaskInstanceBase<8, 2>::SetValue1_unk(const char* name, int index, float value);
 template void D2A_TaskInstanceBase<8, 2>::SetNumber_unk(const char* name, int value, int digits);
 
-// inferred: only <8, 2> has it; removed by the linker (its format L"%f\0" is left in the wide string pool).
+// codegen: only <8, 2> has it; removed by the linker (its format L"%f\0" is left in the wide string pool).
 // An explicit specialization is not forced into the link as an explicit instantiation is
 template <>
 void D2A_TaskInstanceBase<8, 2>::SetFloat_unk(const char* name, float value) {

@@ -129,7 +129,7 @@ void DialogConfig_unk::fn_801856B8(void* menu) {
     }
 }
 
-// inferred: also inlined in fn_80186520; the out-of-line copy is unused (the linker drops it), but its
+// codegen: also inlined in fn_80186520; the out-of-line copy is unused (the linker drops it), but its
 // strings come before the ones of fn_80185AD4 in the pool
 void DifficultyParam_unk::Register_unk(void* group) {
     atn::MindowsFolder* folder = (atn::MindowsFolder*)group;

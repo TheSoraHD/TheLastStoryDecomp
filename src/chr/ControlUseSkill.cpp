@@ -44,7 +44,7 @@ ControlUseSkill::ControlUseSkill(Chara_unk* chara, void* data, CharaTask* target
     }
 }
 
-// inferred: the node matrix read through a local pointer (with the cast in the call the copy of its
+// codegen: the node matrix read through a local pointer (with the cast in the call the copy of its
 // translation into pos swaps r3/r4)
 int ControlUseSkill::vf0C() {
     Motion_unk* motion = &mChara->mMotion;

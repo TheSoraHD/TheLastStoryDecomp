@@ -123,7 +123,7 @@ static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::
 
 // inferred: data of this file, in the order of its .rodata/.sdata2: names of the effect files and of the
 // battle sounds (const pointers of .sdata2 to strings of .rodata), tables of .rodata
-// inferred: the empty text of atn::ptr_string_base<wchar_t> (shared with the text tables of MP/): one zero character. A scalar
+// codegen: the empty text of atn::ptr_string_base<wchar_t> (shared with the text tables of MP/): one zero character. A scalar
 // and not an array: the original has it in .sdata2 (first object of the section of this file, 8-aligned) and MWCC sends every
 // zero array, struct or string to .sbss2
 extern "C" const wchar_t lbl_808813D0 = 0;
@@ -791,7 +791,7 @@ extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
-// inferred: weak copies of game/BattleTask.cpp (C names, called out of line by other files too)
+// codegen: weak copies of game/BattleTask.cpp (C names, called out of line by other files too)
 extern "C" inline void* fn_800F7F90() {
     return lbl_8087F610;
 }
@@ -932,7 +932,7 @@ inline BattleShots_unk::iterator BattleShots_unk::begin() {
     return iterator(this, 0);
 }
 // inferred: end of the ring for a count held by reference (name invented)
-static inline BattleShots_unk::iterator ShotsEnd_unk(BattleShots_unk* ring, const unsigned int& count) {
+static inline BattleShots_unk::iterator ShotsEnd_unk(BattleShots_unk* ring, unsigned int count) {
     return BattleShots_unk::iterator(ring, count);
 }
 // inferred: leader of the party (name invented)
@@ -1234,7 +1234,7 @@ void BattleTask::vf10() {
     fn_80107584();
     fn_8010A868();
 
-    // inferred: the ring is walked through a reference to its iterator (reloaded from the stack, 0x800F4F4C)
+    // codegen: the ring is walked through a reference to its iterator (reloaded from the stack, 0x800F4F4C)
     const unsigned int& count = mShots.mCount;
     BattleShots_unk::iterator first = mShots.begin();
     BattleShots_unk::iterator& shot = first;
@@ -1262,7 +1262,7 @@ void BattleTask::vf10() {
     }
 }
 
-// inferred: FindChara_unk with the task by const reference (the count is read again in vf14; name invented)
+// codegen: FindChara_unk with the task by const reference (the count is read again in vf14; name invented)
 static inline int IndexOf_unk(const BattleTask& task, const CharaTask* chara) {
     if (chara == 0) {
         return -1;
@@ -1337,7 +1337,6 @@ static inline void RotateBy_unk(atn::Vector3& v, const atn::Matrix3x4& m) {
 // inferred: draw of the battle every frame: the reticle (d2anime mCB30 and the arrow mCB60 turned toward the
 // aimed direction), the debug displays (morale gauge, enemies aiming at the leader, hate tables, hate range,
 // shot records), the models of mSlots and the end of the d2anime m3E2F4
-// logica revisada 2026-12-23
 void BattleTask::vf14() {
     float side;
     int iA;
@@ -1894,7 +1893,7 @@ static inline float AddRate_unk(float rate, float add) {
 // inferred: fires the `data->m48` bullets of `data` from `pos` along `dir` (homing bullets with `homing`), spread
 // randomly by the aim instability of `owner` (m12CC, raised by 0.33 up to 1 after the shot); plays the firing sound
 // (louder for the player with fn_8021A888). Called by enemies
-// inferred: the spread as `base *= rate` and the clamp of m12CC through an inline (operand order of the
+// codegen: the spread as `base *= rate` and the clamp of m12CC through an inline (operand order of the
 // original)
 int BattleTask::fn_800F8574(CharaTask* owner, HitInfo_unk* data, const atn::Vector3* pos,
                            const atn::Vector3* dir, const HomingParam_unk* homing, unsigned int flags, int arg,
@@ -1979,7 +1978,7 @@ extern "C" double cos(double x);
 extern "C" double sqrt(double x);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
-// inferred: CharaTask::CanAct_unk with the second flag read by value (register order of the original, as
+// codegen: CharaTask::CanAct_unk with the second flag read by value (register order of the original, as
 // IsTarget_unk of chr/ControlChant); names invented
 static inline unsigned int FlagsOf_unk(const CharaTask* chara) {
     unsigned int flags = chara->mFlags;
@@ -2003,7 +2002,7 @@ static inline atn::Vector3 FrontDir_unk(const float& yaw) {
     PSMTXMultVec(m.m, &v, &v);
     return v;
 }
-static inline atn::Matrix3x4 RotationY_unk(const float& angle) {
+static inline atn::Matrix3x4 RotationY_unk(float angle) {
     atn::Matrix3x4 m;
     PSMTXRotRad(m.m, 'y', angle);
     return m;
@@ -2015,7 +2014,7 @@ static inline atn::Vector3 UnitOrUp1_unk(const atn::Vector3& d) {
     return !d.IsZero_unk() ? d.GetNormalize() : atn::Vector3(0.0f, 1.0f, 0.0f);
 }
 static inline atn::Vector3 UnitOrUp_unk(const atn::Vector3& d) {
-    return UnitOrUp1_unk(d); // inferred: two levels (stack order of the two temporaries)
+    return UnitOrUp1_unk(d); // codegen: two levels (stack order of the two temporaries)
 }
 static inline atn::Vector3 Diff_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return a - b;
@@ -2041,7 +2040,7 @@ static inline void ShotFront_unk(BattleTask* self, CharaTask* chara, CharaTask* 
     atn::Vector3 pos = t->mPos + dir;
     self->fn_800FAB80(chara, fn_80219E6C(0x232B), bullet, &pos, &chara->mRot, 0, 30, -1, -1, 0.0f, 1.0f);
 }
-// inferred: plays the effect and the sound of row `id` at `pos` (color 1, scale `scale`); the rotation by the address
+// codegen: plays the effect and the sound of row `id` at `pos` (color 1, scale `scale`); the rotation by the address
 // and the effect through a reference (register order of the original)
 inline void PlayRowEffect_unk(int id, atn::Model* model, const atn::Vector3& pos, const atn::Vector3* const& rot,
                               const atn::Vector3& soundPos, float scale) {
@@ -2089,7 +2088,6 @@ inline void PlayRowEffectAt_unk(int id, atn::Model* model, const atn::Vector3& p
 // effects (0x34) or heal (7-9: the attacker, and the players with status 8). Then the gimmicks inside the arc get
 // a hit message, the gauge of a player rises and the attack is recorded in the debug ring. Returns the number of
 // characters hit
-// logica revisada 2026-12-23 (el segundo push_back expandido, solo con audit/semev.py)
 int BattleTask::fn_800F8C6C(HitResult_unk* out, int outCount, CharaTask* chara, HitInfo_unk* data, int id, float angle,
                             int time, int max) {
     if (data == 0) {
@@ -2564,7 +2562,7 @@ int BattleTask::fn_800FB4B0(CharaTask* attacker, HitInfo_unk* data, int id, cons
     }
     if (effect != 0) {
         EffectColor_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-        // inferred: the addresses are locals (the original keeps them in registers before the inlined calls)
+        // codegen: the addresses are locals (the original keeps them in registers before the inlined calls)
         const atn::Vector3* r = &attacker->mRot;
         const atn::Vector3* p = &attacker->mPos;
         fn_801070C8(data->mB0, 0, 0, 0, p, r, &color, 1.0f);
@@ -3217,7 +3215,6 @@ static inline float Scaled_unk(float base, float rate) {
 // (0x80000000), guard/critical/status flags, steal of the target's item (status 0x3C), drain (0x31, 0x23, 7, 8, 9,
 // 0x47), the damage popup, the effect and the sound (fn_801018E4/fn_80101CDC), hate (fn_80102EAC), the tension
 // gauges (fn_8012F034) and the morale m38A04. Returns 0 when the attack does not apply
-// logica revisada 2026-12-23
 int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
     CharaTask* attacker = p->m00;
     CharaTask* target = p->m04;
@@ -3416,7 +3413,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
     if (attacker != 0 && attacker->mFlag28 && p->mResult.mDamage > 0 && lbl_8087F0A8->mPlayer.mHateAbsorbHpRate > 0.0f) {
         HitDamage_unk damage;
         int heal = -(int)(p->mResult.mDamage * lbl_8087F0A8->mPlayer.mHateAbsorbHpRate);
-        int& shown = heal; // inferred: alias (heal stays in r27, 0x800FEBC4)
+        int& shown = heal; // codegen: alias (heal stays in r27, 0x800FEBC4)
         damage.mDamage = heal;
         attacker->mStatus.fn_8012DF7C(damage.mDamage, 0, 0);
         if (lbl_8087F0A8->mUI.mShowPlayerUI != 0 && p->m90 != 0) {
@@ -3821,7 +3818,7 @@ CharaTask* BattleTask::fn_801002DC(CharaTask* chara, const atn::Vector3* pos, co
 }
 
 
-// inferred: the session is a multiplayer battle in mode 0 or 1, without the arena pointer (as in CharaStatus: the
+// codegen: the session is a multiplayer battle in mode 0 or 1, without the arena pointer (as in CharaStatus: the
 // registers of the original need the two inline levels; names invented)
 static inline int IsFreeMode_unk(const MP::Manager2* arena) {
     int result = 1;
@@ -4412,7 +4409,7 @@ void BattleTask::fn_8010220C(int) {
     SetPaneValue_unk(&mCB60->mData.m10, "centerPos", 1, 224.0f + mCB48.y);
 }
 
-// inferred: hate left after a step, and scale of the effect of a stunned character. Normal functions always inlined
+// codegen: hate left after a step, and scale of the effect of a stunned character. Normal functions always inlined
 // (the linker dropped them): their 0.8f and 5.0f are here in .sdata2 (0x80881598); names invented
 float FadeHate_unk(int value) { return 0.8f * (float)value; }
 float StunScale_unk(CharaTask* chara) { return MAX(1.0f, chara->mColli.m54 / 5.0f); }
@@ -4462,7 +4459,7 @@ void BattleTask::fn_801028E4(CharaTask* chara, CharaTask* other, int value) {
 // inferred: hate added by an attack of `target` with damage `damage` (only from 100000 and outside multiplayer):
 // 200, or with `base` >= 0 from 200 at distance 0 down to `base` at HateParam m34, for `chara` or, without it,
 // for every character; the hate does not drop below 0
-// inferred: the damage parameter is reused for the hate value (registers of the original)
+// codegen: the damage parameter is reused for the hate value (registers of the original)
 void BattleTask::fn_80102A40(CharaTask* chara, CharaTask* target, int damage, int base) {
     if (lbl_8087F610 == 0 && damage >= 100000) {
         damage = 200;
@@ -5861,7 +5858,7 @@ inline bool IsPopupKind_unk(int kind) {
     return kind == 1 || kind == 4 || kind == 5;
 }
 
-// inferred: typed reference to the multiplayer manager (the original reloads lbl_8087F610 before its mode test)
+// codegen: typed reference to the multiplayer manager (the original reloads lbl_8087F610 before its mode test)
 static inline MP::Manager2*& ArenaRef_unk() { return *(MP::Manager2**)&lbl_8087F610; }
 
 // inferred: shows the damage popup of `damage` dealt by `attacker` to `chara` at `pos`, unless the options hide the
@@ -6308,7 +6305,7 @@ inline bool IsWakeKind_unk(int kind) {
     return kind < 1;
 }
 
-// inferred: current resource entry of a character, read through an inline (register order of the original)
+// codegen: current resource entry of a character, read through an inline (register order of the original)
 static inline CharaRes_unk* ResOf_unk(const CharaTask* chara) {
     return chara->m64;
 }
@@ -6379,7 +6376,7 @@ void BattleTask::fn_80109F7C() {
     }
 }
 
-// inferred: index of the splash effect in mSplashEfp; an enum, since MWCC turns the 0/1 of an int into mfcr
+// codegen: index of the splash effect in mSplashEfp; an enum, since MWCC turns the 0/1 of an int into mfcr
 // and the original branches (li 0; b; li 1); names invented
 enum SplashKind_unk {
     SPLASH_SMALL_unk,
@@ -6697,7 +6694,7 @@ inline bool IsStatusBullet_unk(HitInfo_unk* hit) {
     return r;
 }
 
-// inferred: element of a fixed array taken as raw storage (index times the size as its own value: the original keeps
+// codegen: element of a fixed array taken as raw storage (index times the size as its own value: the original keeps
 // that offset in a register starting at 0 and steps it before the index, 0x8010B97C and 0x8010BFDC); names invented
 template <class T, class Array>
 static inline T* SlotAt_unk(Array& list, unsigned int i) {
@@ -7186,7 +7183,6 @@ static inline const atn::Vector3* PlaceOf_unk(const CharaTask* chara) {
 // inferred: effect `kind` of a special hit of `chara` on `target`: 4 steals the item of `target` once (message, sound
 // and item notice), 5 knocks `chara` back with an effect, 7/8/0x2E/0x2F only show the message (not for the
 // player). called by HomingBullet and CharaTask
-// logica revisada 2026-12-23
 void BattleTask::fn_8010CF28(int kind, CharaTask* chara, CharaTask* target) {
     switch (kind) {
     case 4: {

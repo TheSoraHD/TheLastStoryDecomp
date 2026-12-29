@@ -31,7 +31,7 @@ float lbl_8087DA44 = 0.5f; // inferred: side step speed at the end (.sdata, glob
 // inferred: segment against capsule test (nonzero on a hit)
 extern "C" int fn_80053BD0(void* out, const Segment_unk* seg, const atn::Vector3* capsule);
 
-// inferred: flag read through an accessor (the flag word is loaded again before it is cleared);
+// codegen: flag read through an accessor (the flag word is loaded again before it is cleared);
 // name invented
 inline unsigned int GetFlag5_unk(const CharaTask* chara) {
     return chara->mFlag5;
@@ -177,8 +177,8 @@ ControlPushedDown::ControlPushedDown(Chara_unk* chara, const atn::Vector3& dir, 
     }
 }
 
-// inferred: frame, zero and one declared in this order (saved FPRs f30, f31, f29 as in the original)
-// inferred: absolute values through double, like fabs/fabsf of MSL_C (fabsf is (float)fabs((double)x));
+// codegen: frame, zero and one declared in this order (saved FPRs f30, f31, f29 as in the original)
+// codegen: absolute values through double, like fabs/fabsf of MSL_C (fabsf is (float)fabs((double)x));
 // the double value and the rounded one get registers of their own (names invented)
 inline double AbsD_unk(double x) {
     return __fabs(x);

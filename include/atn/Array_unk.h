@@ -11,7 +11,7 @@ namespace atn {
 // growable array {size, capacity, data} allocated with new[]. Its
 // members are defined in the class body: their literals are @STRING@ objects in .sdata
 // (0x8087DF10/0x8087DF14 for the new[] of GimmickManager::fn_803EE7FC).
-// inferred: non-template base of atn::SimpleVector holding the size: the size accessor is a single
+// codegen: non-template base of atn::SimpleVector holding the size: the size accessor is a single
 // function for every element type (weak copy 0x803D6ED4 of game/GameUI.cpp, called out of line by
 // GameUI on SimpleVector<CharaTask::Item14_unk> and by TacView on SimpleVector<CharaTask*>). Name invented.
 class SimpleVectorBase_unk {
@@ -54,7 +54,7 @@ public:
         }
         T* data = new ((MemoryTag)heap, "", "", 0) T[n];
         if (mData != 0) {
-            // inferred: the ternary gives the register order of the original (0x803EE7FC)
+            // codegen: the ternary gives the register order of the original (0x803EE7FC)
             unsigned int count = (n > mSize) ? mSize : n;
             for (unsigned int i = 0; i < count; i++) {
                 data[i] = mData[i];
@@ -79,7 +79,7 @@ public:
         mSize = n;
         mCapacity = n;
     }
-    // inferred: same from the given heap; the weak copies of game/MotionCommand_unk.cpp
+    // codegen: same from the given heap; the weak copies of game/MotionCommand_unk.cpp
     // (0x801204A8, 0x80120C30, 0x80120D44, 0x80120E48) take a third argument they never read
     void Resize_unk(unsigned int n, int heap, int unused) {
         T* data = (n != 0) ? new ((MemoryTag)heap, "", "", 0) T[n] : 0;
@@ -95,7 +95,7 @@ public:
         mCapacity = n;
     }
     // inferred: copy of another vector (name invented; CharaTask::fn_8017B1C4)
-    // inferred: the size through size() gives the register order of Event::DialogHead::fn_80227434
+    // codegen: the size through size() gives the register order of Event::DialogHead::fn_80227434
     void Assign_unk(const SimpleVector& o) {
         clear();
         Resize_unk(o.size());
@@ -103,7 +103,7 @@ public:
             mData[i] = o[i];
         }
     }
-    // inferred: same body as Assign_unk, not a call to it (registers of atn::Model::fn_80094420)
+    // codegen: same body as Assign_unk, not a call to it (registers of atn::Model::fn_80094420)
     SimpleVector& operator=(const SimpleVector& o) {
         clear();
         Resize_unk(o.size());
@@ -128,7 +128,7 @@ public:
     T* mData;
 };
 
-// inferred: non-template base of atn::SimpleArray holding the size: the size accessor is a single
+// codegen: non-template base of atn::SimpleArray holding the size: the size accessor is a single
 // function for every element type (weak copy 0x80089ACC of atn/Model.cpp, called out of line by
 // GameScene, EnvSeManager, MiniMapTask and PacketPack on arrays of different types). Name invented.
 class SimpleArrayBase_unk {

@@ -132,7 +132,7 @@ inline bool IsFlag48_unk(const RouteWalker_unk* w, unsigned int f) {
     return ((unsigned int)w->m48 & f) == f;
 }
 
-// inferred: flag test through IsFlag48_unk, rot2 declared before rot and mChara read into a local for the
+// codegen: flag test through IsFlag48_unk, rot2 declared before rot and mChara read into a local for the
 // last m58 (registers and stack slots of the original)
 // inferred: starts the planned route: walks straight to the goal when it is in sight, otherwise towards the
 // next point (nonzero on success)
@@ -229,7 +229,7 @@ int RouteWalker_unk::fn_801255C8() {
     return 0;
 }
 
-// inferred: the helpers of the update below (names invented). They go through inlines because the registers and
+// codegen: the helpers of the update below (names invented). They go through inlines because the registers and
 // the stack slots of fn_80126214 ask for it (the route table ends below `this` in the priority of registers)
 // inferred: turns a direction around the vertical axis
 static inline void RotateY_unk(atn::Vector3& v, float angle) {
@@ -431,7 +431,7 @@ void RouteWalker_unk::fn_80126214() {
     m64 = PosOf_unk(mChara);
 }
 
-// inferred: the distances as temporaries (Length_unk), rot2 declared first and the facing in a local (stack
+// codegen: the distances as temporaries (Length_unk), rot2 declared first and the facing in a local (stack
 // slots and load order of the original)
 // inferred: distance from the character to the goal of the route in its mode (-1 without route)
 float RouteWalker_unk::fn_801279E8() {

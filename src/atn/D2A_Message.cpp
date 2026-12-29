@@ -78,7 +78,7 @@ D2A_Message::~D2A_Message() {
     }
 }
 
-// inferred: registers the text parameter of a message in the layout (name invented; the extra
+// codegen: registers the text parameter of a message in the layout (name invented; the extra
 // inline level gives the register order of the original)
 inline void AddMessage_unk(D2A_Layout_unk* layout, D2A_Message* message) {
     layout->mTexts.PushBackRef_unk(message->mText);
@@ -96,7 +96,7 @@ void D2A_Message::vf14() {}
 
 } // namespace atn
 
-// inferred: instantiated here: its "basic_string: out_of_range" goes before the other messages of basic_string in
+// codegen: instantiated here: its "basic_string: out_of_range" goes before the other messages of basic_string in
 // the pool (the linker drops the copy), as in atn/FileList.cpp
 template std::basic_string<wchar_t> std::basic_string<wchar_t>::substr(std::basic_string<wchar_t>::size_type pos,
     std::basic_string<wchar_t>::size_type n) const;
@@ -123,7 +123,7 @@ static inline void AppendLines_unk(std::__vec_storage_unk<MsgLine_unk>& buf, Msg
     memset(first, 0, n * sizeof(MsgLine_unk));
     buf.mSize += n;
 }
-// inferred: std::vector<std::wstring>::reserve. The size in an enum: the original gives the address of the list r28
+// codegen: std::vector<std::wstring>::reserve. The size in an enum: the original gives the address of the list r28
 // (0x801F2C1C), before the count (r17, 0x801F2C54); with an integer the size is propagated and they are swapped
 enum LineCount_unk { kLineCountNone_unk = 0, kLineCountMax_unk = 0x7fffffff };
 static inline void ReserveLines_unk(std::vector<MsgLine_unk>& lines, unsigned int n) {

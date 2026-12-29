@@ -262,7 +262,7 @@ static inline void PlaceGoal_unk(ChaseManager* self, CharaTask* player) {
         self->m1B4 += 1.0f;
     }
 }
-// inferred: one more level of inline (registers of the original; name invented)
+// codegen: one more level of inline (registers of the original; name invented)
 static inline void PlaceGoal1_unk(ChaseManager* self, CharaTask* player) { PlaceGoal_unk(self, player); }
 // inferred: shows the guard that caught the player (name invented)
 static inline void SetCaught_unk(CharaTask* caught) {
@@ -348,7 +348,7 @@ static inline GameScene* GoalTable_unk() {
     return lbl_8087F430->m10D8;
 }
 
-// inferred: the goal table read through an inline (GoalTable_unk) gives the registers of the search loop
+// codegen: the goal table read through an inline (GoalTable_unk) gives the registers of the search loop
 void ChaseManager::fn_80183618(int id) {
     RemoveMarker_unk();
     gs::WarpPoint* goal = GoalTable_unk()->FindPlace_unk(id);
@@ -415,7 +415,7 @@ enum ChaseState_unk {
     CHASE_ON_UNK
 };
 
-// inferred: body of fn_80182874 with the state in a local of the enum (0 goes to r0 and 1 to r4 here, the other
+// codegen: body of fn_80182874 with the state in a local of the enum (0 goes to r0 and 1 to r4 here, the other
 // way round in fn_80182874 and fn_801826E0: 0x80183970); name invented
 static inline void Release_unk(ChaseManager* self) {
     self->mCatcher = 0;

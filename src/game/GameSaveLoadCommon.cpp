@@ -15,7 +15,7 @@ extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 
-// inferred: NAND file info (0xA0 bytes reserved on the stack)
+// codegen: NAND file info (0xA0 bytes reserved on the stack)
 extern "C" int NANDGetHomeDir(char* out);
 extern "C" int NANDGetStatus(const char* path, NANDStatus* stat);
 extern "C" int NANDSeek(NANDFileInfo* info, int offset, int whence);
@@ -264,7 +264,7 @@ extern "C" int fn_803B8AC4(const char* path) {
     return NANDGetStatus(path, &stat) == 0;
 }
 
-// inferred: path helpers whose code the linker stripped: only their literals remain in the
+// codegen: path helpers whose code the linker stripped: only their literals remain in the
 // original @stringBase0 ("%s/save%02d.dat", "", "%s/save_sys.dat", "" after "%s/%s", "" and before
 // the slot list formats). The formats carry an extra NUL (the "" after each one).
 void SaveSlotPath_unk(char* name, const char* home, int slot) {

@@ -85,7 +85,7 @@ inline bool HasLabelFlag_unk(const CharaD74_unk* label, unsigned int flag) {
 inline float RadiusOf_unk(const CharaTask* c) {
     return c->m5B0;
 }
-// inferred: small helpers of vf10 (levels of inline from the stack of the original; names invented)
+// codegen: small helpers of vf10 (levels of inline from the stack of the original; names invented)
 inline float DistSq_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECSquareMag(&(a - b));
 }

@@ -141,7 +141,7 @@ void FinishCamera_unk::fn_80378610(int mode, CharaTask* chara, const atn::Vector
     mRot = chara->mRot;
 }
 
-// inferred: the entry is filled member by member (the constructor with arguments swaps r8/r9)
+// codegen: the entry is filled member by member (the constructor with arguments swaps r8/r9)
 void FinishCamera_unk::fn_8037865C(CharaTask* chara, const atn::Vector3& a, const atn::Vector3& b, int arg) {
     FinishCameraEntry_unk entry;
     entry.mChara = chara;
@@ -307,7 +307,7 @@ void FinishCamera_unk::fn_80378D34(atn::Vector3* eye, const atn::Vector3* target
     }
 }
 
-// inferred: called with bl by fn_803792F0, where MWCC would inline it (accepted __declspec(noinline), rule 2)
+// codegen: called with bl by fn_803792F0, where MWCC would inline it (accepted __declspec(noinline), rule 2)
 __declspec(noinline) float FinishCamera_unk::fn_80379104(XsfCurveSet_unk* curve, const atn::Vector3* pos, float time, float angle) {
     atn::ColliResult_unk hit;
     float offset;

@@ -239,7 +239,7 @@ int Em101ElderZesya::vf0C() {
     return 0;
 }
 
-// inferred: route table of the game task through a getter (one more inline level: r24/r25 of the table and
+// codegen: route table of the game task through a getter (one more inline level: r24/r25 of the table and
 // of the barrier pointer; a getter without the task as parameter does not give them; name invented)
 static inline GameScene* TableOf_unk(GameTask* task) {
     return task->m10D8;
@@ -346,7 +346,7 @@ static inline GameCameraTarget_unk* TargetOf_unk(GameTask* g) {
     return t;
 }
 // inferred: moves the target of the camera (name invented)
-static inline void SetLook_unk(atn::Vector3* const& p, const atn::Vector3& pos) {
+static inline void SetLook_unk(atn::Vector3* p, const atn::Vector3& pos) {
     *p = pos;
 }
 // inferred: `from` turned `rad` around y (name invented)
@@ -1195,5 +1195,5 @@ void Em101ElderZesya::fn_80259AB4(int index, int state) {
     }
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

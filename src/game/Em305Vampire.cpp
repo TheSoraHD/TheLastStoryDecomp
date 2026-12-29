@@ -753,7 +753,7 @@ inline int Em305Vampire::NearestWeakenPoint_unk() {
     return found;
 }
 
-// inferred: the hit points read into a local before the division (f3/f4/f5 of the rate) and the distance
+// codegen: the hit points read into a local before the division (f3/f4/f5 of the rate) and the distance
 // copied with __VecCopy from the temporary in NearestWeakenPoint_unk (r28/r29 of the two vectors)
 // inferred: state 13 (weakened): weaken level from the hit points and nearest point of the weaken route
 void Em305Vampire::fn_802EB61C() {
@@ -946,5 +946,5 @@ void Em305Vampire::vf100(int state) {}
 
 void Em305Vampire::vfFC() {}
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

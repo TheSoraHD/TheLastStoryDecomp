@@ -13,7 +13,7 @@ typedef unsigned int u32_unk;
 static const char sObjectMagic[] = "@HCB";
 static const char sTreeMagic[] = "@HOC";
 
-// inferred: byte swap helpers. The original has two forms: the C expression (Swap32_unk: MWCC turns the
+// codegen: byte swap helpers. The original has two forms: the C expression (Swap32_unk: MWCC turns the
 // store of the swapped value into stwbrx, and unrolls the loops around it) and the __stwbrx intrinsic (the
 // loops stay rolled). Which one each function uses is read from its unrolling and registers.
 inline u32_unk Swap32_unk(u32_unk v) {
@@ -151,7 +151,7 @@ static inline void SwapSphere_unk(char* p) {
     SwapF32p_unk(*(float*)(p + 0x18));
     SwapF32x3_unk((float*)(p + 0x0C));
 }
-// inferred: the swapped word goes through a local of an enum type (the optimizer does not fold its copy): each one takes
+// codegen: the swapped word goes through a local of an enum type (the optimizer does not fold its copy): each one takes
 // a neighbour from the lis of the division of chunk 0x205, which then goes after the count (r26, 0x8043F6C0; the count
 // in r31, 0x8043F6B8); names invented
 enum SwappedWord_unk {
@@ -181,7 +181,6 @@ static inline void SwapWords_unk(char* p, u32_unk n) {
     }
 }
 
-// logica revisada 2026-12-23
 void ColliObjectData_unk::fn_8043F694() {
     ChunkFile_unk::Chunk* c = mFile.m10->mChunks;
     u32_unk count = mFile.GetChunkCount();
@@ -236,7 +235,8 @@ inline void SwapF32x4_unk(float* q) {
     __stwbrx(*(u32_unk*)&f, p, 0);
 }
 
-// inferred: the first word leaves a dead rotation in the original (SwapU32y_unk order)
+// codegen: the first word leaves a dead rotation in the original (SwapU32y_unk order)
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) void ColliObjectData_unk::fn_8043F908(void* data) { // called with bl by fn_8043F694
     ColliObjectPart_unk* p = (ColliObjectPart_unk*)data;
     SwapU32y_unk(&p->m00);
@@ -354,7 +354,7 @@ struct ColliTreeData_unk {
             }
         }
     }
-    // inferred: relocates the tree and its entries (the entries in locals of this inline: their registers), one level
+    // codegen: relocates the tree and its entries (the entries in locals of this inline: their registers), one level
     // under the constructor; names invented
     void Reloc_unk() {
         u32_unk n;
@@ -422,7 +422,7 @@ ColliTreeData_unk::ColliTreeData_unk(void* data) : mFile(data, *(const u32_unk*)
 
 ColliTreeData_unk::~ColliTreeData_unk() {}
 
-// inferred: called with bl by the constructor (noinline)
+// codegen: called with bl by the constructor (noinline)
 __declspec(noinline) void ColliTreeData_unk::fn_8043FEE8() {
     ChunkFile_unk::Chunk* c = mFile.m10->mChunks;
     u32_unk count = mFile.GetChunkCount();

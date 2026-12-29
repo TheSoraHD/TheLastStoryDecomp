@@ -52,7 +52,7 @@ MenuCommonTask* MenuCommonTask::fn_804A29C4(atn::Task* parent) {
     return sInstance;
 }
 
-// inferred: entry cleared by its constructor (built on the stack by the functions that add one; name invented)
+// codegen: entry cleared by its constructor (built on the stack by the functions that add one; name invented)
 struct MenuCommonNewEntry_unk : public MenuCommonEntry_unk {
     MenuCommonNewEntry_unk() {
         m00 = 0;
@@ -240,7 +240,7 @@ void MenuCommonTask::vf10() {
     }
 }
 
-// inferred: end test of the menu animes as a non-const inline (the const atn::D2A_Task::IsEnd_unk reloads the frame
+// codegen: end test of the menu animes as a non-const inline (the const atn::D2A_Task::IsEnd_unk reloads the frame
 // in vf14); name invented
 inline bool IsAnimeEnd_unk(atn::D2A_Task* anime) {
     float last = anime->mData.mEndFrame;
@@ -400,44 +400,6 @@ extern "C" void fn_804A3BD4(atn::D2A_Common* element, atn::D2A_DrawColor* color,
         }
     }
 }
-
-namespace std {
-// inferred: wstring elements are moved as raw bytes when push_back reallocates and the buffer
-// destroys its elements before releasing them (fn_804A3C24); local to this file
-template <>
-struct __vec_split_unk<basic_string<wchar_t> > : public __vec_storage_unk<basic_string<wchar_t> > {
-    enum { __clear_src_unk = 1 }; // inferred: see std/vector.h
-    typedef basic_string<wchar_t> T;
-    __vec_split_unk(void* alloc) : mAlloc(alloc), mStart(0) {}
-    ~__vec_split_unk() {
-        T* b = begin();
-        T* p = b + this->mSize;
-        while (p > b) {
-            (--p)->~T();
-        }
-        this->mSize = 0;
-    }
-    T* begin() { return this->mData + mStart; }
-    void push_back(const T& x) {
-        new (begin() + this->mSize) T(x);
-        this->mSize++;
-    }
-    void __append_copies_unk(unsigned int n, const T& x) {
-        for (; n != 0; n--) {
-            push_back(x);
-        }
-    }
-    void __push_front_unk(T* first, T* last) {
-        int n = last - first;
-        mStart -= n;
-        memcpy(this->mData + mStart, first, n * sizeof(T));
-        memset(first, 0, n * sizeof(T));
-        this->mSize += n;
-    }
-    void* mAlloc;
-    unsigned int mStart;
-};
-} // namespace std
 
 
 // inferred: shows a description (up to three lines) in the info bar
@@ -843,7 +805,7 @@ void MenuCommonTask::fn_804A5824(atn::D2A_Task* anime, const char* name, int end
     rect.w = 0.01f * (1.0f + (1.0f + width));
     rect.h = 0.01f * rect.h;
     rect.z = rect.z - 10.0f;
-    // inferred: same code as fn_804A53D4 (written again in the original: its strings are in @stringBase0)
+    // codegen: same code as fn_804A53D4 (written again in the original: its strings are in @stringBase0)
     MenuCommonTask* menu = MenuCommonTask::sInstance;
     int id = (int)anime;
     const D2APoint_unk* r = &rect;

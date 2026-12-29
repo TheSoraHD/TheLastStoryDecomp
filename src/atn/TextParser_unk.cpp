@@ -22,7 +22,7 @@ basic_ostream<C, T>::basic_ostream(basic_streambuf<C, T>* sb) {
     this->init(sb);
 }
 
-// inferred: MSL <sstream> output string stream (only used by the function that the linker removed)
+// codegen: MSL <sstream> output string stream (only used by the function that the linker removed)
 template <class C, class T = char_traits<C>, class A = allocator<C> >
 class basic_ostringstream : public basic_ostream<C, T> {
 public:
@@ -45,7 +45,7 @@ basic_ostream<C, T>& operator<<(basic_ostream<C, T>& os, const basic_string<C, T
 
 } // namespace std
 
-// inferred: XML writer that the linker removed (its strings start the pool of the unit, lbl_80735164; it uses the first copy of
+// codegen: XML writer that the linker removed (its strings start the pool of the unit, lbl_80735164; it uses the first copy of
 // the unit, setstate 0x800E0A64)
 void WriteXmlText_unk(std::basic_ostream<char>& os, const std::string& s, const char** out) {
     out[0] = "&lt;";
@@ -108,7 +108,7 @@ inline ios_base::openmode __or_unk(ios_base::openmode a, ios_base::openmode b) {
 inline ios_base::openmode __and_unk(ios_base::openmode a, ios_base::openmode b) {
     return ios_base::openmode(int(a) & int(b));
 }
-// inferred: basic_streambuf::setg and setp as inlined here (the stores of the pointers that do not change are
+// codegen: basic_streambuf::setg and setp as inlined here (the stores of the pointers that do not change are
 // removed, but their loads take registers: r5 at 0x800E1DB0, r8 and r6 in seekpos)
 template <class C, class T>
 inline void __setg_unk(basic_streambuf<C, T>* s, C* b, C* n, C* e) {
@@ -142,7 +142,7 @@ typename basic_stringbuf<C, T, A>::int_type basic_stringbuf<C, T, A>::underflow(
 
 // inferred: putback one character, accepting a different character only in output mode
 // inferred: the end of file is put back as not_eof(c) (MSL; the original computes it, 0x800E1DE4)
-// inferred: C-style locals, the get pointer read once (registers of the original)
+// codegen: C-style locals, the get pointer read once (registers of the original)
 template <class C, class T, class A>
 typename basic_stringbuf<C, T, A>::int_type basic_stringbuf<C, T, A>::pbackfail(int_type c) {
     C ch;
@@ -328,7 +328,7 @@ streamsize basic_streambuf<C, T>::showmanyc() {
     return 0;
 }
 
-// inferred: min() of MSL (by reference: `n` itself stays on the stack)
+// codegen: min() of MSL (by reference: `n` itself stays on the stack)
 static inline const streamsize& MinSize_unk(const streamsize& a, const streamsize& b) { return b < a ? b : a; }
 
 // inferred: read a sequence, using uflow when the get area is exhausted
@@ -506,7 +506,7 @@ void TextParser_unk::fn_800E0D70() {
     this->mType = 0;
 }
 
-// inferred: name of the current block; the buffer is read through a `const&` alias (registers of the
+// codegen: name of the current block; the buffer is read through a `const&` alias (registers of the
 // inlined string assignment; casi100-20261211)
 std::string* TextParser_unk::fn_800E0F84() {
     if (this->mClosed != 0) {
@@ -613,7 +613,7 @@ void TextParser_unk::fn_800E1374() {
 template std::basic_ostream<char>::sentry::sentry(std::basic_ostream<char>&); // 0x800E14A4
 template std::basic_ostream<char>::sentry::~sentry();                         // 0x800E1630
 
-// inferred: another function of the XML writer that the linker removed (it leaves the copy constructor of std::string, 0x800E19AC, here)
+// codegen: another function of the XML writer that the linker removed (it leaves the copy constructor of std::string, 0x800E19AC, here)
 void WriteXmlNode_unk(std::basic_ostream<char>& os, const std::string& s) {
     std::string name = s;
     os << name;

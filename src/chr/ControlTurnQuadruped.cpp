@@ -44,7 +44,7 @@ inline void MtxRotAxis_unk(Mtx m, char axis, const float& rad) {
         __MtxCopy(m, t);
     }
 }
-// inferred: rotation z, y, x of a matrix; one inline level more than the three rotations gives the
+// codegen: rotation z, y, x of a matrix; one inline level more than the three rotations gives the
 // stack slots of their matrices in the order of the original (name invented)
 inline void MtxRotZYX_unk(Mtx m, const atn::Vector3& r) {
     MtxRotAxis_unk(m, 'z', r.z);

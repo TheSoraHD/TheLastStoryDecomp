@@ -85,7 +85,7 @@ struct TeamDistTreeData_unk {
         }
     }
     Node* End_unk() { return (Node*)&mRoot; }
-    // inferred: iterator of the map as an object of one member (compared as such in Move_unk: the address of the end
+    // codegen: iterator of the map as an object of one member (compared as such in Move_unk: the address of the end
     // node, addi r23, r1, 0xc0 at 0x805AFC54, is allocated before the constant of rand() % 1001)
     struct Iter_unk {
         Iter_unk(Node* node) : mNode(node) {}
@@ -461,14 +461,14 @@ int TeamAI_unk::fn_805AEC4C(CharaTask** list, int count) {
     return count;
 }
 
-// inferred: the switch has its own default return besides the one after it (two li r3, -1 in the original)
+// codegen: the switch has its own default return besides the one after it (two li r3, -1 in the original)
 template <class P>
 int TeamAI_unk::SelectPoint_unk(int index, P* const* points, int mode) {
     int count = 0;
     while (count < 32 && points[count] != 0) {
         count++;
     }
-    // inferred: first value that nobody reads: the constant goes before the 32767.0f of the first case (.sdata2
+    // codegen: first value that nobody reads: the constant goes before the 32767.0f of the first case (.sdata2
     // 0x80888374 / 0x80888378)
     float best = 3.4028235e38f;
     switch (mode) {
@@ -673,7 +673,7 @@ void TeamAI_unk::fn_805AED74(TeamMove_unk* move) {
     }
 }
 
-// inferred: the member as a character; an inline in the original (fn_805B1918 keeps the registers of its
+// codegen: the member as a character; an inline in the original (fn_805B1918 keeps the registers of its
 // loop only with it), name invented
 inline CharaTask* Chara_unk(CharaTask* chara) {
     return chara;
@@ -835,7 +835,7 @@ void TeamAI_unk::fn_805B1C84(TeamGimmick_unk* order) {
     }
 }
 
-// inferred: the member nearest to `target`; `chara` is the caller's variable, left at the last member looked at (it
+// codegen: the member nearest to `target`; `chara` is the caller's variable, left at the last member looked at (it
 // goes behind the induced pointers in the original's registers) (name invented)
 static inline CharaTask* FindNearest_unk(TeamAI_unk* ai, CharaTask* target, CharaTask*& chara) {
     CharaTask* nearest = ai->mMembers[0];

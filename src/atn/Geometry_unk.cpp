@@ -101,7 +101,7 @@ inline void ToMatrix44_unk(atn::Matrix44_unk* out, const atn::Matrix3x4& a) {
     out->SetTrans_unk(a.GetTrans_unk());
 }
 
-// inferred: bounds of the 8 corners of the box transformed by m (inlined in fn_8006FEBC and
+// codegen: bounds of the 8 corners of the box transformed by m (inlined in fn_8006FEBC and
 // fn_800704DC: its locals are in ascending order on the stack); name invented
 inline atn::AABB_unk ProjectBox_unk(const float m[4][4], const atn::AABB_unk* box) {
     // inferred: read in this order (max z first): it decides which values get saved FPRs

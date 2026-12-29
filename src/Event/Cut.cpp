@@ -25,17 +25,17 @@ inline void vector<boost::shared_ptr<Event::Section> >::__push_unk(size_type n, 
     }
     __vec_sp_unk<boost::shared_ptr<Event::Section> >::__push_slow_unk(*this, x);
 }
-// inferred: the elements are destroyed one inline level below (register order of the destroy loop)
+// codegen: the elements are destroyed one inline level below (register order of the destroy loop)
 template <>
 inline void __vec_storage_unk<boost::shared_ptr<Event::Label> >::__shrink_unk(unsigned int newSize) {
     __vec_sp_unk<boost::shared_ptr<Event::Label> >::__shrink_loop_unk(*this, newSize);
 }
-// inferred: the elements are destroyed one inline level below (register order of the destroy loop)
+// codegen: the elements are destroyed one inline level below (register order of the destroy loop)
 template <>
 inline void __vec_storage_unk<boost::shared_ptr<Event::Section> >::__shrink_unk(unsigned int newSize) {
     __vec_sp_unk<boost::shared_ptr<Event::Section> >::__shrink_loop_unk(*this, newSize);
 }
-// inferred: the elements are destroyed one inline level below (register order of the destroy loop)
+// codegen: the elements are destroyed one inline level below (register order of the destroy loop)
 template <>
 inline void __vec_storage_unk<boost::shared_ptr<Event::Channel> >::__shrink_unk(unsigned int newSize) {
     __vec_sp_unk<boost::shared_ptr<Event::Channel> >::__shrink_loop_unk(*this, newSize);
@@ -87,7 +87,7 @@ const char* Cut::fn_8053C124(int skip) {
     }
 }
 
-// inferred: the reader of the cut attributes was stripped by the linker; only the basic_string
+// codegen: the reader of the cut attributes was stripped by the linker; only the basic_string
 // errors of its string copy are left in @stringBase0. Reconstructed minimally so that the pool
 // keeps its layout.
 void Cut::fn_Stripped_unk(std::string& path) {

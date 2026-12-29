@@ -63,7 +63,7 @@ static atn::Vector3 sShotOffset_unk(3.882f, 98.679f, 10.846f);
 // inferred: route points of state 15 (lbl_80746DB0)
 static const int sRoutePoints_unk[8] = {0x259, 0x25A, 0x25B, 0x25C, 0x25D, 0x25E, 0x25F, 0x260};
 
-// inferred: GameScene::FindPlace_unk with the array read inside the loop (register order of the
+// codegen: GameScene::FindPlace_unk with the array read inside the loop (register order of the
 // original)
 static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
     for (unsigned int i = 0; i < table->m78.size(); i++) {

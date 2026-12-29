@@ -49,8 +49,6 @@ extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" double sqrt(double x);
 extern "C" double sin(double x);
-// inferred: empty release assert (some functions of the original are not auto-inlined)
-#define ASSERT_UNK(x) ((void)0)
 
 extern "C" int rand();
 
@@ -77,7 +75,7 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 extern "C" SkillEffectManager* lbl_8087F9E8;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-// inferred: weak copies of other files, called out of line
+// codegen: weak copies of other files, called out of line
 extern "C" bool fn_800E0AB0(const IntVector_unk* v);
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v);
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
@@ -368,7 +366,7 @@ inline int Em203GreaterDaemonRed::SelectHover_unk() {
         return 0;
     }
     fn_8029C564(1);
-    // inferred: local that nobody reads (numbers of the array and the offset, r28/r29)
+    // codegen: local that nobody reads (numbers of the array and the offset, r28/r29)
     gs::WarpPoint*& point = m1564[far];
     GameScene* table = TableOfH_unk(lbl_8087F430);
     int index = ((GameScene*)table)->fn_803C1560(&AtR_unk(m1564.begin(), far)->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
@@ -404,7 +402,7 @@ inline int Em203GreaterDaemonRed::Chant_unk() {
     return 0;
 }
 
-// inferred: state 12, on the ground: takes off when it is over (name invented; one inline level more than
+// codegen: state 12, on the ground: takes off when it is over (name invented; one inline level more than
 // fn_80296268, as the stack of the original shows)
 static inline void Land_unk(Em203GreaterDaemonRed* e) {
     if ((e->mStatus.m0C & 4) != 4 && e->m14C8 == 0) {
@@ -583,14 +581,9 @@ void Em203GreaterDaemonRed::vf14() {
     fn_80149A30();
 }
 
-// inferred: turns towards the target (yaw limited to 3 degrees a frame)
-void Em203GreaterDaemonRed::fn_802953C8() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
+// codegen: turns towards the target (yaw limited to 3 degrees a frame)
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Em203GreaterDaemonRed::fn_802953C8() {
     atn::Vector3 d(m14B0->mPos.x - mPos.x, 0.0f, m14B0->mPos.z - mPos.z);
     if (d.IsZero_unk()) {
         mRot = lbl_807C7030;
@@ -743,7 +736,7 @@ atn::Vector3 Em203GreaterDaemonRed::vf64(int center) {
     return result;
 }
 
-// inferred: function removed by the linker (no reference in the DOL): its constants 4.0f and 2.0f
+// codegen: function removed by the linker (no reference in the DOL): its constants 4.0f and 2.0f
 // stay in .sdata2 between those of vf64 and fn_80296268. Name and body invented.
 float Em203GreaterDaemonRed::Stripped1_unk() {
     float a = 4.0f;
@@ -1098,7 +1091,7 @@ void Em203GreaterDaemonRed::fn_8029795C() {
                 fn_8016E970(6);
                 m560 = 4;
                 m14B4 = 2;
-                // inferred: assigned again after the clear(); the original gives the 0 r3 and the size r0 (0x80297B24) with
+                // codegen: assigned again after the clear(); the original gives the 0 r3 and the size r0 (0x80297B24) with
                 // the store of m14B8 behind the one of the size
                 m14B8 = 0;
                 ClearBolts_unk(m15D4);
@@ -1360,7 +1353,7 @@ void Em203GreaterDaemonRed::fn_802995D4() {
     }
 }
 
-// inferred: quotient through an inline with the operands as parameters (registers of the frame and of the
+// codegen: quotient through an inline with the operands as parameters (registers of the frame and of the
 // constant in the movement tests; name invented)
 static inline float Div2_unk(float a, float b) {
     float q = a / b;
@@ -1537,14 +1530,9 @@ void Em203GreaterDaemonRed::vf6C(int kind, CharaTask* other) {
     }
 }
 
-// inferred: starts the hovering to the route point m1540 (kind 0: state 6, 1: state 7)
-void Em203GreaterDaemonRed::fn_8029A674(int kind) {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
+// codegen: starts the hovering to the route point m1540 (kind 0: state 6, 1: state 7)
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Em203GreaterDaemonRed::fn_8029A674(int kind) {
     if (kind == 0) {
         m58C = 6;
         m14C0 = 0;
@@ -1560,14 +1548,9 @@ void Em203GreaterDaemonRed::fn_8029A674(int kind) {
 }
 
 
-// inferred: starts state 11 (dives on the target)
-void Em203GreaterDaemonRed::fn_8029A788() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
+// codegen: starts state 11 (dives on the target)
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Em203GreaterDaemonRed::fn_8029A788() {
     m58C = 11;
     ResetState_unk();
     m15FC = 0;
@@ -1643,14 +1626,9 @@ void Em203GreaterDaemonRed::fn_8029B24C() {
     }
 }
 
-// inferred: starts state 2 (dead: falls to the ground under the daemon)
-void Em203GreaterDaemonRed::fn_8029B59C() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
+// codegen: starts state 2 (dead: falls to the ground under the daemon)
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Em203GreaterDaemonRed::fn_8029B59C() {
     m58C = 2;
     ResetState_unk();
     fn_8016E970(3);
@@ -1796,7 +1774,7 @@ void Em203GreaterDaemonRed::fn_8029BE7C() {
     }
 }
 
-// inferred: route table of the game task through a getter that takes the task (registers of the original; as
+// codegen: route table of the game task through a getter that takes the task (registers of the original; as
 // in game/Em101ElderZesya.cpp; name invented)
 static inline GameScene* TableOf_unk(GameTask* task) {
     return task->m10D8;
@@ -1804,12 +1782,6 @@ static inline GameScene* TableOf_unk(GameTask* task) {
 
 // inferred: the route point nearest to the daemon among the high hover points (m153C)
 int Em203GreaterDaemonRed::fn_8029C564(int arg) {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
     if (m1564.size() == 0) {
         return 0;
     }
@@ -1844,7 +1816,7 @@ int Em203GreaterDaemonRed::vfE4() {
     return 0;
 }
 
-// inferred: function removed by the linker (no reference in the DOL): its constant 100.0f stays in
+// codegen: function removed by the linker (no reference in the DOL): its constant 100.0f stays in
 // .sdata2 between those of vfE4 and vfE0. Name and body invented.
 float Em203GreaterDaemonRed::Stripped2_unk() {
     return 100.0f * mMotion.mTracks[0].m08;
@@ -1871,7 +1843,7 @@ atn::Vector3 Em203GreaterDaemonRed::vfD8(CharaTask* target) {
     return pos;
 }
 
-// inferred: dead function (the linker removed it) with the strings of the debug menu, the last ones of the pool
+// codegen: dead function (the linker removed it) with the strings of the debug menu, the last ones of the pool
 void Em203GreaterDaemonRedMenu_unk(atn::MindowsFolder* parent, int* values) {
     atn::MindowsFolder* group = parent->fn_8008937C("em203_GreaterDaemon");
     group->fn_80087994("DebugDisp", &values[0], 0, 0);
@@ -1884,5 +1856,5 @@ void Em203GreaterDaemonRedMenu_unk(atn::MindowsFolder* parent, int* values) {
     group->fn_800874C8("PlayerHateRatioGround", &values[7], 0, 999, 1, 0, 0);
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

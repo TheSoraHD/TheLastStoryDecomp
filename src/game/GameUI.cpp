@@ -358,7 +358,7 @@ GameUI::GameUI(atn::Task* parent)
     fn_803CF74C();
 }
 
-// inferred: a plain function, inlined in fn_803E0D84 and in the last user of the list (the linker drops the copy): the copy
+// codegen: a plain function, inlined in fn_803E0D84 and in the last user of the list (the linker drops the copy): the copy
 // of clear() goes here (0x803CF78C); name invented
 void ClearListEntries_unk(std::vector<GameUIListEntry_unk>& list) {
     list.clear();
@@ -484,7 +484,7 @@ void GameUI::fn_803CFC78() {
 
 // inferred: creates the parts of the HUD (d2anime tasks and instances; called by game/GameTask, released by
 // fn_803D11B4)
-// inferred: the paths used in every pass of a loop stay in registers as arguments of this inline (the original
+// codegen: the paths used in every pass of a loop stay in registers as arguments of this inline (the original
 // gives them the higher registers); name invented
 template <class T>
 static inline T* CreateInst_unk(atn::Task* parent, const char* path) {
@@ -1160,7 +1160,7 @@ inline atn::D2A_TaskInstanceBase<64, 8>* AsWindow_unk(atn::Task* task) {
     return static_cast<atn::D2A_TaskInstanceBase<64, 8>*>(task);
 }
 
-// inferred: stops the gauges mA90/mAB8/mAE0 (inlined in fn_803D2194 and fn_803D83A8: as a separate inline
+// codegen: stops the gauges mA90/mAB8/mAE0 (inlined in fn_803D2194 and fn_803D83A8: as a separate inline
 // level the unrolled loop gets the counter and pointer registers of the original; name invented)
 inline void GameUIFreezeGauges_unk(GameUI* ui) {
     ui->mA8C = 0;
@@ -1356,7 +1356,7 @@ inline void atn::D2A_Task::SetLayoutText_unk(const char* name, const wchar_t* te
 // in danger (atn::RenderConfig::SetDamage_unk, weak copies in game/GameTask.cpp)
 extern "C" atn::RenderConfig* fn_802F0990();                // inferred: returns lbl_8087EFA8
 
-// inferred: weak getters of the field and its camera that this unit emits (0x803D6E24, 0x803D6EEC, 0x803D6F70,
+// codegen: weak getters of the field and its camera that this unit emits (0x803D6E24, 0x803D6EEC, 0x803D6F70,
 // 0x803D7044, 0x803D7058)
 inline int GameTask::GetState_unk() const {
     return m54E4;
@@ -1461,7 +1461,7 @@ inline GameUITarget_unk MakeTarget_unk(atn::Vector3 pos, C* chara) {
     return GameUITarget_unk(pos, chara);
 }
 
-// inferred: dead function (the linker drops it): the string of vector<GameUIListEntry_unk>::__allocate (0x8078C5FC) is between
+// codegen: dead function (the linker drops it): the string of vector<GameUIListEntry_unk>::__allocate (0x8078C5FC) is between
 // the ones of std::wstring and std::vector<std::wstring> (they go in the reverse order of the instantiation)
 struct ListAlloc_unk : public std::vector<GameUIListEntry_unk> {
     static GameUIListEntry_unk* New_unk(unsigned int n) { return __allocate(n); }
@@ -1470,7 +1470,7 @@ void* GameUI_NewList_unk(unsigned int n) {
     return ListAlloc_unk::New_unk(n);
 }
 
-// inferred: m814 is really four arrays of two - written from the asm; the original is over the inlining budget and calls every inline
+// codegen: m814 is really four arrays of two - written from the asm; the original is over the inlining budget and calls every inline
 // member out of line (the weak copies 0x803D2134-0x803D218C, 0x803D2A54/0x803D2A60 and
 // 0x803D6DE4-0x803D7840 come from here)
 void GameUI::fn_803D2A6C() {
@@ -1620,7 +1620,7 @@ void GameUI::fn_803D2A6C() {
         if (fn_80121F00()->GetState_unk() == 8 && (fn_8000DB1C() == 0 || fn_8000DB1C()->fn_80481654() == 0)) {
             eventShown = true;
         }
-        // inferred: declared before their use (the order gives f26 and f28 of the original at 0x803D5B58-0x803D5F40)
+        // codegen: declared before their use (the order gives f26 and f28 of the original at 0x803D5B58-0x803D5F40)
         float limit;
         float enemyDist;
         float playerDist;
@@ -2055,7 +2055,7 @@ void GameUI::fn_803D2A6C() {
                     CharaStatus* st = c->GetStatus_unk();
                     float hp = st->m04;
                     float rate = hp / (float)st->mParamB.m84;
-                    // inferred: never read (the original loads m88 and compares it with 0 without a branch, 0x803D46A8)
+                    // codegen: never read (the original loads m88 and compares it with 0 without a branch, 0x803D46A8)
                     float mpRate = st->mParamB.m88 > 0 ? st->m08 / (float)st->mParamB.m88 : 0.0f;
                     if (c->GetFlag22_unk()) {
                         bool show = true;
@@ -2771,7 +2771,7 @@ static inline void LineRotate_unk(atn::Matrix3x4& self, const atn::Vector3& rot)
     PSMTXConcat(self.m, p->m, t.m);
     self = t;
 }
-// inferred: test of CharaStatus::m434 in fn_803D83A8; a plain function, inlined there (the linker drops the copy): its
+// codegen: test of CharaStatus::m434 in fn_803D83A8; a plain function, inlined there (the linker drops the copy): its
 // 180.0f is in the pool before the 1.5f of fn_803D7850; name invented
 float GetLimit_unk() {
     return 180.0f;
@@ -2873,7 +2873,7 @@ inline bool IsFieldPlaying_unk() {
     }
     return r;
 }
-// inferred: text of a message, checked and then read again (names invented)
+// codegen: text of a message, checked and then read again (names invented)
 static inline const wchar_t* TextPtr_unk(TextTable_unk* table, int id) {
     return table->mStrings[id].mPtr;
 }
@@ -2959,8 +2959,8 @@ static inline float CounterRate_unk(const GameUIElem10_unk& e) {
     return rate;
 }
 // inferred: old and new values of the stats of a character that levelled up (names invented)
-// inferred: the task and the character are read again for every number, so both are received by reference
-// inferred: static (its strings are in the pool of the file, @stringBase0, as in the original)
+// codegen: the task and the character are read again for every number, so both are received by reference
+// codegen: static (its strings are in the pool of the file, @stringBase0, as in the original)
 static inline void SetLevelUp_unk(atn::D2A_Task* const& task, CharaTask* const& c, Inventory::ExpEntry_unk* e) {
     task->SetNumber_unk("oldLevel", c->mStatus.mParamB.m78 - (int)e->mResult.m08, 0);
     task->SetNumber_unk("nextLevel", c->mStatus.mParamB.m78, 0);
@@ -3662,7 +3662,7 @@ static inline CharaTask* CursorChara_unk() {
     BattleTask* battle = Battle_unk();
     return (CharaTask*)battle->m3E2E0;
 }
-// inferred: the atn::ColliBase hit by the cursor ray (flags at 0x08, owner at 0x0C), returned in a handle of one
+// codegen: the atn::ColliBase hit by the cursor ray (flags at 0x08, owner at 0x0C), returned in a handle of one
 // field: in fn_803DBD44 the original loads it (lwz of m3E2E8) before the object mF94[m1014[i]] of the virtual call;
 // returned as a plain pointer MWCC loads the object first
 struct CursorTarget_unk {
@@ -3886,7 +3886,7 @@ static inline bool TacBusy_unk(const TacView* t) {
 
 // inferred: ring drawn under a character (textures mE34 and mE64); it spins while the tactical view points
 // at the character, and `fade` goes up or down by one each frame (0..8) and widens it
-// inferred: the state of the view is tested through two const inlines (busy, then idle): one load and two
+// codegen: the state of the view is tested through two const inlines (busy, then idle): one load and two
 // compares, as in the original (written directly MWCC folds them; with one inline it reloads)
 void GameUI::fn_803DCA84(CharaTask* chara, float* fade) {
     atn::Vector3 pos = ((atn::Matrix3x4*)chara->mMotion.mMtx.m)->GetTrans_unk();
@@ -4265,7 +4265,7 @@ static GameUIButtonHelp_unk sButtonHelp2_unk[23] = {
     {0, 6, 0xBA, atn::Vector4_unk(0.0f, 0.0f, 0.0f, 0.0f)},
 };
 
-// inferred: the hit of the bullet is read in place (not through SkillEffect::GetHit_unk: one inline level
+// codegen: the hit of the bullet is read in place (not through SkillEffect::GetHit_unk: one inline level
 // less gives the hit the lowest saved register, as in the original)
 void GameUI::fn_803DE648() {
     if (mDC8 == 0) {
@@ -4503,7 +4503,7 @@ const wchar_t* GameUI::fn_803DF2DC(SkillEffect* bullet) {
     return lbl_8087F1E4->Get_unk(0x267);
 }
 
-// inferred: the original calls it with bl from fn_803D164C (MWCC would inline it there)
+// codegen: the original calls it with bl from fn_803D164C (MWCC would inline it there)
 __declspec(noinline) void GameUI::fn_803DF5B4() {
     m2F0.mSize = 0;
     for (int i = 0; i < 6; i++) {
@@ -4589,7 +4589,7 @@ inline T* GameUIMinElement_unk(T* first, T* last, Compare& comp) {
     return result;
 }
 
-// inferred: the min_element above reads *result into a local (the original keeps *it in r28, *result in r29)
+// codegen: the min_element above reads *result into a local (the original keeps *it in r28, *result in r29)
 // inferred: MSL __sort of the HUD windows (quicksort with a selection sort below 21 elements; the pivots
 // move with a counter of each instantiation, lbl_8087DEF0 and lbl_8087DEF4); as game/GameTask.cpp
 template <class T, class Compare>
@@ -4703,7 +4703,7 @@ inline GameUIElem60_unk* GameUIFindWindow_unk(GameUIElem60_unk* windows, CharaTa
 
 // inferred: gives a HUD window (mB0) to each friend (up to 6) and, in multiplayer, to each player of the same
 // side, frees the windows of the characters that left and sorts the active windows (m2F0)
-// inferred: typed reference to the session (the loop over its players reloads it, and its count through the
+// codegen: typed reference to the session (the loop over its players reloads it, and its count through the
 // size of MP::Manager2::mPlayers)
 static inline MP::Manager2*& SessionRef_unk() { return *(MP::Manager2**)&lbl_8087F610; }
 
@@ -4778,7 +4778,7 @@ inline float GetMpRate_unk(CharaTask* c) {
     return c->mStatus.mParamB.m88 > 0 ? c->mStatus.m08 / (float)c->mStatus.mParamB.m88 : 0.0f;
 }
 
-// inferred: tests of the party windows (names invented): the two levels of each one, the tested values passed by
+// codegen: tests of the party windows (names invented): the two levels of each one, the tested values passed by
 // value and the count of IsLed_unk give the registers of the original (each flag before the word it tests)
 static inline bool IsNoMp_unk(MP::Manager2* mp) {
     return mp == 0;
@@ -4847,7 +4847,7 @@ static inline int Lives_unk(CharaTask* c) {
 static inline bool IsPositive_unk(float x) {
     return x > 0.0f;
 }
-// inferred: party window `index` of a character (-1: the leader): name, level, hit points (the shown value
+// codegen: party window `index` of a character (-1: the leader): name, level, hit points (the shown value
 // follows the real one over 20 frames), experience, magic points, the time bar, the face of its job and the
 // level-up and lives marks; static: the original takes the character in r3 (no this)
 // The rate of the chant is computed and left unused, as in the original (its fcmpo is followed by no use of
@@ -5421,7 +5421,7 @@ struct GameUINamed_unk {
     const wchar_t* mName;
 };
 
-// inferred: helpers of the button prompt (names invented): the layout of a task is read through an accessor (its
+// codegen: helpers of the button prompt (names invented): the layout of a task is read through an accessor (its
 // address is taken before the hash of the name), the text of the table is checked and read again through one
 static inline void SetPromptValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
@@ -6190,7 +6190,7 @@ static inline int GameUIItemValue_unk(const ItemParamEntry_unk* item) {
     return item->mB8;
 }
 
-// inferred: the value of the item is read through a const inline (registers of the original)
+// codegen: the value of the item is read through a const inline (registers of the original)
 void GameUI::fn_803E5E64(int itemId, int count, int rare) {
     ItemParamEntry_unk* item = itemId > 0 ? fn_80211480(itemId) : 0;
     if (item != 0 && count != 0) {
@@ -6411,13 +6411,13 @@ void GameUI::fn_803E6850(CharaTask* chara, int count, int max, int arg) {
     }
 }
 
-// inferred: number of skill icons (read through a const inline: the original reloads it for the slot)
+// codegen: number of skill icons (read through a const inline: the original reloads it for the slot)
 static inline unsigned int GameUIIconCount_unk(const GameUI::W2568_unk* a) {
     return a->m00;
 }
 
 // inferred: adds the icon of a skill that hit (SkillEffectManager)
-// inferred: the locals are declared first (icon, count, flag) and assigned later: that order gives the
+// codegen: the locals are declared first (icon, count, flag) and assigned later: that order gives the
 // registers of the original; the reload of the count for the slot comes from GameUIIconCount_unk
 void GameUI::fn_803E6890(CharaTask* chara, HitInfo_unk* hit) {
     int icon;
@@ -6525,7 +6525,7 @@ static inline unsigned int GameUIEntryCount_unk(const FixedArray_unk<GameUIEntry
     return a->mSize;
 }
 
-// inferred: the slot is indexed with the count read through a const inline (the original reloads it there
+// codegen: the slot is indexed with the count read through a const inline (the original reloads it there
 // and keeps the loop count for the capacity test)
 void GameUI::fn_803E6BF0(unsigned int id, int value) {
     for (unsigned int i = 0; i < m3F0.mSize; i++) {

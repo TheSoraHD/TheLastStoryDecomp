@@ -70,12 +70,13 @@ inline D2APoint_unk GetPanePos_unk(D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 
-// inferred: first functions of the file (0x8046CBB0, 0x8046CBBC); the constructor and the destructor call
+// codegen: first functions of the file (0x8046CBB0, 0x8046CBBC); the constructor and the destructor call
 // them with bl, so they are noinline here (MWCC would inline them with -ipa file)
 __declspec(noinline) void Loader::fn_8046CBB0() {
     m4044 = 0;
 }
 
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) void Loader::fn_8046CBBC() {}
 
 // inferred: the file exists on disc
@@ -306,7 +307,7 @@ static inline bool IterNe_unk(A a, B b) {
     return a.mNode != b.mNode;
 }
 
-// inferred: hash of a path as an enum: the original keeps the hash of the visited element in a variable of its own
+// codegen: hash of a path as an enum: the original keeps the hash of the visited element in a variable of its own
 // (r4, 0x8046DFB0) and gives the end of the search the first register (r0, 0x8046DF94); an unsigned int is folded away
 enum PathHash_unk { kPathHashNone_unk = 0, kPathHashMax_unk = 0x7fffffff };
 static inline bool IsHash_unk(std::list<LoadCore*>::const_iterator it, unsigned int hash) {
@@ -321,7 +322,7 @@ static inline std::list<LoadCore*>::const_iterator FindHash_unk(const std::list<
     }
     return it;
 }
-// inferred: std::list::erase reading the next node again for the link: the next node goes in r26 (0x8046DE44, 0x8046DEAC),
+// codegen: std::list::erase reading the next node again for the link: the next node goes in r26 (0x8046DE44, 0x8046DEAC),
 // after the locals of the second loop; with the erase of std/list.h it goes in r30
 static inline std::list<LoadCore*>::iterator EraseCore_unk(std::list<LoadCore*>& list, std::list<LoadCore*>::iterator pos) {
     std::__list_node_base_unk* node = pos.mNode;
@@ -741,7 +742,7 @@ void Loader::fn_8046F2C4() {
     fn_8046EF08(this, "preload/title08.pk", "preload/title08.pkh", 1);
 }
 
-// inferred: writes the list of loaded resources to a text file. Function without calls, dropped by the linker: the
+// codegen: writes the list of loaded resources to a text file. Function without calls, dropped by the linker: the
 // string pool of the original keeps "wt" and the format after "preload/title08.pk" (0x80755AF7), and no function of
 // the .dol uses them (approved 2026-12-22 for the strings of dropped functions)
 void DumpCores_unk(Loader* loader, const char* path) {

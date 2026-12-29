@@ -117,7 +117,7 @@ Em306GurgBeast::Em306GurgBeast(atn::Task* parent, EnemyInfo_unk* info)
     char path[0x100];
     char name[0x100];
     if (fn_805A3D68(name, info->m2C)) {
-        // inferred: the pool keeps a second terminator after this string and the next one
+        // codegen: the pool keeps a second terminator after this string and the next one
         sprintf(path, "/database/chara/special/%s\0", name);
     } else {
         sprintf(path, "/database/chara/special/db_em306_00_00.csv\0");
@@ -199,7 +199,7 @@ static inline atn::Vector3 NodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-// inferred: collision capsule from the feet to the node "tail" (name invented; stack order of vf10)
+// codegen: collision capsule from the feet to the node "tail" (name invented; stack order of vf10)
 static inline void UpdateColli_unk(Em306GurgBeast* self) {
     self->m620 = self->m5B0;
     self->m614 = self->mPos + self->m5A4;
@@ -429,7 +429,7 @@ enum {
     kGurgState11_unk = 11,
 };
 
-// inferred: nearest of the points m14F4 (name invented; register order of vf104)
+// codegen: nearest of the points m14F4 (name invented; register order of vf104)
 static inline void FindHome_unk(Em306GurgBeast* self) {
     float best = 1e16f;
     for (unsigned int i = 0; i < self->m14F4.size(); i++) {
@@ -641,7 +641,7 @@ void Em306GurgBeast::vf104() {
     }
 }
 
-// inferred: movement of the states (6/7 wait, 8/9 turn to the goal, 10/11 charge while firing the skill
+// codegen: movement of the states (6/7 wait, 8/9 turn to the goal, 10/11 charge while firing the skill
 // m14EC, 12 jump, 13 skid, 14 end); every inline is called out of line here (inline budget)
 void Em306GurgBeast::vf108() {
     float speed = 0.0f;
@@ -782,7 +782,7 @@ void Em306GurgBeast::vf108() {
     fn_8013CB68(rot, 0, speed, m568 * rate);
 }
 
-// inferred: sum through an inline with the operands as parameters (operand order and registers of the turn
+// codegen: sum through an inline with the operands as parameters (operand order and registers of the turn
 // step of fn_802F09D4; name invented)
 static inline float Sum2_unk(float a, float b) {
     float s = a + b;

@@ -28,7 +28,7 @@ static inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {
     return r;
 }
 
-// inferred: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
+// codegen: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
 inline atn::Vector3 atn::Vector3::operator-() const {
     return atn::Vector3(-x, -y, -z);
 }
@@ -44,7 +44,7 @@ static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
 
 namespace chr {
 
-// inferred: function removed by the linker (no reference in the DOL): its constants 150.0f and
+// codegen: function removed by the linker (no reference in the DOL): its constants 150.0f and
 // 450.0f (time of the dizziness, as in the ControlCdnPiyo ctor) stay first in .sdata2. Name and
 // body invented.
 float ControlCdnPiyo::Stripped1_unk(int flag) {

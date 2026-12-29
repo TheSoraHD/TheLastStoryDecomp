@@ -113,8 +113,8 @@ public:
     unsigned short m13260[0x100][0x100]; // 0x13260: unicode -> SJIS ([high byte][low byte])
     LH_Binary mTable;                // 0x33260: "cp932_unicode.tbl"
     float m33268[3][4];              // 0x33268
-    int m33298;                      // 0x33298: inferred: request to reload the fonts of font 1
-    int m3329C;                      // 0x3329C: inferred: reload in progress
+    int m33298;                      // 0x33298: codegen: request to reload the fonts of font 1
+    int m3329C;                      // 0x3329C: codegen: reload in progress
     int m332A0;
     unsigned char m332A4[0x1800];
 };

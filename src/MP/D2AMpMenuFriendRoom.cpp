@@ -66,7 +66,7 @@ D2AMpMenuFriendRoom::~D2AMpMenuFriendRoom() {
     }
 }
 
-// inferred: SetTaskText_unk (layout read inside the inline) for the first text gives its register order
+// codegen: SetTaskText_unk (layout read inside the inline) for the first text gives its register order
 int D2AMpMenuFriendRoom::vf0C() {
     if (fn_800D3FA4() != 0) {
         mA0 = 0;
@@ -96,7 +96,7 @@ static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
     return LayoutOfData_unk(&task->mData);
 }
 
-// inferred: opens the dialog of state 8 with its text (0x100 with m90 of the network manager, 0x101 without); an
+// codegen: opens the dialog of state 8 with its text (0x100 with m90 of the network manager, 0x101 without); an
 // inline gives the registers of the original; name invented
 static inline void ShowLeaveDialog_unk(D2AMpMenuFriendRoom* room) {
     int msg = 0x101;
@@ -306,9 +306,9 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
         fn_804BA350(4);
         lbl_8087F610->fn_804DC450(0);
     }
-    // inferred: same as UpdateScrollBar_unk written out (with a reference to the rect, the stack slots of the original)
+    // codegen: same as UpdateScrollBar_unk written out (with a reference to the rect, the stack slots of the original)
     MpRect_unk rect;
-    const MpRect_unk& pos = GetPaneRect_unk(m4C, "sb_null_0001");
+    MpRect_unk pos = GetPaneRect_unk(m4C, "sb_null_0001");
     rect.x = pos.x;
     rect.y = pos.y;
     rect.w = pos.w;
@@ -373,7 +373,7 @@ void D2AMpMenuFriendRoom::fn_804BB10C() {
 static inline MpFriendList_unk* FriendListOf_unk(atn::net::Manager* m) {
     return &m->mFriendList;
 }
-// inferred: adds a room to the list (one more inline level: order of the two temporaries of the growth)
+// codegen: adds a room to the list (one more inline level: order of the two temporaries of the growth)
 static inline void PushRoom_unk(std::vector<int>& v, int room) {
     v.push_back(room);
 }

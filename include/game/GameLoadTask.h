@@ -11,7 +11,7 @@ class GameLoadBackground;
 // inferred from __vt__12GameLoadTask (0x8078B3A0): debug load menu (slot list, "Debug Data", LAN match)
 class GameLoadTask : public GameSaveLoadCommon {
 public:
-    // inferred: name of the sequence to start after loading, plus a flag (0x44 bytes). It has a constructor,
+    // codegen: name of the sequence to start after loading, plus a flag (0x44 bytes). It has a constructor,
     // so MWCC copies it member by member; the copies made by boost::function are never destroyed.
     struct Option {
         Option(const char* next, int flag) {
@@ -21,7 +21,7 @@ public:
             }
             mFlag = flag;
         }
-        // inferred: user copy constructor (the copies are unrolled into registers, also for arguments)
+        // codegen: user copy constructor (the copies are unrolled into registers, also for arguments)
         Option(const Option& other) { *this = other; }
         char mNext[0x40];
         int mFlag;

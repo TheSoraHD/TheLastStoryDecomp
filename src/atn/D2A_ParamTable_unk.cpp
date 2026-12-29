@@ -128,7 +128,7 @@ extern "C" void fn_801F0670(D2A_StringParamTable_unk* table, int key, std::basic
     }
 }
 
-// inferred: strings are not interpolated: the one of the previous key (inline, name invented; the
+// codegen: strings are not interpolated: the one of the previous key (inline, name invented; the
 // order of its iterator-tag temporaries on the stack is the ascending one of an inlined function)
 inline void fn_SelectValue_unk(std::basic_string<wchar_t>& result, D2A_StringParamTable_unk::Entry* prev,
                                D2A_StringParamTable_unk::Entry* next) {

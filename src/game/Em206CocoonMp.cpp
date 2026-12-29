@@ -225,7 +225,7 @@ int Em206CocoonMp::vf0C() {
     return 0;
 }
 
-// inferred: the "vector length error" of push_back (vf104) is in the string pool right after the keys of vf0C
+// codegen: the "vector length error" of push_back (vf104) is in the string pool right after the keys of vf0C
 template void std::vector<EnemyTask*>::push_back(EnemyTask* const& x);
 
 void Em206CocoonMp::vf10() {
@@ -384,7 +384,7 @@ void Em206CocoonMp::vf100(int state) {
     }
 }
 
-// inferred: helpers of the target lists, weak copies of game/Em203GreaterDaemonRedMp.cpp (called out of line
+// codegen: helpers of the target lists, weak copies of game/Em203GreaterDaemonRedMp.cpp (called out of line
 // here: the function is over the inline budget)
 extern "C" CharaManager<PlayerTask>* fn_8000D9E8();
 extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr);   // inferred: first player
@@ -395,7 +395,7 @@ extern "C" EnemyTask* fn_801A03EC(EnemyTask* enemy);                // inferred:
 // its destructor the one named __dt__18NecroPlaceList_unkFv in symbols.txt (names of the relocations differ)
 extern "C" unsigned int fn_800E0AA8(const std::vector<EnemyTask*>* list); // inferred: size
 BattleTask* fn_8013A194(); // inferred: battle task (lbl_8087F048)
-// inferred: asserts of the debug build, empty in release: with them vf104 goes over the inline budget as the
+// codegen: asserts of the debug build, empty in release: with them vf104 goes over the inline budget as the
 // original (docs/inlining.md R3)
 #define COCOON_ASSERT_UNK(x) ((void)0)
 #define COCOON_ASSERT10_UNK(x)                                                                                 \
@@ -670,7 +670,7 @@ void Em206CocoonMp::vf24() {
     }
 }
 
-// inferred: sets the segment and radius of a capsule (as in Em204BigMulue: the copies of the loop take the
+// codegen: sets the segment and radius of a capsule (as in Em204BigMulue: the copies of the loop take the
 // registers of the original only through it; name invented)
 static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
     c.m3C = a;
@@ -1293,7 +1293,7 @@ void Em206CocoonMp::fn_802BF5C0() {
     if (vel.y < -6.0f) {
         vel.y = -6.0f;
     }
-    // inferred: copy that nobody reads (as the one of fn_802BC4EC, which does): the original writes it at 0xD8 of the
+    // codegen: copy that nobody reads (as the one of fn_802BC4EC, which does): the original writes it at 0xD8 of the
     // stack before fn_80176548 (0x802BFB3C, 0x802BFB44, 0x802BFB50)
     atn::Vector3 oldPos = pos;
     atn::ColliResult_unk result;

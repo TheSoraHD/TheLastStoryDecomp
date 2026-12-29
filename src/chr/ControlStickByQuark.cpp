@@ -64,7 +64,7 @@ extern "C" int fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTas
                            unsigned int flags, const DamageParam_unk* param, const atn::Vector3* pos,
                            const atn::Vector3* rot);
 extern "C" int swprintf(wchar_t* buf, unsigned long size, const wchar_t* format, ...);
-// inferred: start yaw of the climb (a zero float in .sdata in the original, only read here); MWCC only keeps
+// codegen: start yaw of the climb (a zero float in .sdata in the original, only read here); MWCC only keeps
 // it in .sdata with explicit_zero_data (approved exception, only around the zero definition; without it the
 // variable goes to .sbss)
 #pragma push
@@ -107,7 +107,7 @@ struct Slow_unk {
 };
 struct GameState_unk {
     unsigned char m000[0x240];
-    // inferred: turns the slow motion on: flag and first parameter of `s` (the only caller passes the current
+    // codegen: turns the slow motion on: flag and first parameter of `s` (the only caller passes the current
     // value back, so MWCC drops that store; 0x80193DB0; name
     // invented)
     void Start_unk(const Slow_unk& s) { mSlow.mOn = s.mOn; mSlow.mParam.m00 = s.mParam.m00; }
@@ -196,7 +196,7 @@ static inline void TranslateXYZ_unk(atn::Matrix3x4& m, float x, float y, float z
 }
 
 // inferred: frame of track 0 (name invented)
-// inferred: the controlled character read again at each use (name invented)
+// codegen: the controlled character read again at each use (name invented)
 static inline CharaTask* Owner_unk(const ControlBase* self) {
     return self->mChara;
 }
@@ -458,14 +458,14 @@ int ControlThrust::vf0C() {
     return frame >= m->fn_80097D7C(0);
 }
 
-// inferred: point of the thrust above the crab (name invented; the offset stays out of the stack)
+// codegen: point of the thrust above the crab (name invented; the offset stays out of the stack)
 static inline atn::Vector3 CrabTarget_unk(const Chara_unk* crab) {
     atn::Vector3 t(0.0f, -20.451f, 0.0f);
     t += crab->mPos;
     return t;
 }
 
-// inferred: helpers of the constructor (names invented): the difference is copied before it is scaled and the rate of
+// codegen: helpers of the constructor (names invented): the difference is copied before it is scaled and the rate of
 // the first product is a value of an inline (registers of the original)
 static inline atn::Vector3 CrabCopy_unk(const atn::Vector3& v) {
     return v;
@@ -499,7 +499,7 @@ ControlThrustForCrab::ControlThrustForCrab(Chara_unk* chara, Chara_unk* crab) : 
     }
 }
 
-// inferred: bullet of the thrust at the crab; through an inline the bullet manager gets r31 as in the
+// codegen: bullet of the thrust at the crab; through an inline the bullet manager gets r31 as in the
 // original
 static inline void CrabShoot_unk(ControlBase* self) {
     CharaTask* c = self->mChara;
@@ -626,7 +626,7 @@ ControlThrustForQuarkStand::ControlThrustForQuarkStand(Chara_unk* chara, Chara_u
     mFront = Front_unk(mChara);
 }
 
-// inferred: bullet of a thrust with the hit data `hit` from the node `node` (the position goes to the caller's
+// codegen: bullet of a thrust with the hit data `hit` from the node `node` (the position goes to the caller's
 // `pos`, the manager and the rotation are read inside: stack slot and saved registers of the original)
 static inline void StandShoot_unk(ControlBase* self, atn::Vector3& pos, const atn::Matrix3x4* node,
                                   HitInfo_unk* hit) {
@@ -1795,7 +1795,7 @@ int ControlAbsorbedHP::vf0C() {
 
 inline ControlAbsorbedHPReleased::ControlAbsorbedHPReleased(Chara_unk* chara) : ControlBase(chara) {
     chara->SetControlId_unk(0x83);
-    // inferred: through the accessor (as the ctors of chr/ControlJumpAt.h); &mChara->mMotion puts the boost
+    // codegen: through the accessor (as the ctors of chr/ControlJumpAt.h); &mChara->mMotion puts the boost
     // node of vf10 in another register
     Motion_unk* m = mChara->GetModel_unk();
     m->m34C = 1;
@@ -2058,7 +2058,7 @@ ControlReflectLaser::~ControlReflectLaser() {
     }
 }
 
-// inferred: helpers called by ControlReflectLaser::vf0C (over the inlining budget, so all of them are
+// codegen: helpers called by ControlReflectLaser::vf0C (over the inlining budget, so all of them are
 // weak copies; the ones first emitted here are at 0x801A03E0-0x801A0408). Names invented.
 extern "C" atn::Vector3 lbl_807C7030;   // inferred: zero vector
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
@@ -2085,7 +2085,7 @@ extern "C" inline float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b
 extern "C" inline EnemyTask* fn_801A03EC(EnemyTask* chara) {
     return chara->mNext;
 }
-// inferred: asserts of the debug build, empty in release: they only count for the inline budget (with them
+// codegen: asserts of the debug build, empty in release: they only count for the inline budget (with them
 // ControlReflectLaser::vf0C goes over it and calls every inline out of line, as the original)
 #define LASER_ASSERT_UNK(x) ((void)0)
 // inferred: the object hit by a ray (atn::ColliResult_unk::m38): bit 1 of its flags = a character
@@ -2094,32 +2094,7 @@ extern "C" inline int fn_801A03F4(atn::ColliBase* obj) {
     LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
     LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
     LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
-    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
+    LASER_ASSERT_UNK(obj != 0); LASER_ASSERT_UNK(obj != 0);
     return (obj->mFlags >> 1) & 1;
 }
 // inferred: the character owning the shape
@@ -2170,7 +2145,7 @@ int ControlReflectLaser::vf0C() {
     if (mDone) {
         return 1;
     }
-    // inferred: local that nobody reads: its constant (0x8088210C) goes before those of the rest of the function
+    // codegen: local that nobody reads: its constant (0x8088210C) goes before those of the rest of the function
     // (4.0f, 0.02f and -0.05f, 0x80882110-0x80882118), but the code loads it after them (0x8019FFC4)
     float height = 13.0f;
     (void)height;

@@ -130,7 +130,7 @@ extern "C" std::string fn_8006AC08(const std::string& path) {
     return std::string("");
 }
 
-// inferred: instantiated here too (its weak copy is the one of atn/FileUtil_unk.cpp, 0x80069BF4): its
+// codegen: instantiated here too (its weak copy is the one of atn/FileUtil_unk.cpp, 0x80069BF4): its
 // "basic_string: out_of_range" follows the strings of fn_8006AC08 in the pool
 template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;
 
@@ -147,7 +147,7 @@ extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext) {
     return path;
 }
 
-// inferred: the original emits this weak copy right after fn_8006AD24 (0x8006AF38); its strings follow
+// codegen: the original emits this weak copy right after fn_8006AD24 (0x8006AF38); its strings follow
 // those of that function in the pool
 
 // inferred: a + b (std::string operator+(const std::string&, const std::string&))
@@ -425,7 +425,7 @@ struct FileListDir_unk {
 // inferred: adds the files of `dir` whose name ends with `ext` ("*" or null: all) and its directories (type 1;
 // files are type 2); flags: 1 recurses into the directories, 0x10000 adds "dir/name" instead of the name. The
 // files of the mounted archives are added by the loader. Returns the number of names added.
-// inferred: `name` declared before the loop (the directory pointer shares its register, r17, as in the original)
+// codegen: `name` declared before the loop (the directory pointer shares its register, r17, as in the original)
 int FileList::fn_8006C3F0(const char* dir, const char* ext, int flags) {
     int full;
     int recurse;

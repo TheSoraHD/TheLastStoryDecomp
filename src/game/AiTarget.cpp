@@ -739,7 +739,6 @@ inline CharaC58_unk* GetAi_unk(CharaTask* chara) {
     return &chara->mC58;
 }
 
-// logica revisada 2026-12-23
 int AIManager::fn_80017128(CharaTask* chara) {
     GameScene* scene = TableOf_unk(lbl_8087F430);
     CharaRes_unk* res = chara->m64;
@@ -865,7 +864,6 @@ static inline bool IsTurn_unk(const AIManager* manager, const CharaTask* chara) 
 // inferred: AI step of the NPCs (characters of type 1 with mC50 == 1): runs every fourth frame (by the unique id),
 // with a reduced input block (state, position, the floats of the character data and the kept values) and reads
 // back the state and the kept values. Same script calls as fn_80017128.
-// logica revisada 2026-12-23
 int AIManager::fn_8001794C(CharaTask* chara) {
     if (!IsTurn_unk(this, chara)) {
         chara->mC58.m04++;
@@ -1183,7 +1181,7 @@ extern "C" int fn_80018C80(AIManager* ai, CharaTask* chara, int arg4, int arg5, 
     return ret;
 }
 
-// inferred: the scene through TableOf_unk, the front vector assigned from a temporary and the distance by
+// codegen: the scene through TableOf_unk, the front vector assigned from a temporary and the distance by
 // VecAssign_unk (Val_unk probe and the stack slots of the original)
 // inferred: random move point seen from `pos` facing `dir` (cone of `range` degrees) between the distances
 // min and max, linked to the nearest point (weighted by m1C when arg4 >= 0)
@@ -1268,7 +1266,7 @@ int AIManager::fn_80018D5C(const atn::Vector3* pos, float dir, int group, int ar
     return result;
 }
 
-// inferred: the cone list (found) and its count declared before the near list (stack and registers)
+// codegen: the cone list (found) and its count declared before the near list (stack and registers)
 // inferred: as fn_80018D5C from the move point `point` (the nearest one to `pos` when 0); when no point is
 // in the cone, any linked point closer than `max` (game/CrowdSimulation)
 int AIManager::fn_80019254(int point, const atn::Vector3* pos, int group, int arg3, int arg4, float dir, float range, float min, float max) {

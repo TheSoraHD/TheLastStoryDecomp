@@ -15,7 +15,7 @@ inline void vector<boost::shared_ptr<Event::Action> >::__push_unk(size_type n, c
     }
     __vec_sp_unk<boost::shared_ptr<Event::Action> >::__push_slow_unk(*this, x);
 }
-// inferred: the elements are destroyed one inline level below (register order of the destroy loop)
+// codegen: the elements are destroyed one inline level below (register order of the destroy loop)
 template <>
 inline void __vec_storage_unk<boost::shared_ptr<Event::Action> >::__shrink_unk(unsigned int newSize) {
     __vec_sp_unk<boost::shared_ptr<Event::Action> >::__shrink_loop_unk(*this, newSize);
@@ -31,7 +31,7 @@ Action* Channel::fn_8053A510(int index) {
     return mActions.back().get();
 }
 
-// inferred: the reader of the channel attributes was stripped by the linker; only its literals are
+// codegen: the reader of the channel attributes was stripped by the linker; only its literals are
 // left in @stringBase0 ("." and the basic_string errors of the out-of-line replace). Reconstructed
 // minimally so that the pool keeps its layout.
 void Channel::fn_Stripped_unk(std::string& path) {

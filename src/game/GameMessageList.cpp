@@ -1,5 +1,5 @@
 // game/GameMessageList.cpp (0x803B35FC-0x803B42E8): the message table of a scene and the tags of its texts
-// inferred: its own file: its wide string pool (0x8087DD80, L"") is not the one of game/GameChoiceWindow.cpp
+// codegen: its own file: its wide string pool (0x8087DD80, L"") is not the one of game/GameChoiceWindow.cpp
 // (0x8087DD88), and sAliases_unk goes before the strings of the layouts of that file in .rodata
 #include "game/GameMessageList.h"
 #include "atn/Csv.h"

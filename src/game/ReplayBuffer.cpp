@@ -119,7 +119,7 @@ static inline void HalfPos_unk(atn::Vector3& v, const short* p) {
 // inferred: poses `model` from the recorded data: matrix `mtx`, the `count` motion tracks of `tracks` (frames and
 // weights from `blend` when it is set), the pose of the "reference" node and the upper body turned by `angle`;
 // the callbacks of the model are kept and put back
-extern "C" __declspec(noinline) void fn_8056A9E4(atn::Model* model, const ReplayTrack_unk* tracks, int count,
+extern "C" void fn_8056A9E4(atn::Model* model, const ReplayTrack_unk* tracks, int count,
                                                  const Mtx mtx, ReplayBlend_unk* blend, ReplayChara_unk* entry,
                                                  float angle) {
     atn::ModelNodeCallback_unk nodeCallback = model->mB8;
@@ -289,7 +289,7 @@ void ReplayChara_unk::fn_8056BAA4(atn::Model* model) {
         this->mTracks[i].m15 = ToByte_unk(t.m2C);
     }
 }
-extern "C" __declspec(noinline) void fn_8056D60C(ReplayModel_unk* dst, atn::Model* model);
+extern "C" void fn_8056D60C(ReplayModel_unk* dst, atn::Model* model);
 
 // inferred: matrix of the replay data (half floats) to floats (name invented)
 static inline void UnpackMtx_unk(Mtx dst, const short (*src)[4]) {
@@ -299,7 +299,7 @@ static inline void UnpackMtx_unk(Mtx dst, const short (*src)[4]) {
         dst[r][c] = FromHalf_unk(src[r][c]);
     }
 }
-// inferred: one inline level more (registers of the callers)
+// codegen: one inline level more (registers of the callers)
 static inline void UnpackMtx1_unk(Mtx dst, const short (*src)[4]) {
     UnpackMtx_unk(dst, src);
 }
@@ -575,7 +575,7 @@ void ReplayBuffer::fn_8056D43C(ReplayFrame_unk* frame, const Mtx inv) {
 
 // inferred: packs the motion track 0 of a gimmick model: the loop of ReplayChara_unk::fn_8056BAA4 over one
 // track (the constants 255.0f/0.0f are hoisted out of it into f3-f12, as in the original)
-extern "C" __declspec(noinline) void fn_8056D60C(ReplayModel_unk* dst, atn::Model* model) {
+extern "C" void fn_8056D60C(ReplayModel_unk* dst, atn::Model* model) {
     for (int i = 0; i < 1; i++) {
         atn::Model::Track_unk& t = model->mTracks[i];
         dst->mTrack.mId = t.m00;
@@ -668,7 +668,7 @@ static inline void RestoreModel_unk(atn::Model* model, ReplayModel_unk* entry, M
     fn_8056A9E4(model, &entry->mTrack, 1, world, &out, 0, 0.0f);
 }
 
-// inferred: RestoreChara_unk with the matrix unpacked one inline deeper: the original swaps r5/r7 here (li r5,0 at
+// codegen: RestoreChara_unk with the matrix unpacked one inline deeper: the original swaps r5/r7 here (li r5,0 at
 // 0x8056DBD4) and not in fn_8056BD34 (name invented)
 static inline void RestoreFrameChara_unk(ReplayChara_unk* entry, Mtx leader) {
     atn::Model* model = entry->mChara->GetModel_unk();
@@ -853,7 +853,7 @@ static inline atn::Matrix3x4& RotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& 
     __MtxRotate(m.m, 'x', rot.x);
     return m;
 }
-// inferred: turns `mtx` in its own axes (as atn::Matrix3x4::RotateZYX_unk, with one more inline level; name invented)
+// codegen: turns `mtx` in its own axes (as atn::Matrix3x4::RotateZYX_unk, with one more inline level; name invented)
 static inline void RotateLocal_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 m;
@@ -1252,7 +1252,7 @@ static inline EfpData_unk* ResourceOf_unk(const atn::EfpFile* efp) {
     return efp->mResource;
 }
 
-// inferred: removes the effect events of every emitter of `efp` (const file: the resource is loaded before
+// codegen: removes the effect events of every emitter of `efp` (const file: the resource is loaded before
 // the prologue saves r31)
 void ReplayBuffer::fn_80570A74(const atn::EfpFile* efp) {
     if (EfpData_unk* res = ResourceOf_unk(efp)) {

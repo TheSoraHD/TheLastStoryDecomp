@@ -162,7 +162,7 @@ struct GimmickHitMsg_unk {
 // atn::TaskBase, atn::Task). Virtual methods are named by vtable offset.
 class GimmickCommon : public atn::Task {
 public:
-    int fn_804635A4();        // inferred: id (out of line in game/LastCocoonQuadruped.cpp)
+    int fn_804635A4();        // codegen: id (out of line in game/LastCocoonQuadruped.cpp)
     CharaTask* fn_804635AC(); // inferred: m4C as a character (game/LastCocoonQuadruped.cpp)
     GimmickCommon* fn_802797D4() { return m5C; } // inferred: weak copy 0x802797D4
     atn::Vector3* fn_802797A0() { return &m6C; } // inferred: weak copy 0x802797A0
@@ -193,7 +193,7 @@ public:
     virtual int vf40(GimmickMsg_unk* msg) { return 0; } // 0x80012714: inferred: receives a message
     virtual int vf44(GimmickHitMsg_unk* msg) { return 0; } // 0x800FA4F4
     virtual int vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag); // 0x803EDE34
-    virtual void vf4C(CharaTask* chara); // 0x803EDF1C: inferred: one argument (Cannonball and MotionObject use it as a CharaTask*); out of line: BattleCharaTask calls it and keeps no copy
+    virtual void vf4C(CharaTask* chara); // 0x803EDF1C: codegen: one argument (Cannonball and MotionObject use it as a CharaTask*); out of line: BattleCharaTask calls it and keeps no copy
     // inferred: collision of the gimmick (an atn::ColliSphere for most: callers read the radius at
     // 0x48, Em204BigMulue casts it to ColliSphere)
     virtual const atn::ColliBase* vf50() const { return 0; } // 0x802AEABC
@@ -220,7 +220,7 @@ public:
     void fn_803EDB0C(atn::Texture* owner, GimmickUvTable_unk* table);
     void fn_803EDB18(atn::Model* model);                 // inferred: UV scroll
     void fn_803EDCF4();                                 // inferred: debug draw
-    // inferred: accessors of m54 and m9C; copies at 0x8013A184/0x8013A18C in game/CharaTask (called on
+    // codegen: accessors of m54 and m9C; copies at 0x8013A184/0x8013A18C in game/CharaTask (called on
     // CharaTask::m1208), called out of line by gmk::Cannonball::vf10; names keep the addresses
     int fn_8013A184();
     int fn_8013A18C();
@@ -271,7 +271,7 @@ struct GimmickMaterialFade_unk {
 struct GimmickMotionSwitch_unk {
     // inferred: weak copy 0x803F3360 (gmk::FragileObject)
     GimmickMotionSwitch_unk() : mHash(0), mFrame(-1) {}
-    // inferred: the callers pass the model too (r5), unused
+    // codegen: the callers pass the model too (r5), unused
     void fn_803EC0A4(atn::CsvTab* csv, atn::Model* model);
     void fn_803EC0F8(atn::Model* model);
 

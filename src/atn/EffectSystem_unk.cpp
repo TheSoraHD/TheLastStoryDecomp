@@ -52,7 +52,7 @@ inline void Kill_unk(EffectInst_unk* inst) {
     }
 }
 
-// inferred: word of the bitmap of the pool for a block (name invented)
+// codegen: word of the bitmap of the pool for a block (name invented)
 static inline unsigned int& UsedWord_unk(EffectSystemPool_unk& pool, unsigned int i) {
     return *(unsigned int*)&pool.mUsed[i >> 5];
 }
@@ -70,7 +70,7 @@ static inline void ReleaseSlot_unk(EffectSystemPool_unk& pool, EffectSlot_unk* s
 }
 
 namespace std {
-// inferred: length check and dead growth of the resize of the bitmap inlined in fn_8022B850, with the capacity as a
+// codegen: length check and dead growth of the resize of the bitmap inlined in fn_8022B850, with the capacity as a
 // size_t (unsigned long): it stays in r31 at 0x8022B9E4, as in vector<float>::resize (0x8032BE88,
 // game/Em403WarLion.cpp); in fn_8022BEAC it is in r28 and the general resize is used. Names invented.
 template <class T>
@@ -108,7 +108,7 @@ inline void vector<void*>::resize(size_type n) {
 }
 } // namespace std
 
-// inferred: sets up the pool: count blocks of 0x40 items and their bitmap (name invented)
+// codegen: sets up the pool: count blocks of 0x40 items and their bitmap (name invented)
 static inline void InitPool_unk(EffectSystemPool_unk& pool, unsigned int count) {
     if (pool.mBlockSize == 0x40 && count == pool.mBlockCount) {
         return;
@@ -734,7 +734,7 @@ extern "C" int fn_8022D790(EffectUV_unk* uv, EffectFileEntry_unk* entry, int fra
 
 extern "C" int fn_80230780(const EffectAnimData_unk* data, EffectInst_unk* inst, EffectParam_unk* param, EffectSlot_unk* slot, float t);
 
-// inferred: takes a free block of the pool (null when all are used; name invented)
+// codegen: takes a free block of the pool (null when all are used; name invented)
 static inline bool TestWord_unk(const unsigned int& word, unsigned int mask) {
     return (word & mask) != 0;
 }
@@ -835,7 +835,7 @@ static inline atn::Matrix3x4 EffectRotate_unk(char a0, const float& r0, char a1,
     return m;
 }
 
-// inferred: helpers of fn_8022DD1C (its matrices and vectors take the stack slots of values returned or kept by
+// codegen: helpers of fn_8022DD1C (its matrices and vectors take the stack slots of values returned or kept by
 // inlines; names invented)
 static inline atn::Matrix3x4 EffectRotateView_unk(float yaw, float roll) {
     float z = -roll;
@@ -880,7 +880,7 @@ static inline void EffectApplyScale_unk(atn::Matrix3x4& mtx, float s) {
     PSMTXConcat(mtx.m, sm.m, t.m);
     EffectAssign_unk(mtx, t);
 }
-static inline float EffectAxLen_unk(const float& x, const float& y, const float& z) {
+static inline float EffectAxLen_unk(const float& x, const float& y, float z) {
     Vector3 v(x, y, z);
     return PSVECMag(&v);
 }
@@ -907,7 +907,7 @@ static inline Vector3 CatmullRom_unk(const Vector3& a, const Vector3& b, const V
     float t3 = t2 * t;
     Vector3 p = EffScale1_unk(a, -t3 + 2.0f * t2 - t) + EffScale1_unk(b, 3.0f * t3 - 5.0f * t2 + 2.0f) +
                 EffScale1_unk(c, -3.0f * t3 + 4.0f * t2 + t) + EffScale1_unk(d, t3 - t2);
-    const float& half = 0.5f;
+    float half = 0.5f;
     return p * half;
 }
 
@@ -1693,7 +1693,7 @@ void EffectSlot_unk::fn_80231508() {
 
 
 
-// inferred: moves the slots of an instance and emits their particles
+// codegen: moves the slots of an instance and emits their particles
 void EffectInst_unk::fn_80231754(EffectSlot_unk* slot, float* mtx) {
     EffectParam_unk* param = this->mParam;
     for (; slot != 0; slot = slot->mNext) {
@@ -2234,7 +2234,7 @@ void EffectSystem_unk::fn_80233260(const void* owner, int group, float rate) {
     }
 }
 
-// inferred: the keys and the count are read through the whole expression, the count in a local declared
+// codegen: the keys and the count are read through the whole expression, the count in a local declared
 // before k1 (registers of the original)
 extern "C" float fn_8023329C(int curve, int emitter, const EffectAnimData_unk* data, int mul, float t, float base) {
     EffectKey_unk* keys = data->mEmitters[emitter].mCurves[curve].mKeys;
@@ -2519,13 +2519,13 @@ static inline float EffectRand_unk(const float& r) {
     return v;
 }
 
-// inferred: EffectRand_unk through one more inline level (name invented; only the first value of
+// codegen: EffectRand_unk through one more inline level (name invented; only the first value of
 // fn_80233D74 is read this way: its range and negation take f30/f29 as in the original)
 static inline float EffectRandOf_unk(const float& range) {
     return EffectRand_unk(range);
 }
 
-// inferred: random start values of a slot: each one is 1 or 0 (flag bit 0 of the parameters) plus a
+// codegen: random start values of a slot: each one is 1 or 0 (flag bit 0 of the parameters) plus a
 // random value in its range (the base of m12C is a 0.0 kept in a register, as in the original)
 void EffectSlot_unk::fn_80233D74(const EffectParam_unk* param) {
     float base = (param->m84 & 1) ? 1.0f : 0.0f;

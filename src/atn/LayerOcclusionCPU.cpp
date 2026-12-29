@@ -113,7 +113,7 @@ inline const T& Min_unk(const T& a, const T& b) {
     return b < a ? b : a;
 }
 
-// inferred: function without callers that the linker removes: in the original the .sdata2 of the file
+// codegen: function without callers that the linker removes: in the original the .sdata2 of the file
 // starts with 0.5f, 255.0f, 0.0f, 1.0f (before the constants of the constructor), the constants of a color
 // conversion placed before fn_800B3978; it recreates that order (name and body invented)
 extern "C" void LayerOcclusionPool_unk(float* out) {
@@ -178,7 +178,7 @@ LayerOcclusionCPU::~LayerOcclusionCPU() {
     }
 }
 
-// inferred: draws the occlusion tree from its root (name invented; the view volume comes by reference: registers of
+// codegen: draws the occlusion tree from its root (name invented; the view volume comes by reference: registers of
 // the tree walk inlined in vf14)
 static inline void DrawTree_unk(LayerOcclusionCPU* self, const OccTree_unk* tree, void* const& frustum) {
     self->fn_800B448C(tree, frustum, 0);
@@ -561,7 +561,7 @@ inline int ClampRow_unk(int v, const int& lo, const int& hi) {
     return v < lo ? lo : (v > hi ? hi : v);
 }
 
-// inferred: larger of two depths; name invented. asm: `fsel f1,f1,f31,f2` writes its first argument with no frsp behind, and
+// codegen: larger of two depths; name invented. asm: `fsel f1,f1,f31,f2` writes its first argument with no frsp behind, and
 // __fsel returns a double (0x800B5528)
 inline float MaxDepth_unk(register float a, register float b) {
     register float d = a - b;
@@ -569,7 +569,7 @@ inline float MaxDepth_unk(register float a, register float b) {
     return d;
 }
 
-// inferred: depth buffer of the layer (its local keeps it after the row offset in the register order); name invented
+// codegen: depth buffer of the layer (its local keeps it after the row offset in the register order); name invented
 static inline float* Buffer_unk(LayerOcclusionCPU* layer) {
     float* buffer = layer->mBuffers[0];
     return buffer;
@@ -684,7 +684,7 @@ void LayerOcclusionCPU::fn_800B5528(const Vector3* verts, int count) {
 
 // inferred: limits of the screen box and of the cells tested by fn_800B6218
 // inferred: limits used by the code at 0x800B5994 (not written)
-// inferred: the original keeps the zeros in .sdata, which MWCC only does with explicit_zero_data (approved
+// codegen: the original keeps the zeros in .sdata, which MWCC only does with explicit_zero_data (approved
 // exception, only around the zero definitions; without it they go to .sbss)
 extern "C" {
 #pragma push
@@ -718,7 +718,7 @@ extern "C" double floor(double x);
 extern "C" double ceil(double x);
 
 // inferred: clamps v to [lo, hi]
-inline float ClampF_unk(float v, const float& lo, const float& hi) {
+inline float ClampF_unk(float v, const float& lo, float hi) {
     return v < lo ? lo : (v > hi ? hi : v);
 }
 
@@ -874,7 +874,7 @@ int LayerOcclusionCPU::fn_800B64DC(int x0, int y0, int x1, int y1, float depth, 
     float bias = lbl_8087EFA8->m1D8;
     for (int y = sy0; y <= sy1; y++) {
         for (int x = sx0; x <= sx1; x++) {
-            // inferred: the bias added to a copy of the cell (operand order and destination of the fadds)
+            // codegen: the bias added to a copy of the cell (operand order and destination of the fadds)
             float v = data[y * width + x];
             v += bias;
             if (depth <= v) {
@@ -889,7 +889,7 @@ int LayerOcclusionCPU::fn_800B64DC(int x0, int y0, int x1, int y1, float depth, 
 }
 
 // inferred: part of the rectangle (x0, y0)-(x1, y1) of the full buffer that is behind `depth`
-__declspec(noinline) float fn_800B65B4(LayerOcclusionCPU* layer, int x0, int y0, int x1, int y1, float depth) {
+float fn_800B65B4(LayerOcclusionCPU* layer, int x0, int y0, int x1, int y1, float depth) {
     float* data = layer->mBuffers[0];
     int count = 0;
     float bias = lbl_8087EFA8->m1D8;

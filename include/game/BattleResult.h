@@ -63,7 +63,7 @@ public:
             PushItem_unk(id);
         }
     }
-    // inferred: the count read through an accessor (the slot address reloads mItemCount, BattleCharaTask
+    // codegen: the count read through an accessor (the slot address reloads mItemCount, BattleCharaTask
     // fn_800EE360); name invented
     unsigned int ItemCount_unk() const { return mItemCount; }
     void PushItem_unk(int id) {

@@ -170,7 +170,7 @@ static inline bool IsLookMode_unk(int mode) {
 }
 
 // inferred: the item can be seen from `eye` (as in gmk/RandomItem.cpp; name invented)
-// inferred: small helpers of vf10 (levels of inline from the stack and the registers of the original; names invented)
+// codegen: small helpers of vf10 (levels of inline from the stack and the registers of the original; names invented)
 inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECMag(&(a - b));
 }
@@ -643,7 +643,7 @@ void gmk::WindyItem::fn_80439574(WindySlot_unk* slot) {
     mActive++;
 }
 
-// inferred: sets the pitch of a sound, 2 at most. A normal function inlined in fn_8043A08C (the linker drops its own
+// codegen: sets the pitch of a sound, 2 at most. A normal function inlined in fn_8043A08C (the linker drops its own
 // copy): its 2.0f (0x8088694C) comes in front of the 1.122462f of the loop (0x80886950)
 void SetPitch_unk(atn::SoundRef& sound, float pitch) {
     sound.fn_800CB688(pitch < 2.0f ? pitch : 2.0f, 0);
@@ -722,7 +722,6 @@ inline int SeeFrom_unk(const atn::Vector3& eye, const atn::Vector3& center, floa
 // inferred: number of blown items the player can see during a gust (called by GameScene; name
 // unknown)
 // inferred: const: the loads of the position and of mEF4 do not depend on the stores to the ray (order at 0x8043A5F8)
-// logica revisada 2026-12-23
 int gmk::WindyItem::fn_8043A530() const {
     if (this->mActive <= 0 || this->mGust <= 0) {
         return 0;

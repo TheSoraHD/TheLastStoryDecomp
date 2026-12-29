@@ -253,7 +253,7 @@ namespace std {
 // inferred: reallocation of the resize of the player slots (weak copies 0x804FC8CC growth, 0x804FF3D0 storage of
 // the buffer, 0x804FCA34 new slots, 0x804FE2DC move of the old slots, 0x804FC9C0 buffer destructor), as the
 // push_back of include/Event/EventVector_unk.h. Names invented.
-// inferred: buffer of the reallocation (its destructor, weak copy 0x804FF050, is called out of line)
+// codegen: buffer of the reallocation (its destructor, weak copy 0x804FF050, is called out of line)
 template <class T>
 struct PPSplit_unk : public __vec_split_gbase_unk<T> {
     PPSplit_unk(void* alloc) : __vec_split_gbase_unk<T>(alloc), mStart(0) {}
@@ -575,7 +575,7 @@ struct Manager2 : public atn::Task {
     void fn_804EAA5C(int);
     void fn_804EAA68(int);
     void fn_804EAA84(CharaTask*, int, int);
-    PPMsgCharaRef_unk fn_804EAEE0(CharaTask*); // inferred: 2 bytes returned in the high half of r3 (srwi r0, r3, 16; sth)
+    PPMsgCharaRef_unk fn_804EAEE0(CharaTask*); // codegen: 2 bytes returned in the high half of r3 (srwi r0, r3, 16; sth)
     int fn_804EAFD0();
     int fn_804EB010(CharaTask*);
     int fn_804DBD08(int);
@@ -646,7 +646,7 @@ struct Manager2 : public atn::Task {
     // inferred: the message table m2A50 as the table of MP/MpMessage_unk.h (MP/D2AMpMenuMessageList,
     // MP/D2AMpMenuSetMessage); the real element type is not known yet (see PPTable_unk)
     MpMessageTable_unk& Messages_unk() { return m2A50; }
-    // inferred: weak copies of game/GameUI (0x803D6DF4, 0x803D6E1C, 0x803D7060); PacketPack calls them out of line
+    // codegen: weak copies of game/GameUI (0x803D6DF4, 0x803D6E1C, 0x803D7060); PacketPack calls them out of line
     bool IsWaiting_unk() const {
         bool r = false;
         if (mStateVar.mValue == 30 && GetM50C_unk() < 5) {
@@ -654,7 +654,7 @@ struct Manager2 : public atn::Task {
         }
         return r;
     }
-    // inferred: the result block (weak copy 0x8037308C of game/GameTask, also called by atn/PacketPack); the empty
+    // codegen: the result block (weak copy 0x8037308C of game/GameTask, also called by atn/PacketPack); the empty
     // asserts put it over the inlining budget (as the original, called out of line); name invented
     PPResult_unk* GetResult_unk() {
         MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
@@ -719,7 +719,7 @@ struct Manager2 : public atn::Task {
         MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
         return &m2B80;
     }
-    // inferred: empty asserts: atn/PacketPack vf10 is over the inlining budget and calls this accessor out of line
+    // codegen: empty asserts: atn/PacketPack vf10 is over the inlining budget and calls this accessor out of line
     int GetM50C_unk() const {
         MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
         MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
@@ -1017,7 +1017,7 @@ static inline int IsTeamPlayer_unk(PPPlayer_unk* player) {
     }
     return 0;
 }
-// inferred: the search of fn_804DD158 written with a local for the slot (inlined in fn_804D90E0, fn_804EB010 and
+// codegen: the search of fn_804DD158 written with a local for the slot (inlined in fn_804D90E0, fn_804EB010 and
 // fn_804F3EEC, whose registers differ from the inlined copies of fn_804DD158); name invented
 static inline PPPlayer_unk* PPFindSlot_unk(MP::Manager2* mgr, unsigned int aid) {
     for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {

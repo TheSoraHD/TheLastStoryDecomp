@@ -784,7 +784,7 @@ static inline float Fade_unk(float angle, float t, int fadeIn, int fadeOut, int 
     }
     return angle;
 }
-// inferred: function without calls, dropped by the linker (name and contents invented; what is known is its constants): the pool
+// codegen: function without calls, dropped by the linker (name and contents invented; what is known is its constants): the pool
 // has 0.5, 4.0, 2.0 and 3.0 in this order (0x80887E50-0x80887E5C) between the ones of ActionActorPosition::vf0C and the 32767.0 of
 // ActionActorEyes::fn_80553A74, and the functions that use 0.5, 4.0 and 3.0 come much later
 float EaseEyes_unk(float t) {
@@ -951,7 +951,7 @@ int ActionActorEyes::vf08(Action* arg) {
     Actor* target = manager->GetActors_unk()->Find_unk(arg->GetParam_unk(0)->m04.i);
     FrameCount_unk length;
     length.n = arg->m14 - start;
-    // inferred: the time left starts as the whole length and the last branch computes it again: the original keeps the
+    // codegen: the time left starts as the whole length and the last branch computes it again: the original keeps the
     // stack slot of this conversion (every fctiwz pair after it uses the slots 8/16 swapped)
     float left = (float)length.n;
     int fadeOut = arg->m1C;
@@ -1034,9 +1034,9 @@ int ActionActorEyes::vf0C(Action* arg, int phase) {
         Section* section = arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
         Actor* actor = manager->FindActor_unk(section->m10);
-        float speed = arg->m18 > 0 ? 1.0f / arg->m18 : 1.0f; // inferred: never read (dead test in the original)
+        float speed = arg->m18 > 0 ? 1.0f / arg->m18 : 1.0f; // codegen: never read (dead test in the original)
         int length = arg->m18;
-        // inferred: target and node read and unused (as in fn_80553A74): the original keeps the dead test of
+        // codegen: target and node read and unused (as in fn_80553A74): the original keeps the dead test of
         // the parameter count for parameter 1
         Actor* target = FindInList_unk(manager, arg->GetParam_unk(0)->m04.i);
         int node = arg->GetParam_unk(1)->m04.i;
@@ -1133,7 +1133,7 @@ static inline PoseData* FindPose_unk(EventManager_unk* manager, int id) {
     return 0;
 }
 
-// inferred: resize of a list of node keys (one inline level above Resize_unk). Name invented.
+// codegen: resize of a list of node keys (one inline level above Resize_unk). Name invented.
 static inline void ResizeKeys_unk(atn::SimpleVector<PoseKey_unk>& keys, unsigned int n) { keys.Resize_unk(n); }
 
 // inferred: searches the node of `key` in the list from `p`: `found` gets its index `j`. Name invented.
@@ -1507,7 +1507,7 @@ int ActionActorSetting::fn_80557E00(int kind, const char* name) {
     return 0;
 }
 
-// inferred: the earring bones that the setting moves for the model kind (auto-inlined into fn_80557F84; the
+// codegen: the earring bones that the setting moves for the model kind (auto-inlined into fn_80557F84; the
 // linker drops the copy, which keeps its names before "pc101" in the pool); name invented
 int IsEarringBone_unk(int kind, const char* node) {
     int on;
@@ -1530,7 +1530,7 @@ int IsEarringBone_unk(int kind, const char* node) {
     return on;
 }
 
-// inferred: the waist bones that the setting moves for the model kind (auto-inlined into fn_80557F84; the
+// codegen: the waist bones that the setting moves for the model kind (auto-inlined into fn_80557F84; the
 // linker drops the copy, which keeps its names before "pc101" in the pool); name invented
 int IsWaistBone_unk(int kind, const char* node) {
     int on;
@@ -1554,7 +1554,7 @@ int IsWaistBone_unk(int kind, const char* node) {
     return on;
 }
 
-// inferred: the bust bones that the setting moves for the model kind (auto-inlined into fn_80557F84; the
+// codegen: the bust bones that the setting moves for the model kind (auto-inlined into fn_80557F84; the
 // linker drops the copy, which keeps its names before "pc101" in the pool); name invented
 int IsBustBone_unk(int kind, const char* node) {
     int on;
@@ -1632,7 +1632,7 @@ void ActionActorSetting::fn_80557F84(Actor* actor, int hair, int earring, int wa
 
 } // namespace Event
 
-// inferred: instantiated here: its "basic_string: out_of_range" follows "pc107" in the pool (the linker drops
+// codegen: instantiated here: its "basic_string: out_of_range" follows "pc107" in the pool (the linker drops
 // the copy), as in atn/FileList.cpp
 template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;
 
@@ -1659,7 +1659,7 @@ inline void StartBlink_unk(CharaTask* chara, Action* arg, int length) {
     }
 }
 
-// inferred: the hash and the state of the node of kind 6 are the same locals in phases 0 and 3 (registers)
+// codegen: the hash and the state of the node of kind 6 are the same locals in phases 0 and 3 (registers)
 // inferred: settings of an actor (parameter 0: kind); phase 0 applies them, phases 3 and 5 undo some
 int ActionActorSetting::vf0C(Action* arg, int phase) {
     unsigned int hash;
@@ -1813,7 +1813,7 @@ static inline float ParamF_unk(const ActionParam_unk* param) {
     return value;
 }
 
-// inferred: float maximum, minimum and clamp by value (Clamp_unk gives other registers). Names invented.
+// codegen: float maximum, minimum and clamp by value (Clamp_unk gives other registers). Names invented.
 static inline float MaxF_unk(float a, float b) { return a >= b ? a : b; }
 static inline float MinF_unk(float a, float b) { return a <= b ? a : b; }
 static inline float ClampF_unk(float x, float lo, float hi) { return MaxF_unk(lo, MinF_unk(hi, x)); }
@@ -2008,7 +2008,7 @@ static inline void SetSaved_unk(Actor* actor, int index, ColorF_unk color, int s
     actor->m17C[index] = shown;
 }
 
-// inferred: atn::Color::ToU32 with the channels by reference (by value the first one changes its register).
+// codegen: atn::Color::ToU32 with the channels by reference (by value the first one changes its register).
 // Names invented.
 static inline unsigned int ChannelToU8_unk(const float& f) {
     unsigned int u = f >= 1.0f ? 255 : (f <= 0.0f ? 0 : (unsigned int)(f * 255.0f + 0.5f));
@@ -2126,5 +2126,5 @@ int ActionActorMotion::vf08(Action* arg) {
 
 } // namespace Event
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

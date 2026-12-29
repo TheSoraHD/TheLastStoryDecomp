@@ -5,7 +5,7 @@
 // menus (game/CosEditItemList_unk.cpp, game/NewCampPartsItem.cpp). The other units of the game that sort
 // raw arrays have their own copies (game/CharaTask.cpp, game/GameTask.cpp, atn/Loader.cpp). Names invented.
 
-// inferred: random access iterator of std::vector (a class holding the element pointer: std::sort gets it by
+// codegen: random access iterator of std::vector (a class holding the element pointer: std::sort gets it by
 // address and calls its operators out of line when it is over the inlining budget, e.g. the weak copies
 // 0x801DBAC0-0x801DC07C of game/CosEditItemList_unk); names invented
 template <class T>
@@ -95,7 +95,7 @@ void MslMedian3_unk(Iter a, Iter b, Iter c, Compare& comp) {
     }
 }
 
-// inferred: smallest element of a range (MSL min_element; as a separate inline with its own result the
+// codegen: smallest element of a range (MSL min_element; as a separate inline with its own result the
 // registers of the inlined selection sort match, e.g. MslSort_unk<ExpEntry_unk*> 0x8044A1D8)
 template <class Iter, class Compare>
 inline Iter MslMinElement_unk(Iter first, Iter last, Compare& comp) {
@@ -113,7 +113,7 @@ inline Iter MslMinElement_unk(Iter first, Iter last, Compare& comp) {
 // inferred: selection sort of the short ranges (MSL __selection_sort)
 template <class Iter, class Compare>
 inline void MslSelectionSort_unk(Iter first, Iter last, Compare& comp) {
-    // inferred: `!(first == last)` (MSL tests the empty range with operator==): with != the original
+    // codegen: `!(first == last)` (MSL tests the empty range with operator==): with != the original
     // does not reload `last` for `end` (NewCampPartsItem CategoryLess 99.31 -> 100)
     if (!(first == last)) {
         Iter end(last);
@@ -126,7 +126,7 @@ inline void MslSelectionSort_unk(Iter first, Iter last, Compare& comp) {
     }
 }
 
-// inferred: MSL __sort of the lists (quicksort with a selection sort below 21 elements, the pivots move with
+// codegen: MSL __sort of the lists (quicksort with a selection sort below 21 elements, the pivots move with
 // a counter of each instantiation; as game/CharaTask.cpp Sort_unk)
 // over the inlining budget the original calls the iterator operators, the selection sort and the median out of
 // line; see game/CosEditItemList_unk.cpp and game/NewCampPartsItem.cpp

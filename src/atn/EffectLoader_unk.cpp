@@ -220,7 +220,7 @@ extern "C" void fn_80238CA0(EffectFileHeader_unk* header, EffectResData_unk* res
     }
 }
 
-// inferred: byte swap of a word (written on the parameter: registers of the original)
+// codegen: byte swap of a word (written on the parameter: registers of the original)
 static inline unsigned int Swap32_unk(unsigned int v) {
     v = (v << 24) | ((v >> 8) & 0xFF00) | (v >> 24) | ((v << 8) & 0xFF0000);
     return v;
@@ -230,7 +230,7 @@ static inline void Sp_unk(unsigned int* p) {
     *p = Swap32_unk(*p);
 }
 
-// inferred: byte swap in place (the expression in the store: MWCC emits stwbrx)
+// codegen: byte swap in place (the expression in the store: MWCC emits stwbrx)
 static inline void SwapStore_unk(unsigned int* p) {
     unsigned int v = *p;
     *p = (v << 24) | ((v >> 8) & 0xFF00) | (v >> 24) | ((v << 8) & 0xFF0000);
@@ -399,7 +399,7 @@ extern "C" void fn_802396A0(EffectResData_unk* res) {
     }
 }
 
-// inferred: a tail call that passes the four sizes of main through r3-r6 unchanged
+// codegen: a tail call that passes the four sizes of main through r3-r6 unchanged
 extern "C" void fn_80239794(int strips, int models, int buf, int verts) {
     fn_80234A8C(strips, models, buf, verts);
 }

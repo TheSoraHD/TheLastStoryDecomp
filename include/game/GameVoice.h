@@ -25,7 +25,7 @@ struct GameVoiceChannel_unk {
     // game/GameVoice.cpp; name invented)
     inline void Stop_unk(int frames, int keepChara = 0);
     inline void DetachLip_unk();
-    // inferred: stops the prepared voice if it is not `name` (inlined in fn_803E907C and the other
+    // codegen: stops the prepared voice if it is not `name` (inlined in fn_803E907C and the other
     // players, removed by the linker; name invented)
     void CheckPrepared_unk(const char* name);
     void CheckPreparedId_unk(unsigned int id); // inferred: as CheckPrepared_unk, with a sound id // inferred: the character stops using this lip sync (name invented)
@@ -125,7 +125,7 @@ struct GameVoiceRequest_unk {
     GameVoicePair_unk mPairs[16];     // 0x60
 };
 
-// inferred: the requests; the destructor of GameVoice destroys them with two inline levels (name invented). Its
+// codegen: the requests; the destructor of GameVoice destroys them with two inline levels (name invented). Its
 // destructor is implicit: written here, the weak copy of ~GameVoiceRequest_unk comes before the constructor
 struct GameVoiceRequests_unk : public atn::FixedArray_unk<GameVoiceRequest_unk, 32> {
 };
@@ -134,7 +134,7 @@ struct GameVoiceRequests_unk : public atn::FixedArray_unk<GameVoiceRequest_unk, 
 class GameVoice : public atn::Task {
 public:
     static GameVoice* fn_803E836C(atn::Task* parent); // inferred: creates the instance
-    GameVoice(atn::Task* parent); // inferred: inlined in fn_803E836C, removed by the linker
+    GameVoice(atn::Task* parent); // codegen: inlined in fn_803E836C, removed by the linker
     virtual ~GameVoice();         // 0x803E8948
     virtual int vf0C();           // 0x803E8A24
     virtual void vf10();          // 0x803E8A50
@@ -166,7 +166,7 @@ public:
     void fn_803EBBCC(CharaTask* chara);  // inferred: forgets the character in the requests
     int fn_803EBC04(const char* name);   // inferred: the voice `name` exists
 
-    void CheckPrepared_unk(GameVoiceChannel_unk* channel, const char* name); // inferred: inlined, removed by the linker
+    void CheckPrepared_unk(GameVoiceChannel_unk* channel, const char* name); // codegen: inlined, removed by the linker
 
     GameVoiceChannel_unk mChannels[4]; // 0x48
     int m108;

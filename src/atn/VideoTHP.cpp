@@ -124,7 +124,7 @@ void VideoTHP::vf28() {
     atn::RenderManager::instance_->AddRender(this, 0x12, m10);
 }
 
-// inferred: the draw width is computed from (h - 64) before dh is assigned (that order gives the volatile
+// codegen: the draw width is computed from (h - 64) before dh is assigned (that order gives the volatile
 // registers of the original)
 void VideoTHP::vf10(RenderManager*) {
     switch (m08) {

@@ -44,7 +44,7 @@ struct SwingCore_unk {
         mAngle0 = 0.0f;
     }
 
-    // inferred: the two parameter sets are members of the owner, in front of this struct (end of their array loop in r3,
+    // codegen: the two parameter sets are members of the owner, in front of this struct (end of their array loop in r3,
     // 0x803FFDA0)
     SwingParam_unk* mCur;       // 0x00
     int mNodes[3];              // 0x04: "NODE" (hashes)

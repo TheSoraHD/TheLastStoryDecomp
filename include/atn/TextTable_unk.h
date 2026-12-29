@@ -12,7 +12,7 @@ public:
     static void fn_8020C028(); // inferred: creates the singleton
 
     // inferred: text of entry `id`, or the empty text
-    // inferred: const accessor (game/MenuCommon_unk: the table stays in r0 and the index in r3); name invented
+    // codegen: const accessor (game/MenuCommon_unk: the table stays in r0 and the index in r3); name invented
     const wchar_t* GetPairConst_unk(int id) const { return mStrings[id].mPtr != 0 ? mStrings[id].mPtr : &lbl_808813D0; }
     const wchar_t* GetPair_unk(int id) { return mStrings[id].mPtr != 0 ? mStrings[id].mPtr : &lbl_808813D0; }
     // inferred: the game also reads the table as 32-bit words: word 2 * i + 1 is the text of entry i (a
@@ -27,7 +27,7 @@ public:
 };
 extern "C" TextTable_unk* lbl_8087F1E4;
 
-// inferred: the game units read the table through free inlines, not through the methods above (a method
+// codegen: the game units read the table through free inlines, not through the methods above (a method
 // gives other registers: StrapTask vf14 92.87 -> 92.66): word `i` of the table (word 2 * id + 1 is the text
 // of entry id) and the text of entry `id`. Names invented.
 inline const wchar_t* TextWord_unk(TextTable_unk* t, int i) {

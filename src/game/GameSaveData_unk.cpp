@@ -140,7 +140,7 @@ static inline bool IsKeptFlag_unk(int flag) {
 }
 
 // inferred: MSL map::operator[] of the finished events (GameEventScript::Done_unk in game/GameEventScript.cpp), over the tree
-static inline bool& DoneAt_unk(ScriptTree_unk<ScriptDoneNode_unk>& mDone, const int& key) {
+static inline bool& DoneAt_unk(ScriptTree_unk<ScriptDoneNode_unk>& mDone, int key) {
     ScriptDoneNode_unk* pred;
     bool left;
     bool leftmost;
@@ -448,7 +448,7 @@ void GameSaveFlags_unk::fn_803BA120(int mode) {
     }
 }
 
-// inferred: route point and hide point of the table (names invented; read through an inline, found with the
+// codegen: route point and hide point of the table (names invented; read through an inline, found with the
 // Val_unk probe: register numbering of the original in fn_803BA408)
 static inline const gs::MovePoint& MovePointAt_unk(const GameScene* table, int i) {
     return table->m98.mData[i];
@@ -509,7 +509,7 @@ void GameSavePlayers_unk::fn_803BA408() {
     }
 }
 
-// inferred: state of a player from its entry (inlined in fn_803BA620: its locals are on the stack in the order
+// codegen: state of a player from its entry (inlined in fn_803BA620: its locals are on the stack in the order
 // of an inline; name invented)
 static inline void RestorePlayer_unk(const GameSavePlayer_unk* entry, PlayerTask* player) {
     player->mPos = entry->mPos;
@@ -748,7 +748,7 @@ void GameSaveGimmicks_unk::fn_803BB248() {
     }
 }
 
-// inferred: the loop over the parts is written here and not the one of the compiler for an array of a class with a
+// codegen: the loop over the parts is written here and not the one of the compiler for an array of a class with a
 // constructor: the original takes the end again from the first part (0x803BB524)
 inline MP::SaveElemBParts_unk::SaveElemBParts_unk() : m00(-1) {
     SaveElemBPart_unk* first = m04.m;
@@ -1042,7 +1042,7 @@ void GameSaveInventory_unk::fn_803BD6C0(int mode) {
     }
 }
 
-// inferred: the config pointer read through a copy (the original loads lbl_8087F0A8 again for the copy
+// codegen: the config pointer read through a copy (the original loads lbl_8087F0A8 again for the copy
 // back of the player block); name invented
 static inline GameConfig_unk* ConfigOf_unk(GameConfig_unk* const& config) { return config; }
 

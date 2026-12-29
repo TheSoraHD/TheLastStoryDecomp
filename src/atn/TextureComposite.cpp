@@ -70,7 +70,7 @@ extern "C" void fn_800D6BE0(unsigned char* dst, const unsigned char* src, int wi
         }
     } else {
         int half = bw / 2;
-        // inferred: block counter in a struct of one field: the original gives it r7, before the terms of the
+        // codegen: block counter in a struct of one field: the original gives it r7, before the terms of the
         // destination (r8 and r9, 0x800D6CF8); a plain local goes in r29 or r30
         struct {
             int i;
@@ -133,7 +133,7 @@ void TextureComposite::Request_unk(Texture_unk* texture, int format) {
     atn::RenderManager::instance_->AddRender(this, 1, 0.0f);
 }
 
-// inferred: not inline; every use is auto-inlined and the out-of-line copy is removed by the linker,
+// codegen: not inline; every use is auto-inlined and the out-of-line copy is removed by the linker,
 // but its 255.0f stays first in .sdata2 (before the 0.25f of MaskIntensitySingle::vf0C)
 GXColor CompositeColor_unk::ToGX() const {
     GXColor c;

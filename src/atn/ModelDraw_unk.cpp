@@ -94,7 +94,7 @@ struct DrawTevStage_unk {
     int m2C; // inferred: colour bias
     unsigned char m30[0x34 - 0x30];
     int m34; // inferred: colour clamp
-    int m38; // inferred: colour register
+    int m38; // codegen: colour register
     unsigned char m3C[0x88 - 0x3C];
 };
 
@@ -269,7 +269,7 @@ static inline unsigned char SwapG_unk(SwapTable_unk c) { return c.g; }
 static inline unsigned char SwapB_unk(SwapTable_unk c) { return c.b; }
 static inline unsigned char SwapA_unk(SwapTable_unk c) { return c.a; }
 
-// inferred: matrix copy through one more inline level (as atn::VecAssign_unk: gives the r4/r5 order of the
+// codegen: matrix copy through one more inline level (as atn::VecAssign_unk: gives the r4/r5 order of the
 // original)
 static inline void MtxAssign_unk(atn::Matrix3x4& dst, const atn::Matrix3x4& src) {
     dst = src;
@@ -342,7 +342,7 @@ static inline void Swap_unk(float& a, float& b) {
     b = t;
 }
 
-// inferred: pointers in objects of one member: the original gives them the last saved registers (r23 and r22), behind
+// codegen: pointers in objects of one member: the original gives them the last saved registers (r23 and r22), behind
 // the parameters and the offset of the loop; names invented
 struct DrawDescRef_unk {
     DrawDesc_unk* p;
@@ -351,7 +351,7 @@ struct DrawMtxRef_unk {
     atn::Matrix3x4* p;
 };
 
-// inferred: as FindStage_unk, with the counter of the caller and the stage in a local (registers of the count and of the
+// codegen: as FindStage_unk, with the counter of the caller and the stage in a local (registers of the count and of the
 // address of the stage, r3 and r6); name invented
 static inline TexStage_unk* SearchStage_unk(int& i, Material_unk* mat, DrawTexEntry_unk* entry) {
     TexStage_unk* stage;
@@ -439,7 +439,7 @@ static inline GXColor ToGXColor_unk(const float* c) {
 static const GXColor sWhiteSame_unk = {0xFF, 0xFF, 0xFF, 0xFF};
 static const GXColor sWhite_unk = {0xFF, 0xFF, 0xFF, 0xFF};
 
-// inferred: material and ambient colours of a material: mc = mat->m18 / 255 * color * 255 and
+// codegen: material and ambient colours of a material: mc = mat->m18 / 255 * color * 255 and
 // ac = lens->m0C * (mat->m1C / 255) * 255. Its locals are laid out in ascending order (an inline in
 // the original). The register pointers are declared first so that the compiler sets them up before
 // the conversions (in a separate helper with parameters they are set up after them).
@@ -459,7 +459,7 @@ static inline void SetMatColor_unk(Material_unk* mat, atn::Scene* lens, DrawColo
     amb[2] = (float)src.b / 255.0f;
     amb[3] = (float)src.a / 255.0f;
     register float scale = 255.0f;
-    // inferred: paired-single cuantizado a mano (GQR6), ejemplo 0x8009C05C; excepcion aprobada 2026-10-22
+    // codegen: paired-single cuantizado a mano (GQR6), ejemplo 0x8009C05C; excepcion aprobada 2026-10-22
     // Fixed registers f2-f9 as in the original (the compiler keeps its temporaries out of them).
     SetGQR6_unk(0x40004);
     register float inv = 1.0f / 255.0f;
@@ -1005,12 +1005,12 @@ void fn_8009DCE0(const Material_unk* mat) {
     }
 }
 
-// inferred: sets a vertex array of the list (inline: the attribute is loaded again for the call)
+// codegen: sets a vertex array of the list (inline: the attribute is loaded again for the call)
 static inline void SetArray_unk(const DrawArray_unk* a) {
     GXSetArray(a->m00, a->m04, a->m08);
 }
 
-// inferred: draws a mesh command (shader declared first: its register is r31, though loaded last)
+// codegen: draws a mesh command (shader declared first: its register is r31, though loaded last)
 void fn_8009DE60(DrawCmd_unk* cmd, float dist) {
     DrawShader_unk* shader;
     int flags;

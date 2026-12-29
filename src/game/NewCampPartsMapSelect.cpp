@@ -38,7 +38,7 @@ static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name
 static inline atn::ModelInstance* ModelOf_unk(NewCampPartsModel_unk* m) {
     return m == 0 ? 0 : static_cast<atn::ModelInstance*>(m);
 }
-// inferred: accessors of the panes and the model (levels of inline from the original; names invented)
+// codegen: accessors of the panes and the model (levels of inline from the original; names invented)
 static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* d) {
     return &d->m10;
 }
@@ -166,7 +166,7 @@ NewCampPartsMapSelect* NewCampPartsMapSelect::fn_8051B920(atn::Task* parent) {
     return 0;
 }
 
-// inferred: helpers of the constructor (names invented): vector copy through one more inline level and the array of
+// codegen: helpers of the constructor (names invented): vector copy through one more inline level and the array of
 // entries read before their number
 static inline void PosAssign_unk(atn::Vector3& dst, const atn::Vector3& src) {
     dst = src;
@@ -830,7 +830,7 @@ static inline const int& OpenOf_unk(atn::Task* t) {
     return ((NewCampTask*)t)->mOpen.m04;
 }
 
-// inferred: the original looks up the route of the destination and tests it without using the result (dead call, approved 2026-12-18)
+// codegen: the original looks up the route of the destination and tests it without using the result (dead call, approved 2026-12-18)
 void NewCampPartsMapSelect::vf20() {
     if (m96) {
         for (int i = 0; i < m4C; i++) {
@@ -990,7 +990,7 @@ void NewCampPartsMapSelect::vf2C() {
                 m19A4 = 502;
                 break;
             }
-            // inferred: nobody reads `ids` (name invented): a dead store of the id is what puts the load of m19A4 (r6,
+            // codegen: nobody reads `ids` (name invented): a dead store of the id is what puts the load of m19A4 (r6,
             // 0x8051F8E0) in front of the store of m19A8 (0x8051F8E4); the store itself is removed
             int id = m19A4;
             int ids[2] = {id};
@@ -1269,7 +1269,7 @@ void NewCampPartsMapSelect::fn_80520634() {
                 point.m6C[i].mB = fn_800DC12C(text.c_str() + 2);
             }
         }
-        // inferred: address nobody reads (the array leaves no code); the original has lis/addi of the string base in one
+        // codegen: address nobody reads (the array leaves no code); the original has lis/addi of the string base in one
         // register (r29, 0x80520744 and 0x80520754), which needs one more address taken out of this loop by the optimizer
         const MapSelectRouteEffect_unk* effects = sRouteEffects;
         int last[2] = {(int)effects};
@@ -1278,10 +1278,10 @@ void NewCampPartsMapSelect::fn_80520634() {
     mParam.fn_80473F88();
 }
 
-// inferred: distance in bytes between two routes; an enum because the original keeps the subtraction in its own register
+// codegen: distance in bytes between two routes; an enum because the original keeps the subtraction in its own register
 // (r3 at 0x80520F64), which an int does not give
 enum Bytes_unk { BYTES_NONE_unk = 0 };
-// inferred: adds the i-th effect of sRouteEffects; the pointer of the new route is a variable of the caller (r7, after the
+// codegen: adds the i-th effect of sRouteEffects; the pointer of the new route is a variable of the caller (r7, after the
 // id in r5 and the table in r6 at 0x80520E88-0x80520F24), so the fields are written here and not by the constructor
 static inline void AddEffect_unk(NewCampPartsMapSelect* self, int i, int chapter, MapSelectRoute_unk*& route) {
     int id = 500 + i;
@@ -1349,7 +1349,7 @@ void NewCampPartsMapSelect::fn_80520B04() {
             }
         }
     }
-    // inferred: value nobody reads; the original keeps "open" of the loop above and the flag of the map in the same
+    // codegen: value nobody reads; the original keeps "open" of the loop above and the flag of the map in the same
     // register (r31), which needs one variable live from here on (the store itself leaves no code)
     int last[2] = {open};
     MapTask* map = lbl_8087F430->GetCurrentMap();
@@ -1483,7 +1483,7 @@ static inline atn::Vector3 GetFoundPos_unk(MapSelectPoint_unk* point, const atn:
 static inline float LengthSqXY_unk(const atn::Vector3& v) {
     return v.x * v.x + v.y * v.y;
 }
-// inferred: Vector3 copy through one more inline level (as RotAssign_unk below)
+// codegen: Vector3 copy through one more inline level (as RotAssign_unk below)
 static inline void DirAssign_unk(atn::Vector3& dst, const atn::Vector3& src) {
     dst = src;
 }
@@ -1563,7 +1563,7 @@ void NewCampPartsMapSelect::fn_805212BC() {
     }
 }
 
-// inferred: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
+// codegen: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
 inline atn::Vector3 atn::Vector3::operator-() const {
     return atn::Vector3(-x, -y, -z);
 }
@@ -1597,7 +1597,7 @@ void NewCampPartsMapSelect::fn_80521908(int reset) {
     }
 }
 
-// inferred: Vector3 copy through one more inline level (as atn::VecAssign_unk, math/VecAssign_unk.h)
+// codegen: Vector3 copy through one more inline level (as atn::VecAssign_unk, math/VecAssign_unk.h)
 static inline void RotAssign_unk(atn::Vector3& dst, const atn::Vector3& src) {
     dst = src;
 }

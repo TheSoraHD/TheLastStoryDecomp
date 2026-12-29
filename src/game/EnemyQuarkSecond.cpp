@@ -130,7 +130,7 @@ static void fn_80338D14(QuarkTable_unk* table, atn::Csv* csv) {
     }
 }
 
-// inferred: inline accessors (weak copies 0x803396EC, 0x803396FC, 0x80339718, called out of line by
+// codegen: inline accessors (weak copies 0x803396EC, 0x803396FC, 0x80339718, called out of line by
 // vf0C, which is over the inline budget; game/EnemyQuarkStand.cpp calls the same copies). Names keep
 // the addresses: 0x80339718 is the CharaStatusPair_unk(int) constructor of CharaStatus.h (no null test).
 inline void CharaStatus::fn_803396FC(int index, const CharaStatusPair_unk& pair) {
@@ -246,7 +246,7 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-// inferred: accessor of the effect manager (weak copy 0x800F7FA0; inlined unless the caller is over
+// codegen: accessor of the effect manager (weak copy 0x800F7FA0; inlined unless the caller is over
 // the inline budget)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
@@ -255,7 +255,7 @@ extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of
 extern "C" inline void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg) {
     fn_80232B7C(owner, arg);
 }
-// inferred: plays `efp` on `model` (weak copy 0x8026607C of game/Em201ZanGurgFinal.cpp; declared without
+// codegen: plays `efp` on `model` (weak copy 0x8026607C of game/Em201ZanGurgFinal.cpp; declared without
 // a body: its constants are in the pool of that unit, not in this one)
 extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg);
 #include "atn/EffectManager.h"
@@ -269,7 +269,7 @@ template EquipItemData*& FixedArray_unk<EquipItemData*, 4>::operator[](int i);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg, int arg2, float volume); // inferred: plays a sound
-// inferred: accessors inlined by the small callers and called out of line by the functions over the
+// codegen: accessors inlined by the small callers and called out of line by the functions over the
 // inline budget (the original links the weak copies of other units: game/Em201ZanGurgFinal.cpp,
 // game/Em203GreaterDaemonRedMp.cpp, game/PlayerInput_unk.cpp, Event/Puppeteer_CharaTask.cpp ...)
 inline PlayerTask* PlayerManager::GetHead_unk() {
@@ -292,14 +292,14 @@ extern "C" inline void fn_8028CFB8(GameCamera* input, int frames, float a, float
     input->mShake.mFrame = input->mShake.mFrame % 2;
     input->mShake.mHeight = b;
 }
-// inferred: hit points ratio (weak copy 0x8029F3AC of game/Em203GreaterDaemonRedMp.cpp; declared without
+// codegen: hit points ratio (weak copy 0x8029F3AC of game/Em203GreaterDaemonRedMp.cpp; declared without
 // a body: its constants are in the pool of that unit)
 extern "C" float fn_8029F3AC(CharaStatus* status);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 // inferred: size of a vector (weak copy 0x800E0AA8 of atn/WordWrap_unk.cpp) and element i (weak copy
 // 0x8028B74C of game/Em203GreaterDaemon.cpp)
-// inferred: asserts of the debug build, empty in release: with them fn_8033A7A0 goes over the inline budget and
+// codegen: asserts of the debug build, empty in release: with them fn_8033A7A0 goes over the inline budget and
 // calls everything out of line as the original (docs/inlining.md R3)
 #define QUARK_ASSERT_UNK(x) ((void)0)
 #define QUARK_ASSERT10_UNK(x)                                                                                  \
@@ -529,7 +529,7 @@ inline void EnemyQuarkSecond::ResetState_unk() {
     lbl_8087F3C0->fn_80239DAC(this, 0x3F1, 0);
 }
 
-// inferred: plays motion `motion` on track 0 (inlined in the state functions; out of line copy
+// codegen: plays motion `motion` on track 0 (inlined in the state functions; out of line copy
 // fn_8034441C)
 inline void EnemyQuarkSecond::PlayMotion_unk(int motion, int loop, float speed) {
     mMotion.m34C = 1;
@@ -652,7 +652,7 @@ void EnemyQuarkSecond::vf40(HitMsg_unk* msg) {
     }
 }
 
-// inferred: next index of a range table (written three times in fn_8033A7A0, a macro: the original inlines it while
+// codegen: next index of a range table (written three times in fn_8033A7A0, a macro: the original inlines it while
 // it calls the accessors out of line): the current one is clamped to the last element, its id is taken and the
 // index wraps around (name invented)
 #define QUARK_NEXT_IN_TABLE_UNK(action, range, index)                                                          \
@@ -669,7 +669,7 @@ void EnemyQuarkSecond::vf40(HitMsg_unk* msg) {
         index = (unsigned int)(index + 1) % fn_800E0AA8(&m14EC[m1558][range]);                                 \
     }
 
-// inferred: over the inline budget as the original (fn_8000D9E8, the Vector3 copy and operator-, fn_801C3910,
+// codegen: over the inline budget as the original (fn_8000D9E8, the Vector3 copy and operator-, fn_801C3910,
 // fn_800E0AA8 and fn_8028B74C are called out of line): asserts of fn_800E0AA8
 inline void EnemyQuarkSecond::fn_8033A7A0() {
     if (m14B0 == 0) {
@@ -1019,7 +1019,7 @@ inline void QuarkRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
 // inferred: plays an effect bound to a matrix (kind 5: `target` is a Matrix3x4; as gmk/PlayEffect.cpp, which
 // passes a model)
 
-// inferred: turns toward `t` by 12 degrees at most (names invented; the two inline levels keep the stack order)
+// codegen: turns toward `t` by 12 degrees at most (names invented; the two inline levels keep the stack order)
 static inline void QuarkTurnBy12_unk(EnemyQuarkSecond* self, CharaTask* t) {
     float target = (t->mPos - self->mPos).ToRotationZ_unk().y;
     float d = atn::WrapAngle_unk(target - self->mRot.y);
@@ -1172,7 +1172,7 @@ void EnemyQuarkSecond::fn_8033D040() {
         GameTask* field = lbl_8087F430;
         if (now >= 49.0f) {
             m14B4++;
-            // inferred: local that nobody reads (its three stores are in the original)
+            // codegen: local that nobody reads (its three stores are in the original)
             atn::Vector3 unused(0.0f, 0.0f, 90.0f);
             GameCamera* input = field->fn_80122550();
             input->mShake.mFrame = input->mShake.mFrame % 2;
@@ -1219,7 +1219,7 @@ void EnemyQuarkSecond::fn_8033D750() {
     }
 }
 
-// inferred: homing parameters with their defaults (as ZanHoming_unk of game/Em201ZanGurgFinal.cpp, but the
+// codegen: homing parameters with their defaults (as ZanHoming_unk of game/Em201ZanGurgFinal.cpp, but the
 // pool of this unit has no default turn: the caller always sets it)
 struct QuarkHoming_unk : public HomingParam_unk {
     QuarkHoming_unk() {
@@ -1273,7 +1273,7 @@ static inline atn::Vector3 QFrontR_unk(const atn::Vector3& rot) {
     return v;
 }
 
-// inferred: the bullets of the burst (as in game/Em201ZanGurgFinal.cpp). The matrix is returned by reference and the front vector
+// codegen: the bullets of the burst (as in game/Em201ZanGurgFinal.cpp). The matrix is returned by reference and the front vector
 // and the shot are inlines: that gives the addresses kept in registers by the original (names invented)
 static inline atn::Matrix3x4& BurstRotation_unk(atn::Matrix3x4& m, float rad) {
     PSMTXRotRad(m.m, 'y', rad);
@@ -1480,7 +1480,7 @@ static void fn_8033E8D4(EnemyQuarkSecond* self, int flat, const atn::Vector3* ta
     self->mPos.y += height / self->mMotion.fn_80097D7C(0);
 }
 
-// inferred: the character can be targeted (CharaTask::CanAct_unk; as int expressions, which give the copied
+// codegen: the character can be targeted (CharaTask::CanAct_unk; as int expressions, which give the copied
 // zero of the original: li r6, 0; mr r5, r6 at 0x8033F24C; names invented)
 inline int QuarkIsOff_unk(CharaTask* c) {
     return (c->mFlags & 4) == 4 || (c->mFlags & 1) == 1;
@@ -1509,7 +1509,7 @@ static inline void QuarkRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r
     QuarkAxesZYX_unk(m, r);
 }
 
-// inferred: matrix and position of the node `name` (names invented; the index by reference keeps the address of the
+// codegen: matrix and position of the node `name` (names invented; the index by reference keeps the address of the
 // targets in r22 in fn_8033EF90)
 static inline const atn::Matrix3x4* QuarkNodeAt_unk(const atn::SimpleArray<atn::Matrix3x4>& nodes, const int& index) {
     return index < 0 ? 0 : &nodes[index];
@@ -1556,7 +1556,7 @@ void EnemyQuarkSecond::fn_8033EF90() {
     } else if (m14B4 == 3) {
         if (mMotion.mTracks[0].m08 >= 35.0f) {
             FixedArray_unk<CharaTask*, 4> targets;
-            // inferred: never read (the original keeps its four stores of 1.0f: 0x8033F1FC-0x8033F218)
+            // codegen: never read (the original keeps its four stores of 1.0f: 0x8033F1FC-0x8033F218)
             Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
             CharaTask* target = m14B0;
             if (target->mFlag28) {
@@ -1628,7 +1628,7 @@ namespace std {
 struct __vec_bytes_unk {
     unsigned int mValue;
 };
-// inferred: same as the generic one for pointers with the number of bytes in an object: registers of the size (r18) and
+// codegen: same as the generic one for pointers with the number of bytes in an object: registers of the size (r18) and
 // of the old storage (r17) of the push_back of fn_803405C0 (0x80340A50-0x80340AA8)
 template <>
 inline void __vec_split_unk<PlayerTask*>::__push_front_unk(PlayerTask** first, PlayerTask** last) {
@@ -1966,7 +1966,7 @@ inline float QuarkFinaleRate_unk(atn::Model* model) {
     return (frame - 10.0f) / (model->fn_80097D7C(0) - 15.0f);
 }
 
-// inferred: the leader of the party, a model hidden and a character put at the position of another (each one an
+// codegen: the leader of the party, a model hidden and a character put at the position of another (each one an
 // inline level of the original; names invented)
 static inline PlayerTask* PartyLead_unk() {
     return lbl_8087F8A0->mHead;
@@ -2462,7 +2462,7 @@ static inline void QMultVec_unk(const Mtx m, const atn::Vector3& src, atn::Vecto
     PSMTXMultVec(m, &dst, &dst);
 }
 
-// inferred: the form of CharaTask::vfD8 (matrix outside the loop, the rotation and the copy through inlines)
+// codegen: the form of CharaTask::vfD8 (matrix outside the loop, the rotation and the copy through inlines)
 // with the distance and the height declared where they are first used; the reach of the ray (height + dist)
 // declared before the height and computed out of the loop (registers of the original)
 atn::Vector3 EnemyQuarkSecond::vfD8(CharaTask* target) {

@@ -51,7 +51,7 @@ struct MapSelectPoint_unk {
     MapSelectPair_unk m6C[5];
 };
 
-// inferred: the points of the map (the array in a class of its own: its constructor has one more inlined level than
+// codegen: the points of the map (the array in a class of its own: its constructor has one more inlined level than
 // the one of FixedArray_unk); name invented
 struct MapSelectPoints_unk : public atn::FixedArray_unk<MapSelectPoint_unk, 64> {};
 

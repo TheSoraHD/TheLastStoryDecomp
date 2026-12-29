@@ -38,7 +38,7 @@ public:
         }
     }
 
-    // inferred: a draw command placed in the buffer (inlined in every command of atn/ComDrawTexture);
+    // codegen: a draw command placed in the buffer (inlined in every command of atn/ComDrawTexture);
     // names invented. The size is rounded up as in NewArray_unk (ComDrawTextureMask: 0x1C on the stack of
     // MiniMapTask::vf10, 0x20 here)
     template <class U>
@@ -131,7 +131,7 @@ public:
         Texture_unk* mTex0;          // 0x0C
         Texture_unk* mTex1;          // 0x10
         unsigned char m14;
-        int m18; // inferred: the object is 0x1C bytes (stack frame of MiniMapTask::vf10)
+        int m18; // codegen: the object is 0x1C bytes (stack frame of MiniMapTask::vf10)
     };
     class ComDrawTextureMono : public ComDrawTexture {
     public:
@@ -225,7 +225,7 @@ public:
     void fn_8005E40C(unsigned int color, void* tex, int arg, int flags, float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1);
 
     // Drawing commands (atn/ComDrawTexture). Names and parameter names unknown (fn_<addr>);
-    // inferred: parameter types and order fixed from the asm (r4.. / f1.. usage) and the
+    // codegen: parameter types and order fixed from the asm (r4.. / f1.. usage) and the
     // calls in the game; int and float arguments use separate registers, so only the order
     // inside each class matters for the ABI. Vectors by const reference: several callers pass
     // temporaries (game/Em310Gargoyle, game/TeamAIManager).

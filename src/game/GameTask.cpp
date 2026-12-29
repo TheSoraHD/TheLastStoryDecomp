@@ -222,7 +222,8 @@ extern "C" int atoi(const char* s);
 extern "C" unsigned long strlen(const char* s);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 
-// inferred: the field of the option has no party (no battle reset; also tested by the constructor)
+// codegen: the field of the option has no party (no battle reset; also tested by the constructor)
+// codegen: noinline: the original calls it with bl
 extern "C" __declspec(noinline) int fn_8036555C(int type, int map, int sub) {
     if (type == 1) {
         return 1;
@@ -257,6 +258,7 @@ extern "C" __declspec(noinline) int fn_8036555C(int type, int map, int sub) {
     return 0;
 }
 
+// codegen: noinline: the original calls it with bl
 extern "C" __declspec(noinline) int fn_8036562C(int type, int map, int sub, int chapter) {
     if (type == 1) {
         return 1;
@@ -322,7 +324,7 @@ atn::Task* fn_80365708(atn::Task* parent, const GameTask::Option& option) {
     return lbl_8087F430;
 }
 
-// inferred: identity color matrix; the offsets are set through a helper (registers of the original in GameTask::GameTask;
+// codegen: identity color matrix; the offsets are set through a helper (registers of the original in GameTask::GameTask;
 // names invented)
 static inline void SetRow_unk(RsVector4_unk& row, const RsVector4_unk& v) {
     row = v;
@@ -1155,7 +1157,7 @@ inline GameTextMessageWindow* GameUI::GetTextWindow_unk() {
     return m2640;
 }
 
-static inline bool EqualTo_unk(const unsigned int& a, const unsigned int& b) {
+static inline bool EqualTo_unk(unsigned int a, const unsigned int& b) {
     return a == b;
 }
 static inline unsigned int* AdjacentFind_unk(unsigned int* first, unsigned int* last) {
@@ -1169,7 +1171,7 @@ static inline unsigned int* AdjacentFind_unk(unsigned int* first, unsigned int* 
     }
     return last;
 }
-// inferred: index of a word of the list (an enum: MWCC keeps it as a variable of its own; name invented)
+// codegen: index of a word of the list (an enum: MWCC keeps it as a variable of its own; name invented)
 enum VecIndex_unk {
     VEC_INDEX_FIRST_UNK
 };
@@ -2518,12 +2520,12 @@ void GameTask::fn_8036CA60(int warp) {
     }
 }
 
-// inferred: stores the depth of field through a reference (the reload of lbl_8087EFA8 in fn_8036CC90); name
+// codegen: stores the depth of field through a reference (the reload of lbl_8087EFA8 in fn_8036CC90); name
 // invented
 inline void SetDof_unk(atn::RenderConfig* r, const DofParam_unk& d) {
     r->mDof = d;
 }
-// inferred: typed reference to the render settings (the original reloads the global for the setter)
+// codegen: typed reference to the render settings (the original reloads the global for the setter)
 static inline atn::RenderConfig*& RenderSettingRef_unk() { return *(atn::RenderConfig**)&lbl_8087EFA8; }
 
 // inferred: update of the field in state 0 (camera, leader input, depth of field, skip of the tutorial)
@@ -2797,7 +2799,7 @@ int GameTask::fn_8036DAF4(GameSceneRoute_unk* route, CharaTask* chara, int check
     return scene->fn_803CB044(route, chara, check, point);
 }
 
-// inferred: `dir` is passed on in r8 but not used
+// codegen: `dir` is passed on in r8 but not used
 int GameTask::fn_8036DB24(GameSceneRoute_unk* route, CharaTask* chara, int point, int exclude, const atn::Vector3* dir) {
     GameScene* scene = m10D8;
     if (scene != 0) {
@@ -2859,7 +2861,7 @@ int GameTask::fn_8036DBC0(const atn::Vector3* pos, const atn::Vector3* move, Cha
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 // inferred: friend in front of the leader and close enough to talk (called by BattleCharaTask)
-// inferred: the flag is a count (found++): the assigned constant takes the register of the int-to-float constant
+// codegen: the flag is a count (found++): the assigned constant takes the register of the int-to-float constant
 EnemyTask* GameTask::fn_8036DDD4() {
     PlayerTask* leader = lbl_8087F8A0->mHead;
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
@@ -4046,7 +4048,7 @@ void GameTask::fn_80371320(PlayerTask* player) {
 }
 
 
-// inferred: starts an event of the field (field state 8; called by game/GameEventScript); the depth of field is
+// codegen: starts an event of the field (field state 8; called by game/GameEventScript); the depth of field is
 // edited through a pointer to the copy (an address-taken local: the original reloads lbl_8087EFA8 for the store)
 void GameTask::fn_80371334() {
     m54E4 = 8;
@@ -4369,12 +4371,10 @@ void GameTask::fn_803727DC() {
     }
 }
 
-// inferred: empty release asserts (rule of the autoinline threshold, as GHOUL_ASSERT_UNK in game/Em309Ghoul.cpp)
-#define GT_ASSERT_UNK(x) ((void)0)
 
 // inferred: multiplayer session (lbl_8087F610; layout from MP/D2AMpMenuResult.cpp); names invented
 extern "C" SkillEffectManager* lbl_8087F9E8;
-// inferred: global accessors (weak copies of other files, called out of line by fn_803729B4)
+// codegen: global accessors (weak copies of other files, called out of line by fn_803729B4)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
@@ -5372,7 +5372,7 @@ int GameTask::fn_80375B78(int arg) {
     return level;
 }
 
-// inferred: fn_803754F0 as inlined in fn_80375D0C (the original keeps the map type in r29 and the id in r28 there,
+// codegen: fn_803754F0 as inlined in fn_80375D0C (the original keeps the map type in r29 and the id in r28 there,
 // the other way round in the out-of-line copy); name invented
 static inline int InClearedDungeon_unk(GameTask* task) {
     if (task->m5694 != 0 && task->GetCurrentMap() != 0) {
@@ -5496,7 +5496,7 @@ void GameTask::fn_80376254(int delay, int frames) {
     }
 }
 
-// inferred: shows the help `id` (queued while another help is shown); the count is tested through a const
+// codegen: shows the help `id` (queued while another help is shown); the count is tested through a const
 // reference (the original reloads it for the push)
 void GameTask::fn_80376324(int id) {
     TutorialEntry_unk* data = fn_8021F09C(id);

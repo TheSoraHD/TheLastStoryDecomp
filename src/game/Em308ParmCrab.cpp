@@ -386,7 +386,7 @@ inline void Em308ParmCrab::ResetAttack_unk() {
 }
 
 // inferred: capsule as in Em308InvertCrab::vf20 but upwards (0.7 * radius), from 2 units below the centre
-// inferred: the front vector as inline helper with mRot.y in a local (PSMTXRotRad scheduling); the scaled
+// codegen: the front vector as inline helper with mRot.y in a local (PSMTXRotRad scheduling); the scaled
 // offset computed into a local before the copy into `off` (copied in place, r3/r4 swap)
 static inline atn::Vector3 CrabFront_unk(const atn::Vector3& rot) {
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
@@ -921,13 +921,9 @@ void Em308ParmCrab::fn_802FA764() {
 }
 
 // inferred: state 12 (escape, as Em308InvertCrab::fn_802F5370): runs to the escape point m15A0 (route place m159C)
-// and attacks the target when it arrives (within 20). inferred: the rotation is computed and not used
-// inferred: the empty release asserts keep it out of line (the original calls it from vf10)
-void Em308ParmCrab::fn_802FB0C4() {
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
+// and attacks the target when it arrives (within 20). codegen: the rotation is computed and not used
+// codegen: noinline: the original calls it from vf10 with bl
+__declspec(noinline) void Em308ParmCrab::fn_802FB0C4() {
     atn::Vector3 rot;
     atn::Vector3 d = m15A0 - mPos;
     float dist = sqrt(d.x * d.x + d.z * d.z);
@@ -1078,7 +1074,7 @@ void Em308ParmCrab::fn_802FC188() {
     fn_800EB7A0();
 }
 
-// inferred: horizontal length; the vector is taken by value (copy on the stack, as in the original); name
+// codegen: horizontal length; the vector is taken by value (copy on the stack, as in the original); name
 // invented
 static inline float CrabLengthXZ_unk(atn::Vector3 d) {
     return sqrt(d.x * d.x + d.z * d.z);
@@ -1127,5 +1123,5 @@ float Em308ParmCrab::vf90() {
     return 3.5f;
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

@@ -181,11 +181,11 @@ extern "C" inline FriendManager* fn_80323C2C() {
     return FriendManager::sInstance;
 }
 
-// inferred: atn::DegToRad_unk called out of line by vf10 (over the inline budget); the original links the
+// codegen: atn::DegToRad_unk called out of line by vf10 (over the inline budget); the original links the
 // copy of another unit (0x801125F8), so its constant is not in this pool. Declared with its mangled name
 extern "C" float DegToRad_unk__3atnFf(float deg);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-// inferred: Matrix3x4 assignment out of line (weak copy of atn/Model.cpp, 0x8008CD1C)
+// codegen: Matrix3x4 assignment out of line (weak copy of atn/Model.cpp, 0x8008CD1C)
 extern "C" int rand();
 // inferred: translation matrix by value (name invented)
 inline atn::Matrix3x4 TransMtx_unk(float x, float y, float z) {
@@ -197,14 +197,14 @@ inline atn::Matrix3x4 TransMtx_unk(float x, float y, float z) {
 }
 
 
-// inferred: debug menu of the enemy; removed by the linker, only its strings are left in the pool (after
+// codegen: debug menu of the enemy; removed by the linker, only its strings are left in the pool (after
 // "waist"), as Em201ZanGurg::fn_DebugMenu_unk. The member is a guess.
 void Em403WarLion::fn_DebugMenu_unk() {
     atn::MindowsFolder* group = m1608.Load("em403_war_lion");
     group->fn_80087994("DebugDisp", &m160C, 0, 0);
 }
 
-// inferred: over the inline budget: the helpers are called out of line (weak copies emitted after it)
+// codegen: over the inline budget: the helpers are called out of line (weak copies emitted after it)
 void Em403WarLion::vf10() {
     m14C8++;
     m14BC = mC58.mC4;
@@ -783,7 +783,7 @@ static inline atn::Matrix3x4& MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::
 
 // inferred: turns the neck with the lean and the waist with m14B4 (node matrix callback)
 void Em403WarLion::fn_803258D4(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk) {
-    // inferred: matrix pointer declared up front (as QuadrupedTask::fn_805688CC; keeps the saved register)
+    // codegen: matrix pointer declared up front (as QuadrupedTask::fn_805688CC; keeps the saved register)
     atn::Matrix3x4* p;
     if (mLook.fn_8012A288(mtx, (ModelNodeDesc_unk*)&chunk) != 0) {
         return;
@@ -864,7 +864,7 @@ void Em403WarLion::vf20() {
     m1498 = 5.0f;
 }
 
-// inferred: helpers of game/Em204Mulue.cpp (not decompiled): angle wrap to [-180, 180] and radians to
+// codegen: helpers of game/Em204Mulue.cpp (not decompiled): angle wrap to [-180, 180] and radians to
 // degrees. Weak copies: fn_803267E8 (over the inline budget) calls them out of line, so their constants
 // are pooled right after its own.
 extern "C" inline float fn_802A7910(float deg) {
@@ -880,7 +880,7 @@ extern "C" inline float fn_802A7910(float deg) {
 extern "C" inline float fn_802A7964(float rad) {
     return 57.295776f * rad;
 }
-// inferred: stripped helper (only its constant -100 remains in .sdata2 right after 57.295776f); body and
+// codegen: stripped helper (only its constant -100 remains in .sdata2 right after 57.295776f); body and
 // name invented: what matters is the order of its literal
 extern "C" inline float WarLionStripped1_unk(float y) {
     return -100.0f * y;
@@ -908,7 +908,7 @@ void Em403WarLion::vf54() {
     }
 }
 
-// inferred: chooses the next action of the walk mode (m14CC); the original calls the Vector3 helpers out of
+// codegen: chooses the next action of the walk mode (m14CC); the original calls the Vector3 helpers out of
 // line (over the inlining budget)
 void Em403WarLion::fn_803267E8() {
     if (m15D4 != 0) {
@@ -1359,7 +1359,7 @@ void Em403WarLion::fn_8032932C() {
     }
 }
 
-// inferred: hit of fn_8004ECC0 with a second vector after it (stack layout of fn_8032943C; name invented)
+// codegen: hit of fn_8004ECC0 with a second vector after it (stack layout of fn_8032943C; name invented)
 struct CollHit_unk {
     atn::Vector3 mPos;
     atn::Vector3 m0C;
@@ -1532,7 +1532,7 @@ void Em403WarLion::vfEC() {
 }
 
 extern "C" PlayerManager* lbl_8087F8A0;
-// inferred: first player through an inline (registers of fn_80329ED8; name invented)
+// codegen: first player through an inline (registers of fn_80329ED8; name invented)
 static inline PlayerTask* FirstOf_unk(PlayerManager* players) {
     return players->mHead;
 }
@@ -1556,7 +1556,7 @@ int Em403WarLion::fn_80329ED8(int* count, atn::Vector3* pos, float* angle) {
         if (!c->IsActive_unk() || c->vf78() == 0) {
             continue;
         }
-        // inferred: the state is read through a copy of the pointer (registers of the original)
+        // codegen: the state is read through a copy of the pointer (registers of the original)
         if (atn::Copy_unk(c)->m560 == 4 || c->m560 == 5) {
             if (lbl_8087F048->fn_800FBA9C(c, this, c->m638, -1, 0.0f) < 0) {
                 continue;
@@ -1610,7 +1610,7 @@ int Em403WarLion::fn_80329ED8(int* count, atn::Vector3* pos, float* angle) {
     return 0;
 }
 
-// inferred: dir turned by the matrix (name invented; through an inline the addresses of the copy and of
+// codegen: dir turned by the matrix (name invented; through an inline the addresses of the copy and of
 // dir take the registers of the original)
 static inline atn::Vector3 MultVec_unk(const Mtx m, const atn::Vector3& dir) {
     atn::Vector3 v;
@@ -1723,14 +1723,14 @@ extern "C" float fn_8032C1EC(WarLionPath_unk* path, int i);                 // i
 // inferred: instantiated here (weak copies 0x8032AB90 and 0x8032ABA4, right after their first use)
 template std::vector<atn::Vector3>::vector();
 template std::vector<atn::Vector3>::~vector();
-// inferred: weak copy 0x8032B314, right after fn_8032AF90 (99.96%: only the message of __allocate,
+// codegen: weak copy 0x8032B314, right after fn_8032AF90 (99.96%: only the message of __allocate,
 // lbl_80779F68, a pool of another file). The resize of the lengths (std::vector<float>, weak copy 0x8032BE88)
 // follows fn_8032B7F0 by itself (99.86%: the capacity of the dead __recommend_cap_unk in r28 instead of r31,
 // and the message of __allocate, lbl_80775A88)
 template void std::vector<WarLionCubic_unk>::resize(unsigned int);
 
 namespace std {
-// inferred: length check and dead growth of the resize of the lengths, with the capacity as a size_t (unsigned long):
+// codegen: length check and dead growth of the resize of the lengths, with the capacity as a size_t (unsigned long):
 // it stays in the register of the capacity of the real growth, r31 at 0x8032BED8. The check is in a template and not
 // in an inline function: its message is in the string pool of the file. Names invented.
 template <class T>
@@ -1815,7 +1815,6 @@ static inline void SetCubic_unk(WarLionCubic_unk* cubic, float a, float b, float
 
 // inferred: natural cubic spline with unit spacing: tridiagonal system for the first derivatives `c`, then
 // the coefficients of each segment (a + b u + c u^2 + d u^3)
-// logica revisada 2026-12-23
 extern "C" inline void fn_8032B7F0(WarLionPath_unk* path, const float* y, WarLionCubic_unk* out) {
     Event::PathLengths_unk mu(PathCount_unk(path));
     Event::PathLengths_unk z(PathCount_unk(path));

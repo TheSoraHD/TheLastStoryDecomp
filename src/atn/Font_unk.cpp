@@ -72,13 +72,6 @@ Font_unk::Font_unk() {
     m33268[0][1] = m33268[0][2] = m33268[0][3] = m33268[1][0] = m33268[1][2] = m33268[1][3] = m33268[2][0] =
         m33268[2][1] = m33268[2][3] = 0.0f;
     m33268[0][0] = m33268[1][1] = m33268[2][2] = 1.0f;
-    // asserts of the release build: without them the constructor is inlined into fn_8006C7FC
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
     memset(m3260, 0, sizeof(m3260));
     memset(m13260, 0, sizeof(m13260));
 }
@@ -158,7 +151,7 @@ void Font_unk::fn_8006D0C8(int town) {
     }
 }
 
-// inferred: finishes the reload started by fn_8006D0C8; returns 1 while loading
+// codegen: finishes the reload started by fn_8006D0C8; returns 1 while loading
 int Font_unk::fn_8006D3F8() {
     if (this->m3329C == 0) {
         return 0;
@@ -368,7 +361,7 @@ static inline Vector3 TextPos_unk(const Mtx m, const Vector3& v) {
         count++;                                                                                              \
     }
 
-// inferred: the second argument is the view (unused; atn/DrawHelper passes it), the text is r5;
+// codegen: the second argument is the view (unused; atn/DrawHelper passes it), the text is r5;
 // `color` is the color of the text and `shadowColor` the one of the shadow/outline quads (flags 2, 8, 0x10)
 void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float height, const wchar_t* text, int color, unsigned int flags, int font, float spacing, unsigned int shadowColor, float ox, float oy) {
     unsigned int len = wcslen(text);
@@ -400,7 +393,7 @@ void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float heigh
                 float a = GlyphFrac_unk(g.m08);
                 float gw = GlyphFrac_unk(g.m0A);
                 float b = GlyphFrac_unk(g.m0C);
-                // inferred: never read; the int to float slots alternate (r1+0x2E8, r1+0x2F0) and two conversions in a row use r1+0x2E8
+                // codegen: never read; the int to float slots alternate (r1+0x2E8, r1+0x2F0) and two conversions in a row use r1+0x2E8
                 // (0x8006DC48, 0x8006DC70): there was one more between them
                 float unused = GlyphFrac_unk(g.m0A);
                 float u0 = GlyphFrac_unk(g.m02);
@@ -522,7 +515,7 @@ extern "C" float fn_8006EF48(Font_unk* self, float size, const wchar_t* text, in
     }
     return w;
 }
-// inferred: quotient through an inline with the operands as parameters (gives the registers of the
+// codegen: quotient through an inline with the operands as parameters (gives the registers of the
 // first advance of fn_8006F17C; name invented)
 static inline float Quot_unk(float a, float b) {
     float r = a / b;
@@ -640,7 +633,7 @@ int Font_unk::fn_8006F5E8(std::string& dst, const wchar_t* src) {
 }
 
 // inferred: reads "cp932_unicode.tbl" (pairs of SJIS and unicode codes, ended by 0xFFFF)
-// inferred: the two tables are filled in a loop of two passes: MWCC unrolls it and leaves the dead tests and stores of the
+// codegen: the two tables are filled in a loop of two passes: MWCC unrolls it and leaves the dead tests and stores of the
 // original after the first store (sthx; b; blt; sth; b; sthx; b, 0x8006F6F0-0x8006F708)
 int Font_unk::fn_8006F684(const void* data, unsigned int dataSize) {
     unsigned int uni;

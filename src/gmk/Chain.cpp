@@ -81,7 +81,7 @@ static inline void SetTranslation_unk(atn::Matrix3x4& m, float x, float y, float
 }
 
 namespace std {
-// inferred: the growth of push_back with the allocation written here and not in __alloc_split_unk: one inline level less
+// codegen: the growth of push_back with the allocation written here and not in __alloc_split_unk: one inline level less
 // (registers of the capacity, r23, and of the storage, r22, 0x8043BDF4 and 0x8043BE64; stack slots 8-0x10)
 template <>
 inline void vector<gmk::ChainJoint_unk>::__insert_realloc_unk(size_type n, const gmk::ChainJoint_unk& x) {
@@ -102,7 +102,7 @@ static inline void AddJoint_unk(std::vector<ChainJoint_unk>& joints, const Chain
     joints.push_back(joint);
 }
 
-// inferred: matrix of a node, null for a missing node (Model::GetNodeMtx_unk with the pointer advanced in place: the
+// codegen: matrix of a node, null for a missing node (Model::GetNodeMtx_unk with the pointer advanced in place: the
 // load of the node array shares the register of the result, 0x8043C9A4-0x8043C9B4)
 static inline atn::Matrix3x4* NodeMtx_unk(atn::Model* model, int node) {
     atn::Matrix3x4* m;
@@ -156,7 +156,6 @@ int Chain::vf0C() {
 }
 
 // inferred: places the model, then collects the "joint1".."joint10" nodes into the two joint arrays
-// logica revisada 2026-12-23
 void Chain::fn_8043B9E0() {
     atn::Matrix3x4 mtx;
     SetTranslation_unk(mtx, m6C.x, m6C.y - 1.4f, m6C.z);
@@ -305,7 +304,7 @@ void Chain::fn_8043CA58() {
     delete[] tmp;
 }
 
-// inferred: helpers of fn_8043CF58: results by value (each temporary under the named vectors and quaternions: stack
+// codegen: helpers of fn_8043CF58: results by value (each temporary under the named vectors and quaternions: stack
 // slots 0x08, 0x18, 0x28 and 0x38) and copied through an inline; names invented
 static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 c;
@@ -339,7 +338,6 @@ static inline void PlaceJoint_unk(atn::Matrix3x4& m, const atn::Vector3& pos) {
     m.m[2][3] = pos.z;
 }
 
-// logica revisada 2026-12-23
 void Chain::fn_8043CF58() {
     atn::Matrix3x4 rot;
     for (int i = 0; i < mNumJoints - 1; i++) {

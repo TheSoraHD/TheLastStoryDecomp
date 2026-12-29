@@ -12,8 +12,6 @@
 
 extern "C" unsigned long strlen(const char* s);
 
-// inferred: empty release assertions keep the constructor out of line (0x8037C934)
-#define ASSERT_UNK(x) ((void)0)
 // see GameBgm::BgmArray_unk
 extern "C" void __ct__Q23atn3BgmFv();
 extern "C" void __dt__Q23atn3BgmFv();
@@ -95,11 +93,8 @@ inline GameBgm::BgmArray_unk::BgmArray_unk() {
     __construct_array(m, __ct__Q23atn3BgmFv, __dt__Q23atn3BgmFv, 0x14, 2);
 }
 
-GameBgm::GameBgm(atn::Task* parent) : atn::Task(parent), mState(0), mIndex(1), m80(0), m84(0), m88(0), mE0(0.0f) {
-    ASSERT_UNK(0);
-    ASSERT_UNK(0);
-    ASSERT_UNK(0);
-    ASSERT_UNK(0);
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) GameBgm::GameBgm(atn::Task* parent) : atn::Task(parent), mState(0), mIndex(1), m80(0), m84(0), m88(0), mE0(0.0f) {
     mPrev = mBgm.Get(0);
     mCur = mBgm.Get(1);
 }
@@ -164,7 +159,7 @@ static inline void __EnvSeLower_unk(EnvSeManager* env, int fade) {
 #define IS_FIELD_BGM_unk(id) \
     (fn_803CE160(0, 0, 0) == 0 && (fn_803CE278(0, 0, 0) != 0 || (id) == 0x67) && lbl_8087F610 == 0)
 
-// inferred: the stream control is read through __SoundControl_unk (test and call) and the cross-fade
+// codegen: the stream control is read through __SoundControl_unk (test and call) and the cross-fade
 // length is a ternary (with a local `control` or an if the fade/control registers swap)
 void GameBgm::vf10() {
     if (m84 != 0 && (unsigned int)(mState - 6) <= 1) {
@@ -364,7 +359,7 @@ static inline bool __IsName_unk(const char* name) {
     return ok;
 }
 
-// inferred: sound id of a bgm by number (an inline: its engine load takes the register of the
+// codegen: sound id of a bgm by number (an inline: its engine load takes the register of the
 // name test, 0x8037D59C)
 static inline unsigned int __BgmSoundId_unk(int id) {
     atn::AudioDevice* engine = lbl_8087EE90;

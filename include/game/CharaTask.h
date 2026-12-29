@@ -96,7 +96,7 @@ struct CharaD74_unk {
     void fn_8011CD84(CharaTask* chara, int kind);
     int fn_8011D1FC();
     int fn_8011D21C();
-    // inferred: flag accessors of m20 (they reload the word, CharaD74_unk::fn_8011CD84); names invented
+    // codegen: flag accessors of m20 (they reload the word, CharaD74_unk::fn_8011CD84); names invented
     bool IsFlag_unk(unsigned int flag) const { return (m20 & flag) == flag; }
     void SetFlag_unk(unsigned int flag) { m20 |= flag; }
     void ClearFlag_unk(unsigned int flag) { m20 &= ~flag; }
@@ -136,7 +136,7 @@ struct CharaListener_unk {
     int mId; // inferred: -1 for every event
     void (*mFunc)(int id, CharaTask* chara, void* arg);
 };
-// inferred: the vector is wrapped in a class (the destructor 0x8003EFB0 has one more inlined level)
+// codegen: the vector is wrapped in a class (the destructor 0x8003EFB0 has one more inlined level)
 struct CharaListenerList_unk : public std::vector<CharaListener_unk> {};
 struct CharaListeners_unk {
     CharaListeners_unk() : mEnabled(1) {}
@@ -149,7 +149,7 @@ CharaListeners_unk* fn_8014F8F4();
 
 // inferred: type data returned by fn_80204E04 (CharaTask::m68)
 
-// inferred: object at CharaTask+0xC58 (constructor 0x8011BD14 called out of line; class unknown)
+// codegen: object at CharaTask+0xC58 (constructor 0x8011BD14 called out of line; class unknown)
 class GimmickCommon;
 
 struct SkillRef_unk;
@@ -237,7 +237,7 @@ struct CharaC58_unk {
 };
 
 
-// inferred: motion command player at CharaTask+0x1220 (plays the effects, sounds and camera shakes
+// codegen: motion command player at CharaTask+0x1220 (plays the effects, sounds and camera shakes
 // listed for the frames of the current motion; constructor 0x80120F5C called out of line). Names
 // invented; game/MotionCommand_unk.cpp
 struct MotionCommand_unk {
@@ -482,13 +482,13 @@ public:
     // inferred: a free position next to the character, away from `target` (8 directions tried)
     virtual atn::Vector3 vfD8(CharaTask* target);
     virtual float vfDC() { return 0.5f * (vf90() - 1.0f); } // weak copy 0x800EF270
-    // inferred: yaw of `dir` (weak copy 0x800EF080; chr::ControlQuarkSeirenAttack passes it in r4)
+    // codegen: yaw of `dir` (weak copy 0x800EF080; chr::ControlQuarkSeirenAttack passes it in r4)
     virtual float vfE0(const atn::Vector3& dir) { return dir.ToRotation_unk().y; }
 
     int fn_8013655C(); // inferred: loading state machine on mAC, nonzero while loading
     int fn_801370B8(int index);
     void fn_801371AC(); // inferred: reads the character file (m84)
-    void fn_80137B78(); // inferred: reloads the model LODs from the character file
+    void fn_80137B78(); // codegen: reloads the model LODs from the character file
     void fn_80137E68(atn::Model* model, atn::CsvTab* csv); // inferred: model draw flags
     void fn_80137FC0(); // inferred: reads the model options from the character file
     void fn_80138528(); // inferred: reads the motion parameters (mA4)
@@ -568,7 +568,7 @@ public:
     void fn_80168F5C();
     void fn_80168F94();
     void fn_8016939C(int a, float f, int flags); // inferred: chr::ControlCliffhang
-    bool fn_8016DCD4(); // inferred: CanReact_unk out of line
+    bool fn_8016DCD4(); // codegen: CanReact_unk out of line
     bool fn_8016DDB0(int force); // inferred: can start an action (force skips fn_8016DCD4)
     void fn_8016DF3C(int type); // inferred: changes mType (player <-> other)
     void fn_8016E5F0(int show); // inferred: shows/hides the model (parts only when hiding)
@@ -585,7 +585,7 @@ public:
     void SetPartsVisible_unk(int show);
     // RSO: SetFlag__9CharaTaskFi (weak copy 0x803396EC)
     void SetFlag(int flag) { m54C |= flag; }
-    // inferred: flag test of m54C (reloads the word for a following store, BattleCharaTask::fn_800EBA5C); name invented
+    // codegen: flag test of m54C (reloads the word for a following store, BattleCharaTask::fn_800EBA5C); name invented
     bool IsFlag54C_unk(unsigned int flag) const { return (m54C & flag) == flag; }
     void fn_8016E71C(int show, int arg); // inferred: shows/hides the parts and the equipment
     void fn_8016E800(int arg); // inferred: calls fn_80566398 on every equipment
@@ -647,7 +647,7 @@ public:
     int fn_8015061C(CharaTask* chara);
     bool fn_8016F368(int type); // inferred: the type is on the same side as mType
     bool fn_8016F3D0(CharaTask* other, int check); // inferred: same side (check: arena and status tests)
-    int fn_8016F4D8(CharaTask* chara); // inferred: HasLink_unk out of line
+    int fn_8016F4D8(CharaTask* chara); // codegen: HasLink_unk out of line
     int fn_8016F530(CharaTask* chara); // inferred: adds a link (nonzero if linked)
     int fn_8016F5EC(CharaTask* chara); // inferred: removes a link (nonzero if it was linked)
     void fn_8016F634(); // inferred: clears the links
@@ -661,7 +661,7 @@ public:
     void fn_8016D74C(HitInfo_unk* data, int a, const atn::Vector3* target); // inferred: target position (null: in front)
     // inferred: weak copy 0x800F52F0 (name invented)
     CharaStatus* GetStatus_unk() { return &mStatus; }
-    // inferred: accessors called out of line by GameUI::fn_803D2A6C (weak copies 0x803D6EA0-0x803D71D4 in
+    // codegen: accessors called out of line by GameUI::fn_803D2A6C (weak copies 0x803D6EA0-0x803D71D4 in
     // game/GameUI.cpp); names invented
     unsigned int GetFlag54C13_unk() const { return (m54C >> 13) & 1; }
     unsigned int GetFlag26_unk() const { return mFlag26; }
@@ -742,7 +742,7 @@ public:
     int fn_801789D8(int a, unsigned int flags);
     void fn_80167038();
     void fn_80167640();
-    // inferred: accessors called out of line (0x80139E90-0x8013C478)
+    // codegen: accessors called out of line (0x80139E90-0x8013C478)
     void fn_80136544(const char* path); // inferred: starts loading m84
     // inferred: inlined in the constructor (name invented)
     bool IsPartyMember_unk() { return mType == 1 || mType == 4; }
@@ -774,7 +774,7 @@ public:
     int fn_801479D8();
     void fn_80147A18(int value);
     int fn_80148334();
-    // inferred: updates the parts and the equipment; every caller passes a float in f1 (squared distance
+    // codegen: updates the parts and the equipment; every caller passes a float in f1 (squared distance
     // to the camera, or a constant) that this function never reads
     void fn_80148B38(float distSq);
     // inferred: entry of the array at m62C (0x14 bytes)
@@ -935,12 +935,12 @@ public:
     void ClearEffect_unk();
     void Reset_unk(int arg, int ledge, int flag, int effect);
     bool IsRes1_unk();
-    // inferred: bool accessors (the original reloads the flag word after testing them)
+    // codegen: bool accessors (the original reloads the flag word after testing them)
     bool IsOnLedge_unk() const { return mFlag31; }
     bool IsFlag5_unk() const { return mFlag5; }
-    bool IsFlag2_unk() const { return mFlag2; } // inferred: name invented (EnemySeaLizerd::vf40 reloads the word)
+    bool IsFlag2_unk() const { return mFlag2; } // codegen: name invented (EnemySeaLizerd::vf40 reloads the word)
     bool IsFlag3_unk() const { return mFlag3; } // inferred: name invented (EnemySeaLizerd::vf40)
-    bool IsFlag11_unk() const { return mFlag11; } // inferred: name invented (vf24 reloads the word)
+    bool IsFlag11_unk() const { return mFlag11; } // codegen: name invented (vf24 reloads the word)
     bool IsDoubleLink_unk() const { return mFlagB16; }
     bool CanClimbUp_unk(int kind) {
         bool result = false;
@@ -1062,7 +1062,7 @@ public:
     // inferred: names invented (weak copies 0x8000DD0C and 0x8012A1B8)
     atn::Model* GetModel_unk() { return (atn::Model*)&mMotion; }
     atn::Vector3* GetRot_unk() { return &mRot; }
-    // inferred: setters called out of line from chr::ControlGuardMountle (weak copies 0x801C0730,
+    // codegen: setters called out of line from chr::ControlGuardMountle (weak copies 0x801C0730,
     // 0x801C0738, 0x801C1050); names invented
     void SetControlId_unk(int id) { m560 = id; }
     // inferred: names invented (weak copies 0x80198514 and 0x80198C00, chr/ControlStickByQuark.cpp)
@@ -1073,7 +1073,7 @@ public:
     // inferred: third constructor argument (Event::DialogHead passes the one of the character it copies;
     // the original loads it before the type); name invented
     void* GetData_unk() { return (void*)m50; }
-    // inferred: accessors called out of line by Event::Actor (weak copies 0x8000D9F8 and 0x8000DCFC); names
+    // codegen: accessors called out of line by Event::Actor (weak copies 0x8000D9F8 and 0x8000DCFC); names
     // invented. Defined in Event/Puppeteer_CharaTask.cpp: a new inline body in this header renumbers the @N
     // labels of every file that includes it.
     inline int GetCharaNo_unk();

@@ -35,7 +35,7 @@ TownTpcLoader* TownTpcLoader::fn_805B9B08(atn::Task* parent, int cellX, int cell
     return 0;
 }
 
-// inferred: starts the loaded characters (name invented; the inline gives the loop registers)
+// codegen: starts the loaded characters (name invented; the inline gives the loop registers)
 static inline void StartCharas_unk(atn::FixedArray_unk<atn::Task*, 64>& charas) {
     for (int i = 0; i < charas.size(); i++) {
         ((CharaTask*)charas[i])->fn_8016E970(2);

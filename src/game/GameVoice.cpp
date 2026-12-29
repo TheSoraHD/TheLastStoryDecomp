@@ -98,7 +98,7 @@ GameVoiceChannel_unk::GameVoiceChannel_unk() {
     Stop_unk(0);
 }
 
-// inferred: lip sync data that the character plays; its local gives the original registers r3/r4 (name invented)
+// codegen: lip sync data that the character plays; its local gives the original registers r3/r4 (name invented)
 static inline LipSyncData_unk* LipDataOf_unk(const CharaTask* chara) {
     LipSyncData_unk* data = chara->m1154.m00;
     return data;
@@ -240,7 +240,7 @@ void GameVoice::vf10() {
     }
 }
 
-// inferred: stops the prepared voice of the channel if it is not `name` (inlined in fn_803E907C and
+// codegen: stops the prepared voice of the channel if it is not `name` (inlined in fn_803E907C and
 // the other players, removed by the linker; name invented)
 void GameVoiceChannel_unk::CheckPrepared_unk(const char* name) {
     if (mPlaying) {
@@ -259,7 +259,7 @@ void GameVoiceChannel_unk::CheckPrepared_unk(const char* name) {
     }
 }
 
-// inferred: stops the prepared voice of the channel if it is not `id` (inlined in fn_803E9B7C,
+// codegen: stops the prepared voice of the channel if it is not `id` (inlined in fn_803E9B7C,
 // removed by the linker; name invented)
 void GameVoiceChannel_unk::CheckPreparedId_unk(unsigned int id) {
     if (mPlaying) {
@@ -434,7 +434,7 @@ atn::SoundRef GameVoice::fn_803EA09C(CharaTask* chara, const char* name, int at,
     return channel->mSound;
 }
 
-// inferred: typed reference to the game task pointer (the original reloads it after the test)
+// codegen: typed reference to the game task pointer (the original reloads it after the test)
 static inline GameTask*& GameTaskRef_unk() { return *(GameTask**)&lbl_8087F430; }
 
 void GameVoice::fn_803EA77C(CharaTask* chara, int kind, int delay, float volume, float time) {
@@ -523,7 +523,7 @@ CharaTask* GameVoice::fn_803EAC20() {
     return lbl_8087F490 != 0 ? lbl_8087F490->m2658 : 0;
 }
 
-// inferred: typed reference to the UI (the store reloads it)
+// codegen: typed reference to the UI (the store reloads it)
 static inline GameUI*& UIRef_unk() { return *(GameUI**)&lbl_8087F490; }
 
 void GameVoice::fn_803EAC3C(CharaTask* chara) {

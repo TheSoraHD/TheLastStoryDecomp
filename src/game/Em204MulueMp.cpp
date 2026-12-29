@@ -54,7 +54,7 @@ struct MulueMpShot_unk : public BulletShot_unk {
     }
 };
 
-// inferred: helpers of game/Em204Mulue.cpp (angle wrap to [-180, 180] and radians to degrees), called
+// codegen: helpers of game/Em204Mulue.cpp (angle wrap to [-180, 180] and radians to degrees), called
 // out of line from fn_802B6F80
 extern "C" inline float fn_802A7910(float deg) {
     float d = fmod(deg, 360.0);
@@ -461,7 +461,7 @@ static inline void Look_unk(Em204MulueMp* self) {
     PSMTXMultVec(m, &dir, &dir);
     fn_805A5078(&pos, &dir, 100, 1.2f * self->m5B0, 3.1415927f);
 }
-// inferred: case 10, walks back to m15D4 firing stings (an inline: the stack slots of its locals follow the
+// codegen: case 10, walks back to m15D4 firing stings (an inline: the stack slots of its locals follow the
 // original only through it; same body as Em204Mulue::fn_802AA534; name invented)
 static inline void Approach_unk(Em204MulueMp* self) {
     atn::Vector3 d = self->m15D4 - self->mPos;
@@ -715,7 +715,7 @@ void Em204MulueMp::fn_802B475C() {
     fn_802B6F80();
 }
 
-// inferred: sets the segment and radius of a capsule (an inline: the node copies take the registers of
+// codegen: sets the segment and radius of a capsule (an inline: the node copies take the registers of
 // the original only through it; name invented)
 static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
     c.m3C = a;
@@ -879,7 +879,7 @@ void Em204MulueMp::fn_802B55B0(int aimed, int arg) {
 }
 
 void Em204MulueMp::fn_802B596C() {
-    // inferred: copied through a reference (r5/r4 of the __VecCopy)
+    // codegen: copied through a reference (r5/r4 of the __VecCopy)
     const atn::Vector3& h = m15D4;
     atn::Vector3 home(h);
     home.y += 40.0f;
@@ -1270,5 +1270,5 @@ void Em204MulueMp::vf114(const SpecialState_unk* state) {
 
 Em204MulueMp::~Em204MulueMp() {}
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

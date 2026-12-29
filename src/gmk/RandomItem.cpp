@@ -81,7 +81,7 @@ static inline bool IsLook2_unk(int m) {
 inline void PlayItem_unk(atn::EffectManager* mgr, atn::EfpFile* efp, const atn::Vector3& pos) {
     mgr->fn_8023A8B4(efp, 0, 0, pos, lbl_807C7030, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
 }
-// inferred: helpers of fn_804348C4 (levels of inline from the stack and the registers of the original; names invented)
+// codegen: helpers of fn_804348C4 (levels of inline from the stack and the registers of the original; names invented)
 static inline RandomItemSphere_unk SphereOf_unk(const gmk::RandomItem* self) {
     RandomItemSphere_unk s;
     s.mCenter = self->m154;
@@ -110,7 +110,7 @@ inline int CanSee_unk(const atn::Vector3& eye, const RandomItemSphere_unk& spher
     return lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000010, 0, 0) == 0;
 }
 
-// inferred: two inline levels for the matrix copy (the order of the hoisted addresses of vf14; found by
+// codegen: two inline levels for the matrix copy (the order of the hoisted addresses of vf14; found by
 // regperm, permuta-20261207; name invented)
 inline void MtxCopy_unk(Mtx dst, const Mtx src) {
     __MtxCopy(dst, src);
@@ -344,7 +344,6 @@ void RandomItem::fn_8043465C() {
 // inferred: update of the item by state: 1 waits, 2 is shown (looked at through the camera it is found:
 // the HUD frames it and it goes to 3), 3 is picked up near the player (item, popup and effect), until
 // the count of the entry is reached (4)
-// logica revisada 2026-12-23
 void RandomItem::fn_804348C4() {
     if (m144 == 0 || m54 == 0) {
         if (m11C != 0) {
@@ -565,7 +564,7 @@ void RandomItem::fn_80435684(int state) {
 
 } // namespace gmk
 
-// inferred: helpers of fn_80435908 (the size is read twice, the second time into the saved register that
+// codegen: helpers of fn_80435908 (the size is read twice, the second time into the saved register that
 // survives rand(); names invented)
 template <class T> inline const unsigned int& SizeR_unk(const T& v) { return v.mSize; }
 inline unsigned int Rand_unk(unsigned int n) {

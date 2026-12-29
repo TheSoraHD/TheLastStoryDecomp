@@ -47,7 +47,7 @@ static inline void SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
 static inline float MaxAxis_unk(const atn::Vector3& v) {
     return MAX_UNK(v.x, MAX_UNK(v.y, v.z));
 }
-// inferred: scale of one axis and of the three (two levels: order of the stack slots of the columns; names invented)
+// codegen: scale of one axis and of the three (two levels: order of the stack slots of the columns; names invented)
 static inline float AxisScale_unk(const atn::Matrix3x4& m, int i) {
     return Col_unk(m, i).Length_unk();
 }

@@ -50,7 +50,7 @@ inline atn::MindowsFolder* LoadMenu_unk(ResHandle& handle, atn::MindowsFolder* r
     return 0;
 }
 
-// inferred: the name formats end with an extra NUL in the pool ("%s[%d] %s\0"): an empty string
+// codegen: the name formats end with an extra NUL in the pool ("%s[%d] %s\0"): an empty string
 // follows them that the empty literals of the file do not share
 static const char* const sTypeNames[] = {"Point", "Line", "Sphere", "Box", "Global", "Area"};
 
@@ -195,7 +195,7 @@ EnvSeLine* EnvSeLine::fn_80361414(atn::Task* parent, int id) {
 }
 
 namespace std {
-// inferred: constructor from a literal with the string in a local: the address of the delimiters of the separator (a
+// codegen: constructor from a literal with the string in a local: the address of the delimiters of the separator (a
 // member of a temporary) stays in a saved register across strlen and reserve (r16, 0x80361560-0x803615A4); with
 // `this` itself it is computed again at each call. The body is the one of std/string.h.
 template <>
@@ -210,7 +210,7 @@ inline basic_string<char, char_traits<char>, allocator<char> >::basic_string(con
 
 // inferred: vector of the ids (derived: its destructor tests `this` three times, as in db/ArrowSet_unk.cpp)
 struct EnvSeIntList_unk : public std::vector<int> {};
-// inferred: the loop uses the postfix it++ (the original calls boost's free operator++(iterator_facade&, int)); with ++it
+// codegen: the loop uses the postfix it++ (the original calls boost's free operator++(iterator_facade&, int)); with ++it
 // the function goes over the inline budget (14.7%).
 void EnvSeLine::vf1C(atn::Csv* csv) {
     std::string str(csv->fn_8005B9CC());

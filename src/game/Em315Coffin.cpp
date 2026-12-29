@@ -21,7 +21,7 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-// inferred: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
+// codegen: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
@@ -63,7 +63,7 @@ struct ColorF_unk {
 };
 
 // inferred: statics of the file (.sdata 0x8087DC40/0x8087DC44)
-// inferred: the original keeps the zero in .sdata, which MWCC only does with explicit_zero_data (approved
+// codegen: the original keeps the zero in .sdata, which MWCC only does with explicit_zero_data (approved
 // exception, only around the zero definition; without it the variable goes to .sbss).
 #pragma push
 #pragma explicit_zero_data on
@@ -76,7 +76,7 @@ Em315Coffin::Em315Coffin(atn::Task* parent, EnemyInfo_unk* info)
     char name[0x100];
     char path[0x100];
     if (fn_805A3D68(name, info->m2C)) {
-        // inferred: the pool keeps a second terminator after this string and the next one
+        // codegen: the pool keeps a second terminator after this string and the next one
         sprintf(path, "/database/chara/special/%s\0", name);
     } else {
         sprintf(path, "/database/chara/special/db_em315_00_00.csv\0");
@@ -662,7 +662,7 @@ void Em315Coffin::vf108() {
 }
 
 
-// inferred: collision capsule set through an inline (with the Assign inlines above, the copies keep the
+// codegen: collision capsule set through an inline (with the Assign inlines above, the copies keep the
 // registers of the original)
 template <class C> static inline void CoffinSet_unk(C& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
     c.m3C = a;

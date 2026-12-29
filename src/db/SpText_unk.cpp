@@ -72,7 +72,7 @@ static SpText_unk* sTexts;
 static int sTextCount;
 static wchar_t* sTextTexts;
 
-// inferred: function without calls removed by the linker (name and body invented). MWCC schedules the first
+// codegen: function without calls removed by the linker (name and body invented). MWCC schedules the first
 // function it emits in a file differently: fn_8021B060 is not the first one of the original file
 extern "C" int fn_SpTextDead_unk(int count) {
     return count + 1;
@@ -368,10 +368,10 @@ extern "C" bool fn_8021BFA0(wchar_t* buf, int cond, int value) {
 }
 
 // inferred: loads /boot/sp_text_xx.u16 (texts of whole effects)
-// inferred: the unsigned subscript of sTexts gives the row offset; the text pointer declared first gives the
+// codegen: the unsigned subscript of sTexts gives the row offset; the text pointer declared first gives the
 // register numbering (declsweep, espejo-20261210)
 extern "C" void fn_8021C3F4() {
-    const wchar_t* text; // inferred: declared at the top (register numbering of the original)
+    const wchar_t* text; // codegen: declared at the top (register numbering of the original)
     atn::CsvU csv;
     int pos;
     unsigned long size;
@@ -433,7 +433,7 @@ static inline bool GetCondText_unk(wchar_t* buf, SpEffect_unk* effect) {
     return false;
 }
 
-// inferred: "<condition> <type>", or the type alone without a condition (not static: its out-of-line
+// codegen: "<condition> <type>", or the type alone without a condition (not static: its out-of-line
 // copy, which the linker strips, puts L"%s %s\0" before the percentage formats in the pool)
 void FormatEffectText_unk(wchar_t* buf, const wchar_t* cond, const wchar_t* type) {
     if (cond[0] != 0) {

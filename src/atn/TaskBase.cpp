@@ -19,7 +19,7 @@ atn::TaskStats_unk lbl_807C75D8;
 
 namespace atn {
 
-// inferred: the tag is const (it is only written by the __sinit), so its load is scheduled freely
+// codegen: the tag is const (it is only written by the __sinit), so its load is scheduled freely
 TaskBase::TaskBase(int arg) {
     TASK_U64(mId) = ++lbl_807C75D8.mNextId;
     TASK_U64(mTag) = sTaskTag;

@@ -67,7 +67,7 @@ int Np131LivingArmor::vf0C() {
 static inline unsigned int StandBytes_unk(unsigned int n) {
     return n * sizeof(GimmickCommon*);
 }
-// inferred: this copy of the buffer's move keeps the size in bytes in a local (registers of the push_back of
+// codegen: this copy of the buffer's move keeps the size in bytes in a local (registers of the push_back of
 // PickArmorStand_unk); same code as the generic one of std/vector.h, where the local breaks other elements
 namespace std {
 template <>
@@ -118,7 +118,7 @@ inline float LerpF_unk(const float& a, const float& b, float t) {
     return (b - a) * t + a;
 }
 
-// inferred: speed of the armor when it leaves a high place, forwards; two levels of inline (stack slots of the
+// codegen: speed of the armor when it leaves a high place, forwards; two levels of inline (stack slots of the
 // original); names invented
 static inline void SetForwardSpeed_unk(Np131LivingArmor* armor) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);

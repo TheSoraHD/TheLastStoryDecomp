@@ -62,91 +62,12 @@ static atn::Color4f_unk sColor1_unk(0.14f, 0.56f, 0.7f, 1.0f);
 static atn::Color4f_unk sColor2_unk(0.8f, 0.28f, 0.085f, 1.0f);
 
 // inferred: sets flags of the parameters (weak copy 0x802660FC of game/Em201ZanGurgFinal.cpp); name invented
-// inferred: asserts of the debug build, empty in release: they only count for the inline budget (with them
-// the constructor goes over it and calls every helper out of line, as the original)
-#define GOLEM_ASSERT_UNK(x) ((void)0)
 extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flag) {
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
-    GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0); GOLEM_ASSERT_UNK(param != 0);
     param->m9C |= flag;
 }
 
 // The original is over the inlining budget and calls the Vector3, color, ResHandle and parameter setters
-// out of line, and the std::string, tokenizer and iterator members: the empty asserts of fn_802660FC
-// (called directly here) put it over, as in the original (docs/inlining.md).
+// out of line, and the std::string, tokenizer and iterator members (docs/inlining.md).
 Em209SmallGolem::Em209SmallGolem(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14FC(sColor0_unk), m150C(0), m1510(0x407),
       m1514(0x406), m1518(10.0f), m151C(30.0f), m1520(60), m1524(150), m1540(0), m1544(0), m1548(0), m1549(0),
@@ -743,10 +664,6 @@ void Em209SmallGolem::fn_802CFB24() {
     }
     mRot = d.ToRotation_unk();
     MtxPtr hips = m14B8->mMotion.GetNodeMtx_unk("hips");
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
     m14D8 = m14B8->mPos;
     if (hips != 0) {
         m14D8 = GetNodePos_unk(hips);

@@ -34,7 +34,7 @@ inline void __vec_storage_unk<BigMulueCapsule_unk>::__shrink_unk(unsigned int ne
         __destroy_capsule_unk(p);
     }
 }
-// inferred: the destroy loop of the spheres with the size in a local, as the strings of gmk/CharaPathMove.cpp: its count
+// codegen: the destroy loop of the spheres with the size in a local, as the strings of gmk/CharaPathMove.cpp: its count
 // opens r27 (0x802B22C8) before the vector of the capsules takes its registers (r27, r28 and r29 at 0x802B232C)
 template <>
 inline void __vec_storage_unk<BigMulueSphere_unk>::__shrink_unk(unsigned int newSize) {
@@ -161,7 +161,7 @@ Em204BigMulue::Em204BigMulue(atn::Task* parent, EnemyInfo_unk* info)
     char name[0x100];
     char path[0x100];
     if (fn_805A3D68(name, info->m2C)) {
-        // inferred: the pool keeps a second terminator after these strings (as in game/Em205Ogre.cpp)
+        // codegen: the pool keeps a second terminator after these strings (as in game/Em205Ogre.cpp)
         sprintf(path, "/database/chara/special/%s\0", name);
     } else {
         sprintf(path, "/database/chara/special/db_em204_01_00.csv\0");
@@ -463,7 +463,7 @@ void Em204BigMulue::vf54() {
     }
 }
 
-// inferred: sets the segment and radius of a capsule (as in Em204MulueMp: the copies of the loop take the
+// codegen: sets the segment and radius of a capsule (as in Em204MulueMp: the copies of the loop take the
 // registers of the original only through it; name invented)
 static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
     c.m3C = a;
@@ -1054,7 +1054,7 @@ int Em204BigMulue::fn_802B07F0(int range) {
     return PSVECSquareMag(&(target - mPos)) < (float)(range * range);
 }
 
-// inferred: the yaw read into a local and the debug distance by LengthSq_unk (mutation sweep); the stack order of
+// codegen: the yaw read into a local and the debug distance by LengthSq_unk (mutation sweep); the stack order of
 // the original (mirrorscan, espejo-20261210): the vectors of the end declared at the top in the order b, a, c, p;
 // hit and from before dir in the loop; c.y cleared before p.y; c copied through a reference; the ray angle added
 // to the yaw local before fmod (register of the fmadds, mixto3-20261213)
@@ -1256,7 +1256,7 @@ struct BigMulueShot_unk : public BulletShot_unk {
     }
 };
 
-// inferred: shot at `to` from the hips (name invented)
+// codegen: shot at `to` from the hips (name invented)
 // The two addresses of the shot go through locals of an enum type: the compiler propagates pointers, structs of one field
 // and references, and then `&dir` and `&(to - hips)` have 30 neighbours instead of 28 and leave r26/r27 (0x802B1D24)
 enum BigMulueWord_unk {
@@ -1332,6 +1332,6 @@ float Em204BigMulue::vf90() {
 
 Em204BigMulue::~Em204BigMulue() {}
 
-// inferred: instantiated here: "basic_string::reserve length_error" goes before the messages of do_replace in
+// codegen: instantiated here: "basic_string::reserve length_error" goes before the messages of do_replace in
 // the pool (the linker drops the copy)
 template void std::string::reserve(std::string::size_type);

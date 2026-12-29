@@ -123,7 +123,7 @@ inline void __VecMax(register float* dst, register const float* a, register cons
     }
 }
 
-// inferred: grows the bounds (min, max) to contain p in one block: p is loaded once and compared
+// codegen: grows the bounds (min, max) to contain p in one block: p is loaded once and compared
 // against both (ps_sel/fsel). Bounds of the 8 projected corners of a box, 7 times in a row, at
 // 0x80070138 (fn_8006FEBC) and in 0x800704DC, 0x8008EEDC, 0x8008F5F8, 0x8009EE30, 0x800B5994,
 // 0x800B7090 and 0x8049AC18. Name invented. In and out pointers are separate parameters: the
@@ -164,7 +164,7 @@ struct Quaternion_unk {
     Quaternion_unk(const Quaternion_unk& q) {
         __Vec4Copy(&x, &q.x);
     }
-    // inferred: assignment with the same copy (weak copy 0x80149888, called out of line by
+    // codegen: assignment with the same copy (weak copy 0x80149888, called out of line by
     // CharaTask::fn_80148CC4 on an already constructed quaternion)
     Quaternion_unk& operator=(const Quaternion_unk& q) {
         __Vec4Copy(&x, &q.x);
@@ -227,7 +227,7 @@ public:
         __VecCopy(&x, &v.x);
         return *this;
     }
-    // inferred: by-value operators (temporaries kept on the stack, 0x801C9C68)
+    // codegen: by-value operators (temporaries kept on the stack, 0x801C9C68)
     Vector3 operator+(const Vector3& v) const { return Vector3(x + v.x, y + v.y, z + v.z); }
     Vector3 operator-(const Vector3& v) const { return Vector3(x - v.x, y - v.y, z - v.z); }
     Vector3 operator*(float f) const { return Vector3(x * f, y * f, z * f); }
@@ -309,7 +309,7 @@ public:
         m[1][0] = m10; m[1][1] = m11; m[1][2] = m12; m[1][3] = m13;
         m[2][0] = m20; m[2][1] = m21; m[2][2] = m22; m[2][3] = m23;
     }
-    // inferred: copies with the paired-single matrix copy (0x803ECC28); the copy constructor from the start of the object
+    // codegen: copies with the paired-single matrix copy (0x803ECC28); the copy constructor from the start of the object
     // (registers of the copies of atn::Camera in std::vector, 0x80513EC4 and 0x8052EEBC)
     Matrix3x4(const Matrix3x4& o) {
         __MtxCopy(*(Mtx*)this, *(const Mtx*)&o);
@@ -318,7 +318,7 @@ public:
         __MtxCopy(m, o.m);
         return *this;
     }
-    // inferred: copy of a node matrix (weak copy 0x8008CCE8, called out of line by gmk::Cannonball)
+    // codegen: copy of a node matrix (weak copy 0x8008CCE8, called out of line by gmk::Cannonball)
     Matrix3x4(const Mtx o) {
         __MtxCopy(m, o);
     }
@@ -390,7 +390,7 @@ public:
     }
     // inferred: translation (weak copy 0x8000D0F8); name invented
     Vector3 GetTrans_unk() const { return Vector3(m[0][3], m[1][3], m[2][3]); }
-    // inferred: rotation around y by value (weak copy 0x8013A13C, `li r4, 'y'; b PSMTXRotRad` with r3 the result;
+    // codegen: rotation around y by value (weak copy 0x8013A13C, `li r4, 'y'; b PSMTXRotRad` with r3 the result;
     // inlined by fn_80139F60). ControlGrappled::vf10 builds a named matrix with it in the first block and passes
     // a temporary in the second (stack slot after the bind_t of the first block).
     static Matrix3x4 fn_8013A13C(float rad) {
@@ -448,7 +448,7 @@ inline Vector3 Vector3::GetNormalize() const {
 
 // inferred: helpers of the engine (weak copies: Abs_unk 0x80013404, WrapAngle_unk 0x800133B0,
 // Lerp_unk 0x800F7260, DegToRad_unk 0x801125F8); names invented
-// inferred: two levels like fabsf/fabs of MSL (the double fabs and the rounded float can be in different
+// codegen: two levels like fabsf/fabs of MSL (the double fabs and the rounded float can be in different
 // registers: fabs f0; frsp f3, f0 at 0x80089D70)
 inline double AbsD_unk(double x) {
     return __fabs(x);
@@ -517,7 +517,7 @@ extern "C" inline float fn_80011220(float x) {
 }
 namespace atn {
 
-// inferred: in-place version of ToRotation_unk (weak copy 0x80139F60, inlined in ToRotation_unk 0x80011034). z is
+// codegen: in-place version of ToRotation_unk (weak copy 0x80139F60, inlined in ToRotation_unk 0x80011034). z is
 // rounded into a local for atan2 (frsp f4, f2; fmr f2, f4 at 0x80010C50 and 0x80010CA0, Actor::fn_80010B68)
 inline void Vector3::fn_80139F60() {
     Vector3 r;

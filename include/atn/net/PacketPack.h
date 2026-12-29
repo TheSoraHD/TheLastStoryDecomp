@@ -47,7 +47,7 @@ struct PPUserListImp_unk : public std::list<PPUser_unk> {
         tail->mNext = tail;
         tail->mPrev = tail;
     }
-    // inferred: std::list::erase of a range with the element destroyed through the iterator (operator*): the
+    // codegen: std::list::erase of a range with the element destroyed through the iterator (operator*): the
     // registers of the destructors of PacketPack; the generic one of std/list.h goes through the node
     iterator erase(const_iterator first, const_iterator last) {
         if (first != last) {

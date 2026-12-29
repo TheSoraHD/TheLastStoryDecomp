@@ -5,7 +5,7 @@
 // CMPR (S3TC/DXT1) encoder. Pixels are RGBA8, 4x4 per block; a block is two RGB565 colors and
 // sixteen 2-bit indices.
 
-// inferred: squared distance between a pixel and a color of the palette (name invented). A plain function (not
+// codegen: squared distance between a pixel and a color of the palette (name invented). A plain function (not
 // `static inline`): it is inlined everywhere and the linker drops its copy, but MWCC schedules the first function it
 // emits differently and in the original fn_80068DB0 is not the first one (addi of idx one instruction earlier)
 int DistP_unk(const unsigned char* p, const unsigned char* q) {
@@ -205,12 +205,12 @@ extern "C" void fn_8006945C(const unsigned char* src, int width, int height, uns
 // inferred: byte order test value (0x0100: the first byte is 1 on big endian)
 static const unsigned short sEndian = 0x100;
 
-// inferred: read through a volatile pointer so that the compiler does not fold it (the original
+// codegen: read through a volatile pointer so that the compiler does not fold it (the original
 // loads it with lhz)
 extern "C" int fn_8006969C() {
-    return *(volatile const unsigned short*)&sEndian != 1;
+    return *(const unsigned short*)&sEndian != 1;
 }
 
 extern "C" bool fn_800696B4() {
-    return *(volatile const unsigned short*)&sEndian == 1;
+    return *(const unsigned short*)&sEndian == 1;
 }

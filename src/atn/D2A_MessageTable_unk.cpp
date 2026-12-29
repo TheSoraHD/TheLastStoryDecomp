@@ -21,7 +21,7 @@ struct D2A_TextLine_unk {
 #include "std/vector_wstring_push_unk.h"
 
 namespace std {
-// inferred: push_back of the lines (std/vector_object_unk.h) that moves the old ones as raw bytes, with the size in
+// codegen: push_back of the lines (std/vector_object_unk.h) that moves the old ones as raw bytes, with the size in
 // bytes in a local of its own (r22 at 0x801F3B64)
 template <>
 inline void __vec_object_unk<D2A_TextLine_unk>::__push_front_unk(__vec_object_buf_unk<D2A_TextLine_unk>& buf,
@@ -120,7 +120,7 @@ void D2A_MessageTable_unk::fn_801F36C8(const wchar_t* text, int length) {
     }
 }
 
-// inferred: instantiated here: "basic_string::reserve length_error" goes before the messages of do_replace in
+// codegen: instantiated here: "basic_string::reserve length_error" goes before the messages of do_replace in
 // the pool (the linker drops the copy)
 template void std::basic_string<wchar_t>::reserve(std::basic_string<wchar_t>::size_type);
 

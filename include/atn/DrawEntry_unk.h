@@ -16,7 +16,7 @@ struct DrawModel_unk;
 struct DrawRemap_unk;
 struct DrawMaterials_unk;
 
-// inferred: draw state of a model (built on the stack by atn::Model, fn_8008E818)
+// codegen: draw state of a model (built on the stack by atn::Model, fn_8008E818)
 struct DrawEntry_unk {
     DrawEntry_unk(atn::LH_Model* model, Mtx* mtx, Mtx* nodes, int m18, DrawColor_unk* color, DrawMaterials_unk* mats,
                   DrawRemap_unk* remap, const atn::Sphere* sphere, int* m40, unsigned int flags, atn::Scene* lens,

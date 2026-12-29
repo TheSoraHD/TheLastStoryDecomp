@@ -136,7 +136,7 @@ CosEditProtector* CosEditProtector::fn_801CFD68(atn::Task* parent) {
     return 0;
 }
 
-// inferred: reset as boost::scoped_array does it: the old array goes to a temporary pointer that deletes it at the end
+// codegen: reset as boost::scoped_array does it: the old array goes to a temporary pointer that deletes it at the end
 // (0x801D0284: the old pointer in r0, moved to r3 for __destroy_new_array). Specialized for the motions: the generic
 // Reset_unk of atn/ArrayPtr_unk.h is used by many units
 template <class T>
@@ -1102,7 +1102,7 @@ void CosEditProtector::fn_801D3DF4() {
     if (((NewCampTask*)m48)->m11F0 != this) {
         return;
     }
-    // inferred: matrix that nobody reads. The original keeps its twelve stores split by component (0.0f at 0x10C,
+    // codegen: matrix that nobody reads. The original keeps its twelve stores split by component (0.0f at 0x10C,
     // 0x138, 0x164, 0x190, 0x1B8, 0x1E4, 0x210, 0x23C, 0x364; 1.0f at 0x290, 0x2AC, 0x2C8: one slot of 0x30 each)
     atn::Matrix3x4 mtx;
     mtx.SetIdentity();

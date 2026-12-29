@@ -37,7 +37,7 @@ static inline atn::MindowsFolder* CreateRoot_unk(atn::MindowsFolder*& handle, co
     }
     return 0;
 }
-// inferred: debug menu of the gamma block (always inlined, name invented). The slider takes the address at a byte offset
+// codegen: debug menu of the gamma block (always inlined, name invented). The slider takes the address at a byte offset
 // (i * 4): the original keeps that offset in its own register (r27, `add r5, r31, r27; addi r5, r5, 0x3E8`)
 static inline void GammaMenu_unk(GammaParams_unk* gamma, atn::MindowsFolder* menu) {
     menu->fn_80087994("Enabled", &gamma->mEnable, 0, 0);

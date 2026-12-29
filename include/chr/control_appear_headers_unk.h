@@ -1,7 +1,7 @@
 #ifndef CHR_CONTROL_APPEAR_HEADERS_UNK_H
 #define CHR_CONTROL_APPEAR_HEADERS_UNK_H
 
-// inferred: headers read by chr/control_appear.cpp before its anonymous enum MOTION_ID. The compiler numbers the enum by the
+// codegen: headers read by chr/control_appear.cpp before its anonymous enum MOTION_ID. The compiler numbers the enum by the
 // declarations before it (named parameters and inline bodies), and its number is in the RTTI of the original
 // ("@enum$24281control_appear_cpp" at 0x80738D14): the original file read about three times as many as its code needs. Which ones
 // is not known: THIS LIST IS CHOSEN SO THAT THE NUMBER COMES OUT (approved by the user, 2026-12-29). Any new inline or parameter

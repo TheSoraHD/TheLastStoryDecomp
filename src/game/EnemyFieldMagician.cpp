@@ -21,7 +21,7 @@ class EffectManager;
 }
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-// inferred: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
+// codegen: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
 static inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }

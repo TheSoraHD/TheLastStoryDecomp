@@ -575,7 +575,7 @@ int WaitObject::vf5C() const {
     return vf58() > 0.0f;
 }
 
-// inferred: debug menu group of the gimmick in an inline (the pool address is then built before the
+// codegen: debug menu group of the gimmick in an inline (the pool address is then built before the
 // group is moved to r3, as in the original); name invented
 static inline atn::MindowsFolder* MenuGroup_unk(WaitObject* self, atn::MindowsFolder* menu, char* name) {
     if (self->mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {

@@ -73,7 +73,7 @@ atn::SoundRef fn_805A70D4(int id, float volume) {
     return fn_800C31F4(sSoundNames[id], 0, -1, volume);
 }
 
-// inferred: index of sSkillParams_unk (names invented). An enum: with an int local fn_805ABE74 changes registers
+// codegen: index of sSkillParams_unk (names invented). An enum: with an int local fn_805ABE74 changes registers
 enum TacViewSkill_unk {
     TAC_VIEW_SKILL_0_UNK,
     TAC_VIEW_SKILL_5_UNK = 5
@@ -98,7 +98,7 @@ static const int sTexts[6] = {0x1B0, 0x1B1, 0x1B2, 0x1B3, 0x1B4, 0x1B5};
 static const int sNames2[6] = {0x135, 0x136, 0x137, 0x138, -1, -1};
 static const int sTexts2[6] = {0x139, 0x13A, 0x13B, 0x13C, -1, -1};
 
-// inferred: slot cleared by its constructor (built on the stack by fn_805AB828); name invented
+// codegen: slot cleared by its constructor (built on the stack by fn_805AB828); name invented
 struct TacViewNewSlot_unk : public TacViewSlot_unk {
     TacViewNewSlot_unk() {
         mSel.mState = 2;
@@ -149,7 +149,7 @@ TacView::TacView(atn::Task* parent)
     }
 }
 
-// inferred: clears one slot (no calls: removed by the linker). The original emits the weak constructor of the
+// codegen: clears one slot (no calls: removed by the linker). The original emits the weak constructor of the
 // slot (0x805A7600) here, between the ones used by the constructor of TacView and ~TacView; name invented
 void ClearSlot_unk(TacViewSlot_unk* slot) {
     *slot = TacViewNewSlot_unk();
@@ -1588,7 +1588,7 @@ void TacView::fn_805ABE74() {
                 if (slot >= 0) {
                     m54.m54[i] = chara->mStatus.m2CC[slot].m[0] > 0 ? fn_80219E6C(chara->mStatus.m2CC[slot].m[0]) : 0;
                 } else {
-                    // inferred: the definition takes (chara, kind) and r4 still holds `type` here (cmpwi r4, 6
+                    // codegen: the definition takes (chara, kind) and r4 still holds `type` here (cmpwi r4, 6
                     // above): the original passes it without a move (the port crashed with the kind left out)
                     m54.m54[i] = fn_80219344(chara, type);
                 }

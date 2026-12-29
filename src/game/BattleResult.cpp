@@ -219,7 +219,7 @@ void BattleResult::vf14() {
     }
 }
 
-// inferred: the members are read through an inline (ExpMembers_unk), the status through
+// codegen: the members are read through an inline (ExpMembers_unk), the status through
 // CharaTask::GetStatus_unk and `won` is declared before `chara` (registers of the loops)
 static inline atn::FixedArray_unk<Inventory::ExpEntry_unk, 8>* ExpMembers_unk() {
     return &Inventory::instance_->mExpEntries;

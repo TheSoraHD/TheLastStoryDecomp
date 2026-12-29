@@ -57,7 +57,7 @@ extern "C" int fn_802098E0(const char* name, const char* const* table, int count
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer_unk;
 
 // inferred: loads /boot/chara_param.csv
-// inferred: the pair values are indexed by the counter (a pointer stepped in the loop renumbers the
+// codegen: the pair values are indexed by the counter (a pointer stepped in the loop renumbers the
 // saved registers of the whole function)
 extern "C" void fn_80209960() {
     unsigned long size = 0;

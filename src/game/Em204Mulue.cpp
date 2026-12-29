@@ -87,7 +87,7 @@ struct MulueShot_unk : public BulletShot_unk {
     }
 };
 
-// inferred: angle helpers (names invented; out of line copies right after fn_802A74A4, also used by
+// codegen: angle helpers (names invented; out of line copies right after fn_802A74A4, also used by
 // game/Em403WarLion.cpp): wrap to [-180, 180] and radians to degrees
 extern "C" inline float fn_802A7910(float deg) {
     float d = fmod(deg, 360.0);
@@ -353,7 +353,7 @@ int Em204Mulue::vf0C() {
     return 0;
 }
 
-// inferred: cone of the look-out of the default case of vf10 (an inline: its locals take the stack slots of
+// codegen: cone of the look-out of the default case of vf10 (an inline: its locals take the stack slots of
 // the original only through it; the named copy of the position orders the temporary; as in
 // game/Em204MulueMp.cpp; name invented)
 static inline void Look_unk(Em204Mulue* self) {
@@ -365,7 +365,7 @@ static inline void Look_unk(Em204Mulue* self) {
     PSMTXMultVec(m, &dir, &dir);
     fn_805A5078(&pos, &dir, 100, 1.2f * self->m5B0, 3.1415927f);
 }
-// inferred: scales the rotation of the catchpoint matrix (an inline: stack slots of vf10; name invented)
+// codegen: scales the rotation of the catchpoint matrix (an inline: stack slots of vf10; name invented)
 static inline void Scale_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
     atn::Matrix3x4 r;
     Mtx sm;
@@ -748,7 +748,7 @@ void Em204Mulue::fn_802A74A4() {
     fn_802AC0E0();
 }
 
-// inferred: sets the segment and radius of a capsule (an inline: the node copies take the registers of
+// codegen: sets the segment and radius of a capsule (an inline: the node copies take the registers of
 // the original only through it, with VecAssign_unk; as in the patch of Em204MulueMp; name invented)
 static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
     c.m3C = a;
@@ -1534,5 +1534,5 @@ void Em204Mulue::fn_802AC0E0() {
     }
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

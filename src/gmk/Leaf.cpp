@@ -144,7 +144,7 @@ static inline void SetRotZYX_unk(atn::Matrix3x4& rot, const atn::Vector3& r) {
     __MtxRotate(rot.m, 'x', r.x);
 }
 
-// inferred: matrix of one leaf (inline helper: the stack order of the original needs the extra level)
+// codegen: matrix of one leaf (inline helper: the stack order of the original needs the extra level)
 static inline void UpdateLeaf_unk(Leaf* self, int i) {
     LeafEntry_unk& leaf = self->mLeaves[i];
     atn::Matrix3x4 rot;

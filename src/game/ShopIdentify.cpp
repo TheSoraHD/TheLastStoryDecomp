@@ -409,7 +409,7 @@ void ShopIdentify::fn_805895B4() {
     }
 }
 
-// inferred: moves up the items after an identified one (name invented; the loop in an inline that takes the
+// codegen: moves up the items after an identified one (name invented; the loop in an inline that takes the
 // vector by pointer gives the counter/offset registers of the original)
 inline void ShiftIndices_unk(std::vector<ShopIdentifyEntry_unk>* items, const int& index) {
     for (unsigned int i = 0; i < items->size(); i++) {
@@ -511,11 +511,11 @@ void ShopIdentify::fn_80589AF4() {
 }
 
 // inferred: text parameter of a pane of a shop layout, the layout read through a reference (name invented)
-static inline atn::D2A_TextParam_unk* PaneText_unk(ShopD2A_unk* const& d2a, const char* name) {
+static inline atn::D2A_TextParam_unk* PaneText_unk(ShopD2A_unk* d2a, const char* name) {
     return d2a->mData.m10.fn_801FEC74(name);
 }
 
-// inferred: the first text through PaneText_unk and the menu pointer declared first (register order of the
+// codegen: the first text through PaneText_unk and the menu pointer declared first (register order of the
 // original)
 void ShopIdentify::fn_80589DE0(ShopIdentifyEntry_unk* entry, int help) {
     MenuCommonTask* menu;
@@ -555,7 +555,7 @@ void ShopIdentify::fn_80589DE0(ShopIdentifyEntry_unk* entry, int help) {
     }
 }
 
-// inferred: text of an entry of the table, read through an accessor (the original reads it twice, with two address
+// codegen: text of an entry of the table, read through an accessor (the original reads it twice, with two address
 // forms), and layout of a task through two accessors (allocated after the text); names invented
 static inline const wchar_t* Ptr_unk(TextTable_unk* t, int i) {
     return t->mStrings[i].mPtr;
@@ -596,7 +596,7 @@ int ShopIdentify::vf3C() {
 }
 
 namespace std {
-// inferred: insert of one element of the list (0x8058A3AC): the generic one of std/vector.h, with the growth check and the
+// codegen: insert of one element of the list (0x8058A3AC): the generic one of std/vector.h, with the growth check and the
 // copy (end by reference) one inline level below; names invented
 static inline bool __expand_list_unk(vector<ShopIdentifyEntry_unk>& v, unsigned int n) {
     vector<ShopIdentifyEntry_unk>& list = v;
@@ -639,7 +639,7 @@ ShopIdentifyEntry_unk* vector<ShopIdentifyEntry_unk>::__insert_one_unk(ShopIdent
 }
 } // namespace std
 
-// inferred: instantiated here (the linker drops the copy): the two literals of do_replace end the string pool of the
+// codegen: instantiated here (the linker drops the copy): the two literals of do_replace end the string pool of the
 // original (0x80761C6B)
 template std::string& std::string::do_replace(std::string::size_type pos, std::string::size_type n1, const char* j1,
                                               const char* j2, std::random_access_iterator_tag tag);

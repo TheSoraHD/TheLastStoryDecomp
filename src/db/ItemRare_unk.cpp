@@ -182,7 +182,7 @@ static inline int HasItem2_unk(RareEntry_unk* entry, int kind, int value, int su
     return false;
 }
 
-// inferred: whether an item is rare for a row
+// codegen: whether an item is rare for a row
 // The int index compared as unsigned gives the register order of the original
 extern "C" bool fn_80213B78(int id, int kind, int sub, int num) {
     ItemParamEntry_unk* item = fn_80211480(id);

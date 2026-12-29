@@ -5,14 +5,14 @@
 #include "std/vector_object_unk.h"
 #include "math/Vec.h"
 
-// inferred: asserts of the debug build, empty in release (they only count for the inline budget)
+// codegen: asserts of the debug build, empty in release (they only count for the inline budget)
 #define MSL_VEC3_ASSERT_UNK(x) ((void)0)
 
 namespace std {
 
 typedef __vec_object_unk<atn::Vector3> __vec3_impl_unk;
 
-// inferred: buffer of the reallocation, built from the allocator of the vector (its zeros are loaded before the
+// codegen: buffer of the reallocation, built from the allocator of the vector (its zeros are loaded before the
 // address of the allocator: 0x8032AD18), and the steps of the reallocation; each inline level decides the stack
 // slots of the growth temporaries (0x8032AC8C, 0x8032ACEC, 0x8032AD54). Names invented.
 struct __vec3_buf_unk : public __vec_split_base_unk<atn::Vector3> {
@@ -82,7 +82,7 @@ inline void __vec3_push_grow_unk(vector<atn::Vector3>& v, const atn::Vector3& x)
 
 } // namespace std
 
-// inferred: std::vector<atn::Vector3>::push_back (weak copy 0x8032AC1C, first used by game/Em403WarLion.cpp and
+// codegen: std::vector<atn::Vector3>::push_back (weak copy 0x8032AC1C, first used by game/Em403WarLion.cpp and
 // also called by Event/Manager, gmk/CharaPathMove and game/LastCocoonQuadruped). The release-mode assertions
 // only count for the inlining budget (R3): Em403WarLion::fn_8032A9F4 is over it in the original and calls
 // every member of the vector (docs/inlining.md). Included only by the units that call it.

@@ -41,7 +41,7 @@ struct __list_alloc_sel_unk<T*> {
     enum { kWord = 1 };
 };
 
-// inferred: holds a new node until it is linked (frees it otherwise). Built on the stack by insert:
+// codegen: holds a new node until it is linked (frees it otherwise). Built on the stack by insert:
 // {owner, node}, cleared after the link (0x80472F10).
 template <class T>
 struct __list_node_holder_unk {
@@ -75,7 +75,7 @@ public:
         __list_node_base_unk* mNode;
     };
 
-    // inferred: insert takes its position as a const_iterator with a user-written copy (MSL style);
+    // codegen: insert takes its position as a const_iterator with a user-written copy (MSL style);
     // the position then lives in a temporary and the list end gets a lower saved register than the
     // new node (0x8046EF08). The plain iterator stays trivial: loops keep their registers (0x800D8624).
     class const_iterator {
@@ -106,11 +106,11 @@ public:
                                        ? (__list_node_unk<T>*)__list_ptr_alloc_unk::__allocate()
                                        : __allocate();
         __list_node_holder_unk<T> holder(&mTail, node);
-        // inferred: through a pointer the holder stays in memory and its destructor is folded but
+        // codegen: through a pointer the holder stays in memory and its destructor is folded but
         // left as dead code after the link, as in the original (0x80472F10)
         __list_node_holder_unk<T>* h = &holder;
         new (&node->mData) T(x);
-        // inferred: released before the link; the store of 0 is scheduled after it (0x8046EFE8)
+        // codegen: released before the link; the store of 0 is scheduled after it (0x8046EFE8)
         __list_node_unk<T>* linked = h->mNode;
         h->mNode = 0;
         __link_before(pos.mNode, linked);
@@ -157,7 +157,7 @@ public:
         return iterator(last.mNode);
     }
     void clear() {
-        // inferred: through the const begin()/end(): both positions are const_iterator temporaries,
+        // codegen: through the const begin()/end(): both positions are const_iterator temporaries,
         // which gives the registers of the inlined destructors (atn::Loader::~Loader, 0x8046D9B0)
         const list& self = *this;
         erase(self.begin(), self.end());

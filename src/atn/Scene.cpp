@@ -265,7 +265,7 @@ void Scene::fn_800C2B24(const Vector2_unk* pos, const Vector2_unk* size, const c
     mFloorLight.m14 = Vector2_unk(0.0f, 0.0f);
 }
 
-// inferred: reflection matrix, written here because the constructor and fn_800C2EE0 inline it. The four coefficients and the 1.0 are
+// codegen: reflection matrix, written here because the constructor and fn_800C2EE0 inline it. The four coefficients and the 1.0 are
 // references: with values the compiler shares -2*z in the last row and fn_800C2EE0 loses its frsp (0x800C2F50)
 void Scene::fn_800C2C20(const Plane_unk* plane) {
     mPlane = *plane;
@@ -274,7 +274,7 @@ void Scene::fn_800C2C20(const Plane_unk* plane) {
     const float& x = plane->mNormal.x;
     const float& y = plane->mNormal.y;
     const float& z = plane->mNormal.z;
-    const float& d = plane->mDist;
+    float d = plane->mDist;
     SetRow_unk(m, 0, Vector3(-2.0f * x * x + one, -2.0f * x * y, -2.0f * x * z));
     SetRow_unk(m, 1, Vector3(-2.0f * y * x, -2.0f * y * y + one, -2.0f * y * z));
     SetRow_unk(m, 2, Vector3(-2.0f * z * x, -2.0f * z * y, -2.0f * z * z + one));

@@ -5,7 +5,7 @@
 
 namespace chr {
 
-// inferred: target data passed to ControlMoveCursor::fn_801C3458 (built on the stack by
+// codegen: target data passed to ControlMoveCursor::fn_801C3458 (built on the stack by
 // chr::ControlCannonTarget::vf0C: a position, a radius and a height); names invented
 struct CursorTarget_unk {
     atn::Vector3 mPos;
@@ -13,7 +13,7 @@ struct CursorTarget_unk {
     float mHeight;
 };
 
-// inferred: base of the controls that move a cursor/target point (vtable 0x80781B90; RTTI bases
+// codegen: base of the controls that move a cursor/target point (vtable 0x80781B90; RTTI bases
 // chr::ControlBase). The constructor (0x801C3414) and fn_801C3458 are out of line in an unsplit
 // file; the destructor and vf58 are inline (weak copies first emitted in
 // chr/ControlCannonLift.cpp, 0x801A1D5C and 0x801A21A4). vf0C stays pure (null in the vtable).

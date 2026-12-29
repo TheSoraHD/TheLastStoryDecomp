@@ -102,7 +102,7 @@ struct TeamRing_unk {
         int last = Prev_unk(mHead);
         return last == mTail;
     }
-    // inferred: the last entry through IsEmpty_unk, which reads mHead again (fn_805B2560); Last_unk reads it once
+    // codegen: the last entry through IsEmpty_unk, which reads mHead again (fn_805B2560); Last_unk reads it once
     T* Back_unk() {
         return IsEmpty_unk() ? 0 : &mData[Prev_unk(mHead)];
     }

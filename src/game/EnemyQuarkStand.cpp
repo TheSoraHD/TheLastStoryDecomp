@@ -85,11 +85,11 @@ extern "C" double atan(double x);
 // part); name kept
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
-// inferred: weak copies of small inline helpers of other files, called out of line because vf0C is over
+// codegen: weak copies of small inline helpers of other files, called out of line because vf0C is over
 // the inline budget (names kept)
 extern "C" PlayerManager* fn_8000D9E8();
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager                  // inferred: player manager
-// inferred: more weak copies of small inline helpers called out of line by vf10 (names kept)
+// codegen: more weak copies of small inline helpers called out of line by vf10 (names kept)
 extern "C" float fn_8029F3AC(CharaStatus* status);               // inferred: hit point ratio
 extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr); // inferred: first player
 extern "C" CharaTask* fn_802A4094(CharaTask* chara);             // inferred: next player
@@ -262,7 +262,7 @@ int EnemyQuarkStand::vf0C() {
                 } else if (strcmp(key, "ThunderSkill") == 0) {
                     m155C = fn_80219E6C(atoi(csv.fn_8005B9CC()));
                 } else if (strcmp(key, "RainSkill") == 0) {
-                    // inferred: the original advances a copy of `this` by 4 and stores at 0x1554 (an
+                    // codegen: the original advances a copy of `this` by 4 and stores at 0x1554 (an
                     // index or a pointer into m1554 give other registers)
                     EnemyQuarkStand* p = this;
                     while (true) {
@@ -284,7 +284,7 @@ int EnemyQuarkStand::vf0C() {
     return 0;
 }
 
-// inferred: the camera mode is declared before the `camera` flag (r30/r29 of the original); the switch is
+// codegen: the camera mode is declared before the `camera` flag (r30/r29 of the original); the switch is
 // guarded again by m14B0 (the original repeats the branch)
 void EnemyQuarkStand::vf10() {
     if (m1809 != 0) {
@@ -778,7 +778,7 @@ atn::Vector3 EnemyQuarkStand::vf64(int center) {
     return m624.mData->m04.mCenter;
 }
 
-// inferred: dead function (no caller; the linker drops it). In the original the int -> float constant (0x8074A8D8) goes in
+// codegen: dead function (no caller; the linker drops it). In the original the int -> float constant (0x8074A8D8) goes in
 // .rodata before the 2 pi of fn_80348568 (0x8074A8E0), and no function left before that one converts an int; name and
 // body invented (same trace as in game/Em202_01_BSpider.cpp)
 float QuarkFrameOf_unk(int count) {
@@ -1029,7 +1029,7 @@ void EnemyQuarkStand::fn_803494AC() {
         GameTask* field = lbl_8087F430;
         if (now >= 49.0f) {
             m14B4++;
-            // inferred: local that nobody reads (its three stores are in the original)
+            // codegen: local that nobody reads (its three stores are in the original)
             atn::Vector3 unused(0.0f, 0.0f, 90.0f);
             field->mCamera.mShake.mFrame %= 2;
             field->mCamera.mShake.mLength = 10;
@@ -1057,7 +1057,7 @@ void EnemyQuarkStand::fn_803494AC() {
     }
 }
 
-// inferred: the character can be targeted (CharaTask::CanAct_unk; as int expressions, which give the copied
+// codegen: the character can be targeted (CharaTask::CanAct_unk; as int expressions, which give the copied
 // zero of the original: li r6, 0; mr r5, r6 at 0x80349C84; names invented)
 inline int QuarkIsOff_unk(CharaTask* c) {
     return (c->mFlags & 4) == 4 || (c->mFlags & 1) == 1;
@@ -1069,7 +1069,7 @@ inline int QuarkCanTarget_unk(CharaTask* c) {
     return QuarkIsOff_unk(c) == 0 && (c->mStatus.m0C & 0x20) != 0x20 && QuarkIsGrabbed_unk(c) == 0;
 }
 
-// inferred: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
+// codegen: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
 // invented)
 static inline void QuarkAxesYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     if (0.0f != r.y) {
@@ -1089,7 +1089,6 @@ static inline void QuarkRotationAxes_unk(atn::Matrix3x4& m, const atn::Vector3& 
 
 // inferred: state 8 (attack 6, homing, motion 0x14D): at frame 35 fires eight "HomingSkillID" bullets in a
 // fan from the "spine" node, shared between the targets
-// logica revisada 2026-12-23
 void EnemyQuarkStand::fn_80349BA0() {
     if (m14B4 == 0) {
         if (mMotion.mTracks[0].m08 >= 35.0f) {
@@ -1349,7 +1348,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
         // inferred: as fn_8034F41C without the change of m14C0
         fn_8034F384();
         fn_8016E970(3);
-        m58C = 14; // inferred: li r3, 0xe in the original (motion 0x33 once, not the idle loop)
+        m58C = 14; // codegen: li r3, 0xe in the original (motion 0x33 once, not the idle loop)
         QuarkPlayMotion_unk(&mMotion, 0x33, 0, 0, 1.0f);
         if (m180B != 0) {
             GameTask* f = lbl_8087F430;
@@ -1458,7 +1457,6 @@ inline float QuarkRandDelay_unk() {
 // inferred: state 7 (sword rain, from fn_8034F788): flies to the centre, then (motion 0x14D) the effect
 // "ef_bs051b.eff" grows in front for 20 frames while four "RainSkill" bullets fall around each player per
 // frame, and the motion ends with the landing (0x141)
-// logica revisada 2026-12-23
 void EnemyQuarkStand::fn_8034C714() {
     if (m14B4 == 0) {
         mPos.y += 120.0f / mMotion.fn_80097D7C(0);
@@ -1562,7 +1560,6 @@ static inline void QuarkSum_unk(atn::Vector3& dst, const atn::Vector3& a, const 
 
 // inferred: queues the thunder waves: four around Quark (50-100 units away), one in front of each player
 // that is the leader or the target and two more around each player
-// logica revisada 2026-12-23
 void EnemyQuarkStand::fn_8034D450() {
     QuarkWave_unk w;
     for (int i = 0; i < 4; i++) {
@@ -1629,7 +1626,7 @@ void EnemyQuarkStand::fn_8034DA0C() {
 static inline const Camera_unk& GameCam_unk(const GameTask* task) {
     return task->mCamera.mCamera;
 }
-// inferred: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
+// codegen: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
 // invented)
 static inline void QuarkAxesOf_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     if (r.y != 0.0f) {
@@ -2238,7 +2235,7 @@ void EnemyQuarkStand::fn_8035223C() {
     m16DC += m1CC8;
 }
 
-// inferred: plays motion `motion` at `speed` (out of line in vf10)
+// codegen: plays motion `motion` at `speed` (out of line in vf10)
 void EnemyQuarkStand::fn_803524AC(int motion, int arg3, float speed) {
     QuarkPlayMotion_unk(&mMotion, motion, arg3, 0, speed);
 }

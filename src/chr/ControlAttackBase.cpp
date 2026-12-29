@@ -251,7 +251,7 @@ enum {
     kAttackKind20_unk = 20,
 };
 
-// inferred: attack level of the status (m94 / 100) in a value type of one field (the original keeps the quotient in
+// codegen: attack level of the status (m94 / 100) in a value type of one field (the original keeps the quotient in
 // its own variable; names invented)
 struct AttackRank_unk {
     int mLevel;
@@ -838,7 +838,7 @@ void ControlGuardCounter::vf1C() {
     lbl_8087EFA8->m3A4 = 1.0f;
 }
 
-// inferred: the yaw comes from the dir argument (kept in a saved register like the original) and the new
+// codegen: the yaw comes from the dir argument (kept in a saved register like the original) and the new
 // rotation is a temporary (stack slots of the original)
 ControlHitBackBullet::ControlHitBackBullet(Chara_unk* chara, const atn::Vector3& dir, HomingBullet* bullet)
     : ControlAttackBase(chara, dir) {
@@ -866,7 +866,7 @@ static inline const char* GetShotSe_unk(BulletShot_unk shot) {
 }
 
 static inline CharaTask* TargetOf_unk(HomingBullet* b) { return b->m88; }
-// inferred: Bullet::GetShot_unk with its four words read into locals of an enum type, declared from the last to the first
+// codegen: Bullet::GetShot_unk with its four words read into locals of an enum type, declared from the last to the first
 // (names invented). The original numbers them backwards: r0, r4, r5, r6 for m60, m64, m68, m6C (0x8018D964-0x8018D978);
 // with pointers, integers or structs of one field the compiler propagates the copies and the four registers are swapped
 enum ShotWord_unk {
@@ -955,7 +955,7 @@ ControlSwapAttack::ControlSwapAttack(Chara_unk* chara, Chara_unk* target)
     }
 }
 
-// inferred: position of a character set through one level of inline (name invented)
+// codegen: position of a character set through one level of inline (name invented)
 static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }
 
 // inferred: opposite direction (name invented)
@@ -978,7 +978,7 @@ int ControlSwapAttack::vf0C() {
         atn::Vector3 pos = chara->mPos;
         atn::Vector3 crot = chara->mRot;
         atn::Vector3 vel = chara->m574;
-        atn::Vector3 rot2 = crot;  // inferred: copy that the original never reads (its stores are in the asm)
+        atn::Vector3 rot2 = crot;  // codegen: copy that the original never reads (its stores are in the asm)
         if (mTime <= 19.0f) {
             pos.y += 0.47368422f;
             vel.y = 0.0f;
@@ -1042,7 +1042,7 @@ ControlAttackLastOne::ControlAttackLastOne(Chara_unk* chara, const atn::Vector3&
     c->m638 = hit;
 }
 
-// inferred: lbl_8087EFA8 through a reference (the original reloads it for the store; name invented)
+// codegen: lbl_8087EFA8 through a reference (the original reloads it for the store; name invented)
 static inline atn::RenderConfig*& RenderSettingRef_unk() { return *(atn::RenderConfig**)&lbl_8087EFA8; }
 // inferred: position of a character (name invented)
 static inline const atn::Vector3& PosOf_unk(const CharaTask* c) { return c->mPos; }

@@ -86,7 +86,7 @@ inline InventoryFinish_unk::InventoryFinish_unk() : mChara(0) {
     m90 = 0;
 }
 
-// inferred: item of a palette, as Inventory::fn_80444828 but with the text taken before the counter (the copy inlined
+// codegen: item of a palette, as Inventory::fn_80444828 but with the text taken before the counter (the copy inlined
 // in the constructor, 0x80443734-0x8044380C, has the registers of this order; the function has those of the other)
 static inline int FindPaletteItem_unk(int palette) {
     atn::FixedString_unk<8> name = fn_8020BD3C(palette);
@@ -357,7 +357,7 @@ int Inventory::fn_80444020(int table, int message, int index, CharaTask* chara, 
     Inventory* inv;
     int i = index < 0 ? t->fn_8021E5A4((inv = Inventory::instance_) != 0 ? inv->fn_8044909C() : 0) : index;
     if (i >= 0) {
-    // inferred: a list of one entry (the loop of one turn is why the original keeps the constants 0, -1, 1 and 0xF0000 in r19-r23,
+    // codegen: a list of one entry (the loop of one turn is why the original keeps the constants 0, -1, 1 and 0xF0000 in r19-r23,
     // 0x804440E4-0x804440FC, and `add r18, r3, r0` before the first load)
     TreasureItem_unk* first = &t->mItems[i];
     for (int n = 0; n < 1; n++) {
@@ -606,7 +606,7 @@ int Inventory::fn_80444C48() {
 // inferred: multiplier of the money dropped by the progress of the story (m10D0 / 100000)
 const float lbl_80754730[8] = {1.0f, 1.0f, 1.1f, 1.5f, 2.0f, 3.0f, 3.0f, 0.0f};
 
-// inferred: normal function (neither static nor inline) that the linker removed, inlined in fn_80444EFC: its 1.0f and the table
+// codegen: normal function (neither static nor inline) that the linker removed, inlined in fn_80444EFC: its 1.0f and the table
 // go before the constants of fn_80444C50 in the pools (0x80886AE8, 0x80754730); name invented
 float BaseRate_unk() { return 1.0f; }
 
@@ -835,7 +835,7 @@ int Inventory::fn_80445130(int* code, int* count, int arg) {
         memset(kinds, 0, sizeof(kinds));
         for (unsigned int i = 0; i < list.size(); i++) {
             ItemParamEntry_unk* item = (ItemParamEntry_unk*)list.mData[i].mItem;
-            // inferred: the count is not read again; the original keeps the call and its cmpwi without a branch
+            // codegen: the count is not read again; the original keeps the call and its cmpwi without a branch
             // (approved on 2026-12-17, rule 2, only here)
             if (IsRareHere_unk(item->mId)) {
                 found++;

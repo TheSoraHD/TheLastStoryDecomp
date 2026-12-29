@@ -84,7 +84,7 @@ TeamAIManager::~TeamAIManager() {
     lbl_8087FA00 = 0;
 }
 
-// inferred: not inline; auto-inlined in Create_unk and stripped by the linker (its literals are
+// codegen: not inline; auto-inlined in Create_unk and stripped by the linker (its literals are
 // first in the pool)
 TeamAIManager::TeamAIManager(atn::Task* parent) : atn::Task(parent), m60(0), mDebug(0), mSelected(0) {
     lbl_8087FA04 = 0;
@@ -98,7 +98,7 @@ TeamAIManager* TeamAIManager::Create_unk(atn::Task* parent) {
     return lbl_8087FA00;
 }
 
-// inferred: removed by the linker; only their literals are left in the pool, each followed by an
+// codegen: removed by the linker; only their literals are left in the pool, each followed by an
 // extra zero byte as in gmk/SwingObject.cpp (names invented)
 void TeamDefault_unk(atn::MindowsFolder* menu, int* flag) {
     menu->fn_80087994("team_default\0", flag, 0, 0);
@@ -424,7 +424,7 @@ void TeamAIManager::vf14() {
     }
 }
 
-// inferred: team of a type and id, null if missing (auto-inlined in the handlers above)
+// codegen: team of a type and id, null if missing (auto-inlined in the handlers above)
 TeamAI_unk* TeamAIManager::Find_unk(int type, int id) {
     for (int i = 0; i < mTeams.mSize; i++) {
         TeamAI_unk* team = &mTeams[i];

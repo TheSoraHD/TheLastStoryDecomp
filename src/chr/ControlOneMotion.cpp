@@ -4,7 +4,7 @@
 
 namespace chr {
 
-// inferred: common end of the constructors (stops track 3 and the movement); name invented
+// codegen: common end of the constructors (stops track 3 and the movement); name invented
 // The locals c2/c3 before the m570/m574 stores give the original r4/r5 order (lbl_807C7030 in r4,
 // mChara in r5).
 inline void ResetMove_unk(ControlBase* control, const atn::Vector3& vel) {

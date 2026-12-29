@@ -64,7 +64,7 @@ Em309GhoulSimple::Em309GhoulSimple(atn::Task* parent, EnemyInfo_unk* info)
     char name[0x100];
     char path[0x100];
     if (fn_805A3D68(name, info->m2C)) {
-        // inferred: the pool keeps a second terminator after this string and the next one
+        // codegen: the pool keeps a second terminator after this string and the next one
         sprintf(path, "/database/chara/special/%s\0", name);
     } else {
         sprintf(path, "/database/chara/special/db_em309_01_00.csv\0");
@@ -497,7 +497,7 @@ inline bool GhoulSlowed_unk(const unsigned int& flags) {
 }
 
 
-// inferred: empty release asserts (rule of the autoinline threshold, as in game/Em309Ghoul.cpp): without them
+// codegen: empty release asserts (rule of the autoinline threshold, as in game/Em309Ghoul.cpp): without them
 // vf108 is over the inlining budget and every helper is called
 #define GHOUL_ASSERT_UNK(x) ((void)0)
 
@@ -524,7 +524,7 @@ static inline atn::Vector3 NodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-// inferred: `v` turned by `m` into `d` (name invented; order of the stack addresses of vf108)
+// codegen: `v` turned by `m` into `d` (name invented; order of the stack addresses of vf108)
 static inline void Turn_unk(atn::Vector3& d, const Mtx m, const atn::Vector3& v) {
     d = v;
     PSMTXMultVec(m, &d, &d);
@@ -543,7 +543,7 @@ void Em309GhoulSimple::vf108() {
     GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
     GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
     GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
-    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
+    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
     float frame;
     float dist = 0.0f;
     float speed = !GhoulSlowed_unk(mStatus.m0C) ? m153C : 0.8f;

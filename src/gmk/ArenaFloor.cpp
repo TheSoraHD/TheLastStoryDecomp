@@ -192,6 +192,7 @@ void ArenaFloor::fn_8041E480(float t) {
     }
 }
 
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) void ArenaFloor::fn_8041E7E4(int on) {
     if (on) {
         for (MapPartsBase* part = mGroup->mParts; part != 0; part = part->mNext) {

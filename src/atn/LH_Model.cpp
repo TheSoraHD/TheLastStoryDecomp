@@ -110,7 +110,7 @@ void LoadModel::vf0C() {
 static const int sTypeGX_unk[11] = {1, 3, 0, 2, 4, 1, 5, 0, 3, 4, 2};
 static const int sTypeSize_unk[11] = {1, 2, 1, 2, 4, 3, 4, 2, 2, 3, 4};
 
-// inferred: GXAttrType of a stream: 8 bit indices for component type 2, else 16 bit (inline: `type` stays
+// codegen: GXAttrType of a stream: 8 bit indices for component type 2, else 16 bit (inline: `type` stays
 // in r8 at 0x804759D4)
 static inline int GetIndexType_unk(const LoadVtxAttr_unk* a) {
     int type = 3;
@@ -123,7 +123,7 @@ static inline int GetIndexType_unk(const LoadVtxAttr_unk* a) {
 // inferred: builds the vertex format of each mesh (shared through the cache of the graphics device)
 // and points its vertex arrays to the streams of the file: the slots of the list at m54 from
 // version 2, a list of its own (m84) before
-// inferred: the formats and arrays of the streams are compound literals: their stack slots (0xD8-0x18B)
+// codegen: the formats and arrays of the streams are compound literals: their stack slots (0xD8-0x18B)
 // are below the four locals {0xFF, ..} (0x198-0x1C0), in order of appearance; with named locals they
 // come in between
 void LoadModel::fn_80474F0C(ModelData_unk* model) {

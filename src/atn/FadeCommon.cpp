@@ -17,8 +17,8 @@ inline unsigned int LerpU8_unk(unsigned int a, unsigned int b, float t) {
 
 FadeCommon::~FadeCommon() {}
 
-void FadeCommon::Update() {
-    ((void)0); // inferred: an assertion compiled out (keeps Update out of line in vf10)
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void FadeCommon::Update() {
     if (mActive != 0) {
         mFrame += mStep;
     }

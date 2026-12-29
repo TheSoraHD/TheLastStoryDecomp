@@ -61,7 +61,7 @@ static inline atn::Vector3 Front_unk(const float& ry) {
 
 namespace chr {
 
-// inferred: speed of the character through an inline (mChara in r6 as in the original; name invented)
+// codegen: speed of the character through an inline (mChara in r6 as in the original; name invented)
 static inline float SpeedOf_unk(Chara_unk* chara) {
     return chara->m570;
 }

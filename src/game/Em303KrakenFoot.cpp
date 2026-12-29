@@ -23,7 +23,7 @@ extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 extern "C" GameTask* lbl_8087F430;
-// inferred: weak getter of the field (lwz r3, lbl_8087F430; blr; as in gmk/Cannonball.cpp)
+// codegen: weak getter of the field (lwz r3, lbl_8087F430; blr; as in gmk/Cannonball.cpp)
 static inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
@@ -347,7 +347,7 @@ inline void Em303KrakenFoot::Release_unk() {
     }
 }
 
-// inferred: the real CharaTask::CanAct_unk gives the registers of the original (the local helpers written
+// codegen: the real CharaTask::CanAct_unk gives the registers of the original (the local helpers written
 // with bool results did not)
 void Em303KrakenFoot::vf40(HitMsg_unk* msg) {
     int heavy = 0;
@@ -638,7 +638,7 @@ inline bool IsPlayer_unk(CharaTask* c) {
 }
 
 // inferred: state 8: turns to the target and catches it at the end of the motion
-// inferred: the flag write reads the field through its weak getter fn_80121F00 and the player test is a
+// codegen: the flag write reads the field through its weak getter fn_80121F00 and the player test is a
 // non-const inline (CharaTask::IsPlayer is const and reloads mType); the release is written out (as in
 // fn_802E470C) and the back direction is the negation of a turned front vector (stack slots of the original)
 void Em303KrakenFoot::fn_802E3EE8() {
@@ -724,7 +724,7 @@ inline atn::Vector3 MulVec_unk(const atn::Vector3& v, const Mtx m) {
 }
 
 // inferred: state 11: drags the caught character to the kraken
-// inferred: the back vector rotates a normalized temporary (MulVec_unk/RotYMtx_unk give the stack slots and
+// codegen: the back vector rotates a normalized temporary (MulVec_unk/RotYMtx_unk give the stack slots and
 // the order of the original); the release is written out (Release_unk gives the other stack order)
 void Em303KrakenFoot::fn_802E470C() {
     if (m14BC > m14E0) {

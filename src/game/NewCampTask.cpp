@@ -81,10 +81,10 @@ struct NewCampElem_unk {
 };
 namespace std {
 
-// inferred: push_back of the elements of the csv (0x80530814), with the storage pieces of std/vector.h written for
+// codegen: push_back of the elements of the csv (0x80530814), with the storage pieces of std/vector.h written for
 // this element: the registers of the whole loop depend on them (0x805306E0). Names invented.
 
-// inferred: the size in bytes and the new storage share one variable: the storage takes its register (r17) behind the
+// codegen: the size in bytes and the new storage share one variable: the storage takes its register (r17) behind the
 // new capacity (r24)
 template <>
 inline NewCampElem_unk* vector<NewCampElem_unk>::__allocate(size_type n) {
@@ -96,8 +96,8 @@ inline NewCampElem_unk* vector<NewCampElem_unk>::__allocate(size_type n) {
     return (NewCampElem_unk*)n;
 }
 
-// inferred: the old capacity by reference: its register (r24) is taken between the constants of the loop
-static inline unsigned int NewCampGrow_unk(vector<NewCampElem_unk>& v, const unsigned int& cap, const unsigned int& n) {
+// codegen: the old capacity by reference: its register (r24) is taken between the constants of the loop
+static inline unsigned int NewCampGrow_unk(vector<NewCampElem_unk>& v, unsigned int cap, const unsigned int& n) {
     unsigned int grown;
     if (cap < v.max_size() / 3) {
         grown = cap + __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
@@ -394,7 +394,7 @@ extern "C" atn::PostFxManager* fn_804ABF20(); // inferred: post effect manager
 
 extern "C" PlayerManager* lbl_8087F8A0;
 extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings (atn::RenderConfig)
-// inferred: global accessors (inline: weak copies of other files; they count for the inline budget)
+// codegen: global accessors (inline: weak copies of other files; they count for the inline budget)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
@@ -763,7 +763,7 @@ void NewCampView_unk::fn_8052E1A0() {
 }
 
 // inferred: sets the scene, the camera and the post effects of the view
-// inferred: setter of the color matrix (registers of the copy of the rows in fn_8052CA6C); name invented
+// codegen: setter of the color matrix (registers of the copy of the rows in fn_8052CA6C); name invented
 static inline void SetColorMatrix_unk(atn::RenderConfig* config, const ColorMatrixParam_unk& matrix) {
     config->m324 = matrix;
 }
@@ -838,7 +838,7 @@ extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 // inferred: reads camp_config.csv: the damage effect of the camp starts from the one of the render settings
 // ("angle", "color" r g b a, "scale", "zoom")
-// inferred: not static and before fn_805303D0, so that the message of the vector comes first in the pool;
+// codegen: not static and before fn_805303D0, so that the message of the vector comes first in the pool;
 // without calls (fn_805305D0 pushes the element itself, one inline level less) and removed by the linker
 void NewCampAddElem_unk(const NewCampElem_unk& elem) {
     sElems_unk.push_back(elem);

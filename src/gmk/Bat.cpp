@@ -299,7 +299,7 @@ inline float Bat::Move_unk(int i) {
     PutStep_unk(mBats.mData[i], 2.5f / PSVECMag(&mBats.mData[i].mEnd));
     return Bezier_unk(i);
 }
-// inferred: raises the control point through a reference to the bat (registers of the original; name invented)
+// codegen: raises the control point through a reference to the bat (registers of the original; name invented)
 static inline void AddY_unk(BatUnit_unk& b, float k) { b.mCtrl.y += k; }
 // inferred: next curve of the flight, from where the bat is, to the other side and up (the temporaries are at the
 // bottom of the frame in the original; name invented)
@@ -352,17 +352,9 @@ inline atn::Vector2_unk Bat::Dir_unk() {
 }
 
 void Bat::fn_80404290(int i) {
-    // inferred: empty statements (as empty asserts) so that the function is not inlined in vf40,
-    // which calls it out of line
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
     mBats[i].mStart = mBats[i].mPos;
     InitFly_unk(i);
-    // inferred: the head of the list as a plain task (registers: the player goes to r26, behind the hoisted constants)
+    // codegen: the head of the list as a plain task (registers: the player goes to r26, behind the hoisted constants)
     atn::Task* head = lbl_8087F8A0->mHead;
     CharaTask* player = (CharaTask*)head;
     atn::Vector3 cam = player->mPos;

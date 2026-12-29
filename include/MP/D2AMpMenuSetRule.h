@@ -38,8 +38,8 @@ public:
             }
         }
     }
-    void UpdateListPos_unk(); // inferred: not inline (its literals are in @stringBase0)
-    // inferred: vf10 uses this inline helper (the registers of the inlined loop differ otherwise)
+    void UpdateListPos_unk(); // codegen: not inline (its literals are in @stringBase0)
+    // codegen: vf10 uses this inline helper (the registers of the inlined loop differ otherwise)
     void UpdateOpen_unk() {
         if (m48->mFrame >= 10.0f) {
             fn_804CDE1C(2);

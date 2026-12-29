@@ -181,7 +181,7 @@ public:
     int m185C;
 };
 
-// inferred: "Collision" line of the data file of Em204BigMulue: a capsule between two nodes and its
+// codegen: "Collision" line of the data file of Em204BigMulue: a capsule between two nodes and its
 // radius (scaled by the collision radius m5B0); names invented
 // Empty asserts (debug build only): the constructor counts against the inline budget of
 // Em204BigMulue::fn_802AC8E8, which then calls the Csv constructor, the element constructors,

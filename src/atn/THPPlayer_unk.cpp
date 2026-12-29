@@ -503,7 +503,7 @@ s32 fn_805B6120(s32 audioTrack) {
                 return 4;
             }
             if (SimpleControl.audioBuffer[SimpleControl.audioDecodeIndex].validSample == 0) {
-                // inferred: the counter is a one-field struct: the original gives r31 to it, before the
+                // codegen: the counter is a one-field struct: the original gives r31 to it, before the
                 // frameComp pointer (r29); a plain local always takes r29
                 struct {
                     u32 i;

@@ -24,7 +24,7 @@ struct MpMessage_unk {
 };
 // inferred: categories of the message table (0xC bytes each)
 typedef atn::SimpleVector<MpMessage_unk> MpMessageCategory_unk;
-// inferred: message table of the session (lbl_8087F610 + 0x2A50); names invented. fn_804C54FC is
+// codegen: message table of the session (lbl_8087F610 + 0x2A50); names invented. fn_804C54FC is
 // inline: MP/D2AMpMenuSetMessage expands it (and its recursive call) in place and
 // MP/D2AMpMenuMessageList emits the out-of-line copy after its first user
 struct MpMessageTable_unk {

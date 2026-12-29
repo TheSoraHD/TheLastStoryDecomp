@@ -122,7 +122,7 @@ static inline void DeadZone_unk(float& x) {
     x = sign * (v / 0.9f);
 }
 
-// inferred: reads the status of the four remotes (an inline in the original: its counter and pointer
+// codegen: reads the status of the four remotes (an inline in the original: its counter and pointer
 // take the registers of the original only this way)
 static inline void ReadAll_unk(WPad_unk* w) {
     for (int i = 0; i < 4; i++) {

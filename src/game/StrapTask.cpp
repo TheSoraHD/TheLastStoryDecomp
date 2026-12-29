@@ -157,7 +157,7 @@ void StrapTask::vf14() {
     float sy;
     float ky;
     scrW = render->mWidth;
-    // inferred: height of the screen, never read: the int to float conversions take the slots 0x20 and 0x18 in turn, and the
+    // codegen: height of the screen, never read: the int to float conversions take the slots 0x20 and 0x18 in turn, and the
     // original gives 0x20 to the width twice in a row (0x805A6924, 0x805A6940): one conversion between them was removed
     float scrH = render->mHeight;
     sx = (float)render->mWidth / (int)render->mRMode.viWidth;

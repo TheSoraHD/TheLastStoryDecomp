@@ -68,7 +68,7 @@ static inline void __SetTrans3_unk(atn::Matrix3x4& m, float x, float y, float z)
     m.m[1][3] = y;
     m.m[2][3] = z;
 }
-// inferred: flag test through an accessor (the flags are loaded again before they are changed)
+// codegen: flag test through an accessor (the flags are loaded again before they are changed)
 inline bool IsColliOn_unk(const atn::ColliBase* colli) {
     return (colli->mFlags & 1) == 1;
 }
@@ -279,7 +279,7 @@ void OnOff::fn_803F8324() {
         atn::Matrix3x4 mtx;
         OnOffBox_unk box;
         __MtxCopy(mtx.m, mMtx.m);
-        MtxPtr mp = mtx.m; // inferred: the address stays in r3 from the copy to the call
+        MtxPtr mp = mtx.m; // codegen: the address stays in r3 from the copy to the call
         atn::Vector3 pos = mtx.GetTrans_unk();
         mtx.m[0][3] = 0.0f;
         mtx.m[1][3] = 0.0f;

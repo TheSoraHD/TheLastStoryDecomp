@@ -133,7 +133,7 @@ void Ocean::fn_804186D8() {
 inline float Bilinear_unk(const float* c, float u, float w) {
     return c[0] * ((1.0f - u) * (1.0f - w)) + c[1] * (u * (1.0f - w)) + c[2] * ((1.0f - u) * w) + c[3] * (u * w);
 }
-// inferred: index of the table of the wave, wrapped every four cells (name invented): the sum in the parameter gives the
+// codegen: index of the table of the wave, wrapped every four cells (name invented): the sum in the parameter gives the
 // registers r10 and r9 (0x80418A40, 0x80418A70)
 inline int WrapCell_unk(int i, int n) {
     i += n;
@@ -142,7 +142,6 @@ inline int WrapCell_unk(int i, int n) {
 
 // inferred: point of the sea surface under `pos` (the start of a segment)
 // `pos` is not const: its loads wait for the stores to the locals (0x80418924, 0x80418B80)
-// logica revisada 2026-12-23
 atn::Vector3 gmk::Ocean::fn_804188A0(atn::Vector3* pos) {
     atn::Vector3 origin(-1000.0f, 0.0f, -1000.0f);
     atn::Matrix3x4 inv(*(atn::Matrix3x4*)this->mModel.mMtx.m);
@@ -198,7 +197,7 @@ void Ocean::vf70(int state) {
     }
 }
 
-// inferred: debug menu group of the gimmick in an inline (the pool address is then built before the
+// codegen: debug menu group of the gimmick in an inline (the pool address is then built before the
 // group is moved to r3, as in the original); name invented
 static inline atn::MindowsFolder* MenuGroup_unk(Ocean* self, atn::MindowsFolder* menu, char* name) {
     if (self->mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {

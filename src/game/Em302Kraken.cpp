@@ -162,7 +162,7 @@ extern "C" void* fn_8020A81C(const char* name); // inferred: character data by n
 // inferred: element `i` of a vector (weak copy 0x802D8B6C, emitted after its definition below vf0C); name invented
 template <class T>
 T* At_unk(std::vector<T>* v, unsigned int i);
-// inferred: size and empty of a vector, out of line (weak copies kept in atn/WordWrap_unk.cpp)
+// codegen: size and empty of a vector, out of line (weak copies kept in atn/WordWrap_unk.cpp)
 struct Count4_unk;
 extern "C" int fn_800E0AA8(const Count4_unk* c);
 extern "C" bool fn_800E0AB0(const Count4_unk* c);
@@ -308,7 +308,7 @@ Em302Kraken::Em302Kraken(atn::Task* parent, EnemyInfo_unk* info)
     m1618.LoadRequest("/effect/ef_bs081b.efp");
     m1624.LoadRequest("/effect/ef_bs049c.efp");
     ClearList_unk(m1554);
-    // inferred: also reset here, and overwritten below: the original gives the zero of the last store its
+    // codegen: also reset here, and overwritten below: the original gives the zero of the last store its
     // register after the size of the first list only (li r9; the store at the end is the only one left)
     m1698 = 0;
     ClearList_unk(m163C);
@@ -921,7 +921,6 @@ void Em302Kraken::fn_802DA174() {
 
 // inferred: state 4 (shades): marks the ground under the target at frame 15 and fires at frame 65, at each
 // offset of the table (only one)
-// logica revisada 2026-12-23
 void Em302Kraken::fn_802DA718() {
     HitInfo_unk* skill = fn_80219E6C(m14F8);
     if (m14C4 > 120) {
@@ -1566,5 +1565,5 @@ void Em302Kraken::fn_802DDBB0() {
     (m16A4.Load("Em302Kraken"))->fn_80087994("DebugDisp", &m16A8, 0, 0);
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

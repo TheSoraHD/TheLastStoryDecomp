@@ -48,7 +48,7 @@ struct TownNodeHolder_unk {
     TownNode_unk* mNode;
 };
 
-// inferred: creator of the task; not referenced (the task is created by another file), so the linker strips it,
+// codegen: creator of the task; not referenced (the task is created by another file), so the linker strips it,
 // but its "" literal stays at the start of the string pool. Name invented.
 TownTask* TownTask::Create_unk(atn::Task* parent, int type, int id, int subId) {
     return new ((MemoryTag)1, "", "", 0) TownTask(parent, type, id, subId);
@@ -229,7 +229,7 @@ inline TownBlockList_unk::TownBlockList_unk() {
 }
 inline TownPair_unk::TownPair_unk(const int& key, const TownBlockList_unk& list) : mKey(key), mList(list) {}
 
-inline TownPair_unk TownMakePair_unk(const int& key, const TownBlockList_unk& list) {
+inline TownPair_unk TownMakePair_unk(int key, const TownBlockList_unk& list) {
     return TownPair_unk(key, list);
 }
 
@@ -501,7 +501,7 @@ extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
 extern "C" void fn_800D2338(void* task); // inferred: deletes the task
 
-// inferred: loads the blocks around the player (all of them with the debug setting); `reload` is set by
+// codegen: loads the blocks around the player (all of them with the debug setting); `reload` is set by
 // vf0C on the first frame (the NPC loaders do not wait for the map part then)
 void TownTask::fn_805B8DB4(int reload) {
     if (lbl_8087F0A8->mTownAllLoad != 0) {
@@ -704,7 +704,7 @@ inline void TownFreeNode_unk(TownNode_unk* node) {
     ::operator delete(node);
 }
 
-// inferred: empty assert of the debug build (counts against the inlining budget, as AUDIOMAP_ASSERT of
+// codegen: empty assert of the debug build (counts against the inlining budget, as AUDIOMAP_ASSERT of
 // atn/AudioDevice.cpp)
 #define TOWNTREE_ASSERT(x) ((void)(x))
 

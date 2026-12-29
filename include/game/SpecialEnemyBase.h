@@ -20,7 +20,7 @@ struct SpecialState_unk {
     int m0C;
 };
 
-// inferred: flag reference {global flag, index} of the special enemies, read from their data file by
+// codegen: flag reference {global flag, index} of the special enemies, read from their data file by
 // SpecialEnemyBase::fn_805A4980 (constructor -1, 0, as Em301LShade sets them). The empty asserts
 // (debug build only) of IsSet_unk count against the inline budget of Em301LShade::vf0C. The out-of-line
 // check fn_802D0B6C follows vf0C (weak copy of an inline method). Names invented.

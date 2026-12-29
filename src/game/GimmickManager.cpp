@@ -39,7 +39,7 @@ public:
         return new ((MemoryTag)1, "", "", 0) LoadSeTableTask(parent, path, callback);
     }
 
-    // inferred: the parse body sits in an inline helper that is over the inline budget, so only
+    // codegen: the parse body sits in an inline helper that is over the inline budget, so only
     // its tiny candidates are inlined into vf0C (docs/inlining.md, R5); the atn::Csv and
     // gmk::SeTable constructors and ~basic_string carry empty asserts for it.
     void Read_unk(const char* text, int size) {
@@ -216,7 +216,7 @@ void GimmickManager::fn_803EE560() {
     }
 }
 
-// inferred: path of the sound table of a map. The pool has an extra NUL after the formats of this
+// codegen: path of the sound table of a map. The pool has an extra NUL after the formats of this
 // file, as in game/GimmickCommon.cpp.
 static inline int __GetSePath_unk(char* path, int a, int b, int c) {
     char name[0x20];

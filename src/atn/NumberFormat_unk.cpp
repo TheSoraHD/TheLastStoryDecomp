@@ -70,7 +70,7 @@ extern "C" wchar_t* fn_800DD2A8(wchar_t* width, wchar_t* str) {
 
 // inferred: formats `format` into `buf`; returns the number of characters
 extern "C" int fn_800DD3FC(wchar_t* buf, const wchar_t* format, ...) {
-    // inferred: C-style declarations at the top (their order gives the registers of the original)
+    // codegen: C-style declarations at the top (their order gives the registers of the original)
     va_list args;
     wchar_t tmp[0x40];
     wchar_t width[0x40];

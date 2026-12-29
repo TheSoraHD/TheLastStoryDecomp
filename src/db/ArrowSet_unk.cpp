@@ -15,7 +15,7 @@ extern "C" atn::Loader* lbl_8087F518;
 
 #include "db/ArrowSet_unk.h"
 
-// inferred: reallocation of vector<int> (inlined in fn_80207310): the capacity read before the growth travels in a
+// codegen: reallocation of vector<int> (inlined in fn_80207310): the capacity read before the growth travels in a
 // one-field struct (r22 in the original, 0x80207544, ahead of the constants of the loop: with a plain local or a
 // reference it goes behind them). Same steps as the generic __insert_realloc_unk of std/vector.h
 namespace std {

@@ -260,7 +260,7 @@ inline void Em005DoppelGanger::Move_unk() {
     fn_8013CB68(rot, 1, dist, m568);
 }
 
-// inferred: two tests of the phase; the original leaves the first value in r4 (0x80251B28, 0x80253590)
+// codegen: two tests of the phase; the original leaves the first value in r4 (0x80251B28, 0x80253590)
 inline int Em005DoppelGanger::IsHiddenPhase_unk() {
     int r = 1;
     if (m14BC != 0) {
@@ -273,7 +273,7 @@ inline int Em005DoppelGanger::IsHiddenPhase_unk() {
     return r;
 }
 
-// inferred: maximum hit points through an accessor (name invented; the original reloads it after the rate)
+// codegen: maximum hit points through an accessor (name invented; the original reloads it after the rate)
 static inline const int& MaxHp_unk(const CharaStatus& s) {
     return s.mParamB.m84;
 }
@@ -292,7 +292,7 @@ static inline void MoveW_unk(Em005DoppelGanger* self) {
     self->Move_unk();
 }
 
-// inferred: target weights of the AI of the doppelganger (name invented; as an inline `ai` takes the register
+// codegen: target weights of the AI of the doppelganger (name invented; as an inline `ai` takes the register
 // of the original)
 static inline void UpdateAi_unk(Em005DoppelGanger* self) {
     BattleChara_unk* ai = lbl_8087F048->fn_80103F60(self);
@@ -315,7 +315,7 @@ static inline atn::Vector3 NodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-// inferred: state 9, turns to the target and fires on frame 58 (name invented; as an inline the stack slots
+// codegen: state 9, turns to the target and fires on frame 58 (name invented; as an inline the stack slots
 // of vf10 are the ones of the original)
 static inline void Shoot_unk(Em005DoppelGanger* self) {
     CharaTask* target = self->mC58.mC4;
@@ -1047,14 +1047,14 @@ void Em005DoppelGanger::fn_80253C9C() {
     }
 }
 
-// inferred: debug menu of the doppelganger, with no caller left in the game (stripped by the linker): only its
+// codegen: debug menu of the doppelganger, with no caller left in the game (stripped by the linker): only its
 // names stay in @stringBase0, between "rightwepoint" and the std::string messages (0x80743BF0). Name invented.
 void Em005DoppelGanger::fn_DebugMenu_unk() {
     atn::MindowsFolder* group = m1550.Load("em005_DoppelGanger");
     group->fn_80087994("DebugDisp", &m1554, 0, 0);
 }
 
-// inferred: point of a call at `range`, raised; no caller left in the game (stripped by the linker). The pool of
+// codegen: point of a call at `range`, raised; no caller left in the game (stripped by the linker). The pool of
 // the original has 0.7f and 10.0f (0x8088339C) before the 110.0f that ControlCall::vf0C loads first. Name invented.
 atn::Vector3 CallPoint_unk(const atn::Vector3& pos, const atn::Vector3& dir, float range) {
     atn::Vector3 p = pos + dir * range * 0.7f;
@@ -1140,5 +1140,5 @@ int ControlCall::vf0C() {
 
 } // namespace
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

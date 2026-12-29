@@ -111,7 +111,7 @@ Em205Ogre::Em205Ogre(atn::Task* parent, EnemyInfo_unk* info)
     char name[0x100];
     char path[0x100];
     if (fn_805A3D68(name, info->m2C)) {
-        // inferred: the pool keeps a second terminator after this string and the next one
+        // codegen: the pool keeps a second terminator after this string and the next one
         sprintf(path, "/database/chara/special/%s\0", name);
     } else {
         sprintf(path, "/database/chara/special/db_em205_00_00.csv\0");
@@ -548,7 +548,7 @@ void Em205Ogre::vf108() {
     fn_8013CB68(rot, 0, speed, m568 * rate);
 }
 
-// inferred: sets the two points and the radius of the collision capsule (name invented; as an inline
+// codegen: sets the two points and the radius of the collision capsule (name invented; as an inline
 // the r3/r4 of the two copies match)
 static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
     c.m3C = a;

@@ -88,7 +88,7 @@ int D2AMpMenuFriend::vf0C() {
     return 0;
 }
 
-// inferred: name of a friend for the deletion message (name invented; the two reads of the id and the
+// codegen: name of a friend for the deletion message (name invented; the two reads of the id and the
 // list come out in the registers of the original only through this inline)
 static inline const wchar_t* FriendName_unk(MpFriendList_unk* list, MpFriendIds_unk& ids, int index) {
     if (list->fn_8050F868(ids[index]) != 0) {
@@ -355,9 +355,9 @@ void D2AMpMenuFriend::fn_804B79F4() {
         fn_80117228(1);
         fn_804B6F08(3);
     }
-    // inferred: same as UpdateScrollBar_unk written out (with a reference to the rect, the stack slots of the original)
+    // codegen: same as UpdateScrollBar_unk written out (with a reference to the rect, the stack slots of the original)
     MpRect_unk rect;
-    const MpRect_unk& pos = GetPaneRect_unk(m250, "sb_null_0001");
+    MpRect_unk pos = GetPaneRect_unk(m250, "sb_null_0001");
     rect.x = pos.x;
     rect.y = pos.y;
     rect.w = pos.w;
@@ -693,16 +693,8 @@ void D2AMpMenuFriend::fn_804B9694() {
     }
 }
 
-// inferred: the original calls this function instead of inlining it; the empty statements (release
-// asserts) put it over the auto-inline threshold
-int D2AMpMenuFriend::fn_804B988C(int id) {
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) int D2AMpMenuFriend::fn_804B988C(int id) {
     MpFriendList_unk* list = &lbl_8087F628->mFriendList;
     int state = list->fn_8050F7D8(id);
     if (state == 0) {

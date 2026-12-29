@@ -187,7 +187,7 @@ void MapPartsLocatorSet::vf14() {
     }
 }
 
-// inferred: the empty box is written here (vectors of the box above the corners in the stack), and the same
+// codegen: the empty box is written here (vectors of the box above the corners in the stack), and the same
 // `local` takes the corners by value and the transformed box (the original reads the instance three times)
 atn::AABB_unk MapPartsLocatorSet::vf24(atn::AABBTree* tree) {
     atn::AABB_unk box;

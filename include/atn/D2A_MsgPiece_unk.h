@@ -4,7 +4,7 @@
 #include "std/string.h"
 
 // inferred: piece of a line of text: a string or an icon (mIcon >= 0) (atn/D2A_Manager.cpp, atn/D2A_Message.cpp); name invented
-// inferred: a class template: the copies of its constructor and destructor go with those of the members of std::wstring
+// codegen: a class template: the copies of its constructor and destructor go with those of the members of std::wstring
 // (0x801F18F4, between clear and size), and MWCC puts the copies of ordinary inline functions first
 template <class T>
 struct D2A_MsgPieceT_unk {

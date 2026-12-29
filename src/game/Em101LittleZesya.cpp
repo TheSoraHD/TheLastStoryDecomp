@@ -20,7 +20,7 @@
 #include "game/GameSceneFind_unk.h"
 #include "atn/TextTable_unk.h"
 
-// inferred: empty release assert (the original functions are not auto-inlined)
+// codegen: empty release assert (the original functions are not auto-inlined)
 #define ASSERT_UNK(x) ((void)0)
 
 extern "C" unsigned long strlen(const char* s);
@@ -310,7 +310,7 @@ static inline void InitHoming_unk(HomingParam_unk& p) {
     p.mCount = -1;
 }
 
-// inferred: the state functions are not inlined here in the original; with -ipa file ours were, until each
+// codegen: the state functions are not inlined here in the original; with -ipa file ours were, until each
 // got empty release asserts (ASSERT_UNK) that push it over the auto-inline threshold
 void Em101LittleZesya::fn_8025D7B0() {
     if (m14F8 > 0) {
@@ -431,18 +431,8 @@ void Em101LittleZesya::fn_8025D90C() {
     }
 }
 
-void Em101LittleZesya::fn_8025DE54() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Em101LittleZesya::fn_8025DE54() {
     if (m55C - 6U > 1) {
         mFlag5 = 1;
         mFC0 = m14B8;
@@ -472,12 +462,8 @@ void Em101LittleZesya::fn_8025DE7C() {
     }
 }
 
-void Em101LittleZesya::fn_8025E008() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Em101LittleZesya::fn_8025E008() {
     m14D0 = 0;
     m14F4 = 0;
     m58C = 11;
@@ -560,14 +546,8 @@ void Em101LittleZesya::fn_8025E100() {
     }
 }
 
-void Em101LittleZesya::fn_8025E748() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Em101LittleZesya::fn_8025E748() {
     float frame = mMotion.mTracks[0].m08;
     if (17.0f < frame && frame <= 19.0f) {
         lbl_8087F048->fn_800F8C6C(0, 0, this, m1528, m590, 0.0f, 30, -1);
@@ -580,12 +560,8 @@ void Em101LittleZesya::fn_8025E748() {
     m1540 = mMotion.mTracks[0].m08;
 }
 
-void Em101LittleZesya::fn_8025E834() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Em101LittleZesya::fn_8025E834() {
     if (m14D0 > 10) {
         m14D0 = 0;
         m14F4 = 0;
@@ -600,31 +576,16 @@ void Em101LittleZesya::fn_8025E834() {
     }
 }
 
-void Em101LittleZesya::fn_8025E930() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Em101LittleZesya::fn_8025E930() {
     mStatus.mParamB.m8C += m1568;
     if (HpRate_unk() >= 0.99f) {
         Idle_unk();
     }
 }
 
-void Em101LittleZesya::fn_8025E9E4() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Em101LittleZesya::fn_8025E9E4() {
     if (m14F4 == 0) {
         if (mMotion.mTracks[0].m08 > 60.0f) {
             m12CC = 1.0f;
@@ -640,7 +601,7 @@ void Em101LittleZesya::fn_8025E9E4() {
     }
 }
 
-// inferred: below half HP (used by vf40, which takes it inline; the linker drops this copy). A normal function defined
+// codegen: below half HP (used by vf40, which takes it inline; the linker drops this copy). A normal function defined
 // here: its 0.5f goes in .sdata2 (0x44) before the constants of fn_8025EAE4, and vf40 is the only user left
 bool IsHalfHp_unk(float rate) {
     if (rate < 0.5f) {
@@ -664,7 +625,7 @@ void Em101LittleZesya::fn_8025EAE4() {
             m.m[2][3] = 0.0f;
             PSMTXMultVec(m.m, &ofs, &ofs);
             pos += ofs;
-            // inferred: first value overwritten at once, as in Em203GreaterDaemon::fn_80290AB4: the int to float slots of the
+            // codegen: first value overwritten at once, as in Em203GreaterDaemon::fn_80290AB4: the int to float slots of the
             // stack alternate (0x208, 0x210) with every conversion written, and the original uses 0x208, 0x210, 0x210 and
             // stores both 0x43300000 words at the entry: one more was written here
             float angle = lbl_8087F8A0->mCount;
@@ -696,10 +657,8 @@ void Em101LittleZesya::fn_8025EAE4() {
     }
 }
 
-void Em101LittleZesya::fn_8025F07C() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Em101LittleZesya::fn_8025F07C() {
     m58C = 8;
     m14D0 = 0;
     m14F4 = 0;
@@ -715,14 +674,8 @@ void Em101LittleZesya::fn_8025F07C() {
     fn_80178208(new ((MemoryTag)1, "", "", 0) chr::ControlWarp(this, m1590, dir));
 }
 
-void Em101LittleZesya::fn_8025F35C() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Em101LittleZesya::fn_8025F35C() {
     switch (m55C) {
     case 6:
         if (m560 != 2) {
@@ -740,7 +693,7 @@ void Em101LittleZesya::fn_8025F35C() {
     fn_80139560();
 }
 
-// inferred: second half of fn_8025F45C (name invented; its stack slots are those of an inline)
+// codegen: second half of fn_8025F45C (name invented; its stack slots are those of an inline)
 static inline void Pick_unk(Em101LittleZesya* s) {
     if (s->m15BC != 0) {
         s->m1590 = s->m14C4[s->Nearest_unk(s->m15A8.m08)];
@@ -748,14 +701,8 @@ static inline void Pick_unk(Em101LittleZesya* s) {
         s->m1590 = s->m14C4[s->Nearest_unk(PartyCenter_unk())];
     }
 }
-void Em101LittleZesya::fn_8025F45C() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Em101LittleZesya::fn_8025F45C() {
     m58C = 10;
     m14D0 = 0;
     m14F4 = 0;
@@ -768,19 +715,8 @@ void Em101LittleZesya::fn_8025F45C() {
     fn_8016D74C(m1520, 0, &m1590);
 }
 
-void Em101LittleZesya::fn_8025F754() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Em101LittleZesya::fn_8025F754() {
     if (m55C != 6) {
         Idle_unk();
     }
@@ -858,5 +794,5 @@ void Em101LittleZesya::fn_8025FE30(const ZesyaWarp_unk* warp) {
     m15A8 = *warp;
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

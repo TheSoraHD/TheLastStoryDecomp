@@ -65,7 +65,7 @@ struct ColorF_unk {
     float r, g, b, a;
 };
 
-// inferred: the zero members are in the initializer list (declaration order: the stores of m16E8 by
+// codegen: the zero members are in the initializer list (declaration order: the stores of m16E8 by
 // its ResHandle constructor fall between m16E4 and m16EC, and the li of the per-phase defaults are scheduled
 // as in the original)
 Em003LesserDaemon::Em003LesserDaemon(atn::Task* parent, EnemyInfo_unk* info)
@@ -330,7 +330,7 @@ inline int Em003LesserDaemon::FarthestFromSelf_unk() {
     return best;
 }
 
-// inferred: same search with the index declared first (the register order of fn_8024D120)
+// codegen: same search with the index declared first (the register order of fn_8024D120)
 inline int Em003LesserDaemon::FarthestFromSelfB_unk() {
     unsigned int i;
     float bestDist = 0.0f;
@@ -396,7 +396,7 @@ inline void Em003LesserDaemon::WarpFar_unk() {
     m14C4 = 0;
 }
 
-// inferred: the linked daemons that are not in state 2 warp too (name invented; the loop in an inline gives the
+// codegen: the linked daemons that are not in state 2 warp too (name invented; the loop in an inline gives the
 // registers of the original)
 static inline void WarpLinks_unk(Em003LesserDaemon* self) {
     for (unsigned int i = 0; i < self->mLinks.mSize; i++) {
@@ -407,7 +407,7 @@ static inline void WarpLinks_unk(Em003LesserDaemon* self) {
 }
 
 // inferred: index of the warp point farthest from the target (name invented)
-// inferred: `i` declared first and set to 0 before the point pointer (registers of the original)
+// codegen: `i` declared first and set to 0 before the point pointer (registers of the original)
 inline int Em003LesserDaemon::FarthestPoint_unk() {
     unsigned int i;
     float bestDist = 0.0f;
@@ -467,7 +467,7 @@ static inline void Case9_unk(Em003LesserDaemon* self, float frame) {
     self->mPos = DashLerp_unk(self->m1600, self->mWarpDest, self->m160C);
 }
 
-// inferred: hits left of the barrier (name invented; the test in vf10 through this getter makes the original
+// codegen: hits left of the barrier (name invented; the test in vf10 through this getter makes the original
 // read m1624 again in ShowHits_unk)
 static inline int GetHits_unk(const Em003LesserDaemon* self) {
     return self->m1624;
@@ -481,7 +481,7 @@ inline void Em003LesserDaemon::ShowHits_unk() {
 // inferred: turns towards a position (name invented)
 inline void Em003LesserDaemon::TurnTo_unk(const atn::Vector3& pos) {
     atn::Vector3 d = pos - mPos;
-    // inferred: `y` and `t *= 0.3f` give the FPRs and operand order of the original
+    // codegen: `y` and `t *= 0.3f` give the FPRs and operand order of the original
     float y = d.ToRotationZ_unk().y;
     float t = atn::WrapAngle_unk(y - mRot.y);
     t *= 0.3f;
@@ -1118,7 +1118,7 @@ void Em003LesserDaemon::vfEC() {
     }
 }
 
-// inferred: the copies of mWarpDest and of the hit point with __VecCopy (with operator= r4/r5 swap) and the
+// codegen: the copies of mWarpDest and of the hit point with __VecCopy (with operator= r4/r5 swap) and the
 // yaw read into a local (with the expression in place the 0.0f of ToRotationZ_unk takes f4)
 void Em003LesserDaemon::fn_8024E7E4() {
     switch (m14B8) {
@@ -1266,7 +1266,7 @@ void Em003LesserDaemon::fn_8024ED68() {
     }
 }
 
-// inferred: fires `count` penetrating lasers in a fan from the hand towards the center (name invented; as an
+// codegen: fires `count` penetrating lasers in a fan from the hand towards the center (name invented; as an
 // inline its locals go to the bottom of the frame and &hand stays in a register, as in the original; the copy
 // through VecAssign_unk gives the registers of the two vector addresses)
 static inline void FireFan_unk(Em003LesserDaemon* self, const atn::Vector3& hand, const atn::Vector3& center, int count) {
@@ -1289,7 +1289,7 @@ static inline float SqDist_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECSquareMag(&d);
 }
 
-// inferred: `diff` named (stack slot above rot), `frame` declared before `end` and assigned after (f29/f30), `i`
+// codegen: `diff` named (stack slot above rot), `frame` declared before `end` and assigned after (f29/f30), `i`
 // of the search declared first and set after `best` (registers and order of the li)
 // inferred: state 8 (aims at the target from the left hand, fires a fan of penetrating lasers and warps
 // between the points while m164C lasts)
@@ -1632,7 +1632,7 @@ int Em003LesserDaemon::fn_80250884(float radius) {
     return count;
 }
 
-// inferred: debug menu of the daemon, with no caller left in the game (stripped by the linker): only its names
+// codegen: debug menu of the daemon, with no caller left in the game (stripped by the linker): only its names
 // stay in @stringBase0, between "lefthand" and the std::string messages. Body and name invented (the
 // members are guessed from the CSV keys: AngryCount m1674, WaitCount m168C, AngryWaitCount m16A4,
 // BarrierHitCount m1628, two entries per phase); it only needs to use the names in this order.
@@ -1654,5 +1654,5 @@ void Em003LesserDaemon::InitDebug_unk() {
     group->fn_800874C8("BarrierHitCount3", &m1628[4], 0, 100000, 1, 0, 0);
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

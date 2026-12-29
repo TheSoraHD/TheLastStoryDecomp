@@ -69,7 +69,7 @@ static inline ReplayBuffer* __Replay_unk() {
     return lbl_8087F430->m5590;
 }
 
-// inferred: m08 is read into a local before the call (the original keeps it in f1 from the copy of the
+// codegen: m08 is read into a local before the call (the original keeps it in f1 from the copy of the
 // block) and the recorder through an inline (register choices of the replay event)
 void HomingBullet::vf28(BulletShot_unk* shot, const atn::Vector3* pos, const atn::Vector3* dir, CharaTask* owner,
                         const HomingParam_unk* param, int arg) {
@@ -244,7 +244,7 @@ inline atn::Matrix3x4 RotZYX_unk(const atn::Vector3& rot) {
 
 // inferred: the bullet hits `chara`: the character can parry it (2: caught and thrown back by
 // chr::ControlHitBackBullet, 4: split into two homing bullets toward the leader, 1/3: reflected)
-// inferred: the flags of the hit are a local declared before the damage record (registers of the inlined
+// codegen: the flags of the hit are a local declared before the damage record (registers of the inlined
 // DamageResult_unk ctor and of the 0x80008 argument)
 int HomingBullet::vf1C(CharaTask* chara, const atn::Vector3* pos) {
     if (HasFlag_unk(0x100) && chara->CanAct_unk() && (chara->mFlag5 || chara->mType != 0)) {

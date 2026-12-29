@@ -490,7 +490,7 @@ static inline int Deferred_unk(int type, int id, int sub) {
     }
     return 1;
 }
-// inferred: default post effects of a map (as RenderConfig::ResetPostFx_unk, but it turns the bloom on first and assigns
+// codegen: default post effects of a map (as RenderConfig::ResetPostFx_unk, but it turns the bloom on first and assigns
 // it directly: order of the stores and of the constants of the original; name invented)
 static inline void ResetMapPostFx_unk(atn::RenderConfig* render) {
     render->m054.mEnabled = 1;
@@ -1034,7 +1034,7 @@ void MapTask::fn_804A1D2C() {
     }
 }
 
-// inferred: dead function (no caller; the linker drops it): "vector length error" of push_back is in the string pool
+// codegen: dead function (no caller; the linker drops it): "vector length error" of push_back is in the string pool
 // of the original between "CMD_DELETE" and the errors of std::string, and no function of this file left in the .dol
 // calls a vector member; name and body invented
 void AddMapArea_unk(MapPartsArea* list, MapArea* area) {

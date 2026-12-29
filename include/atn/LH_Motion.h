@@ -9,7 +9,7 @@ struct MotionNode_unk;
 
 namespace atn {
 
-// inferred: no destructor declared (the implicit one is emitted first at 0x80097128). Two members
+// codegen: no destructor declared (the implicit one is emitted first at 0x80097128). Two members
 // are compiled out of line in another file (0x800A03E4-0x800A0448); objects are built through
 // MotionSlot_unk (0x800A03A0).
 class LH_Motion : public LoadHandle {

@@ -45,7 +45,7 @@ struct ColliCapsuleShape_unk {
     // inferred: makes the segment vertical, keeping its length (ColliBase::mFlags 0x80000000;
     // name invented)
     void SetUpright_unk() {
-        // inferred: difference written per component (with operator- the y/z registers swap, 0x80057124)
+        // codegen: difference written per component (with operator- the y/z registers swap, 0x80057124)
         float len = Vector3(mEnd.x - mStart.x, mEnd.y - mStart.y, mEnd.z - mStart.z).Length_unk();
         mEnd = mStart;
         if (len < 0.0001f) {
@@ -92,7 +92,7 @@ struct ColliTriangle_unk {
 // of atn/ColliBaseFunc_unk.cpp; the copies are member by member, the vectors with psq)
 struct ColliResult_unk {
     ColliResult_unk() : m34(0), m38(0), m3C(0), m40(0) {}
-    // inferred: the same constructor with the zero in one local (registers of Lemon::fn_80415F6C, 0x80415F6C); only declared
+    // codegen: the same constructor with the zero in one local (registers of Lemon::fn_80415F6C, 0x80415F6C); only declared
     // here and defined in gmk/Lemon.cpp, its only user. Measured: as the only constructor, 24 other functions leave 100%
     explicit ColliResult_unk(int);
     int m00;
@@ -138,7 +138,7 @@ public:
     virtual void vf18(int a, int b, int c, int d); // inferred: debug drawing
     virtual void vf1C(const ColliTreeBounds_unk* grid);  // inferred: updates the grid cell (m10-m18)
 
-    // inferred: bit 0 of mFlags = the shape takes part in the tests (names invented); defined in
+    // codegen: bit 0 of mFlags = the shape takes part in the tests (names invented); defined in
     // atn/ColliFlags_unk.h (member inlines: the original reloads mFlags before each write)
     bool IsOn_unk() const;
     void SetOn_unk();

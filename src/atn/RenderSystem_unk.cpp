@@ -148,7 +148,7 @@ extern "C" void fn_800BC798();
 namespace atn {
 }
 
-// inferred: clamp with the bounds passed by reference (each bound is read twice; name invented)
+// codegen: clamp with the bounds passed by reference (each bound is read twice; name invented)
 static inline int ClampRef_unk(int value, const int& lo, const int& hi) {
     return value < lo ? lo : (value > hi ? hi : value);
 }
@@ -274,7 +274,7 @@ atn::RenderManager::RenderManager()
     memset(mPassHeads, 0, sizeof(mPassHeads));
     memset(mPassCounts, 0, sizeof(mPassCounts));
     memset(mLayers, 0, sizeof(mLayers));
-    // inferred: empty asserts (the original has all its candidates inlined: it needs about 12 more statements of its
+    // codegen: empty asserts (the original has all its candidates inlined: it needs about 12 more statements of its
     // own to fit in the inlining budget)
     ((void)0);
     ((void)0);
@@ -338,7 +338,7 @@ atn::RenderManager::RenderManager()
     mLayers[14] = new ((MemoryTag)6, "", "", 0) atn::LayerPostFx();
     mLayers[15] = new ((MemoryTag)6, "", "", 0) atn::Layer2DBlur();
     mLayers[18] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("2D Object");
-    // inferred: Layer2D3D passes the 0 in its constructor in the original (over the inlining budget here)
+    // codegen: Layer2D3D passes the 0 in its constructor in the original (over the inlining budget here)
     mLayers[16] = new ((MemoryTag)6, "", "", 0) atn::Layer2D3D();
     mLayers[17] = new ((MemoryTag)6, "", "", 0) atn::LayerPostFx();
     mLayers[19] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("Debug");
@@ -434,7 +434,7 @@ static inline void SetProjection3_unk(atn::RenderManager* manager, const atn::Ma
     manager->m7A0[3] = mtx;
 }
 
-// inferred: texture projections of the frame (an inline: its matrices are laid out in declaration order in
+// codegen: texture projections of the frame (an inline: its matrices are laid out in declaration order in
 // the stack of fn_800BDBC8); name invented
 static inline void SetTexProjections_unk(atn::RenderManager* manager) {
     using namespace atn;
@@ -469,7 +469,7 @@ static inline void SetTexProjections_unk(atn::RenderManager* manager) {
     SetProjection3_unk(manager, work4);
 }
 
-// inferred: size of the virtual screen (normal functions, inlined here and dropped by the linker: their constants go in
+// codegen: size of the virtual screen (normal functions, inlined here and dropped by the linker: their constants go in
 // front of the ones of fn_800BDBC8 in the pool, 0x808810B0); names invented
 float ScreenWidth_unk() { return 640.0f; }
 float ScreenHeight_unk() { return 448.0f; }
@@ -630,7 +630,7 @@ void atn::RenderManager::fn_800BDBC8() {
     }
 }
 
-// inferred: radix sort of the draw keys, one byte per pass, through a buffer on the stack
+// codegen: radix sort of the draw keys, one byte per pass, through a buffer on the stack
 void DrawSortKey_unk::fn_800BECF0(unsigned int count) {
     unsigned char buffer[0x8000];
     DrawSortKey_unk* tmp = (DrawSortKey_unk*)buffer;

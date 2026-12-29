@@ -260,7 +260,7 @@ void FlyObjManager::vf20() {
     } while (csv.fn_8005BBF8() != 0);
 }
 
-// inferred: a function without callers that the linker drops (its real user of 0.1f is unknown): it
+// codegen: a function without callers that the linker drops (its real user of 0.1f is unknown): it
 // creates the 0.1f of the motion blend before the 1000.0f of Rand_unk in .sdata2, as in the original.
 // Name invented.
 float MotionSpeed_unk() {

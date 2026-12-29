@@ -46,7 +46,7 @@ inline atn::Scene* CharaTask::GetLens_unk() {
     return (mMotion.m1DC == 0) ? atn::RenderManager::instance_->mScene : mMotion.m1DC;
 }
 
-// inferred: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
+// codegen: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
 inline atn::Vector3 atn::Vector3::operator-() const {
     return atn::Vector3(-x, -y, -z);
 }
@@ -318,7 +318,7 @@ int ControlKnockdown::vf0C() {
         }
         if (m38 && model->fn_80097D40(0x3D)) {
             atn::Vector3 from;
-            // inferred: address of `from` through a reference, taken before the copy (as `model` in
+            // codegen: address of `from` through a reference, taken before the copy (as `model` in
             // ControlDamageLastOne::vf0C): with it the result of fn_801AE41C is in r27 (0x801ADC4C)
             const atn::Vector3* const& start = &from;
             from = mChara->mPos;

@@ -26,7 +26,7 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
-// inferred: weak copies of another file (the original calls them out of line)
+// codegen: weak copies of another file (the original calls them out of line)
 inline atn::Camera* atn::RenderManager::fn_800F7258() {
     return &mCamera;
 }
@@ -152,7 +152,7 @@ void Input_unk::fn_80122330(int reset) {
     } else {
         yaw += fn_8008B964()->fn_800F7258()->GetRot_unk()->y;
         if (m10 > 0 && fn_80122560(atn::WrapAngle_unk(yaw - m0C)) > 0.7853982f) {
-            yaw = m0C; // inferred: keeps the previous direction (dead store; gives the ble + b of the original)
+            yaw = m0C; // codegen: keeps the previous direction (dead store; gives the ble + b of the original)
         } else {
             m0C = yaw;
             m10--;
@@ -209,7 +209,7 @@ void Input_unk::fn_8012256C() {
     }
 }
 
-// inferred: results of case 44 (names invented); enum constants keep the ?: as a branch (with int
+// codegen: results of case 44 (names invented); enum constants keep the ?: as a branch (with int
 // constants MWCC makes it branchless)
 enum {
     kInput00_unk = 0,

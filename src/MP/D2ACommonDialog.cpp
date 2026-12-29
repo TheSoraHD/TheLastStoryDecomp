@@ -6,45 +6,6 @@
 #include "atn/WordWrap_unk.h"
 #include "std/string_members.h"
 
-namespace std {
-// inferred: wstring elements are moved as raw bytes when push_back reallocates and the buffer
-// destroys its elements before releasing them (same as in game/MenuCommonTask.cpp); local to
-// this file
-template <>
-struct __vec_split_unk<basic_string<wchar_t> > : public __vec_storage_unk<basic_string<wchar_t> > {
-    enum { __clear_src_unk = 1 }; // inferred: see std/vector.h
-    typedef basic_string<wchar_t> T;
-    __vec_split_unk(void* alloc) : mAlloc(alloc), mStart(0) {}
-    ~__vec_split_unk() {
-        T* b = begin();
-        T* p = b + this->mSize;
-        while (p > b) {
-            (--p)->~T();
-        }
-        this->mSize = 0;
-    }
-    T* begin() { return this->mData + mStart; }
-    void push_back(const T& x) {
-        new (begin() + this->mSize) T(x);
-        this->mSize++;
-    }
-    void __append_copies_unk(unsigned int n, const T& x) {
-        for (; n != 0; n--) {
-            push_back(x);
-        }
-    }
-    void __push_front_unk(T* first, T* last) {
-        int n = last - first;
-        mStart -= n;
-        memcpy(this->mData + mStart, first, n * sizeof(T));
-        memset(first, 0, n * sizeof(T));
-        this->mSize += n;
-    }
-    void* mAlloc;
-    unsigned int mStart;
-};
-} // namespace std
-
 // inferred: splits a text in lines (see game/MenuCommonTask.cpp)
 // inferred: moves a list cursor (game/MenuCommonTask.cpp)
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound);
@@ -229,7 +190,7 @@ void D2ACommonDialog::fn_804ACDBC() {
     }
 }
 
-// inferred: sets the text of a pane of a D2A anime (layout taken inside, text by const reference:
+// codegen: sets the text of a pane of a D2A anime (layout taken inside, text by const reference:
 // register order of the original)
 inline void SetAnimeText_unk(atn::D2A_Task* task, const char* name, const wchar_t* const& text) {
     atn::D2A_Layout_unk* layout = &task->mData.m10;

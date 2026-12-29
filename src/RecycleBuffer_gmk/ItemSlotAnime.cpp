@@ -68,7 +68,7 @@ class RecycleBuffer : public atn::Task {
 public:
     RecycleBuffer(atn::Task* parent) : atn::Task(parent), mNum(0), m4C(0), mEntries(0) {}
 
-    // inferred: reallocates the pool for n entries (inlined in ItemSlotAnime::fn_8044D9BC); name invented
+    // codegen: reallocates the pool for n entries (inlined in ItemSlotAnime::fn_8044D9BC); name invented
     void Resize_unk(unsigned int n) {
         if (mNum != n) {
             mNum = 0;
@@ -135,7 +135,7 @@ public:
 
 namespace gmk {
 
-// inferred: the pool of the item animations (vtable 0x8078F388, instance lbl_8087F4F8)
+// codegen: the pool of the item animations (vtable 0x8078F388, instance lbl_8087F4F8)
 class ItemSlotAnimeBuffer : public RecycleBuffer<ItemSlotAnime> {
 public:
     ItemSlotAnimeBuffer(atn::Task* parent) : RecycleBuffer<ItemSlotAnime>(parent) {}
@@ -627,7 +627,7 @@ static inline bool IsShown_unk(const ItemSlotAnime* anime) {
     return anime->mState == 5 || anime->mState == 6;
 }
 
-// inferred: const (the original loads mState before saving r31)
+// codegen: const (the original loads mState before saving r31)
 // inferred: the animation of the item can be skipped (loading, or the slots of states 5-6 finished)
 int ItemSlotAnime::fn_8044EEC0() const {
     if (mState == 1) {

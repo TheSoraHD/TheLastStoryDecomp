@@ -1,7 +1,7 @@
 #ifndef ATN_WORDWRAP_UNK_H
 #define ATN_WORDWRAP_UNK_H
 
-// inferred: word wrap of the texts (atn/WordWrap_unk.cpp). One declaration for the callers: they
+// codegen: word wrap of the texts (atn/WordWrap_unk.cpp). One declaration for the callers: they
 // declared fn_800E0000 with the arguments in other orders (same registers on the Wii, not in every
 // PC ABI).
 #include "std/string.h"

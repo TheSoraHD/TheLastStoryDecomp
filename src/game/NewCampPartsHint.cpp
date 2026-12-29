@@ -65,7 +65,7 @@ static const char* const sBoard = "hint_board";
 static const NewCampHintCategory_unk sCategories[7] = {
     {1, 0x16F}, {2, 0x170}, {3, 0x171}, {4, 0x172}, {5, 0x174}, {6, 0x173}, {-1, 0x16E},
 };
-// inferred: target values of mOpen (0.0f and 1.0f). They are in .sdata, where MWCC does not put a
+// codegen: target values of mOpen (0.0f and 1.0f). They are in .sdata, where MWCC does not put a
 // variable initialized to zero (it goes to .sbss), so they stay in the automatic split.
 // inferred: targets of the opening rate (closed/open; .sdata of this unit, 0x8087E480).
 // explicit_zero_data (rule 2 exception): the zero is in .sdata in the original.

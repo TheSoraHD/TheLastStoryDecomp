@@ -55,7 +55,7 @@ MapManager* MapManager::SetTask(atn::Task* parent) {
     return instance_;
 }
 
-// inferred: adds an area list; no caller is left in the .dol, the linker strips it (its "vector length
+// codegen: adds an area list; no caller is left in the .dol, the linker strips it (its "vector length
 // error" stays in @stringBase0 after the "" of SetTask). Name invented
 void MapManager::AddArea_unk(MapPartsArea* area) {
     mAreas.push_back(area);
@@ -132,13 +132,13 @@ void MapManager::fn_80491528(MapModelFunc_unk func, void* arg) {
     }
 }
 
-// inferred: const read of the area index (the original reads mAreaIndex again inside GetArea_unk; name
+// codegen: const read of the area index (the original reads mAreaIndex again inside GetArea_unk; name
 // invented)
 static inline int AreaIndex_unk(const MapTask* m) {
     return m->mAreaIndex;
 }
 
-// inferred: area hit by a sphere (FindArea in the RSO)
+// codegen: area hit by a sphere (FindArea in the RSO)
 // The iterator of the last loop is declared at the top (register order of the original)
 MapArea* MapManager::FindArea(atn::Sphere sphere) {
     MapArea** model;

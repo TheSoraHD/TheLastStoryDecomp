@@ -205,12 +205,9 @@ void AudioDevice::fn_80047628() {
     m04 = 0;
 }
 
-// inferred: sets the size of the bank heap
-void AudioDevice::fn_80047B54(unsigned long size) {
-    ((void)0); // inferred: release asserts (the original calls this function out of line)
-    ((void)0);
-    ((void)0);
-    ((void)0);
+// codegen: sets the size of the bank heap
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void AudioDevice::fn_80047B54(unsigned long size) {
     if (m04 == 0) {
         return;
     }

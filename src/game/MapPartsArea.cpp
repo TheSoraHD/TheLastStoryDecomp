@@ -30,7 +30,7 @@
 
 namespace std {
 
-// inferred: order of the "Memory allocation failure" strings in .data (boxes, records, colors: the reverse of the
+// codegen: order of the "Memory allocation failure" strings in .data (boxes, records, colors: the reverse of the
 // instantiation); the linker drops the copy of the function
 template MapArea::MatColorInfo* vector<MapArea::MatColorInfo>::__allocate(size_type);
 
@@ -48,7 +48,7 @@ inline void vector<atn::AABB_unk>::__push_unk(size_type, const atn::AABB_unk& x)
     __vec_object_unk<atn::AABB_unk>::__push_unk(*this, x);
 }
 
-// inferred: the destroy loop of the strings with the size and the data in locals (same form as Event/DebugInfo_unk.cpp;
+// codegen: the destroy loop of the strings with the size and the data in locals (same form as Event/DebugInfo_unk.cpp;
 // registers r23/r24 of ~MapPartsArea, 0x80492250-0x804922B0)
 template <>
 inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
@@ -63,7 +63,7 @@ inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
         p->~string();
     }
 }
-// inferred: same as the generic one with the new size in a local (the area of ~MapPartsArea goes to r26, behind
+// codegen: same as the generic one with the new size in a local (the area of ~MapPartsArea goes to r26, behind
 // `this` and the delete flag: one neighbour less in the register allocation)
 template <>
 inline void __vec_storage_unk<MapPartsAreaParam_unk>::__shrink_unk(unsigned int newSize) {
@@ -78,7 +78,7 @@ inline void __vec_storage_unk<MapPartsAreaParam_unk>::__shrink_unk(unsigned int 
 #include "atn/SceneAddLight_unk.h" // after the specialization that it uses
 
 
-// inferred: copies of inline functions of other classes that the original emits here (their caller,
+// codegen: copies of inline functions of other classes that the original emits here (their caller,
 // fn_80494354, is not written yet: then they become the weak copies of inline functions again)
 extern "C" float fn_800DC288(const char* text);
 extern "C" int strcmp(const char* a, const char* b);
@@ -392,7 +392,7 @@ void MapPartsArea::fn_80494354() {
             ParseScene(&area->mScene, csv);
         } else if (strcmp(key, "AREA") == 0) {
             MapArea* newArea = new ((MemoryTag)12, "", "", 0) MapArea;
-            MapArea* added = newArea; // inferred: the original keeps the pointer in a register and in the stack
+            MapArea* added = newArea; // codegen: the original keeps the pointer in a register and in the stack
             strncpy(added->mName, csv.fn_8005B9CC(), 0x20);
             added->mName[0x1F] = 0;
             added->mHash = fn_800DC6B4(added->mName);
@@ -554,7 +554,7 @@ void MapPartsArea::vf10() {
 
 
 // inferred: draws the boxes and cylinders of the areas and the lights of their scenes (debug)
-// inferred: the area declared before the loop and the index as int give the registers of the original (found by
+// codegen: the area declared before the loop and the index as int give the registers of the original (found by
 // regperm, permuta-20261207)
 void MapPartsArea::vf14() {
     if (lbl_8087F0A8->mDrawMapBounds != 0) {
@@ -621,5 +621,5 @@ MapArea* MapPartsArea::fn_804962B0(const atn::Sphere* sphere) {
     return 0;
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

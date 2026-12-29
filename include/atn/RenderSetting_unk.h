@@ -25,7 +25,7 @@ struct GammaParams_unk {
     float mIndY;     // 0x30: Gamma Scale
 };
 
-// inferred: weights of the blur (a member with its own constructor: the constructor of RenderConfig schedules the
+// codegen: weights of the blur (a member with its own constructor: the constructor of RenderConfig schedules the
 // stores of the block as if it had one address less before them); name invented
 struct BloomKernel_unk {
     BloomKernel_unk() {
@@ -82,7 +82,7 @@ struct DamageEffectParam_unk {
     float mZoom;         // 0x20: Zoom
 };
 
-// inferred: depth of field parameters (names of the "Dof" menu; MapTask::fn_8049ED90 assigns a
+// codegen: depth of field parameters (names of the "Dof" menu; MapTask::fn_8049ED90 assigns a
 // default one, which is built on the stack and copied)
 struct DofParam_unk {
     DofParam_unk()

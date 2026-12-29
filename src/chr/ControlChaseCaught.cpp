@@ -65,7 +65,7 @@ static inline atn::Vector3 Approach_unk(const atn::Vector3& from, const atn::Vec
     return (to - from) * t + from;
 }
 
-// inferred: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
+// codegen: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
 inline atn::Vector3 atn::Vector3::operator-() const {
     return atn::Vector3(-x, -y, -z);
 }
@@ -235,12 +235,12 @@ ControlChaseFollow::ControlChaseFollow(Chara_unk* chara) : ControlBase(chara) {
     mChara->mF1C = 0;
 }
 
-// inferred: speed of the character through a setter (registers of the last branch; name invented)
+// codegen: speed of the character through a setter (registers of the last branch; name invented)
 static inline void SetSpeed_unk(CharaTask* chara, float speed) {
     chara->m570 = speed;
 }
 
-// inferred: `near` declared at the top puts dist/near in f30/f29 as in the original; the speed of the last
+// codegen: `near` declared at the top puts dist/near in f30/f29 as in the original; the speed of the last
 // branch in a local passed to SetSpeed_unk gives mChara/&d in r4/r3
 // inferred: keeps behind the leader, faster when far
 int ControlChaseFollow::vf0C() {
@@ -299,7 +299,7 @@ ControlChaseCatch::ControlChaseCatch(Chara_unk* chara, CharaTask* target) : Cont
     mChara->mPos = chara->mPos + atn::Vector3(0.0f, -0.5f, 0.0f);
 }
 
-// inferred: carries m08 in front of the character. The front direction is written out (its matrix
+// codegen: carries m08 in front of the character. The front direction is written out (its matrix
 // after `scale`: stack slots of the original), the yaw read in a local and the rotation built through
 // a local `chara` (register order of the original)
 int ControlChaseCatch::vf0C() {

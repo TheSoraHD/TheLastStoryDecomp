@@ -263,7 +263,7 @@ static inline void MoveRoute_unk(Em303KrakenFootMp* self, float rate, float spee
 static inline void MoveWait_unk(Em303KrakenFootMp* self) {
     MoveRoute_unk(self, 1.0f, 0.0f);
 }
-// inferred: the same for the default state, with the rate and the speed as locals (its temporaries are the last
+// codegen: the same for the default state, with the rate and the speed as locals (its temporaries are the last
 // ones of the stack in the original)
 static inline void MoveFoot_unk(Em303KrakenFootMp* self) {
     float speed = 0.0f;

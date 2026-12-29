@@ -7,7 +7,7 @@
 #include "Event/PathCubic.h"
 
 namespace std {
-// inferred: the long bit read through an inline function returning bool (0x8057DC74: cntlzw/srwi twice, with the first
+// codegen: the long bit read through an inline function returning bool (0x8057DC74: cntlzw/srwi twice, with the first
 // word in r6). Name invented.
 template <class F>
 inline bool __long_bit_unk(const F& flags) { return flags.mIsLong; }
@@ -24,7 +24,7 @@ inline string::basic_string(const string& str) {
 }
 
 namespace std {
-// inferred: copy of the vectors of Event::PathSpline_unk (as in Event/Sequence.cpp, 0x805455CC): the count goes through an
+// codegen: copy of the vectors of Event::PathSpline_unk (as in Event/Sequence.cpp, 0x805455CC): the count goes through an
 // inline function returning int, as distance() of MSL (it gets its register after the new storage). Declared before
 // Event/PathSpline.h, whose implicit copy constructor uses them. Names invented.
 template <class T>
@@ -38,7 +38,7 @@ inline void vector<Event::PathCubic_unk>::__init_unk(const Event::PathCubic_unk*
     size_type n = __copy_dist_unk(first, last);
     if (n != 0) {
         __check_length_unk(n);
-        // inferred: stored through a reference: the storage takes its register in front of the constants of the loop
+        // codegen: stored through a reference: the storage takes its register in front of the constants of the loop
         vector<Event::PathCubic_unk>& self = *this;
         self.mData = __vec_alloc_sel_unk<Event::PathCubic_unk>::alloc(n);
         self.mCap = n;
@@ -51,7 +51,7 @@ inline vector<Event::PathCubic_unk>::vector(const vector<Event::PathCubic_unk>& 
     MSL_VEC_ASSERT10_UNK;
     __init_unk(__copy_begin_unk(x), __copy_end_unk(x));
 }
-// inferred: the sum goes through an inline function (0x8057E800: the size in r3 and the count in r0)
+// codegen: the sum goes through an inline function (0x8057E800: the size in r3 and the count in r0)
 inline unsigned int __add_size_unk(unsigned int a, unsigned int b) { return a + b; }
 template <>
 inline void vector<float>::__construct_at_end_unk(const float*& first, const float* const& last) {
@@ -78,7 +78,7 @@ inline vector<float>::vector(const vector<float>& x) {
 }
 #include "Event/Path.h"
 namespace std {
-// inferred: the check of the new storage (its message is the weak string of __allocate). The callers reserve it: with
+// codegen: the check of the new storage (its message is the weak string of __allocate). The callers reserve it: with
 // one body for both, either the copy of Event::Path (0x8057DC38) or the growth of push_back (ParsePOIN_unk) gets other registers.
 // Specialized members of std::vector and of its helper; the parameter holds the address.
 template <>
@@ -93,13 +93,13 @@ inline Event::PathPoint_unk* __vec_word_sel_unk<Event::PathPoint_unk, 0>::alloc(
     void* p = ::operator new(n * sizeof(Event::PathPoint_unk));
     return vector<Event::PathPoint_unk>::__allocate((unsigned int)p);
 }
-// inferred: the new storage through one expression: it takes its register behind the counts of all the other vectors
+// codegen: the new storage through one expression: it takes its register behind the counts of all the other vectors
 // (r25 at 0x8057DDEC) and in front of its own count (r16 at 0x8057E42C). Names invented.
 inline unsigned int __copy_bytes_unk(unsigned int n) { return n * sizeof(Event::PathPoint_unk); }
 inline Event::PathPoint_unk* __copy_alloc_unk(unsigned int n) {
     return vector<Event::PathPoint_unk>::__allocate((unsigned int)::operator new(__copy_bytes_unk(n)));
 }
-// inferred: the ends of the range go through inline functions, as begin() and end() of MSL; the start is read again for
+// codegen: the ends of the range go through inline functions, as begin() and end() of MSL; the start is read again for
 // the count (r26 at 0x8057DDA0, r19 at 0x8057E3F4). Name invented.
 template <class T>
 inline void __copy_from_unk(vector<T>& v, const vector<T>& x) {
@@ -128,7 +128,7 @@ inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& 
 #include "Event/Sequence.h"
 #include "Event/EventVector_unk.h"
 namespace std {
-// inferred: the copy of the element one inline level deeper (0x8057E33C and 0x8057E3B4: stack slots 8 and 0x14 of the tags of the two
+// codegen: the copy of the element one inline level deeper (0x8057E33C and 0x8057E3B4: stack slots 8 and 0x14 of the tags of the two
 // std::string). Name invented.
 inline void __copy_construct_unk(Event::Path* p, const Event::Path& x) { new (p) Event::Path(x); }
 template <>
@@ -196,7 +196,7 @@ template <>
 inline void vector<Event::StringData>::__push_unk(size_type, const Event::StringData& x) {
     __vec_object_unk<Event::StringData>::__push_unk(*this, x);
 }
-// inferred: push_back of the points of a curve (ParseCVPT_unk, 0x8057C474), in the form of __vec_object_unk but
+// codegen: push_back of the points of a curve (ParseCVPT_unk, 0x8057C474), in the form of __vec_object_unk but
 // reading the size at each use (0x8057C838: the size in r0); name invented
 static inline void __push_point_unk(vector<atn::Vector3>& v, const atn::Vector3& x) {
     if (v.mSize < v.mCap) {
@@ -266,7 +266,7 @@ struct ParserState_unk {
 
 static ParserState_unk* sState_unk; // inferred: the reader (lbl_8087F9B8)
 
-// inferred: assignment of the node names with the length taken through an inline (with strlen called
+// codegen: assignment of the node names with the length taken through an inline (with strlen called
 // directly in the ternary, the length goes to a higher register than the new string)
 static inline unsigned long StrLen_unk(const char* s) { return strlen(s); }
 static inline void SetNodeName_unk(String_unk& name, const char* s) {
@@ -359,7 +359,7 @@ static int ParseCAT_unk(unsigned int tag, int size, const char* data, ParserStat
 // inferred: flags of the sequence as stored in the file (copied to Sequence::m58)
 struct SequenceStateRec_unk {
     SequenceStateRec_unk() {}
-    // inferred: built from the three values (the original loads the fields, stores them to the sequence and only
+    // codegen: built from the three values (the original loads the fields, stores them to the sequence and only
     // then to the temporary; as parameters they get their registers after the addresses of the two vectors)
     SequenceStateRec_unk(unsigned short a, unsigned char b, unsigned char c) : m00(a), m02(b), m03(c) {}
     unsigned short m00;
@@ -611,7 +611,7 @@ struct PathRecord_unk {
     short mType;
 };
 
-// inferred: adds a path (the empty name through a reference: its address gets the first saved register, as in the
+// codegen: adds a path (the empty name through a reference: its address gets the first saved register, as in the
 // original)
 static int ParsePATH_unk(unsigned int tag, int size, const char* data, ParserState_unk* state) {
     PathRecord_unk rec;
@@ -1067,7 +1067,7 @@ static inline int ReadChunks_unk(Sequence* seq) {
     return 1;
 }
 
-// inferred: fn_8057D8C0 goes through one more inline than fn_8057D5F4 (their registers are in opposite order)
+// codegen: fn_8057D8C0 goes through one more inline than fn_8057D5F4 (their registers are in opposite order)
 static inline int ReadData_unk(Sequence* seq) { return ReadChunks_unk(seq); }
 
 // inferred: loads the event file `path` (owned data when `owned` is set)

@@ -96,7 +96,7 @@ inline Pair_unk<A, B> MakePair_unk(A a, B b) {
     return Pair_unk<A, B>(a, b);
 }
 
-// inferred: kind of the skill, returned as a signed char (lbz and cmpwi without extsb, and the compare
+// codegen: kind of the skill, returned as a signed char (lbz and cmpwi without extsb, and the compare
 // scheduled after the copy of the third parameter)
 inline signed char GetKind_unk(HitInfo_unk* hit) {
     return hit->m02;

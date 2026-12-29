@@ -36,7 +36,7 @@ Pos2_unk fn_800C6190() {
     return Pos2_unk(-1.0f, -1.0f);
 }
 
-// inferred: function removed by the linker. The weak copies of boost::function0<void>::operator
+// codegen: function removed by the linker. The weak copies of boost::function0<void>::operator
 // safe_bool and ~function<void()> are placed between fn_800C6190 and the template members, so a
 // function of the file used and destroyed a boost::function<void()> there (reconstructed only for
 // that order; its body is invented).

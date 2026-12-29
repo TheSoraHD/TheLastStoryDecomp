@@ -26,7 +26,7 @@ struct ModelNodeCallbackContext {
 };
 } // namespace atn
 
-// inferred: the original keeps the result of empty() in a register before each test of the callbacks (cntlzw; srwi. at 0x8009AA84,
+// codegen: the original keeps the result of empty() in a register before each test of the callbacks (cntlzw; srwi. at 0x8009AA84,
 // 0x8009AB24 and the four tests of fn_8009ADA4; every other unit with a boost::function gives cmpwi). MWCC only does that when
 // the inline that is expanded returns a named local, so the bool conversion and the call are specialised here for the node callback
 // with the bodies of boost/function/function_template.hpp and the test in an inline (name invented).

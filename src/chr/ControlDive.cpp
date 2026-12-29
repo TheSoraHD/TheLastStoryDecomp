@@ -243,7 +243,7 @@ int ControlSwapPos::vf0C() {
     return 1;
 }
 
-// inferred: the difference is a named local negated in place (stack slots and order of the
+// codegen: the difference is a named local negated in place (stack slots and order of the
 // subtractions of the original)
 ControlBackStep::ControlBackStep(Chara_unk* chara, const atn::Vector3& dir, int a)
     : ControlBase(chara), m08(dir), m20(15.0f) {

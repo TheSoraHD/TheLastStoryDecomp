@@ -192,7 +192,7 @@ void ShopColor::vf14() {
 }
 
 namespace std {
-// inferred: the two paths of push_back of the entries (0x80587624), one inline level below the capacity test;
+// codegen: the two paths of push_back of the entries (0x80587624), one inline level below the capacity test;
 // names invented
 static inline void __push_color_fast_unk(vector<ShopColorEntry_unk>& v, const ShopColorEntry_unk& x) {
     v.__push_fast_unk(v.mSize, x);

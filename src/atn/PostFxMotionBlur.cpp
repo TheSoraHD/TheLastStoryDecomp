@@ -52,12 +52,12 @@ void PostFxMotionBlur::fn_800AFEBC(int div) {
     }
 }
 
-// inferred: fade speed of the motion blur parameters (inline helper; with the ternary written in vf10 the
+// codegen: fade speed of the motion blur parameters (inline helper; with the ternary written in vf10 the
 // pointer of the parameters and the hoisted 0x4330 of the conversions swap registers)
 static inline float BlendSpeed_unk(const MotionBlurParam_unk& p, int enabled) {
     return enabled != 0 ? p.mStartBlendSpeed : p.mEndBlendSpeed;
 }
-// inferred: the enabled flag is read once into a local (its register is the one of the original)
+// codegen: the enabled flag is read once into a local (its register is the one of the original)
 void PostFxMotionBlur::vf10(RenderManager* view) {
     int enabled = lbl_8087EFA8->m240.mEnabled;
     if (mA4 != enabled) {

@@ -11,7 +11,7 @@ inline const T& __vec_assign_min_unk(const T& a, const T& b) {
     return (b < a) ? b : a;
 }
 
-// inferred: length check of the assignment (not inline: its literal is in the pool of the file)
+// codegen: length check of the assignment (not inline: its literal is in the pool of the file)
 template <class T>
 void __vec_check_room_unk(const T& need, T room) {
     if (need > room) {

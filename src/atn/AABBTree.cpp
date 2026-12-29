@@ -23,7 +23,7 @@ static inline void* TestArg_unk(void* const& frustum) {
     return frustum;
 }
 
-// inferred: the pointer reaches the first test through a copy that the register allocator merges (r24): the original sets up
+// codegen: the pointer reaches the first test through a copy that the register allocator merges (r24): the original sets up
 // `mr r3, r24` (0x80045AB0) one instruction later than `addi r4, r27, 0x1c` (0x80045AAC), and the other way round in the test
 // of the children (0x80045AF8)
 void AABBTree::vf18(RenderManager* view) {
@@ -60,7 +60,7 @@ void AABBTree::Node::fn_80045C88(void* frustum, int* visible) {
     }
 }
 
-// inferred: center of the box through an interpolation (the one of `mid` in fn_80045D7C has one more inlined level than
+// codegen: center of the box through an interpolation (the one of `mid` in fn_80045D7C has one more inlined level than
 // the others); names invented
 static inline Vector3 LerpPoint_unk(const Vector3& a, const Vector3& b, float t) {
     return (b - a) * t + a;

@@ -630,7 +630,7 @@ static inline int EventById_unk(GameEventScript* self, const int& key) {
 inline int GameEventScript::HasEventInRange_unk(const atn::SimpleArray<int>& scripts) {
     for (unsigned int j = 0; j < scripts.size(); j++) {
         int event = EventById_unk(this, scripts[j]);
-        const int& ev = event; // inferred: the size of the array is read again in every turn (0x80395A38)
+        const int& ev = event; // codegen: the size of the array is read again in every turn (0x80395A38)
         if (ev != 0) {
             const ScriptEventRange_unk* e = (const ScriptEventRange_unk*)ev;
             bool pass = true;
@@ -652,7 +652,7 @@ void GameEventScript::fn_80395848(int check) {
     UpdatePoints_unk(mScene->m80, m114, m364, NpcManager::sInstance, 1, check, (CharaTask*)0);
     UpdatePoints_unk(mScene->m88, m11C, m36C, EnemyManager::sInstance, 2, check, (CharaTask*)0);
     UpdatePoints_unk(mScene->m90, m124, m374, FriendManager::sInstance, 3, check, (CharaTask*)lbl_8087F8A0->mHead);
-    // inferred: the scene is read again for every list (mScene, r29 at 0x803958D8 and r27 at 0x80395CC0)
+    // codegen: the scene is read again for every list (mScene, r29 at 0x803958D8 and r27 at 0x80395CC0)
     GameScene* current;
     GameScene*& now = current;
     now = mScene;
@@ -1160,7 +1160,7 @@ void GameEventScript::vf10() {
     for (unsigned int i = 0; i < m12C.size();) {
         ScriptRecord14_unk record = m12C[i];
         if (record.mChara->mRoute.m2C != 0) {
-            // inferred: erased through an iterator with a signed offset (the original keeps a second
+            // codegen: erased through an iterator with a signed offset (the original keeps a second
             // offset register for it instead of reusing the one of m12C[i])
             m12C.erase(m12C.begin() + (int)i);
             if (record.mLabel != 0 && fn_8039CF8C(record.mData, record.mLabel) == 0) {
@@ -1442,7 +1442,7 @@ static inline PlayerTask* LeaderSphere_unk(atn::Sphere& sphere) {
     return leader;
 }
 
-// inferred: the conditions of the event `id` (FindEvent_unk through one more inline: the event pointer
+// codegen: the conditions of the event `id` (FindEvent_unk through one more inline: the event pointer
 // goes in a higher register; name invented)
 static inline const ScriptEventConds_unk* EventConds_unk(GameEventScript* self, int id) {
     return (const ScriptEventConds_unk*)self->FindEvent_unk(id);
@@ -1596,12 +1596,12 @@ static inline int IsRest_unk() {
 
 // inferred: adds an event not done yet (name invented; one inline for the two uses: the original has a single
 // bool() constant, 0x8087DD38)
-static inline ScriptDoneNode_unk* InsertDone_unk(GameEventScript& s, ScriptDoneNode_unk* parent, const bool& left, const bool& leftmost, const int& key) {
+static inline ScriptDoneNode_unk* InsertDone_unk(GameEventScript& s, ScriptDoneNode_unk* parent, bool left, const bool& leftmost, int key) {
     return s.mDone.InsertNode_unk(parent, left, leftmost, ScriptDonePair_unk(key, bool()));
 }
 
 // inferred: Done_unk (map::operator[]) with the value found through an alias (names invented)
-static inline bool IsDoneBefore_unk(const int& key, int first) {
+static inline bool IsDoneBefore_unk(int key, int first) {
     return first < key;
 }
 static inline bool& Done2_unk(GameEventScript& s, const int& key) {
@@ -1651,7 +1651,7 @@ static inline bool CanLook_unk();
 extern "C" int fn_80051B70(const atn::ColliCapsuleShape_unk* capsule, const atn::ColliSphereShape_unk* sphere);
 extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
 
-// inferred: the events of the event spheres (as fn_80399148 for the boxes, with the kinds of the
+// codegen: the events of the event spheres (as fn_80399148 for the boxes, with the kinds of the
 // character points: 3 looked at from 1200 units, 4 examined, 7 camera event after 90 or 30 frames). The
 // look tests are written in place: as inline helpers the function goes over the inline budget (R3).
 void GameEventScript::fn_80399734() {
@@ -1673,7 +1673,7 @@ void GameEventScript::fn_80399734() {
         ScriptNpcFlag_unk& state = m10C[group];
         if (state.m00 >= 0) {
             mA4 = state.m00;
-            // inferred: the id is read step by step, each value in a local written through an alias, so that they
+            // codegen: the id is read step by step, each value in a local written through an alias, so that they
             // stay variables (the original gives r6 and r7 to the node and the found node of the search, 0x80399968
             // and 0x8039996C, and r5 to the id, 0x80399984; with the plain expression the found node takes r3)
             gs::EventSphere* at;
@@ -2123,7 +2123,7 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
             for (chara = FirstChara_unk(manager); chara != 0; chara = chara->mNext) {
                 // inferred: the id through a reference (loaded before the one of the point, compared after it)
                 int own = chara->m58;
-                const int& id = own;
+                int id = own;
                 if (point.mId == id) {
                     break;
                 }
@@ -2374,7 +2374,7 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
 }
 
 // inferred: comparison of a pair of the map with a key, as MSL's value_compare (name invented)
-static inline bool IsDoneLess_unk(const ScriptDonePair_unk& pair, const int& key) {
+static inline bool IsDoneLess_unk(const ScriptDonePair_unk& pair, int key) {
     return pair.first < key;
 }
 
@@ -2491,7 +2491,7 @@ inline int& GameEventScript::EventOffset_unk(const int& key) {
     return v->second;
 }
 
-// inferred: adds the events of the script file `index` (ids of the block index * 10000); noinline: vf0C
+// codegen: adds the events of the script file `index` (ids of the block index * 10000); noinline: vf0C
 // calls it
 __declspec(noinline) void GameEventScript::fn_8039BDB4(int index, const ScriptFileHeader_unk* header, int size) {
     int count = header->mCount;
@@ -2956,7 +2956,7 @@ struct WarpRef_unk {
     gs::WarpPoint* mWarp;
 };
 
-// inferred: FindWarpIn_unk returning the point in a one-field struct. The original gives r31/r30 to `cmd` and
+// codegen: FindWarpIn_unk returning the point in a one-field struct. The original gives r31/r30 to `cmd` and
 // `result` and r29 to the point (mr r31, r5; mr r30, r4; add r29, r3, r0); a pointer always takes r31
 static inline WarpRef_unk FindWarpRef_unk(GameScene* scene, int id) {
     for (unsigned int i = 0; i < scene->m78.size(); i++) {
@@ -3831,7 +3831,7 @@ static inline void SetLightIntensity_unk(const EventIdEntry_unk* entry) {
     manager->m2418 = entry->m5C;
 }
 
-// inferred: names invented (one inline level gives the registers of the copies)
+// codegen: names invented (one inline level gives the registers of the copies)
 static inline void SetCamera_unk(Event::EventCamera_unk* camera, const atn::Camera& src) { camera->m444 = src; }
 static inline void SetPos_unk(atn::Vector3& dst, const atn::Vector3& src) { dst = src; }
 
@@ -4189,7 +4189,7 @@ extern "C" GameTask* fn_80121F00(); // inferred: field task (lbl_8087F430), weak
 extern "C" int fn_80267B20(CharaTask* chara); // inferred: returns m55C (game/GameTask.cpp)
 gs::AttentionPoint* FindAttention_unk(GameScene* scene, int id);
 
-// inferred: turns or places the character m08/m0C (m10: 0 turns by m14, 1 turns to m14, 2 next to the
+// codegen: turns or places the character m08/m0C (m10: 0 turns by m14, 1 turns to m14, 2 next to the
 // character m18/m1C, 3 faces it, 4 scene position, 5 route place m28, 6 faces it, 7 faces the attention
 // point m28); instant with bit 1 of m24, otherwise walking. Every inline is called (budget, R3)
 void GameEventScript::fn_803A26F4(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
@@ -4565,7 +4565,7 @@ void GameEventScript::fn_803A372C(ScriptResult_unk& result, const ScriptCmd_unk*
                     gs::InteractionConnection* c = (gs::InteractionConnection*)mScene->fn_803C18DC(13, point->mId);
                     if (c != 0) {
                         gs::InteractionPoint& other = mScene->mC4[c->m04];
-                        // inferred: the start is read through a copy of the leader pointer (registers of
+                        // codegen: the start is read through a copy of the leader pointer (registers of
                         // the original; named accessors stay at 97.2 %)
                         leader->fn_80163B88(atn::Copy_unk(leader)->mPos, leader->mPos + (other.mPos - point->mPos));
                     }
@@ -5190,12 +5190,12 @@ void GameEventScript::fn_803A5A10(ScriptResult_unk& result, const ScriptCmd_unk*
     result.mNext = NextCmd_unk(cmd);
 }
 
-// inferred: radians to degrees (an inline: the literal written in place gives the fmuls operands in the
+// codegen: radians to degrees (an inline: the literal written in place gives the fmuls operands in the
 // other registers; name invented)
 static inline float RadToDeg_unk(float rad) {
     return rad * 57.295776f;
 }
-// inferred: value of the chase or of the config `kind`; an out parameter set to 0 by the caller (the
+// codegen: value of the chase or of the config `kind`; an out parameter set to 0 by the caller (the
 // original keeps it in r31) (name invented)
 static inline void ChaseValue_unk(int kind, int& value) {
     switch (kind) {
@@ -6259,7 +6259,7 @@ static inline CharaTask* PartyLeader_unk() {
     PlayerManager* players = lbl_8087F8A0;
     return players != 0 ? players->mHead : 0;
 }
-// inferred: the field, read again after its test (name invented)
+// codegen: the field, read again after its test (name invented)
 static inline GameTask* const& FieldRef_unk() { return lbl_8087F430; }
 // inferred: the camera is changing its mode (the next mode is loaded first; name invented)
 static inline bool IsModeChanging_unk(int mode, int next) { return mode != next; }
@@ -6466,7 +6466,7 @@ void GameEventScript::fn_803A98C4(ScriptResult_unk& result, const ScriptCmd_unk*
     fn_803A98EC(result, cmd);
 }
 
-// inferred: accessor of CharaTask::mFlag0 (reloads the flag word; name invented)
+// codegen: accessor of CharaTask::mFlag0 (reloads the flag word; name invented)
 static inline bool IsFlag0_unk(const CharaTask* chara) {
     return chara->mFlag0;
 }
@@ -7051,12 +7051,12 @@ int GameEventScript::fn_803AC230() {
     return count + CountSpheres_unk(mScene->mEC, m10C, leader, pos, 48, range);
 }
 
-// Both helpers are called out of line in the original (__declspec(noinline)); defined after their users: the weak copies go with the
+// Both helpers are defined after their users: the weak copies go with the
 // other member templates, 0x803AE718
 // inferred: characters of the set points with a picked event of kind 4 (without the flags `mask`) that the
 // leader can reach: in range and in sight (or the field flag 206)
 template <class Point>
-__declspec(noinline) int GameEventScript::CountCharas_unk(atn::SimpleArray<Point>& points,
+int GameEventScript::CountCharas_unk(atn::SimpleArray<Point>& points,
                                             atn::SimpleArray<ScriptNpcFlag_unk>& flags, int kind, CharaTask* leader,
                                             const atn::Vector3& pos, unsigned int mask, float range) {
     int count = 0;
@@ -7084,7 +7084,7 @@ __declspec(noinline) int GameEventScript::CountCharas_unk(atn::SimpleArray<Point
     return count;
 }
 
-// inferred: FindEvent_unk with the node found as a variable of the caller (its register comes after the ones of the
+// codegen: FindEvent_unk with the node found as a variable of the caller (its register comes after the ones of the
 // expressions of CountSpheres_unk; name invented)
 static inline int FindEventAt_unk(GameEventScript* self, int id, ScriptEventNode_unk*& found) {
     found = self->mEvents.End_unk();
@@ -7109,7 +7109,7 @@ static inline int FindEventAt_unk(GameEventScript* self, int id, ScriptEventNode
 
 // inferred: same for the event spheres (the ray is shortened at both ends)
 template <class Sphere>
-__declspec(noinline) int GameEventScript::CountSpheres_unk(atn::SimpleArray<Sphere>& spheres,
+int GameEventScript::CountSpheres_unk(atn::SimpleArray<Sphere>& spheres,
                                              atn::SimpleArray<ScriptNpcFlag_unk>& states, CharaTask* leader,
                                              const atn::Vector3& pos, unsigned int mask, float range) {
     int count = 0;
@@ -7219,7 +7219,7 @@ int GameEventScript::fn_803AC708(CharaTask* chara) {
     return 0;
 }
 
-// inferred: mType and the character are read through a copy before the enemy and npc tests (the original
+// codegen: mType and the character are read through a copy before the enemy and npc tests (the original
 // reloads mType after each loop); names invented
 static inline int TypeOf_unk(const int& type) { return type; }
 static inline CharaTask* CharaOf_unk(CharaTask* const& chara) { return chara; }
@@ -7303,13 +7303,12 @@ int GameEventScript::fn_803ACD50(int id) {
 }
 
 
-// inferred: rotation around y through one more inline level (name invented)
+// codegen: rotation around y through one more inline level (name invented)
 inline void EventRotY_unk(atn::Matrix3x4& m, float rad) {
     atn::Matrix3x4::RotateAxis_unk(m, 'y', rad);
 }
 
-// The original calls both tests recursively out of line (not inlined into themselves)
-__declspec(noinline) int GameEventScript::fn_803ACE18(int index, const atn::Sphere* sphere, int group) {
+int GameEventScript::fn_803ACE18(int index, const atn::Sphere* sphere, int group) {
     gs::EventBox& event = mScene->mE4[index];
     int hit = 0;
     if (group != 0) {
@@ -7332,7 +7331,7 @@ __declspec(noinline) int GameEventScript::fn_803ACE18(int index, const atn::Sphe
 }
 
 
-__declspec(noinline) int GameEventScript::fn_803ACF88(int index, const atn::Sphere* sphere, int group) {
+int GameEventScript::fn_803ACF88(int index, const atn::Sphere* sphere, int group) {
     gs::EventSphere& event = mScene->mEC[index];
     int hit = 0;
     if (group != 0) {

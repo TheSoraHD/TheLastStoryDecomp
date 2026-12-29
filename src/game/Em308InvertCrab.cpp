@@ -384,7 +384,7 @@ void Em308InvertCrab::vf14() {
 }
 
 // inferred: capsule from the centre down by 0.7 * radius; in state 8 it is moved 10 units forwards
-// inferred: the front vector as inline helper with mRot.y in a local (PSMTXRotRad scheduling); the scaled
+// codegen: the front vector as inline helper with mRot.y in a local (PSMTXRotRad scheduling); the scaled
 // offset computed into a local before the copy into `off` (copied in place, r3/r4 swap)
 static inline atn::Vector3 CrabFront_unk(const atn::Vector3& rot) {
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
@@ -415,15 +415,10 @@ void Em308InvertCrab::vf20() {
     mColli.m54 = m620;
 }
 
-// inferred: the ground under the crab (ray from 5 above to 100 below) has an attribute 0x14, 0x15 or
+// codegen: the ground under the crab (ray from 5 above to 100 below) has an attribute 0x14, 0x15 or
 // 0x1A-0x1D (sand/water?)
-// inferred: the original calls it out of line from vf10: empty release asserts keep it over the auto-inline
-// threshold
-int Em308InvertCrab::fn_802F2C50() {
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
+// codegen: noinline: the original calls it from vf10 with bl
+__declspec(noinline) int Em308InvertCrab::fn_802F2C50() {
     int ret = 0;
     atn::Vector3 to;
     atn::Vector3 from = mPos;
@@ -1170,7 +1165,7 @@ void Em308InvertCrab::fn_802F66CC() {
     m6B8 = lbl_807C7030;
 }
 
-// inferred: horizontal length; the vector is taken by value (copy on the stack, as in the original); name
+// codegen: horizontal length; the vector is taken by value (copy on the stack, as in the original); name
 // invented
 static inline float CrabLengthXZ_unk(atn::Vector3 d) {
     return sqrt(d.x * d.x + d.z * d.z);
@@ -1215,5 +1210,5 @@ void Em308InvertCrab::fn_802F693C(CharaTask* target) {
     }
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

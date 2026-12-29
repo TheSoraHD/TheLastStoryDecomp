@@ -89,7 +89,7 @@ public:
         mSize++;
     }
 
-    // inferred: removes the first entry equal to value (D2A_Layout_unk, 0x801FE89C-0x801FEB1C);
+    // codegen: removes the first entry equal to value (D2A_Layout_unk, 0x801FE89C-0x801FEB1C);
     // a find followed by an erase that reloads mData on every move
     void Remove(const T& value) {
         T* it;

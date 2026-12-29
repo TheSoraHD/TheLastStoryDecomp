@@ -174,7 +174,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int index)
 #include "game/ResetShutdown.h"
 #include "std/vector_assign.h"
 namespace std {
-// inferred: specialized and defined at the end of the file: "vector length error" comes after the strings of all the
+// codegen: specialized and defined at the end of the file: "vector length error" comes after the strings of all the
 // functions in the pool, and not with the weak copies of the assignments behind vf0C
 template <>
 void __vec_check_room_unk(const unsigned int& need, unsigned int room);
@@ -252,7 +252,7 @@ static inline void SaveView_unk(TitleView_unk& view) {
     }
 }
 
-// inferred: setters of atn::FadeColor, atn::D2A_Task and atn::Camera inlined in vf0C (the values are shared between
+// codegen: setters of atn::FadeColor, atn::D2A_Task and atn::Camera inlined in vf0C (the values are shared between
 // the calls and the object is read again for each one); names invented
 static inline void SetFadeKillAtEnd_unk(atn::FadeColor* fade, int v) {
     fade->mKillAtEnd = v;
@@ -656,7 +656,7 @@ inline int Trig_unk(int button) {
     return fn_800A555C(lbl_8087EF70, 0, button);
 }
 
-// inferred: accessors of the camera and of its key and the two blends (the scheduling windows of the camera block of
+// codegen: accessors of the camera and of its key and the two blends (the scheduling windows of the camera block of
 // vf10 only fall where the original has them with these levels); names invented
 static inline atn::Vector3 CameraPos_unk(const atn::Camera& camera) {
     return camera.mPos;
@@ -1447,7 +1447,7 @@ void NewTitleTask::vf14() {
         state = mPrevState;
     }
     if (state == 14) {
-        // inferred: nobody reads it; the original has one more int to float conversion before these (its stack slots
+        // codegen: nobody reads it; the original has one more int to float conversion before these (its stack slots
         // 0x2D8/0x2E0 start with the second one)
         float width = lbl_8087EEE0->mWidth;
         const wchar_t* title = L"Voice Select";

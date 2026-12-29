@@ -97,7 +97,7 @@ int ControlAppearEnd::vf0C() {
     atn::Vector3 rot = mChara->mRot;
     Motion_unk* motion = &mChara->mMotion;
     float frame = motion->mTracks[0].m08;
-    // inferred: the vf34 arguments are locals (loaded into f30/f29 before the first call)
+    // codegen: the vf34 arguments are locals (loaded into f30/f29 before the first call)
     float a = 0.0f;
     float b = 1.0f;
     if (frame >= motion->fn_80097D7C(0)) {

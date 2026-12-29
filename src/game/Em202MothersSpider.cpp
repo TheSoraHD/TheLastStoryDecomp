@@ -654,7 +654,7 @@ void Em202MothersSpider::vf180() {
 static inline atn::Vector3 NodeP_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
-// inferred: a swallowed character is free again (names invented; by reference, the original reloads the pointer)
+// codegen: a swallowed character is free again (names invented; by reference, the original reloads the pointer)
 static inline void ClearB9_unk(CharaTask* const& chara) {
     chara->mFlagB9 = 0;
 }

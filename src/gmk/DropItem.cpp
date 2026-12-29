@@ -176,7 +176,7 @@ int DropItem::vf0C() {
     return 0;
 }
 
-// inferred: the item waits on the ground until the player (or one of its bullets) touches it
+// codegen: the item waits on the ground until the player (or one of its bullets) touches it
 // The blocked test of a shot is its own if with a continue (inside the || of the other tests the inline
 // bool is kept in a register); IsFree_unk is written !(... == 8) (the original computes the bool).
 void DropItem::vf10() {
@@ -405,7 +405,7 @@ void DropItem::vf10() {
 // inferred: draws the prompt with the item name
 // inferred: the original converts the effect colour to 0-255 (ColorToU8_unk, as atn::Color::ToU32) and does
 // not use the result: only the comparisons are left in the code
-// inferred: the layouts of the prompt are set through helpers that take the value once (the original keeps
+// codegen: the layouts of the prompt are set through helpers that take the value once (the original keeps
 // screen.x/screen.y and the pane names in registers across the loops); names invented
 static inline void SetLayoutValue1_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& layouts, const char* name, int index,
                                        float value) {
@@ -432,7 +432,7 @@ static inline void SetLayoutText_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& la
     }
 }
 
-// inferred: the "take" prompt is shown (the original reads the flags again after the test); distance of two points, the
+// codegen: the "take" prompt is shown (the original reads the flags again after the test); distance of two points, the
 // difference below the named vectors in the stack; names invented
 static inline bool Prompt_unk(const ItemSlotAnime& s) { return s.mFlag26 != 0; }
 static inline float Dist_unk(const atn::Vector3& a, const atn::Vector3& b) {
@@ -481,7 +481,7 @@ void DropItem::vf14() {
     const atn::Camera& cam = lbl_8087F430->mCamera.mCamera;
     Dist_unk(m6C, cam.mPos);
     atn::Vector3 pos(m6C.x + m184.x, m6C.y + m184.y, m6C.z + m184.z);
-    // inferred: rotation of the prompt towards the camera, never read: three dead stores of the original (0.0f in 0x38 and
+    // codegen: rotation of the prompt towards the camera, never read: three dead stores of the original (0.0f in 0x38 and
     // 0x1C, the rotation y of the camera in 0x0C of the stack; 0x8040A570-0x8040A578)
     atn::Vector3 rot;
     float zero = 0.0f;
@@ -638,7 +638,7 @@ int DropItem::vf40(GimmickMsg_unk* msg) {
             m54 = msg->mType;
             m29C = 0xFF;
             mAlpha = 0.0f;
-            // inferred: address of a temporary (accepted by MWCC); a named local changes the stack slots
+            // codegen: address of a temporary (accepted by MWCC); a named local changes the stack slots
             mSlot.fn_8044E418(&(m6C + m184), 25, 25, mData, mCount, m17C, m154);
             if (lbl_8087F3C0->fn_80239D58(this, 0) == 0) {
                 lbl_8087F3C0->mSystem.mLayer = 1;

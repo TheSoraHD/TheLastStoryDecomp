@@ -203,7 +203,7 @@ FlamingArrowShot_unk* FlamingArrow::fn_8041762C() {
 }
 
 // As in the original, nothing is inlined in this function (the inline budget is exhausted), so the
-// Vector3 operators and the small helpers are called out of line. inferred: the normal, the up vector
+// Vector3 operators and the small helpers are called out of line. codegen: the normal, the up vector
 // and the rotation matrix of the spread are temporaries (stack slots below the named locals); the
 // position of the matrix through a pointer local (one induction variable less).
 void FlamingArrow::vf10() {

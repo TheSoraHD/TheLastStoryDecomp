@@ -134,7 +134,7 @@ D2AMpMenu::D2AMpMenu(atn::Task* parent)
     m299C.Clear();
 }
 
-// inferred: auto-inlined in the constructor of the menu (the out-of-line copy is dead-stripped)
+// codegen: auto-inlined in the constructor of the menu (the out-of-line copy is dead-stripped)
 D2AMpMenuRankMark::D2AMpMenuRankMark(atn::Task* parent) : atn::Task(parent) {
     for (int i = 0; i < 3; i++) {
         mMarks[i] = fn_801F3FF8(this, "/data/d2anime/online_rank_mark.d2a", 0);
@@ -188,7 +188,7 @@ static inline atn::D2A_Layout_unk* LayoutOfData_unk(atn::D2A_Data* data) {
 static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
     return LayoutOfData_unk(&task->mData);
 }
-// inferred: Play_unk and FitCursor_unk of the panes of the state change: `task` is read twice (test and call), so that
+// codegen: Play_unk and FitCursor_unk of the panes of the state change: `task` is read twice (test and call), so that
 // it is a common subexpression and not a parameter of the inline function
 static inline void PlayFrom_unk(MpD2A_unk* task, int repeat, float speed) {
     task->fn_800D246C(0);
@@ -824,7 +824,7 @@ void D2AMpMenu::fn_804B1C88() {
 static inline atn::FixedArray_unk<atn::net::NetRankData_unk, 65>* Rows_unk() {
     return &lbl_8087F5A4->mRows;
 }
-// inferred: copies the received ranking into the current list and shows it (the unused locals are in the
+// codegen: copies the received ranking into the current list and shows it (the unused locals are in the
 // original: they give its stack frame)
 inline void D2AMpMenu::RefreshRanking_unk() {
     wchar_t text[32] = {0};
@@ -855,7 +855,7 @@ inline void D2AMpMenu::RefreshRanking_unk() {
     mDC = 1;
 }
 
-// inferred: Decide_unk of MP/D2AMpMenu_unk.h with the pad read through Pad_unk (register of the pad)
+// codegen: Decide_unk of MP/D2AMpMenu_unk.h with the pad read through Pad_unk (register of the pad)
 static inline int DecidePad_unk(int* cursor, int count) {
     void* pad = Pad_unk();
     int decide = 0;
@@ -994,7 +994,7 @@ void D2AMpMenu::fn_804B274C() {
     }
 }
 
-// inferred: places the cursor on the selected item of `base` and shows its help (a static function:
+// codegen: places the cursor on the selected item of `base` and shows its help (a static function:
 // with it the rectangle gets the lowest stack slot, as in the original)
 static void SetTopCursor_unk(D2AMpMenu* menu, MpD2A_unk* base) {
     if (MenuCommonTask::sInstance != 0 && D2ACommonDialog::sInstance->m4C == 0) {
@@ -1061,7 +1061,7 @@ void D2AMpMenu::fn_804B2934() {
     }
 }
 
-// inferred: typed reference to the network manager (case 12 of vf14 reloads it)
+// codegen: typed reference to the network manager (case 12 of vf14 reloads it)
 static inline atn::net::Manager*& NetManagerRef_unk() { return *(atn::net::Manager**)&lbl_8087F628; }
 
 // inferred: draws the fade of the menu
@@ -1297,7 +1297,7 @@ static inline void SideName_unk(wchar_t* text, int side) {
 }
 
 // inferred: shows the change of side from `before` to `after` (animated backwards if `back`)
-__declspec(noinline) void D2AMpMenu::fn_804B3C78(int before, int after, int back) {
+void D2AMpMenu::fn_804B3C78(int before, int after, int back) {
     wchar_t textBefore[256] = {0};
     wchar_t textAfter[256] = {0};
     SideName_unk(textBefore, before);

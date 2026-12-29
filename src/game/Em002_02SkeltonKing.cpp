@@ -9,7 +9,7 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: field (lbl_8087F430, as in game/CharaTask.cpp)
 extern "C" GameTask* lbl_8087F430;
 
-// inferred: const info (as EnemyJill): the load of info->m20 is scheduled before the register saves
+// codegen: const info (as EnemyJill): the load of info->m20 is scheduled before the register saves
 Em002_02SkeltonKing::Em002_02SkeltonKing(atn::Task* parent, const EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), mTarget(0), mLastTarget(0), mWalkTime(0) {
     m54C |= 0x2000000;
@@ -32,7 +32,7 @@ int Em002_02SkeltonKing::vf0C() {
     return 0;
 }
 
-// inferred: releases the grabbed skeleton (inlined four times; static, its literals are in the pool)
+// codegen: releases the grabbed skeleton (inlined four times; static, its literals are in the pool)
 static void ReleaseTarget_unk(Em002_02SkeltonKing* king) {
     if (king->mTarget != 0) {
         king->mTarget->fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlThrownBreakSkelton(king->mTarget));
@@ -134,7 +134,7 @@ static inline atn::Vector3 FrontDir_unk(const float& rot) {
     return front;
 }
 
-// inferred: the target is tested through a cast for CanAct_unk (the original reloads m55C there, as if mTarget
+// codegen: the target is tested through a cast for CanAct_unk (the original reloads m55C there, as if mTarget
 // were stored with another type); the throw point uses FrontDir_unk (stack slots of the original)
 void Em002_02SkeltonKing::fn_80249588() {
     int motion = mMotion.mTracks[0].m00;

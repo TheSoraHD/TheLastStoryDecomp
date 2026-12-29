@@ -21,7 +21,7 @@
 #include "game/GameSceneFind_unk.h"
 #include "atn/TextTable_unk.h"
 
-// inferred: empty release assert (some state functions of the original are not auto-inlined)
+// codegen: empty release assert (some state functions of the original are not auto-inlined)
 #define ASSERT_UNK(x) ((void)0)
 #define ASSERT10_UNK(x) ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x); ASSERT_UNK(x)
 #define ASSERT100_UNK(x) ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x); ASSERT10_UNK(x)
@@ -40,7 +40,7 @@ inline void SetCameraLookPos_unk(GameCamera& camera, const atn::Vector3& pos) {
 }
 // inferred: input of the field (weak copy 0x80122550 of another file)
 // inferred: starts a rumble (weak copy 0x8028CFB8, also called by Em309Ghoul and EnemyQuarkSecond)
-// inferred: the empty asserts (release build) only count for the inline budget: with them fn_8028CB38 goes over
+// codegen: the empty asserts (release build) only count for the inline budget: with them fn_8028CB38 goes over
 // it and calls every inline out of line, as the original (about 130-150 are needed; the original had
 // statements of its own somewhere in its inline candidates, docs/inlining.md R3)
 extern "C" inline void fn_8028CFB8(GameCamera* input, int frames, float a, float b) {
@@ -65,15 +65,7 @@ extern "C" inline void fn_8028CFB8(GameCamera* input, int frames, float a, float
     ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
     ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
     ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
+    ASSERT_UNK(input != 0);
     input->mShake.mLength = frames;
     input->mShake.mWidth = a;
     input->mShake.mFrame = input->mShake.mFrame % 2;
@@ -116,7 +108,7 @@ extern "C" inline float fn_801C3910(const atn::Vector3& v) {
 extern "C" inline unsigned int fn_800E0AA8(const IntVector_unk* v) {
     return v->mSize;
 }
-// inferred: the empty asserts only count for the inline budget of fn_8028B47C (the original calls all its inline
+// codegen: the empty asserts only count for the inline budget of fn_8028B47C (the original calls all its inline
 // functions out of line, docs/inlining.md R3)
 extern "C" inline bool fn_800E0AB0(const IntVector_unk* v) {
     ASSERT100_UNK(v != 0); ASSERT100_UNK(v != 0); ASSERT100_UNK(v != 0); ASSERT100_UNK(v != 0); ASSERT100_UNK(v != 0);
@@ -794,7 +786,7 @@ void Em203GreaterDaemon::fn_8028AA38(const atn::Vector3* points, float t) {
     a.Normalize_unk();
     b.Normalize_unk();
     c.Normalize_unk();
-    // inferred: dead value (likely a removed debug term); it places 0.8f in .sdata2 after 0.0001f
+    // codegen: dead value (likely a removed debug term); it places 0.8f in .sdata2 after 0.0001f
     float unused_unk = t * 0.8f;
     float ra = a.ToRotation_unk().y;
     float rb = b.ToRotation_unk().y;
@@ -923,7 +915,7 @@ void Em203GreaterDaemon::fn_8028AFD8(int moving) {
 
 // inferred: chooses the next action (m14C0: 0 flight, 1 hovering, 2 skills of the step, 3 rest,
 // 4 grand attack)
-// inferred: over the inline budget (asserts of fn_800E0AB0): every inline is called out of line, so the hit
+// codegen: over the inline budget (asserts of fn_800E0AB0): every inline is called out of line, so the hit
 // point ratio is written out (HpRate_unk would be called)
 void Em203GreaterDaemon::fn_8028B47C() {
     if (m14B0 == 0) {
@@ -1146,7 +1138,7 @@ extern "C" inline atn::Matrix3x4 fn_8028CFB0(float rad) {
 static float lbl_8087DC38 = -15.0f; // inferred: start and end angles of the breath sweep (degrees)
 static float lbl_8087DC3C = -70.0f;
 
-// inferred: state 10 (breath: sweeps the flames from the neck while the motion runs)
+// codegen: state 10 (breath: sweeps the flames from the neck while the motion runs)
 // over the inline budget as the original (empty asserts in fn_8028CFB8): every inline is called out of line
 void Em203GreaterDaemon::fn_8028CB38() {
     if (m14B4 == 0) {
@@ -1236,7 +1228,6 @@ static inline void PlayAbsorb_unk(Em203GreaterDaemon* self, const atn::Vector3& 
 }
 
 // inferred: state 11 (absorbs: m14B4 0 rises, then hovers and drains the target)
-// logica revisada 2026-12-23
 void Em203GreaterDaemon::fn_8028CFE0() {
     if (m14B4 != 0) {
         return;
@@ -1264,7 +1255,7 @@ void Em203GreaterDaemon::fn_8028CFE0() {
         fn_80290AB4();
     }
     if (mMotion.mTracks[0].m08 <= 50.0f) {
-        // inferred: vector that nobody reads: the original has its three dead stores (0x8028D45C: 0.0f at
+        // codegen: vector that nobody reads: the original has its three dead stores (0x8028D45C: 0.0f at
         // 0xB0, 0x8028D468: 0.0f at 0x14, 0x8028D46C: 400.0f / frames at 0x24 of the stack)
         atn::Vector3 step(0.0f, 0.0f, 400.0f / mMotion.fn_80097D7C(0));
         float turn = 0.06283186f;
@@ -1448,10 +1439,6 @@ void Em203GreaterDaemon::fn_8028E1A0() {
 
 // inferred: state 16 (walks to the target, then strikes)
 void Em203GreaterDaemon::fn_8028E488() {
-    ASSERT_UNK(m14B0 != 0);
-    ASSERT_UNK(m14B0 != 0);
-    ASSERT_UNK(m14B0 != 0);
-    ASSERT_UNK(m14B0 != 0);
     atn::Vector3 target = m14B0->mPos;
     atn::Vector3 dir = target - mPos;
     dir.y = 0.0f;
@@ -1532,7 +1519,7 @@ void Em203GreaterDaemon::fn_8028EDC4() {
     }
 }
 
-// inferred: quotient through an inline with the operands as parameters (registers of the frame and of the
+// codegen: quotient through an inline with the operands as parameters (registers of the frame and of the
 // constant in the movement tests; name invented)
 static inline float Div2_unk(float a, float b) {
     float q = a / b;
@@ -1641,12 +1628,6 @@ void Em203GreaterDaemon::fn_8028F4AC() {
 
 // inferred: starts state 7 (takes off for the flight around the arena)
 void Em203GreaterDaemon::fn_8028F560() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
     ResetState_unk();
     m58C = 7;
     fn_8016E970(3);
@@ -1671,12 +1652,6 @@ inline void Em203GreaterDaemon::StartAction_unk(int state) {
 
 // inferred: starts state 9 (flare)
 void Em203GreaterDaemon::fn_8028F8E4() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
     m58C = 9;
     m14B4 = 0;
     m14B8 = 0;
@@ -1694,12 +1669,6 @@ void Em203GreaterDaemon::fn_8028F8E4() {
 
 // inferred: starts state 10 (breath)
 void Em203GreaterDaemon::fn_8028F998() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
     m58C = 10;
     m14B4 = 0;
     m14B8 = 0;
@@ -1721,12 +1690,6 @@ void Em203GreaterDaemon::fn_8028F998() {
 
 // inferred: starts state 11 (absorb)
 void Em203GreaterDaemon::fn_8028FA60() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
     m58C = 11;
     m14B4 = 0;
     m14B8 = 0;
@@ -1750,12 +1713,6 @@ void Em203GreaterDaemon::fn_8028FA60() {
 
 // inferred: starts state 12 (drains Arganan) and shows its message
 void Em203GreaterDaemon::fn_8028FB30() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
     if (m1630 == 0) {
         return;
     }
@@ -1770,14 +1727,9 @@ void Em203GreaterDaemon::fn_8028FB30() {
     lbl_8087F048->fn_80109828(text);
 }
 
-// inferred: starts state 13 (dives to the centre of the arena)
-void Em203GreaterDaemon::fn_8028FC28() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
+// codegen: starts state 13 (dives to the centre of the arena)
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Em203GreaterDaemon::fn_8028FC28() {
     m58C = 13;
     ResetState_unk();
     m153C = 0;
@@ -1793,14 +1745,9 @@ void Em203GreaterDaemon::fn_8028FC28() {
     m151C -= dir * 55.0f;
 }
 
-// inferred: starts state 15 (claws)
-void Em203GreaterDaemon::fn_8028FDB0() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
+// codegen: starts state 15 (claws)
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Em203GreaterDaemon::fn_8028FDB0() {
     m58C = 15;
     ResetState_unk();
     fn_8016E970(6);
@@ -1817,12 +1764,6 @@ void Em203GreaterDaemon::fn_8028FDB0() {
 
 // inferred: starts state 16 (turns and walks to the target)
 void Em203GreaterDaemon::fn_80290088() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
     m58C = 16;
     m14B4 = 0;
     m14B8 = 0;
@@ -1848,12 +1789,6 @@ void Em203GreaterDaemon::fn_80290088() {
 
 // inferred: starts state 21 (grand attack)
 void Em203GreaterDaemon::fn_8029055C() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
     m58C = 21;
     ResetState_unk();
     fn_8016E970(6);
@@ -1918,7 +1853,7 @@ void Em203GreaterDaemon::fn_80290AB4() {
         PSMTXMultVec(m.m, &offset, &offset);
         pos += offset;
         int count = lbl_8087F8A0->mCount;
-        // inferred: first value overwritten at once: the int to float slots of the stack alternate (0x208, 0x210) with every
+        // codegen: first value overwritten at once: the int to float slots of the stack alternate (0x208, 0x210) with every
         // conversion written, and the original uses 0x208, 0x210, 0x210: one more was written here
         float angle = count;
         angle = 360.0f / count * i;
@@ -2057,7 +1992,6 @@ static inline void SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
 
 // inferred: sets the hate line `index` from the spine of the daemon to the head of `chara` (kind:
 // nonzero for the red line) and starts its effects
-// logica revisada 2026-12-23
 void Em203GreaterDaemon::fn_802915F4(CharaTask* chara, int index, int kind) {
     atn::Vector3 head = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     atn::Vector3 target = GetNodePos_unk(chara->GetModel_unk()->GetNodeMtx_unk("spine1"));
@@ -2087,12 +2021,6 @@ void Em203GreaterDaemon::fn_802915F4(CharaTask* chara, int index, int kind) {
 // inferred: draws the hate lines of the current target mode (m1640: 0 none, 1 Arganan, 2 every free
 // party member, 3 the leader)
 void Em203GreaterDaemon::fn_8029207C() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
     if (m1640 == 0) {
         m14A8 |= 0x4000000;
     } else if (m1640 == 1 || m1640 == 3) {
@@ -2112,7 +2040,6 @@ void Em203GreaterDaemon::fn_8029207C() {
 
 // inferred: updates the hate lines (matrices from the head to each character, effects shown while
 // vfE4 is set)
-// logica revisada 2026-12-23
 void Em203GreaterDaemon::fn_802921F8() {
     for (unsigned int i = 0; i < 6; i++) {
         if (m1674[i].m70 == 0) {
@@ -2149,12 +2076,6 @@ void Em203GreaterDaemon::fn_802921F8() {
 
 // inferred: chooses the route points of the flight: the nearest FlyPoint and the one two places after it
 int Em203GreaterDaemon::fn_80292C9C() {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(this != 0);
     if (m14F4.size() == 0) {
         return 0;
     }
@@ -2177,7 +2098,7 @@ int Em203GreaterDaemon::fn_80292C9C() {
 }
 
 // inferred: chooses the HoverPoint farthest from the leader and moves towards it
-// inferred: returns 0 without HoverPoints and 1 otherwise (li r3 at both exits); the leader copy starts as the
+// codegen: returns 0 without HoverPoints and 1 otherwise (li r3 at both exits); the leader copy starts as the
 // zero vector
 int Em203GreaterDaemon::fn_80292DB4() {
     if (m14E8.size() == 0) {
@@ -2230,11 +2151,11 @@ float Em203GreaterDaemon::vfE0(const atn::Vector3& dir) {
     return 0.94247788f + mRot.y;
 }
 
-// inferred: dead function (the linker removed it) with the strings of the debug menu, the last ones of the pool (0x807456B9)
+// codegen: dead function (the linker removed it) with the strings of the debug menu, the last ones of the pool (0x807456B9)
 void Em203GreaterDaemonMenu_unk(atn::MindowsFolder* parent, int* values) {
     atn::MindowsFolder* group = parent->fn_8008937C("em203_GreaterDaemon");
     group->fn_80087994("DebugDisp", &values[0], 0, 0);
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

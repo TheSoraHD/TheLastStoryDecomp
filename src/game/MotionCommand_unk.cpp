@@ -58,7 +58,7 @@ extern "C" int fn_8011FF78(const char* name, const char* const* table, int count
     return -1;
 }
 
-// inferred: over the inlining budget: like the original it calls the inlines out of line (weak copies 0x8012044C-0x80120F4C).
+// codegen: over the inlining budget: like the original it calls the inlines out of line (weak copies 0x8012044C-0x80120F4C).
 // The locals declared at the top and the unsigned count give the registers of the original
 extern "C" void fn_8011FFF8(atn::MotionCommandData* data, void* buffer, int size) {
     unsigned int index;

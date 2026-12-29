@@ -32,7 +32,7 @@ extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s,
     m[2][3] = 0.0f;
 }
 
-// inferred: C_MTXLightPerspective. noinline: the original calls it from fn_800D5F68 with bl
+// codegen: C_MTXLightPerspective. noinline: the original calls it from fn_800D5F68 with bl
 extern "C" __declspec(noinline) void fn_800D5D00(float m[3][4], float fovY, float aspect, float scaleS, float scaleT, float transS,
                             float transT) {
     float cot = 1.0f / (float)tan(0.017453292f * (0.5f * fovY));
@@ -51,8 +51,8 @@ extern "C" __declspec(noinline) void fn_800D5D00(float m[3][4], float fovY, floa
     m[2][3] = 0.0f;
 }
 
-// inferred: C_MTXLightOrtho. noinline: the original calls it from fn_800D5F68 with bl
-extern "C" __declspec(noinline) void fn_800D5E18(float m[3][4], float t, float b, float l, float r, float scaleS, float scaleT,
+// inferred: C_MTXLightOrtho
+extern "C" void fn_800D5E18(float m[3][4], float t, float b, float l, float r, float scaleS, float scaleT,
                             float transS, float transT) {
     memset(m, 0, 0x30);
     float tmp = 1.0f / (r - l);
@@ -113,7 +113,7 @@ static inline void CopyMtx_unk(const Mtx src, Mtx dst) {
 static inline void GetViewDir_unk(atn::Vector3& d, const Camera_unk& c) {
     d = c.mTarget - c.mPos;
 }
-// inferred: assignment of a product through an inline (0x800D6204: source in r4, destination in r3)
+// codegen: assignment of a product through an inline (0x800D6204: source in r4, destination in r3)
 static inline void CopyVec_unk(atn::Vector3& d, const atn::Vector3& s) {
     d = s;
 }

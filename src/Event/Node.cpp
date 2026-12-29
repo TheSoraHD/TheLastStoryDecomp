@@ -7,7 +7,7 @@
 #include "atn/Model_unk.h"
 #include "game/MslSort_unk.h"
 namespace std {
-// inferred: push_back of the two first keys of a curve (0x80537C2C, 0x80537EE0): same algorithm as std/vector.h, but
+// codegen: push_back of the two first keys of a curve (0x80537C2C, 0x80537EE0): same algorithm as std/vector.h, but
 // its copies have the destination in r6 and the source in r5, and the push_back of fn_805393F8 (0x805393F8), which is
 // the generic one, has them the other way round: two instances that no single form of std::vector gives (names
 // invented). In front of the resize of the attributes: the messages of __allocate go to .data in the inverse order of
@@ -44,7 +44,7 @@ static inline void __push_first_key_unk(vector<Event::ActionKey_unk>& v, const E
     __swap_out_keys_unk(v, buf);
 }
 
-// inferred: resize of the attributes of an action (Event::Action::fn_805377F0, 0x805377F0), specialized here because
+// codegen: resize of the attributes of an action (Event::Action::fn_805377F0, 0x805377F0), specialized here because
 // the new elements are {0x28, 0} (0x80537910: li 40; the header leaves ActionParam_unk without a constructor: one there
 // renumbers the 12 units that include it) and the value is only built when n != 0. Same algorithm as
 // std/vector.h; names invented
@@ -123,9 +123,9 @@ static inline void __grow_params_unk(vector<Event::ActionParam_unk>& v, unsigned
 template <>
 inline void vector<Event::ActionParam_unk>::__append_unk(size_type n) {
     size_type cap;
-    size_type old; // inferred: declared after cap (r31 and r27)
+    size_type old; // codegen: declared after cap (r31 and r27)
     if (n > capacity() || this->mSize > capacity() - n) {
-        // inferred: expand_by of MSL (its growth is dead code)
+        // codegen: expand_by of MSL (its growth is dead code)
         old = this->mCap;
         __check_params_unk(*this, __vec_sum_unk(this, n) - capacity(), old);
         __recommend_params_unk(*this, old, n);
@@ -368,14 +368,9 @@ void Action::fn_80538FD4(int n) {
     SetTyped_unk(n + 2, 1, v.z);
 }
 
-int Action::fn_805391E4(unsigned int hash) {
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) int Action::fn_805391E4(unsigned int hash) {
     const CommandDef_unk* def = fn_800081C0(m0C);
-    // inferred: empty asserts of the release build (with them it is not inlined into its callers,
-    // as in the original)
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
     const ParamDef_unk* params = def->mParams;
     for (int i = 0; i < def->mParamCount; i++) {
         if (def->mVariantParam >= 0 && i >= def->mVariantParam) {
@@ -404,7 +399,7 @@ ActionParam_unk* Action::fn_80539330(unsigned int hash) {
     return 0;
 }
 
-// inferred: const (m10 is loaded before the stack frame is made)
+// codegen: const (m10 is loaded before the stack frame is made)
 float Action::fn_805393A4(int frame) const {
     return (float)(frame - m10) / (float)(m14 - m10);
 }
@@ -459,7 +454,7 @@ int Action::fn_805393F8(const ActionKey_unk& key) {
     return -1;
 }
 
-// inferred: const accessor of the curve of an action (fn_8053A2E8 reads the keys through it in its loop test:
+// codegen: const accessor of the curve of an action (fn_8053A2E8 reads the keys through it in its loop test:
 // the original reloads the buffer there and keeps the first load for the rest)
 static inline const std::vector<ActionKey_unk>& KeysOf_unk(const Action* action) {
     return action->mKeys;
@@ -497,7 +492,7 @@ void Action::vf0C(int n, int value) {
 
 Action::~Action() {}
 
-// inferred: the reader of the action attributes was stripped by the linker (free function here: the class
+// codegen: the reader of the action attributes was stripped by the linker (free function here: the class
 // header is included without std::string); only its literals are left in
 // @stringBase0 ("." and the basic_string errors of the out-of-line append), as in Event/Label.cpp.
 // Reconstructed minimally so that the pool keeps its layout.

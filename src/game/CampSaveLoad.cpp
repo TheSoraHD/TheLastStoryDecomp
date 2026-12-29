@@ -77,7 +77,7 @@ MenuSaveTask* MenuSaveTask::fn_8011770C(atn::Task* parent) {
     return sInstance;
 }
 
-// inferred: not inline (its literals are in the pool); inlined into fn_8011770C
+// codegen: not inline (its literals are in the pool); inlined into fn_8011770C
 MenuSaveTask::MenuSaveTask(atn::Task* parent) : CampSaveLoad(parent) {
     mMode = 0;
     (m70 = fn_801F3FF8(this, "/data/d2anime/save_select.d2a", 0))->fn_800D246C(1);
@@ -95,7 +95,7 @@ void MenuSaveTask::vf20() {
     lbl_8087D990 = m150 != 0 ? m128 : -1;
 }
 
-// inferred: defined after the constructor (its literal follows "load_select" in the pool)
+// codegen: defined after the constructor (its literal follows "load_select" in the pool)
 static inline GameLoadTask* StartLoad_unk(atn::Task* parent);
 
 MenuLoadTask* MenuLoadTask::fn_80117914(atn::Task* parent, GameLoadTask* data, GameLoadBackground* bg) {
@@ -105,7 +105,7 @@ MenuLoadTask* MenuLoadTask::fn_80117914(atn::Task* parent, GameLoadTask* data, G
     return sInstance;
 }
 
-// inferred: not inline (its literals are in the pool); inlined into fn_80117914
+// codegen: not inline (its literals are in the pool); inlined into fn_80117914
 MenuLoadTask::MenuLoadTask(atn::Task* parent, GameLoadTask* data) : CampSaveLoad(parent) {
     mMode = 1;
     (m70 = fn_801F3FF8(this, "/data/d2anime/load_select.d2a", 0))->fn_800D246C(1);
@@ -772,7 +772,7 @@ extern "C" int fn_8006BA30(); // inferred: language of the game
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: swprintf
 extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 
-// inferred: sets a text of a layout with every argument by reference (name invented; approved by the user
+// codegen: sets a text of a layout with every argument by reference (name invented; approved by the user
 // 2026-12-01 only for the am/pm text of fn_80119F0C: no hand-written inline gives its registers)
 template <class Layout, class Name, class Text>
 static inline void SetText_unk(const Layout& layout, const Name& name, const Text& text) {
@@ -845,7 +845,7 @@ void CampSaveLoad::fn_80119F0C() {
         }
         SetLayoutText_unk(&m5C->mData.m10, "day", L"");
         SetLayoutText_unk(&m5C->mData.m10, "time", L"0:00");
-        // inferred: the am/pm mark goes through SetText_unk (arguments by reference; registers of the original)
+        // codegen: the am/pm mark goes through SetText_unk (arguments by reference; registers of the original)
         SetText_unk(&m5C->mData.m10, "ampm", lbl_8087F1E4->Get_unk(0x38D));
         m5C->SetText_unk("playTime", "0:00:00");
     }
@@ -1172,6 +1172,6 @@ int CampSaveLoad::fn_8011BBD0(int slot) {
     return result;
 }
 
-// inferred: instantiated here: its "basic_string: out_of_range" goes before the other messages of basic_string in
+// codegen: instantiated here: its "basic_string: out_of_range" goes before the other messages of basic_string in
 // the pool (the linker drops the copy), as in atn/FileList.cpp
 template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;

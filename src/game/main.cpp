@@ -184,7 +184,7 @@ void fn_8047A4C8() {
     lbl_8087EEE0->fn_800713D4(640, 448);
     OSReport("0\n");
     lbl_8087F530 = new ((MemoryTag)1, "", "", 0) atn::Task(0);
-    // inferred: the owner of the debug menu is the task just created (r3 still holds it in the original)
+    // codegen: the owner of the debug menu is the task just created (r3 still holds it in the original)
     fn_80089620(lbl_8087F530);
     fn_800B95C4();
     fn_80363CE4();

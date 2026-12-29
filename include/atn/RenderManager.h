@@ -147,7 +147,7 @@ public:
 
 } // namespace atn
 
-// inferred: the getter of the render manager (atn::RenderManager::instance_). Inline: the callers that stay
+// codegen: the getter of the render manager (atn::RenderManager::instance_). Inline: the callers that stay
 // under the inlining budget read instance_ directly; the others call the weak copy 0x8008B964, emitted by
 // atn/Model.cpp after its first use (fn_8008B140).
 extern "C" inline atn::RenderManager* fn_8008B964() {

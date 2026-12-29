@@ -33,7 +33,7 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 namespace atn {
 
 
-// inferred: the dead store after __construct_new_array is the folded else branch of Alloc_unk; the clearing
+// codegen: the dead store after __construct_new_array is the folded else branch of Alloc_unk; the clearing
 // loop is written here, not as an inline method of PostFxRainDrops_unk (that swaps its registers)
 PostFxRain::PostFxRain()
     : m04(0), m08(0), m0C(1.0f), m10(0.05f), m14(0), m18(0), m1C(0), m20(0.2f), m24(0.0f), m28(0.01f), m2C(10.0f),
@@ -61,7 +61,7 @@ int PostFxRain::fn_800B0A48() {
 }
 
 // inferred: draws the drops into the indirect texture
-// inferred: the drop pointer declared before the loop, the rectangle through int locals and operator[] give
+// codegen: the drop pointer declared before the loop, the rectangle through int locals and operator[] give
 // the registers of the original
 void PostFxRain::fn_800B0A70() {
     GXInvalidateTexAll();
@@ -111,7 +111,7 @@ static inline void SetTrans_unk(Matrix3x4& m, float x, float y, float z) {
 }
 
 // inferred: draws the scrolling heat waves into the indirect texture
-// inferred: the four colors are an array (ascending on the stack), the scale vector a local of an inline, the
+// codegen: the four colors are an array (ascending on the stack), the scale vector a local of an inline, the
 // screen size is read into locals before the call and the translation is set by an inline with parameters
 void PostFxRain::fn_800B0CD4() {
     GXInvalidateTexAll();

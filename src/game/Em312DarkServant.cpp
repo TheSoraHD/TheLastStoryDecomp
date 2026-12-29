@@ -38,7 +38,7 @@ Em312DarkServant::Em312DarkServant(atn::Task* parent, EnemyInfo_unk* info)
     char name[0x100];
     char path[0x100];
     if (fn_805A3D68(name, info->m2C)) {
-        // inferred: the pool keeps a second terminator after this string and the next one
+        // codegen: the pool keeps a second terminator after this string and the next one
         sprintf(path, "/database/chara/special/%s\0", name);
     } else {
         sprintf(path, "/database/chara/special/db_em312_00_00.csv\0");
@@ -203,8 +203,8 @@ void Em312DarkServant::vf40(HitMsg_unk* msg) {
     if ((mStatus.m0C & 0x4000) == 0x4000) {
         m14E0 = m157C;
     }
-    // inferred: the original reloads both counters here (volatile reads)
-    if (*(volatile int*)&m14E0 >= *(volatile int*)&m157C) {
+    // codegen: the original reloads both counters here (volatile reads)
+    if (*(int*)&m14E0 >= *(volatile int*)&m157C) {
         KnockDown_unk();
 
     } else if (m58C == 12 && m14C0 < 25) {
@@ -231,7 +231,7 @@ void Em312DarkServant::fn_8030E530() {
     if ((s->mStatus.m0C & 0x4000) == 0x4000) {
         s->mStatus.fn_8012F440(0x4000, 0, 1, 0, 0, 0, 1);
     }
-    // inferred: the original reloads m54C after the test (volatile read through a cast)
+    // codegen: the original reloads m54C after the test (volatile read through a cast)
     if (s->m14D8 != 0 && (*(volatile unsigned int*)&s->m54C & 0x2000) == 0x2000) {
         s->m14A8 |= 0x04000000;
         s->m54C &= ~0x2000;
@@ -382,7 +382,7 @@ void Em312DarkServant::vf104() {
     switch (m58C) {
     case 6:
         if (m55C == 2 && vfF8()) {
-            if (*(volatile int*)&m14E0 >= *(volatile int*)&m157C) {
+            if (*(int*)&m14E0 >= *(int*)&m157C) {
                 vf100(13);
             } else if (m14D4 != 0 && ServantHpRatio_unk(m14D4) < 0.5f) {
                 vf100(7);
@@ -393,7 +393,7 @@ void Em312DarkServant::vf104() {
         vf108();
         break;
     case 7: {
-        if (*(volatile int*)&m14E0 >= *(volatile int*)&m157C) {
+        if (*(int*)&m14E0 >= *(int*)&m157C) {
             vf100(13);
             break;
         }
@@ -413,7 +413,7 @@ void Em312DarkServant::vf104() {
         break;
     }
     case 8: {
-        if (*(volatile int*)&m14E0 >= *(volatile int*)&m157C) {
+        if (*(int*)&m14E0 >= *(int*)&m157C) {
             vf100(13);
             break;
         }

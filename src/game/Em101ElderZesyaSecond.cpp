@@ -194,7 +194,7 @@ static inline atn::Vector3 GetTrans_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-// inferred: number of players within `dist` (name invented; as an inline the FPRs f28-f31 match)
+// codegen: number of players within `dist` (name invented; as an inline the FPRs f28-f31 match)
 inline int Em101ElderZesyaSecond::CountNear_unk(float dist) {
     int count = 0;
     atn::Vector3 pos = mPos;
@@ -210,7 +210,7 @@ inline int Em101ElderZesyaSecond::CountNear_unk(float dist) {
     return count;
 }
 
-// inferred: sphere of a collision sphere through an accessor (name invented; the copy through it gives
+// codegen: sphere of a collision sphere through an accessor (name invented; the copy through it gives
 // the src/dst registers of the original)
 inline atn::ColliSphere::Sphere_unk* SphereOf_unk(atn::ColliSphere* c) {
     return &c->mSphere;
@@ -710,5 +710,5 @@ int Em101ElderZesyaSecond::vf4C(void* attacker, HitInfo_unk* hit, int arg, const
     return 0;
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

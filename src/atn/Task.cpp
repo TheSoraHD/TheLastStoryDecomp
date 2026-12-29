@@ -14,7 +14,7 @@ extern "C" atn::TaskStats_unk lbl_807C75D8;
 // inferred: set when a task is killed; fn_800D2D7C only walks the tree when it is set
 static int lbl_8087EFF0;
 
-// inferred: release assert of the original (the expression is evaluated, the result is ignored). As a
+// codegen: release assert of the original (the expression is evaluated, the result is ignored). As a
 // statement (`if`) and not as an `&&` expression: the expression form is bigger for the inliner and the
 // recursive helpers (fn_800D498C, fn_800D51EC) get one level of inlining less than in the original.
 #define TASK_ASSERT_VALID(t) do { if (t) (t)->IsValid(); } while (0)
@@ -197,7 +197,7 @@ void Task::fn_800D246C(int arg) {
     }
 }
 
-// inferred: fn_800D26A4 through one more inline level (the original inlines it with the registers of one more
+// codegen: fn_800D26A4 through one more inline level (the original inlines it with the registers of one more
 // level: task/first child in r31/r30)
 static inline void Wrap26A4_unk(Task* t) {
     fn_800D26A4(t);
@@ -276,7 +276,7 @@ static void fn_800D2868(Task* task) {
 }
 
 // inferred: draw of the whole tree
-// inferred: the `bne + b` of the exit is the `||` with return (docs/trucos-mwcc.md)
+// codegen: the `bne + b` of the exit is the `||` with return (docs/trucos-mwcc.md)
 void Task::fn_800D2AD8() {
     TASK_ASSERT_VALID(this);
     if (this->m20 == 0 || (this->mFlags & 0x10)) {
@@ -315,7 +315,7 @@ static void fn_800D2C50(Task* task) {
     }
 }
 
-// inferred: fn_800D32B8 through one more inline level, like Wrap26A4_unk (without it the recursion is expanded
+// codegen: fn_800D32B8 through one more inline level, like Wrap26A4_unk (without it the recursion is expanded
 // once more than in the original)
 static inline void Wrap32B8_unk(Task* task) {
     fn_800D32B8(task);

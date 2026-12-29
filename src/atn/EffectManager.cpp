@@ -268,7 +268,7 @@ void EffectManager::fn_8023A678(unsigned int max) {
 
 } // namespace atn
 
-// inferred: stands for the debug dump of the loaded .efp files (a CSV through an ostringstream), which the linker
+// codegen: stands for the debug dump of the loaded .efp files (a CSV through an ostringstream), which the linker
 // stripped: only its strings are left at the start of the pool. Approved 2026-12-18 (decisiones-20261218)
 extern "C" const char* fn_EfpInfoList_unk() { return "EfpInfoList"; }
 
@@ -383,7 +383,7 @@ static inline EffectColor_unk MulColor_unk(const EfpElem_unk* e, const EffectCol
     return EffectColor_unk(e->mColor1 * c.r, e->mColor2 * c.g, e->mColor3 * c.b, e->mColor0 * c.a);
 }
 
-// inferred: the two erases of fn_8023AE34 (as Erase_unk of the class; names invented). In the first one the pointer to the
+// codegen: the two erases of fn_8023AE34 (as Erase_unk of the class; names invented). In the first one the pointer to the
 // data is read through a cast in the comparison: the original does not join it with the read of the index in the
 // optimizer (mData in r0 and mSize in r3: 0x8023AEE4 lwz r3, 0xD8; 0x8023AEE8 lwz r0, 0xE0; in Erase_unk, crossed)
 static inline EffectEntry_unk* EraseStopped_unk(SimpleVector<EffectEntry_unk>& v, EffectEntry_unk* it) {
@@ -411,7 +411,7 @@ static inline EffectEntry_unk* EraseEnded_unk(SimpleVector<EffectEntry_unk>& v, 
     return data + index;
 }
 
-// inferred: advances the entries and emits their particles
+// codegen: advances the entries and emits their particles
 void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
     if (mPaused != 0) {
         return;
@@ -554,7 +554,7 @@ int EffectManager::fn_8023B724(EffectEvent_unk* event) {
 
 #include "std/num_put_float_unk.h"
 
-// inferred: dead function (the linker removed it): what is left of the debug dump of the loaded .efp files, a CSV written
+// codegen: dead function (the linker removed it): what is left of the debug dump of the loaded .efp files, a CSV written
 // through an ostream: its strings are in the pool behind "ef_mr" (0x807430CF), and the copies of the facets of
 // basic_ostream::operator<<(int) are the only trace of the output
 void fn_EfpInfoDump_unk(std::basic_ostream<char>& out, const char** text, int count, unsigned long size) {
@@ -577,5 +577,5 @@ template locale::id numpunct<char>::id;
 
 #include "std/locale_late_unk.h"
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

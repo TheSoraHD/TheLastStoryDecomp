@@ -176,7 +176,7 @@ static inline void TexUpdateAnim_unk(D2A_Anim_unk<N>& anim, int frame) {
     }
 }
 
-// inferred: `id` is an int in the constructors of the elements: with `unsigned short` MWCC copies it to its
+// codegen: `id` is an int in the constructors of the elements: with `unsigned short` MWCC copies it to its
 // saved register before `this` (0x801F9508: mr r30, r3; mr r31, r5).
 D2A_Texture::D2A_Texture(D2A_Data* owner, int id) : D2A_Common(owner, id) {
     mType = 0;
@@ -208,7 +208,7 @@ D2A_Texture::~D2A_Texture() {
     }
 }
 
-// inferred: registers an animated UV value in the layout (one inline level more, as D2A_Message::vf0C)
+// codegen: registers an animated UV value in the layout (one inline level more, as D2A_Message::vf0C)
 inline void AddTextureAnim_unk(D2A_Layout_unk* layout, D2A_TexAnim_unk& anim) {
     layout->mTextureAnims.PushBackRef_unk(anim);
 }
@@ -252,7 +252,7 @@ void atn::D2A_Texture::fn_801F9E70(float* rect, float* scale) {
         scale[3] = fn_800A6BD4(this->mScaleCode[3].mCode, scale[3]);
 }
 
-// inferred: texture of the outline, kept in an object (registers of 0x801F9FB0). Name invented.
+// codegen: texture of the outline, kept in an object (registers of 0x801F9FB0). Name invented.
 struct D2A_TextureRef_unk {
     void* mTexture;
 };
@@ -514,7 +514,8 @@ void atn::D2A_Layout_unk::fn_801FE89C(atn::D2A_Anim_unk<1>* value) { this->mAnim
 // inferred: unregisters an element value from the layout
 void atn::D2A_Layout_unk::fn_801FE91C(atn::D2A_Anim_unk<5>* value) { this->mAnims5.Remove(value); }
 
-// inferred: unregisters an element value from the layout
+// codegen: unregisters an element value from the layout
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) void atn::D2A_Layout_unk::fn_801FE99C(atn::D2A_TexAnim_unk* value) { this->mTextureAnims.Remove(value); }
 
 // inferred: unregisters an element value from the layout
@@ -678,7 +679,7 @@ void atn::D2A_Layout_unk::fn_801FEF40(int frame) {
 }
 } // namespace atn
 
-// inferred: instantiated here: its "basic_string: out_of_range" goes before the other messages of basic_string in
+// codegen: instantiated here: its "basic_string: out_of_range" goes before the other messages of basic_string in
 // the pool (the linker drops the copy), as in atn/FileList.cpp
 template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;
 
@@ -687,5 +688,5 @@ extern "C" {
 extern const float lbl_80882CB4 = 0.017453292f;
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

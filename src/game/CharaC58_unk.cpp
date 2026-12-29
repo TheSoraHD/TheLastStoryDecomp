@@ -296,7 +296,7 @@ static inline int RouteId_unk(CharaTask* chara) {
     return chara->m58;
 }
 
-// inferred: the spots are read through the const operator[] of their array (registers of the original)
+// codegen: the spots are read through the const operator[] of their array (registers of the original)
 void CharaC58_unk::fn_8011CAE4(CharaTask* chara, float radius) {
     GameScene* table = GetGameScene();
     if (table != 0) {
@@ -360,7 +360,7 @@ static inline bool IsRouting_unk(CharaTask* chara) {
 }
 
 // inferred: element of an array of spots (name invented)
-static inline gs::NpcSetPoint* SpotAt_unk(gs::NpcSetPoint* const& data, unsigned int i) {
+static inline gs::NpcSetPoint* SpotAt_unk(gs::NpcSetPoint* data, unsigned int i) {
     return &data[i];
 }
 

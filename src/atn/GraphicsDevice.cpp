@@ -965,17 +965,17 @@ inline void BindTexObj_unk(GraphicsDevice_unk* device, const void* obj, int map)
         GXLoadTexObj(obj, map);
     }
 }
-// inferred: a counter of the texture coordinates and the shadow debug flag read through accessors that return a
+// codegen: a counter of the texture coordinates and the shadow debug flag read through accessors that return a
 // reference (registers of fn_800742C8; names invented)
 static inline const int& Coords4_unk(const TevStats_unk* stats) { return stats->mCoords4; }
 static inline const int& ShadowDebug_unk(const atn::RenderConfig* rc) { return rc->m12C; }
-// inferred: the loads of the shadow textures go through a second inline level with reference parameters (the
+// codegen: the loads of the shadow textures go through a second inline level with reference parameters (the
 // device + map address is added in the order of the original); names invented
-inline void LoadTexObj_unk(GraphicsDevice_unk* const& device, const void* const& obj, const int& map) {
+inline void LoadTexObj_unk(GraphicsDevice_unk* const& device, const void* obj, int map) {
     BindTexObj_unk(device, obj, map);
 }
 
-// inferred: the device kept in a one field struct and the texture set as in fn_800763C0. In the original the device is
+// codegen: the device kept in a one field struct and the texture set as in fn_800763C0. In the original the device is
 // loaded before the null test, takes r0 (its value has the priority of a temporary, not of a parameter) and the
 // `map * 4` of the slot goes to r4; name invented
 struct DeviceRef_unk {
@@ -1271,7 +1271,7 @@ struct ZeroMatrix3x4_unk : public atn::Matrix3x4 {
 
 // inferred: light map of the shadow camera (texture coordinate of type 4) lit by the normal in
 // light space (texture coordinate of types 1-3); the third stage applies it to the material
-// inferred: the coordinate counter and the shadow debug flag through Coords4_unk/ShadowDebug_unk (the original
+// codegen: the coordinate counter and the shadow debug flag through Coords4_unk/ShadowDebug_unk (the original
 // reloads lbl_8087EFA8 for the flag); load order of fn_800D5E18 fixed with getters
 extern "C" void fn_800742C8(TevStats_unk* stats, int flags) {
     int stage0 = stats->mTevStages++;
@@ -1834,7 +1834,7 @@ void GraphicsDevice_unk::fn_8007642C(int index, Light_unk* light) {
     }
 }
 
-// inferred: sets one field of mState (field index = its dirty bit) and marks it when it changed
+// codegen: sets one field of mState (field index = its dirty bit) and marks it when it changed
 void GraphicsDevice_unk::fn_80076760(unsigned int field, unsigned int value) {
     switch (field) {
     case 0:

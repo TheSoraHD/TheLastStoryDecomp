@@ -175,7 +175,7 @@ void FallingTower::Start() {
     vf40(&msg);
 }
 
-// inferred: frames (at 30 fps) to seconds; not inline: MWCC generates it here (its 30.0f goes into the .sdata2
+// codegen: frames (at 30 fps) to seconds; not inline: MWCC generates it here (its 30.0f goes into the .sdata2
 // pool before the constants of fn_8041044C, as in the original), inlines it into vf40 and the linker strips it.
 // Name invented.
 float FramesToSec_unk(float frames) {

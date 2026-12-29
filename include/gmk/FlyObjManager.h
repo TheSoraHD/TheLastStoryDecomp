@@ -9,7 +9,7 @@ namespace gmk {
 
 class FlyObjManager;
 
-// inferred: flying object of gmk::FlyObjManager (0x450 bytes, no vtable; constructor and
+// codegen: flying object of gmk::FlyObjManager (0x450 bytes, no vtable; constructor and
 // destructor out of line for the new[] of the manager). Name invented.
 struct FlyObj {
     FlyObj();

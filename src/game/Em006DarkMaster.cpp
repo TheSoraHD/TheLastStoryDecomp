@@ -29,7 +29,7 @@ Em006DarkMaster::Em006DarkMaster(atn::Task* parent, EnemyInfo_unk* info) : Speci
     char name[0x100];
     char path[0x100];
     if (fn_805A3D68(name, info->m2C)) {
-        // inferred: the pool keeps a second terminator after this string and the next one
+        // codegen: the pool keeps a second terminator after this string and the next one
         sprintf(path, "/database/chara/special/%s\0", name);
     } else {
         sprintf(path, "/database/chara/special/db_em006_00_00.csv\0");

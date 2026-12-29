@@ -560,7 +560,7 @@ int MindowsFolder::vf28() {
 
 } // namespace atn
 
-// inferred: function with no caller left in the game (stripped by the linker); only its string
+// codegen: function with no caller left in the game (stripped by the linker); only its string
 // "DebugMenu" remains, at the end of the pool. Body and name invented.
 extern "C" const char* StrippedDebugMenu_unk() {
     return "DebugMenu";

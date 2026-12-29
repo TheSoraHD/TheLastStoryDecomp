@@ -1,7 +1,7 @@
 #ifndef STD_IOS_INIT_H
 #define STD_IOS_INIT_H
 
-// inferred: MSL <iostream> file statics. Every file that includes it gets a __sinit that
+// codegen: MSL <iostream> file statics. Every file that includes it gets a __sinit that
 // constructs and registers these two objects (MP/NetGlobals_unk 0x804FF960, MP/CryptMP 0x804AE7C4,
 // MP/func_enter_setting 0x80501064, Event/ActionActorPosition 0x8055A440).
 #include "std/ios_base.h"

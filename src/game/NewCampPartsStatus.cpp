@@ -116,7 +116,7 @@ static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name
 static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-// inferred: the layout (0x58) taken as a byte offset here and as the member in SetTaskText_unk: with the same
+// codegen: the layout (0x58) taken as a byte offset here and as the member in SetTaskText_unk: with the same
 // expression in both setters MWCC keeps task + 0x58 in a register across the calls (fn_80528310/454/574)
 inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value) {
     unsigned int hash = fn_800DC6B4(name);
@@ -391,7 +391,7 @@ void NewCampPartsStatus::vf30() {
     fn_80527938();
 }
 
-// inferred: status declared at the top of the loop body (saved registers of the original)
+// codegen: status declared at the top of the loop body (saved registers of the original)
 void NewCampPartsStatus::fn_80527938() {
     CharaTask* leaderTask = ((PlayerManager*)fn_8000D9E8())->fn_8054A33C(0);
     CharaStatus* leader;

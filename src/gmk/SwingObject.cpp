@@ -38,7 +38,7 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: node chunk passed to the node callback (only the hash is read)
 
 
-// inferred: path of a gimmick file. @stringBase0 starts with this literal (followed by an extra
+// codegen: path of a gimmick file. @stringBase0 starts with this literal (followed by an extra
 // zero byte) before the literals of LoadSwing_unk, so a function placed before it used it and was
 // removed by the linker; the swinging map parts (fn_803FFD10) use the same literal. Name invented.
 void SwingPath_unk(char* buf, int id) {
@@ -107,7 +107,7 @@ static void LoadSwing_unk(const char* data, int size, gmk::SwingParam_unk* param
     }
 }
 
-// inferred: not inline: MWCC inlines it into vf0C and the linker removes its own copy; compiled here, its
+// codegen: not inline: MWCC inlines it into vf0C and the linker removes its own copy; compiled here, its
 // 0.0f and 1.0f are the first constants of the .sdata2 of the unit, as in the original (name invented)
 void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
@@ -136,7 +136,7 @@ static inline float SinF_unk(float x) {
     return (float)sin(x);
 }
 
-// inferred: the swing update shared with the map parts (name invented). The wind sum is written out at
+// codegen: the swing update shared with the map parts (name invented). The wind sum is written out at
 // each use and the sines go through SinF_unk (float registers and scheduling of the original); the limit
 // of mAngle0 is mMaxWind * ToRad_unk(2.0f) (mMaxWind loaded before the constant)
 inline void UpdateSwing_unk(gmk::SwingCore_unk* core) {
@@ -163,7 +163,7 @@ inline void UpdateSwing_unk(gmk::SwingCore_unk* core) {
     core->mTime += param->mSpeed + (param->mWindPower + core->mWind) / (300.0f - 2.0f * param->mWindPower);
 }
 
-// inferred: update of a swing that the game never calls (the linker removes it); its constants are
+// codegen: update of a swing that the game never calls (the linker removes it); its constants are
 // created before those of the callers of UpdateSwing_unk, which is the .sdata2 order of the original.
 // Name invented.
 void SwingUpdate_unk(gmk::SwingCore_unk* core) {
@@ -391,7 +391,7 @@ void SwingObject::vf24() {
     LoadSwing_unk((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C(), mParams, mCore.mNodes, &mEfp);
 }
 
-// inferred: debug menu group of the gimmick in an inline (the pool address is then built before the
+// codegen: debug menu group of the gimmick in an inline (the pool address is then built before the
 // group is moved to r3, as in the original); name invented
 static inline atn::MindowsFolder* MenuGroup_unk(SwingObject* self, atn::MindowsFolder* menu, char* name) {
     if (self->mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
@@ -478,7 +478,7 @@ inline void PlayPartEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, void* ow
     mgr->fn_8023A8B4(efp, 0, owner, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
 }
 
-// inferred: world matrices of the nodes of a swinging map part (shared by its loading and update). The count and the
+// codegen: world matrices of the nodes of a swinging map part (shared by its loading and update). The count and the
 // local matrices are read by accessors and the loop is two inlines further in: the counter of the loop then goes before
 // the bases of m9C/mA0/mA4 (r28, r29) and the count after them (r27): 0x80400084; names invented
 inline int NumNodes_unk(void* inst) {

@@ -98,7 +98,7 @@ static inline int __Limit_unk() {
     return lbl_8087F498 != 0 ? lbl_8087F498->mNumChannels : 1;
 }
 
-// inferred: the reference holds a sound (read as a word: the original reloads the pointer for the
+// codegen: the reference holds a sound (read as a word: the original reloads the pointer for the
 // calls after the test)
 static inline bool __IsValid_unk(const atn::SoundRef& ref) {
     return *(const int*)&ref != 0;

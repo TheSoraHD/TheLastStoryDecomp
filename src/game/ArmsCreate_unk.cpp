@@ -1,4 +1,4 @@
-// inferred: weapon factory (0x800457A4); a file of its own: its "" has its own string pool
+// codegen: weapon factory (0x800457A4); a file of its own: its "" has its own string pool
 // (0x80730F08) after the one of game/Arms.cpp
 #include "game/Arms.h"
 #include "game/Gun.h"

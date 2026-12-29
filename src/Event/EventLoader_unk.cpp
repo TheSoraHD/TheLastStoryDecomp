@@ -84,7 +84,7 @@ void Sequence::fn_80576030(const char* path, void* arg) {
     m2A0 = (fn_8006B2D8(fn_8006B174(std::string(path))) + ".pk").c_str();
 }
 
-// inferred: a reader of ".xml" event files was stripped by the linker; only its literal is left in
+// codegen: a reader of ".xml" event files was stripped by the linker; only its literal is left in
 // @stringBase0 (before the basic_string messages of the instantiated members). Reconstructed
 // minimally so that the pool keeps its layout (not static: an unused static function is dropped by
 // the compiler together with its literal).
@@ -92,7 +92,7 @@ int fn_Stripped_unk(const char* path) {
     return strstr(path, ".xml") != 0;
 }
 
-// inferred: flags the cuts that contain actions of kinds 0x10, 0x2F, 0x11 and 0x12
+// codegen: flags the cuts that contain actions of kinds 0x10, 0x2F, 0x11 and 0x12
 // (the index checks written out: with the checked accessors of Cut/Section/Channel the volatile
 // registers of the pointers come out rotated)
 void Sequence::fn_80576258() {

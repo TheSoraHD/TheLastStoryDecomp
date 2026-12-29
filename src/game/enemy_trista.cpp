@@ -442,6 +442,7 @@ void EnemyTrista::fn_8035C8CC() {
     }
 }
 
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) void EnemyTrista::fn_8035CE58() {
     m58C = 7;
     m14B8 = 0;

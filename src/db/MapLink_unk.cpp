@@ -74,7 +74,7 @@ static int sDispRowCount;
 static MapLinkName_unk* sNames;
 static int sNameCount;
 
-// inferred: size and element of a vector; the searches read them one inline level down (the counter is a
+// codegen: size and element of a vector; the searches read them one inline level down (the counter is a
 // named local, below the temporaries of the loop)
 template <class T>
 static inline unsigned int SizeOf_unk(const atn::SimpleVector<T>& vector) {

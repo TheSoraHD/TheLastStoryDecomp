@@ -43,16 +43,16 @@ static std::vector<MapModelCache_unk*>& GetMapModels_unk() {
     return sModels;
 }
 
-// inferred: push_back of the map models, the pieces of std/vector.h with the size of the new storage in a local of the
+// codegen: push_back of the map models, the pieces of std/vector.h with the size of the new storage in a local of the
 // caller. The original allots the new storage (r25, 0x8009FD10) behind the constants of the loops; with the size in a temporary
 // of the inline it has one neighbour more and takes r31. Names invented.
-static inline void AppendModel_unk(std::__vec_split_unk<MapModelCache_unk*>& buf, MapModelCache_unk* const& model,
+static inline void AppendModel_unk(std::__vec_split_unk<MapModelCache_unk*>& buf, MapModelCache_unk* model,
                                    unsigned int& index) {
     index = buf.mSize;
     buf.begin()[index] = model;
     buf.mSize = index + 1;
 }
-static inline void GrowModels_unk(std::vector<MapModelCache_unk*>& list, MapModelCache_unk* const& model,
+static inline void GrowModels_unk(std::vector<MapModelCache_unk*>& list, MapModelCache_unk* model,
                                   unsigned int& index) {
     std::__vec_split_unk<MapModelCache_unk*> buf(&list.mCap);
     std::__vec_grow_sel_unk<MapModelCache_unk*>::__alloc_split_unk(list, buf, 1);
@@ -64,7 +64,7 @@ static inline void GrowModels_unk(std::vector<MapModelCache_unk*>& list, MapMode
     list.mSize = buf.mSize;
     buf.mSize = 0;
 }
-static inline void PushSlow_unk(std::vector<MapModelCache_unk*>& list, unsigned int n, MapModelCache_unk* const& model,
+static inline void PushSlow_unk(std::vector<MapModelCache_unk*>& list, unsigned int n, MapModelCache_unk* model,
                                 unsigned int& index) {
     unsigned int cap = list.mCap;
     if (n < cap) {
@@ -74,7 +74,7 @@ static inline void PushSlow_unk(std::vector<MapModelCache_unk*>& list, unsigned 
     list.__expand_by_cap_unk(1, cap);
     GrowModels_unk(list, model, index);
 }
-static inline void PushModel_unk(std::vector<MapModelCache_unk*>& list, MapModelCache_unk* const& model,
+static inline void PushModel_unk(std::vector<MapModelCache_unk*>& list, MapModelCache_unk* model,
                                  unsigned int& index) {
     unsigned int n = list.size();
     PushSlow_unk(list, n, model, index);
@@ -104,7 +104,7 @@ extern "C" MapModelCache_unk* fn_8009F788(const char* path) {
     return model;
 }
 
-// inferred: the model through a const& alias of the slot (the original reloads it after the delete test;
+// codegen: the model through a const& alias of the slot (the original reloads it after the delete test;
 // regperm, mixto4-20261213)
 extern "C" void fn_8009FE24() {
     for (MapModelCache_unk** it = GetMapModels_unk().begin(); it != GetMapModels_unk().end(); it++) {
@@ -229,19 +229,8 @@ int atn::LH_Motion::fn_800A0548(MotionPose_unk* pose, unsigned int hash, short* 
     return 0;
 }
 
-// inferred: the original calls it out of line from fn_800A09D0; the empty release asserts keep it
-// over the autoinline threshold
-int atn::LH_Motion::fn_800A05AC(unsigned int hash, int start) const {
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
+// codegen: noinline: the original calls it from fn_800A09D0 with bl
+__declspec(noinline) int atn::LH_Motion::fn_800A05AC(unsigned int hash, int start) const {
     if (this->m08 != 0) {
         for (int i = start; i < ((MotionData_unk*)this->m08)->m14; i++) {
             MotionNode_unk* node = ((MotionData_unk*)this->m08)->m18[i];
@@ -356,5 +345,5 @@ extern "C" void fn_800A09D0(short* out, atn::Model* model, atn::LH_Motion* motio
     }
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

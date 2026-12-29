@@ -97,10 +97,10 @@ inline void DepthMtx_unk(atn::Matrix3x4* m, float n, float range, float scale) {
 }
 // inferred: the same from the near and far planes (the arguments go by reference: the original copies them before
 // the first store); names invented
-inline void PlanesDepthMtx_unk(atn::Matrix3x4* const& m, const float& n, const float& f, const float& scale) {
+inline void PlanesDepthMtx_unk(atn::Matrix3x4* m, const float& n, float f, float scale) {
     DepthMtx_unk(m, n, f - n, scale);
 }
-inline void LightDepthMtx_unk(atn::Matrix3x4* const& m, const float& n, const float& f, const float& scale) {
+inline void LightDepthMtx_unk(atn::Matrix3x4* m, const float& n, float f, const float& scale) {
     PlanesDepthMtx_unk(m, n, f, scale);
 }
 
@@ -126,7 +126,7 @@ inline int SnapUp_unk(int x, float step) {
 }
 
 // inferred: one corner of a box (as in atn/AABBTransform_unk.h); name invented
-inline atn::Vector3 Corner_unk(const float& x, const float& y, const float& z) {
+inline atn::Vector3 Corner_unk(const float& x, const float& y, float z) {
     return atn::Vector3(x, y, z);
 }
 
@@ -191,7 +191,7 @@ AABB_unk LayerShadow::fn_800B6C70(float step, const AABB_unk& box) {
 // the frustum copy of Camera_unk::operator= gets its base and loop pointers swapped)
 static inline Camera_unk& CameraRef_unk(atn::RenderManager* view) { return view->mCamera; }
 
-// inferred: accessors: with the camera read through both, the copy of it is scheduled as in the original; names invented
+// codegen: accessors: with the camera read through both, the copy of it is scheduled as in the original; names invented
 static inline atn::RenderManager* View_unk() { return atn::RenderManager::instance_; }
 static inline const Camera_unk& CameraOf_unk(const atn::RenderManager* view) { return view->mCamera; }
 
@@ -249,7 +249,7 @@ static inline void SetCam_unk(Camera_unk& d, const Camera_unk& s) { d = s; }
 static inline Camera_unk& ShadowCam_unk(atn::RenderManager* view) { return view->mShadowCamera; }
 static inline Camera_unk& LightCam_unk(LayerShadow* layer) { return layer->mLightCamera; }
 
-// inferred: one-line accessors used by vf10 (names invented). With the fields read and written directly the function goes over the
+// codegen: one-line accessors used by vf10 (names invented). With the fields read and written directly the function goes over the
 // inline budget (docs/inlining.md, R3) and everything the original has inline is called
 static inline float& VecX_unk(Vector3& v) { return v.x; }
 static inline float& VecY_unk(Vector3& v) { return v.y; }

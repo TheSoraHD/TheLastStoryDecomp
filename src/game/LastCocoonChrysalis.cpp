@@ -27,7 +27,7 @@ extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); // inferred: a + b
 
-// inferred: over the inlining budget (R3 of docs/inlining.md): every candidate is called out of line
+// codegen: over the inlining budget (R3 of docs/inlining.md): every candidate is called out of line
 // (std::string, tokenizer and iterator members, LH_Binary and ResHandle ctors); the ResHandle
 // constructor carries the empty asserts that tip it over.
 LastCocoonChrysalis::LastCocoonChrysalis(atn::Task* parent, EnemyInfo_unk* info)

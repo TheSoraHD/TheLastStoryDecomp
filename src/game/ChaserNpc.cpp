@@ -312,13 +312,13 @@ void ChaserNpc::fn_8018161C(int state) {
     m14B0 = state;
 }
 
-// inferred: route table of the game task through a getter that takes the task (registers of the original; as
+// codegen: route table of the game task through a getter that takes the task (registers of the original; as
 // in game/Em101ElderZesya.cpp; name invented)
 static inline GameScene* TableOf_unk(GameTask* task) {
     return task->m10D8;
 }
 
-// inferred: next move point on the way from `point` to `dest` (0 = none); through an inline, so its result is
+// codegen: next move point on the way from `point` to `dest` (0 = none); through an inline, so its result is
 // copied to the local (one more node before the position is read, 0x80181C38: the add goes before the mr of
 // the argument); name invented
 static inline int NextPoint_unk(const GameScene* table, int point, int dest) {

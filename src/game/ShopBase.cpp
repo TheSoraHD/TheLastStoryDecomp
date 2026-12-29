@@ -30,7 +30,7 @@ inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-// inferred: as in game/ShopIdentify.cpp (the inline keeps the path in a register across the loop)
+// codegen: as in game/ShopIdentify.cpp (the inline keeps the path in a register across the loop)
 static inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
     return D2A_TaskInstance32_unk::Create(parent, path);
 }
@@ -138,7 +138,7 @@ struct ShopEntryLess_unk {
         }
         if (wcscmp(sa, sb) == 0) {
             if (a.m48 == 0 && b.m48 == 0) {
-                // inferred: na/nb reused with the names swapped (registers of the original)
+                // codegen: na/nb reused with the names swapped (registers of the original)
                 na = ib->mName;
                 nb = ia->mName;
                 if (wcscmp(nb, na) == 0) {
@@ -176,7 +176,7 @@ struct ShopNew5C_unk : public ShopEntry5C_unk {
     ShopNew5C_unk() { Clear_unk(); }
 };
 
-// inferred: values in a struct of one field. The original of 0x8057F280 gives r24 to the end of the first loop
+// codegen: values in a struct of one field. The original of 0x8057F280 gives r24 to the end of the first loop
 // (0x8057F2F8) and to the counters of the two layout loops (0x8057F538, 0x8057F594) after everything else
 // (strings and group in r25, offsets in r26): plain locals take r24 before them. 60 natural forms tried
 struct ShopEnd64_unk {
@@ -207,7 +207,7 @@ inline ShopEntries5C_unk::ShopEntries5C_unk() {
     } while (p < end);
 }
 
-// inferred: the size through a reference and in a local (register order of 0x8057F280)
+// codegen: the size through a reference and in a local (register order of 0x8057F280)
 static inline const unsigned int& SizeOf_unk(const std::vector<ShopBought_unk>& v) { return v.mSize; }
 static inline void ClearBought_unk(std::vector<ShopBought_unk>& v) {
     unsigned int n = SizeOf_unk(v);
@@ -964,7 +964,7 @@ void ShopBase::vf38(const char* data, int size) {
     } while (csv.fn_8005BBF8());
 }
 
-// inferred: item declared before id in both loops (registers of the original)
+// codegen: item declared before id in both loops (registers of the original)
 void ShopBase::fn_80581FD8() {
     ShopNew5C_unk entry;
     float b = mKind == 4 ? 2.0f : 1.0f;
@@ -1085,7 +1085,7 @@ int ShopBase::fn_805848E0(ShopEntry64_unk* entry) {
     return num < money ? num : money;
 }
 
-// inferred: bonus declared at the top and read after AddItem (saved registers of the original)
+// codegen: bonus declared at the top and read after AddItem (saved registers of the original)
 void ShopBase::fn_805849E8(ShopEntry64_unk* entry, int num) {
     int bonus;
     int price = entry->m04 * num;
@@ -1154,7 +1154,7 @@ void ShopBase::vf40() {
     }
 }
 
-// inferred: function without calls that the linker removed: its L"" is the last string of the wide pool (the pool of
+// codegen: function without calls that the linker removed: its L"" is the last string of the wide pool (the pool of
 // the original is aligned to 4, 0x80796824: MWCC aligns it to 8 when its size, 0x18 without it, is a multiple of 8)
 void ClearNum_unk(ShopLayout_unk* layout) {
     layout->SetText_unk("num", L"");

@@ -15,6 +15,22 @@ def blank(t):
     return re.sub(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"', lambda m: '""' if m[0][0] == '"' else re.sub(r'[^\n]', '', m[0]), t, flags=re.S)
 
 
+def empty(t):
+    """empty asserts of a file once its macros are expanded"""
+    M = dict(re.findall(r'^#define (\w*ASSERT\w*)(?:\([\w, ]*\))?[ \t]+((?:[^\n]*\\\n)*[^\n]*)', t, re.M))
+    size = {}
+
+    def val(m):
+        if m not in size:
+            size[m] = 0
+            size[m] = uses(M[m])
+        return size[m]
+
+    def uses(x):
+        return len(re.findall(r'\(\(void\)\s*0\)', x)) + sum(val(w) for w in re.findall(r'\w*ASSERT\w*', x) if w in M)
+    return uses(re.sub(r'^#define (?:[^\n]*\\\n)*[^\n]*', '', re.sub(r'//[^\n]*', '', t), flags=re.M))
+
+
 def norm(params):
     """parameter types without the names"""
     r, d, a = [], 0, 0
@@ -43,6 +59,7 @@ def main():
     row = lambda a, *b: print('| %s | %s |' % (a, ' / '.join(map(str, b))))
     row('Formas `// codegen:` por escalon (5 / 4 / 3 / 2)', *[C[i] for i in (5, 4, 3, 2)])
     row('`((void)0)` en `src` e `include`', cnt(r'\(\(void\)\s*0\)'))
+    row('Asertos vacios, con los que esconden las macros', sum(map(empty, T.values())))
     row('`__declspec(noinline)`', cnt(r'__declspec\(noinline\)'))
     row('`template <>`', cnt(r'template\s*<\s*>'))
     row('`#pragma` / `goto` / `asm` / `volatile` (menciones)', *[cnt(r) for r in (r'#pragma', r'\bgoto\b', r'\basm\b', r'\bvolatile\b')])

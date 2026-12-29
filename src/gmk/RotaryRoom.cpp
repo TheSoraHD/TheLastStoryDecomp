@@ -284,7 +284,7 @@ void RotaryRoom::vf10() {
     }
 }
 
-// inferred: the three axis rotations of atn::Matrix3x4::RotateZYX_unk through one more inline level
+// codegen: the three axis rotations of atn::Matrix3x4::RotateZYX_unk through one more inline level
 // (stack slots of the original); names invented
 static inline void RotateAxes_unk(atn::Matrix3x4* p, const atn::Vector3& rot) {
     if (0.0f != rot.z) {

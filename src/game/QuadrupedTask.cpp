@@ -168,7 +168,7 @@ void QuadrupedTask::vf10() {
 }
 
 
-// inferred: debug menu of the enemy; removed by the linker, only its strings are left in the pool
+// codegen: debug menu of the enemy; removed by the linker, only its strings are left in the pool
 // ("Quadruped", "DebugDisp" between "waist" and "spine"), as Em401_01_WhiteLeoPard::fn_DebugMenu_unk.
 void QuadrupedTask::fn_DebugMenu_unk() {
     atn::MindowsFolder* group = m1560.Load("Quadruped");
@@ -352,7 +352,7 @@ int QuadrupedTask::fn_80567424(CharaTask* target) {
     return 1;
 }
 
-// inferred: release-mode assertions of fn_805675FC: the original calls every inline helper and AI state out of line (over
+// codegen: release-mode assertions of fn_805675FC: the original calls every inline helper and AI state out of line (over
 // the inline budget) and these empty asserts carry the missing cost.
 #define QUAD_ASSERT_UNK(x) ((void)0)
 #define QUAD_ASSERT10_UNK                                                                                       \
@@ -600,7 +600,7 @@ static inline float Clamp01_unk(float x) {
     return x;
 }
 
-// inferred: chooses the movement motions (same code as Em403WarLion::vf24; m500/m508 read before the rate
+// codegen: chooses the movement motions (same code as Em403WarLion::vf24; m500/m508 read before the rate
 // give the comparison registers of the original)
 void QuadrupedTask::vf24() {
     if (mFlag6) {
@@ -709,7 +709,7 @@ void QuadrupedTask::fn_805686F0(atn::MotionBuffer* nodes, int count) {
 }
 
 // inferred: turns the neck with the lean and the waist with m14B0.y (node matrix callback; as in Em403WarLion)
-// inferred: rotation z, y, x written in place with the matrix through a pointer declared at the top (with an
+// codegen: rotation z, y, x written in place with the matrix through a pointer declared at the top (with an
 // inline taking the matrix the temporaries of the three axes get the stack slots in the other order)
 void QuadrupedTask::fn_805688CC(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk) {
     atn::Matrix3x4* p;
@@ -757,7 +757,7 @@ void QuadrupedTask::fn_805688CC(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk
     }
 }
 
-// inferred: mFlag31 read through an int accessor: the original reloads the flag word 0x12A4 for it
+// codegen: mFlag31 read through an int accessor: the original reloads the flag word 0x12A4 for it
 // (a bool accessor adds two cntlzw); name invented
 static inline int OnLedge_unk(const CharaTask* chara) {
     return chara->mFlag31;

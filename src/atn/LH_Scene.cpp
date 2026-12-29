@@ -14,7 +14,7 @@
 
 // atn::Light (Light_unk): atn/Light_unk.h
 
-// inferred: value of a track at frame 0 (each call has its own frame variable on the stack)
+// codegen: value of a track at frame 0 (each call has its own frame variable on the stack)
 static inline float __EvalTrack_unk(SceneTrack_unk& track) {
     short frame = 0;
     return track.fn_8047202C(frame, 0.0f);

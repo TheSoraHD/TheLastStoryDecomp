@@ -1,7 +1,7 @@
 #ifndef GAME_AIMRESULT_UNK_H
 #define GAME_AIMRESULT_UNK_H
 
-// inferred: result of a query (28 bytes: three -1 and four 0) that Em206EggMonster::fn_802C5F5C and
+// codegen: result of a query (28 bytes: three -1 and four 0) that Em206EggMonster::fn_802C5F5C and
 // LastCocoonImago::fn_8045EDEC build and never read: the original keeps the seven dead stores
 // (0x802C5FD4-0x802C5FEC, 0x8045EE5C-0x8045EE74) and the bigger frame. Names invented
 struct AimResult_unk {

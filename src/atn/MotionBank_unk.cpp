@@ -234,7 +234,7 @@ struct MotionBankRef_unk {
 extern "C" MotionBankRef_unk fn_800A130C(MotionBankCache_unk* cache, atn::Model* model, atn::LH_Motion* motion);
 extern "C" unsigned int fn_800DC500(const void* data, unsigned long len); // inferred: checksum
 
-// inferred: drops the use of the pair (model, motion) of the command and its bank with the last use. Written
+// codegen: drops the use of the pair (model, motion) of the command and its bank with the last use. Written
 // in both functions: through an inline member the two iterators swap registers
 void atn::MotionCmd_unk::fn_800A0A68(atn::Model* model, const atn::LH_Motion* motion) {
     if (this->mKey != 0) {

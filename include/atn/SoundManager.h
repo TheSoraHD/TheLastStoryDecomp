@@ -34,7 +34,7 @@ struct SoundString_unk {
         }
         return *this;
     }
-    // inferred: the text in a local first (register order of the erase loop of fn_800CE6E0)
+    // codegen: the text in a local first (register order of the erase loop of fn_800CE6E0)
     SoundString_unk& operator=(const SoundString_unk& other) {
         const char* text = other.mText;
         return *this = text;
@@ -101,7 +101,7 @@ public:
     void fn_800D1430();                                  // inferred: debug menu
     void fn_800D19FC(SoundCore* sound, float volume);     // inferred: adds a line to the debug list
 
-    // inferred: setters of the parameter tables (defined in atn/SoundManager.cpp; only fn_800D0240 and
+    // codegen: setters of the parameter tables (defined in atn/SoundManager.cpp; only fn_800D0240 and
     // fn_800D0684 are also emitted out of line)
     inline void SetPlayerMute_unk(int player, int mute, int frames);
     inline void SetPlayerPitch_unk(int player, float pitch, int frames);

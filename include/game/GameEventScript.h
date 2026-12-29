@@ -69,7 +69,7 @@ struct ScriptTreeData_unk {
             Destroy_unk(mRoot);
         }
     }
-    // inferred: the release asserts of the parents are evaluated (as AudioMap_unk::Destroy of
+    // codegen: the release asserts of the parents are evaluated (as AudioMap_unk::Destroy of
     // atn/AudioDevice.cpp): they make the body big enough for the inliner to expand two levels
     Node* End_unk() { return (Node*)&mRoot; }
     // inferred: MSL __tree::find_insert_position / insert_node (weak copies 0x8039BEA4 and 0x803AD3D8 for the

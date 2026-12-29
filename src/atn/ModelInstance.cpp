@@ -65,7 +65,7 @@ inline void Release_unk(MapModelCache_unk* data) {
     data->m228--;
 }
 
-// inferred: the release is an inline call (a call in the body makes MWCC reset the vtable pointer)
+// codegen: the release is an inline call (a call in the body makes MWCC reset the vtable pointer)
 ModelInstance::~ModelInstance() {
     Release_unk(mData);
 }
@@ -121,7 +121,7 @@ static inline int HasShadow_unk(ModelBase* model, const unsigned int& flags) {
     return shadow;
 }
 
-// inferred: data of an instance (names invented; read through an inline, found with the Val_unk probe; the second
+// codegen: data of an instance (names invented; read through an inline, found with the Val_unk probe; the second
 // one keeps it in a local: registers of the second shadow test)
 static inline MapModelCache_unk* DataOf_unk(const ModelInstance* inst) {
     return inst->mData;
@@ -266,7 +266,7 @@ inline void ModelInstance::DrawModel_unk(ModelBase* model, RenderManager* camera
     model->mFlags &= keep;
 }
 
-// inferred: the draw part is an inline (its camera parameter gives the saved registers)
+// codegen: the draw part is an inline (its camera parameter gives the saved registers)
 void ModelInstance::vf10(RenderManager* view) {
     RenderManager* camera = view;
     ModelBase* model = &mData->mModel;
@@ -301,7 +301,7 @@ static inline float MaxLen_unk(double a, double b) {
     return (float)a > (float)b ? (float)a : (float)b;
 }
 
-// inferred: scale of the loaded model (mData is read again after it); name invented
+// codegen: scale of the loaded model (mData is read again after it); name invented
 static inline float ModelScale_unk(const ModelInstance* p) {
     return p->mData->mModel.mAC;
 }

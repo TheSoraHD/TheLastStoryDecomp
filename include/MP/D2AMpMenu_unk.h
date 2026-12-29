@@ -57,7 +57,7 @@ inline void SetPaneValue2_unk(atn::D2A_Layout_unk* layout, const char* name, int
 inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-// inferred: sets the text of a pane of a task (the layout is taken inside; this form gives the
+// codegen: sets the text of a pane of a task (the layout is taken inside; this form gives the
 // register order of some calls of the original, see D2AMpMenuResult::fn_804C6888)
 inline void SetTaskText_unk(MpD2A_unk* task, const char* name, const wchar_t* text) {
     atn::D2A_Layout_unk* layout = &task->mData.m10;
@@ -67,7 +67,7 @@ inline void SetTaskText_unk(MpD2A_unk* task, const char* name, const wchar_t* te
 inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-// inferred: moves the cursor and reads the decide/cancel keys (0: none, 1: decide, 2: cancel); as a function
+// codegen: moves the cursor and reads the decide/cancel keys (0: none, 1: decide, 2: cancel); as a function
 // the two sound temporaries get the stack slots of the original
 inline int Decide_unk(int* cursor, int count) {
     void* pad = lbl_8087EF70;

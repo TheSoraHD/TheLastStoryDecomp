@@ -51,7 +51,7 @@ namespace atn { struct ModelBase; }
 extern "C" void fn_8008BD10(atn::ModelBase* model); // inferred: creates the materials (a ModelBase member in the original)
 extern "C" ShaderManager_unk* lbl_8087EFE0; // inferred: shader manager
 
-// inferred: empty asserts of the release build (they keep fn_80091684 and fn_80095300 over the inline
+// codegen: empty asserts of the release build (they keep fn_80091684 and fn_80095300 over the inline
 // budget, as in the original); name invented
 #define MTX_ASSERT_UNK(x) ((void)0)
 // inferred: ten of them (about 400 are needed)
@@ -158,7 +158,7 @@ int MaterialSet_unk::fn_80089B5C() {
 }
 
 namespace atn {
-// inferred: defined here, not inline in the class: the original emits them right after MaterialSet_unk
+// codegen: defined here, not inline in the class: the original emits them right after MaterialSet_unk
 // (0x80089C28/0x80089CE4) and its 0.0f is the first float of .sdata2
 ModelLod_unk::ModelLod_unk() : m08(0), m0C(0.0f) {}
 
@@ -192,7 +192,8 @@ extern "C" void fn_80089D70(atn::Model::NodeEdit_unk* edit, const char* name, co
     }
 }
 
-// inferred: reads a node edit from a "NODE_EDIT" line: node name, offset, rotation, scale and flags
+// codegen: reads a node edit from a "NODE_EDIT" line: node name, offset, rotation, scale and flags
+// codegen: noinline: the original calls it with bl
 extern "C" __declspec(noinline) void fn_80089EE4(atn::Model::NodeEdit_unk* edit, atn::CsvTab* csv) {
     char name[0x100];
     strcpy(name, csv->fn_8005B9CC());
@@ -228,7 +229,7 @@ namespace atn {
 // inferred: pose buffer shared by every model (0x400 nodes of Model::Node_unk, allocated by the first model)
 static Model::Node_unk* sNodePoses;
 
-// inferred: allocates the pose buffer (name invented). A helper compiled here and inlined in Model::Model (the
+// codegen: allocates the pose buffer (name invented). A helper compiled here and inlined in Model::Model (the
 // linker strips its unreferenced body): the weak constructor of Node_unk is emitted at 0x8008A4B0, right after
 // fn_8008A00C, and its "" follows "NODE_EDIT" in the pool, as in the original (as a static function the "" came
 // much later)
@@ -296,7 +297,7 @@ void ModelBase::fn_8008AA90() {
     }
 }
 
-// inferred: node index by name hash in the given LOD (inline of fn_800928B0). The model data is read again in each use, not kept in
+// codegen: node index by name hash in the given LOD (inline of fn_800928B0). The model data is read again in each use, not kept in
 // a local: fn_80093A1C shares its joint table with the search (0x80093A44)
 inline const Model::Res_unk* LodResExpr_unk(const ModelBase* model, int lod) {
     return (const Model::Res_unk*)model->mLods[lod].m08;
@@ -899,7 +900,7 @@ static inline const Matrix3x4& ReflectOf_unk(ModelBase* model) {
     return SceneOr_unk(model->m1DC)->mReflect;
 }
 
-// inferred: view matrix of the camera (through the reflection matrix of the scene for the mirrored models in the
+// codegen: view matrix of the camera (through the reflection matrix of the scene for the mirrored models in the
 // reflection pass) and update of the skinning matrices with it; name invented. A plain function (expanded in vf10; the linker
 // removes it) defined here: the weak copies of the matrix constructor, assignment and product (0x8008CCE8, 0x8008CD1C and
 // 0x8008CD50) are in front of fn_8008CD60
@@ -913,7 +914,7 @@ void UpdateView_unk(ModelBase* model, RenderManager* view) {
     }
 }
 
-// inferred: the occlusion and reflection conditions are the inlines IsReady_unk and IsReflected_unk, shared with
+// codegen: the occlusion and reflection conditions are the inlines IsReady_unk and IsReflected_unk, shared with
 // fn_8008D78C; the reflection test is written as expressions (registers of its temporaries)
 void Model::fn_8008CD60() {
     if (mLods[0].mHandle.fn_804761B0()) {
@@ -1306,7 +1307,7 @@ namespace atn {
 // of the shadow model in the shadow pass), culled by the frustum and by the shadow distance from the camera
 // position `pos`; when `bounds` is given, writes the box of the caster: the box of the sphere for a small
 // model, else the boxes of the visible joints (fn_8008EEDC, which gets `view` unused)
-// inferred: the level of detail is kept as the model moved `level` entries of mLods (mLods[0] of it is
+// codegen: the level of detail is kept as the model moved `level` entries of mLods (mLods[0] of it is
 // mLods[level]): the original adds only level * 0x58 to `this` (r31) and reads the entry with the offset of mLods;
 // about 120 plain forms put it below the parameters
 int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk* frustum, AABB_unk* bounds) {
@@ -1433,12 +1434,12 @@ inline atn::Matrix3x4 MulMtxScalar_unk(const atn::Matrix3x4& a, float w) {
                           a.m[1][2] * w, a.m[1][3] * w, a.m[2][0] * w, a.m[2][1] * w, a.m[2][2] * w, a.m[2][3] * w);
 }
 
-// inferred: second inline level (order of the float registers of the products in fn_800909B0; name invented)
+// codegen: second inline level (order of the float registers of the products in fn_800909B0; name invented)
 inline atn::Matrix3x4 ScaleMtx_unk(const atn::Matrix3x4& a, float w) {
     return MulMtxScalar_unk(a, w);
 }
 
-// inferred: copies from the start of the object, as the copy constructor of Matrix3x4 (registers of the products
+// codegen: copies from the start of the object, as the copy constructor of Matrix3x4 (registers of the products
 // in fn_80090C58 and fn_800910D4; name invented)
 inline void CopyMtx_unk(atn::Matrix3x4& d, const atn::Matrix3x4& s) {
     __MtxCopy(*(Mtx*)&d, *(const Mtx*)&s);
@@ -1466,7 +1467,7 @@ inline void AddMtx_unk(atn::Matrix3x4& d, const atn::Matrix3x4& a) {
 }
 
 // inferred: out[i] = mats[a] * wa + mats[b] * wb for each weight
-// inferred: the weights are not const (with a const pointer MWCC moves the loads of the second matrix above the
+// codegen: the weights are not const (with a const pointer MWCC moves the loads of the second matrix above the
 // stores of the first one)
 extern "C" void fn_800909B0(atn::Matrix3x4* out, const atn::Matrix3x4* mats, SkinWeight2_unk* w, int n) {
     for (int i = 0; i < n; i++) {
@@ -1569,7 +1570,7 @@ void ModelBase::fn_80091684(const Mtx m, const int* remap) {
     }
 }
 
-// inferred: matrix copy storing the last pair first (0x80091A90); asm approved 2026-12-13 (mixto4, D1 of mixto3),
+// codegen: matrix copy storing the last pair first (0x80091A90); asm approved 2026-12-13 (mixto4, D1 of mixto3),
 // only here: no C form gives this store order (the scheduler keeps the order of the asm stores)
 inline void __MtxCopyLastFirst_unk(register Mtx dst, register const Mtx src) {
     asm {
@@ -1979,7 +1980,7 @@ void Model::fn_80093014(int on) {
     }
 }
 
-// inferred: a local pointer to the entry inside the second loop (r30 as in the original)
+// codegen: a local pointer to the entry inside the second loop (r30 as in the original)
 void ModelBase::fn_8009303C() {
     for (int j = mFlag1_unk != 0; j < m20C_23_16; j++) {
         mLods[j].m08 = mLods[j].mHandle.fn_80475DF8();
@@ -2051,7 +2052,7 @@ void ModelBase::fn_80093158(ModelLod_unk* lod) {
     }
 }
 
-// inferred: debug code without callers that the linker removes: in the original its strings stay in the
+// codegen: debug code without callers that the linker removes: in the original its strings stay in the
 // pool between "LOD Node..." and "eye_L" (0x1A6-0x24C of @stringBase0: a range check of std::string, the
 // names of the material flags and a range check of std::vector). Name and body invented.
 void ModelDebugFlags_unk(DebugMessages_unk* out, unsigned int pos, unsigned int size, unsigned int n) {
@@ -2356,7 +2357,7 @@ int LodOf_unk(Model* model) {
     return model->GetMtx_unk()->m48;
 }
 
-// inferred: over the inline budget (R3) as the original: every accessor, matrix product and box
+// codegen: over the inline budget (R3) as the original: every accessor, matrix product and box
 // assignment is called out of line (weak copies 0x8008CD50, 0x8008E2E0, 0x80091C00, 0x800952F8...)
 AABB_unk Model::fn_80095300() {
     AABB_unk box;
@@ -2493,7 +2494,7 @@ void Model::fn_80096218(SimpleVector<unsigned int>* list, void* arg) {
     }
 }
 
-// inferred: the motion slots are built with the out-of-line constructor of MotionSlot_unk (0x800A03A0).
+// codegen: the motion slots are built with the out-of-line constructor of MotionSlot_unk (0x800A03A0).
 // Pending (unit, not this function): the "" of the pool is at 0xA in the original.
 Model::Model(int flags, int motions)
     : ModelBase(flags), m34C(1), m350(1.0f), m3A8(0.0f, 0.0f, 0.0f), m3B4(0.0f), m3B8(0.0f), m3BC(0),
@@ -2723,7 +2724,7 @@ void Model::fn_80097D9C(Model* src) {
     }
 }
 
-// inferred: words of a std::string (names invented); the destructor puts it below the path in the stack (0x58 and 0x64)
+// codegen: words of a std::string (names invented); the destructor puts it below the path in the stack (0x58 and 0x64)
 struct StringWords_unk {
     ~StringWords_unk() {}
     unsigned int mIsLong : 1;
@@ -2735,7 +2736,7 @@ struct StringWords_unk {
 // inferred: fn_8006B174 with its result as plain words (it returns a std::string through the same hidden pointer)
 typedef StringWords_unk (*FileNameFn_unk)(const std::string& path);
 
-// inferred: compares the start of a file name with a name and releases it (inlined in fn_80097E80); name invented.
+// codegen: compares the start of a file name with a name and releases it (inlined in fn_80097E80); name invented.
 // The original tests the long bit of the string once and keeps it in r16 across strncmp for the release
 // (0x8009811C and 0x80098134, 0x800982B0 and 0x800982C8); ~basic_string always reads the bit again
 static inline int CompareFile_unk(const StringWords_unk& file, const char* name) {
@@ -3052,7 +3053,7 @@ static inline const int* RemapOf_unk(const atn::ModelLod_unk& lod) { return lod.
 
 // inferred: samples the fading track 3 from the "spine" node (an upper body motion); while it fades out
 // the previous motion is sampled
-// inferred: the remap read through RemapOf_unk (registers) and the pool order of patch mixto2-20261120 qM
+// codegen: the remap read through RemapOf_unk (registers) and the pool order of patch mixto2-20261120 qM
 void Model::fn_80098DD8(int advance) {
     Track_unk* t = &mTracks[3];
     Res_unk* res;
@@ -3102,7 +3103,7 @@ void Model::fn_80098DD8(int advance) {
 }
 } // namespace atn
 
-// inferred: stores a rotation in a pose (registers of fn_800991D0)
+// codegen: stores a rotation in a pose (registers of fn_800991D0)
 inline void SetRot_unk(MotionPose_unk* pose, const atn::Quaternion_unk& rot) { pose->m10 = rot; }
 
 // inferred: completes a pose with the bind pose of the joint (the parts the motion did not set)
@@ -3227,7 +3228,7 @@ int ModelBase::GetRenderType_unk() {
 }
 } // namespace atn
 
-// inferred: the last strings of the pool of the original (after "spine") are the range checks of std::map
+// codegen: the last strings of the pool of the original (after "spine") are the range checks of std::map
 // and std::string instantiations that the linker removes; written as one function without callers. Name and
 // body invented.
 void ModelLengthErrors_unk(unsigned int n, unsigned int max) {
@@ -3244,7 +3245,7 @@ void ModelLengthErrors_unk(unsigned int n, unsigned int max) {
 
 #include "std/vector_string.h"
 
-// inferred: the last object of .data of the original (0x80778910) is the literal of std::vector<std::string>::__allocate
+// codegen: the last object of .data of the original (0x80778910) is the literal of std::vector<std::string>::__allocate
 // and no function left in the unit uses it: the linker removed its user. Name and body invented.
 void ModelNames_unk(std::vector<std::string>& names, const std::string& name) {
     names.push_back(name);

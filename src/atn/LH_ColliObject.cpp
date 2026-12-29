@@ -31,7 +31,7 @@ inline atn::Vector3 __ToVec_unk(const float* p) {
 inline void __MtxTranslate_unk(atn::Matrix3x4& m, const float* p) {
     Mtx a;
     Mtx b;
-    const atn::Vector3& v = __ToVec_unk(p);
+    atn::Vector3 v = __ToVec_unk(p);
     PSMTXTrans(a, v.x, v.y, v.z);
     PSMTXConcat(m.m, a, b);
     __MtxCopy(m.m, b);
@@ -49,7 +49,7 @@ static inline void __MtxRotAxis_unk(Mtx r, char axis, float rad) {
 
 // inferred: rotation z * y * x
 inline void __MtxRotateXYZ_unk(atn::Matrix3x4& m, const float* p) {
-    const atn::Vector3& v = __ToVec_unk(p);
+    atn::Vector3 v = __ToVec_unk(p);
     Mtx b;
     atn::Matrix3x4 r;
     MtxPtr rp = r.m;
@@ -64,7 +64,7 @@ inline void __MtxRotateXYZ_unk(atn::Matrix3x4& m, const float* p) {
 inline void __MtxScale_unk(atn::Matrix3x4& m, const float* p) {
     Mtx a;
     atn::Matrix3x4 b;
-    const atn::Vector3& v = __ToVec_unk(p);
+    atn::Vector3 v = __ToVec_unk(p);
     PSMTXScale(a, v.x, v.y, v.z);
     PSMTXConcat(m.m, a, b.m);
     m = b;

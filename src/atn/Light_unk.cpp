@@ -61,7 +61,7 @@ void atn::Light::fn_80079210(const atn::Vector3& pos, const atn::Vector3& dir, c
     mAttnType = 2;
 }
 
-// inferred: value of a track (each call has its own frame variable on the stack)
+// codegen: value of a track (each call has its own frame variable on the stack)
 static inline float EvalTrack_unk(SceneTrack_unk& track, float value) {
     short frame = 0;
     return track.fn_8047202C(frame, value);
@@ -137,7 +137,7 @@ void atn::Light::fn_800795DC() {
         lbl_8087EEB0->fn_80063D3C(mPos, RadiusOf_unk(this), 0.0f, ToARGB_unk(mColor));
         break;
     case 2: {
-        // inferred: the color first, then the radius (order of the loads of the original)
+        // codegen: the color first, then the radius (order of the loads of the original)
         unsigned int color = ToARGB_unk(mColor);
         float r = mRadius;
         lbl_8087EEB0->fn_800641CC(mPos, mDir, color, 2.0f * r, mAngle, 0.0f);

@@ -75,7 +75,7 @@ inline int SumRefs_unk(FixedArray_unk<CharaStatusRef_unk, 8>& refs, int id) {
     return sum;
 }
 
-// inferred: the parts of a character through a reference: the original reloads the count in the loop of
+// codegen: the parts of a character through a reference: the original reloads the count in the loop of
 // UpdatePartFlag_unk and keeps an index and an offset (no ctr loop); name invented
 inline FixedArray_unk<chr::CharaPart_unk*, 8>& GetParts_unk(CharaTask* chara) {
     return chara->mParts;
@@ -141,7 +141,7 @@ static inline bool IsArenaMode_unk(const MP::Manager2* arena) {
     return result;
 }
 
-// inferred: the session is a multiplayer battle (mode 0 or 1), and the same question without the arena pointer;
+// codegen: the session is a multiplayer battle (mode 0 or 1), and the same question without the arena pointer;
 // the registers of the original need the two inline levels; names invented
 static inline int IsArenaBattle_unk() {
     int result = 0;
@@ -182,7 +182,7 @@ CharaStatus::CharaStatus()
 
 CharaStatus::~CharaStatus() {}
 
-// inferred: level of the character (base, or the part added by m1A8) in a value type of one field (the original
+// codegen: level of the character (base, or the part added by m1A8) in a value type of one field (the original
 // computes the arguments of fn_8012C6D4 one by one, the last one first; names invented)
 struct StatusLevel_unk {
     int mValue;
@@ -786,7 +786,7 @@ inline float atn::RenderConfig::GetFrameSpeed_unk() const {
 }
 extern "C" atn::Task* lbl_8087F9E8;
 
-// inferred: helpers of fn_8012E540 (names invented): direction the character faces, the opposite one, and the
+// codegen: helpers of fn_8012E540 (names invented): direction the character faces, the opposite one, and the
 // damage display of the regeneration loss (the stack slots of the vectors ask for the inline levels)
 static inline atn::Vector3 Front_unk(CharaTask* chara) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
@@ -1428,7 +1428,7 @@ void CharaStatus::fn_80133130(unsigned int flags, int value, int both) {
     }
 }
 
-// inferred: clears the status flags `flags` and their values; auto-inlined into the functions above (with
+// codegen: clears the status flags `flags` and their values; auto-inlined into the functions above (with
 // -ipa file), as the original does: an inline copy keeps the registers of the bit loop swapped
 void CharaStatus::fn_8013322C(unsigned int flags) {
     m0C &= ~flags;
@@ -1475,7 +1475,7 @@ inline const FixedLevel_unk* FindFixedLevel_unk(int kind) {
 
 inline CharaStatusClearPair_unk::CharaStatusClearPair_unk() { memset(this, 0, sizeof(*this)); }
 
-// inferred: scratch status used to compute the stats of a level (0x13C bytes on the stack of
+// codegen: scratch status used to compute the stats of a level (0x13C bytes on the stack of
 // fn_8013354C); name invented
 struct StatusSim_unk {
     StatusSim_unk()

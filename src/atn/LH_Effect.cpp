@@ -46,7 +46,7 @@ public:
     int mParsed;          // 0xA0
 };
 
-// inferred: the object pointer is declared before the loop (it then takes r28 and the counter r27)
+// codegen: the object pointer is declared before the loop (it then takes r28 and the counter r27)
 // with the type of the texture pair, so that `delete object` needs no temporary and the pointer
 // stays in its saved register through the two texture destructors.
 LoadEffect::~LoadEffect() {
@@ -68,7 +68,7 @@ LoadEffect::~LoadEffect() {
     fn_802396A0(&mData);
 }
 
-// inferred: the path through an accessor for the string (registers of vf0C); name invented
+// codegen: the path through an accessor for the string (registers of vf0C); name invented
 static inline const char* PathOf_unk(LoadEffect* core) { return core->mPath; }
 
 void LoadEffect::vf0C() {

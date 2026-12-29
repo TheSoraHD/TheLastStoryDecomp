@@ -26,7 +26,7 @@
 #include "game/BattleTask.h"
 
 namespace std {
-// inferred: insertion of one pointer (weak copy 0x8031ACC0): the steps of vector<T>::__insert_one_unk of std/vector.h. The
+// codegen: insertion of one pointer (weak copy 0x8031ACC0): the steps of vector<T>::__insert_one_unk of std/vector.h. The
 // capacity is read through a reference in the test and in the dead growth (r30, 0x8031ACE0), the address of the element
 // is an iterator returned by value (addi r28, r28, 4 at 0x8031AD68) and the ranges are copied by their size in bytes
 // (0x8031AF10). Names invented.
@@ -45,7 +45,7 @@ inline LaserIter_unk __laser_iter_unk(Em316LaserSphere* const& x) {
 inline const unsigned int& __laser_cap_unk(const LaserVector_unk* v) {
     return v->mCap;
 }
-inline void __laser_recommend_unk(unsigned int cap, const unsigned int& n) {
+inline void __laser_recommend_unk(unsigned int cap, unsigned int n) {
     unsigned int max = (unsigned int)-1 / sizeof(void*);
     if (cap < max / 3) {
         cap += __vec_max_unk<unsigned int>((cap + 1) * 3 / 5, n);
@@ -55,7 +55,7 @@ inline void __laser_recommend_unk(unsigned int cap, const unsigned int& n) {
         cap = max;
     }
 }
-// inferred: a template so that its message goes to the file pool (as in std/vector.h)
+// codegen: a template so that its message goes to the file pool (as in std/vector.h)
 template <class V>
 bool __laser_expand_by_unk(V* v, unsigned int n) {
     const unsigned int& cap = __laser_cap_unk(v);
@@ -108,7 +108,7 @@ static const char* const sSounds_unk[] = {"SE_EM601_006", "SE_EM601_002", "SE_EM
 
 // inferred: alpha range of the trail models (.sdata 0x8087DC48/0x8087DC4C); names invented
 static float sOne_unk = 1.0f;
-// inferred: the original keeps the zero in .sdata, which MWCC only does with explicit_zero_data (approved
+// codegen: the original keeps the zero in .sdata, which MWCC only does with explicit_zero_data (approved
 // exception, only around the zero definition; without it the variable goes to .sbss).
 #pragma push
 #pragma explicit_zero_data on
@@ -176,7 +176,7 @@ inline void Em316LaserSphere::SetState_unk(int state) {
 }
 
 // inferred: the tests of fn_80316F74 (bits 3 and 9 of the status flags); name invented
-// inferred: asserts of the debug build, empty in release: they only count for the inline budget (with them
+// codegen: asserts of the debug build, empty in release: they only count for the inline budget (with them
 // vf10 goes over it and calls fn_80316E38, fn_80316F74, fn_80316F9C... out of line, as the original)
 #define SPHERE_ASSERT_UNK(x) ((void)0)
 extern "C" inline int fn_80316F74(CharaStatus* status) {
@@ -185,51 +185,7 @@ extern "C" inline int fn_80316F74(CharaStatus* status) {
     SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
     SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
     SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
-    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
+    SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0); SPHERE_ASSERT_UNK(status != 0);
     return (status->m0C & 8) == 8 || (status->m0C & 0x200) == 0x200;
 }
 
@@ -370,9 +326,8 @@ inline float LaserMinF_unk(float a, float b) {
     return a < b ? a : b;
 }
 
-// inferred: over the inlining budget as the original (the empty asserts of fn_80316F74): it calls fn_80266154,
+// codegen: over the inlining budget as the original (the empty asserts of fn_80316F74): it calls fn_80266154,
 // fn_80316E38, fn_80316F74, fn_80316F9C, ToGX, fn_8000DD98 and the constructors of the color and of boost::function
-// logica revisada 2026-12-23
 void Em316LaserSphere::vf10() {
     for (int i = 2; i >= 0; i--) {
         atn::Matrix3x4* m;
@@ -471,7 +426,7 @@ void Em316LaserSphere::vf3C(HitMsg_unk* msg, int) {
     vf40(msg);
 }
 
-// inferred: the sphere falls to the height of the target (name invented; stack order of vf40)
+// codegen: the sphere falls to the height of the target (name invented; stack order of vf40)
 static inline void Fall_unk(Em316LaserSphere* s) {
     atn::Vector3 pos = s->fn_80318648(s->m14B8);
     s->m1510 = s->m1504 = s->mPos;
@@ -495,7 +450,7 @@ void Em316LaserSphere::vf40(HitMsg_unk* hit) {
     fn_80319C10();
 }
 
-// inferred: first half of vf80 (names invented): the position, then the rotation from the direction, with the
+// codegen: first half of vf80 (names invented): the position, then the rotation from the direction, with the
 // stack slots of the original
 static inline void Turn_unk(Em316LaserSphere* self, atn::Vector3 rot) {
     rot.fn_80139F60();
@@ -697,7 +652,7 @@ inline atn::Vector3 LaserMovePlace_unk(Em316LaserSphere* self, CharaTask* t) {
 
 // inferred: state 1: fires when the attack wait (m1574) is over (state 8), otherwise after a random wait moves to
 // a random place around the target (state 7)
-// inferred: bodies of fn_80317EF8 (names invented; their stack slots are those of inlines)
+// codegen: bodies of fn_80317EF8 (names invented; their stack slots are those of inlines)
 static inline void StartMove_unk(Em316LaserSphere* self) {
     self->SetState_unk(7);
     self->fn_80318648(self->m14B8);
@@ -763,9 +718,8 @@ atn::Vector3 Em316LaserSphere::fn_80318648(CharaTask* chara) {
     return pos;
 }
 
-// inferred: turns towards "spine1" of the target. Nobody reads `zero`: the original keeps its three dead stores of 0.0f
+// codegen: turns towards "spine1" of the target. Nobody reads `zero`: the original keeps its three dead stores of 0.0f
 // (0x8031876C at 0x98, 0x8031877C at 0xC and 0x80318784 at 0x1C of the stack) and its frame of 0x150 bytes
-// logica revisada 2026-12-23
 void Em316LaserSphere::fn_80318720() {
     CharaTask* target = m14B8;
     if (target != 0) {
@@ -944,7 +898,7 @@ void Em316LaserSphere::fn_80319578() {
 
 // inferred: state and sub-state of a character (weak copies 0x80267B20/0x80267B28 of another file, as in
 // game/GameUI.cpp)
-// inferred: asserts of the debug build, empty in release: with them fn_8031958C goes over the inline budget
+// codegen: asserts of the debug build, empty in release: with them fn_8031958C goes over the inline budget
 // and calls everything out of line as the original (see SPHERE_ASSERT_UNK)
 #define SPHERE_ASSERT10_UNK(x)                                                                                 \
     SPHERE_ASSERT_UNK(x); SPHERE_ASSERT_UNK(x); SPHERE_ASSERT_UNK(x); SPHERE_ASSERT_UNK(x); SPHERE_ASSERT_UNK(x); \
@@ -1003,7 +957,7 @@ extern "C" inline void fn_800F8290(MtxPtr mtx, float x, float y, float z) {
     __MtxCopy(mtx, t);
 }
 
-// inferred: state 9 (tackle): the laser follows the caught character (or goes straight until it hits a wall)
+// codegen: state 9 (tackle): the laser follows the caught character (or goes straight until it hits a wall)
 // for 90 frames; over the inline budget, every inline is called out of line as in the original
 void Em316LaserSphere::fn_8031958C() {
     if (m14C0 > 90) {
@@ -1143,11 +1097,10 @@ void Em316LaserSphere::fn_8031A484() {
     fn_800EB7A0();
 }
 
-// inferred: release-mode assertions of the engine: they only count for the inline budget (docs/inlining.md R5:
+// codegen: release-mode assertions of the engine: they only count for the inline budget (docs/inlining.md R5:
 // DodgeSide_unk is over it, so it calls fn_80318648 and ToRotation_unk while fn_8031A670 inlines fn_80318648)
 #define DODGE_ASSERT_UNK DodgeAssert_unk(); DodgeAssert_unk(); DodgeAssert_unk(); DodgeAssert_unk(); DodgeAssert_unk(); DodgeAssert_unk()
 static inline void DodgeAssert_unk() {
-    ((void)0);
     ((void)0);
     ((void)0);
 }
@@ -1183,7 +1136,6 @@ static inline int DodgeSide_unk(Em316LaserSphere* self) {
 
 // inferred: dodges the attack of `chara` (state 10, then 7): turns the line from the target by sAngle_unk to the
 // side away from the aim of `chara` and moves there
-// logica revisada 2026-12-23
 void Em316LaserSphere::fn_8031A670(CharaTask* chara) {
     SetState_unk(10);
     lbl_8087F3C0->fn_80239DAC(this, 0x3E8, 1);

@@ -125,7 +125,6 @@ static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-// logica revisada 2026-12-23
 Em206EggMonster::Em206EggMonster(atn::Task* parent, void* data)
     : EnemyTask(parent, data), m14D0(0), m14D4(0), m14D8(0), m1524(0), m1584(0), m1588(0), m158C(0), m1590(0),
       m1594(0), m15C8(0), m15CC(-1), m15F0(0), m15F4(0), m15F8(0), m15FC(0), m1700(0), m1710(0) {
@@ -146,7 +145,7 @@ Em206EggMonster::Em206EggMonster(atn::Task* parent, void* data)
     mul2.g = 1.0f;
     mul2.b = 1.0f;
     mul2.a = 1.0f;
-    // inferred: fourth color of the group, that nobody reads (its four stores are in the original)
+    // codegen: fourth color of the group, that nobody reads (its four stores are in the original)
     Color4f_unk unused;
     unused.r = 0.0f;
     unused.g = 0.0f;
@@ -245,7 +244,7 @@ static const EggWave_unk sWaves_unk[3] = {
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
-// inferred: helpers of the flight matrix of the egg (names invented). The stack of the original keeps the matrices of
+// codegen: helpers of the flight matrix of the egg (names invented). The stack of the original keeps the matrices of
 // each step in order of appearance, so every step is an inline of its own
 static inline void RotY_unk(atn::Matrix3x4& m, float rad) {
     atn::Matrix3x4::RotateAxis_unk(m, 'y', rad);
@@ -497,9 +496,8 @@ void Em206EggMonster::vf10() {
     }
 }
 
-// inferred: sine of a float angle taken by const& (the f2/f3 of the m1700 branch; found by regperm,
-// permuta-20261207; name invented)
-inline double Sin_unk(const float& x) { return sin(x); }
+// inferred: sine of a float angle; name invented
+inline double Sin_unk(float x) { return sin(x); }
 // inferred: pulses the colour of the body (head chant, hit or idle) and fades it with the motion
 // of the attacks (states 2 and 4)
 void Em206EggMonster::fn_802C1FEC() {
@@ -1201,7 +1199,6 @@ static inline atn::Vector3 ToScreen_unk(const atn::Vector3& pos) {
 
 // inferred: aim of the crossbow at the egg (as SpecialEnemyBase::fn_805A4A54): marks it on the HUD and,
 // when it is hit, makes the camera look at the neck for 45 frames
-// logica revisada 2026-12-23
 void Em206EggMonster::fn_802C5F5C() {
     GameCamera* cam;
     if (lbl_8087F430->fn_80370A78(0xFF) == 0 && m15B0 == 0) {
@@ -1337,8 +1334,9 @@ void Em206EggMonster::fn_802C6878(CharaTask* chara, atn::Vector3& pos) {
 }
 
 
-// inferred: draws the two limits of the arena (debug) and tells whether the egg is between them: mPos
+// codegen: draws the two limits of the arena (debug) and tells whether the egg is between them: mPos
 // and the point (m14BC, m14C0) on different sides of the first line and on the same side of the second
+// codegen: noinline: the original calls it with bl
 __declspec(noinline) int Em206EggMonster::fn_802C69BC() {
     if (m1710 != 0) {
         atn::Vector3 pts[4] = {
@@ -1366,7 +1364,6 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 
 // inferred: flight of the thrown egg (m14F4): it explodes after m14D8 frames, sticks to the character it
 // hits or stays where it falls on the ground
-// logica revisada 2026-12-23
 void Em206EggMonster::fn_802C6DF4() {
     if (m14D0 == 0) {
         return;

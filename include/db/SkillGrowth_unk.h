@@ -3,7 +3,7 @@
 
 #include "atn/ptr_string_base.h"
 
-// inferred: one row of /boot/skill_growth.csv (0x18 bytes) with its two texts of
+// codegen: one row of /boot/skill_growth.csv (0x18 bytes) with its two texts of
 // /boot/skill_growth_text_xx.u16; constructor and empty destructor emitted out of line for
 // __construct_new_array (fn_8021AEF0, fn_8021AF10)
 struct SkillGrowth_unk {

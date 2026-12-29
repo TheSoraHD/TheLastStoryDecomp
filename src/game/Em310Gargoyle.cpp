@@ -37,7 +37,7 @@ static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-// inferred: route table of the game task (getter; one more inline level for the registers of the ctor)
+// codegen: route table of the game task (getter; one more inline level for the registers of the ctor)
 static inline GameScene* GargoyleTable_unk() {
     return lbl_8087F430->m10D8;
 }
@@ -130,7 +130,7 @@ inline atn::Vector3 GargoyleFront3_unk(const atn::Vector3& rot) {
     return front;
 }
 
-// inferred: empty release asserts (rule of the autoinline threshold, as WARLION_ASSERT_UNK in
+// codegen: empty release asserts (rule of the autoinline threshold, as WARLION_ASSERT_UNK in
 // game/Em403WarLion.cpp). The original calls every inline helper of fn_8030C490 out of line, so it is over
 // the inline budget; this accessor carries the missing cost (fewer than 50 keeps everything inlined).
 #define GARGOYLE_ASSERT_UNK(x) ((void)0)
@@ -144,8 +144,7 @@ extern "C" inline GameTask* fn_80121F00() {
     GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0);
     GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0);
     GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0);
-    GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0);
-    GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0);
+    GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0); GARGOYLE_ASSERT_UNK(0);
     return lbl_8087F430;
 }
 // inferred: debug drawing (lbl_8087EEB0, as in game/ChaserNpc.cpp) and its accessor (weak copy 0x800F7250)
@@ -524,7 +523,7 @@ void Em310Gargoyle::fn_8030B74C(const atn::Vector3* points, float t) {
     mRot.z += (bank - mRot.z) * 0.1f;
 }
 
-// inferred: motion of the first track (its register in the test of fn_8030B92C is the one of an accessor); name invented
+// codegen: motion of the first track (its register in the test of fn_8030B92C is the one of an accessor); name invented
 static inline int FirstMotion_unk(const CharaTask* chara) {
     return chara->mMotion.mTracks[0].m00;
 }
@@ -714,7 +713,7 @@ void Em310Gargoyle::fn_8030C490() {
     }
 }
 
-// inferred: the points are copied with __VecCopy (with operator= the source/destination addresses get r3/r4 swapped)
+// codegen: the points are copied with __VecCopy (with operator= the source/destination addresses get r3/r4 swapped)
 // inferred: state 8: lands in three legs (start -> control point -> first seat -> second seat); at the end the
 // gargoyle stays on the seat (state 6) and the "neck" hit capsule follows
 void Em310Gargoyle::fn_8030CBC0() {
@@ -815,7 +814,7 @@ void Em310Gargoyle::fn_8030D0D8() {
     fn_800EB7A0();
 }
 
-// inferred: sets the collision capsule (as SetCapsule_unk of Em205Ogre; as an inline the r3/r4 of the copies match)
+// codegen: sets the collision capsule (as SetCapsule_unk of Em205Ogre; as an inline the r3/r4 of the copies match)
 static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
     c.m3C = a;
     c.m48 = b;

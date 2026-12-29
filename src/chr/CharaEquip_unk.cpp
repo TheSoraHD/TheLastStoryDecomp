@@ -413,7 +413,7 @@ void CharaEquip_unk::fn_80565568() {
         }
     }
 }
-// inferred: instantiated here: its "basic_string: out_of_range" follows the strings of fn_80565568 in the pool
+// codegen: instantiated here: its "basic_string: out_of_range" follows the strings of fn_80565568 in the pool
 // (the linker drops the copy), as in atn/FileList.cpp
 } // namespace chr
 
@@ -479,7 +479,7 @@ static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
     return MaxScale_unk(atn::Vector3(sx, sy, sz));
 }
 
-// inferred: the address of the character matrix is kept by a `const*const&` (r31 in the original); the scale
+// codegen: the address of the character matrix is kept by a `const*const&` (r31 in the original); the scale
 // through MaxScale_unk(mtx) (z column first) gives the stack of the original
 void CharaEquip_unk::fn_80565B98() {
     if (m024.mLods[0].m08 == 0) {
@@ -532,7 +532,7 @@ void CharaEquip_unk::fn_80565F34() {
     m024.fn_8008CD60();
 }
 
-// inferred: the three-argument Resize_unk (the original references its @STRING@ pair FiiPCc); the owner
+// codegen: the three-argument Resize_unk (the original references its @STRING@ pair FiiPCc); the owner
 // name is unused in release (invented). The model is the character's motion read directly (GetModel_unk
 // gives other registers).
 void CharaEquip_unk::fn_80566010() {

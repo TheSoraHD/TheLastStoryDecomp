@@ -497,7 +497,7 @@ static inline void ShadeMove2_unk(Em301LShade* self) {
     ShadeMove_unk(self);
 }
 
-// inferred: the timer m15E8 is running (name invented; through an inline the original reloads it)
+// codegen: the timer m15E8 is running (name invented; through an inline the original reloads it)
 static inline bool HasTimer_unk(const Em301LShade* e) {
     return e->m15E8 > 0;
 }
@@ -822,10 +822,6 @@ atn::Vector3 Em301LShade::vf64(int center) {
     }
     return result;
 }
-
-// inferred: release assert of the original (empty; without the two of fn_802D5674 MWCC inlines it into
-// fn_802D3370, which the original calls out of line; as in game/ColliAttrManager.cpp)
-#define ASSERT_UNK(x) ((void)0)
 
 // inferred: plays a motion on track 0 after stopping it (names invented)
 inline void RestartMotion_unk(Em301LShade* e, int motion) {
@@ -1342,9 +1338,8 @@ void Em301LShade::vfEC() {
     }
 }
 
-void Em301LShade::fn_802D5674(int count) {
-    ASSERT_UNK(count >= 0);
-    ASSERT_UNK(this != 0);
+// codegen: noinline: the original calls it with bl
+__declspec(noinline) void Em301LShade::fn_802D5674(int count) {
 fn_80232B7C(this, 20);
     PlayEffect_unk(&m15CC, (atn::Model*)&mMotion);
     SetState_unk(6);
@@ -1361,7 +1356,7 @@ fn_80232B7C(this, 20);
     m14F4 = 0;
 }
 
-// inferred: time scale of the render settings through a setter (registers of the blur copy; name invented)
+// codegen: time scale of the render settings through a setter (registers of the blur copy; name invented)
 static inline void SetTimeScale_unk(atn::RenderConfig* settings, float scale) {
     settings->m3A4 = scale;
 }
@@ -1476,7 +1471,7 @@ void Em301LShade::fn_802D5D18(int kind) {
     }
 }
 
-// inferred: push_back of the targets, as in std/vector.h with other inline levels (registers and slots of the two
+// codegen: push_back of the targets, as in std/vector.h with other inline levels (registers and slots of the two
 // copies inlined in fn_802D6004): the capacity is chosen as for pointers, the element is built by a helper and the
 // fast path goes through the base (names invented)
 static inline void MakeTarget_unk(ShadeTarget_unk* p, const ShadeTarget_unk& x) { new (p) ShadeTarget_unk(x); }
@@ -1506,7 +1501,7 @@ inline void vector<ShadeTarget_unk>::__push_unk(size_type n, const ShadeTarget_u
     __insert_realloc_unk(1, x);
 }
 }
-// inferred: adds a target (one inline level more than a direct push_back, name invented)
+// codegen: adds a target (one inline level more than a direct push_back, name invented)
 static inline void AddTarget_unk(std::vector<ShadeTarget_unk>& list, const ShadeTarget_unk& t) { list.push_back(t); }
 
 // inferred: holds the party members that can be absorbed (flag 0x100) and the bound reinforcements:
@@ -1625,5 +1620,5 @@ void Em301LShade::vf100(int state) {}
 
 void Em301LShade::vfFC() {}
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

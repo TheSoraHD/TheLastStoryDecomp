@@ -190,7 +190,7 @@ inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp) {
     mgr->fn_8023A8B4(efp, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-// inferred: the damage fields are set zoom, colour, enabled (order of the dead stores of the original); the bloom goes
+// codegen: the damage fields are set zoom, colour, enabled (order of the dead stores of the original); the bloom goes
 // through the render config itself and the colour matrix is switched off after its constructor
 int GameOverTask::vf0C() {
     if (fn_800D3FA4() != 0 && mEfp.IsLoading() == 0) {

@@ -79,7 +79,6 @@ Em202_01_BSpider::Em202_01_BSpider(atn::Task* parent, void* data)
 
 Em202_01_BSpider::~Em202_01_BSpider() {}
 
-// logica revisada 2026-12-23
 int Em202_01_BSpider::vf0C() {
     if (fn_8013655C() == 0 && (m1438 == 0 || (m1438->mFlags & 2) == 2) && m1500.IsLoading() == 0 &&
         m150C.IsLoading() == 0 && m1518.IsLoading() == 0 && m1524.IsLoading() == 0 &&
@@ -119,7 +118,7 @@ inline void ResetState_unk(Em202_01_BSpider* self) {
     lbl_8087F3C0->fn_80239DAC(self, 200, 0);
 }
 
-// inferred: position of a character by value (name invented); as an inline the copy gets the registers of
+// codegen: position of a character by value (name invented); as an inline the copy gets the registers of
 // the original
 static inline atn::Vector3 Pos_unk(CharaTask* c) {
     return c->mPos;
@@ -204,7 +203,7 @@ void Em202_01_BSpider::vf10() {
             }
             break;
         default:
-            CharaTask*& target = m14B0; // inferred: by reference, the original reloads m14B0
+            CharaTask*& target = m14B0; // codegen: by reference, the original reloads m14B0
             if (m55C != 6 && target != 0) {
                 float dist = (Pos_unk(target) - mPos).Length_unk();
                 if (m14C8 >= 2) {
@@ -355,7 +354,7 @@ void Em202_01_BSpider::vf40(HitMsg_unk* msg) {
     }
 }
 
-// inferred: dead function (no caller; the linker drops it). In the original the int -> float constant (0x80744938) goes in
+// codegen: dead function (no caller; the linker drops it). In the original the int -> float constant (0x80744938) goes in
 // .rodata between the 90.0 of vf3C and the 2 pi of fn_802714B0 (0x80744940), and no function left between the two
 // converts an int; name and body invented
 float FrameOf_unk(int count) {

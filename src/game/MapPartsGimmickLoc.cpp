@@ -89,7 +89,7 @@ void MapPartsGimmickLoc::vf28(atn::CsvTab* csv) {
     } while (key != 0 && strcmp("", key) != 0);
 }
 
-// inferred: reads the locator file and starts the load of its texture (inlined in vf0C: its locals are
+// codegen: reads the locator file and starts the load of its texture (inlined in vf0C: its locals are
 // on the stack in the order of an inline; as MapPartsLocatorSet::fn_8049B1F0)
 static inline void LoadFile_unk(MapPartsGimmickLoc* self) {
     Loader_unk loader;
@@ -302,7 +302,7 @@ struct GimmickLocSwing_unk {
 };
 // inferred: the vector moves the pairs as raw bytes when it grows (memcpy and memset in push_back 0x80499080;
 // std::pair in the original, other POD elements take the loop of std/vector.h)
-// inferred: number of elements of a range as a byte difference (`last - first` folds to the size); a repeated expression,
+// codegen: number of elements of a range as a byte difference (`last - first` folds to the size); a repeated expression,
 // not a local (registers of the count and of the source pointer; name invented)
 static inline unsigned int CountRange_unk(const void* first, const void* last) {
     return ((const char*)last - (const char*)first) / (int)sizeof(GimmickLocSwing_unk);

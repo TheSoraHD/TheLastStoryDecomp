@@ -7,7 +7,7 @@
 // inferred: std::vector<atn::Camera>::operator= (weak copy 0x8052EEBC, only used by game/NewCampTask.cpp). Names
 // invented.
 
-// inferred: matrix copied from the start of the object, as in the copy constructor of atn::Matrix3x4: one
+// codegen: matrix copied from the start of the object, as in the copy constructor of atn::Matrix3x4: one
 // instruction less before the loop of the planes, which starts in the next scheduling window (0x8052F1A0)
 inline void CopyMatrix_unk(atn::Matrix3x4& to, const atn::Matrix3x4& m) {
     __MtxCopy(*(Mtx*)&to, *(const Mtx*)&m);
@@ -34,7 +34,7 @@ inline void CopyCamera_unk(atn::Camera& to, const atn::Camera& camera) {
     CopyMatrix_unk(to.mInvView, camera.mInvView);
     to.mFrustum = camera.mFrustum;
 }
-// inferred: one inline more, as in the construction: the destination of the planes in the first register (0x8052F1A0)
+// codegen: one inline more, as in the construction: the destination of the planes in the first register (0x8052F1A0)
 inline void AssignCamera_unk(atn::Camera& to, const atn::Camera& camera) {
     CopyCamera_unk(to, camera);
 }

@@ -36,7 +36,7 @@ static inline ColliManager_unk* fn_801404F8() {
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 
-// inferred: inline in the original (weak copies 0x8013C3B4, 0x8013C394, 0x8013C38C, 0x8013C460,
+// codegen: inline in the original (weak copies 0x8013C3B4, 0x8013C394, 0x8013C38C, 0x8013C460,
 // 0x80139F24, 0x8013C554, 0x80139F3C, defined out of line in game/CharaTask.cpp): inlined by
 // ControlWallMountle and called out of line by ControlGuardMountle (over the inline budget)
 inline atn::Vector3 atn::Vector3::operator-() const {
@@ -349,7 +349,7 @@ ControlWallMountle::ControlWallMountle(Chara_unk* chara, const atn::Vector3& nor
     mChara->mRot = m08.ToRotation_unk();
 }
 
-// inferred: global frame speed and speed of the first track, both read through accessors (register order of
+// codegen: global frame speed and speed of the first track, both read through accessors (register order of
 // 0x801C1B74)
 static inline float FrameSpeed_unk() { return lbl_8087EFA8->m3A4; }
 static inline float MotionSpeed_unk(const Motion_unk* m) { return m->mTracks[0].m0C; }

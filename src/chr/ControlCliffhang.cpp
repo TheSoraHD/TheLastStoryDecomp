@@ -245,7 +245,7 @@ void ControlCliffhang::fn_801AB6B8(int route, int first, float angle) {
     m08 = m78;
 }
 
-// inferred: the slope test, the fallback axes, the probe point and the final cross product are
+// codegen: the slope test, the fallback axes, the probe point and the final cross product are
 // temporaries (the named locals get the upper stack slots, the temporaries follow in order)
 // inferred: dot product of two vectors by reference (name invented)
 static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {

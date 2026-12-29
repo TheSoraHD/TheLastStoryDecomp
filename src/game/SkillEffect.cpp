@@ -31,7 +31,7 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double cos(double x);
 extern "C" GameTask* lbl_8087F430; // inferred: field task
 
-// inferred: rotation of the effect matrix, mtx = mtx * rot_z * rot_y * rot_x (as Matrix3x4::RotateZYX_unk of
+// codegen: rotation of the effect matrix, mtx = mtx * rot_z * rot_y * rot_x (as Matrix3x4::RotateZYX_unk of
 // math/Vec.h, in three inline levels: the local matrices of the product go above the temporaries of the
 // three axis rotations, which keep their order, as in the original); names invented
 static inline void RotateAxesZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
@@ -177,7 +177,7 @@ void SkillEffect::fn_805991E0() {
     mCallback.clear();
 }
 
-// inferred: start of the effect of the skill on its target or at its own place, and test of the floor under it
+// codegen: start of the effect of the skill on its target or at its own place, and test of the floor under it
 // (levels of inline from the stack slots of the original; names invented)
 static inline void Play_unk(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3& pos,
                                   const atn::Vector3& rot, const MapColor_unk& light, float scale) {

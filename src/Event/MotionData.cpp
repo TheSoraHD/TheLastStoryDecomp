@@ -1,4 +1,4 @@
-// inferred: the data classes of this file and Event::MovieTask (the file name comes from the
+// codegen: the data classes of this file and Event::MovieTask (the file name comes from the
 // last class; its string pool has the std::string error messages, so it includes
 // std/string_members.h like game/GimmickManager.cpp).
 #include "Event/MotionData.h"
@@ -192,7 +192,7 @@ void PoseData::fn_80204230() {
     }
 }
 
-// inferred: kind of an RTMV movie (3 for ev5407); a separate function auto-inlined in the
+// codegen: kind of an RTMV movie (3 for ev5407); a separate function auto-inlined in the
 // constructor (written in the constructor, the constructor is no longer inlined in vf08)
 static int MovieKind_unk(const std::string& name) {
     unsigned int pos = name.find("ev5407");
@@ -203,7 +203,7 @@ static int MovieKind_unk(const std::string& name) {
     return kind;
 }
 
-// inferred: a real function (its literals are in the file pool before "Movie : %s"), inlined in
+// codegen: a real function (its literals are in the file pool before "Movie : %s"), inlined in
 // MovieData::vf08 and then dropped by the linker
 MovieTask::MovieTask(atn::Task* parent, const std::string& name) : atn::Task(parent), m48(2), m4C(0) {
     m50[0] = 0;
@@ -240,7 +240,7 @@ void MovieTask::vf14() {
     }
 }
 
-// inferred: factory (name invented); with the parent as its parameter the saved registers come out
+// codegen: factory (name invented); with the parent as its parameter the saved registers come out
 // as in the original
 static inline MovieTask* Create_unk(atn::Task* parent, const std::string& name) {
     if (parent != 0) {

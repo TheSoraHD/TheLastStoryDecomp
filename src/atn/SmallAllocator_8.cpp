@@ -122,24 +122,24 @@ static inline unsigned long ArenaSize_unk(unsigned char* hi, unsigned char* lo) 
 
 // inferred: lays out the heaps in the arenas and the small allocators
 void atn::MemoryManager::fn_80082CAC() {
-    // inferred: the arena end stays a variable of its own, also used for the buffers of the pools below (r31 in the four
+    // codegen: the arena end stays a variable of its own, also used for the buffers of the pools below (r31 in the four
     // places: 0x80082CC4, 0x80082D08, 0x80082F88, 0x800831F0), so it is written through a reference
     unsigned long mem2;
     unsigned char* end;
     unsigned char*& hi = end;
     hi = (unsigned char*)OSGetMEM1ArenaHi();
-    // inferred: start of the arena in a struct of one field (r28, 0x80082CD0)
+    // codegen: start of the arena in a struct of one field (r28, 0x80082CD0)
     ArenaStart_unk lo;
     lo.mPtr = (unsigned char*)OSGetMEM1ArenaLo();
     unsigned long size = ArenaSize_unk(end, lo.mPtr);
     mMatrix.fn_80084EE8(lo.mPtr, 0x100000, "MatrixBuffers");
-    // inferred: addresses kept as an enum, which the optimizer does not propagate: the address goes to r4 before the
+    // codegen: addresses kept as an enum, which the optimizer does not propagate: the address goes to r4 before the
     // heap goes to r3 (0x80082CF0, 0x80082D44)
     ArenaAddr_unk mem1 = (ArenaAddr_unk)(unsigned long)(lo.mPtr + 0x100000);
     mMem1.fn_80084EE8((void*)mem1, size - 0x100000, "MEM1");
     hi = (unsigned char*)OSGetMEM2ArenaHi();
     unsigned char* lo2 = (unsigned char*)OSGetMEM2ArenaLo();
-    // inferred: size of MEM2, enum written through a reference (r26, 0x80082D10)
+    // codegen: size of MEM2, enum written through a reference (r26, 0x80082D10)
     ArenaAddr_unk arenaSize;
     ArenaAddr_unk& size2 = arenaSize;
     size2 = (ArenaAddr_unk)ArenaSize_unk(end, lo2);
@@ -221,7 +221,7 @@ void* atn::MemoryManager::fn_800832AC(unsigned long size, unsigned long align, i
 
 namespace atn {
 
-// inferred: takes the block `bit` of the word: the pool of the word, its address and the counts of the pool. An
+// codegen: takes the block `bit` of the word: the pool of the word, its address and the counts of the pool. An
 // inline function: its locals get their registers (r5-r8, 0x800836A8) before those of vf0C. Name invented.
 template <int N>
 static inline void* TakeBlock_unk(SmallAllocator<N>* self, const SmallPoolConfig_unk* const& config, unsigned int* word,
@@ -255,7 +255,7 @@ void* SmallAllocator<N>::vf0C(unsigned long size, unsigned long align, int heap,
                 unsigned int mask = 1 << bit;
                 if ((mask & bits) != mask) {
                     *word |= mask;
-                    // inferred: written through a reference: a variable of vf0C behind `bit` (mConfig in r10
+                    // codegen: written through a reference: a variable of vf0C behind `bit` (mConfig in r10
                     // and bit in r9: 0x8008368C, 0x800836BC)
                     const SmallPoolConfig_unk* first;
                     const SmallPoolConfig_unk*& configs = first;

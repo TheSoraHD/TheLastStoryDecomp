@@ -38,7 +38,7 @@ public:
     virtual int vf1C();
     virtual void vf20();
     virtual int vf40(GimmickMsg_unk* msg);
-    // inferred: setters (names invented); they give the register order of gmk::Item constructor
+    // codegen: setters (names invented); they give the register order of gmk::Item constructor
     void SetPos_unk(const atn::Vector3& pos) { m6C = pos; }
     void SetRot_unk(const atn::Vector3& rot) { m78 = rot; }
     // inferred: in the states 3-5 (name invented)
@@ -49,7 +49,7 @@ public:
         }
         return ret;
     }
-    // inferred: nonzero in the states 3-5 while m168 is not negative (name invented); vf60 returns it
+    // codegen: nonzero in the states 3-5 while m168 is not negative (name invented); vf60 returns it
     // through this inline (written in vf60 itself, m54 and the result take each other's register)
     int IsActive_unk() {
         int ret = 0;

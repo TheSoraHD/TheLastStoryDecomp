@@ -124,7 +124,7 @@ inline void Dialog::ResetPos_unk() {
     float w = lbl_8087EEE0->mWidth;
     float h = lbl_8087EEE0->mHeight;
     for (int i = 0; i < 4; i++) {
-        // inferred: y computed before x, stored x then y (load and register order of the original)
+        // codegen: y computed before x, stored x then y (load and register order of the original)
         float y = h * sPos[i].y;
         float x = w * sPos[i].x;
         mSlots[i].mXY.x = x;
@@ -303,7 +303,7 @@ void Dialog::fn_80228AF8(int slot, Actor* actor, int kind, int arg, int frames, 
 
 void Dialog::fn_80228CA0(int slot, const wchar_t* text, int align, int size, int arg, float f1, float f2,
                          unsigned int color, int mode, int offset) {
-    float fontSize = 0.0f; // inferred: the pool of the original has this 0.0f (0x80883094) before the 16.0f
+    float fontSize = 0.0f; // codegen: the pool of the original has this 0.0f (0x80883094) before the 16.0f
     if (size == 0) {
         fontSize = 16.0f;
     } else if (size == 1) {
@@ -535,7 +535,7 @@ static inline float LerpF_unk(float a, const float& b, float t) {
     return a + t * (b - a);
 }
 
-// inferred: the render settings through an accessor: the original keeps both loads (0x80229964, 0x802299B4) in r8, behind
+// codegen: the render settings through an accessor: the original keeps both loads (0x80229964, 0x802299B4) in r8, behind
 // the fields of the fog (name invented)
 static inline atn::RenderConfig* Render_unk() {
     return lbl_8087EFA8;
@@ -544,7 +544,7 @@ static inline atn::RenderConfig* Render_unk() {
 // inferred: fog of the render settings faded from `src` to the dialog fog (name invented)
 static inline void FadeFog_unk(const DofParam_unk& src, float t) {
     DofParam_unk fog = src;
-    // inferred: turned on in two steps: the original gives its 1 the register before the integer fields (li r3 at
+    // codegen: turned on in two steps: the original gives its 1 the register before the integer fields (li r3 at
     // 0x8022990C, r0/r4-r7 for the fields); any constant assigned directly (more than 300 forms) takes the last one, r8
     fog.mEnabled = 0;
     fog.mEnabled++;

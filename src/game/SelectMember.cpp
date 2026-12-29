@@ -58,7 +58,7 @@ SelectMember* SelectMember::fn_8057162C(atn::Task* parent, int type, unsigned ch
     return 0;
 }
 
-// inferred: creates one anim of the list from its path (the path is an argument, so it gets its register
+// codegen: creates one anim of the list from its path (the path is an argument, so it gets its register
 // before the offset of the loop, 0x805716B0)
 static inline SelectMemberAnim_unk* NewItem_unk(SelectMember* self, const char* path) {
     return (SelectMemberAnim_unk*)D2A_TaskInstance32_unk::Create(self, path);

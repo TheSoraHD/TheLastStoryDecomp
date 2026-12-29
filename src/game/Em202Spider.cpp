@@ -109,7 +109,7 @@ static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
     }
     return 0;
 }
-// inferred: as FindRoutePlace2_unk on the field table (register order of the place lookups of vf10)
+// codegen: as FindRoutePlace2_unk on the field table (register order of the place lookups of vf10)
 static inline gs::WarpPoint* FindRoutePlace3_unk(int id) {
     GameScene* table = lbl_8087F430->m10D8;
     for (unsigned int i = 0; i < table->m78.size(); i++) {
@@ -634,7 +634,7 @@ extern "C" int fn_800C3118(const char* group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 struct HomingParam_unk;
 
-// inferred: negated vector (Vector3::operator- is out of line in the shared header); name invented
+// codegen: negated vector (Vector3::operator- is out of line in the shared header); name invented
 static inline atn::Vector3 Negate_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
@@ -1128,7 +1128,7 @@ static inline float DistSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
 
-// inferred: pieces of fn_80281F88 (registers and order of the original; names invented)
+// codegen: pieces of fn_80281F88 (registers and order of the original; names invented)
 static inline int RayBy_unk(atn::ColliResult_unk& result, const atn::Vector3& from, atn::Vector3& to, const atn::Vector3& d) {
     to = d;
     to += from;
@@ -1282,5 +1282,5 @@ void Em202Spider::fn_802829DC() {
     fn_800EB7A0();
 }
 
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+// codegen: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

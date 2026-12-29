@@ -101,7 +101,7 @@ void LemonBucket::Start() {
     vf40(&msg);
 }
 
-// inferred: updates the material fades and the node switches of the model (names invented; the
+// codegen: updates the material fades and the node switches of the model (names invented; the
 // inlines give the loop registers of the original)
 static inline void UpdateFades_unk(atn::SimpleArray<GimmickMaterialFade_unk>& fades, atn::Model* model) {
     for (unsigned int i = 0; i < fades.mSize; i++) {

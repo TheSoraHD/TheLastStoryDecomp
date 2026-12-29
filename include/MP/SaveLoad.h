@@ -79,7 +79,7 @@ public:
             mSize = size;
         }
         // 0: load, 1: save, 2: inferred: other save request, 3: none.
-        // inferred: an array (the type is stored twice); a struct with an array member is not kept in
+        // codegen: an array (the type is stored twice); a struct with an array member is not kept in
         // registers, which leaves the dead stack copy of the request in fn_80502870/fn_8050272C
         int mType[2];
         void* mData;

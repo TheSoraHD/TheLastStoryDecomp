@@ -1502,7 +1502,7 @@ static int sCommandCount_unk = sizeof(sCommands_unk) / sizeof(sCommands_unk[0]);
 } // namespace Event
 
 // inferred: definition of the command `id`
-// inferred: a function stripped by the linker came before fn_800081C0 in the source: as the first
+// codegen: a function stripped by the linker came before fn_800081C0 in the source: as the first
 // function of the file MWCC schedules `li r5, 0` before the `addi` of the table, after any function
 // that computes on its arguments it keeps the order of the original. Reconstructed minimally (an
 // accessor by index of the table); its body is a guess.

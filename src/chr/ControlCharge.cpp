@@ -524,13 +524,13 @@ ControlChargeAttack::ControlChargeAttack(Chara_unk* chara, const atn::Vector3& t
 
 ControlChargeAttackBase::~ControlChargeAttackBase() {}
 
-// inferred: hit effect of the charge attack (the manager first, the character read again for the
+// codegen: hit effect of the charge attack (the manager first, the character read again for the
 // attacker argument; name invented)
 static inline void ChargeHitFx_unk(BattleTask* fx, ControlBase* self, HitInfo_unk* hit, CharaTask* chara) {
     fx->fn_800FAB80(self->mChara, hit, fx->fn_800F8548(), &chara->mPos, &chara->mRot, 0, 30, -1, -1, 0.0f, 1.0f);
 }
 
-// inferred: falls on the target point; returns 1 at the end of the motion. `extra` declared first: the
+// codegen: falls on the target point; returns 1 at the end of the motion. `extra` declared first: the
 // motion goes in the first round of the register allocator (as in the original)
 int ControlChargeAttack::vf0C() {
     HitInfo_unk* extra;
@@ -714,7 +714,7 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(Chara_unk* chara, const atn::
     mChara->mRot = rot;
     if (mChara->m7C != 0 && ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(0x24) != 0) {
         char buf[0x100];
-        // inferred: the string pool has an extra NUL after the format, written as an explicit "\0"
+        // codegen: the string pool has an extra NUL after the format, written as an explicit "\0"
         sprintf(buf, "%s\0", ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(0x24));
         buf[strlen(buf) - 1] = 0;
         fn_800C31F4(buf, 0, -1, 1.0f);
@@ -725,7 +725,7 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(Chara_unk* chara, const atn::
 }
 
 // inferred: warps to the target point after frame 61 and attacks there
-// inferred: the attacker and the skill are read through references to the locals (register order of the original)
+// codegen: the attacker and the skill are read through references to the locals (register order of the original)
 int ControlQuarkSeirenAttack::vf0C() {
     HitInfo_unk* h;
     HitInfo_unk*& hit = h;

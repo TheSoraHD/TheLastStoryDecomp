@@ -252,7 +252,7 @@ int HBMRsoCalc(HBMControllerData& con) {
 void HBMRsoDraw() {
     atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
     atn::Matrix44_unk proj;
-    // inferred: never read: the original writes the high words of the two int->float conversions
+    // codegen: never read: the original writes the high words of the two int->float conversions
     // (lis r0, 0x4330; stw 0x88(r1); stw 0x90(r1)) at the entry, before GXSetColorUpdate
     float aspect = (float)rs->mWidth / (float)rs->mHeight;
     GXSetColorUpdate(1);

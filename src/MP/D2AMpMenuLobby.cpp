@@ -57,7 +57,7 @@ static inline void SetPaneValue2Int_unk(atn::D2A_Layout_unk* layout, const char*
 static inline atn::D2A_Layout_unk* LayoutOf_unk(MP::MpD2A_unk* t) {
     return &t->mData.m10;
 }
-// inferred: slot of a connected player; with the list in a reference the registers match (vf10), the search of
+// codegen: slot of a connected player; with the list in a reference the registers match (vf10), the search of
 // MP::Manager2::FindMember_unk swaps the manager and the slot
 static inline PPPlayer_unk* FindSlot_unk(MP::Manager2* mgr, unsigned int aid) {
     std::vector<PPPlayer_unk>& list = mgr->mPlayers;
@@ -261,7 +261,7 @@ int D2AMpMenuLobby::vf0C() {
     return 0;
 }
 
-// inferred: lbl_8087F610 through a reference (the original reloads the global after the time check)
+// codegen: lbl_8087F610 through a reference (the original reloads the global after the time check)
 static inline MP::Manager2*& SessionRef_unk() {
     return *(MP::Manager2**)&lbl_8087F610;
 }
@@ -1549,7 +1549,7 @@ static inline void ShowTime_unk(D2AMpMenuLobby* lobby, int time) {
         }
     }
 }
-// inferred: one more inline level (it gives the register of the task)
+// codegen: one more inline level (it gives the register of the task)
 static inline void UpdateTime_unk(D2AMpMenuLobby* lobby, int time) {
     ShowTime_unk(lobby, time);
 }

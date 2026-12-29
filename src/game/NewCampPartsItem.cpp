@@ -365,7 +365,7 @@ extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" unsigned long wcslen(const wchar_t* s);
 
-// inferred: copies a name without its "+n" suffix (name invented; inlined by -ipa file, the linker drops it:
+// codegen: copies a name without its "+n" suffix (name invented; inlined by -ipa file, the linker drops it:
 // its L"%s\0" goes into @wstringBase0 like in the original, an inline member would give it its own @STRING@)
 static void CopyBaseName_unk(wchar_t* dst, const wchar_t* name) {
     fn_800DD3FC(dst, L"%s\0", name);
@@ -457,7 +457,7 @@ inline NewCampItemIter_unk NewCampEnd_unk(std::vector<NewCampItemEntry_unk>& lis
 }
 
 namespace std {
-// inferred: push_back of the items (NewCampPartsItem::fn_80517B3C, 0x80517B3C): the buffer is reserved through the
+// codegen: push_back of the items (NewCampPartsItem::fn_80517B3C, 0x80517B3C): the buffer is reserved through the
 // member of the vector (as pointers, int and float) and the old items move from the start index (0x80517E20:
 // destination r5, source r6)
 template <>
@@ -486,7 +486,7 @@ static inline void AddEntry_unk(std::vector<NewCampItemEntry_unk>& list, const N
     list.push_back(e);
 }
 
-// inferred: items to identify: their number and the order of the last one, behind the ones of the bag. Together in a
+// codegen: items to identify: their number and the order of the last one, behind the ones of the bag. Together in a
 // struct: the order is given its register behind the address of the buffer and in front of the members of the entry
 // (r27 at 0x80517F04, r28 and r29 for the entry), which a local of its own is not; names invented
 struct NewCampIdentify_unk {

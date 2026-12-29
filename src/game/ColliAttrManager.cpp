@@ -94,7 +94,7 @@ void ColliAttrManager::vf10() {
 
 void ColliAttrManager::vf14() {}
 
-// inferred: the first loop is an inline (ResetAll_unk; registers of its index). efp reuses the register
+// codegen: the first loop is an inline (ResetAll_unk; registers of its index). efp reuses the register
 // of attr (assigned to attr itself).
 // inferred: every entry with its own attribute (name invented)
 static inline void ResetAll_unk(ColliAttrManager* self) {
@@ -137,15 +137,14 @@ struct EffName_unk {
     const char* mName;
 };
 
-// logica revisada 2026-12-23
 void ColliAttrManager::fn_80183FFC(int index, int id) {
-    // inferred: the manager through an alias of a local (r31, the first register given: 0x80184010)
+    // codegen: the manager through an alias of a local (r31, the first register given: 0x80184010)
     ColliAttrManager* manager;
     ColliAttrManager*& self = manager;
     self = this;
     ColliAttrEntry_unk* data = fn_8020B1E0(id);
     if (data != 0) {
-        // inferred: name of the effect in a struct of one field (its address is computed from r3, the value just
+        // codegen: name of the effect in a struct of one field (its address is computed from r3, the value just
         // returned, before mEntries is read, and mEff[0] is read again from data: 0x80184030, 0x80184054)
         EffName_unk name;
         name.mName = data->mEff;
@@ -205,7 +204,7 @@ void ColliAttrManager::fn_80184188(int index, CharaTask* chara, int useNode, int
     atn::ColliResult_unk result;
     int attr = fn_80184864(&result, chara, useNode, node);
     if (attr >= 0 && (unsigned int)(attr - 0x1C) > 1) {
-        // inferred: through the reference returned by operator= (a plain assignment swaps r4/r5 of the copy)
+        // codegen: through the reference returned by operator= (a plain assignment swaps r4/r5 of the copy)
         atn::Vector3& p = (pos = result.m10 + *ofs);
         if ((unsigned int)(attr - 0x14) <= 1) {
             p.y = -chara->GetLens_unk()->mPlane.mDist * chara->GetLens_unk()->mPlane.mNormal.y + 0.01f;
@@ -254,7 +253,7 @@ void ColliAttrManager::fn_80184548(const char* kind, CharaTask* chara, int useNo
     atn::SoundRef sound = fn_800C344C(name, &pos, 0, -1, volume);
     atn::SoundManager* cfg = lbl_8087EFE8;
     if (cfg != 0) {
-        // inferred: written out (the inline Rand01_unk schedules the 0.5f load earlier)
+        // codegen: written out (the inline Rand01_unk schedules the 0.5f load earlier)
         sound.fn_800CB688(1.0f + (cfg->mRandomPitch * ((float)(rand() % 1001) / 1000.0f) - 0.5f * cfg->mRandomPitch), 0);
     }
 }

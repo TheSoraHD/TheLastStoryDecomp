@@ -161,7 +161,7 @@ typename AudioMap_unk<K, V, Extra>::Node* AudioMap_unk<K, V, Extra>::InsertNode(
     return node;
 }
 
-// inferred: release assert of the maps (the expression is evaluated, the result is ignored). It makes the
+// codegen: release assert of the maps (the expression is evaluated, the result is ignored). It makes the
 // recursive Destroy big enough for the inliner to expand two levels, as in the original (without it MWCC
 // expands three).
 #define AUDIOMAP_ASSERT(x) ((void)(x))
@@ -215,7 +215,7 @@ public:
         }
         return result;
     }
-    // inferred: the key is copied to a local (gives the register of the key of fn_80049CDC)
+    // codegen: the key is copied to a local (gives the register of the key of fn_80049CDC)
     Node* find(const K& key) {
         K k = key;
         Node* result = lower_bound_unk(k);
