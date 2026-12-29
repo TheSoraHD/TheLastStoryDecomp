@@ -28,6 +28,8 @@
 #include "atn/Light_unk.h"
 #include "sdk/mtx.h"
 #include <math.h>
+#include "atn/TextureDraw_unk.h"
+#include "atn/RenderSystem_unk.h"
 
 extern "C" {
 void GXSetTevColor(int id, GXColor color);
@@ -37,7 +39,6 @@ void GXCallDisplayList(const void* list, unsigned int size);
 
 // inferred: PSMTXInverse + transpose (normal matrix of a position matrix)
 // inferred: texture matrix from scale, rotation (sin, cos) and translation
-extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s, float tx, float ty);
 
 static inline ShaderTex_unk* GetShader_unk(Material_unk* mat) { return mat->m08; }
 
@@ -92,8 +93,6 @@ inline void atn::RenderManager::Push_unk(const DrawCmd_unk& cmd) {
     mCmds.push_back(cmd);
 }
 
-extern "C" unsigned char lbl_8087EFB0; // inferred: shadow pass
-extern "C" ShaderManager_unk* lbl_8087EFE0;
 
 #include "atn/DrawEntry_unk.h"
 

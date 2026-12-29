@@ -15,6 +15,7 @@
 #include "atn/LoadManager.h"
 #include "std/vector_object_unk.h"
 #include <string.h>
+#include "atn/Util_unk.h"
 
 namespace std {
 
@@ -341,7 +342,6 @@ void atn::FileFreeBuffer(char* data, bool own) {
     }
 }
 
-extern "C" char* fn_800DC978(char* s); // inferred: to lower case (atn/Util_unk)
 
 namespace atn {
 

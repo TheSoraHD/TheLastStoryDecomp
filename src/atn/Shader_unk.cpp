@@ -22,9 +22,6 @@ ShaderLODEntry_unk* vector<ShaderLODEntry_unk>::__insert_one_unk(ShaderLODEntry_
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
-extern "C" int fn_8007B078(const char* name);         // inferred: texture id by name, -1 if unknown
-extern "C" const char* fn_80081C34(int id);         // inferred: path of the default texture of an id
-extern "C" int fn_800D1C60(int mode); // inferred: converts a blend mode
 
 // inferred: std::less of the entries (the comparison is an operator< of the entry)
 struct ShaderTexLess_unk {

@@ -4,8 +4,7 @@
 #include "std/new.h"
 #include "atn/RenderManager.h"
 #include "sdk/mtx.h"
-
-extern "C" unsigned char lbl_8087EFB0; // inferred: z pre-pass active
+#include "atn/RenderSystem_unk.h"
 
 
 namespace atn {

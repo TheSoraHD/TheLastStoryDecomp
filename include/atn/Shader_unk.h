@@ -235,4 +235,10 @@ struct ShaderManager_unk {
     std::vector<ShaderLOD_unk*> mLODs;
 };
 
+extern "C" int fn_8007B078(const char* name);   // inferred: id of a texture name, -1 if unknown
+extern "C" const char* fn_80081C34(int id);     // inferred: path of the default texture of an id
+extern "C" int fn_800D1C60(int mode);           // inferred: mapping tables (atn/Task.cpp)
+extern "C" int fn_800D1CD4(unsigned int mode);
+extern "C" ShaderManager_unk* lbl_8087EFE0;
+
 #endif

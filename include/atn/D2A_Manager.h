@@ -34,4 +34,6 @@ public:
 
 extern "C" atn::D2A_Manager* lbl_8087F138; // inferred: the instance
 
+extern "C" atn::D2A_Manager* fn_801F0D80(atn::Task* parent); // inferred: creates the instance
+
 #endif

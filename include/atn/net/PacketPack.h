@@ -128,4 +128,7 @@ public:
 } // namespace net
 } // namespace atn
 
+// inferred: sets (unless -1) and returns the frame count of the unreliable queues (atn/PPDATAU.cpp)
+extern "C" int fn_8050E618(int count);
+
 #endif

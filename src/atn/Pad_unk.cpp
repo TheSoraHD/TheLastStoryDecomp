@@ -16,8 +16,6 @@ inline unsigned int FlagBit1_unk(const WPad_unk* wpad, int port) {
 // inferred: game pad (empty object created by fn_800A5508); the methods do not use `this`
 struct Pad_unk {};
 
-extern "C" WPad_unk* lbl_8087F018;
-extern "C" void fn_800DDA70();                                        // inferred: creates the manager
 
 // inferred: port, button and axis translation tables
 static const int sPortMap[4] = {0, 1, 2, 3};

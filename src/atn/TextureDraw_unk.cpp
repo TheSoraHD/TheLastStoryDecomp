@@ -1,5 +1,6 @@
 // inferred: texture projection matrices (versions of the SDK C_MTXLight* functions and the texture
 // projection used by the engine passes). File name invented.
+#include "atn/TextureDraw_unk.h"
 #include "math/Vec.h"
 #include "atn/RenderManager.h"
 #include "atn/Sphere.h"

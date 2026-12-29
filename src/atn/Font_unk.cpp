@@ -16,7 +16,6 @@
 // ("gly" files) and the SJIS/unicode conversion table, measures and draws text.
 
 extern "C" int sprintf(char* buf, const char* format, ...);
-extern "C" int fn_8006BA30();                                        // inferred: nonzero outside Japan
 
 using namespace atn;
 

@@ -74,4 +74,6 @@ public:
 
 } // namespace atn
 
+extern "C" atn::VideoTHP* lbl_8087F010;
+
 #endif

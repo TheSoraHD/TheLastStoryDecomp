@@ -1,3 +1,4 @@
+#include "atn/RenderSystem_unk.h"
 #include "atn/GXDecl.h"
 #include "atn/ReleaseAssert_unk.h"
 #include "atn/MemoryManager.h"
@@ -33,6 +34,7 @@
 #include "atn/MemoryMode_unk.h"
 #include "atn/Material_unk.h"
 #include "std/vector_object_cap_unk.h"
+#include "atn/TextureDraw_unk.h"
 namespace std {
 // inferred: push_back of elements with their own copy (std/vector_object_cap_unk.h, as in Event/Manager)
 template <>
@@ -62,12 +64,10 @@ extern "C" void GXSetFog(int type, float start, float end, float nearZ, float fa
 extern "C" void GXGetViewportv(float viewport[6]);
 extern "C" void GXProject(float x, float y, float z, const float matrix[3][4], const float projection[7],
                             const float viewport[6], float* screenX, float* screenY, float* screenZ);
-extern "C" void fn_800D5F68(Mtx out, int mode, int a, int b, const atn::Sphere* bounds); // inferred: as atn/TextureDraw_unk.cpp
 extern "C" void fn_8009DE60(void* batch, float bias);
 extern "C" void fn_8007A4CC__13LightList_unkFv(void* lights);
 extern "C" void LCEnable();
 extern "C" void LCDisable();
-extern "C" void fn_800B95C4();
 void operator delete[](void* ptr);
 #include "atn/LayerOcclusionCPU.h"
 // inferred: draw order of the pass lists (std::sort comparator of fn_800BDBC8): higher mOrder first, then
@@ -81,7 +81,6 @@ template <class T, class Compare>
 void Sort_unk(T* first, T* last, Compare comp);
 
 void fn_800C5644();
-extern "C" void fn_8007A100();
 
 extern "C" void fn_800C0AA4(unsigned char* data, unsigned int width, unsigned int height, unsigned int xShift,
                             unsigned int yShift, unsigned int elementSize, unsigned int rowStride,

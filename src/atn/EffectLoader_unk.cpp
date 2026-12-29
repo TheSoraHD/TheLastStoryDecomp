@@ -1,3 +1,4 @@
+#include "atn/EffectLoader_unk.h"
 #include "atn/SwapDesc_unk.h"
 #include "atn/Memory.h"
 #include "atn/DebugMessages_unk.h"

@@ -18,5 +18,9 @@ namespace atn {
 
 } // namespace atn
 
+// inferred: directional blur pass (atn/PostFxBloom.cpp): draws `src` five times with offsets of (dx, dy) and
+// copies the result to `dst`
+extern "C" void fn_800A981C(GXTexObj* src, void* dst, int width, int height, int format, const float* weights,
+                            int forward, float dx, float dy);
 
 #endif

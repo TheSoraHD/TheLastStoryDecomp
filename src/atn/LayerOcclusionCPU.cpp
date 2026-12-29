@@ -15,12 +15,11 @@
 #include "atn/QuantS16_unk.h"
 #include "sdk/mtx.h"
 #include <math.h>
+#include "atn/RenderSystem_unk.h"
 
 
 // inferred: aligned array allocation (size, align, heap, name, file, line)
 extern "C" void* fn_800848B4(unsigned long size, int align, int heap, const char* name, const char* file, int line);
-
-extern "C" void fn_800C0D4C(void* data, int arg1, int w, int h); // inferred: flushes a texture
 
 
 // inferred: identity matrix (.bss)

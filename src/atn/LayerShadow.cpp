@@ -12,14 +12,12 @@
 #include <math.h>
 
 
-extern "C" unsigned char lbl_8087EFB0; // inferred: z pre-pass active
-
 // inferred: texture matrix of a projection (atn/TextureDraw_unk.cpp)
-extern "C" void fn_800D5E18(float m[3][4], float t, float b, float l, float r, float scaleS, float scaleT,
-                            float transS, float transT);
 
 #include "atn/PostFxManager.h"
 #include "math/VecAssign_unk.h"
+#include "atn/RenderSystem_unk.h"
+#include "atn/TextureDraw_unk.h"
 
 
 // inferred: object of the render list; vf14 returns nonzero (and its bounds) when it casts a shadow

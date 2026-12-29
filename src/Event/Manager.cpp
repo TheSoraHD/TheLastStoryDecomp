@@ -9,6 +9,7 @@
 #include "atn/SoundRef.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "atn/Se_unk.h"
 
 namespace std {
 // codegen: resize of the points of a curve (weak copy 0x8048A584, called by EffectLists_unk::Set_unk): the pieces of
@@ -328,16 +329,13 @@ inline void __vec_split_unk<Event::Curve_unk>::__append_copies_unk(unsigned int 
 } // namespace std
 
 
-
 // inferred: zoom of the damage effect at the start and at the end of the event flash (fn_80481A20)
 float lbl_8087E088 = 0.05f;
 float lbl_8087E08C = -0.6f;
 extern "C" atn::Vec2_unk lbl_807C7028;    // inferred: zero 2D vector
 extern "C" void fn_8054E574();               // inferred: creates the action processors (Event/ActionActorBehavior.cpp)
 extern "C" void fn_8054F380();               // inferred: deletes the action processors (Event/ActionActorBehavior.cpp)
-extern "C" void fn_800D94F8(atn::Task* parent); // inferred: creates the screen capture fade
 extern "C" std::string fn_800DC980(const char* format, ...); // inferred: formatted string
-extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group (atn/Se_unk.cpp)
 extern "C" Event::Manager* fn_8000DB1C();        // inferred: returns lbl_8087F540
 // inferred: .sbss of the unit (0x8087F540-0x8087F550): the manager and the instances of the two
 // sequence roots created by it

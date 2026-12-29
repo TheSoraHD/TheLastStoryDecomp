@@ -24,6 +24,7 @@
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Font_unk.h"
+#include "atn/FileList.h"
 
 
 // inferred: creates a d2anime task playing `path` (returns the task)
@@ -748,7 +749,6 @@ void CampSaveLoad::fn_8011999C() {
 
 MP::SaveElemB_unk::~SaveElemB_unk() {}
 
-extern "C" int fn_8006BA30(); // inferred: language of the game
 
 // codegen: sets a text of a layout with every argument by reference (name invented; approved by the user
 // 2026-12-01 only for the am/pm text of fn_80119F0C: no hand-written inline gives its registers)

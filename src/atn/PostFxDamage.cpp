@@ -10,10 +10,10 @@
 #include "atn/RenderSetting_unk.h"
 #include <math.h>
 #include "atn/Color.h"
+#include "atn/TextureDraw_unk.h"
 
 
 // inferred: 2D texture matrix (atn/TextureDraw_unk.cpp)
-extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s, float tx, float ty);
 
 // inferred: one blur matrix: scaled by (1 + sx, 1 + sy) and rotated by `angle` around the center
 inline void SetBlurMtx_unk(float m[3][4], float sx, float sy, float angle) {

@@ -10,6 +10,8 @@
 #include <stdlib.h>
 #include "atn/SoundRef.h"
 #include "atn/Pad_unk.h"
+#include "atn/Se_unk.h"
+#include "atn/Util_unk.h"
 
 // inferred: reallocation of the push_back of the listeners of the characters (constructor of MP::Manager2). Declared before
 // MP/Manager2.h and defined at the end of the file: the "Memory allocation failure" literal of the listeners (0x80791748) is then
@@ -709,7 +711,6 @@ extern "C" inline void* fn_8000D9E8() {
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 extern "C" void fn_80506D94(void* obj, void* data, int size);
 extern "C" void fn_804F60E0(int result, atn::net::NetRankData_unk* data);
-extern "C" void fn_8050E618(int kind);
 extern "C" int fn_804F7EC8(void* data, int size);
 extern "C" int fn_804F7F18();
 extern "C" int fn_804F7F34();
@@ -1665,7 +1666,6 @@ MP::Manager2::~Manager2() {
 
 MP::ManagerMP::~ManagerMP() {}
 
-extern "C" int fn_800C310C(const char* group); // inferred: nonzero while the sound group loads (0: any)
 // inferred: MP::Manager2::vf0C (vtable 0x807916E0): waits for the resources, then shows the menu
 int MP::Manager2::vf0C() {
     PPManager2_unk* mgr = this;
@@ -3715,7 +3715,6 @@ int PPManager2_unk::fn_804DC374(int mode) {
 
 extern "C" int wcscmp(const wchar_t*, const wchar_t*);
 
-extern "C" char* fn_800DC97C(int value, char* buf, int radix); // inferred: itoa (atn/Util_unk.cpp)
 extern "C" int DWC_SetOwnStatusString(const char* status);
 // inferred: writes the own status string: room status `status`, game mode, name, number of hosts, 6 and friend code
 int PPManager2_unk::fn_804DC450(int status) {
@@ -3835,7 +3834,6 @@ int PPManager2_unk::fn_804DCA4C(int, int) {
     return 0; // inferred: state of a friend; the arguments are not used
 }
 
-extern "C" int fn_8050BA68(unsigned char** aids); // inferred: network ids of the hosts (count)
 // inferred: network id of the host `i` (0 in local play, 0xFF past the end); name invented
 static inline unsigned int GetHostAid_unk(int i) {
     if (lbl_8087F628->mFlags.mB12) {
@@ -4453,7 +4451,6 @@ bool PPManager2_unk::fn_804DE560(int* count, bool* found) {
     return all;
 }
 
-extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group
 // inferred: effects of the game (fn_804DE884)
 // inferred: start of the game: the GameTask of the mode and stage (options lbl_807C8B10, the three digits of m598
 // in the local flags 0xFC-0xFE), the results cleared, the computer players of m9984/m998C in free slots, the
@@ -4615,7 +4612,6 @@ void PPDebugLines_unk(float x, float y, const char* first, const char* second) {
     lbl_8087EEB0->fn_800616C0(x, y + 15.0f, 0.0f, 16.0f, 16.0f, second, 0xFFFFFFFF, 0.0f, 1, 1, 0);
 }
 
-extern "C" void fn_800C3124(const char* group); // inferred: unloads a sound group
 
 // inferred: end of the game: deletes the game task and the characters of the players (the team players lose
 // their slot), the popup and the effects of the game; with `reset` set also the player slots (fn_804DF310);

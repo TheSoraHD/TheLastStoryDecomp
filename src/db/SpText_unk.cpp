@@ -7,12 +7,11 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 
-extern "C" int fn_8006BA30();                                       // inferred: language
-
 
 #include "db/CharaIdTable_unk.h"
 
 #include "atn/ptr_string_base.h"
+#include "atn/FileList.h"
 
 typedef atn::ptr_string_base<wchar_t, 0> SpString_unk;
 

@@ -89,4 +89,6 @@ struct ColliManager_unk {
 
 extern "C" ColliManager_unk* lbl_8087EE98;
 
+extern "C" void fn_8004C9B4(); // inferred: creates the manager
+
 #endif

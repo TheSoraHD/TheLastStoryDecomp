@@ -31,4 +31,7 @@ struct MapModelCache_unk {
     int m228;               // inferred: reference count
 };
 
+extern "C" MapModelCache_unk* fn_8009F788(const char* path); // inferred: cached model of a file (atn/Motion_unk.cpp)
+extern "C" void fn_8009FE24();                               // inferred: empties the cache
+
 #endif

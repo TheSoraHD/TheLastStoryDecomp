@@ -8,6 +8,7 @@
 #include "atn/FileList.h"
 #include "Event/PathVectors_unk.h"
 #include "Event/StringCopy_unk.h"
+#include "atn/FileUtil_unk.h"
 
 namespace std {
 // codegen: copy of the vectors of Event::PathSpline_unk (as in Event/Sequence.cpp, 0x805455CC), with the ranges of Event/CopyRange_unk.h
@@ -76,7 +77,6 @@ inline void __vec_event_buf_unk<Event::Path>::__append_n_unk(unsigned int n, con
 #include "Event/PathPointPush_unk.h"
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" bool fn_800696B4();            // inferred: the platform is little endian (game/IffChunkFile_unk)
 
 namespace std {
 
@@ -550,7 +550,6 @@ static int ParsePANA_unk(unsigned int tag, int size, const char* data, ParserSta
     sState_unk->m50->SetName2_unk(data);
     return size;
 }
-
 
 
 // inferred: adds a point to the current path

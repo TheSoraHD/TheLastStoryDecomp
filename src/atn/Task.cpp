@@ -9,7 +9,6 @@ namespace atn {
 } // namespace atn
 
 // inferred: counters of the task system, defined in atn/TaskBase.cpp
-extern "C" atn::TaskStats_unk lbl_807C75D8;
 
 // inferred: set when a task is killed; fn_800D2D7C only walks the tree when it is set
 static int lbl_8087EFF0;

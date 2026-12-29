@@ -7,7 +7,6 @@
 
 // inferred: global network state (class unknown, see gmk/Item.cpp)
 #include "atn/net/Manager.h"
-extern "C" int fn_8050BA68(unsigned char** aids); // inferred: list of connected aids
 
 // codegen: getter of the packer (out of line, see MP/CryptMP.cpp)
 atn::net::PacketPack* fn_804AE3BC();

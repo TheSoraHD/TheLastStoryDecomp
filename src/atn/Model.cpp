@@ -42,7 +42,6 @@ std::string fn_8006B0C8(const std::string& path); // inferred: directory of a pa
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 namespace atn { struct ModelBase; }
 extern "C" void fn_8008BD10(atn::ModelBase* model); // inferred: creates the materials (a ModelBase member in the original)
-extern "C" ShaderManager_unk* lbl_8087EFE0; // inferred: shader manager
 
 // codegen: empty asserts of the release build (they keep fn_80091684 and fn_80095300 over the inline
 // budget, as in the original); name invented
@@ -58,10 +57,6 @@ inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& 
 // inferred: skin matrices of the weighted vertex blocks (the paired-single versions 0x8009A0F8/0x8009A2C0
 // work on the locked cache; 0x80090C58/0x800910D4 on main memory and advance the output pointer)
 extern "C" void fn_80098948(MotionPose_unk* out, unsigned int n, const MotionPose_unk* a, const MotionPose_unk* b, float t);
-extern "C" void fn_8009A490(Mtx* out, const Mtx* a, const Mtx* b, int n, const Mtx root);
-extern "C" void fn_8009A504(Mtx* out, const Mtx* a, const Mtx* mats, const int* index, int n, const Mtx root);
-extern "C" void fn_8009A0F8(atn::Matrix3x4* out, const atn::Matrix3x4* mats, const SkinWeight2_unk* w, int n);
-extern "C" void fn_8009A2C0(atn::Matrix3x4** out, const atn::Matrix3x4* mats, const SkinWeight3_unk* w, int n);
 
 #include "atn/MotionCmd_unk.h"
 #include "atn/DebugMessages_unk.h"

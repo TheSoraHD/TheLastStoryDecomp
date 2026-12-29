@@ -36,6 +36,7 @@
 #include "game/EnemyCsv_unk.h"
 #include "game/ReadPlaces_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "atn/Se_unk.h"
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 
@@ -478,7 +479,6 @@ void Em202Spider::vf7C(int arg) {
 
 // inferred: result of a ray test (0x50 bytes, as in game/Em208Queen.cpp)
 // inferred: nonzero when the sound group is loaded (game/Se_unk.cpp declares it with an int; same C symbol)
-extern "C" int fn_800C3118(const char* group);
 
 // inferred: dash attack in front; the position and the front vector come by value (names invented)
 inline void Em202Spider::Dash_unk(const atn::Vector3& rot, atn::Vector3 pos, atn::Vector3 fwd) {

@@ -165,7 +165,6 @@ public:
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" WPad_unk* lbl_8087F018;
 extern "C" GameSaveData_unk* lbl_8087F460; // inferred: pending save data
 
 extern "C" void fn_80212790();

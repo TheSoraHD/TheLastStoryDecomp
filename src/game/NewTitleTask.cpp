@@ -38,8 +38,9 @@
 #include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
 #include <string.h>
+#include "atn/Se_unk.h"
+#include "atn/FileList.h"
 
-extern "C" int fn_800C310C(const char* name); // inferred: nonzero while the message group loads
 namespace atn {
 class Font_unk;
 }
@@ -47,7 +48,6 @@ extern "C" char* strtok(char* s, const char* delim);
 // inferred: items of the debug menu (atn/MindowsCommon.h; the folder is a ResHandle here)
 // fn_80087994 (AddBool) is declared in atn/Layer3D.h
 
-extern "C" WPad_unk* lbl_8087F018;
 extern "C" int fn_803B8AC4(const char* path); // inferred: the save file exists
 
 #include "game/ErrorManager.h"
@@ -59,7 +59,6 @@ extern "C" int fn_803B8AC4(const char* path); // inferred: the save file exists
 // game/GameSaveLoadBackgroundCommon.h)
 extern "C" void fn_803B854C(char* name, int* size); // inferred: name and size of the save file
 extern "C" void fn_803B84DC(char* name);            // inferred: name of the save directory
-extern "C" void fn_8006BA74(int lang);              // inferred: sets the text language
 
 // inferred: languages of the second menu (0x80793940)
 struct TitleLang_unk {

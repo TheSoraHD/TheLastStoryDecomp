@@ -5,9 +5,9 @@
 #include "std/string_members.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "atn/FileList.h"
 
 // inferred: copy of a path with the language suffix ("_xx") replaced
-extern "C" std::string fn_8006B53C(const std::string& path);
 
 
 // inferred: one row of /boot/voice_length_table_xx.csv (8 bytes, no constructor)

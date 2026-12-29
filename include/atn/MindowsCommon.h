@@ -20,4 +20,6 @@ inline MindowsCommon::MindowsCommon(MindowsFolder* parent, const char* name, int
 
 // Item creation (the game calls them with their automatic names)
 
+extern "C" void fn_80089620(void* owner); // inferred: creates the debug menu
+
 #endif

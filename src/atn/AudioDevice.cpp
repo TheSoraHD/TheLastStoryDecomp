@@ -95,10 +95,6 @@ AudioDevice::~AudioDevice() {
     lbl_8087EE8C = 0;
 }
 
-extern "C" int fn_8006BA6C();                          // inferred: current language
-extern "C" void fn_8006A9A4(std::string& path);        // inferred: path normalisation
-extern "C" std::string fn_8006B53C(const std::string& path);
-extern "C" std::string fn_8006B594(const std::string& path);
 extern "C" void AIInit(void* stack);
 extern "C" void AXInit();
 

@@ -16,7 +16,6 @@ extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 extern "C" {
 char lbl_807C88A0[0x40];
 }
-extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
 #include "atn/ColliManager_unk.h"
 // inferred: sphere passed to the collision test
 // inferred: segment from the base to the top of the object (unused)

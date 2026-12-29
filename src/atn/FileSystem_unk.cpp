@@ -12,7 +12,6 @@
 #include "sdk/dvd.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" std::string fn_8006AC08(const std::string& path);     // inferred: extension of a path
 
 
 // inferred: directory of the archive file table (0x18 bytes)

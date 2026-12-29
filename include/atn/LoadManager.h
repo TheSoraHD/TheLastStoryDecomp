@@ -221,4 +221,6 @@ extern "C" atn::Loader* lbl_8087F518;
 extern "C" atn::Loader* fn_8046D7D8(atn::Task* parent); // inferred: creates the loader
 // inferred: loads a whole file into a new buffer (align is not used)
 
+extern "C" void fn_8046C1C8();
+
 #endif

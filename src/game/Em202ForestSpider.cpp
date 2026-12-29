@@ -46,12 +46,12 @@
 #include "game/ReadPlaces_unk.h"
 #include "game/EnemySteps_unk.h"
 #include "game/ThreadMatrix_unk.h"
+#include "atn/Se_unk.h"
 
 
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 // inferred: zero vector
-extern "C" int fn_800C3118(const char* group); // inferred: nonzero when the sound group is loaded
 #include "math/Color4f_unk.h"
 // inferred: effect `efp` on the model (shared with gmk/FlamingArrow, Em315Coffin and the Quark enemies)
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,

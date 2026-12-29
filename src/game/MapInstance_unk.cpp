@@ -5,7 +5,6 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 
-extern "C" MapModelCache_unk* fn_8009F788(const char* path); // inferred: instance data of a model file
 
 static int sCount_unk;
 

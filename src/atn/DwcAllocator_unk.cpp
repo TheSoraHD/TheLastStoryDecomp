@@ -1,5 +1,6 @@
 // inferred: heap of the DWC (Nintendo Wi-Fi Connection) library: a 1 MB atn::DLAllocator taken from
 // the engine memory manager, with the alloc/free callbacks given to the SDK. Name invented.
+#include "atn/DwcAllocator_unk.h"
 #include "IAllocator.h"
 #include "atn/net/Manager.h"
 #include "atn/DLAllocator.h"

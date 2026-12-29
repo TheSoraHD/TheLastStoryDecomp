@@ -17,8 +17,6 @@ struct XsfVec_unk {
 
 // inferred: read the keys of a chunk into a channel (defined in atn/XsfParser_unk.cpp, where the
 // split of the original file is not known; they receive the Xsca_unk unchanged)
-extern "C" void fn_805BE8FC(void* self, unsigned int* chunk, XsfCurveSet_unk* curves, int channel);
-extern "C" void fn_805BEA34(void* self, unsigned int* chunk, XsfCurveSet_unk* curves, int channel);
 
 // codegen: next chunk and first child of a chunk, as iterators by value: the copy in front of the
 // loop of fn_805BD4B8 keeps `lis r24; addi r24, r24` of `__files` in one register (as Begin_unk of

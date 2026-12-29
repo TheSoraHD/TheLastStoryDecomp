@@ -18,10 +18,7 @@
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strrchr(const char* s, int c); // inferred: strrchr
-extern "C" void fn_8006A9A4(std::string& path);    // inferred: path normalisation
-extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path
 
-extern "C" void fn_8046C1C8();
 extern "C" _FILE_unk* fopen(const char* path, const char* mode);
 extern "C" int fclose(_FILE_unk* file);
 

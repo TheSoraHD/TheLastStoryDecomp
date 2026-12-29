@@ -6,11 +6,11 @@
 #include "std/tree.h"
 #include "std/new.h"
 
-extern "C" int fn_8006969C(); // inferred: nonzero when the data must be byte swapped
 
 #include "atn/XsfCurveSet_unk.h"
 #include "atn/XsfFile_unk.h"
 #include "std/string_members.h"
+#include "atn/FileUtil_unk.h"
 
 
 // inferred: byte swap written with the rlwimi intrinsic (slwi + three rlwimi in the original)

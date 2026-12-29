@@ -20,6 +20,7 @@
 #include "sdk/sc.h"
 #include "sdk/vi.h"
 #include <math.h>
+#include "atn/TextureDraw_unk.h"
 
 extern "C" {
 
@@ -854,15 +855,12 @@ extern "C" void fn_80072F64(TevStats_unk* stats, const atn::ShaderDesc_unk* desc
     }
 }
 
-extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s, float tx, float ty);
 // inferred: projection parameters read through getters (the original loads the arguments right to left,
 // as in atn/TextureDraw_unk.cpp)
 static inline float GetTop_unk(const Camera_unk* c) { return c->mTop; }
 static inline float GetBottom_unk(const Camera_unk* c) { return c->mBottom; }
 static inline float GetLeft_unk(const Camera_unk* c) { return c->mLeft; }
 static inline float GetRight_unk(const Camera_unk* c) { return c->mRight; }
-extern "C" void fn_800D5E18(float m[3][4], float t, float b, float l, float r, float scaleS, float scaleT,
-                            float transS, float transT);
 
 static inline atn::Matrix3x4 MtxMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
     atn::Matrix3x4 r;

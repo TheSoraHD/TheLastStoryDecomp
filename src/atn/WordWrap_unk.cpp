@@ -8,6 +8,7 @@
 #include "atn/WordWrap_unk.h"
 
 #include "std/vector_wstring_push_unk.h"
+#include "atn/Font_unk.h"
 
 
 // inferred: font of the game texts and the width of one character
@@ -15,7 +16,6 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" float fn_8006F17C(void* font, wchar_t c, int a, int b, float size);
 
 // inferred: kinsoku table (sorted by character)
 struct KinsokuEntry_unk {

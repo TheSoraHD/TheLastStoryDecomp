@@ -103,4 +103,6 @@ struct LightSet_unk {
 
 extern "C" LightList_unk* lbl_8087EEF8;
 
+extern "C" void fn_8007A100(); // inferred: creates the light list
+
 #endif

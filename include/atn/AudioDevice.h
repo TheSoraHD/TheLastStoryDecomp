@@ -502,4 +502,6 @@ public:
 
 extern "C" atn::AudioDevice* lbl_8087EE90; // inferred: the sound device
 
+extern "C" void fn_800463A8(); // inferred: creates the device
+
 #endif

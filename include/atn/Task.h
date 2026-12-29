@@ -120,4 +120,6 @@ public:
 
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 
+extern "C" atn::TaskStats_unk lbl_807C75D8;
+
 #endif

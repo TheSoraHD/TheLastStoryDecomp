@@ -110,7 +110,6 @@ extern "C" int fn_805A38F0(const char* name, int arg2, int arg3);   // inferred:
 extern "C" int fn_803CE160(int a, int b, int c);
 
 
-
 namespace Event {
 
 // inferred: effect of the event (0x20 bytes, found by id): m1C 2 = efp, otherwise a model effect
@@ -171,7 +170,6 @@ inline AudioEntry_unk* FindAudio_unk(EventManager_unk* manager, int id) {
 
 
 // inferred: text of the dialog balloons (atn, lbl_8087F008); the type is the one of Event/Dialog.cpp
-extern "C" wchar_t* fn_800DC3C8(wchar_t* s, const wchar_t* delim, wchar_t** context); // inferred: wcstok
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 namespace Event {
