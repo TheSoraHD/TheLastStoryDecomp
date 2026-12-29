@@ -8,6 +8,37 @@ mas natural que la que hay, puede dar lo mismo. Las formas raras no se amplian (
 
 Diagnostico: `tools/decomp/mwregs/` (`mwx.py`, orden de reparto de registros; `planif.py`, planificador; `presupuesto.py`, presupuesto de inlining).
 
+## Cómo quitar una forma rara (calidad1, 2026-12-29)
+
+Lo que ha sustituido a formas raras sin cambiar un byte. Muchas se pusieron cuando un tipo, una firma o una cabecera estaban mal: lo primero es siempre compilar la forma natural directa.
+
+- Bloque de asertos vacios para que el original llame con `bl` -> `sobra.py --kinds B`: nada, `__declspec(noinline)`, o la cuenta minima con `atn/ReleaseAssert_unk.h`. Bajaron de 13924 a unos 4300; donde habia 300, a menudo bastaban 0, 1 o 30.
+- Un aserto vacio que solo empuja el presupuesto en una ayudante corta -> `return x + 1; } return x;` en lugar de `x++; } return x;`: cada `return` cuenta (db/CharaIdTable_unk `Align2_unk`).
+- Contador que nadie lee en un bucle `mtctr N` que lee dos campos y avanza 8 -> bucle normal de 2N vueltas, que el compilador desenrolla por 2 (MP/MpRewardTable_unk `fn_80506C10`).
+- Lectura `volatile` para que un valor se relea tras una comparacion -> la comparacion en una inline por `const int&` (game/Em312DarkServant `vf40`); el global por una inline y el campo por un metodo (AI/AiCommon_unk `fn_8001A464`); o `size()`/`operator[]` en toda la funcion a la vez (MP/MpRewardTable_unk `fn_805075C4`).
+- `this` o un puntero adelantado a mano en dos bucles anidados -> el cuerpo del bucle interior, un metodo con su local dentro (gmk/PassBoard `vf0C`); un indice normal (game/EnemyQuarkStand).
+- Valor en un struct de un campo, o en un `enum`, para que no se propague -> una inline que lo devuelve por valor, con los dos operandos como parametros (game/EnemyQuarkSecond, Event/ActionActorPosition `vf08`); parentesis en la suma (game/CharaStatus `fn_8012B3E8`); el miembro es de verdad un `enum` (`BattleTask::m38CCC`); `clear()` (game/CosEditPalette_unk).
+- Constante suelta (`float unused = t * 0.8f;`) -> casi siempre es el resultado sin usar de la llamada de al lado: mirar la funcion gemela de otra unidad (game/Em203GreaterDaemon `fn_8028AA38`, como game/Em310Gargoyle).
+- `goto` -> una funcion con `return`, un `switch` o un `if` anidado (Event/DebugInfo_unk, chr/ControlUseSkill).
+- Especializacion de un miembro de `std::string` o `std::vector` -> a veces es la plantilla general la que esta mal en un detalle: la longitud de `memcmp` en un local quito la de atn/MaterialParser_unk en `std/string.h`, sin cambiar ningun otro objeto.
+- `clear()` escrito con `size - size` -> `const unsigned int& size = v.mSize; unsigned int n = size; v.mSize = size - n;` (game/NewCampPartsHint).
+- Accesor propio con un nivel de inline -> `const T& x = expr;` o `T x = expr;` en la sentencia anterior, o `atn::VecAssign_unk`.
+- `PSVECMag(&v)`, `PSVECNormalize(&v, &v)`, `(flags & F) == F` -> `v.Length_unk()`, `v.Normalize_unk()`, `IsState_unk(F)`/`IsFlag_unk(F)`: iguales en nueve de cada diez sitios.
+- Ayudante copiada en muchos `.cpp` -> una `static inline` en cabecera. Si no sale por un registro, el original relee el miembro: parametro `T* const&`. Si no sale por el orden de las copias debiles: `s.assign(p)` en lugar de `s = p`, o incluir la cabecera en el sitio de la definicion. Una cabecera que mete un `std::vector<struct>` de mas cambia ese orden.
+- Struct propio con los campos de uno de cabecera, o tres `float` seguidos -> el tipo de la cabecera: casi siempre el mismo objeto.
+
+**Probado a fondo y no sale** (no repetir sin una idea nueva):
+
+- MP/MpRewardTable_unk `fn_80506D94`: el `push_back` normal; unas 700 formas mas, variando a la vez `reserve` (quedan 10 lineas de estructura).
+- atn/SmallAllocator_8 `fn_80082CAC` (288 formas, 18 instrucciones), atn/TextureComposite `fn_800D6BE0`, atn/MaterialParser_unk `StageOf_unk` (la mejor, 7 palabras), atn/GraphicsDevice `SetTexture_unk`, atn/Loader `FindHash_unk` (4 palabras), atn/D2A_Manager `D2A_TableUV_unk`, atn/ModelDraw_unk `fn_8009BB9C`.
+- Event/Manager `fn_8048F1DC`, Event/Sequence `__entry_index_unk`, chr/ControlAttackBase `ShotWord_unk` y `AttackRank_unk`, gmk/ArenaFloor `vf0C` (unas 600 formas).
+- game/Em204BigMulue `BigMulueFire_unk` (120), game/Em002_01BlackSkelton `vf0C`, game/Em316LastLaser `LaserCount_unk` y `LaserPos_unk`, game/Em302Kraken y KrakenMp (el doble `m1698 = 0`), game/ShopUpGrade `fn_8058DB10`.
+- Las especializaciones y los `noinline` que quedan: probados todos otra vez sin ellos con las cabeceras de hoy.
+- «Fin del movimiento» (`float frame = ...m08; if (frame >= mMotion.fn_80097D7C(0))`, unos 360 sitios): en una inline el `bool` se materializa. El original lo tenia escrito, o en un macro.
+- Los asertos que quedan: lo que falta para pasar el presupuesto sin ellos es S > 2000 (`presupuesto.py`): 25 en game/QuadrupedTask `fn_805675FC`, 54 en game/Em316LastLaser `fn_8031E8BC`, 58 en game/Em316LaserSphere `DodgeSide_unk`, 137 en game/LastCocoonEgg `vf0C`.
+
+## Por síntoma
+
 | Seccion | Formas |
 |---|---|
 | Metodo y diagnostico | 27 |
