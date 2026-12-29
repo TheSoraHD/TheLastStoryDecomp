@@ -158,6 +158,7 @@ atn/DrawHelper.cpp:
 	.text       start:0x8005DD60 end:0x80068DB0
 	.rodata     start:0x80731140 end:0x80731390
 	.data       start:0x807777C0 end:0x80777B08
+	.sdata      start:0x8087D728 end:0x8087D730
 	.sbss       start:0x8087EEB0 end:0x8087EEB8
 	.sdata2     start:0x808809A0 end:0x808809E8
 

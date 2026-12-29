@@ -1,5 +1,6 @@
 #include "atn/GraphicsDevice.h"
 #include "atn/Texture_unk.h"
+#include "atn/DrawBuffer_unk.h"
 #include "atn/DrawHelper.h"
 #include "atn/DrawCommand_unk.h"
 #include "atn/Font_unk.h"
@@ -20,8 +21,6 @@
 
 #include "atn/MemoryMode_unk.h"
 
-extern "C" int lbl_8087D72C;
-extern "C" int lbl_8087D728;
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
@@ -145,7 +144,7 @@ void DrawHelper::fn_8005DED8(int bufSize, const std::basic_string<char, std::cha
     {
         MemoryMode_unk mode(0, 0x20);
         m04.mSize = bufSize;
-        m04.mData = new ((MemoryTag)6, (const char*)&lbl_8087D72C, (const char*)&lbl_8087D728, 0) unsigned char[bufSize];
+        m04.mData = NewDrawBuffer_unk(bufSize);
     }
     fn_8006C7FC();
     lbl_8087EEC8->fn_8006CABC(fontName);
