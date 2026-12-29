@@ -428,8 +428,6 @@ void Em310Gargoyle::vf14() {
     }
 }
 
-// NONMATCHING: 99.95% - only .sdata2 offsets: the pool here keeps the constants of the weak copies (ToU32 255,
-// fn_8028AC70 -3/3/5, WrapAngle_unk pi/2pi) that the original linker stripped with them
 void Em310Gargoyle::vf3C(HitMsg_unk* msg, int arg) {
     switch (m15E0) {
     case 1:
@@ -462,8 +460,6 @@ void Em310Gargoyle::vf3C(HitMsg_unk* msg, int arg) {
     }
 }
 
-// NONMATCHING: 99.85% - only .sdata2 offsets: the pool here keeps the constants of the weak copies (ToU32 255,
-// fn_8028AC70 -3/3/5, WrapAngle_unk pi/2pi) that the original linker stripped with them
 void Em310Gargoyle::vf40(HitMsg_unk* msg) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         if (m14F1 == 0) {

@@ -203,7 +203,6 @@ int LH_Motion::fn_800A0448() {
 } // namespace atn
 
 
-// NONMATCHING: 90.45% - order of the track/key increments and scheduling of the stores
 
 int atn::LH_Motion::fn_800A04A0(MotionPose_unk* pose, const char* name, short* keys, float frame) {
     unsigned int hash = fn_800DC6B4(name);

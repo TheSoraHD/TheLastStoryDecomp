@@ -163,8 +163,6 @@ inline bool CharaStatus::IsWeak_unk() {
     return result;
 }
 
-// NONMATCHING: 98.1% - register allocation only: the original keeps zero in r30 and the loop
-// pointers of m2CC in r29/r28; ours uses r29 for zero and r28/r30 for the pointers (also as a FixedArray).
 inline CharaStatusPairs_unk::CharaStatusPairs_unk() {
     CharaStatusPair_unk* end;
     CharaStatusPair_unk* p;

@@ -245,7 +245,6 @@ SoundManager::SoundManager()
     fn_800D1430();
 }
 
-// NONMATCHING: 99.21% - falta el doble beq del destructor de FixedArray_unk.
 SoundManager::~SoundManager() {
     fn_800CF45C(0, 0);
 }

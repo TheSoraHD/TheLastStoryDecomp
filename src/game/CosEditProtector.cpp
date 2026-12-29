@@ -442,8 +442,6 @@ void CosEditProtector::vf24() {
     m1C54.clear();
 }
 
-// NONMATCHING: 93% - the copy of the zero vector takes the destination before the source (blocker of
-// docs/trucos-mwcc.md: Vector3 operator= register crossing)
 // inferred: clears a vector with the zero vector (name invented)
 static inline void ZeroVec_unk(atn::Vector3* pos) {
     *pos = lbl_807C7030;

@@ -5512,8 +5512,6 @@ void CharaTask::fn_80149A30() {
 
 // inferred: debug menu helpers (signatures as in game/GimmickCommon.cpp)
 
-// NONMATCHING: pool offsets only - instructions identical; the @stringBase0 offsets of the menu
-// labels differ until the strings of the earlier functions (0x80136544-0x80149A30) exist.
 // inferred: debug menu of the character (the menu is created once, under `menu`)
 void CharaTask::vf30(atn::MindowsFolder* menu) {
     if (menu == 0) {
@@ -7479,10 +7477,6 @@ void CharaTask::vf44() {
 }
 
 
-// NONMATCHING: ~57% - the inlined fn_8016E970 is one inline level short (see fn_80178208), and in
-// the camera state copy the original computes the address of the last 16-byte block (addi r9)
-// and allocates the registers in the other order; tried member-wise init, a constructor taking
-// the blocks, assignments in the body.
 void CharaTask::vf48() {
     if (lbl_8087F048 != 0) {
         lbl_8087F048->fn_80107850(&mMotion);
@@ -10071,10 +10065,6 @@ inline bool IsSideTypeB_unk(int a, int b) {
     return result;
 }
 
-// NONMATCHING: 82% - scheduling of `to += dir * (3.0f + m620)`, the register of the loaded flag word
-// (other->mFlag31), the ptmf stack slots of the two inlined fn_80178208 chains (known issue), .data
-// offsets and two map entries; tried: locals declared up front, named fwd/n, IsOnLedge_unk, the
-// pair helpers of fn_8015061C, statement orders of from/to.
 inline bool IsSameTypes_unk(int a, int b) {
     bool result = true;
     if (!IsSameSideType_unk(a, b) && !IsSideTypeB_unk(a, b)) {

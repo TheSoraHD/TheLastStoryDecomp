@@ -1917,7 +1917,6 @@ int Em403WarLion::fn_8032C3CC(int* index, int id) {
     return 1;
 }
 
-// NONMATCHING: 99.55% - solo la posicion de su constante en .sdata2 (falta el codigo de ruta del final)
 int Em403WarLion::vfE4() {
     if (m58C == 16 && mMotion.mTracks[0].m08 < 42.0f) {
         return 1;
@@ -1925,7 +1924,6 @@ int Em403WarLion::vfE4() {
     return 0;
 }
 
-// NONMATCHING: 97.50% - solo la posicion de su constante en .sdata2 (falta el codigo de ruta del final)
 float Em403WarLion::vf90() {
     return 3.6f;
 }

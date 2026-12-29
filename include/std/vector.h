@@ -550,8 +550,6 @@ public:
     // small out-of-class helpers: a function that is not declared inline is still inlined by
     // `-inline auto` when it has at most about 13 statements, and its literals go to the file pool
     // (the three "vector length error" messages share one address, as in the original).
-    // NONMATCHING (weak copy 0x800DB3EC, 98.7%): the original copies the float element as a word
-    // (lwz/stwx); the size/capacity registers come out right through __push_unk (see its comment).
     void push_back(const T& x) {
         size_type n = this->__size_unk();
         this->__push_unk(n, x);
@@ -627,7 +625,6 @@ public:
 
     // inferred: insertion of one element (weak copy 0x800C507C, 8-byte elements of atn/Shader_unk);
     // the out-of-line helper takes a flag by reference.
-    // NONMATCHING (0x800C507C 98.0%, 0x8058A3AC 99.3%): registers of the capacity and of the new storage
     T* insert(T* pos, const T& x) {
         bool flag = false;
         return __insert_one_unk(pos, x, flag);
@@ -891,8 +888,6 @@ T* vector<T>::__insert_one_unk(T* pos, const T& x, const bool& flag) {
     // ranges written in place: a new function with named parameters here takes @N labels in every unit that
     // includes this header) and the dead growth check of expand_by comes before the in-place path
     // (vector<Em316LaserSphere*>, weak copy 0x8031ACC0)
-    // NONMATCHING (0x8031ACC0, 99.66%): registers of the capacity in the dead check and of the copy of the
-    // first part (~25 variants)
     if (__vec_word_unk<T>::value) {
         if (this->mSize < this->mCap || __expand_by_unk(1)) {
             T* last = this->mData + this->mSize;

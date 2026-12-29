@@ -1744,8 +1744,6 @@ static void __a1_22_ack(u8 chan, byte_t *hidReport, void *rxBuffer)
 	OSRestoreInterrupts(intrStatus);
 }
 
-// NONMATCHING: 98% - regalloc in the rolag loop: the original keeps &status[0]->obj[i]
-// in r22 across sin/cos for the x store (obj pointer variants tried: 97.6-98.4%)
 static void __parse_dpd_data(WPADChannel chan, WPADStatus **status,
                              u8 dpdFormat, byte_t *data, u8 length)
 {

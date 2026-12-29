@@ -631,8 +631,6 @@ static inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 
 // inferred: text of `count` items `code` (game/GameUI, gmk/DropItem, game/BattleResult); 0 without a name
-// NONMATCHING: 93.9% - registers of the parameters (the original keeps text/count/rare in r28-r30 and
-// the entry in r31)
 extern "C" int fn_80444CF8(wchar_t* text, int code, int count, int rare) {
     ItemParamEntry_unk* item = fn_80211480(code);
     if (item == 0 || text == 0 || lbl_8087F1E4 == 0 || item->mName == 0) {

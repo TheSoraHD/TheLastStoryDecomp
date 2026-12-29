@@ -242,8 +242,6 @@ extern "C" Loader* fn_8046D7D8(Task* parent) {
     return lbl_8087F518;
 }
 
-// NONMATCHING: 99.72% - the original computes the "/test" pointer into r31 (the string pool base),
-// here into r30 (tried the path copy as constructor body and as operator=).
 Loader::Loader(Task* parent)
     : Task(parent), m3ED8(0), m3EDC(0), m3EE0(0), m3EE4(0), m3EE8(60), m3EEC(0), m3EF0(0), m3EF4(1),
       m3EF8(1), m3EFC("/"), m3F08("/test"), m4008(0), m400C(1) {

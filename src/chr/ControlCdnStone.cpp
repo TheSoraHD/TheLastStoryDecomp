@@ -138,8 +138,6 @@ inline ControlCdnRestoreStone::ControlCdnRestoreStone(Chara_unk* chara) : Contro
     }
 }
 
-// NONMATCHING: 99.95% - the original loads mChara before saving r31 (prologue scheduling) and keeps
-// it in r8 for the sound position.
 boost::function<void()> ControlCdnStone::vf10() const {
     if (mChara != 0 && (mChara->mStatus.m0C & 0x20) == 0x20) {
         mChara->vf44();

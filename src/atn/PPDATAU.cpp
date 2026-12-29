@@ -43,9 +43,6 @@ namespace atn {
 
 namespace net {
 
-// NONMATCHING: 97.7% - register allocation only: the original keeps `id` in r28 and the PPDATA
-// vtable in r31 (four saved registers); here `id` takes r31 and the vtable r29. Tried: a local end,
-// the id stored by the PPUser_unk constructor, unsigned int count.
 int PacketPack::fn_8050D7EC(unsigned int id) {
     std::list<PPUser_unk>::iterator end = mUsers.end();
     for (std::list<PPUser_unk>::iterator it = mUsers.begin(); it != end; ++it) {

@@ -88,7 +88,6 @@ static inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
 
-// NONMATCHING: 99.85% - register swap of the second std::string temporary (known, as in Em203GreaterDaemon)
 Em203GreaterDaemonRed::Em203GreaterDaemonRed(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(0), m14BC(0), m14C0(0), m14C4(2), m14C8(0),
       m14CC(0), m14D0(0), m151C(0), m1520(0), m1524(0), m152C(0.0f), m153C(0), m1540(0), m1558(0.0f, 0.0f, 0.0f),
@@ -1804,7 +1803,6 @@ static inline GameScene* TableOf_unk(GameTask* task) {
 }
 
 // inferred: the route point nearest to the daemon among the high hover points (m153C)
-// NONMATCHING: 99.42% - loop counter registers swapped (r29/r30)
 int Em203GreaterDaemonRed::fn_8029C564(int arg) {
     ASSERT_UNK(this != 0);
     ASSERT_UNK(this != 0);

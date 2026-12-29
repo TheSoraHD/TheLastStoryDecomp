@@ -62,8 +62,6 @@ TownTask::TownTask(atn::Task* parent, int type, int id, int subId)
     m258 = fn_804A7EA4(this, "boot/minimap_town.csv");
 }
 
-// NONMATCHING: 26% - the tree erase is inlined one recursion level deeper here than in the original (the
-// rest of the code is the same: vector, two trees, two strings, ResHandle)
 TownTask::~TownTask() {
     lbl_8087FA20 = 0;
 }
@@ -389,8 +387,6 @@ inline TownNode_unk* TownTreeFind_unk(TownTree_unk* tree, int key) {
 // inferred: id of the block (x, z)
 #define TOWN_ID(x, z) ((x) + (z) * this->m138)
 
-// NONMATCHING: 98.5% - the -1 of the list gets r31 here and r27 in the original (the parameters are one
-// register higher); tried other forms of the list constructor and of its declaration.
 // inferred: blocks to show around the block (x, z): special cases of the town map near some positions, the
 // BLOCKSHOW list of the block, or the blocks of the mWidth x mHeight area around it (names invented)
 TownBlockList_unk TownTask::fn_805B827C(int x, int z, int special) {

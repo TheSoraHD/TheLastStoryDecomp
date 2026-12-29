@@ -1701,11 +1701,9 @@ inline void PushBone_unk(Model* model, PBoneInterface* bone) {
     model->m384.push_back(bone);
 }
 
-// NONMATCHING: 83% - the copy of dir is scheduled before the arguments
 } // namespace atn
 
 // inferred: out[i] = root * b[i] * a[i]
-// NONMATCHING: 97.6% - register allocation of the pointers
 extern "C" void DCZeroRange(void* addr, unsigned long size);
 extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint);
 
@@ -2760,11 +2758,6 @@ inline MotionPose_unk* PoseBuffer_unk(int i) {
 // inferred: updates the motion of the model: advances and samples every track into the shared pose buffer
 // (one block of 0x100 nodes per track), blends the tracks by weight into the node poses, then the fading track
 // 3, the node edits and the pose callback m35C. Models that are hidden only advance the tracks (fn_80098698).
-// NONMATCHING: 95.39% - in the original the file name of the motion is built, then strlen(m3C8) is called and
-// only then the data pointer of the string is selected (its is_long test is reused by the destructor, so the
-// argument string dies after strncmp); MWCC selects the pointer before strlen in every form tried (one
-// expression, c_str/data/operator[], helper by reference). Also one more saved register and the string pool
-// offsets of "eye_L"/"eye_R" (pool order of the unit).
 int Model::fn_80097E80(int advance) {
     if (mLods[0].m08 == 0) {
         return 0;

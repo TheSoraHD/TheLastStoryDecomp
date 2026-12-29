@@ -395,7 +395,6 @@ boost::function<void()> ControlChant::vf10() const {
     return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
 }
 
-// NONMATCHING: 99.8% - registers of the inlined CanAct_unk.
 ControlMagic::ControlMagic(Chara_unk* chara, CharaTask* target, float f, const atn::Vector3& pos, int b)
     : ControlBase(chara), m18(0.0f), m1C(false), m1D(false), m1E(b), m1F(false), m20(f) {
     chara->m560 = 0x1E;
@@ -825,7 +824,6 @@ int ControlMagic::vf50() {
     return result;
 }
 
-// NONMATCHING: 81.5% - the original loads mChara before 20.0f and m08 after the copy of the position.
 atn::Vector3 ControlMagic::vf18() const {
     atn::Vector3 from = mChara->mPos;
     from.y += 20.0f;

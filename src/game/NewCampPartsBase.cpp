@@ -395,7 +395,6 @@ void NewCampPartsBase::vf60(NewCampPartsEntry_unk* entry, NewCampPartsMotion_unk
     }
 }
 
-// NONMATCHING: 99.5% - only the string pool (see fn_8050FB38)
 void NewCampPartsBase::vf14() {
     if (m4C > 0) {
         for (int i = 0; i < m4C; i++) {
@@ -529,7 +528,6 @@ void NewCampPartsBase::fn_805112A8(NewCampPartsEntry_unk* entry, atn::D3AnimeIns
     fn_80512028(entry, anime, pos, scale, node);
 }
 
-// NONMATCHING: 99.4% - only the string pool (see fn_8050FB38)
 void NewCampPartsBase::vf40(atn::MindowsFolder* menu) {
     atn::MindowsFolder* group = menu->fn_8008937C(m98.c_str());
     group->fn_80087E9C("OffsetPos", &mA4, -1000000.0f, 1000000.0f, 1.0f, 0, 0);

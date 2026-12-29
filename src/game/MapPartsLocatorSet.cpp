@@ -38,7 +38,6 @@ MapPartsLocatorSet* MapPartsLocatorSet::SetTask(atn::Task* parent, int type, atn
     return 0;
 }
 
-// NONMATCHING: 99.91% - r27/r28 (length and string) swapped in the second merged-model block
 MapPartsLocatorSet::MapPartsLocatorSet(atn::Task* parent, int type, atn::CsvTab* csv)
     : MapPartsBase(parent, type), mHideY(0.0f), mTexName(""), mFlags(9), mModel(9), mLoaded(0), mLinked(0),
       mHide(0), mDraw(1), mHasModel(0), mHasMerged(0) {
@@ -285,7 +284,6 @@ void MapPartsLocatorSet::fn_8049B7CC(MapPartsArea* areas) {
     }
 }
 
-// NONMATCHING: 99.45% - registers of the name pointer and its length (r29/r30)
 void MapPartsLocatorSet::vf2C(unsigned int hash, int draw) {
     std::string name = fn_8006B174(std::string(mName.c_str()));
     if (hash == fn_800DC6B4(name.c_str()) || hash == fn_800DC6B4("<all>")) {

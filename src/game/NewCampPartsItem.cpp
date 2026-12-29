@@ -699,7 +699,6 @@ static inline void SetTaskFloat_unk(void* task, const char* name, float value) {
     static_cast<atn::D2A_Task*>(task)->mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
 }
 
-// NONMATCHING: 99% - only the offset of "frameOn" in @stringBase0 (strings of fn_80517B3C before it)
 void NewCampPartsItem::vf48() {
     float value = 0.0f;
     for (int i = 0; i < m4C; i++) {

@@ -69,8 +69,6 @@ static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-// NONMATCHING: 99.8% - registers of the second std::string constructor (literal/this swapped, r26/r27)
-// and of the strlen of the parameters
 Em201ZanGurg::Em201ZanGurg(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m16CC(0), m16D0(0),
       m16D4(1500), m16D8(1502), m1708(0) {

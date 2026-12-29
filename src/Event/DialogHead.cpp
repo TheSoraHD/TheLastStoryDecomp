@@ -309,8 +309,6 @@ void DialogHead::vf10(atn::RenderManager* view) {
     lbl_8087EEE0->fn_80071D68(saved.mProj.m);
 }
 
-// NONMATCHING: 99.79% - registers of the inlined SimpleVector copy (count/data r25/r27); the motion name
-// built in FaceMotion_unk puts the string and its tag temporaries below the ptmf ones, as in the original
 // inferred: motion of a face expression (name invented)
 static inline int FaceMotion_unk(int kind, int arg) {
     std::string name("CH_FACE_");

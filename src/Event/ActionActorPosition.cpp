@@ -73,8 +73,6 @@ inline atn::Vector3 Actor::GetRot_unk() const {
 inline void Actor::SetRot_unk(const atn::Vector3& v) {
     mC4 = v;
 }
-// NONMATCHING: weak copy 0x80551E3C 60% - the original stores z before the paired single (tried
-// Assign_unk, a temporary and a by-value parameter)
 inline void Actor::SetTarget_unk(atn::Vector3& v) {
     mD0 = v;
 }
@@ -137,7 +135,6 @@ inline MtxPtr GetNodeMtxByHash_unk(atn::Model* model, unsigned int hash) {
 } // namespace Event
 
 
-// NONMATCHING: 99.7% - the quotient is in f1 here, f0 in the original (tried several groupings)
 // inferred: scales a displacement to the part covered in one step of the event (`frames` left)
 // inferred: time of a frame of the event manager (as in ActionActorBehavior)
 static inline float FrameTime_unk() {

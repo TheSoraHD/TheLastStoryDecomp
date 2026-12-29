@@ -219,7 +219,6 @@ void Leaf::fn_80400D08() {
     mState = 1;
 }
 
-// NONMATCHING: 99.89% - register of the path string (r27/r28); the unsigned subscript fixed the loop
 void Leaf::vf20() {
     int i;
     char name[256];

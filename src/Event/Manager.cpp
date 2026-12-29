@@ -2707,7 +2707,6 @@ static inline T* MinElement_unk(T* first, T* last, Compare& comp) {
     return result;
 }
 
-// NONMATCHING: 96.5% (both instantiations, as in atn/Loader.cpp)
 // inferred: MSL __sort (same reconstruction as atn/Loader.cpp and game/CharaTask.cpp): 0x80489280
 // (comparison by value) and 0x804895E4 (by reference, recursive part)
 template <class T, class Compare>

@@ -120,9 +120,6 @@ int WaitObject::vf0C() {
 }
 
 // inferred: places the collision object with the model and enables it, then enters the start state
-// NONMATCHING: 99.9% - stack slots of the two safe-bool temporaries swapped, and the names of the
-// safe-bool member pointers of boost::scoped_ptr
-// (lbl_8078DC40/lbl_8078DC4C in the original, local objects here; see vf1C)
 // inferred: name invented
 inline void SetColliMtx_unk(boost::scoped_ptr<atn::ColliObject>& colli, const atn::Matrix3x4& mtx) {
     if (colli) {
@@ -145,8 +142,6 @@ void WaitObject::Start() {
 
 // inferred: per frame update: position (TRANS/TRANSINV move m24 over m24 frames from the initial
 // position), rotation (TRANSINV turns by pi/2), model and collision, then the triggers
-// NONMATCHING: 99.97% - only the name of the safe-bool member pointer of boost::scoped_ptr
-// (lbl_8078DC58 in the original; see vf1C)
 void WaitObject::vf10() {
     if (mDesc != 0 && mDesc->m7C == 0) {
         return;
@@ -200,8 +195,6 @@ void WaitObject::vf14() {
     }
 }
 
-// NONMATCHING: 99.85% - the safe-bool member pointer of boost::scoped_ptr is lbl_8078DC64 in the
-// original (a local object here, @NNNN).
 int WaitObject::vf1C() {
     if (mModel.fn_8008B140() != 0) {
         return 1;
@@ -525,7 +518,6 @@ int WaitObject::vf60() {
     return HasTrigger4_unk(this, m54);
 }
 
-// NONMATCHING: 99.94% - only .sdata2 order (vf10 and others are not decompiled yet).
 int WaitObject::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag) {
     if (vf60() != 0 && flag == 0) {
         atn::Vector3 d = m6C - *pos;

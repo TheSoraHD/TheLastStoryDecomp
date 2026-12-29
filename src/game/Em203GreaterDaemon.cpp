@@ -195,7 +195,6 @@ struct DaemonHoming_unk : public HomingParam_unk {
 };
 extern "C" void PSMTXIdentity(Mtx m);
 
-// NONMATCHING: 99.86% - register swap on the second std::string temporary (known)
 Em203GreaterDaemon::Em203GreaterDaemon(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14E4(0),
       m1500(0), m1510(0.0f), m1514(0.0f), m1518(1695.0f), m1544(0), m1548(0), m154C(0), m1558(0.0f), m15D4(0),

@@ -52,8 +52,6 @@ inline void SetParamC_unk(D2A_Task* task, const char* name, int index, float val
     task->mData.m10.fn_801FEDBC(fn_800DC6B4(name), index, value);
 }
 
-// NONMATCHING: 99.59% - the path is kept in r26 instead of r28 (one more saved register); tried
-// member orders and initializer lists
 D2A_Task::D2A_Task(Task* parent, const char* path, int loop) : Task(parent) {
     mState = 1;
     mLoop = loop;

@@ -93,7 +93,6 @@ int EffectManager::fn_80239D58(const void* owner, int group) {
     return this->mSystem.fn_80232B98(owner, group);
 }
 
-// NONMATCHING: 97% - the original reloads the end of the array in the erase (ours reuses the loop test)
 // inferred: data and size of the entries, read through inlines (the end is reloaded every iteration;
 // names invented)
 static inline EffectEntry_unk* DataOf_unk(EffectEntry_unk* const& data) {

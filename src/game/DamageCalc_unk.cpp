@@ -95,8 +95,6 @@ static inline void CalcDamage_unk(DamageResult_unk* const& result, HitInfo_unk* 
                                   CharaStatus* const& target, const unsigned int& flags, const DamageParam_unk* const& param) {
     ApplyDamage_unk(result, data, attacker, target, flags, param);
 }
-// NONMATCHING: 99.9% - the original sets up the target status (r6) before the attacker status (r5)
-// for fn_80040B44
 int fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* target,
                 unsigned int flags, const DamageParam_unk* param, const atn::Vector3* pos,
                 const atn::Vector3* rot) {

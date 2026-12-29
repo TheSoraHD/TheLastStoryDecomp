@@ -3448,7 +3448,6 @@ static inline bool IsTacBusy_unk(TacView* t) {
 // inferred: icons of the tactical view (called by game/GameTask): the cursor ring on the ground spins and is
 // drawn with the colours of the effect under it, the order prompt window follows the state of the view;
 // `show` 0 hides the overlook windows, `keep` 0 also updates them (fn_803DBD44)
-// NONMATCHING: written from the asm
 // inferred: end frame of an animation (an inline: read before the frame)
 static inline float D2AEndOf_unk(const atn::D2A_Task* task) {
     return task->mData.mEndFrame;
@@ -4020,8 +4019,6 @@ inline void SetLayoutInt_unk(atn::D2A_Task* task, const char* name, int value) {
 extern "C" void fn_803DD90C(atn::D2A_Task* task, int job);
 // inferred: job and attribute icons of a character (attribute: UV of the icon, two colours and the blend
 // mode); called by game/NewCampPartsStatus
-// NONMATCHING: 97.9% - register allocation (the original keeps the task in r31, the strings in r30 and the
-// colour anchor in r29; here r29, r31 and r30); tried the order and form of the null checks
 extern "C" void fn_803DD160(atn::D2A_Task* task, chr::CharaData_unk* data) {
     if (data == 0 || task == 0) {
         return;

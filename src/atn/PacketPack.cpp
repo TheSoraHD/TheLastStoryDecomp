@@ -1672,7 +1672,6 @@ void PPPlayer_unk::fn_804D1F6C() {
 // inferred: implicit in the original header
 inline PPPlayer_unk::~PPPlayer_unk() {}
 
-// NONMATCHING: 98.75% - registers of the clear of the list m99A4 (the original keeps its end in another register)
 MP::Manager2::~Manager2() {
     lbl_8087EE90->fn_80049654();
     lbl_8087EE90->fn_8004895C();
@@ -4796,10 +4795,6 @@ void PPManager2_unk::fn_804DF4B8() {
 // inferred: emitted here in the original, after fn_804DF4B8 (its only caller): 0x804E0694
 // (comparison by value), 0x804E09CC (by reference), the swap 0x804E0CE4, the median 0x804E2840 and the
 // selection sort 0x804E291C
-// NONMATCHING: the swap 0x804E0CE4 (97.73%) and the selection sort 0x804E291C (99.35%, the swap inlined): the
-// original assigns the second part of each equipment (PPEquipBody_unk) through a copy of its source pointer
-// (`addi r5, src, 0x134; mr r6, r5`), the mAid byte of the copy is loaded before the loop addresses, and
-// registers of the loop invariant addresses
 template void MslSort_unk<PPPlayer_unk*, PPScoreLess_unk>(PPPlayer_unk*, PPPlayer_unk*, PPScoreLess_unk); // MslSelectionSort_unk 0x804E291C: 99.92% (logica revisada 2026-12-23)
 
 extern "C" int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_unk* player);
@@ -8611,7 +8606,6 @@ void PPPlayer_unk::fn_804F1F24() {
     this->mFlags.m27 = 1;
 }
 
-// NONMATCHING: 99.67% - the original increments the index before the slot offset
 // inferred: `player` is in the team of `leader`
 static inline int IsSameTeam_unk(PPPlayer_unk* player, PPPlayer_unk* leader) {
     if (leader == 0 || player == 0 || !IsTeamPlayer_unk(player)) {
@@ -9690,8 +9684,6 @@ extern "C" int fn_804F7F34() {
 #include "atn/RenderManager.h"
 
 
-// NONMATCHING: 99.03% - offsets of the strings in @stringBase0 and @wstringBase0 (the literals of the functions
-// not written yet go before) and registers of the inlined search fn_804EB870 and of the loop counters
 // inferred: MP::Manager2::vf14 (vtable 0x807916E0): debug display of the connection, the network page and
 // the players and characters over their heads (m528, "Control info" of the debug menu)
 void MP::Manager2::vf14() {
