@@ -13,8 +13,6 @@
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" double ceil(double x);
-extern "C" void GXSetViewport(float x, float y, float w, float h, float n, float f);
-extern "C" void GXSetColorUpdate(unsigned char enable);
 
 // inferred: registers a debug toggle `name` bound to `flag` (see atn/Layer3D.h)
 

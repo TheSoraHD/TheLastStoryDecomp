@@ -57,19 +57,9 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" atn::NandManager* lbl_8087EF68; // inferred: save manager
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 // GX and OS
-typedef float SysMtx[3][4];
-typedef float SysMtx44[4][4];
 extern "C" unsigned short OSGetFontEncode();
 extern "C" int OSInitFont(OSFontHeader* font);
 extern "C" const char* OSGetFontTexture(const char* string, void** image, int* x, int* y, int* width);
-extern "C" void GXSetProjection(SysMtx44 m, int type);
-extern "C" void GXLoadPosMtxImm(SysMtx m, int id);
-extern "C" void GXSetCurrentMtx(int id);
-extern "C" void GXClearVtxDesc();
-extern "C" void GXSetVtxDesc(int attr, int type);
-extern "C" void GXSetVtxAttrFmt(int fmt, int attr, int cnt, int type, int frac);
-extern "C" void GXLoadTexObj(GXTexObj* obj, int id);
-extern "C" void GXBegin(int type, int fmt, unsigned short n);
 // inferred: write gather pipe of the GX FIFO (as in atn/LensFlare.cpp)
 union SysWGPipe_unk {
     unsigned char u8;
@@ -374,7 +364,7 @@ static inline void DrawString_unk(ErrorManager* m, const char* msg, int y) {
         GXInitTexObj(&obj, image, font->sheetWidth, font->sheetHeight, font->sheetFormat, 0, 0, 0);
         GXInitTexObjLOD(&obj, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
         GXLoadTexObj(&obj, 0);
-        SysMtx mtx;
+        Mtx mtx;
         PSMTXScale(mtx, 1.0f / ((OSFontHeader*)&*m->mFont)->sheetWidth, 1.0f / ((OSFontHeader*)&*m->mFont)->sheetHeight, 1.0f);
         GXLoadTexMtxImm(mtx, 30, 1);
         GXSetNumTexGens(1);
@@ -662,10 +652,10 @@ void ErrorManager::fn_80364BE8() {
     }
     OSInitFont((OSFontHeader*)mFont.get());
     atn::GraphicsDevice_unk* gfx = lbl_8087EEE0;
-    SysMtx44 proj;
+    float proj[4][4];
     C_MTXOrtho(proj, 0.0f, gfx->mHeight, 0.0f, gfx->mWidth, 0.0f, -100.0f);
     GXSetProjection(proj, 1);
-    SysMtx mtx;
+    Mtx mtx;
     PSMTXIdentity(mtx);
     GXLoadPosMtxImm(mtx, 0);
     GXSetCurrentMtx(0);

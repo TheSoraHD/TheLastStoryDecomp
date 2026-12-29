@@ -14,21 +14,6 @@
 // 0x5C bytes) are queued by the effect system while it updates, bucket-sorted by view depth and
 // drawn afterwards, with a near fade ("Effect" debug menu: FadeNear, FadeNearWidth). Names invented.
 
-extern "C" {
-void GXBegin(int type, int fmt, unsigned short count);
-void GXSetChanMatColor(int chan, GXColor color);
-void GXSetChanAmbColor(int chan, GXColor color);
-void GXClearVtxDesc();
-void GXSetVtxDesc(int attr, int type);
-void GXSetVtxAttrFmt(int fmt, int attr, int cnt, int type, unsigned char frac);
-void GXLoadPosMtxImm(const float mtx[][4], unsigned int id);
-void GXLoadNrmMtxImm(const float mtx[][4], unsigned int id);
-void GXSetCurrentMtx(unsigned int id);
-void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
-void GXSetTevAlphaOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
-void GXSetTevKAlphaSel(int stage, int sel);
-void GXLoadLightObjImm(const GXLightObj* obj, int light);
-}
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
 
@@ -531,12 +516,6 @@ inline GXColor ToGXColor_unk(const float* color) {
     return c;
 }
 
-extern "C" {
-void GXSetIndTexMtx(int id, const float mtx[2][3], signed char scaleExp);
-void GXSetTevIndWarp(int stage, int indStage, unsigned char signedOffset, unsigned char replaceMode, int matrixSel);
-void GXSetIndTexOrder(int indStage, int texCoord, int texMap);
-void GXSetIndTexCoordScale(int indStage, int scaleS, int scaleT);
-}
 
 // codegen: the flags of a queued strip by an accessor (its register follows the device in the original); name invented
 static inline unsigned int FlagsOf_unk(const EffectStrip_unk* item) {

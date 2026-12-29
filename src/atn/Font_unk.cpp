@@ -287,7 +287,6 @@ namespace atn {
 struct GraphicsDevice_unk;
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
-extern "C" void GXBegin(int type, int fmt, unsigned short n);
 extern "C" double floor(double x);
 
 // inferred: writes a vertex to the FIFO (names invented)

@@ -19,22 +19,10 @@
 
 extern "C" {
 
-void GXSetProjection(const float projection[4][4], int type);
-void GXSetScissor(unsigned int left, unsigned int top, unsigned int width, unsigned int height);
-void GXSetViewport(float left, float top, float width, float height, float nearZ, float farZ);
 void GXSetCopyFilter(unsigned char antialias, const unsigned char samples[12][2], unsigned char vertical,
                      const unsigned char filter[7]);
-void GXLoadTexObj(const void* obj, unsigned int map);
-int GXGetTexObjFmt(const GXTexObj* obj);
-void GXSetTexCopySrc(unsigned short left, unsigned short top, unsigned short width, unsigned short height);
-void GXSetTexCopyDst(unsigned short width, unsigned short height, int format, unsigned char mipmap);
-void GXCopyTex(void* destination, unsigned char clear);
-void GXPixModeSync();
-void GXSetCopyClear(GXColor color, unsigned int z);
 void GXInvalidateVtxCache();
-void GXInvalidateTexAll();
 void VISetGamma(int gamma);
-void GXFlush();
 void GXGetCPUFifo(GXFifoObj* fifo);
 void GXGetFifoPtrs(GXFifoObj* fifo, void** readPtr, void** writePtr);
 void GXEnableBreakPt(void* breakPt);
@@ -42,36 +30,17 @@ void GXSetDrawSync(unsigned short token);
 void GXResetOverflowCount();
 void GXDisableBreakPt();
 unsigned short GXReadDrawSync();
-void GXSetColorUpdate(unsigned char enable);
-void GXSetAlphaUpdate(unsigned char enable);
-void GXClearVtxDesc();
-void GXSetLineWidth(unsigned char width, int texOffsets);
-void GXSetPointSize(unsigned char size, int texOffsets);
-void GXEnableTexOffsets(int coord, unsigned char line, unsigned char point);
 void GXSetTexCoordScaleManually(int coord, unsigned char enable, unsigned short s, unsigned short t);
 void GXSetTexCoordCylWrap(int coord, unsigned char s, unsigned char t);
-void GXLoadPosMtxImm(const float mtx[3][4], unsigned int id);
-void GXLoadNrmMtxImm(const float mtx[3][4], unsigned int id);
-void GXSetCurrentMtx(unsigned int id);
 void GXSetCoPlanar(unsigned char enable);
 void GXSetCullMode(int mode);
 void GXSetClipMode(int mode);
 void GXSetScissorBoxOffset(int x, int y);
-void GXSetChanAmbColor(int chan, GXColor color);
-void GXSetChanMatColor(int chan, GXColor color);
 void* GXSetTexRegionCallback(void* callback);
 void GXSetVtxDescv(const GXVtxDescList* list);
-void GXInitLightColor(GXLightObj* obj, GXColor color);
-void GXInitLightPos(GXLightObj* obj, float x, float y, float z);
-void GXInitLightAttn(GXLightObj* obj, float a0, float a1, float a2, float k0, float k1, float k2);
-void GXInitLightDistAttn(GXLightObj* obj, float refDist, float refBright, int func);
 void GXInitSpecularDir(GXLightObj* obj, float nx, float ny, float nz);
-void GXLoadLightObjImm(GXLightObj* obj, int light);
 void GXSetVtxAttrFmtv(int fmt, const GXVtxAttrFmtList* list);
-void GXSetAlphaCompare(int comp0, unsigned char ref0, int op, int comp1, unsigned char ref1);
 void GXSetZTexture(int op, int fmt, unsigned int bias);
-void GXSetTevKAlphaSel(int stage, int sel);
-void GXSetIndTexCoordScale(int stage, int scaleS, int scaleT);
 void GXSetFog(int type, float startZ, float endZ, float nearZ, float farZ, GXColor color);
 void GXSetFogRangeAdj(unsigned char enable, unsigned short center, void* table);
 void GXSetZCompLoc(unsigned char beforeTex);
@@ -86,10 +55,7 @@ float GXGetYScaleFactor(unsigned short efbHeight, unsigned short xfbHeight);
 unsigned int GXSetDispCopyYScale(float yscale);
 void GXSetDispCopySrc(unsigned short left, unsigned short top, unsigned short width, unsigned short height);
 void GXSetDispCopyDst(unsigned short width, unsigned short height);
-void GXSetDispCopyGamma(int gamma);
-void GXSetPixelFmt(int pixFmt, int zFmt);
 void GXCopyDisp(void* dest, unsigned char clear);
-void* GXSetBreakPtCallback(void (*callback)());
 unsigned char SCGetProgressiveMode();
 unsigned char SCGetEuRgb60Mode();
 unsigned char SCGetAspectRatio();
@@ -752,15 +718,6 @@ extern "C" void fn_80072E08(unsigned int retraceCount) {
     }
 }
 
-extern "C" {
-void GXSetIndTexOrder(int stage, int coord, int map);
-void GXSetIndTexCoordScale(int stage, int scaleS, int scaleT);
-void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
-void GXSetTevAlphaOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
-void GXSetTevKAlphaSel(int stage, int sel);
-void GXSetTevIndirect(int stage, int indStage, int format, int bias, int mtx, int wrapS, int wrapT,
-                      unsigned char addPrev, unsigned char utcLod, int alphaSel);
-}
 
 // inferred: GX resources used by the material set up by fn_80074EC8 (fn_80072F64); the effects added
 // after the material (fn_80073194 ...) take their stages and texture coordinates from here
@@ -942,7 +899,7 @@ static inline atn::Matrix3x4 MtxMul_unk(const atn::Matrix3x4& a, const atn::Matr
 }
 
 // inferred: GXLoadTexObj unless the object is already loaded in the map (same as fn_800763FC)
-inline void BindTexObj_unk(GraphicsDevice_unk* device, const void* obj, int map) {
+inline void BindTexObj_unk(GraphicsDevice_unk* device, const GXTexObj* obj, int map) {
     if (device->mTexObjs[map] == obj) {
         return;
     }
@@ -957,7 +914,7 @@ static inline const int& Coords4_unk(const TevStats_unk* stats) { return stats->
 static inline const int& ShadowDebug_unk(const atn::RenderConfig* rc) { return rc->m12C; }
 // codegen: the loads of the shadow textures go through a second inline level with reference parameters (the
 // device + map address is added in the order of the original); names invented
-inline void LoadTexObj_unk(GraphicsDevice_unk* const& device, const void* obj, int map) {
+inline void LoadTexObj_unk(GraphicsDevice_unk* const& device, const GXTexObj* obj, int map) {
     BindTexObj_unk(device, obj, map);
 }
 
@@ -970,7 +927,7 @@ struct DeviceRef_unk {
 inline void SetTexture_unk(int map, atn::Texture_unk* tex) {
     DeviceRef_unk ref;
     ref.mDevice = lbl_8087EEE0;
-    const void* obj = 0;
+    const GXTexObj* obj = 0;
     if (tex != 0) {
         obj = &tex->mObj;
     }
@@ -1754,7 +1711,7 @@ void GraphicsDevice_unk::fn_800763FC(const void* texObj, unsigned int map) {
     if (this->mTexObjs[map] != texObj) {
         this->mTexObjs[map] = texObj;
         if (texObj != 0) {
-            GXLoadTexObj(texObj, map);
+            GXLoadTexObj((const GXTexObj*)texObj, map);
         }
     }
 }

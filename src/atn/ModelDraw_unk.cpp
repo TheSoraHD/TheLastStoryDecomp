@@ -32,15 +32,7 @@ extern "C" double cos(double x);
 extern "C" double sin(double x);
 
 extern "C" {
-void GXLoadPosMtxImm(const float mtx[][4], unsigned int id);
-void GXLoadNrmMtxImm(const float mtx[][4], unsigned int id);
-void GXSetCurrentMtx(unsigned int id);
-void GXSetChanMatColor(int chan, GXColor color);
-void GXSetChanAmbColor(int chan, GXColor color);
 void GXSetTevColor(int id, GXColor color);
-void GXSetIndTexMtx(int id, const float offset[2][3], signed char scaleExp);
-void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
-void GXSetTevAlphaOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
 void GXSetArray(int attr, const void* base, unsigned char stride);
 void GXCallDisplayList(const void* list, unsigned int size);
 }

@@ -8,10 +8,6 @@
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" unsigned char lbl_8087EFB0; // inferred: z pre-pass active
 
-extern "C" void GXSetColorUpdate(unsigned char enable);
-extern "C" void GXSetTexCopySrc(unsigned short left, unsigned short top, unsigned short wd, unsigned short ht);
-extern "C" void GXSetTexCopyDst(unsigned short wd, unsigned short ht, int fmt, unsigned char mipmap);
-extern "C" void GXCopyTex(void* dest, unsigned char clear);
 
 namespace atn {
 

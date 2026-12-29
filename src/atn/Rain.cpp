@@ -13,27 +13,6 @@
 extern "C" int rand();
 
 // inferred: GX functions not in atn/GXDecl.h (enums as int)
-extern "C" {
-void GXClearVtxDesc();
-void GXSetVtxAttrFmt(int fmt, int attr, int cnt, int type, unsigned char frac);
-void GXSetVtxDesc(int attr, int type);
-void GXSetChanMatColor(int chan, GXColor color);
-void GXSetChanAmbColor(int chan, GXColor color);
-void GXSetCurrentMtx(unsigned int id);
-void GXLoadPosMtxImm(const Mtx m, unsigned int id);
-void GXLoadNrmMtxImm(const Mtx m, unsigned int id);
-void GXSetTevKColor(int id, GXColor color);
-void GXSetTevKColorSel(int stage, int sel);
-void GXSetTevKAlphaSel(int stage, int sel);
-void GXSetTevColorIn(int stage, int a, int b, int c, int d);
-void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
-void GXSetTevColorOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
-void GXSetTevAlphaOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
-void GXSetPointSize(unsigned char size, int texOffsets);
-void GXSetLineWidth(unsigned char width, int texOffsets);
-void GXEnableTexOffsets(int coord, unsigned char line, unsigned char point);
-void GXBegin(int type, int fmt, unsigned short count);
-}
 
 // inferred: write gather pipe of the GX FIFO
 union PPCWGPipe_unk {

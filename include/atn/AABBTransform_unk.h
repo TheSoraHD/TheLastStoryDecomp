@@ -6,7 +6,6 @@
 #include "atn/AABB_unk.h"
 #include "sdk/mtx.h"
 
-
 // inferred: one corner of a box; name invented
 inline atn::Vector3 Corner_unk(const float& x, const float& y, const float& z) {
     return atn::Vector3(x, y, z);

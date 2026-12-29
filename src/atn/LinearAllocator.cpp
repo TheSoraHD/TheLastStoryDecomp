@@ -13,8 +13,6 @@
 #include "atn/RenderSetting_unk.h"
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: allocates from a memory manager
-extern "C" unsigned long GXGetTexBufferSize(unsigned short width, unsigned short height, unsigned int format,
-                                            unsigned char mipmap, unsigned char maxLod);
 extern "C" void DCInvalidateRange(void* addr, unsigned long size);
 
 extern "C" {

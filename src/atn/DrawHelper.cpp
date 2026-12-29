@@ -30,13 +30,6 @@ extern "C" void fn_8006C858(); // inferred: destroys the font manager (atn/Font_
 extern "C" unsigned long strlen(const char* s);
 extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" void GXLoadPosMtxImm(const Mtx m, unsigned int id);
-extern "C" void GXSetCurrentMtx(unsigned int id);
-extern "C" void GXClearVtxDesc();
-extern "C" void GXSetVtxDesc(int attr, int type);
-extern "C" void GXSetVtxAttrFmt(int fmt, int attr, int cnt, int type, unsigned char frac);
-extern "C" void GXSetChanAmbColor(int chan, GXColor color);
-extern "C" void GXSetChanMatColor(int chan, GXColor color);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int fn_800760E8(int n, int arg); // inferred: vertex format of the 3D texture commands
 
@@ -64,10 +57,6 @@ static inline void GXTexCoord2f32(float s, float t) {
     GXWGFifo.f = t;
 }
 
-extern "C" void GXSetAlphaCompare(int comp0, unsigned char ref0, int op, int comp1, unsigned char ref1);
-extern "C" void GXBegin(int type, int fmt, unsigned short count);
-extern "C" void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
-extern "C" void GXSetTevAlphaOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
 // inferred: material and vertex format of the render device (atn/GraphicsDevice.cpp)
 // inferred: advance of a character (atn/Font_unk.cpp)
 extern "C" float fn_8006F17C(atn::Font_unk* font, wchar_t c, int bold, float size, int style);

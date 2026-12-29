@@ -16,8 +16,6 @@
 #include "sdk/mtx.h"
 
 extern "C" int memcmp(const void* a, const void* b, unsigned long n);
-extern "C" unsigned int GXGetTexBufferSize(unsigned short width, unsigned short height, unsigned int format,
-                                           unsigned char mipmap, unsigned char maxLod);
 
 // inferred: aligned array allocation (size, align, heap, name, file, line)
 extern "C" void* fn_800848B4(unsigned long size, int align, int heap, const char* name, const char* file, int line);

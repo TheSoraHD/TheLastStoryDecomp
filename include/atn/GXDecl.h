@@ -6,6 +6,9 @@
 struct GXColor {
     unsigned char r, g, b, a;
 };
+struct GXColorS10 {
+    short r, g, b, a;
+};
 struct GXTexObj {
     unsigned int dummy[8];
 };
@@ -56,6 +59,43 @@ void GXSetTevColorOp(int stage, int op, int bias, int scale, unsigned char clamp
 void GXSetTevSwapMode(int stage, int rasSel, int texSel);
 void GXSetTevSwapModeTable(int table, int red, int green, int blue, int alpha);
 void GXLoadTexMtxImm(const float mtx[][4], unsigned int id, int type);
+void GXBegin(int type, int fmt, unsigned short count);
+void GXClearVtxDesc();
+void GXSetVtxDesc(int attr, int type);
+void GXSetVtxAttrFmt(int fmt, int attr, int count, int type, unsigned char frac);
+void GXLoadPosMtxImm(const float mtx[][4], unsigned int id);
+void GXLoadNrmMtxImm(const float mtx[][4], unsigned int id);
+void GXSetCurrentMtx(unsigned int id);
+void GXSetProjection(const float mtx[4][4], int type);
+void GXSetViewport(float left, float top, float width, float height, float nearZ, float farZ);
+void GXSetScissor(unsigned int left, unsigned int top, unsigned int width, unsigned int height);
+void GXDrawDone();
+void GXFlush();
+void* GXSetBreakPtCallback(void (*callback)());
+void GXSetLineWidth(unsigned char width, int texOffsets);
+void GXSetPointSize(unsigned char size, int texOffsets);
+void GXEnableTexOffsets(int coord, unsigned char line, unsigned char point);
+void GXSetPixelFmt(int pixFmt, int zFmt);
+void GXSetColorUpdate(unsigned char enable);
+void GXSetAlphaUpdate(unsigned char enable);
+void GXSetAlphaCompare(int comp0, unsigned char ref0, int op, int comp1, unsigned char ref1);
+void GXSetDispCopyGamma(int gamma);
+void GXSetChanAmbColor(int chan, GXColor color);
+void GXSetChanMatColor(int chan, GXColor color);
+void GXLoadLightObjImm(const GXLightObj* lt, int light);
+void GXLoadTexObj(const GXTexObj* obj, int map);
+int GXGetTexObjFmt(const GXTexObj* obj);
+unsigned int GXGetTexBufferSize(unsigned short width, unsigned short height, unsigned int format, unsigned char mipmap,
+                                unsigned char maxLod);
+void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
+void GXSetTevAlphaOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
+void GXSetTevKAlphaSel(int stage, int sel);
+void GXSetIndTexMtx(int id, const float offset[2][3], signed char scaleExp);
+void GXSetIndTexCoordScale(int stage, int scaleS, int scaleT);
+void GXSetIndTexOrder(int stage, int coord, int map);
+void GXSetTevIndirect(int stage, int indStage, int format, int biasSel, int matrixSel, int wrapS, int wrapT,
+                      unsigned char addPrev, unsigned char utcLod, int alphaSel);
+void GXSetTevIndWarp(int stage, int indStage, unsigned char signedOffset, unsigned char replaceMode, int matrixSel);
 }
 
 #endif

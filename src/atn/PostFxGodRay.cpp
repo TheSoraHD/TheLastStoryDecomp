@@ -14,13 +14,6 @@
 #include "atn/RenderSetting_unk.h"
 #include "sdk/mtx.h"
 
-extern "C" void GXSetIndTexOrder(int stage, int coord, int map);
-extern "C" void GXSetIndTexCoordScale(int stage, int scaleS, int scaleT);
-extern "C" void GXSetIndTexMtx(int id, const float offset[2][3], signed char scaleExp);
-extern "C" void GXSetTevIndWarp(int stage, int indStage, unsigned char signedOffset, unsigned char replaceMode,
-                                int matrix);
-extern "C" unsigned int GXGetTexObjFmt(const GXTexObj* obj);
-
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 

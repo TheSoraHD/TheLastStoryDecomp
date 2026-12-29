@@ -43,8 +43,6 @@ inline void vector<atn::Light>::__push_unk(size_type, const atn::Light& x) {
 #include "atn/SceneAddLight_unk.h"
 #include "atn/PostFxManager.h"
 
-extern "C" unsigned int GXGetTexBufferSize(unsigned short width, unsigned short height, unsigned int format,
-                                             unsigned char mipmap, unsigned char maxLod);
 extern "C" void DCFlushRange(void* address, unsigned long size);
 // inferred: .sdata of this unit, values of the original (the zero stays in .sdata with explicit_zero_data)
 #pragma push
@@ -68,11 +66,7 @@ class PostFxManager;
 }
 extern "C" atn::PostFxManager* lbl_8087EF8C;
 
-extern "C" void GXSetTexCopySrc(unsigned short left, unsigned short top, unsigned short width,
-                                  unsigned short height);
-extern "C" void GXSetTexCopyDst(unsigned short width, unsigned short height, int format, unsigned char mipmap);
-extern "C" void GXCopyTex(void* dest, unsigned char clear);
-extern "C" void GXPixModeSync();
+// codegen: the SDK takes the color by value; by value the store of the color is scheduled after the loads (0x800C08B0)
 extern "C" void GXSetFog(int type, float start, float end, float nearZ, float farZ, void* color);
 extern "C" void GXGetViewportv(float viewport[6]);
 extern "C" void GXProject(float x, float y, float z, const float matrix[3][4], const float projection[7],
@@ -121,13 +115,6 @@ extern "C" int fn_800C0FBC(unsigned char* image, unsigned int format, unsigned i
 extern "C" void* memset(void* dest, int value, unsigned long size);
 extern "C" void fn_800BEDA8(int shift, const DrawSortKey_unk* in, DrawSortKey_unk* out, unsigned int count);
 
-extern "C" void GXClearVtxDesc();
-extern "C" void GXSetVtxDesc(int attr, int type);
-extern "C" void GXSetVtxAttrFmt(int fmt, int attr, int count, int type, unsigned char frac);
-extern "C" void GXSetProjection(const float matrix[4][4], int type);
-extern "C" void GXLoadPosMtxImm(const float matrix[3][4], unsigned int id);
-extern "C" void GXSetCurrentMtx(unsigned int id);
-extern "C" void GXBegin(int type, int format, unsigned short count);
 extern "C" unsigned int __cvt_fp2unsigned(float value);
 
 
