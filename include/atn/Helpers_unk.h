@@ -30,9 +30,32 @@ static inline float ClampF_unk(const float& v, const float& lo, const float& hi)
     return v < lo ? lo : (v > hi ? hi : v);
 }
 
+// codegen: the bounds go by reference (each one is read twice)
+static inline int ClampI_unk(int v, const int& lo, const int& hi) {
+    return v < lo ? lo : (v > hi ? hi : v);
+}
+
 // inferred: color channel (0 to 1) as a byte
-static inline unsigned char ToU8_unk(const float& v) {
+static inline unsigned int ToU8_unk(const float& v) {
     return (v >= 1.0f) ? 255 : (v <= 0.0f) ? 0 : (unsigned int)(v * 255.0f + 0.5f);
+}
+
+// inferred: GX color of an ARGB word, and from its components
+static inline GXColor ToGXColor_unk(unsigned int argb) {
+    GXColor c;
+    c.r = argb >> 16;
+    c.g = argb >> 8;
+    c.b = argb;
+    c.a = argb >> 24;
+    return c;
+}
+static inline GXColor MakeGXColor_unk(unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
+    GXColor c;
+    c.r = r;
+    c.g = g;
+    c.b = b;
+    c.a = a;
+    return c;
 }
 
 // inferred: the opposite vector, its product by a number, and the dot and cross products of two vectors
@@ -113,6 +136,12 @@ static inline void RotateNonZero_unk(Mtx m, char axis, float rad) {
         PSMTXConcat(m, a, t);
         __MtxCopy(m, t);
     }
+}
+
+// inferred: comparison of two iterators taken by value
+template <class A, class B>
+static inline bool IterNe_unk(A a, B b) {
+    return a.mNode != b.mNode;
 }
 
 #endif

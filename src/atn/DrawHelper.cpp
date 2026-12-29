@@ -89,14 +89,8 @@ inline Vector3 DrawTransform_unk(const Matrix3x4& m, const Vector3& v) {
     return r;
 }
 
-// inferred: texture ready to be used (same test as gmk/AutomaticDoor and game/GimmickCommon)
-inline int DrawTexReady_unk(Texture_unk* tex) {
-    return tex->mImage != 0 ||
-           (tex->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
-}
-
 inline bool DrawTexValid_unk(Texture_unk* tex) {
-    return tex != 0 && DrawTexReady_unk(tex);
+    return tex != 0 && TexReady_unk(tex);
 }
 
 void DrawHelper::fn_8005DED8(int bufSize, const std::basic_string<char, std::char_traits<char>, std::allocator<char> >& fontName) {
@@ -2106,16 +2100,6 @@ void DrawHelper::ComDrawFontSideFade::vf10(RenderManager* view) {
     }
 }
 
-// inferred: GXColor from its components (local inline, name invented)
-inline GXColor DrawGXColor_unk(unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
-    GXColor c;
-    c.r = r;
-    c.g = g;
-    c.b = b;
-    c.a = a;
-    return c;
-}
-
 void DrawHelper::ComDrawColliObject::vf10(RenderManager* view) {
     lbl_8087EEE0->fn_80076760(6, 2);
     GXSetNumChans(1);
@@ -2123,8 +2107,8 @@ void DrawHelper::ComDrawColliObject::vf10(RenderManager* view) {
     GXSetNumTevStages(1);
     GXSetTevOrder(0, 0xFF, 0xFF, 4);
     GXSetTevOp(0, 4);
-    GXSetChanAmbColor(0, DrawGXColor_unk(0, 0, 0, 0));
-    GXSetChanMatColor(0, DrawGXColor_unk(0, 0xFF, 0, 0xFF));
+    GXSetChanAmbColor(0, MakeGXColor_unk(0, 0, 0, 0));
+    GXSetChanMatColor(0, MakeGXColor_unk(0, 0xFF, 0, 0xFF));
     GXSetChanCtrl(0, 0, 0, 0, 0, 0, 2);
     GXLoadPosMtxImm(view->mCamera.mView.m, 0);
     GXSetCurrentMtx(0);
@@ -2141,8 +2125,8 @@ void DrawHelper::ComDrawColliTree::vf10(RenderManager* view) {
     GXSetNumTevStages(1);
     GXSetTevOrder(0, 0xFF, 0xFF, 4);
     GXSetTevOp(0, 4);
-    GXSetChanAmbColor(0, DrawGXColor_unk(0, 0, 0, 0));
-    GXSetChanMatColor(0, DrawGXColor_unk(0, 0xFF, 0, 0xFF));
+    GXSetChanAmbColor(0, MakeGXColor_unk(0, 0, 0, 0));
+    GXSetChanMatColor(0, MakeGXColor_unk(0, 0xFF, 0, 0xFF));
     GXSetChanCtrl(0, 0, 0, 1, 0, 0, 2);
     GXLoadPosMtxImm(view->mCamera.mView.m, 0);
     GXSetCurrentMtx(0);

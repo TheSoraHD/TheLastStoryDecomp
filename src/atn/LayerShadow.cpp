@@ -230,7 +230,6 @@ static inline const float& CamTop_unk(const Camera_unk& c) { return c.mTop; }
 static inline const float& CamBottom_unk(const Camera_unk& c) { return c.mBottom; }
 static inline const float& CamLeft_unk(const Camera_unk& c) { return c.mLeft; }
 static inline const float& CamRight_unk(const Camera_unk& c) { return c.mRight; }
-static inline const Matrix3x4& CamInvView_unk(const Camera_unk& c) { return c.mInvView; }
 static inline const Vector3& ShadowDir_unk(const atn::Scene* scene) { return scene->mShadow.mDir; }
 static inline Vector3& Corner_unk(Vector3* corners, int i) { return corners[i]; }
 static inline void SetMin_unk(AABB_unk& box, const Vector3& v) { box.mMin = v; }
@@ -369,7 +368,7 @@ void LayerShadow::vf10(void* arg) {
         VecY_unk(Corner_unk(corners, 7)) = farBottom;
         VecZ_unk(Corner_unk(corners, 7)) = farZ;
         for (int i = 0; i < 8; i++) {
-            Transform_unk(CamInvView_unk(mLightCamera), corners[i]);
+            Transform_unk(InvView_unk(mLightCamera), corners[i]);
         }
         unsigned int green = 0xFF00FF00;
         lbl_8087EEB0->fn_80063764(Corner_unk(corners, 0), Corner_unk(corners, 1), 0.0f, green);
@@ -418,11 +417,6 @@ void LayerShadow::vf1C() {
     CopyHalf_unk(w, h);
     GXSetCopyClear(clear8, 0xFFFFFF);
 }
-
-static inline float GetTop_unk(const Camera_unk* c) { return c->mTop; }
-static inline float GetBottom_unk(const Camera_unk* c) { return c->mBottom; }
-static inline float GetLeft_unk(const Camera_unk* c) { return c->mLeft; }
-static inline float GetRight_unk(const Camera_unk* c) { return c->mRight; }
 
 // inferred: accessors (names invented)
 static inline int ConfigDepth_unk() {

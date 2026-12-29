@@ -35,6 +35,7 @@
 #include "atn/ColorF_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
+#include "atn/ModelScene_unk.h"
 
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
 // inferred: base of the locked cache (scratch for the node matrices); name invented
@@ -809,34 +810,6 @@ static inline bool IsReady_unk(ModelBase* model) {
 // inferred: flag tests of mFlags (names invented)
 static inline bool HasFlag_unk(ModelBase* model, unsigned int flag) {
     return (model->mFlags & flag) == flag;
-}
-
-// inferred: flag tests of mFlags and the scene of the model (the current one by default) as inline expressions
-// (names invented)
-static inline int TestFlags_unk(unsigned int flags, unsigned int flag) {
-    return (flags & flag) == flag;
-}
-
-static inline int IsMirrored_unk(unsigned int flags) {
-    return TestFlags_unk(flags, 0x400) || TestFlags_unk(flags, 0x800);
-}
-
-static inline Scene* CurrentScene_unk() {
-    return RenderManager::instance_->mScene;
-}
-
-static inline Scene* SceneOr_unk(Scene* scene) {
-    return scene == 0 ? CurrentScene_unk() : scene;
-}
-
-static inline int SceneReflects_unk(ModelBase* model) {
-    return SceneOr_unk(model->m1DC)->mReflectChara != 0 || (model->mFlags & 0x1000) == 0x1000;
-}
-
-// inferred: the model is drawn in the reflection pass (flags 0x400 or 0x800, and the scene reflects the
-// characters or flag 0x1000), as in fn_8008CD60; name invented
-static inline int IsReflected_unk(ModelBase* model) {
-    return IsMirrored_unk(model->mFlags) && SceneReflects_unk(model);
 }
 
 // inferred: queues the model in the render passes of its flags (only the occlusion pass while its occlusion

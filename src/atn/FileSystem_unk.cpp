@@ -10,6 +10,7 @@
 #include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
 #include "sdk/dvd.h"
+#include "atn/Helpers_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 
@@ -42,10 +43,6 @@ inline void __CopyName_unk(char* dst, const char* src) {
     }
 }
 
-template <class A, class B>
-static inline bool IterNe_unk(A a, B b) {
-    return a.mNode != b.mNode;
-}
 PfsArchive_unk* Loader::fn_8046F460(const char* path) {
     if (*path == '/') {
         path++;

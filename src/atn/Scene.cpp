@@ -10,6 +10,7 @@
 #include "atn/Memory.h"
 #include "std/vector.h"
 #include "atn/Helpers_unk.h"
+#include "atn/SceneTrack_unk.h"
 
 using namespace atn;
 
@@ -68,12 +69,6 @@ struct SceneLightData_unk {
     unsigned char m00[0x18];
     SceneTrack_unk mColor[4]; // 0x18
 };
-
-// inferred: value of a track at frame 0 (as in atn/LH_Scene.cpp)
-static inline float __EvalTrack_unk(SceneTrack_unk& track) {
-    short frame = 0;
-    return track.fn_8047202C(frame, 0.0f);
-}
 
 // inferred: plane from its normal and distance (name invented)
 static inline Plane_unk MakePlane_unk(const Vector3& n, float d) {

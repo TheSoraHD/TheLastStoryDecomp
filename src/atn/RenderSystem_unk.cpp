@@ -35,6 +35,7 @@
 #include "atn/Material_unk.h"
 #include "std/vector_object_cap_unk.h"
 #include "atn/TextureDraw_unk.h"
+#include "atn/Helpers_unk.h"
 namespace std {
 // inferred: push_back of elements with their own copy (std/vector_object_cap_unk.h, as in Event/Manager)
 template <>
@@ -103,11 +104,6 @@ struct RenderSystemPassTables_unk {
     unsigned int counts[20];
 };
 
-// codegen: clamp with the bounds passed by reference (each bound is read twice; name invented)
-static inline int ClampRef_unk(int value, const int& lo, const int& hi) {
-    return value < lo ? lo : (value > hi ? hi : value);
-}
-
 void atn::RenderManager::fn_800BC468(GXTexObj* tex) {
     // inferred: 256x1 I8 ramp texture (4 rows of each 8x4 tile written)
     unsigned char* image;
@@ -123,7 +119,7 @@ void atn::RenderManager::fn_800BC468(GXTexObj* tex) {
         int row = (i >> 3) * 32;
         int col = i & 7;
         int value = (i - 128) * 4;
-        unsigned char c = ClampRef_unk(value, lbl_8087D8F8, lbl_8087D8FC);
+        unsigned char c = ClampI_unk(value, lbl_8087D8F8, lbl_8087D8FC);
         image[row + col] = c;
         image[row + col + 8] = c;
         image[row + col + 16] = c;
@@ -786,16 +782,6 @@ void atn::RenderManager::fn_800BFC18(atn::Color color, float a, float b) {
     unsigned int width = lbl_8087EEE0->mWidth;
     unsigned int height = lbl_8087EEE0->mHeight;
     DrawQuad_unk(this, c, width, height, a, b);
-}
-
-// inferred: ARGB word to GXColor (as in atn/GraphicsDevice.cpp)
-static inline GXColor ToGXColor_unk(unsigned int argb) {
-    GXColor color;
-    color.r = argb >> 16;
-    color.g = argb >> 8;
-    color.b = argb;
-    color.a = argb >> 24;
-    return color;
 }
 
 // inferred: color as an ARGB word (as fn_800BDBC8 builds the clear color)

@@ -6,6 +6,7 @@
 #include "atn/ColliTest_unk.h"
 #include "math/Vec.h"
 #include "sdk/mtx.h"
+#include "atn/Helpers_unk.h"
 
 
 using atn::ColliCapsuleShape_unk;
@@ -203,16 +204,6 @@ inline void __MtxTranslate_unk(Matrix3x4& m, const ColliVec_unk& p) {
     __MtxCopy(m.m, b);
 }
 
-static inline void __MtxRotAxis_unk(Mtx r, char axis, float rad) {
-    if (rad != 0.0f) {
-        Mtx a;
-        Mtx t;
-        PSMTXRotRad(a, axis, rad);
-        PSMTXConcat(r, a, t);
-        __MtxCopy(r, t);
-    }
-}
-
 // inferred: rotation z * y * x
 inline void __MtxRotateXYZ_unk(Matrix3x4& m, const ColliVec_unk& p) {
     Vector3 v = __Vec3_unk(p);
@@ -220,9 +211,9 @@ inline void __MtxRotateXYZ_unk(Matrix3x4& m, const ColliVec_unk& p) {
     Matrix3x4 r;
     MtxPtr rp = r.m;
     r.SetIdentity();
-    __MtxRotAxis_unk(rp, 'z', v.z);
-    __MtxRotAxis_unk(rp, 'y', v.y);
-    __MtxRotAxis_unk(rp, 'x', v.x);
+    RotateNonZero_unk(rp, 'z', v.z);
+    RotateNonZero_unk(rp, 'y', v.y);
+    RotateNonZero_unk(rp, 'x', v.x);
     PSMTXConcat(m.m, rp, b);
     __MtxCopy(m.m, b);
 }

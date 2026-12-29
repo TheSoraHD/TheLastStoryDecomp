@@ -16,6 +16,7 @@
 #include "sdk/dvd.h"
 #include "atn/Pad_unk.h"
 #include "atn/Font_unk.h"
+#include "atn/Helpers_unk.h"
 
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 extern "C" int sprintf(char* s, const char* format, ...);
@@ -262,15 +263,6 @@ int Loader::vf0C() {
     return fn_800D3FA4();
 }
 
-// inferred: the archive data is loaded (as in atn/LoadManager_unk.cpp)
-static inline int IsLoaded_unk(PfsArchive_unk* archive) {
-    int loaded = 0;
-    if (archive->mData.fn_80473EFC() == 3 && archive->mData.fn_80470580() != 0) {
-        loaded = 1;
-    }
-    return loaded;
-}
-
 // inferred: `core` waits for an archive index
 inline int IsPending_unk(const Loader* loader, LoadCore* core) {
     for (std::list<PendingLoad_unk>::const_iterator p = loader->mPending.begin(); p != loader->mPending.end(); ++p) {
@@ -280,12 +272,6 @@ inline int IsPending_unk(const Loader* loader, LoadCore* core) {
     }
     return 0;
 }
-// inferred: comparison of two iterators taken by value (0x8046E3F0)
-template <class A, class B>
-static inline bool IterNe_unk(A a, B b) {
-    return a.mNode != b.mNode;
-}
-
 // codegen: hash of a path as an enum: the original keeps the hash of the visited element in a variable of its own
 // (r4, 0x8046DFB0) and gives the end of the search the first register (r0, 0x8046DF94); an unsigned int is folded away
 enum PathHash_unk { kPathHashNone_unk = 0, kPathHashMax_unk = 0x7fffffff };

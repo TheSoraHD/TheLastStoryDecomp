@@ -14,15 +14,6 @@
 #include "atn/Helpers_unk.h"
 
 
-// inferred: byte swap written with the rlwimi intrinsic (slwi + three rlwimi in the original)
-static inline unsigned int __Swap32_unk(unsigned int x) {
-    unsigned int r = x << 24;
-    r = __rlwimi(r, x, 8, 24, 31);
-    r = __rlwimi(r, x, 24, 16, 23);
-    r = __rlwimi(r, x, 8, 8, 15);
-    return r;
-}
-
 
 // codegen: swapped copy of a float into *dst (MWCC turns the store of the expression into stwbrx); called
 // through __SwapF_unk (one more inline level gives the schedule of the original)

@@ -14,4 +14,11 @@ struct FrameCallbacks_unk : public atn::SimpleVector<boost::function<void()> > {
 
 extern "C" FrameCallbacks_unk* lbl_8087EE94;
 
+// inferred: calls every per-frame callback (name invented)
+static inline void CallAll_unk(FrameCallbacks_unk* callbacks) {
+    for (unsigned int i = 0; i < callbacks->size(); i++) {
+        (*callbacks)[i]();
+    }
+}
+
 #endif

@@ -13,6 +13,7 @@
 #include "std/locale_facet_dtor_unk.h"
 #include "std/locale_late_unk.h"
 #include "atn/TextParser_unk.h"
+#include "atn/Helpers_unk.h"
 
 namespace std {
 
@@ -328,13 +329,10 @@ streamsize basic_streambuf<C, T>::showmanyc() {
     return 0;
 }
 
-// codegen: min() of MSL (by reference: `n` itself stays on the stack)
-static inline const streamsize& MinSize_unk(const streamsize& a, const streamsize& b) { return b < a ? b : a; }
-
 // inferred: read a sequence, using uflow when the get area is exhausted
 template <class C, class T>
 streamsize basic_streambuf<C, T>::xsgetn(char_type* s, streamsize n) {
-    streamsize count = MinSize_unk(n, (streamsize)(mEgptr - mGptr));
+    streamsize count = Min_unk(n, (streamsize)(mEgptr - mGptr));
     if (count > 0) {
         memcpy(s, mGptr, count);
         mGptr += count;

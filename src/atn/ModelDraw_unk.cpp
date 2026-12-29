@@ -5,6 +5,7 @@
 #include "atn/RenderSetting_unk.h"
 #include "atn/Camera_unk.h"
 #include "atn/GraphicsDevice.h"
+#include "atn/Helpers_unk.h"
 #include "atn/GXDecl.h"
 #include "atn/LH_Model.h"
 #include "atn/Material_unk.h"
@@ -119,19 +120,6 @@ static unsigned char sSecondPass_unk = 0; // inferred: second pass of the transp
 static Material_unk* sLastMat_unk = 0; // inferred: last material
 static int sMipLoaded_unk = 0; // inferred: the mip test textures are loaded
 
-// inferred: is the texture loaded (inline of the texture class)
-static inline int TexReady_unk(atn::Texture_unk* t) {
-    return t->mImage != 0 ||
-           (t->fn_800D59B8() == 0 && t->m20.fn_80473EFC() == 3);
-}
-
-// inferred: float cosine and sine (names invented)
-static inline float CosF_unk(float x) {
-    return (float)cos(x);
-}
-static inline float SinF_unk(float x) {
-    return (float)sin(x);
-}
 
 // inferred: texture matrix of a UV transform
 static inline void UvMtx_unk(Mtx m, TexUv_unk* uv) {
@@ -532,8 +520,6 @@ void fn_8009C688(const Material_unk* mat) {
     }
 }
 
-static inline const float& MaxRef_unk(const float& a, const float& b) { return a < b ? b : a; }
-
 void fn_8009C84C(Material_unk* mat) {
     ShaderTex_unk* shader = GetShader_unk(mat);
     atn::ShaderDesc_unk* desc = shader->mDesc;
@@ -560,7 +546,7 @@ void fn_8009C84C(Material_unk* mat) {
             float mx = m[0][0];
             for (int r = 0; r < 2; r++) {
                 for (int c = 0; c < 3; c++) {
-                    mx = MaxRef_unk(mx, m[r][c]);
+                    mx = Max_unk(mx, m[r][c]);
                 }
             }
             if (mx >= 1.0f || mx < -1.0f) {

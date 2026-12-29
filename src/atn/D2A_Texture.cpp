@@ -13,6 +13,7 @@
 #include "atn/FileList.h"
 #include "atn/Util_unk.h"
 #include "atn/ParseTree.h"
+#include "atn/Helpers_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strrchr(const char* s, int c);
@@ -21,10 +22,6 @@ extern "C" const float lbl_80882CB4;
 
 inline float D2A_DegToRad_unk(float deg) {
     return lbl_80882CB4 * deg;
-}
-
-static inline unsigned int fn_ToU8(const float& f) {
-    return (f >= 1.0f) ? 255 : (f <= 0.0f) ? 0 : (unsigned int)(f * 255.0f + 0.5f);
 }
 
 #define D2A_OUTLINE_SINGLE(FN)                                             \
@@ -208,14 +205,6 @@ static inline unsigned int fn_ToU8(const float& f) {
 
 namespace atn {
 
-// inferred: current values of an animation at frame `frame` (as UpdateAnim_unk of atn/D2A_Common.cpp)
-template <int N>
-static inline void TexUpdateAnim_unk(D2A_Anim_unk<N>& anim, int frame) {
-    for (int i = 0; i < N; i++) {
-        anim.mValues[i] = anim.mTables[i].fn_801F0544(frame);
-    }
-}
-
 // codegen: `id` is an int in the constructors of the elements: with `unsigned short` MWCC copies it to its
 // saved register before `this` (0x801F9508: mr r30, r3; mr r31, r5).
 D2A_Texture::D2A_Texture(D2A_Data* owner, int id) : D2A_Common(owner, id) {
@@ -228,7 +217,7 @@ D2A_Texture::D2A_Texture(D2A_Data* owner, int id) : D2A_Common(owner, id) {
     mTexRect.mTables[1].fn_801F04FC(0, 1, 0.0f);
     mTexRect.mTables[2].fn_801F04FC(0, 1, 1.0f);
     mTexRect.mTables[3].fn_801F04FC(0, 1, 1.0f);
-    TexUpdateAnim_unk(mTexRect, 0);
+    UpdateAnim_unk(mTexRect, 0);
 
     sprintf(name, "mask_uv%04d\0", id);
     mTexScale.mName = fn_800DC6B4(name);
@@ -236,7 +225,7 @@ D2A_Texture::D2A_Texture(D2A_Data* owner, int id) : D2A_Common(owner, id) {
     mTexScale.mTables[1].fn_801F04FC(0, 1, 0.0f);
     mTexScale.mTables[2].fn_801F04FC(0, 1, 1.0f);
     mTexScale.mTables[3].fn_801F04FC(0, 1, 1.0f);
-    TexUpdateAnim_unk(mTexScale, 0);
+    UpdateAnim_unk(mTexScale, 0);
 }
 
 D2A_Texture::~D2A_Texture() {
@@ -334,10 +323,10 @@ void D2A_Texture::vf18() {
 
     // The engine packs color in A-R-G-B byte order and rounds intermediate values.
     callbackColor.a *= alpha;
-    unsigned int r = fn_ToU8(color.r);
-    unsigned int g = fn_ToU8(color.g);
-    unsigned int b = fn_ToU8(color.b);
-    unsigned int a = fn_ToU8(color.a);
+    unsigned int r = ToU8_unk(color.r);
+    unsigned int g = ToU8_unk(color.g);
+    unsigned int b = ToU8_unk(color.b);
+    unsigned int a = ToU8_unk(color.a);
     unsigned int packedColor = (a << 24) | (r << 16) | (g << 8) | b;
     unsigned int outlineColor = callbackColor.ToU32();
     D2A_TextureRef_unk white;
@@ -711,37 +700,24 @@ void atn::D2A_Layout_unk::fn_801FEEFC(unsigned int hash, int value) {
 }
 
 
-// inferred: current value of the texts and of the integers (as TexUpdateAnim_unk)
-static inline void TexUpdateAnim_unk(D2A_TextParam_unk& text, int frame) {
-    for (int i = 0; i < 1; i++) {
-        text.mValue[i] = fn_801F0758(&text.mTables[i], frame);
-    }
-}
-static inline void TexUpdateAnim_unk(D2A_IntAnim_unk& anim, int frame) {
-    for (int i = 0; i < 1; i++) {
-        anim.mValues[i] = fn_801F03AC(&anim.mTables[i], frame);
-    }
-}
-
-
 void atn::D2A_Layout_unk::fn_801FEF40(int frame) {
     for (unsigned int i = 0; i < mAnims1.mSize; i++) {
-        TexUpdateAnim_unk(*mAnims1[(int)i], frame);
+        UpdateAnim_unk(*mAnims1[(int)i], frame);
     }
     for (unsigned int i = 0; i < mAnims5.mSize; i++) {
-        TexUpdateAnim_unk(*mAnims5[(int)i], frame);
+        UpdateAnim_unk(*mAnims5[(int)i], frame);
     }
     for (unsigned int i = 0; i < mTextureAnims.mSize; i++) {
-        TexUpdateAnim_unk(*mTextureAnims[(int)i], frame);
+        UpdateAnim_unk(*mTextureAnims[(int)i], frame);
     }
     for (unsigned int i = 0; i < mAnims4.mSize; i++) {
-        TexUpdateAnim_unk(*mAnims4[(int)i], frame);
+        UpdateAnim_unk(*mAnims4[(int)i], frame);
     }
     for (unsigned int i = 0; i < mTexts.mSize; i++) {
-        TexUpdateAnim_unk(*mTexts[(int)i], frame);
+        UpdateAnim_unk(*mTexts[(int)i], frame);
     }
     for (unsigned int i = 0; i < mIntAnims.mSize; i++) {
-        TexUpdateAnim_unk(*mIntAnims[(int)i], frame);
+        UpdateAnim_unk(*mIntAnims[(int)i], frame);
     }
 }
 } // namespace atn

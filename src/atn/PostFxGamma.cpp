@@ -11,8 +11,7 @@
 #include "atn/RenderSetting_unk.h"
 #include <math.h>
 #include "atn/Color.h"
-
-
+#include "atn/Helpers_unk.h"
 
 
 // inferred: limits of the ramp values (writable globals in .sdata; names invented)
@@ -46,20 +45,6 @@ inline int Pow2Floor_unk(int v) {
 }
 
 
-inline GXColor ToGXColor_unk(const atn::Color& c) {
-    GXColor r;
-    r.r = 255.0f * c.r;
-    r.g = 255.0f * c.g;
-    r.b = 255.0f * c.b;
-    r.a = 255.0f * c.a;
-    return r;
-}
-
-// inferred: max that returns a reference (std::max)
-static inline const float& MaxRef_unk(const float& a, const float& b) {
-    return a < b ? b : a;
-}
-
 extern "C" void fn_800ACFC8(float m[2][3], int* exp) {
     *exp = 0;
     int first = 1;
@@ -69,7 +54,7 @@ extern "C" void fn_800ACFC8(float m[2][3], int* exp) {
         again = 0;
         for (int i = 0; i < 2; i++) {
             for (int j = 0; j < 3; j++) {
-                mx = MaxRef_unk(mx, m[i][j]);
+                mx = Max_unk(mx, m[i][j]);
             }
         }
         if (atn::Abs_unk(mx) >= 1.0f) {

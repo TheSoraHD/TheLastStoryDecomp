@@ -93,13 +93,6 @@ void fn_804799CC(void*) {
     lbl_8087F534->mTimer2.Stop_unk();
 }
 
-// inferred: calls every per-frame callback (name invented)
-static inline void CallAll_unk(FrameCallbacks_unk* callbacks) {
-    for (unsigned int i = 0; i < callbacks->mSize; i++) {
-        (*callbacks)[i]();
-    }
-}
-
 int main() {
     fn_8047A4C8();
     int frame = 0;

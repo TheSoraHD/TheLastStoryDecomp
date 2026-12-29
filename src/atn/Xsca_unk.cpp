@@ -8,6 +8,7 @@
 #include "std/string_members.h"
 #include "std/vector.h"
 #include "atn/Xsca_unk.h"
+#include "atn/XsfFile_unk.h"
 
 // inferred: three floats
 struct XsfVec_unk {
@@ -41,14 +42,6 @@ static inline unsigned int __HeaderSize_unk(XsfIter_unk& it) {
 // inferred: data of the chunk at `it`
 static inline unsigned int* __Data_unk(XsfIter_unk& it) {
     return (unsigned int*)((char*)it.mChunk + __HeaderSize_unk(it));
-}
-
-static inline unsigned int __Swap32_unk(unsigned int x) {
-    unsigned int r = x << 24;
-    r = __rlwimi(r, x, 8, 24, 31);
-    r = __rlwimi(r, x, 24, 16, 23);
-    r = __rlwimi(r, x, 8, 8, 15);
-    return r;
 }
 
 // codegen: byte swap as a C expression (MWCC stores it with stwbrx)

@@ -7,18 +7,12 @@
 #include "math/Vec.h"
 #include "atn/Camera_unk.h"
 #include "atn/SceneData_unk.h"
+#include "atn/SceneTrack_unk.h"
 
 // SceneTrack_unk, LightData_unk: atn/Light_unk.h
 
 
-
 // atn::Light (Light_unk): atn/Light_unk.h
-
-// codegen: value of a track at frame 0 (each call has its own frame variable on the stack)
-static inline float __EvalTrack_unk(SceneTrack_unk& track) {
-    short frame = 0;
-    return track.fn_8047202C(frame, 0.0f);
-}
 
 namespace atn {
 

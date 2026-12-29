@@ -7849,15 +7849,6 @@ static inline PPPlayer_unk* PPSlotOfAgain_unk(MP::Manager2* mgr, CharaTask* char
     }
     return 0;
 }
-// inferred: index of a character in the list (names invented)
-static inline int PPIndexIn_unk(MP::Manager2* mgr, CharaTask* chara) {
-    for (int i = 0; i < (int)mgr->mCharas.size(); i++) {
-        if (mgr->mCharas[i].mRef.mChara == chara) {
-            return i;
-        }
-    }
-    return -1;
-}
 static inline int PPIndexAgain_unk(MP::Manager2* mgr, CharaTask* chara) {
     for (int i = 0; i < (int)mgr->mCharas.size(); i++) {
         if (lbl_8087F610->mCharas[i].mRef.mChara == chara) {
@@ -7869,7 +7860,7 @@ static inline int PPIndexAgain_unk(MP::Manager2* mgr, CharaTask* chara) {
 // inferred: entry of a character in the list, all through the same manager (0x804CFEE4); name invented
 static inline PPCharaEntry_unk* PPEntryIn_unk(CharaTask* chara) {
     MP::Manager2* mgr = PPManager2Ref_unk();
-    int index = PPIndexIn_unk(mgr, chara);
+    int index = FindCharaIndex_unk(mgr, chara);
     return index >= 0 ? &mgr->mCharas[index] : 0;
 }
 // codegen: the same with the entries read again from the instance (0x804CFF48); name invented

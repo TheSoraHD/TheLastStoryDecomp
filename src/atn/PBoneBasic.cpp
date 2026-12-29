@@ -11,6 +11,7 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/Helpers_unk.h"
+#include "game/HitUtil_unk.h"
 
 // inferred: physics bones (a bone that swings between two nodes of a model, read from a CSV).
 // Member names are invented.
@@ -76,20 +77,6 @@ inline void RotateAlways_unk(atn::Matrix3x4& m, char axis, float rad) {
     Mtx t;
     PSMTXConcat(m.m, r, t);
     __MtxCopy(m.m, t);
-}
-
-// inferred: rotation z, y, x (name invented; as MakeRotZYX_unk of game/HitUtil_unk.h)
-static inline void PBoneRotZYX_unk(atn::Matrix3x4* p, const atn::Vector3& rot) {
-    p->SetIdentity();
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'z', rot.z);
-    }
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'x', rot.x);
-    }
 }
 
 inline void RotateTR_unk(atn::Matrix3x4& m, char axis, float rad) {
@@ -165,7 +152,7 @@ void PBoneBasic::vf10() {
     m14 = Vector3(1.0f, 0.0f, 0.0f);
     Matrix3x4 local;
     Matrix3x4 m;
-    PBoneRotZYX_unk(&m, angles);
+    MakeRotZYX_unk(&m, angles);
     PSMTXMultVec(m.m, &m14, &m14);
     PSMTXMultVec(rot.m, &m14, &m14);
     m14 *= m5C;

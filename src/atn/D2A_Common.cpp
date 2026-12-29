@@ -33,14 +33,6 @@ inline void Add_unk(D2A_Layout_unk* layout, D2A_Anim_unk<1>& anim) {
     layout->mAnims1.PushBackRef_unk(anim);
 }
 
-// inferred: current values at frame `frame` (name invented)
-template <int N>
-inline void UpdateAnim_unk(D2A_Anim_unk<N>& anim, int frame) {
-    for (int i = 0; i < N; i++) {
-        anim.mValues[i] = anim.mTables[i].fn_801F0544(frame);
-    }
-}
-
 D2A_Common::D2A_Common(D2A_Data* owner, int id)
     : m04(0), mId(id), m0C(0), m0E(0), m10(0), mB0(0.0f), mB4(0.0f), mFC(owner), mParent(0) {
     m14 = 0.0f;

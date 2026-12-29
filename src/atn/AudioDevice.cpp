@@ -43,13 +43,6 @@ extern "C" void fn_80046220(int result, unsigned long arg) {
 extern "C" void fn_80046224(int result, unsigned long arg) {
 }
 
-// inferred: calls every per-frame callback (same inline as game/main.cpp; name invented)
-static inline void CallAll_unk(FrameCallbacks_unk* callbacks) {
-    for (unsigned int i = 0; i < callbacks->size(); i++) {
-        (*callbacks)[i]();
-    }
-}
-
 // inferred: wait callback of the sound archive: runs the per-frame callbacks and sleeps 1 ms
 extern "C" void fn_80046228() {
     FrameCallbacks_unk* callbacks = lbl_8087EE94;

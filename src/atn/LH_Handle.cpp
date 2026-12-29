@@ -5,13 +5,6 @@
 #include "sdk/os.h"
 
 
-// inferred: calls every per-frame callback (same inline as game/main.cpp and atn/AudioDevice.cpp)
-static inline void CallAll_unk(FrameCallbacks_unk* callbacks) {
-    for (unsigned int i = 0; i < callbacks->size(); i++) {
-        (*callbacks)[i]();
-    }
-}
-
 namespace atn {
 
 LoadHandle::LoadHandle() : mCore(0) {}

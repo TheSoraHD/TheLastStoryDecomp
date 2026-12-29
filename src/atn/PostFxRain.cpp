@@ -136,15 +136,6 @@ void PostFxRain::fn_800B0CD4() {
     GXSetBlendMode(0, 1, 0, 3);
 }
 
-// inferred: color helpers (their results are temporaries of the caller)
-static inline GXColor RainGXColor_unk(unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
-    GXColor c;
-    c.r = r;
-    c.g = g;
-    c.b = b;
-    c.a = a;
-    return c;
-}
 static inline GXColor RainARGB_unk(unsigned int argb) {
     GXColor c;
     c.b = argb;
@@ -170,7 +161,7 @@ void PostFxRain::vf10(RenderManager* view) {
     GXInitTexObj(&m60, image, w, h, 1, 0, 0, 0);
     GXInitTexObjLOD(&m60, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
     GXPixModeSync();
-    GXSetCopyClear(RainGXColor_unk(0x7F, 0x7F, 0x7F, 0x7F), 0xFFFFFF);
+    GXSetCopyClear(MakeGXColor_unk(0x7F, 0x7F, 0x7F, 0x7F), 0xFFFFFF);
     atn::RenderManager::instance_->fn_800C0508(1);
     GXSetCopyClear(RainARGB_unk(lbl_8087EEE0->mClearColor), 0xFFFFFF);
     fn_800B0CD4();

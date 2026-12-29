@@ -33,4 +33,9 @@ typedef Texture Texture_unk;
 
 } // namespace atn
 
+// inferred: the texture is loaded (name invented)
+static inline int TexReady_unk(atn::Texture_unk* tex) {
+    return tex->mImage != 0 || (tex->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
+}
+
 #endif

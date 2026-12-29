@@ -1,12 +1,8 @@
 #include "atn/D2A_Line.h"
 #include "atn/DrawHelper.h"
+#include "atn/Helpers_unk.h"
 
 namespace atn {
-
-// inferred: converts a [0,1] float channel to 0..255 (inline, name invented)
-inline unsigned int fn_ToU8(float f) {
-    return (f >= 1.0f) ? 255 : (f <= 0.0f) ? 0 : (unsigned int)(f * 255.0f + 0.5f);
-}
 
 D2A_Line::D2A_Line(D2A_Data* owner, int id) : D2A_Common(owner, id) {
     mType = 4;
@@ -27,10 +23,10 @@ void D2A_Line::vf18() {
     float y = rect.y;
     float right = x + rect.w;
     float bottom = y + rect.h;
-    unsigned int r = fn_ToU8(color.r);
-    unsigned int g = fn_ToU8(color.g);
-    unsigned int b = fn_ToU8(color.b);
-    unsigned int a = fn_ToU8(color.a);
+    unsigned int r = ToU8_unk(color.r);
+    unsigned int g = ToU8_unk(color.g);
+    unsigned int b = ToU8_unk(color.b);
+    unsigned int a = ToU8_unk(color.a);
     lbl_8087EEB0->fn_8006144C(x, y, right, bottom, (a << 24) | (r << 16) | (g << 8) | b, rect.z);
 }
 

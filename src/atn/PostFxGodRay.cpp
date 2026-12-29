@@ -15,7 +15,7 @@
 #include "atn/RenderSetting_unk.h"
 #include "atn/Lerp_unk.h"
 #include "sdk/mtx.h"
-
+#include "atn/Helpers_unk.h"
 
 
 using namespace atn;
@@ -32,11 +32,6 @@ float gGodRayRectMaxY_unk = 0.0f;
 #pragma pop
 float gGodRayIndScale_unk = 0.5f;
 int gGodRayIndExp_unk = 1;
-
-// inferred: max that returns a reference (std::max)
-static inline const float& MaxRef_unk(const float& a, const float& b) {
-    return a < b ? b : a;
-}
 
 // inferred: the texture is ready (name invented)
 inline bool IsLoaded_unk(Texture_unk& tex) {
@@ -83,7 +78,7 @@ extern "C" void fn_800AE568(GXTexObj* src, void* dst, int w, int h, int fmt, flo
             float mx = m[0][0];
             for (int k = 0; k < 2; k++) {
                 for (int j = 0; j < 3; j++) {
-                    mx = MaxRef_unk(mx, m[k][j]);
+                    mx = Max_unk(mx, m[k][j]);
                 }
             }
             if (mx >= 1.0f || mx < -1.0f) {
@@ -180,15 +175,6 @@ extern "C" void fn_800AECD4(Texture_unk* tex, float value) {
     GXInitTexObjLOD(&tex->mObj, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
 }
 
-
-inline GXColor ToGXColor_unk(const atn::Color& c) {
-    GXColor r;
-    r.r = 255.0f * c.r;
-    r.g = 255.0f * c.g;
-    r.b = 255.0f * c.b;
-    r.a = 255.0f * c.a;
-    return r;
-}
 
 // inferred: name invented
 inline bool IsZero2_unk(const Vector3& v) {

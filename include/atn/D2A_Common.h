@@ -123,4 +123,18 @@ public:
 extern "C" void fn_801F0364(atn::D2A_IntParamTable* table, int key, int value, int arg);
 extern "C" int fn_801F03AC(atn::D2A_IntParamTable* table, int key);
 
+// inferred: current values of an animation at frame `frame` (name invented)
+template <int N>
+static inline void UpdateAnim_unk(atn::D2A_Anim_unk<N>& anim, int frame) {
+    for (int i = 0; i < N; i++) {
+        anim.mValues[i] = anim.mTables[i].fn_801F0544(frame);
+    }
+}
+
+static inline void UpdateAnim_unk(atn::D2A_IntAnim_unk& anim, int frame) {
+    for (int i = 0; i < 1; i++) {
+        anim.mValues[i] = fn_801F03AC(&anim.mTables[i], frame);
+    }
+}
+
 #endif

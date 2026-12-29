@@ -67,4 +67,11 @@ extern "C" std::basic_string<wchar_t> fn_801F0758(atn::D2A_StringTable_unk* tabl
 // inferred: text of a pane at `key` (defined in atn/NandManager.cpp)
 extern "C" std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, int key, int table);
 
+// inferred: current texts at frame `frame` (name invented)
+static inline void UpdateAnim_unk(atn::D2A_TextParam_unk& text, int frame) {
+    for (int i = 0; i < 1; i++) {
+        text.mValue[i] = fn_801F0758(&text.mTables[i], frame);
+    }
+}
+
 #endif

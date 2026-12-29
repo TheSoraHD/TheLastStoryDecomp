@@ -9,6 +9,7 @@
 #include <string.h>
 #include <math.h>
 #include "atn/Helpers_unk.h"
+#include "atn/Camera_unk.h"
 
 
 // inferred: 2D texture matrix: scale (sx, sy), rotation by (c, s) around the center and offset (tx, ty)
@@ -107,11 +108,6 @@ static inline void CopyVec_unk(atn::Vector3& d, const atn::Vector3& s) {
 static inline void CopyTo_unk(atn::Matrix3x4& d, const atn::Matrix3x4& s) {
     CopyMtx_unk(s.m, d.m);
 }
-// inferred: projection parameters of a camera (names invented)
-static inline float GetTop_unk(const Camera_unk* c) { return c->mTop; }
-static inline float GetBottom_unk(const Camera_unk* c) { return c->mBottom; }
-static inline float GetLeft_unk(const Camera_unk* c) { return c->mLeft; }
-static inline float GetRight_unk(const Camera_unk* c) { return c->mRight; }
 // inferred: clears the translation
 inline void ClearTrans_unk(atn::Matrix3x4& m) {
     m.m[0][3] = 0.0f;

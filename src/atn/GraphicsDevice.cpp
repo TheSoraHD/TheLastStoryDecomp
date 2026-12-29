@@ -338,8 +338,8 @@ int GraphicsDevice_unk::fn_800713D4(int width, int height) {
     return 1;
 }
 
-// inferred: ARGB word to GXColor
-static inline GXColor ToGXColor_unk(unsigned int argb) {
+// inferred: ARGB word to GXColor, blue first
+static inline GXColor ClearColor_unk(unsigned int argb) {
     GXColor color;
     color.b = argb;
     color.r = argb >> 16;
@@ -355,7 +355,7 @@ void GraphicsDevice_unk::fn_8007192C() {
         VISetGamma(lbl_8087D73C);
     }
     GXSetDispCopyGamma(lbl_8087EFA8->m030);
-    GXSetCopyClear(ToGXColor_unk(this->mClearColor), this->mClearZ);
+    GXSetCopyClear(ClearColor_unk(this->mClearColor), this->mClearZ);
     int h = this->mHeight;
     int w = this->mWidth;
     int y = 0;
@@ -851,13 +851,6 @@ extern "C" void fn_80072F64(TevStats_unk* stats, const atn::ShaderDesc_unk* desc
     }
 }
 
-// inferred: projection parameters read through getters (the original loads the arguments right to left,
-// as in atn/TextureDraw_unk.cpp)
-static inline float GetTop_unk(const Camera_unk* c) { return c->mTop; }
-static inline float GetBottom_unk(const Camera_unk* c) { return c->mBottom; }
-static inline float GetLeft_unk(const Camera_unk* c) { return c->mLeft; }
-static inline float GetRight_unk(const Camera_unk* c) { return c->mRight; }
-
 // inferred: GXLoadTexObj unless the object is already loaded in the map (same as fn_800763FC)
 inline void BindTexObj_unk(GraphicsDevice_unk* device, const GXTexObj* obj, int map) {
     if (device->mTexObjs[map] == obj) {
@@ -894,11 +887,6 @@ inline void SetTexture_unk(int map, atn::Texture_unk* tex) {
     LoadTexObj_unk(ref.mDevice, obj, map);
 }
 
-// inferred: the texture is loaded (same test as GimmickCommon::fn_803EDB0C)
-static inline bool IsTextureReady_unk(atn::Texture_unk* tex) {
-    return tex->mImage != 0 || (tex->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
-}
-
 // inferred: texture coordinate of type 4 for an effect (after the material ones); the callers keep it unsigned
 // (as the SDK enum of texture coordinates: the conversion leaves the copy that orders the temporary of the matrix)
 inline int AllocCoord4_unk(TevStats_unk* stats) {
@@ -908,7 +896,6 @@ inline int AllocCoord4_unk(TevStats_unk* stats) {
     return stats->mCoords0 + (stats->mCoords13 + stats->mCoords4++);
 }
 
-static inline const atn::Matrix3x4& InvView_unk(const Camera_unk& camera) { return camera.mInvView; }
 // inferred: up vector and orthographic limits set through setters (the products are computed from the top to the right,
 // as arguments evaluated right to left); names invented
 inline void SetUp_unk(Camera_unk& camera, const atn::Vector3& up) { camera.mUp = up; }
@@ -938,7 +925,7 @@ extern "C" void fn_80073194(TevStats_unk* stats, int flags, CharaLightData_unk* 
     atn::Vector3 offset(0.0f, 0.0f, 0.0f);
     float angle = 0.0f;
     atn::Texture_unk* tex = &lbl_8087EEB0->m40;
-    if (proj != 0 && IsTextureReady_unk(&proj->mTextures[proj->m44])) {
+    if (proj != 0 && TexReady_unk(&proj->mTextures[proj->m44])) {
         pos = proj->m04;
         size = proj->mSize;
         tex = &proj->mTextures[proj->m44];
@@ -1294,7 +1281,7 @@ extern "C" void fn_80074B24(TevStats_unk* stats, atn::ShadowMap_unk* shadow, int
     atn::Texture_unk* tex = shadow->mTex;
     if (tex == 0) {
         static atn::Texture_unk sDefault;
-        if (!IsTextureReady_unk(&sDefault)) {
+        if (!TexReady_unk(&sDefault)) {
             sDefault.fn_800D594C("sys_petrify.texture");
             sDefault.m2D = 1;
             sDefault.m2E = 0;

@@ -535,11 +535,6 @@ int lbl_8087D890 = 0;
 int lbl_8087D894 = 31;
 }
 
-// inferred: clamps v to [lo, hi]
-inline int ClampRow_unk(int v, const int& lo, const int& hi) {
-    return v < lo ? lo : (v > hi ? hi : v);
-}
-
 // codegen: larger of two depths; name invented. asm: `fsel f1,f1,f31,f2` writes its first argument with no frsp behind, and
 // __fsel returns a double (0x800B5528)
 inline float MaxDepth_unk(register float a, register float b) {
@@ -624,8 +619,8 @@ void LayerOcclusionCPU::fn_800B5528(const Vector3* verts, int count) {
             dir = 1;
         }
     }
-    int yEnd = ClampRow_unk(maxY, lbl_8087D888, lbl_8087D88C);
-    int yStart = ClampRow_unk(minY, lbl_8087D890, lbl_8087D894);
+    int yEnd = ClampI_unk(maxY, lbl_8087D888, lbl_8087D88C);
+    int yStart = ClampI_unk(minY, lbl_8087D890, lbl_8087D894);
     int rows = flat + (maxY - minY - 1);
     if (flat + (yEnd - yStart) - 1 <= 0) {
         return;
@@ -760,10 +755,10 @@ int atn::LayerOcclusionCPU::fn_800B5994(const atn::AABB_unk* box) {
     }
     float scaleX = 32.0f / lbl_8087EEE0->mWidth;
     float scaleY = 32.0f / lbl_8087EEE0->mHeight;
-    int x0 = atn::ClampRow_unk((int)(float)floor(screen.mMin.x * scaleX), lbl_8087D8A8, lbl_8087D8AC);
-    int y0 = atn::ClampRow_unk((int)(float)floor(screen.mMin.y * scaleY), lbl_8087D8B0, lbl_8087D8B4);
-    int x1 = atn::ClampRow_unk((int)(float)ceil(screen.mMax.x * scaleX), lbl_8087D8B8, lbl_8087D8BC);
-    int y1 = atn::ClampRow_unk((int)(float)ceil(screen.mMax.y * scaleY), lbl_8087D8C0, lbl_8087D8C4);
+    int x0 = ClampI_unk((int)(float)floor(screen.mMin.x * scaleX), lbl_8087D8A8, lbl_8087D8AC);
+    int y0 = ClampI_unk((int)(float)floor(screen.mMin.y * scaleY), lbl_8087D8B0, lbl_8087D8B4);
+    int x1 = ClampI_unk((int)(float)ceil(screen.mMax.x * scaleX), lbl_8087D8B8, lbl_8087D8BC);
+    int y1 = ClampI_unk((int)(float)ceil(screen.mMax.y * scaleY), lbl_8087D8C0, lbl_8087D8C4);
     if (x1 - x0 >= 31 || y1 - y0 >= 31) {
         if (lbl_8087EFA8->m1E4 != 0) {
             box->fn_8006FE08(0xFF0000FF);
@@ -831,10 +826,10 @@ float LayerOcclusionCPU::fn_800B6218(const AABB_unk* box) {
     screen.mMax.y = ClampF_unk(screen.mMax.y, lbl_8087D8D4, height);
     float scaleX = 32.0f / lbl_8087EEE0->mWidth;
     float scaleY = 32.0f / lbl_8087EEE0->mHeight;
-    int x0 = ClampRow_unk((int)(float)floor(screen.mMin.x * scaleX), lbl_8087D8D8, lbl_8087D8DC);
-    int y0 = ClampRow_unk((int)(float)floor(screen.mMin.y * scaleY), lbl_8087D8E0, lbl_8087D8E4);
-    int x1 = ClampRow_unk((int)(float)ceil(screen.mMax.x * scaleX), lbl_8087D8E8, lbl_8087D8EC);
-    int y1 = ClampRow_unk((int)(float)ceil(screen.mMax.y * scaleY), lbl_8087D8F0, lbl_8087D8F4);
+    int x0 = ClampI_unk((int)(float)floor(screen.mMin.x * scaleX), lbl_8087D8D8, lbl_8087D8DC);
+    int y0 = ClampI_unk((int)(float)floor(screen.mMin.y * scaleY), lbl_8087D8E0, lbl_8087D8E4);
+    int x1 = ClampI_unk((int)(float)ceil(screen.mMax.x * scaleX), lbl_8087D8E8, lbl_8087D8EC);
+    int y1 = ClampI_unk((int)(float)ceil(screen.mMax.y * scaleY), lbl_8087D8F0, lbl_8087D8F4);
     return fn_800B65B4(this, x0, y0, x1, y1, screen.mMin.z);
 }
 
