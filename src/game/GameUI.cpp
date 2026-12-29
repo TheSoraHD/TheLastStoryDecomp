@@ -21,6 +21,7 @@
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Font_unk.h"
+#include "atn/EffectApi_unk.h"
 
 // inferred: d2anime task with an end frame (GameUI 0x3EC); names invented
 struct GameUIDuration_unk : public atn::D2A_Task {
@@ -84,7 +85,6 @@ extern const char* const lbl_80750618[14] = {lbl_80750558, lbl_80750568, lbl_807
     lbl_807505B8, lbl_807505C8, lbl_807505D8, lbl_807505E8, lbl_807505E8, lbl_807505E8, lbl_807505F8, lbl_80750608};
 }
 
-extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 // inferred: message table (lbl_8087F1E4, as in game/MenuCommonTask.cpp)
 #include "atn/TextTable_unk.h"
 // inferred: item data of an id, null for 0 (name invented)
@@ -2836,9 +2836,7 @@ static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
 #include "db/SkillGrowth_unk.h" // fn_8021AF50: skill of a status bit
 #include "std/string_members.h"
 extern "C" PlayerParam_unk* fn_80219160(int member, int level); // db/PlayerParam_unk.cpp
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: starts the effects of owner
 extern "C" bool fn_803E4DD4(CharaTask* chara); // inferred: filter of the enemies with icons
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: message of each skill icon (.rodata of this unit; defined here, after the double of the functions
 // above, as in the original)
 extern "C" {

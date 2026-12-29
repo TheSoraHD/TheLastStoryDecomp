@@ -20,6 +20,7 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include "gmk/ItemPickup_unk.h"
+#include "atn/EffectApi_unk.h"
 
 extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
 extern "C" int fn_80450B60(int item);
@@ -30,7 +31,6 @@ extern "C" WindTable_unk* fn_8021D990(int level); // inferred: random table of t
 extern "C" bool fn_8021D9D4(WindTable_unk* table, int* item, char* name, int index); // inferred: random item
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
-extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" {
 // inferred: names of the sound effects of the wind (.rodata of this unit)
 extern const char lbl_80754230[] = "SE_UICOM_011";
@@ -38,7 +38,6 @@ extern const char lbl_80754240[] = "SE_UICOM_008";
 extern const char lbl_80754250[] = "SE_TWGIM_022";
 extern const char* const lbl_80754260[4] = {lbl_80754230, lbl_80754240, lbl_80754250, 0};
 }
-
 
 
 // inferred: direction, half size and box matrix of an area (name invented)

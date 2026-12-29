@@ -4,6 +4,7 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include "atn/Se_unk.h"
+#include "atn/Font_unk.h"
 
 namespace Event {
 struct Actor;
@@ -190,9 +191,7 @@ extern "C" std::basic_string<wchar_t> fn_800A4450(void* pane, int a, int b);
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
 
 namespace std {
 // codegen: copy of a list of equipment (0x80544294): the count is taken from the words, the bytes to move from the

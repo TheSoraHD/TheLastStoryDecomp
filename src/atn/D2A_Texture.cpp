@@ -12,10 +12,10 @@
 #include <string.h>
 #include "atn/FileList.h"
 #include "atn/Util_unk.h"
+#include "atn/ParseTree.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strrchr(const char* s, int c);
-extern "C" float fn_800A6BD4(const unsigned char* code, float value);
 extern "C" int fn_801F03AC(void* table, int key);
 extern "C" std::basic_string<wchar_t> fn_801F0758(void* table, int key);
 extern "C" void fn_801F0364(void* table, int key, int value, int arg);

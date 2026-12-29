@@ -6,11 +6,11 @@
 #include "atn/SoundRef.h"
 #include "game/GameTask.h"
 #include <stdlib.h>
+#include "atn/EffectApi_unk.h"
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: item tables (names invented)
 #include "db/TreasureBoxTable_unk.h"
 extern "C" int fn_80450B84(int table, int arg1, int arg2);

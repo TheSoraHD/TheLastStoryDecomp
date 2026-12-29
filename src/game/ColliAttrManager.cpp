@@ -14,6 +14,7 @@
 
 #include "db/ColliAttrTable_unk.h"
 #include <stdlib.h>
+#include "atn/EffectApi_unk.h"
 
 struct ColliManager_unk;
 
@@ -43,7 +44,6 @@ struct ColorF_unk : public Color4f_unk {
 namespace atn {
 class EffectManager;
 }
-extern "C" void fn_80232B7C(const void* owner, int group);
 
 // inferred: converts a [0,1] float channel to 0..255 (as in game/ChaserNpc.cpp)
 static inline unsigned int ToU8_unk(float f) {

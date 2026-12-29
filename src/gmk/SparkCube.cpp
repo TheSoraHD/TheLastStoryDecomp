@@ -8,18 +8,18 @@
 #include "game/BattleTask.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "atn/EffectApi_unk.h"
+#include "MP/Manager2.h"
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
 #include "game/CharaListeners_unk.h"
 #include "gmk/GimmickEffect_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: bullets
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610; // inferred: arena mode
 
 
 // inferred: matrix of the named node, else the model matrix (name invented)

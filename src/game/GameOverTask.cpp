@@ -23,6 +23,7 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include "atn/Font_unk.h"
+#include "atn/EffectApi_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 namespace atn {
@@ -51,7 +52,6 @@ class EffectManager;
 static inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
-extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: weak copy 0x802F0990 of another file (as in game/NewCampTask.cpp)
 static inline atn::RenderConfig* fn_802F0990() {
     return lbl_8087EFA8;

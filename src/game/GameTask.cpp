@@ -820,7 +820,6 @@ int GameTask::vf0C() {
 }
 
 // inferred: evaluates an atn::ParseTree compiled into a ParseCode_unk (atn/ParseTree.cpp)
-extern "C" float fn_800A6BDC(const unsigned char* code);
 
 // inferred: sets the level of the party and the enemies for the field (arg: the field starts; else the
 // saved status is restored)

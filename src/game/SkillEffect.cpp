@@ -11,12 +11,12 @@
 #include "math/VecAssign_unk.h"
 #include "sdk/mtx.h"
 #include <math.h>
+#include "atn/EffectApi_unk.h"
 
 // Methods of SkillEffect (class name from the RTTI of the boost::bind in gmk::HealPoint and TacView;
 // file name inferred). A file of its own: its float pool
 // (0x80888178-0x808881C0) repeats 0.0f, which SkillEffectManager.cpp also uses (0x808881FC).
 
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: names the next effect of `owner`
 extern "C" atn::EfpFile* fn_800EFC64(int id);     // inferred: efp of a skill (game/BattleEfp_unk.cpp)
 extern "C" const char* fn_800EFE3C(int id); // inferred: start sound of a skill effect
 extern "C" const char* fn_800EFEA0(int id); // inferred: loop sound of a skill effect

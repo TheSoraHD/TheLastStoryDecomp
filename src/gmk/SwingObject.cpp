@@ -14,6 +14,7 @@
 #include "atn/MapModelCache_unk.h"
 #include "atn/Util_unk.h"
 #include <math.h>
+#include "atn/EffectApi_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
@@ -25,7 +26,6 @@ extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 
 #include "math/Color4f_unk.h"
 #include "gmk/CameraDist_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: node chunk passed to the node callback (only the hash is read)
 

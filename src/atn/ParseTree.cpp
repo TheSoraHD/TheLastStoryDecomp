@@ -379,7 +379,6 @@ extern "C" void fn_800A693C(unsigned char* code, atn::BaseNode* node, int* pos) 
     }
 }
 
-extern "C" float fn_800A6BDC(const unsigned char* code);
 
 // inferred: evaluates byte code with the given argument
 extern "C" float fn_800A6BD4(const unsigned char* code, float arg) {

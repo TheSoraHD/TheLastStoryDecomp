@@ -5,6 +5,7 @@
 #include "atn/SoundRef.h"
 #include "Event/ActionHelpers_unk.h"
 #include "atn/D2A_LayoutValue_unk.h"
+#include "atn/EffectApi_unk.h"
 namespace std {
 // codegen: the length through an unsigned int local: strlen of the literal in r27, behind the literal (r25)
 // (ActionSoundPlay::vf0C, 0x8055F81C-0x8055F82C)
@@ -68,7 +69,6 @@ namespace atn {
 typedef atn::Camera Camera_unk;
 #include "Event/MessageLayoutPos_unk.h"
 // inferred: owner of the next effects (the event manager; the group is the action)
-extern "C" void fn_80232B7C(const void* owner, int group);
 struct Pad_unk;
 // inferred: point light (index, position, radius, color)
 // inferred: spot light (position, direction, two angles, color)

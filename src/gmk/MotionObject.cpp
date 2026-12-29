@@ -13,12 +13,12 @@
 #include "math/VecAssign_unk.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "atn/EffectApi_unk.h"
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
 #include "gmk/GimmickEffect_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" atn::Matrix3x4 lbl_807C7060;
 

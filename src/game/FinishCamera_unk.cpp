@@ -19,6 +19,7 @@
 #include "atn/Pad_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "MP/Manager2.h"
 
 // Everything below is inferred from the finishing camera (0x80378474..0x8037C71C); names are invented.
 
@@ -47,7 +48,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session (only tested against 0 here)
 
 // inferred: rotation matrix z, then y, then x (weak copy; as in game/GameCamera_unk.cpp)
 static inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {

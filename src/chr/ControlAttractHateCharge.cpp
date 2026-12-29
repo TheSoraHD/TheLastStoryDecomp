@@ -10,6 +10,7 @@
 #include "game/GimmickCommon.h"
 #include "game/GimmickManager.h"
 #include "game/BattleTask.h"
+#include "MP/Manager2.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
@@ -20,7 +21,6 @@ typedef EffectColor_unk Color4f_unk;
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610; // inferred: arena mode (as in game/CharaTask.cpp)
 
 // inferred: sound effects of chr::ControlAttractHateCharge (start and end)
 static const char* const sSe[] = {"SE_BTCOM_026", "SE_BTCOM_040"};

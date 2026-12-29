@@ -14,6 +14,7 @@
 #include <string.h>
 #include "sdk/dvd.h"
 #include "atn/Pad_unk.h"
+#include "atn/Font_unk.h"
 
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 extern "C" int sprintf(char* s, const char* format, ...);
@@ -27,8 +28,6 @@ extern "C" std::basic_string<wchar_t> fn_800A4450(void* text, int index, int tab
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
 
 extern "C" atn::Loader* lbl_8087F518 = 0;
 

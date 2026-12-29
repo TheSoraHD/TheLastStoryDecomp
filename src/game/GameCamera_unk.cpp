@@ -36,6 +36,7 @@
 #include "atn/Pad_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "MP/Manager2.h"
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" int sprintf(char* buf, const char* fmt, ...);
@@ -670,7 +671,6 @@ inline ColliManager_unk* fn_801404F8() {
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session (only tested against 0 here)
 
 // inferred: the stick s left the direction of one of the last three frames (name invented)
 static inline bool StickTurned_unk(const atn::Vector2_unk& s, const atn::Vector2_unk* last) {

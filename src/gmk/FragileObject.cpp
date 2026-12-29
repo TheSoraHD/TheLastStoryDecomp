@@ -16,6 +16,8 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "atn/EffectApi_unk.h"
+#include "MP/Manager2.h"
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" int fn_80208748(const char* name); // inferred: character type from its id string
@@ -23,12 +25,10 @@ extern "C" int fn_80208748(const char* name); // inferred: character type from i
 #include "math/Color4f_unk.h"
 #include "game/CharaListeners_unk.h"
 #include "gmk/GimmickEffect_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610; // inferred: arena mode
 // inferred: map id test of the "IF" blocks (see game/GimmickStateCommand.cpp)
 extern "C" bool fn_80216AFC(const char* id, int* type, int* map, int* point);
 // debug menu (see gmk/Cannon.cpp)

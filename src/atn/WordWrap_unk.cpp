@@ -15,7 +15,6 @@
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;
 
 // inferred: kinsoku table (sorted by character)
 struct KinsokuEntry_unk {

@@ -8,6 +8,7 @@
 #include "std/string_members.h"
 #include "atn/DrawHelper.h"
 #include "atn/Util_unk.h"
+#include "atn/Font_unk.h"
 
 // atn::TextAnimation (RTTI name): texts that appear character by character (Event/Dialog uses the
 // instance lbl_8087F008). Names of the functions are not known; the ones called from other files are
@@ -214,8 +215,6 @@ static void fn_800D993C(Vector3* out, float t) {
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font of the game texts
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 namespace std {

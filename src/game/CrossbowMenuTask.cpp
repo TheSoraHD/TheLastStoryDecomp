@@ -13,6 +13,7 @@
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "MP/Manager2.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: sets the value of the pane `name` (name invented)
@@ -35,7 +36,6 @@ extern "C" int lbl_8087DAA0 = 0x19C;
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (null out of the multiplayer mode)
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 static CrossbowIcon_unk sIcons_unk[7] = {

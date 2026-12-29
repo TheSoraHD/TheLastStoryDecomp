@@ -43,7 +43,6 @@ static const FixedLevel_unk sFixedLevels[15] = {
     {0xAAEC5, 38, 38}, {0xAAEC7, 65, 65}, {0xAAEC6, 77, 77}, {0xAAEC4, 99, 99}, {0xAAECB, 90, 90},
 };
 
-extern "C" float fn_800A6BDC(const unsigned char* code); // inferred: evaluates a compiled atn::ParseTree
 
 #include "db/GrowthParseGlobal.h"
 // inferred: value of a growth formula for a value of its variable (name invented)

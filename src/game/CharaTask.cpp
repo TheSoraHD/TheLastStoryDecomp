@@ -113,6 +113,7 @@
 #include "atn/NumberFormat_unk.h"
 #include <string.h>
 #include <math.h>
+#include "atn/EffectApi_unk.h"
 // inferred: squared distance from a point to a segment; the closest point goes to `out` if given
 // (0x80050A1C)
 
@@ -5596,8 +5597,6 @@ void CharaTask::fn_8014C228() {
     fn_8014C0B4(30, 0x1C9);
     fn_8014FD30();
 }
-
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the effects (a matrix or an EfpFile)
 
 
 // inferred: next character of the player lists (PlayerTask::mNext)

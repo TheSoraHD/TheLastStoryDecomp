@@ -46,6 +46,7 @@
 #include "atn/Util_unk.h"
 #include "atn/FilePath_unk.h"
 #include "atn/Se_unk.h"
+#include "MP/Manager2.h"
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
@@ -97,7 +98,6 @@ void __vec_object_links_unk<T>::Push(vector<T>& v, unsigned int, const T& x) {
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session
 
 // codegen: element of a list of the scene for the functions before vf14: a member defined out of its class template and
 // not `inline` (MWCC inlines it), so that these uses of SimpleArray::operator[] do not count as the first ones: the
