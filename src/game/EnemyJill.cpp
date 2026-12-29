@@ -446,7 +446,7 @@ int EnemyJill::fn_8032F608() {
     if (m55C == 6) {
         return 0;
     }
-    if (mC58.mC4 != 0 && (mC58.mC4->mStatus.m0C & 0x20) == 0x20) {
+    if (mC58.mC4 != 0 && mC58.mC4->mStatus.IsState_unk(0x20)) {
         return 1;
     }
     return 0;
@@ -611,7 +611,7 @@ void EnemyJill::fn_8032FDE8() {
         }
         mFC0 = mC58.mC4;
         fn_8016E970(3);
-        if (m17BC > 5 && (mStatus.m0C & 0x1000000) != 0x1000000) {
+        if (m17BC > 5 && !mStatus.IsState_unk(0x1000000)) {
             if (rand() % 3 < 2 && fn_8032F314()) {
                 m15A0 = 0;
                 SetState_unk(11);
@@ -632,7 +632,7 @@ void EnemyJill::fn_8032FDE8() {
 
 void EnemyJill::fn_8032FFF8() {
     if (m55C == 7) {
-        if ((mC58.mC4->mStatus.m0C & 0x20) == 0x20) {
+        if (mC58.mC4->mStatus.IsState_unk(0x20)) {
             ResetState_unk();
             m58C = 6;
         }
@@ -736,7 +736,7 @@ void EnemyJill::fn_80330218() {
         }
         break;
     case 7:
-        if ((mC58.mC4->mStatus.m0C & 0x20) == 0x20) {
+        if (mC58.mC4->mStatus.IsState_unk(0x20)) {
             ResetState_unk();
             m58C = 6;
         }

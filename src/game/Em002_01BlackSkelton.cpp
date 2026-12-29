@@ -225,8 +225,8 @@ void Em002_01BlackSkelton::fn_80247DA4() {
                 carried = 1;
             }
         }
-        if (!carried && c->IsActive_unk() && (c->m54C & 0x2000) != 0x2000 && c->mC54 != 0 &&
-            (c->mStatus.m0C & 0x20) == 0x20 && c->fn_8015EB2C()) {
+        if (!carried && c->IsActive_unk() && !c->IsFlag54C_unk(0x2000) && c->mC54 != 0 &&
+            c->mStatus.IsState_unk(0x20) && c->fn_8015EB2C()) {
             target = c;
             break;
         }

@@ -561,10 +561,10 @@ inline bool EggIsTarget_unk(CharaTask* c) {
     r = false;
     active = false;
     free = false;
-    if ((c->mFlags & 4) != 4 && (c->mFlags & 1) != 1) {
+    if (!c->IsFlag_unk(4) && !c->IsFlag_unk(1)) {
         free = true;
     }
-    if (free && (c->mStatus.m0C & 0x20) != 0x20) {
+    if (free && !c->mStatus.IsState_unk(0x20)) {
         active = true;
     }
     if (active) {

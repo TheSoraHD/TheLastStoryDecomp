@@ -379,7 +379,7 @@ void Em204MulueMp::vf40(HitMsg_unk* msg) {
             m14E8 = 0;
         }
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         Die_unk();
     }
 }

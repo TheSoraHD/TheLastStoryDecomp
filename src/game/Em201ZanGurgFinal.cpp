@@ -450,7 +450,7 @@ void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
         msg->m10 *= 0.0f;
     }
     if ((msg->mData->mAC & 0x8000) == 0x8000) {
-        if ((m54C & 0x1000000) != 0x1000000) {
+        if (!IsFlag54C_unk(0x1000000)) {
             ToIdle_unk();
             fn_8016D0A0(0);
             m14BC = 0;
@@ -643,10 +643,10 @@ static inline bool IsTarget_unk(CharaTask* c) {
     r = false;
     active = false;
     free = false;
-    if ((c->mFlags & 4) != 4 && (c->mFlags & 1) != 1) {
+    if (!c->IsFlag_unk(4) && !c->IsFlag_unk(1)) {
         free = true;
     }
-    if (free && (c->mStatus.m0C & 0x20) != 0x20) {
+    if (free && !c->mStatus.IsState_unk(0x20)) {
         active = true;
     }
     if (active) {
@@ -670,7 +670,7 @@ void Em201ZanGurgFinal::fn_80266FC4() {
             m1454 = 0;
             m14B8 = leader;
         } else if (m58C == 24 && m1648 != 0 && yurick != 0 && IsTarget_unk(yurick) &&
-                   (yurick->m54C & 0x2000) != 0x2000) {
+                   !yurick->IsFlag54C_unk(0x2000)) {
             m1454 = 0;
             m14B8 = yurick;
         } else {
@@ -1071,7 +1071,7 @@ inline bool IsTarget2_unk(CharaTask* c) {
     if ((flags & 4) != 4 && (flags & 1) != 1) {
         free = true;
     }
-    if (free && (c->mStatus.m0C & 0x20) != 0x20) {
+    if (free && !c->mStatus.IsState_unk(0x20)) {
         active = true;
     }
     if (active) {
@@ -1119,7 +1119,7 @@ void Em201ZanGurgFinal::fn_802692B4() {
         mgr->fn_800FAB80(this, data, mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
         FixedArray_unk<CharaTask*, 32> targets;
         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
-            if (IsTarget2_unk(p) && (p->m54C & 0x2000) != 0x2000 && !fn_8016F3D0(p, 1) && p->mC58.mC0 != 0) {
+            if (IsTarget2_unk(p) && !p->IsFlag54C_unk(0x2000) && !fn_8016F3D0(p, 1) && p->mC58.mC0 != 0) {
                 targets.PushBack_unk(p);
             }
         }
@@ -1199,7 +1199,7 @@ void Em201ZanGurgFinal::fn_802696F8() {
         }
         DamageResult_unk damage;
         fn_8003EA3C(&damage, fn_80219E6C(0x61E), this, m150C, 0, &lbl_807C6B90, 0, 0);
-        if ((m150C->mStatus.m0C & 0x20) == 0x20) {
+        if (m150C->mStatus.IsState_unk(0x20)) {
             m150C->vf44();
         }
         atn::Vector3 pos = m150C->fn_80148B0C(0)->m04.mCenter;

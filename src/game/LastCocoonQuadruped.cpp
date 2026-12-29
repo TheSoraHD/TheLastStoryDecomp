@@ -629,7 +629,7 @@ void LastCocoonQuadruped::fn_80462038(const atn::Vector3& target, int arg, float
     lean *= 2.0f;
     m584 = MAX(MIN(m584 - 0.5f * lean, 1.0471976f), -1.0471976f);
     m584 *= 0.9f;
-    if ((m54C & 2) == 2 && pos.y < 0.0f) {
+    if (IsFlag54C_unk(2) && pos.y < 0.0f) {
         pos.y = 0.0f;
     }
     mPos = pos;

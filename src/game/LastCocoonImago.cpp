@@ -487,12 +487,12 @@ void LastCocoonImago::vf40(HitMsg_unk* msg) {
         return;
     }
     if (m58C == 14) {
-        if ((mStatus.m0C & 0x20) == 0x20) {
+        if (mStatus.IsState_unk(0x20)) {
             fn_8045EB60();
         }
         return;
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_8045EB60();
         return;
     }
@@ -1134,7 +1134,7 @@ void LastCocoonImago::fn_8045D3A4() {
     } else {
         lbl_8087EFA8->m240.mEnabled = 0;
     }
-    if (mMotion.mTracks[0].m08 >= 200.0f && (mStatus.m0C & 0x20) != 0x20) {
+    if (mMotion.mTracks[0].m08 >= 200.0f && !mStatus.IsState_unk(0x20)) {
         lbl_8087F430->mCamera.fn_80392D2C(&camera, 0.033333335f);
         m14BC = 0;
         m14C0 = 0;

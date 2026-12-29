@@ -109,7 +109,7 @@ void ChaserGuard::vf10() {
     int state = lbl_8087F098->mState;
     if (state != 0) {
         PlayerTask* player = lbl_8087F8A0->mHead;
-        if (player != 0 && (player->mStatus.m0C & 0x20) != 0x20) {
+        if (player != 0 && !player->mStatus.IsState_unk(0x20)) {
             if (m55C == 6) {
                 fn_80139560();
                 fn_80145334();

@@ -379,7 +379,7 @@ static inline void Fall_unk(Em316LaserSphere* s) {
 }
 
 void Em316LaserSphere::vf40(HitMsg_unk* hit) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_8031A484();
         return;
     }
@@ -451,7 +451,7 @@ inline bool SphereCanAct_unk(CharaTask* c) {
     if ((c->mFlags & 4) != 4 && (c->mFlags & 1) != 1) {
         free = true;
     }
-    if (free && (c->mStatus.m0C & 0x20) != 0x20) {
+    if (free && !c->mStatus.IsState_unk(0x20)) {
         active = true;
     }
     if (active) {

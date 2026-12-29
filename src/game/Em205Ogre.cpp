@@ -186,7 +186,7 @@ int Em205Ogre::vf10C(HitMsg_unk* msg) {
 }
 
 void Em205Ogre::vf40(HitMsg_unk* hit) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf100(2);
         return;
     }
@@ -294,7 +294,7 @@ void Em205Ogre::vf100(int state) {
         fn_8016E970(2);
         break;
     case 2:
-        if ((mStatus.m0C & 0x20) == 0x20 && prev != 2) {
+        if (mStatus.IsState_unk(0x20) && prev != 2) {
             vf44();
         }
         fn_805A4F1C(0x2E, 0, 1, 1.0f, 0.0f);

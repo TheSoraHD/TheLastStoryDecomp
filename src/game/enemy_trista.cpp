@@ -213,7 +213,7 @@ void EnemyTrista::vf10() {
         if (m14E0 != 0) {
             float scale = lbl_8087EFA8->m3A4;
             m14E4 -= scale;
-            if (m14E4 <= 0.0f || (mStatus.m0C & 0x20) == 0x20) {
+            if (m14E4 <= 0.0f || mStatus.IsState_unk(0x20)) {
                 fn_8035DC58(0, 0.0f);
             }
         }
@@ -354,7 +354,7 @@ void EnemyTrista::fn_8035C8CC() {
         CharaTask* target = mC58.mC4;
         mFC0 = target;
         mFlag5 = 1;
-        if (target != 0 && (target->mStatus.m0C & 0x20) == 0x20) {
+        if (target != 0 && target->mStatus.IsState_unk(0x20)) {
             m58C = 6;
             m14B8 = 0;
             fn_80161880(0x142, (int)&target->mMotion.mMtx, 0);

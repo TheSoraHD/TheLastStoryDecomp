@@ -352,7 +352,7 @@ void Em208Queen::vf40(HitMsg_unk* msg) {
     if (IsCannonShot_unk(msg) && *(int*)&msg->m3C[4] == 1 && m58C == 10) {
         fn_802CC39C();
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_802CC708();
     }
 }

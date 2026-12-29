@@ -112,7 +112,7 @@ void QuadrupedTask::vf10() {
     atn::Vector3 pos(mPos);
     atn::Vector3 rot(mRot);
     fn_8014C540();
-    if ((mStatus.m0C & 0x20) == 0x20 && m58C != 2) {
+    if (mStatus.IsState_unk(0x20) && m58C != 2) {
         vf44();
     }
     fn_80566FB4();
@@ -155,7 +155,7 @@ void QuadrupedTask::vf14() {
 void QuadrupedTask::vf3C(HitMsg_unk* msg, int) {
     fn_80151448(msg);
     m638 = 0;
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         if (!(m55C == 6 && (m560 == 0x17 || m560 == 0x3B))) {
             fn_8015E7A0(msg->m28 * 5.0f, -1, 0);
         }
@@ -527,7 +527,7 @@ void QuadrupedTask::fn_80567968(const atn::Vector3& target, int arg, float speed
     lean *= 2.0f;
     m584 = MAX(MIN(m584 - 0.5f * lean, 1.0471976f), -1.0471976f);
     m584 *= 0.9f;
-    if ((m54C & 2) == 2 && pos.y < 0.0f) {
+    if (IsFlag54C_unk(2) && pos.y < 0.0f) {
         pos.y = 0.0f;
     }
     mPos = pos;

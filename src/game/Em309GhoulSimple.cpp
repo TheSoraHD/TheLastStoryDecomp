@@ -37,7 +37,7 @@ inline GhoulStr_unk& GhoulStr_unk::operator=(const char* str) {
 // inferred: name invented
 inline bool Em309GhoulSimple::IsDownState_unk() {
     bool ok = true;
-    if ((mStatus.m0C & 0x80000) != 0x80000 && (mStatus.m0C & 0x1000000) != 0x1000000) {
+    if (!mStatus.IsState_unk(0x80000) && !mStatus.IsState_unk(0x1000000)) {
         ok = false;
     }
     return ok;
@@ -243,7 +243,7 @@ static inline void SafeNormalize_unk(atn::Vector3* v) {
 // inferred: hit by skill 0xCB: the ghoul turns its back to the knockback direction and plays state 12;
 // a hit by skill 0x658 during the head attack (13) raises "HeadAttackNotifyFlag"
 void Em309GhoulSimple::vf40(HitMsg_unk* msg) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf100(2);
         return;
     }
@@ -359,7 +359,7 @@ void Em309GhoulSimple::vf100(int state) {
         mFlag28 = 1;
         break;
     case 2:
-        if ((mStatus.m0C & 0x20) == 0x20 && prev != 2) {
+        if (mStatus.IsState_unk(0x20) && prev != 2) {
             vf44();
         }
         fn_805A4F1C(0x2E, 0, 1, 1.0f, 0.0f);

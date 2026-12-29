@@ -341,7 +341,7 @@ void Em403WarLion::vf40(HitMsg_unk* msg) {
     int stop = 0;
     if (m58C == 17) {
         m15CC++;
-        if ((mStatus.m0C & 0x20) == 0x20 || m15CC > 3) {
+        if (mStatus.IsState_unk(0x20) || m15CC > 3) {
             stop = 1;
         }
     } else if (m58C == 20) {
@@ -371,7 +371,7 @@ void Em403WarLion::vf40(HitMsg_unk* msg) {
         mStatus.fn_80133130(0x4000, 10, 0);
         mStatus.fn_8013322C(0x1000000);
     }
-    if ((mStatus.m0C & 0x4000) == 0x4000) {
+    if (mStatus.IsState_unk(0x4000)) {
         if (((unsigned int)msg->mData->m90.mFlags & 0x4000) == 0x4000 ||
             ((unsigned int)msg->mData->m90.mFlags & 0x1000000) == 0x1000000 ||
             (msg->mAttacker != 0 && msg->mAttacker->mStatus.fn_80133EE8(0x18) != 0)) {
@@ -387,7 +387,7 @@ void Em403WarLion::vf40(HitMsg_unk* msg) {
             lbl_8087F430->fn_80370AE4(0x5B, 1);
         }
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         m14C4 = 0;
         m14C8 = 0;
         m590 = lbl_8087F048->fn_800F8548();
@@ -587,7 +587,7 @@ void Em403WarLion::fn_80324A38(const atn::Vector3& target, int arg, float speed,
     lean *= 2.0f;
     m584 = MAX(MIN(m584 - 0.5f * lean, 1.0471976f), -1.0471976f);
     m584 *= 0.9f;
-    if ((m54C & 2) == 2 && pos.y < 0.0f) {
+    if (IsFlag54C_unk(2) && pos.y < 0.0f) {
         pos.y = 0.0f;
     }
     mPos = pos;

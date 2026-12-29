@@ -430,7 +430,7 @@ void Em308InvertCrab::vf40(HitMsg_unk* msg) {
         m590 = lbl_8087F048->fn_800F8548();
         m1514.fn_800CB5C8(15, 0);
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         if (msg->mData->mId != 0xD1) {
             mStatus.fn_8013322C(0x20);
             mStatus.m04 = 1.0f;

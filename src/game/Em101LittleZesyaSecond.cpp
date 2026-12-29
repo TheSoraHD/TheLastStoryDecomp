@@ -344,7 +344,7 @@ void Em101LittleZesyaSecond::vf40(HitMsg_unk* hit) {
         }
     }
     m1548++;
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_802620A8();
     }
 }

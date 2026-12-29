@@ -225,7 +225,7 @@ int Em314Ivy::vf10C(HitMsg_unk* msg) {
 }
 
 void Em314Ivy::vf40(HitMsg_unk* msg) {
-    if (m15AC == 0 || (m14E4 != 0 && m14E4->mType != 0) || msg->mFlag31 || (mStatus.m0C & 0x20) == 0x20) {
+    if (m15AC == 0 || (m14E4 != 0 && m14E4->mType != 0) || msg->mFlag31 || mStatus.IsState_unk(0x20)) {
         if (m58C == 11 || m58C == 13) {
             m15A4 = 1;
         } else {
@@ -239,7 +239,7 @@ void Em314Ivy::vf40(HitMsg_unk* msg) {
             m15A4 = 1;
         }
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         mStatus.fn_8012D8B8();
         m54C |= 0x2000;
     }
@@ -287,7 +287,7 @@ void Em314Ivy::vf100(int state) {
                 fn_803132D0();
             }
         }
-        if (vfF8() == 0 && (m54C & 0x2000) == 0x2000) {
+        if (vfF8() == 0 && IsFlag54C_unk(0x2000)) {
             mC58.mC0 = 0;
         }
         if (m624.mSize != 0) {
@@ -488,7 +488,7 @@ void Em314Ivy::vf108() {
             mFlag31 = 1;
             m150C = 0;
         }
-        if (mC58.mC0 != 0 && (m54C & 0x2000) == 0x2000 && m15A8 != 0 && lbl_8087F430 != 0 &&
+        if (mC58.mC0 != 0 && IsFlag54C_unk(0x2000) && m15A8 != 0 && lbl_8087F430 != 0 &&
             lbl_8087F430->fn_80375184() != 0) {
             m54C &= ~0x2000;
             m15A4 = 0;
@@ -555,7 +555,7 @@ void Em314Ivy::vf108() {
         if (m14E4 != 0 && m14E4->mControl.get() != 0) {
             count = ((chr::ControlCaught*)m14E4->mControl.get())->mCount;
         }
-        if (m14E4 == 0 || !m14E4->CanAct_unk() || (m14E4->m54C & 0x2000) == 0x2000 || m14E4->m55C != 6 ||
+        if (m14E4 == 0 || !m14E4->CanAct_unk() || m14E4->IsFlag54C_unk(0x2000) || m14E4->m55C != 6 ||
             m14E4->m560 != 0x11 || vfF8() == 0 || m15A4 != 0 || count <= 0) {
             mFlag31 = 1;
             int state;
@@ -607,7 +607,7 @@ void Em314Ivy::fn_80312EF8() {
         mC58.mC4 = 0;
         m14E0 = 1e16f;
         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-            if (!p->CanAct_unk() || (p->m54C & 0x2000) == 0x2000) {
+            if (!p->CanAct_unk() || p->IsFlag54C_unk(0x2000)) {
                 continue;
             }
             if (p->m55C == 6) {
@@ -638,7 +638,7 @@ void Em314Ivy::fn_80312EF8() {
 }
 
 int Em314Ivy::vfF8() {
-    return mC58.mC0 != 0 && CanAct_unk() && (m54C & 0x2000) != 0x2000;
+    return mC58.mC0 != 0 && CanAct_unk() && !IsFlag54C_unk(0x2000);
 }
 
 void Em314Ivy::fn_8031319C(CharaTask* target) {

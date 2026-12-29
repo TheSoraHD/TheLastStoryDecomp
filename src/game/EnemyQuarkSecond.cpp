@@ -1064,7 +1064,7 @@ inline bool IsBurstTarget_unk(CharaTask* c) {
     if ((flags & 4) != 4 && (flags & 1) != 1) {
         free = true;
     }
-    if (free && (c->mStatus.m0C & 0x20) != 0x20) {
+    if (free && !c->mStatus.IsState_unk(0x20)) {
         active = true;
     }
     if (active) {
@@ -1109,7 +1109,7 @@ void EnemyQuarkSecond::fn_8033DB8C() {
             mgr->fn_800FAB80(this, m14CC, mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
             FixedArray_unk<CharaTask*, 32> targets;
             for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
-                if (IsBurstTarget_unk(p) && (p->m54C & 0x2000) != 0x2000 && !fn_8016F3D0(p, 1) &&
+                if (IsBurstTarget_unk(p) && !p->IsFlag54C_unk(0x2000) && !fn_8016F3D0(p, 1) &&
                     p->mC58.mC0 != 0) {
                     targets.PushBack_unk(p);
                 }
@@ -1720,7 +1720,7 @@ void EnemyQuarkSecond::fn_803412AC() {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
             m14B4++;
-            if ((mStatus.m0C & 0x20) != 0x20) {
+            if (!mStatus.IsState_unk(0x20)) {
                 mStatus.m04 = 0.0f;
                 mStatus.fn_8013310C(0x20, 0);
                 lbl_8087F430->fn_80370AE4(0xCE, 1);

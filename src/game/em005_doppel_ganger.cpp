@@ -277,7 +277,7 @@ inline float Em005DoppelGanger::HpRate_unk() {
 
 // inferred: the copy robot is shown (m54C bit 3 clear); name invented
 inline bool IsShown_unk(CharaTask* chara) {
-    return !((chara->m54C & 8) == 8);
+    return !(chara->IsFlag54C_unk(8));
 }
 
 // inferred: the running control ran out of time (name invented)
@@ -1014,7 +1014,7 @@ int ControlCall::vf0C() {
             if (e == mChara) {
                 continue;
             }
-            if (!e->CanAct_unk() || (e->m54C & 0x2000) == 0x2000) {
+            if (!e->CanAct_unk() || e->IsFlag54C_unk(0x2000)) {
                 continue;
             }
             atn::Vector3 d = e->mPos - bullet->m10;

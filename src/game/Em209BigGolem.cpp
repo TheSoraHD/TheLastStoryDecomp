@@ -26,7 +26,7 @@ void Em209BigGolem::vf40(HitMsg_unk* hit) {
     if (m55C == 6 && m560 >= 22 && m560 <= 23) {
         m58C = 0;
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_802CFAE4();
         vf48();
         fn_80178A6C();

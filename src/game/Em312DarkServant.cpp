@@ -68,7 +68,7 @@ inline void Em312DarkServant::KnockDown_unk() {
     if (m58C != 13) {
         vf100(13);
         lbl_8087F3C0->fn_80239DAC(this, 1, 1);
-        if ((mStatus.m0C & 0x4000) != 0x4000) {
+        if (!mStatus.IsState_unk(0x4000)) {
             mStatus.fn_8013310C(0x4000, 0);
         }
     }
@@ -182,14 +182,14 @@ int Em312DarkServant::vf10C(HitMsg_unk* msg) {
 }
 
 void Em312DarkServant::vf40(HitMsg_unk* msg) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf100(2);
         return;
     }
     if (msg->m44 != 1) {
         m14E0++;
     }
-    if ((mStatus.m0C & 0x4000) == 0x4000) {
+    if (mStatus.IsState_unk(0x4000)) {
         m14E0 = m157C;
     }
     if (IsDown_unk()) {
@@ -209,7 +209,7 @@ void Em312DarkServant::fn_8030E4AC() {
 
 void Em312DarkServant::fn_8030E530() {
     m14E0 = 0;
-    if ((mStatus.m0C & 0x4000) == 0x4000) {
+    if (mStatus.IsState_unk(0x4000)) {
         mStatus.fn_8012F440(0x4000, 0, 1, 0, 0, 0, 1);
     }
     if (m14D8 != 0 && IsFlag54C_unk(0x2000)) {
@@ -296,7 +296,7 @@ void Em312DarkServant::vf100(int state) {
         }
         break;
     case 2:
-        if ((mStatus.m0C & 0x20) == 0x20 && prev != 2) {
+        if (mStatus.IsState_unk(0x20) && prev != 2) {
             vf44();
         }
         mFlag30 = 0;
@@ -347,7 +347,7 @@ void Em312DarkServant::vf104() {
             mC58.mC4 = m14D4->mC58.mC4;
             mC58.mC8 = (int)mC58.mC4;
         }
-        if (m14D4 != 0 && (m14D4->mStatus.m0C & 0x20) == 0x20) {
+        if (m14D4 != 0 && m14D4->mStatus.IsState_unk(0x20)) {
             vf100(2);
         }
     }
@@ -378,7 +378,7 @@ void Em312DarkServant::vf104() {
         }
         atn::Vector3 d = mC58.mC4->mPos - mPos;
         if (mFlag31 || m14BC == 0 || PSVECSquareMag(&d) < m14E8 * m14E8) {
-            if (m156C <= 0 && (mStatus.m0C & 4) != 4) {
+            if (m156C <= 0 && !mStatus.IsState_unk(4)) {
                 vf100(12);
             } else if (m14DC >= m1578 && m14D8 != 0) {
                 vf100(11);
@@ -398,7 +398,7 @@ void Em312DarkServant::vf104() {
         }
         atn::Vector3 d = mC58.mC4->mPos - mPos;
         if (mFlag31 || PSVECSquareMag(&d) < m14E8 * m14E8) {
-            if (m156C <= 0 && (mStatus.m0C & 4) != 4) {
+            if (m156C <= 0 && !mStatus.IsState_unk(4)) {
                 vf100(12);
             } else if (m14DC >= m1578 && m14D8 != 0) {
                 vf100(11);

@@ -47,7 +47,7 @@ Em303KrakenFoot::Em303KrakenFoot(atn::Task* parent, EnemyInfo_unk* info)
 Em303KrakenFoot::~Em303KrakenFoot() {}
 
 int Em303KrakenFoot::fn_802E2328() {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         return 1;
     }
     bool r = false;
@@ -332,7 +332,7 @@ void Em303KrakenFoot::vf40(HitMsg_unk* msg) {
     if (msg->mData->mKind == 0) {
         heavy = 1;
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         if (heavy) {
             fn_802E55B0(1);
         } else {
@@ -399,7 +399,7 @@ void Em303KrakenFoot::fn_802E3604() {
             PlayerTask* p;
             PlayerTask* found = 0;
             for (p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-                if (p->CanAct_unk() && (p->m54C & 0x2000) != 0x2000) {
+                if (p->CanAct_unk() && !p->IsFlag54C_unk(0x2000)) {
                     atn::Vector3 d = p->mPos - mPos;
                     float dist = d.LengthSq_unk();
                     if (dist < best) {

@@ -615,7 +615,7 @@ void Em206CocoonMp::fn_802BD118() {
     float scale = 1.0f;
     atn::Vector3 rot = mRot;
     bool slow = true;
-    if ((mStatus.m0C & 8) != 8 && (mStatus.m0C & 0x200) != 0x200) {
+    if (!mStatus.IsState_unk(8) && !mStatus.IsState_unk(0x200)) {
         slow = false;
     }
     if (!slow) {

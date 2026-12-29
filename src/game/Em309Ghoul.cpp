@@ -466,7 +466,7 @@ void Em309Ghoul::vf40(HitMsg_unk* msg) {
         m14F0 = 0;
         m14F4 = 0;
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         if (m58C == 12) {
             vf44();
             Die_unk(0x37, 1);

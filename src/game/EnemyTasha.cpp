@@ -404,7 +404,7 @@ float TashaToDeg_unk(float rad) {
 }
 
 void EnemyTasha::vf40(HitMsg_unk* msg) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         if (m14D4 < 2) {
             ClampHp_unk();
             mStatus.fn_8013322C(0x20);
@@ -692,7 +692,7 @@ void EnemyTasha::vf100(int state) {
 
 void EnemyTasha::vf104() {
     m14C0++;
-    if (mC58.mC4 != 0 && (mC58.mC4->mStatus.m0C & 0x20) == 0x20 && (unsigned int)(m58C - 6) <= 2 &&
+    if (mC58.mC4 != 0 && mC58.mC4->mStatus.IsState_unk(0x20) && (unsigned int)(m58C - 6) <= 2 &&
         m55C != 6) {
         vf100(6);
         fn_80161880(0x141, (int)&mC58.mC4->mMotion.mMtx, 0);

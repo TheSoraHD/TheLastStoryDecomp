@@ -428,7 +428,7 @@ void Em302KrakenMp::vf100(int state) {
 void Em302KrakenMp::vf104() {
     if (mC58.mC0 == 0 || mC58.mC4 == 0) {
         fn_8016E970(3);
-        if ((mStatus.m0C & 0x20) != 0x20 && m14DC != 1) {
+        if (!mStatus.IsState_unk(0x20) && m14DC != 1) {
             fn_802E03F0();
         }
         if (m58C == 7) {
@@ -539,7 +539,7 @@ void Em302KrakenMp::vf3C(HitMsg_unk* msg, int) {
 }
 
 void Em302KrakenMp::vf40(HitMsg_unk* hit) {
-    if ((mStatus.m0C & 0x20) == 0x20 && m1650 == 0) {
+    if (mStatus.IsState_unk(0x20) && m1650 == 0) {
         fn_802E177C();
     }
 }
@@ -748,7 +748,7 @@ int Em302KrakenMp::fn_802E0890() {
     }
     int count = 0;
     for (CharaTask* c = EnemyManager::sInstance->mHead; c != 0; c = static_cast<EnemyTask*>(c)->mNext) {
-        if (c->mType == 2 && c != this && (c->mFlags & 4) != 4) {
+        if (c->mType == 2 && c != this && !c->IsFlag_unk(4)) {
             count++;
         }
     }

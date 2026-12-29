@@ -375,7 +375,7 @@ void Em316LastLaser::vf3C(HitMsg_unk* hit, int) {
 
 // codegen: the time step read after the gravity (registers of the two globals)
 void Em316LastLaser::vf40(HitMsg_unk* hit) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         atn::Vector3 epos;
         atn::Vector3 erot;
         Color4f_unk color;

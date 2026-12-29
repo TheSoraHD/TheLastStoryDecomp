@@ -410,7 +410,7 @@ void Em310Gargoyle::vf3C(HitMsg_unk* msg, int arg) {
 }
 
 void Em310Gargoyle::vf40(HitMsg_unk* msg) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         if (m14F1 == 0) {
             m14F1 = 1;
             lbl_8087F430->fn_80370AE4(0xCF, 1);
@@ -736,8 +736,8 @@ void Em310Gargoyle::fn_8030CF84(int warp) {
     }
     int down = 1;
     if (m1500[1] != 0 && m1500[2] != 0 &&
-        (((m1500[1]->mFlags & 4) != 4 && (m1500[1]->mStatus.m0C & 0x20) != 0x20) ||
-         ((m1500[2]->mFlags & 4) != 4 && (m1500[2]->mStatus.m0C & 0x20) != 0x20))) {
+        (((m1500[1]->mFlags & 4) != 4 && !m1500[1]->mStatus.IsState_unk(0x20)) ||
+         ((m1500[2]->mFlags & 4) != 4 && !m1500[2]->mStatus.IsState_unk(0x20)))) {
         down = 0;
     }
     lbl_8087F430->fn_80370AE4(mData.m08, down);

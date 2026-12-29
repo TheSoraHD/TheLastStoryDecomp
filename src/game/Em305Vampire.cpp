@@ -249,7 +249,7 @@ void Em305Vampire::vf10() {
         m15A0.fn_800CB5C8(5, 0);
         m15A4.fn_800CB5C8(5, 0);
     } else {
-        if ((mStatus.m0C & 0x20) != 0x20) {
+        if (!mStatus.IsState_unk(0x20)) {
             if (m58C == 7 && m14F8 == 1) {
                 m15A0.fn_800CB5C8(5, 0);
                 if (m15A4.fn_800CB58C() == 0) {
@@ -405,7 +405,7 @@ void Em305Vampire::vf40(HitMsg_unk* msg) {
         m1530 = 1;
         m1534 = 0;
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_802EC280();
     }
 }

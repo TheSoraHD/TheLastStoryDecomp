@@ -2328,7 +2328,7 @@ void EnemyQuarkStand::fn_80353F0C() {
 }
 
 void EnemyQuarkStand::vf98() {
-    if ((m54C & 8) == 8) {
+    if (IsFlag54C_unk(8)) {
         return;
     }
     if (mFlag18) {

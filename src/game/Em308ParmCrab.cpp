@@ -429,7 +429,7 @@ void Em308ParmCrab::vf40(HitMsg_unk* msg) {
         ResetAttack_unk();
         StopAttack_unk();
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_802FC188();
     } else if (msg->mData != 0 && msg->mData->mId == 0x1791) {
         ResetAttack_unk();

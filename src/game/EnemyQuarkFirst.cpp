@@ -190,7 +190,7 @@ void EnemyQuarkFirst::vf10() {
 }
 
 int EnemyQuarkFirst::vf10C(HitMsg_unk* msg) {
-    if (m58C == 2 || m58C == 10 || (mStatus.m0C & 0x20) == 0x20) {
+    if (m58C == 2 || m58C == 10 || mStatus.IsState_unk(0x20)) {
         return 0;
     }
     int done = 0;
@@ -223,7 +223,7 @@ int EnemyQuarkFirst::vf10C(HitMsg_unk* msg) {
 }
 
 void EnemyQuarkFirst::vf40(HitMsg_unk* msg) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf100(2);
         float k = 5.0f;
         atn::Vector3 push(msg->m28.x * k, 0.0f, msg->m28.z * k);

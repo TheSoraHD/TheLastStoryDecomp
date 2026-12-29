@@ -341,7 +341,7 @@ int Em204BigMulue::vf10C(HitMsg_unk* msg) {
 }
 
 void Em204BigMulue::vf40(HitMsg_unk* msg) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf100(2);
     } else if (m58C == 14) {
         if (m14BC == 5) {
@@ -547,7 +547,7 @@ void Em204BigMulue::vf100(int state) {
         }
         break;
     case 2:
-        if ((mStatus.m0C & 0x20) == 0x20 && prev != 2) {
+        if (mStatus.IsState_unk(0x20) && prev != 2) {
             vf44();
         }
         mMotion.m34C = 1;

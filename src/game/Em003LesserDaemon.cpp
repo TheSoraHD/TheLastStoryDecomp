@@ -678,7 +678,7 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
 }
 
 void Em003LesserDaemon::vf40(HitMsg_unk* hit) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_8024FCDC();
         return;
     }

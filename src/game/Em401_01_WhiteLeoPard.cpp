@@ -114,7 +114,7 @@ inline int LeaderFlag_unk() {
 // inferred: leans the waist with m14C0.y and turns towards the target (update)
 void Em401_01_WhiteLeoPard::vf10() {
     m1560++;
-    if ((mStatus.m0C & 0x20) != 0x20) {
+    if (!mStatus.IsState_unk(0x20)) {
         fn_8031FAA4();
     } else {
         lbl_8087F430->mCamera.m834 = 0;
@@ -126,7 +126,7 @@ void Em401_01_WhiteLeoPard::vf10() {
     m156C = LeaderFlag_unk();
     atn::Vector3 rot(mRot);
     fn_8014C540();
-    if ((mStatus.m0C & 0x20) == 0x20 && m58C != 2) {
+    if (mStatus.IsState_unk(0x20) && m58C != 2) {
         vf44();
     }
     fn_8031FE4C();
@@ -234,7 +234,7 @@ __declspec(noinline) void Em401_01_WhiteLeoPard::fn_8031FD34(HitMsg_unk* msg) {
     if (m55C == 6 && m560 == 23) {
         fn_8015E4B0(m6B8, -1);
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         if (!(m55C == 6 && (m560 == 23 || m560 == 0x3B))) {
             fn_8015E7A0(msg->m28 * 5.0f, -1, 0);
         }
@@ -571,7 +571,7 @@ void Em401_01_WhiteLeoPard::fn_803209E0(const atn::Vector3& target, int arg, flo
     lean *= 2.0f;
     m584 = MAX(MIN(m584 - 0.5f * lean, 1.0471976f), -1.0471976f);
     m584 *= 0.9f;
-    if ((m54C & 2) == 2 && pos.y < 0.0f) {
+    if (IsFlag54C_unk(2) && pos.y < 0.0f) {
         pos.y = 0.0f;
     }
     mPos = pos;

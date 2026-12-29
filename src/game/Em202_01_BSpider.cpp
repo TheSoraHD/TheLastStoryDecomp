@@ -289,7 +289,7 @@ void Em202_01_BSpider::vf40(HitMsg_unk* msg) {
         m153C.fn_800CB5C8(15, 0);
         lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_80272660();
         return;
     }
@@ -546,7 +546,7 @@ void Em202_01_BSpider::fn_80271AA4(CharaTask* target) {
 static inline int AddFriends_unk(atn::Vector3& center) {
     int count = 1;
     for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
-        if ((c->mStatus.m0C & 0x20) != 0x20) {
+        if (!c->mStatus.IsState_unk(0x20)) {
             count++;
             center += c->mPos;
         }

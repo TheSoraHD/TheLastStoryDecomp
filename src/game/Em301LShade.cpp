@@ -595,7 +595,7 @@ void Em301LShade::vf3C(HitMsg_unk* msg, int) {
 
 void Em301LShade::vf40(HitMsg_unk* hit) {
     m14EC++;
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_802D57B8();
     }
 }
@@ -841,7 +841,7 @@ inline void CountNear_unk(Em301LShade* e, int* outNear, int* outCount) {
     float radius = 38.0f * e->m540.x;
     center.y += 13.0f * e->m540.x;
     for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
-        if ((c->mStatus.m0C & 0x20) != 0x20) {
+        if (!c->mStatus.IsState_unk(0x20)) {
             count++;
             if ((c->mPos - center).LengthSq_unk() < radius * radius) {
                 near++;
@@ -1081,7 +1081,7 @@ void Em301LShade::fn_802D4E9C() {
         field->mCamera.mShake.mWidth = 1.0f;
         field->mCamera.mShake.mHeight = 1.0f;
         for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
-            if ((c->mStatus.m0C & 0x20) != 0x20 && c->mC58.mC0 == 1) {
+            if (!c->mStatus.IsState_unk(0x20) && c->mC58.mC0 == 1) {
                 c->fn_8016CDB8(40, 0);
             }
         }
@@ -1325,7 +1325,7 @@ int Em301LShade::fn_802D6004() {
     ShadeTarget_unk t;
     m15AC.clear();
     for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
-        if ((c->mStatus.m0C & 0x100) == 0x100) {
+        if (c->mStatus.IsState_unk(0x100)) {
             t.mChara = c;
             atn::Vector3 hips = GetNodePos_unk(c->GetModel_unk()->GetNodeMtx_unk("hips"));
             t.m10 = hips;
@@ -1336,7 +1336,7 @@ int Em301LShade::fn_802D6004() {
     }
     for (unsigned int i = 0; i < m1644.size(); i++) {
         EnemyTask* e = m1644[i];
-        if ((e->mStatus.m0C & 0x20) != 0x20 && e->mC58.mC0 != 0) {
+        if (!e->mStatus.IsState_unk(0x20) && e->mC58.mC0 != 0) {
             t.mChara = e;
             atn::Vector3 hips = GetNodePos_unk(e->GetModel_unk()->GetNodeMtx_unk("hips"));
             t.m10 = hips;
@@ -1415,7 +1415,7 @@ void Em301LShade::fn_802D67F8(int index) {
 int Em301LShade::fn_802D7058() {
     for (unsigned int i = 0; i < m1644.size(); i++) {
         EnemyTask* enemy = m1644[i];
-        if ((enemy->mStatus.m0C & 0x20) != 0x20 && enemy->mC58.mC0 == 1) {
+        if (!enemy->mStatus.IsState_unk(0x20) && enemy->mC58.mC0 == 1) {
             return 0;
         }
     }

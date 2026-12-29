@@ -144,7 +144,7 @@ inline int CountFreeFeet_unk(Em302Kraken* k) {
     int count = 0;
     for (unsigned int i = 0; i < k->m1678.size(); i++) {
         Em303KrakenFoot* foot = k->m1678[i];
-        if ((foot->mStatus.m0C & 0x20) != 0x20 && foot->mC58.mC0 == 1) {
+        if (!foot->mStatus.IsState_unk(0x20) && foot->mC58.mC0 == 1) {
             count++;
         }
     }
@@ -502,7 +502,7 @@ void Em302Kraken::vf10() {
     if (m16A0 < 0.0f) {
         m16A0 = 0.0f;
     }
-    if ((mStatus.m0C & 0x20) != 0x20) {
+    if (!mStatus.IsState_unk(0x20)) {
         CharaTask* leader = lbl_8087F8A0->mHead;
         if (m58C == 12 && m14C4 > 45) {
             m16A0 += 0.5f;
@@ -540,7 +540,7 @@ void Em302Kraken::vf3C(HitMsg_unk* msg, int) {
 }
 
 void Em302Kraken::vf40(HitMsg_unk* hit) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         fn_802DC618();
     }
 }
@@ -1255,7 +1255,7 @@ KrakenCommand_unk* Em302Kraken::fn_802DC8B0() {
         if (foot->fn_802E2328() == 0) {
             idle++;
         }
-        if ((foot->mStatus.m0C & 0x20) != 0x20) {
+        if (!foot->mStatus.IsState_unk(0x20)) {
             if (foot->m58C - 8U <= 3) {
                 busy++;
             } else if (foot->m14C4 - 8U <= 3) {
@@ -1313,8 +1313,8 @@ void Em302Kraken::fn_802DCA34(int state, int count) {
     KrakenCharaList_unk party;
     party.clear();
     for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = static_cast<PlayerTask*>(c)->mNext) {
-        if ((c->mStatus.m0C & 1) == 1 || (c->mStatus.m0C & 0x40) == 0x40 || (c->mStatus.m0C & 0x100) == 0x100 ||
-            (c->mStatus.m0C & 0x20) == 0x20) {
+        if (c->mStatus.IsState_unk(1) || c->mStatus.IsState_unk(0x40) || c->mStatus.IsState_unk(0x100) ||
+            c->mStatus.IsState_unk(0x20)) {
             continue;
         }
         CharaTask* const& e = c;
@@ -1426,7 +1426,7 @@ void Em302Kraken::fn_802DD1B4(int level) {
 void Em302Kraken::fn_802DDA90() {
     for (unsigned int i = 0; i < m1678.size(); i++) {
         Em303KrakenFoot* foot = m1678[i];
-        if ((foot->mStatus.m0C & 0x20) == 0x20 || foot->mC58.mC0 != 1) {
+        if (foot->mStatus.IsState_unk(0x20) || foot->mC58.mC0 != 1) {
             foot->mFlag15 = 0;
             foot->mFlags &= ~4;
             foot->fn_800D246C(0);

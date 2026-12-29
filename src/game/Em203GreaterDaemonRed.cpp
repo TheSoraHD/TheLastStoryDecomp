@@ -383,7 +383,7 @@ inline int Em203GreaterDaemonRed::Chant_unk() {
 // codegen: state 12, on the ground: takes off when it is over (name invented; one inline level more than
 // fn_80296268, as the stack of the original shows)
 static inline void Land_unk(Em203GreaterDaemonRed* e) {
-    if ((e->mStatus.m0C & 4) != 4 && e->m14C8 == 0) {
+    if (!e->mStatus.IsState_unk(4) && e->m14C8 == 0) {
         e->m14C4 = 5;
         e->StartState13_unk();
     } else {
@@ -430,7 +430,7 @@ void Em203GreaterDaemonRed::vf10() {
     if (lbl_8087F8A0 != 0) {
         PlayerTask* player = lbl_8087F8A0->fn_8054A33C(1);
         if (player != 0) {
-            if ((mStatus.m0C & 0x20) == 0x20) {
+            if (mStatus.IsState_unk(0x20)) {
                 player->mStatus.m2FC = 1.0f;
             } else {
                 player->mStatus.fn_8012F034(0.0002f);
@@ -619,7 +619,7 @@ void Em203GreaterDaemonRed::vf3C(HitMsg_unk* msg, int) {
 }
 
 void Em203GreaterDaemonRed::vf40(HitMsg_unk* hit) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         if (m58C != 22 && m58C != 2) {
             fn_8029B59C();
         }

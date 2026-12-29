@@ -280,7 +280,7 @@ void Em209SmallGolem::vf10() {
                                 &MatColor_unk(material->m1C));
         }
     }
-    if (CanAct_unk() && (m54C & 0x2000) != 0x2000 && mC58.mC0 != 0) {
+    if (CanAct_unk() && !IsFlag54C_unk(0x2000) && mC58.mC0 != 0) {
         CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
         if (player != 0) {
             atn::Vector3 d = mPos - player->mPos;
@@ -338,7 +338,7 @@ void Em209SmallGolem::vf40(HitMsg_unk* hit) {
     if (m55C == 6 && m560 - 22U <= 1) {
         m58C = 0;
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         m14BC = 0;
         m14C0 = 0;
         m590 = lbl_8087F048->fn_800F8548();

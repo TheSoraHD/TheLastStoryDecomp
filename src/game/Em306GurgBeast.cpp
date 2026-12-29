@@ -221,7 +221,7 @@ void Em306GurgBeast::vf10() {
             if (m14E8 != 0 && m1558 == 0) {
                 vf100(17);
                 m1558--;
-            } else if ((m14E8->mStatus.m0C & 0x20) == 0x20) {
+            } else if (m14E8->mStatus.IsState_unk(0x20)) {
                 m14E8->fn_80176ACC();
                 m14E8->mF1C = 0;
                 m14E8->mLook.fn_80129A48(0.3f);
@@ -273,7 +273,7 @@ int Em306GurgBeast::vf10C(HitMsg_unk* msg) {
 }
 
 void Em306GurgBeast::vf40(HitMsg_unk* hit) {
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf100(2);
     }
 }
@@ -329,7 +329,7 @@ void Em306GurgBeast::vf100(int state) {
         break;
     case 2:
         if (mF14 == 1) {
-            if ((mStatus.m0C & 0x20) == 0x20 && prev != 2) {
+            if (mStatus.IsState_unk(0x20) && prev != 2) {
                 vf44();
             }
             if (m55C != 2) {
@@ -509,12 +509,12 @@ void Em306GurgBeast::vf104() {
                 vf108();
                 break;
             }
-            if ((m152C->mStatus.m0C & 0x20) == 0x20) {
+            if (m152C->mStatus.IsState_unk(0x20)) {
                 fn_802F1320(1);
             }
             if (m1528 == 0) {
                 CharaTask* c = mC58.mC4;
-                if (c == 0 || (c != 0 && (c->mStatus.m0C & 0x20) == 0x20)) {
+                if (c == 0 || (c != 0 && c->mStatus.IsState_unk(0x20))) {
                     if (m155C > 0) {
                         m155C--;
                     }
@@ -927,7 +927,7 @@ void Em306GurgBeast::fn_802F1320(int restart) {
     if (lbl_8087F048 != 0 && lbl_8087F8A0 != 0 && (head = lbl_8087F8A0->mHead) != 0) {
         lbl_8087F048->fn_80102824(this, head);
     }
-    if ((m152C->mStatus.m0C & 0x20) != 0x20) {
+    if (!m152C->mStatus.IsState_unk(0x20)) {
         m152C->fn_8016E970(1);
     }
     m152C->fn_801446F0();

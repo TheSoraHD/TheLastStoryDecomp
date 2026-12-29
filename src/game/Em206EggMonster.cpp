@@ -1356,7 +1356,7 @@ void Em206EggMonster::fn_802C6DF4() {
                     data = fn_80219E6C(0x579);
                 }
                 lbl_8087F048->fn_800FDB20(this, m1524, 0, data, 10000, &m14F4.GetTrans_unk(), &m14DC, 30, 0.0f);
-                if ((m1524->mStatus.m0C & 0x20) != 0x20) {
+                if (!m1524->mStatus.IsState_unk(0x20)) {
                     m1524->fn_8015E4B0(dir, 0x33);
                 }
             }

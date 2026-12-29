@@ -369,7 +369,7 @@ static inline float FrameSpeedOf_unk(const atn::RenderConfig* setting) {
 static inline void TakeOff_unk(Em203GreaterDaemon* self, CharaTask* target) {
     atn::Vector3 pos = target->mPos;
     fn_801C3910(pos - self->mPos);
-    if ((self->mStatus.m0C & 4) != 4) {
+    if (!self->mStatus.IsState_unk(4)) {
         if (self->HpRate_unk() < 0.4f) {
             self->m14C0 = 4;
         } else {
@@ -519,7 +519,7 @@ void Em203GreaterDaemon::vf3C(HitMsg_unk* msg, int) {
                 m1974 = 0;
                 lbl_8087F3C0->fn_80239DAC(this, -2, 1);
             }
-        } else if (down == 0 && (mStatus.m0C & 4) == 4) {
+        } else if (down == 0 && mStatus.IsState_unk(4)) {
             ResetState_unk();
             m58C = 19;
             fn_8016E970(3);
@@ -929,7 +929,7 @@ void Em203GreaterDaemon::fn_8028B75C(int wait) {
             if (wait == 0 || m14B8 > m19C4) {
                 fn_8028FDB0();
             }
-        } else if ((mStatus.m0C & 4) != 4) {
+        } else if (!mStatus.IsState_unk(4)) {
             if (HpRate_unk() < 0.4f) {
                 m14C0 = 4;
             } else {
@@ -1872,7 +1872,7 @@ void Em203GreaterDaemon::fn_8029207C() {
         m14A8 &= ~0x4000000;
         int i = 0;
         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-            if (p->CanAct_unk() && (p->mStatus.m0C & 0x100) != 0x100 && p != m1630) {
+            if (p->CanAct_unk() && !p->mStatus.IsState_unk(0x100) && p != m1630) {
                 fn_802915F4(p, i, 1);
                 i++;
             }

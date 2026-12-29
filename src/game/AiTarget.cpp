@@ -704,7 +704,7 @@ int AIManager::fn_80017064(CharaTask* chara) {
     if (chara->m55C != 2) {
         return 0;
     }
-    if ((chara->m54C & 0x2000) == 0x2000 || chara->mC54 == 0) {
+    if (chara->IsFlag54C_unk(0x2000) || chara->mC54 == 0) {
         return 0;
     }
     int ret = 0;
@@ -747,7 +747,7 @@ int AIManager::fn_80017128(CharaTask* chara) {
     }
     float life = 0.0f;
     float mana = 0.0f;
-    if ((chara->mStatus.m0C & 0x20) != 0x20) {
+    if (!chara->mStatus.IsState_unk(0x20)) {
         if (chara->mStatus.mParamB.m84 > 0) {
             life = 100.0f * chara->mStatus.m04 / (float)chara->mStatus.mParamB.m84;
         }

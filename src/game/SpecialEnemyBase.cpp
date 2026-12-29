@@ -184,7 +184,7 @@ dead:
 }
 
 void SpecialEnemyBase::fn_805A4188(HitMsg_unk* msg) {
-    if ((mStatus.m0C & 0x40) != 0x40 && mC58.m11C.fn_8011D21C() == 0) {
+    if (!mStatus.IsState_unk(0x40) && mC58.m11C.fn_8011D21C() == 0) {
         if (msg->mAttacker != 0 && msg->mAttacker->mFlag28) {
             mC58.m11C.fn_8011CD84(this, 1);
         } else if (mC58.m11C.m08 >= 0 && mC58.m11C.m00 >= 2) {
@@ -251,7 +251,7 @@ int SpecialEnemyBase::fn_805A45F8(float radius, float angle, float rotOffset) {
     float limit = cos(0.017453292f * angle);
     if (lbl_8087F8A0 != 0) {
         for (CharaTask* c = (CharaTask*)lbl_8087F8A0->mHead; c != 0; c = ((EnemyTask*)c)->mNext) {
-            if (c->CanAct_unk() && (c->m54C & 0x2000) != 0x2000 && !c->fn_8016F3D0(this, 1)) {
+            if (c->CanAct_unk() && !c->IsFlag54C_unk(0x2000) && !c->fn_8016F3D0(this, 1)) {
                 atn::Vector3 d = c->mPos - mPos;
                 float len = d.LengthSq_unk();
                 if (len > 0.0f) {
@@ -265,7 +265,7 @@ int SpecialEnemyBase::fn_805A45F8(float radius, float angle, float rotOffset) {
     }
     if (EnemyManager::sInstance != 0) {
         for (EnemyTask* c = EnemyManager::sInstance->mHead; c != 0; c = c->mNext) {
-            if (c->CanAct_unk() && (c->m54C & 0x2000) != 0x2000 && !c->fn_8016F3D0(this, 1)) {
+            if (c->CanAct_unk() && !c->IsFlag54C_unk(0x2000) && !c->fn_8016F3D0(this, 1)) {
                 atn::Vector3 d = c->mPos - mPos;
                 float len = d.LengthSq_unk();
                 if (len > 0.0f) {
@@ -401,7 +401,7 @@ void SpecialEnemyBase::vf118(HitMsg_unk* hit) {
             }
         }
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf44();
     }
 }

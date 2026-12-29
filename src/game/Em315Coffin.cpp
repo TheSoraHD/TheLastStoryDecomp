@@ -179,7 +179,7 @@ void Em315Coffin::vf40(HitMsg_unk* hit) {
         m15E8.Reset_unk();
         fn_80315FE0();
     }
-    if ((mStatus.m0C & 0x20) == 0x20) {
+    if (mStatus.IsState_unk(0x20)) {
         vf100(2);
     } else if (m58C != 9) {
         vf100(6);
@@ -255,7 +255,7 @@ void Em315Coffin::vf100(int state) {
         mFlag30 = 0;
         break;
     case 2:
-        if ((mStatus.m0C & 0x20) == 0x20 && prev != 2) {
+        if (mStatus.IsState_unk(0x20) && prev != 2) {
             vf44();
         }
         fn_805A4F1C(0x2E, 0, 1, 1.0f, 0.0f);
