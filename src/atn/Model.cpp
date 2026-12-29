@@ -273,7 +273,7 @@ void ModelBase::fn_8008AA90() {
 // codegen: node index by name hash in the given LOD (inline of fn_800928B0). The model data is read again in each use, not kept in
 // a local: fn_80093A1C shares its joint table with the search (0x80093A44)
 inline const Model::Res_unk* LodResExpr_unk(const ModelBase* model, int lod) {
-    return (const Model::Res_unk*)model->mLods[lod].m08;
+    return model->mLods[lod].m08;
 }
 inline int FindNode_unk(const ModelBase* model, unsigned int hash, int lod) {
     if (LodResExpr_unk(model, lod) == 0) {
@@ -299,7 +299,7 @@ inline int FindNodeRes_unk(const Model::Res_unk* res, unsigned int hash) {
     return -1;
 }
 inline int FindNodeIn_unk(const ModelBase* model, unsigned int hash, int lod) {
-    return FindNodeRes_unk((const Model::Res_unk*)model->mLods[lod].m08, hash);
+    return FindNodeRes_unk(model->mLods[lod].m08, hash);
 }
 // inferred: model data of a LOD (name invented)
 inline const Model::Res_unk* LodRes_unk(const ModelBase* model, int lod) {
@@ -642,10 +642,10 @@ extern "C" void fn_8008BD10(atn::ModelBase* model) {
         msg[0xFF] = 0;
         lbl_8087EEB8->fn_800697D8(msg);
         ModelLod_unk* main = &model->mLods[0];
-        model->m13C.Resize_unk(((ModelBase::Res_unk*)main->m08)->m30, 6);
-        if (((ModelBase::Res_unk*)main->m08)->m34 != 0) {
-            for (int i = 0; i < ((ModelBase::Res_unk*)main->m08)->m30; i++) {
-                ShaderTex_unk* tex = new ((MemoryTag)6, "", "", 0) ShaderTex_unk(main, ((ModelBase::Res_unk*)main->m08)->m34[i]);
+        model->m13C.Resize_unk(main->m08->m30, 6);
+        if (main->m08->m34 != 0) {
+            for (int i = 0; i < main->m08->m30; i++) {
+                ShaderTex_unk* tex = new ((MemoryTag)6, "", "", 0) ShaderTex_unk(main, main->m08->m34[i]);
                 ShaderLOD_unk* lod = new ((MemoryTag)6, "", "", 0) ShaderLOD_unk();
                 lod->fn_800C4ECC(tex, 0.0f);
                 model->m13C[i] = lod;
@@ -656,7 +656,7 @@ extern "C" void fn_8008BD10(atn::ModelBase* model) {
             }
         } else {
             ShaderLOD_unk* lod = lbl_8087EFE0->fn_800C5F5C("error_missing_material");
-            for (int i = 0; i < ((ModelBase::Res_unk*)main->m08)->m30; i++) {
+            for (int i = 0; i < main->m08->m30; i++) {
                 lod->m00++;
                 lod->fn_800C4F38(&model->m104.mMaterials[i]);
             }
@@ -696,12 +696,12 @@ extern "C" void fn_8008BD10(atn::ModelBase* model) {
 namespace atn {
 
 void ModelBase::fn_8008C62C(int lod) {
-    Res_unk* main = (Res_unk*)mLods[0].m08;
+    Res_unk* main = mLods[0].m08;
     ModelLod_unk* l = &mLods[lod];
-    int n = ((Res_unk*)l->m08)->m30;
+    int n = l->m08->m30;
     m104.m08[lod].Resize_unk(main->m30, 6, 0);
     for (int i = 0; i < n; i++) {
-        const char* name = ((Res_unk*)l->m08)->m50[i];
+        const char* name = l->m08->m50[i];
         unsigned int hash = fn_800DC6B4(name);
         int index = -1;
         for (unsigned int j = 0; j < m104.mMaterials.size(); j++) {
@@ -768,26 +768,26 @@ static inline atn::Vector3 BoxSize_unk(const atn::Vector3& max, const atn::Vecto
 
 void ModelBase::fn_8008C950() {
     ModelLod_unk* lod = &mLods[0];
-    Res_unk* res = (Res_unk*)lod->m08;
+    Res_unk* res = lod->m08;
     if (res == 0) {
         return;
     }
     mMtx.mNodes.Resize_unk(res->m44, 6);
-    if (((Res_unk*)lod->m08)->m44 * 0x30 > 0x1800) {
+    if (lod->m08->m44 * 0x30 > 0x1800) {
         char msg[0x100];
-        sprintf(msg, "Model %s: too many nodes (%d, max %d)", fn_8008B130(), ((Res_unk*)lod->m08)->m44, 0x80);
+        sprintf(msg, "Model %s: too many nodes (%d, max %d)", fn_8008B130(), lod->m08->m44, 0x80);
         lbl_8087EEB8->fn_800697D8(msg);
     }
-    unsigned int size = (((Res_unk*)lod->m08)->m38->m10 * 0x30 + 0x1F) & ~0x1F;
+    unsigned int size = (lod->m08->m38->m10 * 0x30 + 0x1F) & ~0x1F;
     m58 = MemoryManager::Instance()->fn_800838B8(size, 0x20, (MemoryTag)9, "", "", 0);
-    mE4.Resize_unk(((Res_unk*)lod->m08)->m44, 6);
-    mEC.Resize_unk(((Res_unk*)lod->m08)->m44, 6);
-    for (int i = 0; i < ((Res_unk*)lod->m08)->m44; i++) {
+    mE4.Resize_unk(lod->m08->m44, 6);
+    mEC.Resize_unk(lod->m08->m44, 6);
+    for (int i = 0; i < lod->m08->m44; i++) {
         mE4[i] = -1;
         mEC[i] = 1;
     }
     m90 = lod->mHandle.fn_80476130();
-    res = (Res_unk*)lod->m08;
+    res = lod->m08;
     mSphere.mCenter = (res->GetMax_unk() + res->GetMin_unk()) * 0.5f;
     mSphere.mRadius = BoxSize_unk(res->GetMax_unk(), res->GetMin_unk()).Length_unk() * 0.5f;
     CalcMatrixStack(0, ModelNodeCallback_unk());
@@ -983,7 +983,7 @@ static inline float Distance_unk(const Vector3& a, const Vector3& b) {
 // inferred: bounding sphere of the shadow model m1C4 (its box, not scaled) in world space, with the matrix of
 // fn_80094F98 (expanded by the original in vf14); name invented
 static inline Sphere ShadowSphere_unk(ModelBase* model) {
-    ModelBase::Res_unk* res = (ModelBase::Res_unk*)model->m1C4.m08;
+    ModelBase::Res_unk* res = model->m1C4.m08;
     Sphere sphere;
     sphere.mCenter = (res->GetMax_unk() + res->GetMin_unk()) * 0.5f;
     sphere.mRadius = 0.5f * (res->GetMax_unk() - res->GetMin_unk()).Length_unk();
@@ -1260,9 +1260,9 @@ void atn::ModelBase::fn_8008EEDC(const atn::ModelBase::NodeRes_unk* node, const 
             }
         }
         if (node->m20 != -1) {
-            fn_8008EEDC(((ModelBase::Res_unk*)lod->m08)->m48[node->m20], arg, frustum, out);
+            fn_8008EEDC(lod->m08->m48[node->m20], arg, frustum, out);
         }
-        node = (node->m24 != -1) ? ((ModelBase::Res_unk*)lod->m08)->m48[node->m24] : 0;
+        node = (node->m24 != -1) ? lod->m08->m48[node->m24] : 0;
     }
 }
 
@@ -1298,7 +1298,7 @@ int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk
             box.mMax = sphere.mCenter + Vector3(r, r, r);
             *bounds = box;
         } else {
-            NodeRes_unk* root = ((Res_unk*)lod->mLods[0].m08)->m48[0];
+            NodeRes_unk* root = lod->mLods[0].m08->m48[0];
             bounds->mMin = Vector3(1e16f, 1e16f, 1e16f);
             bounds->mMax = Vector3(-1e16f, -1e16f, -1e16f);
             fn_8008EEDC(root, view, frustum, bounds);
@@ -1314,7 +1314,7 @@ void ModelBase::CalcMatrixStack(const MotionBuffer* motion, ModelNodeCallback_un
     Mtx_unk* mtx = GetMtx_unk();
     int lod = mtx->m48;
     const int* remap = mLods[lod].m10.mData;
-    Res_unk* data = (Res_unk*)mLods[lod].m08;
+    Res_unk* data = mLods[lod].m08;
     if (data == 0) {
         return;
     }
@@ -1349,7 +1349,7 @@ void ModelBase::fn_8009076C(const Mtx m) {
     Mtx_unk* mtx = &mMtx;
     Res_unk* data;
     const int* remap = mLods[mMtx.m48].m10.mData;
-    data = (Res_unk*)mLods[mMtx.m48].m08;
+    data = mLods[mMtx.m48].m08;
     Mtx t;
     PSMTXConcat(mtx->m, m, t);
     if (remap != 0) {
@@ -1485,14 +1485,14 @@ void ModelBase::fn_80091684(const Mtx m, const int* remap) {
         lod = &m1C4;
     }
     bool cached = mtx->mNodes.size() * sizeof(Matrix3x4) <= 0x1800;
-    ResMtx_unk* block = ((Res_unk*)lod->m08)->m38;
+    ResMtx_unk* block = lod->m08->m38;
     Matrix3x4* nodes = mtx->mNodes.GetData_unk();
     Matrix3x4* inv = lod->mHandle.fn_80476130();
     Matrix3x4* skin = (Matrix3x4*)m58;
     DCZeroRange(skin, block->m10 * sizeof(Matrix3x4));
     if (cached) {
         if (remap != 0) {
-            fn_8009A504((Mtx*)LOCKED_CACHE_UNK, (const Mtx*)inv, (const Mtx*)nodes, remap, ((Res_unk*)lod->m08)->m44, m60.m);
+            fn_8009A504((Mtx*)LOCKED_CACHE_UNK, (const Mtx*)inv, (const Mtx*)nodes, remap, lod->m08->m44, m60.m);
             for (int i = 0; i < block->mRigidCount; i++) {
                 *skin = MulMtx_unk(nodes[remap[block->mRigid[i].mNode]], m60);
                 skin++;
@@ -1513,7 +1513,7 @@ void ModelBase::fn_80091684(const Mtx m, const int* remap) {
         }
     } else {
         if (remap != 0) {
-            fn_80090834(LOCKED_CACHE_UNK, inv, nodes, remap, ((Res_unk*)lod->m08)->m44, m60);
+            fn_80090834(LOCKED_CACHE_UNK, inv, nodes, remap, lod->m08->m44, m60);
             for (int i = 0; i < block->mRigidCount; i++) {
                 *skin = MulMtx_unk(nodes[remap[block->mRigid[i].mNode]], m60);
                 skin++;
@@ -1570,7 +1570,7 @@ void ModelBase::fn_80091A90(const Mtx m) {
     PSMTXInverse(inv.m, inv.m);
     PSMTXConcat(m, inv.m, inv.m);
     __MtxCopyLastFirst_unk(m60.m, m);
-    Res_unk* data = (Res_unk*)mLods[0].m08;
+    Res_unk* data = mLods[0].m08;
     Mtx* skin = (Mtx*)m58;
     if (data->m38->m10 > 1) {
         PSMTXConcatArray(inv.m, skin, skin, data->m38->m10);
@@ -1590,7 +1590,7 @@ void NodeOrNull_unk(const Matrix3x4*& node, const ModelBase* model, int index) {
 
 void ModelBase::fn_80091C10(const ModelBase* src, const int* map, int reset) {
     const Matrix3x4* s;
-    Res_unk* data = (Res_unk*)mLods[0].m08;
+    Res_unk* data = mLods[0].m08;
     for (int i = 0; i < data->m44; i++) {
         int index = map[i];
         ModelJoint_unk* joint = data->m48[i];
@@ -1969,14 +1969,14 @@ void ModelBase::fn_80093158(ModelLod_unk* lod) {
     std::string lodName = fn_8006B174(std::string(lod->mHandle.fn_80473F18()));
     lodName = lodName.substr(0, FindDot_unk(lodName));
     if (lod != main) {
-        lod->m10.Resize_unk(((Res_unk*)lod->m08)->m44, 6, 0);
+        lod->m10.Resize_unk(lod->m08->m44, 6, 0);
     }
     std::string mainName = fn_8006B174(std::string(main->mHandle.fn_80473F18()));
     mainName = mainName.substr(0, FindDot_unk(mainName));
     unsigned int hash = fn_800DC6B4(mainName.c_str());
     int root = FindJointIndex_unk(GetRes_unk(), hash);
-    for (int i = 0; i < ((Res_unk*)lod->m08)->m44; i++) {
-        ModelJoint_unk* joint = ((Res_unk*)lod->m08)->m48[i];
+    for (int i = 0; i < lod->m08->m44; i++) {
+        ModelJoint_unk* joint = lod->m08->m48[i];
         if (lod == main) {
             continue;
         }
@@ -2165,7 +2165,7 @@ void Model::fn_80094778(const char* name) {
     int index = FindEdit_unk(mD8, fn_800DC6B4(name));
     if (index >= 0) {
         EraseEdit_unk(mD8, &mD8.mData[index]);
-        for (int i = 0; i < ((Res_unk*)mLods[0].m08)->m44; i++) {
+        for (int i = 0; i < mLods[0].m08->m44; i++) {
             short v = mE4[i];
             if (index == v) {
                 mE4[i] = -1;
@@ -2530,13 +2530,13 @@ inline void InitCmds_unk(Model* model) {
 }
 // inferred: rebuilds the per-node arrays from the loaded data and the motion commands of the slots
 void Model::vf24() {
-    Res_unk* res = (Res_unk*)mLods[0].m08;
+    Res_unk* res = mLods[0].m08;
     if (res == 0) {
         return;
     }
     if ((mFlags & 1) != 1) {
         m214.Resize_unk(res->m44, 0xb);
-        m21C.Resize_unk(((Res_unk*)mLods[0].m08)->m44, 0xb);
+        m21C.Resize_unk(mLods[0].m08->m44, 0xb);
     }
     if ((mFlags & 1) != 1) {
         m354.Resize_unk(m224.size(), 6);
@@ -2663,7 +2663,7 @@ static inline int FindNodeOf_unk(ModelBase* model, unsigned int hash) {
 }
 
 void Model::fn_80097D9C(Model* src) {
-    for (int i = 0; i < ((Res_unk*)mLods[0].m08)->m44; i++) {
+    for (int i = 0; i < mLods[0].m08->m44; i++) {
         int j = FindNodeOf_unk(src, GetRes_unk()->m48[i]->m14);
         if (j >= 0) {
             m21C[i] = src->m21C[j];
@@ -2727,7 +2727,7 @@ int Model::fn_80097E80(int advance) {
         pose = &sNodePoses[0x300];
         float speed = lbl_8087EFA8->m3A4;
         float dt = m350 * speed;
-        res = (Res_unk*)mLods[mMtx.m48].m08;
+        res = mLods[mMtx.m48].m08;
         remap = mLods[mMtx.m48].m10.mData;
         for (i = 0; i < m34C; i++) {
             Track_unk* t = &mTracks[i];
@@ -3010,7 +3010,7 @@ void Model::fn_80098DD8(int advance) {
     if (t->m04 == 0 && t->m24 == 0) {
         return;
     }
-    res = (Res_unk*)mLods[mMtx.m48].m08;
+    res = mLods[mMtx.m48].m08;
     remap = RemapOf_unk(mLods[mMtx.m48]);
     motion = (t->m04 != 0) ? t->m04 : t->m24;
     float speed = lbl_8087EFA8->m3A4;
@@ -3077,7 +3077,7 @@ namespace atn {
 void Model::fn_800991D0(int advance) {
     Node_unk* out;
     const int* remap;
-    ModelBase::Res_unk* res = (ModelBase::Res_unk*)mLods[mMtx.m48].m08;
+    ModelBase::Res_unk* res = mLods[mMtx.m48].m08;
     remap = mLods[mMtx.m48].m10.mData;
     MotionPose_unk pose;
     MotionPose_unk prev;

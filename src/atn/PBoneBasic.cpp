@@ -194,8 +194,8 @@ void PBoneBasic::vf10() {
     *root = world;
     SetTrans_unk(root, rootPos);
     SetTrans_unk(NodeMtxOf_unk(m64, m3C), rootPos + m14);
-    ModelJoint_unk* joint = ((ModelData_unk*)m64->mLods[0].m08)->m48[m3C];
-    ModelPose_unk pose((ModelData_unk*)m64->mLods[0].m08, MtxOf_unk(m64), 0, atn::ModelNodeCallback_unk(), 0, 0);
+    ModelJoint_unk* joint = m64->mLods[0].m08->m48[m3C];
+    ModelPose_unk pose(m64->mLods[0].m08, MtxOf_unk(m64), 0, atn::ModelNodeCallback_unk(), 0, 0);
     pose.fn_8009ADA4(m3C, MotionOf_unk(m64), NodeMtxOf_unk(m64, joint->m1C), 0);
     m08 = rootPos;
     m2C = lbl_807C7030;

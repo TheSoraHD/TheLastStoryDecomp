@@ -17,6 +17,7 @@
 class CharaTask;
 struct ColliObjNode_unk;
 struct ColliTreeNode_unk;
+struct ColliTreeHeader_unk; // atn/ColliData_unk.h
 
 namespace atn {
 
@@ -285,7 +286,7 @@ public:
     int fn_80059264(int a, int b, int n, ColliTreeNode_unk* node, int c, int colored, int e);
 
     LH_ColliTree mLoader; // 0x3C
-    void* mTree;          // 0x44
+    ColliTreeHeader_unk* mTree; // 0x44
     Matrix3x4 mMtx;       // 0x48: inferred: identity in the constructor, unused here
 };
 

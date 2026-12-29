@@ -23,7 +23,7 @@ template LoadMotion* Loader::Get_unk<LoadMotion>(const char* path, int cached);
 
 void* LH_Motion::fn_80476884() {
     if (mCore != 0) {
-        unsigned char* data = (unsigned char*)((LoadCore*)mCore)->m54;
+        unsigned char* data = (unsigned char*)(mCore)->m54;
         if (data != 0) {
             return data + 0x10;
         }

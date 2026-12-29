@@ -27,7 +27,7 @@ public:
     static void ChunkCallback_unk(void* user, const ChunkHeader* chunk, void* data) {
         LoadModel* self = (LoadModel*)user;
         if (chunk->mTag == 'modl') {
-            self->m5C = data;
+            self->m5C = (ModelData_unk*)data;
         }
         if (chunk->mTag == 'omdl') {
             self->m60 = data;
@@ -41,7 +41,7 @@ public:
     };
     void fn_80474F0C(ModelData_unk* model);
 
-    void* m5C;                         // 'modl' chunk
+    ModelData_unk* m5C;                // 'modl' chunk
     void* m60;                         // 'omdl' chunk
     void* m64;                         // 'occt' chunk
     SimpleArray<Matrix3x4> mMatrices;   // 0x68: inverse joint matrices
@@ -64,7 +64,7 @@ void LoadModel::vf0C() {
         Loader_unk loader;
         loader.fn_804714A4();
         loader.fn_804714B0(data, m50, LoaderCallback_unk(&ChunkCallback_unk), this);
-        ModelData_unk* model = (ModelData_unk*)m5C;
+        ModelData_unk* model = m5C;
         if (model != 0) {
             mMatrices.Resize_unk(model->m44, 6);
             ModelPose_unk pose(model, mMatrices.mData, 0, atn::ModelNodeCallback_unk(), 0, 0);
@@ -75,23 +75,23 @@ void LoadModel::vf0C() {
                 PSMTXInverse(mMatrices[i].m, mMatrices[i].m);
             }
             int count = 0;
-            for (int i = 0; i < ((ModelData_unk*)m5C)->m44; i++) {
-                if (((ModelData_unk*)m5C)->m48[i]->m70 > 0) {
+            for (int i = 0; i < m5C->m44; i++) {
+                if (m5C->m48[i]->m70 > 0) {
                     count++;
                 }
             }
             if (count > 0) {
                 mJoints.Resize_unk(count, 6);
                 int n = 0;
-                for (int i = 0; i < ((ModelData_unk*)m5C)->m44; i++) {
-                    if (((ModelData_unk*)m5C)->m48[i]->m70 > 0) {
+                for (int i = 0; i < m5C->m44; i++) {
+                    if (m5C->m48[i]->m70 > 0) {
                         mJoints[n++] = i;
                     }
                 }
             }
             fn_80474F0C(model);
-            for (int i = 0; i < ((ModelData_unk*)m5C)->m3C; i++) {
-                ModelNode_unk* node = ((ModelData_unk*)m5C)->m40[i];
+            for (int i = 0; i < m5C->m3C; i++) {
+                ModelNode_unk* node = m5C->m40[i];
                 if (node->m24 != -1 || node->m28 != -1) {
                     m78 = 1;
                     break;
@@ -280,7 +280,7 @@ void LoadModel::fn_80474F0C(ModelData_unk* model) {
     }
 }
 
-void* LH_Model::fn_80475DF8() {
+ModelData_unk* LH_Model::fn_80475DF8() {
     if (mCore != 0) {
         return ((LoadModel*)mCore)->m5C;
     }
