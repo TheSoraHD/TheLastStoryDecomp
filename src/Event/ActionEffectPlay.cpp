@@ -7,6 +7,7 @@
 #include "atn/D2A_LayoutValue_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "sdk/msl.h"
+#include "game/GameSoundControl.h"
 namespace std {
 // codegen: the length through an unsigned int local: strlen of the literal in r27, behind the literal (r25)
 // (ActionSoundPlay::vf0C, 0x8055F81C-0x8055F82C)
@@ -91,10 +92,8 @@ static RsVector4_unk sColorMatrices_unk[12][4] = {
      RsVector4_unk((1.0f - 2.0f) * 0.5f, (1.0f - 2.0f) * 0.5f, (1.0f - 2.0f) * 0.5f, 0.0f)},
 };
 
-extern "C" int fn_805A38F0(const char* name, int arg2, int arg3);   // inferred: the sound can be played
 
 // inferred: starts the movie of the event (name, fade frames, the BGM is stopped...)
-extern "C" int fn_803CE160(int a, int b, int c);
 
 
 namespace Event {

@@ -14,6 +14,7 @@
 #include "math/Constants_unk.h"
 #include "atn/PadRef_unk.h"
 #include "game/WeakAccessors_unk.h"
+#include "game/SongManager.h"
 
 namespace std {
 // codegen: resize of the points of a curve (weak copy 0x8048A584, called by EffectLists_unk::Set_unk): the pieces of
@@ -343,7 +344,6 @@ extern "C" atn::Vec2_unk lbl_807C7028;    // inferred: zero 2D vector
 Event::Manager* lbl_8087F540;
 Event::SequenceRoot* Event::SequenceRoot::sInstance;
 Event::PostSequence* Event::PostSequence::sInstance;
-extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready
 extern "C" atn::Vector3 fn_80383728(Camera_unk* camera); // inferred: position looked at by the camera
 extern "C" atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t);
 extern "C" float fn_802A7964(float rad);

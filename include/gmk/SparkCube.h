@@ -10,8 +10,8 @@ class MindowsFolder;
 #include "atn/EfpHandle_unk.h"
 #include "atn/Model_unk.h"
 #include "game/GimmickCommon.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 
 namespace gmk {
 

@@ -16,12 +16,12 @@
 #include "MP/Manager2.h"
 #include "game/StartMotion_unk.h"
 #include "chr/ControlHelpers_unk.h"
+#include "game/BattleEfp_unk.h"
 
 
 
 
 
-extern "C" const char* fn_800EFF04(int id); // inferred: sound name of an effect id
 
 // inferred: swing sounds of the attacks
 static const char* const sSwingSe[] = {

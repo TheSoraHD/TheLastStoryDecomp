@@ -40,6 +40,7 @@
 #include "chr/ControlHelpers_unk.h"
 #include "game/Bullet.h"
 #include "game/PlayEffect_unk.h"
+#include "game/BattleEfp_unk.h"
 
 // inferred: starts a shake of the field camera (GameCamera::mShake, name invented); the frame keeps its parity
 static inline void Shake_unk(GameTask* task, int time, float a, float b) {
@@ -75,7 +76,6 @@ struct ThrustHint_unk : public GameUIElem1C_unk {
 
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
 
 
 namespace chr {

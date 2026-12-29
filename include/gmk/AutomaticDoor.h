@@ -7,8 +7,8 @@
 #include "atn/Texture_unk.h"
 #include "game/GimmickCommon.h"
 #include "gmk/WaterLevel.h"
+#include <string.h>
 
-extern "C" unsigned long strlen(const char* s);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 
 namespace gmk {
