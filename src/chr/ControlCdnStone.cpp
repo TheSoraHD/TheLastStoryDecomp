@@ -22,7 +22,7 @@
 
 namespace chr {
 
-// inferred: function removed by the linker (no reference in the DOL): its constants 150.0f and
+// codegen: function removed by the linker (no reference in the DOL): its constants 150.0f and
 // 450.0f (time of the dizziness, as in the ControlCdnPiyo ctor) stay first in .sdata2. Name and
 // body invented.
 float ControlCdnPiyo::Stripped1_unk(int flag) {

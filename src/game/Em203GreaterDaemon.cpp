@@ -1120,7 +1120,7 @@ void Em203GreaterDaemon::fn_8028CFE0() {
         fn_80290AB4();
     }
     if (mMotion.mTracks[0].m08 <= 50.0f) {
-        // inferred: not read in the original either: it has its three dead stores (0x8028D45C: 0.0f at
+        // codegen: not read in the original either: it has its three dead stores (0x8028D45C: 0.0f at
         // 0xB0, 0x8028D468: 0.0f at 0x14, 0x8028D46C: 400.0f / frames at 0x24 of the stack)
         atn::Vector3 step(0.0f, 0.0f, 400.0f / mMotion.fn_80097D7C(0));
         float turn = 0.06283186f;

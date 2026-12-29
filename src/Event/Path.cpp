@@ -188,7 +188,7 @@ void EventCamera_unk::fn_80112918(int a, int b, int id) {
     m28C = lbl_8087F540->fn_8048B3B8(id);
 }
 
-// inferred: never called (the linker removes it): the weak copies of GetTarget_unk and SetTarget_unk (0x80112958,
+// codegen: never called (the linker removes it): the weak copies of GetTarget_unk and SetTarget_unk (0x80112958,
 // 0x80112960) come out behind fn_80112918, so a function that used them was here. Name and body
 // invented.
 void fn_ResetTarget_unk(EventCamera_unk* camera) {

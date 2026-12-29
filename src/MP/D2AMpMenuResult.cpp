@@ -27,7 +27,7 @@ typedef atn::Vector4_unk MpUV_unk; // inferred: texture rectangle
 namespace MP {
 
 
-// inferred: const (the store of the __sinit is scheduled after the reload of the return address)
+// codegen: const (the store of the __sinit is scheduled after the reload of the return address)
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");
 D2AMpMenuResult* D2AMpMenuResult::sInstance;
 

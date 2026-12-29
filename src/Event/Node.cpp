@@ -396,7 +396,7 @@ ActionParam_unk* Action::fn_80539330(unsigned int hash) {
     return 0;
 }
 
-// inferred: const (m10 is loaded before the stack frame is made)
+// codegen: const (m10 is loaded before the stack frame is made)
 float Action::fn_805393A4(int frame) const {
     return (float)(frame - m10) / (float)(m14 - m10);
 }

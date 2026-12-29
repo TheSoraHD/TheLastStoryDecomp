@@ -1022,9 +1022,9 @@ int ActionActorEyes::vf0C(Action* arg, int phase) {
         Section* section = arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
         Actor* actor = manager->FindActor_unk(section->m10);
-        float speed = arg->m18 > 0 ? 1.0f / arg->m18 : 1.0f; // inferred: never read (dead test in the original)
+        float speed = arg->m18 > 0 ? 1.0f / arg->m18 : 1.0f; // codegen: never read (dead test in the original)
         int length = arg->m18;
-        // inferred: target and node read and unused (as in fn_80553A74): the original keeps the dead test of
+        // codegen: target and node read and unused (as in fn_80553A74): the original keeps the dead test of
         // the parameter count for parameter 1
         Actor* target = FindInList_unk(manager, arg->GetParam_unk(0)->m04.i);
         int node = arg->GetParam_unk(1)->m04.i;
