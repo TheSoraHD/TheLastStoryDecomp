@@ -7,6 +7,7 @@
 #include "game/CharaManager.h"
 #include "game/CharaTask.h"
 #include "atn/RenderManager.h"
+#include "gmk/GimmickMath_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
@@ -25,69 +26,10 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: sound effects (calm and scared flock)
 static const char* const sSe[] = {"SE_TWGIM_007", "SE_TWGIM_008"};
 
-// inferred: float wrapper of atan2 (name invented; it loads x before y)
-static inline float Atan2_unk(float y, float x) {
-    return atan2(y, x);
-}
-#define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
-// inferred: rotation matrix z * y * x (as in gmk/PigeonManager.cpp)
-static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-}
-static inline void __SetTrans3_unk(atn::Matrix3x4& m, float x, float y, float z) {
-    m.m[0][3] = x;
-    m.m[1][3] = y;
-    m.m[2][3] = z;
-}
-static inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
-    return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
-}
-// inferred: largest scale axis of a matrix (as in gmk/Bat.cpp)
-static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
-    atn::Vector3 s;
-    atn::Vector3 az = GetCol_unk(mtx, 2);
-    float sz = PSVECMag(&az);
-    atn::Vector3 ay = GetCol_unk(mtx, 1);
-    float sy = PSVECMag(&ay);
-    atn::Vector3 ax = GetCol_unk(mtx, 0);
-    float sx = PSVECMag(&ax);
-    s.x = sx;
-    s.y = sy;
-    s.z = sz;
-    return __MAX_unk(s.x, __MAX_unk(s.y, s.z));
-}
 
 static const double sAngle_unk = 0.7853981852531433; // inferred: 45 degrees (float precision)
 
-// inferred: exact equality of two vectors (name invented)
-inline bool IsSame_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return a.x == b.x && a.y == b.y && a.z == b.z;
-}
 
-// inferred: difference and distance of two points (names invented)
-static inline atn::Vector3 Sub_unk(atn::Vector3 a, const atn::Vector3& b) { return a - b; }
-static inline float Dist_unk(const atn::Vector3& a, const atn::Vector3& b) { return (a - b).Length_unk(); }
 
 namespace gmk {
 
@@ -487,11 +429,6 @@ void ChickenManager::PlaySe_unk(int index) {
     mSound.fn_800CB6B0(1, mSoundDist);
 }
 
-// inferred: distance between the player and a position (name invented)
-static inline float PlayerDist_unk(const atn::Vector3& pos) {
-    return (((CharaTask*)lbl_8087F8A0->mHead)->mPos - pos).Length_unk();
-}
-
 // `!(state != 3 && state != 4)`: `state == 3 || state == 4` is folded into one unsigned compare; the
 // counter of the last loop is declared at the top (register of the original); loop increment order as
 // in gmk::PigeonManager.
@@ -506,8 +443,8 @@ void ChickenManager::vf10() {
     if (mState == 0) {
         int scared = 0;
         for (int i = 0; i < mCount; i++) {
-            mChickens[(unsigned int)i].fn_8040B668();
-            if (!(mChickens[(unsigned int)i].mState != 3 && mChickens[(unsigned int)i].mState != 4)) {
+            mChickens[i].fn_8040B668();
+            if (!(mChickens[i].mState != 3 && mChickens[i].mState != 4)) {
                 scared++;
             }
         }
@@ -537,11 +474,11 @@ void ChickenManager::vf10() {
         }
     } else if (mState == 2) {
         for (j = 0; j < mCount; j++) {
-            mChickens[(unsigned int)j].fn_8040BC38();
+            mChickens[j].fn_8040BC38();
         }
         mState = 0;
     }
-    float dist = PlayerDist_unk(mCenter);
+    float dist = (((CharaTask*)lbl_8087F8A0->mHead)->mPos - mCenter).Length_unk();
     switch (mState) {
     case 0:
         if (dist > 300.0f) {
@@ -560,7 +497,7 @@ void ChickenManager::vf10() {
 void ChickenManager::vf14() {
     if (mDesc->m7C != 0 && mState == 0) {
         for (int i = 0; i < mCount; i++) {
-            Chicken_unk& c = mChickens[(unsigned int)i];
+            Chicken_unk& c = mChickens[i];
             if (lbl_8087F0A8->mDrawMap != 0) {
                 c.mModel.fn_8008CD60();
             }

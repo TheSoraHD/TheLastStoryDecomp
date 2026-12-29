@@ -22,6 +22,7 @@
 #include "game/MapTask.h"
 #include "game/BattleTask.h"
 #include "math/VecAssign_unk.h"
+#include "chr/ControlMath_unk.h"
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
@@ -68,14 +69,6 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 
-// inferred: facing direction of the rotation `rot` (name invented, as in chr/ControlCdnStone.cpp)
-static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 mtx;
-    mtx.SetRotationY_unk(rot.y);
-    PSMTXMultVec(mtx.m, &v, &v);
-    return v;
-}
 
 // inferred: name invented (as in game/CharaTask.cpp)
 static inline float LengthXZ_unk(const atn::Vector3& v) {

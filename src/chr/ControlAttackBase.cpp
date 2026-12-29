@@ -9,6 +9,7 @@
 #include "atn/LoadHandle.h"
 #include "macros.h"
 #include "game/BattleTask.h"
+#include "chr/ControlMath_unk.h"
 
 extern "C" int rand();
 extern "C" double cos(double x);
@@ -884,9 +885,9 @@ static inline BulletShot_unk ShotOf_unk(const Bullet* bullet) {
     m64 = (ShotWord_unk)(int)bullet->m64;
     m68 = (ShotWord_unk)(int)bullet->m68;
     m6C = (ShotWord_unk)bullet->m6C;
-    shot.m04 = (atn::EffFile*)(int)m60;
-    shot.m08 = (atn::EfpFile*)(int)m64;
-    shot.m0C = (HitInfo_unk*)(int)m68;
+    shot.m04 = (atn::EffFile*)m60;
+    shot.m08 = (atn::EfpFile*)m64;
+    shot.m0C = (HitInfo_unk*)m68;
     shot.m10 = m6C;
     shot.m14 = bullet->m70;
     shot.m18 = bullet->m74;
@@ -958,8 +959,6 @@ ControlSwapAttack::ControlSwapAttack(Chara_unk* chara, Chara_unk* target)
 // codegen: position of a character set through one level of inline (name invented)
 static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }
 
-// inferred: opposite direction (name invented)
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) { return atn::Vector3(-v.x, -v.y, -v.z); }
 
 int ControlSwapAttack::vf0C() {
     float one = 1.0f;

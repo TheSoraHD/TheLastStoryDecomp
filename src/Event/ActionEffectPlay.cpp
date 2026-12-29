@@ -136,8 +136,8 @@ typedef EffectData EffectEntry_unk; // inferred: m18 the effect data, m1C its ki
 // inferred: effect `id` of the event (as EventManager_unk::FindActor_unk)
 inline EffectEntry_unk* FindEffect_unk(EventManager_unk* manager, int id) {
     for (int i = 0; i < (int)manager->mE4.size(); i++) {
-        if (id == manager->mE4[(unsigned int)i].m14) {
-            return &manager->mE4[(unsigned int)i];
+        if (id == manager->mE4[i].m14) {
+            return &manager->mE4[i];
         }
     }
     return 0;
@@ -149,7 +149,7 @@ typedef AnimationData AnimEntry_unk; // inferred: m18 the d2anime task, m1C 1 wh
 // inferred: animation `id` of the event (as EventManager_unk::FindActor_unk)
 inline AnimEntry_unk* FindAnim_unk(EventManager_unk* manager, int id) {
     for (int i = 0; i < (int)manager->mD4.size(); i++) {
-        AnimEntry_unk* entry = &manager->mD4[(unsigned int)i];
+        AnimEntry_unk* entry = &manager->mD4[i];
         if (id == entry->m14) {
             return entry;
         }
@@ -162,7 +162,7 @@ typedef MovieData MovieEntry_unk;
 // inferred: movie `id` of the event (as EventManager_unk::FindActor_unk)
 inline MovieEntry_unk* FindMovie_unk(EventManager_unk* manager, int id) {
     for (int i = 0; i < (int)manager->m144.size(); i++) {
-        MovieEntry_unk* entry = &manager->m144[(unsigned int)i];
+        MovieEntry_unk* entry = &manager->m144[i];
         if (id == entry->m14) {
             return entry;
         }
@@ -176,7 +176,7 @@ typedef StringData AudioEntry_unk; // inferred: m08 the stream name
 // inferred: stream `id` of the event (as EventManager_unk::FindActor_unk)
 inline AudioEntry_unk* FindAudio_unk(EventManager_unk* manager, int id) {
     for (int i = 0; i < (int)manager->m114.size(); i++) {
-        AudioEntry_unk* entry = &manager->m114[(unsigned int)i];
+        AudioEntry_unk* entry = &manager->m114[i];
         if (id == entry->m14) {
             return entry;
         }
@@ -595,7 +595,7 @@ int ActionCheck::vf08(Action* arg) {
             float value = fn_800A56A8(lbl_8087EF70, 0, sStickAxes_unk[axis], 0);
             if ((float)__fabs(value) > 0.1f) {
                 bool dir = !(value < 0.0f);
-                if ((int)dir != (int)state.s.mDir) { // inferred: compared as int (cmpw)
+                if (dir != (int)state.s.mDir) { // inferred: compared as int (cmpw)
                     moved = 1;
                     state.s.mDir = dir == true;
                 }
@@ -1660,7 +1660,7 @@ int ActionGameSetting::vf0C(Action* arg, int phase) {
 // inferred: cut `index` of the event (as Event::EventManager_unk::FindActor_unk)
 inline Cut* FindCut_unk(EventManager_unk* manager, int index) {
     for (int i = 0; i < (int)manager->mB8.size(); i++) {
-        Cut* cut = manager->mB8[(unsigned int)i].get();
+        Cut* cut = manager->mB8[i].get();
         if (index == cut->mIndex) {
             return cut;
         }

@@ -21,7 +21,6 @@ extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible)
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 
 static inline atn::D2A_TextParam_unk* FindPane_unk(atn::D2A_Layout_unk* layout, const char* name) { return layout->fn_801FEC74(name); }
-static inline void* GetPad_unk() { return lbl_8087EF70; }
 static inline void SetPaneValue3_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
@@ -88,13 +87,6 @@ int D2AMpMenuFriendRoom::vf0C() {
     return 0;
 }
 
-// inferred: layout of a menu task through two accessors, as the original takes it in some calls (names invented)
-static inline atn::D2A_Layout_unk* LayoutOfData_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
-static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
-    return LayoutOfData_unk(&task->mData);
-}
 
 // codegen: opens the dialog of state 8 with its text (0x100 with m90 of the network manager, 0x101 without); an
 // inline gives the registers of the original; name invented
@@ -210,7 +202,7 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
     int cursor = mAC;
     int top = m94;
     int decide = Decide_unk(&mAC, 0);
-    void* pad = GetPad_unk();
+    void* pad = lbl_8087EF70;
     if (fn_800A55AC(pad, 0, 0x1A) != 0 || fn_800A55AC(pad, 0, 0) != 0) {
         mAC--;
         if (m94 != 0) {
@@ -283,7 +275,7 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
             if (lbl_8087F610->mMode != 2) {
                 D2AMpMenu::sInstance->mC4 = 3;
             }
-        } else if ((unsigned int)mAC <= mFC.size()) {
+        } else if (mAC <= mFC.size()) {
             const wchar_t* text = fn_800A4450(FindPane_unk(&m50[mAC - 1]->mData.m10, "string0027(1)"), 0, 0).data();
             int members = lbl_8087F610->fn_804DC7C0(mFC[m94 + mAC - 1]);
             int capacity = lbl_8087F610->fn_804DC80C(mFC[m94 + mAC - 1]);
@@ -391,7 +383,7 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
         }
         mB4 = 0;
         int i;
-        for (i = 0; (unsigned int)i < mFC.size(); i++) {
+        for (i = 0; i < mFC.size(); i++) {
             if (lbl_8087F610->fn_804DC114(mFC[i]) >= 0) {
                 mB4++;
             }

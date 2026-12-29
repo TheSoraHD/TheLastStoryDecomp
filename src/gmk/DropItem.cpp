@@ -20,6 +20,7 @@
 #include "game/MapTask.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "game/GameUI.h"
+#include "game/CharaListeners_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int rand();
@@ -71,11 +72,6 @@ extern "C" int fn_80450B84(int table, int arg1, int arg2);
 extern "C" int fn_80450B60(int item);
 extern "C" int fn_8040B394(int item);
 
-// inferred: as in gmk/Item.cpp (the local static is shared with the copy in CharaTask.cpp)
-inline CharaListeners_unk* fn_8014F8F4() {
-    static CharaListeners_unk sListeners;
-    return &sListeners;
-}
 
 // inferred: sound of the pick up and pane of the prompt position
 static const char* const sGetSound = "SE_UICOM_008";

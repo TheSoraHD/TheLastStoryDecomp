@@ -4,6 +4,7 @@
 #include "game/Inventory.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
+#include "gmk/GimmickMath_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
@@ -22,43 +23,7 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: item manager and popup text (classes unknown)
 extern "C" void fn_804491F4(int* a, int* b, int arg2, int arg3, int arg4, float rate);
 
-#define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 
-// inferred: rotation matrix z * y * x (same as GimmickCommon.cpp)
-static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-}
-static inline void __SetTrans_unk(atn::Matrix3x4& m, float x, float y, float z) {
-    m.m[0][3] = x;
-    m.m[1][3] = y;
-    m.m[2][3] = z;
-}
-static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
 // inferred: random value in [0, 1] and interpolation (names invented)
 static inline float Rand_unk() {
     return rand() % 1001 / 1000.0f;
@@ -76,21 +41,6 @@ inline void PlayMotion_unk(atn::Model* model, int motion, float blend) {
     model->mTracks[0].m0C = 1.0f;
 }
 
-static inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
-    return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
-}
-// inferred: largest scale axis of a matrix (name invented)
-static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
-    atn::Vector3 s;
-    atn::Vector3 az = GetCol_unk(mtx, 2);
-    float sz = PSVECMag(&az);
-    atn::Vector3 ay = GetCol_unk(mtx, 1);
-    float sy = PSVECMag(&ay);
-    atn::Vector3 ax = GetCol_unk(mtx, 0);
-    float sx = PSVECMag(&ax);
-    __Vec3Set_unk(s, sx, sy, sz);
-    return __MAX_unk(s.x, __MAX_unk(s.y, s.z));
-}
 
 namespace gmk {
 
@@ -152,7 +102,7 @@ void FlyObj::fn_80427870() {
     atn::Matrix3x4 rot;
     __MakeRotation_unk(rot, mRot);
     PSMTXConcat(rot.m, mtx.m, mtx.m);
-    __SetTrans_unk(mtx, mPos.x, mPos.y, mPos.z);
+    __SetTrans3_unk(mtx, mPos.x, mPos.y, mPos.z);
     __MtxCopy(mModel.mMtx.m, mtx.m);
     mModel.m54 = MaxScale_unk(mtx);
     mModel.CalcMatrixStack(atn::ModelNodeCallback_unk());

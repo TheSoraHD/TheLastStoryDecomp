@@ -7,6 +7,7 @@
 #include "game/PlayerTask.h"
 #include "game/GameTask.h"
 #include "math/VecAssign_unk.h"
+#include "gmk/GimmickMath_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" unsigned long strlen(const char* s);
@@ -24,33 +25,7 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 class GameTask;
 extern "C" GameTask* lbl_8087F430;
 
-#define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 
-// inferred: rotation matrix z * y * x (same as GimmickCommon.cpp)
-static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-}
 inline void __SetTransV_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
     m.m[0][3] = v.x;
     m.m[1][3] = v.y;
@@ -60,29 +35,9 @@ inline void __Vec2Set_unk(atn::Vector2_unk& v, float x, float y) {
     v.x = x;
     v.y = y;
 }
-static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
 // inferred: random value in [0, 1] (name invented)
 static inline float Rand_unk() {
     return rand() % 1001 / 1000.0f;
-}
-static inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
-    return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
-}
-// inferred: largest scale axis of a matrix (name invented)
-static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
-    atn::Vector3 s;
-    atn::Vector3 az = GetCol_unk(mtx, 2);
-    float sz = PSVECMag(&az);
-    atn::Vector3 ay = GetCol_unk(mtx, 1);
-    float sy = PSVECMag(&ay);
-    atn::Vector3 ax = GetCol_unk(mtx, 0);
-    float sx = PSVECMag(&ax);
-    __Vec3Set_unk(s, sx, sy, sz);
-    return __MAX_unk(s.x, __MAX_unk(s.y, s.z));
 }
 // inferred: squared distance (name invented)
 inline float DistSq_unk(const atn::Vector3& p, const atn::Vector3& q) {

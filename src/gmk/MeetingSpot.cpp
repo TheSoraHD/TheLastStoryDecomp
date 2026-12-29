@@ -10,6 +10,7 @@
 
 extern "C" GameTask* lbl_8087F430;
 #include "game/U16Table_unk.h"
+#include "gmk/GimmickMath_unk.h"
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
@@ -18,9 +19,6 @@ static inline int GetLink_unk(int a, int b) {
     return lbl_8087F430->m10D8->mA0.mData[a - 1].fn_803CD958(b - 1);
 }
 
-static inline float SqLength_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
-}
 
 // inferred: frame of motion track 0 (name invented)
 static inline float Frame_unk(atn::Model* motion) {

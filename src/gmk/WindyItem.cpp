@@ -149,7 +149,7 @@ inline atn::Vector3 Eval_unk(const gmk::WindyPath_unk& path, float t) {
     }
     float d = path.mScale * t;
     for (int i = 0; i < path.mCount - 1; i++) {
-        const float* length = &path.mLength[(unsigned int)i];
+        const float* length = &path.mLength[i];
         float len = *length;
         if (d <= len) {
             float u;

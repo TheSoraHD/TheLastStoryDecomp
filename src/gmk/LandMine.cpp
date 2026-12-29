@@ -74,14 +74,9 @@ int LandMine::vf0C() {
     return 0;
 }
 
-// inferred: rotation of the placement (name invented; read through an inline, found with the Val_unk probe)
-static inline float RotYOf_unk(const GimmickDesc_unk* desc) {
-    return desc->mRotY;
-}
-
 void LandMine::Start() {
     m6C = mDesc->mPos;
-    m78.y = RotYOf_unk(mDesc);
+    m78.y = mDesc->mRotY;
     m78.x = 0.0f;
     m78.z = 0.0f;
     mRadius = mDesc->m40;
