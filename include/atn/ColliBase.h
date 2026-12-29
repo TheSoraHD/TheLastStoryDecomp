@@ -3,6 +3,8 @@
 
 #include "atn/LH_ColliTree.h"
 #include "atn/LH_ColliObject.h"
+#include "atn/Sphere.h"
+#include "atn/Segment_unk.h"
 #include "math/Vec.h"
 
 // Collision shapes of the engine. The constructors/destructors, the overrides and the vtables are
@@ -31,25 +33,28 @@ namespace atn {
 class ColliBase;
 
 // inferred: sphere (center, radius) used as the query of the sphere tests (vf0C)
-struct ColliSphereShape_unk {
+struct ColliSphereShape_unk : public Sphere {
     ColliSphereShape_unk() {}
-    ColliSphereShape_unk(const Vector3& center, float radius) : mCenter(center), mRadius(radius) {}
+    ColliSphereShape_unk(const Vector3& center, float radius) : Sphere(center, radius) {}
     // inferred: the bounding sphere of atn/LH_ColliObject.cpp starts as (f, f, f), f
-    explicit ColliSphereShape_unk(float f) : mCenter(f, f, f), mRadius(f) {}
+    explicit ColliSphereShape_unk(float f) {
+        mCenter.x = f;
+        mCenter.y = f;
+        mCenter.z = f;
+        mRadius = f;
+    }
     void SetCenter_unk(const Vector3& c) { mCenter = c; }
-    Vector3 mCenter;
-    float mRadius;
 };
 
 // inferred: capsule (segment + radius) used as the query of the capsule tests (vf10) and by
 // atn::ColliCapsule
-struct ColliCapsuleShape_unk {
+struct ColliCapsuleShape_unk : public Segment_unk {
     float fn_80050E18(const ColliCapsuleShape_unk*, Vector3*, Vector3*) const;
     int fn_80051C78(const ColliCapsuleShape_unk*) const;
 
     ColliCapsuleShape_unk() {}
     ColliCapsuleShape_unk(const Vector3& start, const Vector3& end, float radius)
-        : mStart(start), mEnd(end), mRadius(radius) {}
+        : Segment_unk(start, end), mRadius(radius) {}
     // inferred: makes the segment vertical, keeping its length (ColliBase::mFlags 0x80000000;
     // name invented)
     void SetUpright_unk() {
@@ -61,8 +66,6 @@ struct ColliCapsuleShape_unk {
         }
         mEnd.y += len;
     }
-    Vector3 mStart;
-    Vector3 mEnd;
     float mRadius;
 };
 
