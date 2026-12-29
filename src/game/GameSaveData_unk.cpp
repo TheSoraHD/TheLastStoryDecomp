@@ -437,10 +437,6 @@ void GameSaveFlags_unk::fn_803BA120(int mode) {
     }
 }
 
-// codegen: route point and hide point of the table (names invented; read through an inline, found with the
-// Val_unk probe: register numbering of the original in fn_803BA408)
-
-
 void GameSavePlayers_unk::fn_803BA408() {
     for (int i = 0; i < 16; i++) {
         mEntries[i].mFlags = 0;

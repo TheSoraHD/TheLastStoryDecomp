@@ -75,12 +75,6 @@ TutorialTask::TutorialTask(atn::Task* parent, int id, CharaTask* chara)
     }
 }
 
-// codegen: sets the text of a pane of a D2A task (layout taken inside; text by const reference:
-// register order of the original)
-inline void SetTaskTextRef_unk(atn::D2A_Task* task, const char* name, const wchar_t* const& text) {
-    atn::D2A_Layout_unk* layout = &task->mData.m10;
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
 
 int TutorialTask::vf0C() {
     if (mLoading != 0) {
@@ -105,8 +99,8 @@ int TutorialTask::vf0C() {
                     page->mLayout->fn_800D246C(0);
                     page->mLayout->SetText_unk("comment", mData->mAC.mStr);
                     if (page->mVideo != 0) {
-                        SetTaskTextRef_unk(page->mLayout, "string0009(1)(1)", fn_80116FC0(0, page->mMsg0));
-                        SetTaskTextRef_unk(page->mLayout, "string0009(1)", fn_80116FC0(0, page->mMsg1));
+                        SetPaneTextRef_unk(LayoutOf_unk(page->mLayout), "string0009(1)(1)", fn_80116FC0(0, page->mMsg0));
+                        SetPaneTextRef_unk(LayoutOf_unk(page->mLayout), "string0009(1)", fn_80116FC0(0, page->mMsg1));
                     }
                     if (page->mVideoLayout != 0) {
                         page->mVideoLayout->mFlags |= 4;

@@ -507,6 +507,7 @@ void MiniMapTask::fn_804AAFCC(CharaTask* chara) {
 }
 
 
+// inferred: second draw pass of the minimap model with the minimap camera
 void MiniMapTask::vf18(atn::RenderManager* view) {
     const atn::Camera& camera = view->mCamera;
     atn::Camera saved(camera);
