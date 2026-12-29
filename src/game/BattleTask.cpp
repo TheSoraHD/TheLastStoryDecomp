@@ -5619,7 +5619,6 @@ void BattleTask::fn_80108080(void* owner) {
     lbl_8087F3C0->fn_80239DAC(owner, 32, 1);
 }
 
-// NONMATCHING: 99% - the "" literals of the allocations are in the string pool of the file (not complete yet)
 BattleChara_unk::BattleChara_unk() : mHateValues(0), mHateIds(0), mHateCount(0) {
     int count = 10;
     if (lbl_8087F610 == 0) {

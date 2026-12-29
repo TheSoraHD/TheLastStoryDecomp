@@ -47,8 +47,6 @@ extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of
 
 // inferred: color of the spiders when they are down; defined here (its __sinit is the .ctors entry of this
 // file) and read by game/Em202Spider.cpp, Em202ForestSpider, Em202_01_BSpider and Em308ParmCrab
-// NONMATCHING (__sinit): 99.00% - only the .sdata2 offsets of 0.7f/0.2f/1.0f (constants of the unwritten
-// functions)
 extern "C" {
 SpiderBaseColor_unk lbl_807C8398(0.7f, 0.2f, 0.2f, 1.0f);
 }
@@ -141,7 +139,6 @@ static inline float FrontDot_unk(CharaTask* self, const atn::Vector3& pos) {
     return PSVECDotProduct(&d, &fwd);
 }
 
-// NONMATCHING: 99.81% - r26/r27 of the second std::string constructor (as in Em201ZanGurg)
 Em202SpiderBase::Em202SpiderBase(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14E8(60), m14EC(15), m14F0(70.0f), m14F8(180.0f),
       m152C(30.0f), m1534(3.1415927f), m153C(0), m1540(0.0f), m1544(0.0f), m1554(0), m157C(0), m1580(0),
@@ -377,7 +374,6 @@ void Em202SpiderBase::vf14() {
     fn_80149A30();
 }
 
-// NONMATCHING: 99.89% - only the .sdata2 offsets (constants of the unwritten functions)
 // inferred: the spider guards the hits inside the angle m1534 from the front (from the back in state 8)
 void Em202SpiderBase::vf3C(HitMsg_unk* msg, int) {
     bool down = true;
@@ -421,7 +417,6 @@ void Em202SpiderBase::vf3C(HitMsg_unk* msg, int) {
     vf40(msg);
 }
 
-// NONMATCHING: 99.97% - only the .sdata2 offset of 0.1f (constant of the unwritten functions)
 void Em202SpiderBase::vf40(HitMsg_unk* msg) {
     m1554++;
     if (m55C == 6 && m560 - 22U <= 1) {

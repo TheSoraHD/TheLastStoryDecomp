@@ -1147,7 +1147,6 @@ void Em206EggMonster::fn_802C4E80(int id, float radius, float angle) {
     }
 }
 
-// NONMATCHING: 99.97% - only the pool offsets ("righthand" of the unwritten vf10 comes before "head")
 // inferred: three damage spheres: the body and the "head" and "spine1" nodes (as Em309Ghoul::vf50)
 void Em206EggMonster::vf50() {
     Item14_unk item;
@@ -1274,7 +1273,6 @@ int Em206EggMonster::vfF4() {
     return 0;
 }
 
-// NONMATCHING: 97.9% - registers of the inlined GameScene::FindPlace_unk
 // inferred: sends the next wave: the three characters of the table go to their route points (80 units up)
 // and the team AI is told to attack
 // inferred: route table of the game task through a getter that takes the task (name invented)

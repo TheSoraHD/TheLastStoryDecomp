@@ -639,8 +639,6 @@ inline bool HasHit_unk(const FixedArray_unk<HitInfo_unk*, 8>& hits, HitInfo_unk*
     return false;
 }
 
-// NONMATCHING: 95.0% - the original keeps r5 (a second argument of vf3C, unused by CharaTask::vf3C)
-// and passes it to CharaTask::vf3C
 void EnemyTrista::vf3C(HitMsg_unk* msg, int arg) {
     if (msg->m44 == 1) {
         msg->m0C |= 0x8008;

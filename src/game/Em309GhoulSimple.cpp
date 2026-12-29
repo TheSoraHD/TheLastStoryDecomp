@@ -176,8 +176,6 @@ void Em309GhoulSimple::fn_80306078(const char* text, int length) {
     } while (csv.fn_8005BBF8());
 }
 
-// NONMATCHING: 99.57% - volatile registers of the inlined CanAct_unk (r5/r0/r4 in the original, r5/r4/r6 here;
-// the same inline matches in Em205Ogre/Em315Coffin); 9 variants
 void Em309GhoulSimple::vf10() {
     if (!CharaTask::mFlag2 || !CanAct_unk()) {
         vf104();

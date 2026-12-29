@@ -460,9 +460,6 @@ static inline BOOL DWCi_Acc_IsBuddy_unk(u32 flags) {
     }
 }
 
-// NONMATCHING: 99.92% - the target compares the cases in order 2,3,1 but lays out the bodies 3,2,1;
-// MWCC (every Wii/GC version) compares in source order and lays the bodies out in source order. A
-// "case FRIEND_KEY: goto" first gives 100% (docs/cierre99-20261115-qF-dwcaccount.patch), not applied.
 // The empty statement (release assert) keeps this function out of DWC_ReportUserData.
 void DWC_ReportFriendData(const DWCUserData* userdata, const DWCFriendData* frienddata) {
     char username[DWC_ACC_USERNAME_STRING_BUFSIZE];

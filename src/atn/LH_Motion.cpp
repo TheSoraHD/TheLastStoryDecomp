@@ -13,7 +13,7 @@ extern "C" char* strrchr(const char* s, int c);               // inferred: strrc
 namespace atn {
 
 // The weak copy of Loader::Get_unk<LoadMotion> that this file emits at 0x804766B0 is compiled
-// in atn/LH_Motion_cont.cpp (NONMATCHING); declared here so that vf0C calls it without
+// in atn/LH_Motion_cont.cpp; declared here so that vf0C calls it without
 // instantiating it.
 template <>
 LoadMotion* Loader::Get_unk<LoadMotion>(const char*, int);

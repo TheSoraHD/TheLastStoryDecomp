@@ -260,7 +260,6 @@ Dialog* Dialog::fn_802288D0(atn::Task* parent) {
     return new ((MemoryTag)1, "", "", 0) Dialog(parent);
 }
 
-// NONMATCHING: 99.57% - registers inside the inlined basic_string(const char*) constructors
 static std::basic_string<char> GetPath_unk(Actor* actor, int kind) {
     CharaTask* chara = actor->fn_80012934();
     if (chara == 0) {
@@ -488,8 +487,6 @@ void Dialog::fn_80229414() {
     }
 }
 
-// NONMATCHING: 99.32% - the original keeps the strength-reduced pointer in r30 and the character in
-// r31 (tried the declaration orders and a pointer loop)
 // inferred: character shown by a head (name invented)
 inline CharaTask* HeadChara_unk(DialogHead* head) {
     return head->m1428;

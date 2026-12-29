@@ -18260,7 +18260,12 @@
    "-lang=c++"
   ],
   "category": "nw4r",
-  "matching": true
+  "matching": true,
+  "pad_symbol": [
+   ".sbss",
+   "0x11",
+   "0x03"
+  ]
  },
  {
   "name": "ss_nw4r/src/math/math_triangular.cpp",

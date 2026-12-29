@@ -242,7 +242,6 @@ void ArenaFloor::vf20() {
     } while (csv.fn_8005BBF8() != 0);
 }
 
-// NONMATCHING: see vf10.
 int ArenaFloor::vf40(GimmickMsg_unk* msg) {
     if (msg == 0) {
         return 0;

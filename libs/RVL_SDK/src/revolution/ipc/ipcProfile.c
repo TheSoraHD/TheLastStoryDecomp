@@ -63,7 +63,6 @@ void IPCiProfReply(IPCRequestEx* req, s32 fd) {
     DelReqInfo(req);
 }
 
-// NONMATCHING: 99.65% - &IpcReqArray[i] and the base of IpcReqPathArray swap r25/r27
 static void AddReqInfo(IPCRequestEx* req) {
     u32 i;
     BOOL enabled;

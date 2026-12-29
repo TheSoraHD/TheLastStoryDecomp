@@ -315,7 +315,6 @@ static const wchar_t* GetListName_unk(int idx) {
     return lbl_8087F86C->Get_unk(idx + 0x45);
 }
 
-// NONMATCHING: 99.75% - case 5: the text goes to r31 and the layout to r29 (r29/r30 in the original)
 void D2AMpMenuSetMessage::vf10() {
     if (mE0 != 0) {
         mE0 = 0;

@@ -391,8 +391,6 @@ const char* DWCi_EncSessionGetResponse(int* size) {
     ((((x) & 0xFF) << 24) | (((x) & 0xFF00) << 8) | (((x) & 0xFF0000) >> 8) | \
      (((x) & 0xFF000000) >> 24))
 
-// NONMATCHING: ~57% - order of the additions in the url length and r27/r28 swapped; tried
-// several groupings of the length expression
 DWCiEncResult DWCi_EncSessionGetAsyncEx(const char* url, int pid, const void* data, int size,
                                         DWCiEncSessionCallback callback, BOOL useLastHash) {
     char pidstr[16];

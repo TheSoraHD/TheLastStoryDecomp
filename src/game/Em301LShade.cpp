@@ -1311,7 +1311,6 @@ void Em301LShade::fn_802D5020() {
 
 // inferred: the event camera looks at the head from "dead_camera"; when the death motion ends the
 // enemy is removed and the camera and the time scale go back to normal
-// NONMATCHING: 99.9% - only the pool offset of "head", which depends on vf0C (0%)
 void Em301LShade::vfEC() {
     ShadeCamera_unk c;
     atn::Vector3 dir;

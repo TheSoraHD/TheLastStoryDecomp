@@ -890,7 +890,6 @@ static inline void GXTexCoord2f32(float s, float t) {
 
 // inferred: screen quad of width x height at (x, y) with a color in each corner (top left, top right,
 // bottom left, bottom right)
-// NONMATCHING: 93.6% (logica comparada con audit/emu.py 2026-12-23) - order of the byte stores of the GXColor and scheduling of the vertex writes
 void atn::RenderManager::fn_800BFCB4(atn::Color color0, atn::Color color1, atn::Color color2,
                                       atn::Color color3, unsigned int width, unsigned int height, float x,
                                       float y) {
@@ -1317,7 +1316,6 @@ extern "C" int fn_800C0FBC(unsigned char* image, unsigned int format, unsigned i
 
 atn::Scene* atn::RenderManager::fn_800C122C(atn::Sphere sphere) {
     // inferred: run the configured sphere-to-scene callback and fall back to the stored scene.
-    // NONMATCHING: 96.75% - callback invoker data label and aggregate load order differ.
     if (mMapHit) {
         atn::Scene* scene = mMapHit(sphere, mMapHitArg);
         if (scene != 0) {

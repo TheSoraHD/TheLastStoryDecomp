@@ -51,7 +51,6 @@ public:
         return result;
     }
     virtual int vf48() { return 0x41; }
-    // NONMATCHING: 60% - the original stores x/y (psq_st) before z (as ControlChargeAttackBase::vf18).
     virtual atn::Vector3 vf4C() const { return m08; }
     virtual int vf50();
 

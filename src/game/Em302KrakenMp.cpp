@@ -396,8 +396,6 @@ inline GimmickCommon* RaisePillar_unk(Em302KrakenMp* k) {
     return 0;
 }
 
-// NONMATCHING: 99.8% - registers of the inlined CanAct_unk (r4/r0/r3 in the original, the order of
-// Em303KrakenFoot::vf40; 5 variants of the call site)
 void Em302KrakenMp::vf10() {
     if (m1540 != m1544) {
         if (m1540 == 1) {
@@ -640,8 +638,6 @@ void Em302KrakenMp::vf40(HitMsg_unk* hit) {
     }
 }
 
-// NONMATCHING: 99.9% - the "" of SimpleVector::reserve (lbl_8087D9E4/lbl_8087D9E0 in the original, as in
-// CharaTask::vf50)
 void Em302KrakenMp::vf50() {
     float d = 5.0f;
     Item14_unk item;

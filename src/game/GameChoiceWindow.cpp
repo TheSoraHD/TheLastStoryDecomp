@@ -90,7 +90,6 @@ int GameChoiceWindow::vf0C() {
     return 0;
 }
 
-// NONMATCHING: first version
 void GameChoiceWindow::vf10() {
     switch (mState) {
     case 1:

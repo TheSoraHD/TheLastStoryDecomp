@@ -59,8 +59,6 @@ struct CameraTarget_unk {
 
 // inferred: camera of the events (0x65C bytes; four of them in Event::Manager at +0xC8, created
 // with __construct_array). Name invented.
-// NONMATCHING: implicit Camera_unk::operator= emitted here 97.3% - the original copies the members
-// from 0x10C first (layout of Camera_unk not fully known)
 class EventCamera_unk : public Camera_unk {
 public:
     EventCamera_unk();

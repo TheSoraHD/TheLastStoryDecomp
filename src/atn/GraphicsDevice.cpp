@@ -1777,7 +1777,6 @@ void GraphicsDevice_unk::fn_800763FC(const void* texObj, unsigned int map) {
 }
 
 // inferred: loads a light; GX light 0 is the key light, as a far point light plus a specular light
-// NONMATCHING: 205 vs 203 instructions (objdiff gives 0%) - register allocation of the vectors of the directional light
 // inferred: weak copy 0x8013C3B4 (declared in math/Vec.h)
 inline atn::Vector3 atn::Vector3::operator-() const {
     return Vector3(-x, -y, -z);

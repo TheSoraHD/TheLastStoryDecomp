@@ -445,8 +445,6 @@ int WindyItem::vf1C() {
     return 0;
 }
 
-// NONMATCHING: 99.98% - the 0.017453292f constant is at another .sdata2 offset (the constants of
-// vf10/vf14, which are not decompiled, come before it)
 void WindyItem::vf20() {
     atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
     do {

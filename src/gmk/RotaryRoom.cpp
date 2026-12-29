@@ -497,7 +497,6 @@ void RotaryRoom::vf20() {
     } while (csv.fn_8005BBF8() != 0);
 }
 
-// NONMATCHING: 99.93% - only .sdata2 order (fn_80424AD4/fn_80424FB4/fn_80425498 not decompiled).
 int RotaryRoom::vf40(GimmickMsg_unk* msg) {
     if (msg == 0) {
         return 0;
@@ -545,7 +544,6 @@ void RotaryRoom::vf70(int state) {
     }
 }
 
-// NONMATCHING: 99.95% - only .sdata2 order.
 void RotaryRoom::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);

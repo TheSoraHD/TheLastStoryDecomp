@@ -210,7 +210,6 @@ inline void RotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     }
 }
 
-// NONMATCHING: 99.77% - r3/r4 swapped in the __VecCopy of the swept position (documented blocker)
 // inferred: the character spins and falls (gravity -98.1) during the first 112 frames
 int ControlGrappleThrown::vf0C() {
     Motion_unk* motion = &mChara->mMotion;

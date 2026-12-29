@@ -2,9 +2,10 @@
 """padsym.py fichero.o seccion valor_del_simbolo tamano_nuevo: alarga un simbolo (y su seccion, si hace falta) de un .o ya compilado.
 
 El enlazador coloca por simbolos: si el ultimo de una seccion mide menos que en el original, el tamano de la seccion del .dol sale
-corto (_bss_init_info, _rom_copy_info). Probado el 2026-12-26 con linktest.py, 0 bytes de diferencia en las dos:
+corto (_bss_init_info, _rom_copy_info). Probado el 2026-12-26 con linktest.py, 0 bytes de diferencia:
   smg2/src/RVL_SDK/bte/bd                                .sbss2 0x00 -> 0x08   (bd_addr_null, 6 bytes)
   PowerPC_EABI_Support/src/Runtime/Gecko_ExceptionPPC    extab  0x94 -> 0x14   (@1068, 0x12 bytes)
+  ss_nw4r/src/ut/ut_TextWriterBase                       .sbss  0x11 -> 0x03   (guarda de TextWriterBase<w>, 1 byte; 2026-12-29)
 La llama la regla mwcc_padsym de tools/project.py (opcion pad_symbol de la unidad). Solo biblioteca estandar: el build del CI no
 tiene pyelftools. MIT licence."""
 import struct

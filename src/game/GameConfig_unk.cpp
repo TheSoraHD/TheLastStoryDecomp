@@ -181,7 +181,6 @@ void GameConfig_unk::fn_80185AD4() {
     }
 }
 
-// NONMATCHING: 93.1% - the original keeps 255 in r30 from the title defaults for the first line color; register allocation of the constants 0/1/90
 GameConfig_unk::GameConfig_unk()
     : mMenu(0), mDrawSystemInfo(0), mDrawCollision(0), mDrawColliWire(1), mDrawColliAttrColor(1),
       mDrawBirdViewColli(0), mDrawMap(1), mDrawMapBounds(0), mDrawChara(1), m024(0), mFileListCache(1), m02C(0),

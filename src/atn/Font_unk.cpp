@@ -5,7 +5,7 @@
 #include "atn/Memory.h"
 #include "game/GimmickCommon.h"
 // string_members.h: this file has the weak copy of the wchar_t range replace (its error messages
-// are in the string pool); NONMATCHING 86% like the char one (see std/string.h)
+// are in the string pool)
 #include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
 

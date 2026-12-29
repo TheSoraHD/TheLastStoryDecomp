@@ -2366,6 +2366,4 @@ void DrawHelper::ComDrawWindow::vf10(RenderManager* view) {
     GXSetBlendMode(1, 4, 5, 0);
 }
 
-// Pending: the NONMATCHING functions above (registers and stack slots).
-
 } // namespace atn

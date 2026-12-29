@@ -497,7 +497,6 @@ inline bool IsMotionEnd_unk(atn::Model* model) {
     return frame >= model->fn_80097D7C(0);
 }
 
-// NONMATCHING: registers of the std::string temporaries (as Em001Necromancer::Em001Necromancer)
 Em201ZanGurgFinal::Em201ZanGurgFinal(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(1.0f), m14CC(0), m14D0(0),
       m14EC(0), m14F0(0), m14F4(0.0f, 0.0f, 0.0f), m1500(45), m1504(0), m1508(0), m1510(0.0f, 0.0f, 0.0f), m152C(6),

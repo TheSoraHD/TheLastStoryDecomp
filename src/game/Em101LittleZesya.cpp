@@ -86,9 +86,6 @@ static inline void PlayEffectA_unk(atn::EfpFile* efp, atn::Model* model) {
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-// NONMATCHING: 99.74% - r26/r27 of the second std::string (address and literal swapped) and r25/r26 of the
-// strlen of the parameters: same as Em101ElderZesya and Em201ZanGurg (3 variants: literal in a local,
-// declaration order, one declaration)
 Em101LittleZesya::Em101LittleZesya(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14D0(0), m14EC(0), m14F0(0), m14F4(0), m14F8(0),
       m1514(0), m151C(0), m1520(0), m1528(0), m152C(0), m1530(0), m1534(120), m1538(50), m1540(0.0f), m1548(0),

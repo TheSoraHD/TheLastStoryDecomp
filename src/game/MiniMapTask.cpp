@@ -566,9 +566,6 @@ __declspec(noinline) inline atn::Texture_unk* atn::RenderManager::fn_804ABF44() 
 
 // inferred: draws the minimap into a temporary 256x256 texture (the transparent parts in a second pass) and
 // draws it on the screen through the mask texture mE8
-// NONMATCHING: 99.9% - stack offsets only: the original command is 0x1C bytes on the stack (cmd at 0x84, the
-// texture right behind it at 0xA0), while atn::DrawHelper allocates it with 0x20 (m1C, never used): with m1C
-// removed this is 100% but the allocations of fn_8005E838/fn_8005F36C go down (see docs/ceros-20261115-qK.md)
 void MiniMapTask::vf10(atn::RenderManager* view) {
     if (fn_804A9E44() != 0) {
         fn_804ABF84(view);

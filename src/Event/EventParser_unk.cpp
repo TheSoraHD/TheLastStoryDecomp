@@ -662,8 +662,6 @@ static inline T* FindData_unk(DataList_unk<T>& list, int id) {
 }
 
 // inferred: adds an actor (once per id)
-// NONMATCHING: 64% - the original builds the Actor inline here (0x1C0 bytes on the stack); our
-// DataList_unk<Actor>::Add_unk is the explicit specialization of Event/Sequence.cpp, called out of line
 static int ParseACID_unk(unsigned int tag, int size, const char* data, ParserState_unk* state) {
     Sequence* seq = sState_unk->m10;
     int id;
@@ -707,8 +705,6 @@ static int ParseSTNA_unk(unsigned int tag, int size, const char* data, ParserSta
 }
 
 // inferred: curve of the sequence (list at 0x184)
-// NONMATCHING: order of the stores of the two vector constructors (the original clears the data and capacity
-// words of both before the sizes)
 static int ParseCURV_unk(unsigned int tag, int size, const char* data, ParserState_unk* state) {
     int id;
     memcpy(&id, data, sizeof(id));

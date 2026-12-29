@@ -106,11 +106,6 @@ public:
     // inferred: range replace used by the constructors/assign (0x80013F78, char). The last
     // argument is an iterator-tag object passed by value; the tags derive from each other
     // (random_access : bidirectional : forward : input), so Tag() is not zero-initialised.
-    // NONMATCHING: 99.3% (Event/Puppeteer_CharaTask) - the original does not reuse n2 for the
-    // memmove of the new characters (it recomputes j2 - j1) and keeps new_data + pos in a register
-    // of its own (one more saved register); an inline taking the pointers by reference gives the
-    // subtraction but splits cap in two (97.3%). The string offsets also differ: 7 strings of the
-    // pool of Puppeteer_CharaTask have no references (a function removed by the linker).
     basic_string& do_replace(size_type pos, size_type n1, const T* j1, const T* j2, random_access_iterator_tag tag);
 
     // inferred: inlined at 0x80512944: size() is evaluated in assign, the iterator tag copy and

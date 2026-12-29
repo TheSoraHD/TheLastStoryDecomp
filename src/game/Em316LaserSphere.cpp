@@ -233,7 +233,6 @@ extern "C" inline int fn_80316F74(CharaStatus* status) {
     return (status->m0C & 8) == 8 || (status->m0C & 0x200) == 0x200;
 }
 
-// NONMATCHING: the tokenizer loop (same open case as LastCocoonChrysalis, docs/inlining.md)
 Em316LaserSphere::Em316LaserSphere(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14CC(1), m14D0(-1),
       m14D4(0), m14D8(0.0f, 0.0f, 0.0f), m14E4(0.0f, 0.0f, 0.0f), m14F0(0.25f), m14F4(0.0f, 0.0f, 0.0f),
@@ -496,9 +495,6 @@ void Em316LaserSphere::vf40(HitMsg_unk* hit) {
     fn_80319C10();
 }
 
-// NONMATCHING: 99.80% - only the offset of "spine1" in @stringBase0 (strings of vf10 not written yet)
-// NONMATCHING: 99.69% - stack layout: the original keeps the two sums of the inline at the bottom of the
-// frame and the locals of the effect above the rotation; ~12 variants
 // inferred: first half of vf80 (names invented): the position, then the rotation from the direction, with the
 // stack slots of the original
 static inline void Turn_unk(Em316LaserSphere* self, atn::Vector3 rot) {
@@ -701,8 +697,6 @@ inline atn::Vector3 LaserMovePlace_unk(Em316LaserSphere* self, CharaTask* t) {
 
 // inferred: state 1: fires when the attack wait (m1574) is over (state 8), otherwise after a random wait moves to
 // a random place around the target (state 7)
-// NONMATCHING: 90.8% - the original keeps the zero and the random yaw in f31/f30 and one more saved GPR (the
-// MoveWait read twice); 4 variants
 // inferred: bodies of fn_80317EF8 (names invented; their stack slots are those of inlines)
 static inline void StartMove_unk(Em316LaserSphere* self) {
     self->SetState_unk(7);

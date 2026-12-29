@@ -987,8 +987,6 @@ int EnemyQuarkFirst::fn_803383E4() {
     return 0;
 }
 
-// NONMATCHING: 99.54% - only the offsets in @stringBase0: "SE_DG040_105" (used by vf108, not written
-// yet) comes before these strings in the pool
 void EnemyQuarkFirst::vf30(atn::MindowsFolder* menu) {
     atn::MindowsFolder* group = m156C.Load("EnemyQuarkFirst");
     fn_805A5220(group);

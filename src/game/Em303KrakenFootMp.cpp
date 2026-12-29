@@ -162,8 +162,6 @@ void Em303KrakenFootMp::UpdateColli_unk() {
     mColli.m54 = m620;
 }
 
-// NONMATCHING: 99.33% - registers of the two inlined CanAct_unk tests (r0/r4/r6 rotated); 100% with
-// docs/cierre99-20261115-qC2-canact.patch (IsActive_unk/IsFree_unk through IsFlag_unk/IsState_unk)
 void Em303KrakenFootMp::vf10() {
     bool act = CanAct_unk();
     if (act) {

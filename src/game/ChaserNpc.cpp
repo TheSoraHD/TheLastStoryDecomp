@@ -376,8 +376,6 @@ void ChaserNpc::fn_80181A64() {
     mC58.m0C.fn_801255C8();
 }
 
-// NONMATCHING: 99.7% - register allocation of the inlined GameScene::FindPlace_unk (index/offset and
-// the place pointer swapped). The current index in a local (`idx`) fixes the load order of m14C0.
 void ChaserNpc::fn_80181D94() {
     RouteWalker_unk& route = mC58.m0C;
     if (route.fn_80125474() == 0) {

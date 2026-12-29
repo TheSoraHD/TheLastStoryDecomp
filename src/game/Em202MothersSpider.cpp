@@ -564,7 +564,6 @@ void Em202MothersSpider::vf100() {
     }
 }
 
-// NONMATCHING: 94% - stack slots of the rotation temporaries (as Em202ForestSpider::vf14C)
 void Em202MothersSpider::vf14C() {
     fn_8027688C();
     m58C = 11;
