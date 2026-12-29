@@ -83,26 +83,14 @@ inline float __MaxElem_unk(const atn::Vector3& v) {
     return __MAX_unk(v.x, __MAX_unk(v.y, v.z));
 }
 
-// inferred: float color (converted from/to GXColor)
-struct ColorF_unk {
-    ColorF_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
-    GXColor ToGX() const {
-        GXColor c;
-        c.r = (unsigned char)(255.0f * r);
-        c.g = (unsigned char)(255.0f * g);
-        c.b = (unsigned char)(255.0f * b);
-        c.a = (unsigned char)(255.0f * a);
-        return c;
-    }
-    float r, g, b, a;
-};
+#include "game/MatColor_unk.h"
 
 void GimmickMaterialFade_unk::fn_803EBC44(atn::CsvTab* csv, atn::Model* model) {
     mMaterial = model->fn_80092954(csv->fn_8005B9CC());
     if (mMaterial != 0) {
         mStart = atoi(csv->fn_8005B9CC());
         mLength = atoi(csv->fn_8005B9CC());
-        mFrom = ColorF_unk(mMaterial->mColor).a;
+        mFrom = MatColor_unk(mMaterial->mColor).a;
         mTo = fn_800DC288(csv->fn_8005B9CC());
         mMode = mMaterial->m4D;
     }
@@ -113,7 +101,7 @@ void GimmickMaterialFade_unk::fn_803EBD6C(atn::Model* model, const char* name, i
     if (mMaterial != 0) {
         mStart = start;
         mLength = length;
-        mFrom = ColorF_unk(mMaterial->mColor).a;
+        mFrom = MatColor_unk(mMaterial->mColor).a;
         mTo = to;
         mMode = mMaterial->m4D;
     }
@@ -133,7 +121,7 @@ void GimmickMaterialFade_unk::fn_803EBE74(atn::Model* model) {
             t = 1.0f - t;
         }
         float a = mFrom + t * (mTo - mFrom);
-        ColorF_unk color(mMaterial->mColor);
+        MatColor_unk color(mMaterial->mColor);
         color.a = a;
         mMaterial->mColor = color.ToGX();
         if (t > 0.0f) {

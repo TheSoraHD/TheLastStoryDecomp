@@ -1621,12 +1621,7 @@ inline void EraseEdit_unk(SimpleVector<Model::NodeEdit_unk>& v, Model::NodeEdit_
 // median of two positions moved by a rotating offset and the last element); names invented
 int lbl_8087D7A8 = -4;
 
-template <class T>
-static inline void Swap_unk(T& a, T& b) {
-    T t = a;
-    a = b;
-    b = t;
-}
+#include "std/SortUtil_unk.h"
 
 // inferred: passed as LessU_unk& (Sort_unk<unsigned int, LessU_unk&>, like LessCache_unk of game/GameTask):
 // the callers pass the address of an uninitialized local and the recursion forwards it

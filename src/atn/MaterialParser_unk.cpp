@@ -485,18 +485,7 @@ void Median3_unk(T* a, T* b, T* c, Compare& comp) {
 }
 
 // inferred: smallest element of a range (MSL min_element, as MslMinElement_unk of game/MslSort_unk.h)
-template <class T, class Compare>
-static inline T* MinElement_unk(T* first, T* last, Compare& comp) {
-    T* result(first);
-    if (first != last) {
-        for (++first; first != last; ++first) {
-            if (comp(*first, *result)) {
-                result = first;
-            }
-        }
-    }
-    return result;
-}
+#include "game/MslSort_unk.h"
 
 // 0x8007F464
 template <class T, class Compare>
@@ -504,7 +493,7 @@ void SelectionSort_unk(T* first, T* last, Compare& comp) {
     if (first != last) {
         T* end(last);
         for (--end; first != end; ++first) {
-            T* min(MinElement_unk(first, last, comp));
+            T* min(MslMinElement_unk(first, last, comp));
             if (min != first) {
                 Swap_unk(*min, *first);
             }

@@ -27,16 +27,7 @@ inline atn::Scene* CharaTask::GetLens_unk() {
     return (mMotion.m1DC == 0) ? atn::RenderManager::instance_->mScene : mMotion.m1DC;
 }
 
-#include "math/Color4f_unk.h"
-// inferred: effect color (Color4f_unk) built from an ARGB word (as in game/CharaTask.cpp)
-struct ColorF_unk : public Color4f_unk {
-    ColorF_unk(unsigned int argb) {
-        r = (1.0f / 255.0f) * (float)((argb >> 16) & 0xFF);
-        g = (1.0f / 255.0f) * (float)((argb >> 8) & 0xFF);
-        b = (1.0f / 255.0f) * (float)(argb & 0xFF);
-        a = (1.0f / 255.0f) * (float)(argb >> 24);
-    }
-};
+#include "atn/ColorF_unk.h"
 namespace atn {
 class EffectManager;
 }
@@ -179,7 +170,7 @@ void ColliAttrManager::fn_8018412C(const char* kind, CharaTask* chara, int useNo
 inline void ColliAttrManager::PlayEffect_unk(atn::EffFile* res, const atn::Vector3* pos, const atn::Vector3* rot,
                                              const ColorF_unk& color) {
     fn_80232B7C(this, 0);
-    lbl_8087F3C0->fn_8023A680(res, -1, 0, 0, pos, rot, &color, 0, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A680(res, -1, 0, 0, pos, rot, (const Color4f_unk*)&color, 0, -1, 1, 1.0f);
 }
 
 void ColliAttrManager::fn_80184188(int index, CharaTask* chara, int useNode, int node, const atn::Vector3* ofs) {

@@ -16,6 +16,7 @@
 #include "sdk/msl.h"
 #include <boost/scoped_array.hpp>
 #include "math/VecAssign_unk.h"
+#include "math/Color4f_unk.h"
 
 // atn/DrawHelper: debug and 2D drawing helper (singleton lbl_8087EEB0). Every command is placed in the command buffer
 // of the helper (DrawHelper::m04), with its vertices behind it, and queued in the render system
@@ -1681,50 +1682,44 @@ void DrawHelper::ComDrawTextureMask::vf10(RenderManager* view) {
     GXSetBlendMode(1, 4, 5, 0);
 }
 
-// inferred: float color with a plain (member-wise) copy, as in atn/PostFxColorMatrix (name invented)
-struct DrawColorF_unk {
-    DrawColorF_unk() {}
-    DrawColorF_unk(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
-    float x, y, z, w;
-};
-static inline GXColor DrawToGXColor_unk(const DrawColorF_unk& v) {
-    GXColor c = {(unsigned char)(255.0f * v.x), (unsigned char)(255.0f * v.y), (unsigned char)(255.0f * v.z),
-                 (unsigned char)(255.0f * v.w)};
+static inline GXColor DrawToGXColor_unk(const Color4f_unk& v) {
+    GXColor c = {(unsigned char)(255.0f * v.r), (unsigned char)(255.0f * v.g), (unsigned char)(255.0f * v.b),
+                 (unsigned char)(255.0f * v.a)};
     return c;
 }
 
 // inferred: grey scale color matrix (luminance weights scaled by s)
-static inline void DrawMonoMatrix_unk(DrawColorF_unk* mat, float s) {
+static inline void DrawMonoMatrix_unk(Color4f_unk* mat, float s) {
     DrawLuminance_unk lum = sLuminance_unk;
-    mat[0].w = mat[1].w = mat[2].w = 0.0f;
-    mat[3].w = 1.0f;
-    mat[0].x = lum.v[0] * s;
-    mat[1].x = lum.v[1] * s;
-    mat[2].x = lum.v[2] * s;
-    mat[3].x = 0.0f;
-    mat[0].y = lum.v[0] * s;
-    mat[1].y = lum.v[1] * s;
-    mat[2].y = lum.v[2] * s;
-    mat[3].y = 0.0f;
-    mat[0].z = lum.v[0] * s;
-    mat[1].z = lum.v[1] * s;
-    mat[2].z = lum.v[2] * s;
-    mat[3].z = 0.0f;
+    mat[0].a = mat[1].a = mat[2].a = 0.0f;
+    mat[3].a = 1.0f;
+    mat[0].r = lum.v[0] * s;
+    mat[1].r = lum.v[1] * s;
+    mat[2].r = lum.v[2] * s;
+    mat[3].r = 0.0f;
+    mat[0].g = lum.v[0] * s;
+    mat[1].g = lum.v[1] * s;
+    mat[2].g = lum.v[2] * s;
+    mat[3].g = 0.0f;
+    mat[0].b = lum.v[0] * s;
+    mat[1].b = lum.v[1] * s;
+    mat[2].b = lum.v[2] * s;
+    mat[3].b = 0.0f;
 }
 
 // inferred: grey scale version of ComDrawTexture (color matrix with the luminance weights in the TEV)
 // inferred: the loop rebuilds mat[i] as a temporary (its loads go from w to x) and fills k[i] through a local
 void DrawHelper::ComDrawTextureMono::vf10(RenderManager* view) {
-    DrawColorF_unk mat[4];
+    Color4f_unk mat[4];
     DrawMonoMatrix_unk(mat, 1.0f);
-    DrawColorF_unk k[4];
+    Color4f_unk k[4];
     for (int i = 0; i < 3; i++) {
-        GXColor b = DrawToGXColor_unk(DrawColorF_unk(mat[i].x, mat[i].y, mat[i].z, mat[i].w));
-        DrawColorF_unk c;
-        c.x = b.r / 255.0f;
-        c.y = b.g / 255.0f;
-        c.z = b.b / 255.0f;
-        c.w = b.a / 255.0f;
+        GXColor b = DrawToGXColor_unk(Color4f_unk(mat[i].r, mat[i].g, mat[i].b, mat[i].a));
+        Color4f_unk c;
+        c.r = b.r / 255.0f;
+        c.g = b.g / 255.0f;
+        c.b = b.b / 255.0f;
+        c.a = b.a / 255.0f;
         k[i] = c;
     }
     GXSetNumChans(1);
@@ -1821,16 +1816,16 @@ void DrawHelper::ComDrawTextureMono::vf10(RenderManager* view) {
 // inferred: same loop as ComDrawTextureMono::vf10
 void DrawHelper::ComDrawTextureMaskMono::vf10(RenderManager* view) {
     lbl_8087EEE0->fn_800761A8();
-    DrawColorF_unk mat[4];
+    Color4f_unk mat[4];
     DrawMonoMatrix_unk(mat, 1.0f);
-    DrawColorF_unk k[4];
+    Color4f_unk k[4];
     for (int i = 0; i < 3; i++) {
-        GXColor b = DrawToGXColor_unk(DrawColorF_unk(mat[i].x, mat[i].y, mat[i].z, mat[i].w));
-        DrawColorF_unk c;
-        c.x = b.r / 255.0f;
-        c.y = b.g / 255.0f;
-        c.z = b.b / 255.0f;
-        c.w = b.a / 255.0f;
+        GXColor b = DrawToGXColor_unk(Color4f_unk(mat[i].r, mat[i].g, mat[i].b, mat[i].a));
+        Color4f_unk c;
+        c.r = b.r / 255.0f;
+        c.g = b.g / 255.0f;
+        c.b = b.b / 255.0f;
+        c.a = b.a / 255.0f;
         k[i] = c;
     }
     GXSetNumChans(1);

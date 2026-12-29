@@ -606,25 +606,13 @@ extern "C" void fn_800BEDA8(int shift, const DrawSortKey_unk* in, DrawSortKey_un
 
 #include "std/SortUtil_unk.h"
 
-template <class T, class Compare>
-static inline T* MinElement_unk(T* first, T* last, Compare& comp) {
-    T* result = first;
-    if (first != last) {
-        for (++first; first != last; ++first) {
-            if (comp(*first, *result)) {
-                result = first;
-            }
-        }
-    }
-    return result;
-}
-
+#include "game/MslSort_unk.h"
 // inferred: selection sort of the short ranges (MSL __selection_sort)
 template <class T, class Compare>
 static inline void SelectionSort_unk(T* first, T* last, Compare& comp) {
     if (first != last) {
         for (; first != last - 1; first++) {
-            T* min = MinElement_unk(first, last, comp);
+            T* min = MslMinElement_unk(first, last, comp);
             if (min != first) {
                 Swap_unk(*min, *first);
             }

@@ -57,19 +57,7 @@ void Median3_unk(T* a, T* b, T* c, Compare& comp) {
     }
 }
 
-template <class T, class Compare>
-static inline T* MinElement_unk(T* first, T* last, Compare& comp) {
-    T* result = first;
-    if (first != last) {
-        for (T* it = first + 1; it != last; it++) {
-            if (comp(*it, *result)) {
-                result = it;
-            }
-        }
-    }
-    return result;
-}
-
+#include "game/MslSort_unk.h"
 static int sSortOffset = -4; // inferred: pivot offset of the quicksort, -4 to 4
 
 // inferred: quicksort of the textures (MSL __sort, same reconstruction as game/CharaTask Sort_unk); the first
@@ -84,7 +72,7 @@ void Sort_unk(T* first, T* last, Compare& comp) {
         if (n <= 20) {
             if (first != last) {
                 for (; first != last - 1; first++) {
-                    T* min = MinElement_unk(first, last, comp);
+                    T* min = MslMinElement_unk(first, last, comp);
                     if (min != first) {
                         SwapEntry_unk(*min, *first);
                     }
