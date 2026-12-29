@@ -338,9 +338,9 @@ void RandomMerchant::vf20() {
                 float y = fn_800DC288(csv.fn_8005B9CC());
                 float z = fn_800DC288(csv.fn_8005B9CC());
                 mPositions[posCount].mPos.Set_unk(x, y, z);
-                float rx = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
-                float ry = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
-                float rz = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+                float rx = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
+                float ry = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
+                float rz = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
                 mPositions[posCount].mRot.Set_unk(rx, ry, rz);
                 posCount++;
             }

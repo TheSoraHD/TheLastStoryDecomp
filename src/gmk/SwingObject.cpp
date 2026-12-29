@@ -119,11 +119,6 @@ void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) 
     mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-// inferred: degrees to radians (constant first; name invented)
-static inline float ToRad_unk(float deg) {
-    return 0.017453292f * deg;
-}
-
 // inferred: sine of a float angle (name invented)
 static inline float SinF_unk(float x) {
     return (float)sin(x);
@@ -131,7 +126,7 @@ static inline float SinF_unk(float x) {
 
 // codegen: the swing update shared with the map parts (name invented). The wind sum is written out at
 // each use and the sines go through SinF_unk (float registers and scheduling of the original); the limit
-// of mAngle0 is mMaxWind * ToRad_unk(2.0f) (mMaxWind loaded before the constant)
+// of mAngle0 is mMaxWind * DegToRad_unk(2.0f) (mMaxWind loaded before the constant)
 inline void UpdateSwing_unk(gmk::SwingCore_unk* core) {
     gmk::SwingParam_unk* param = core->mCur;
     float range = param->mDegMax - param->mDegMin;
@@ -140,12 +135,12 @@ inline void UpdateSwing_unk(gmk::SwingCore_unk* core) {
         amp = range;
     }
     core->mAngle1 =
-        ToRad_unk((param->mDegMin + amp) / (100.0f / param->mMiddle)) * SinF_unk(core->mTime + param->mLag);
-    core->mAngle2 = ToRad_unk((param->mDegMin + amp) * SinF_unk(core->mTime));
-    core->mTwistAngle = param->mTwist * ToRad_unk((param->mDegMin + amp) * SinF_unk(core->mTime + core->mPhase));
-    core->mAngle0 = ToRad_unk(param->mDegMax / 20.0f) * (param->mWindPower + core->mWind);
+        atn::DegToRad_unk((param->mDegMin + amp) / (100.0f / param->mMiddle)) * SinF_unk(core->mTime + param->mLag);
+    core->mAngle2 = atn::DegToRad_unk((param->mDegMin + amp) * SinF_unk(core->mTime));
+    core->mTwistAngle = param->mTwist * atn::DegToRad_unk((param->mDegMin + amp) * SinF_unk(core->mTime + core->mPhase));
+    core->mAngle0 = atn::DegToRad_unk(param->mDegMax / 20.0f) * (param->mWindPower + core->mWind);
     if (core->mAngle0 >= 1.5707964f) {
-        core->mAngle0 = core->mMaxWind * ToRad_unk(2.0f);
+        core->mAngle0 = core->mMaxWind * atn::DegToRad_unk(2.0f);
     }
     if (param->mWindPower > 0.0f) {
         float c = (float)cos(core->mTime / (6.0f - 0.03f * param->mWindPower));

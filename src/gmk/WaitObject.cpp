@@ -296,9 +296,9 @@ void WaitObject::vf20() {
             mTriggers.push_back(trigger);
         } else if (strcmp(field, "ROTATION") == 0) {
             atn::Vector3 rot;
-            rot.x = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
-            rot.y = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
-            rot.z = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+            rot.x = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
+            rot.y = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
+            rot.z = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
             m78 += rot;
         } else if (strcmp(field, "SCALE") == 0) {
             atn::Vector3 scale;
@@ -327,7 +327,7 @@ int WaitAreaTest_unk<T>::InArea_unk(WaitObject* object, CharaManager<T>* manager
     float deg = area->mAngle;
     float radius = area->mRadius;
     float value = area->mValue;
-    float angle = 0.017453292f * deg;
+    float angle = atn::DegToRad_unk(deg);
     if (angle <= 0.0f) {
         angle = 3.1415927f;
     }

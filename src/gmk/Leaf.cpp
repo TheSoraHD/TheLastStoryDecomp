@@ -186,7 +186,7 @@ void Leaf::fn_80400D08() {
     __MtxRotateZYX_unk(mtx, m78);
     PSMTXMultVec(mtx.m, &mWindDir, &mWindDir);
     for (i = 0; i < mNumLeaf; i++) {
-        float angle = 0.017453292f * (float)(rand() % 361);
+        float angle = atn::DegToRad_unk(rand() % 361);
         atn::Vector3 pos(Cos_unk(angle) * (mSize * Rand01_unk()),
                          (float)(rand() % (int)mSize) - mSize / 2.0f,
                          Sin_unk(angle) * (mSize * Rand01_unk()));
@@ -199,7 +199,7 @@ void Leaf::fn_80400D08() {
     }
     if (mType != 2) {
         for (i = 0; i < mNumLeaf; i++) {
-            float angle = 0.017453292f * (float)(rand() % 361);
+            float angle = atn::DegToRad_unk(rand() % 361);
             mLeaves[i].mPos.x = Cos_unk(angle) * (mSize * Rand01_unk()) + mWindDir.x * (mFlowLength * Rand01_unk());
             mLeaves[i].mPos.y = mWindDir.y * (mFlowLength * Rand01_unk());
             mLeaves[i].mPos.z = Sin_unk(angle) * (mSize * Rand01_unk()) + mWindDir.z * (mFlowLength * Rand01_unk());
@@ -249,7 +249,7 @@ void Leaf::fn_8040161C() {
         mLeaves[i].mPos += mWindDir * speed;
         atn::Vector3 d = m6C - (m6C + mLeaves[i].mPos);
         if (d.LengthSq_unk() > mFlowLength * mFlowLength) {
-            float angle = 0.017453292f * (float)(rand() % 361);
+            float angle = atn::DegToRad_unk(rand() % 361);
             mLeaves[i].mPos.x = Cos_unk(angle) * (mSize * Rand01_unk());
             mLeaves[i].mPos.y = mSize * Rand01_unk();
             mLeaves[i].mPos.z = Sin_unk(angle) * (mSize * Rand01_unk());

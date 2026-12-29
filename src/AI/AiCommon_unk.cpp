@@ -351,7 +351,7 @@ extern "C" void fn_8001AEDC(unsigned int order, int* a, int* b, int* c, int* d) 
     case 18: {
         float radius = *b;
         float deg = *c;
-        float angle = 0.017453292f * deg;
+        float angle = atn::DegToRad_unk(deg);
         ai->fn_8011CA5C(self, (CharaTask*)*a, radius, angle);
         break;
     }

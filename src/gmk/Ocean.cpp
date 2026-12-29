@@ -87,7 +87,7 @@ void Ocean::vf20() {
             if (index <= 1) {
                 mWaves[state][index].mAmp = fn_800DC288(csv.fn_8005B9CC());
                 mWaves[state][index].mSpeed = fn_800DC288(csv.fn_8005B9CC());
-                mWaves[state][index].mPhase = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+                mWaves[state][index].mPhase = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
             }
         }
     } while (csv.fn_8005BBF8() != 0);

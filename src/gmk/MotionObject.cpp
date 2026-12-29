@@ -334,7 +334,7 @@ void MotionObject::vf20() {
             action->mPos.x = fn_800DC288(csv.fn_8005B9CC());
             action->mPos.y = fn_800DC288(csv.fn_8005B9CC());
             action->mPos.z = fn_800DC288(csv.fn_8005B9CC());
-            action->mRotY = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+            action->mRotY = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
             mE8 = 6;
             mEC = 0;
         } else if (strcmp(field, "MATALPHA") == 0) {

@@ -231,7 +231,7 @@ void RandomItem::vf20() {
                     loc.mPos.x = fn_800DC288(csv.fn_8005B9CC());
                     loc.mPos.y = fn_800DC288(csv.fn_8005B9CC());
                     loc.mPos.z = fn_800DC288(csv.fn_8005B9CC());
-                    loc.mRotY = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+                    loc.mRotY = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
                     loc.mSize.x = fn_800DC288(csv.fn_8005B9CC());
                     loc.mSize.y = fn_800DC288(csv.fn_8005B9CC());
                     loc.mSize.z = fn_800DC288(csv.fn_8005B9CC());

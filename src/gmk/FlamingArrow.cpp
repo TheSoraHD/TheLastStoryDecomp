@@ -18,6 +18,7 @@
 #include "atn/Color.h"
 #include "game/GameSceneFind_unk.h"
 #include <stdlib.h>
+#include "game/TargetTest_unk.h"
 
 
 // inferred: frame time (class unknown)
@@ -48,25 +49,12 @@ inline atn::Color* fn_80417F14(atn::Model* model) {
 inline void fn_80417F1C(atn::Model* model, const atn::Color* color) {
     *(atn::Color*)&model->mMtx.m38 = *color;
 }
-// inferred: flags of a word read by reference (name invented)
-static inline bool HasBits_unk(const unsigned int& word, unsigned int bits) {
-    return (word & bits) == bits;
-}
-template <class T> static inline int IsDown_unk(T* chara) {
-    return chara->IsFlag_unk(4) || HasBits_unk(chara->mFlags, 1);
-}
-static inline int IsTargetHeld_unk(CharaTask* chara) {
-    return chara->m55C == 6 && chara->m560 == 28;
-}
-template <class T> static inline bool CanTarget_unk(T* chara) {
-    return !IsDown_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20 && !IsTargetHeld_unk(chara);
-}
 // inferred: list of characters (16 entries; names invented)
 typedef atn::FixedArray_unk<CharaTask*, 16> ArrowTargets_unk;
 template <class T>
 inline void Collect_unk(ArrowTargets_unk& list, CharaManager<T>* manager) {
     for (T* chara = manager->mHead; chara != 0; chara = chara->mNext) {
-        if (CanTarget_unk(chara)) {
+        if (IsTarget_unk(chara)) {
             list.PushBack_unk(chara);
             if (list.size() >= 16) {
                 return;

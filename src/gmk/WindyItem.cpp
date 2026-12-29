@@ -414,7 +414,7 @@ void WindyItem::vf20() {
             area.mPos.x = fn_800DC288(csv.fn_8005B9CC());
             area.mPos.y = fn_800DC288(csv.fn_8005B9CC());
             area.mPos.z = fn_800DC288(csv.fn_8005B9CC());
-            area.mRotY = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+            area.mRotY = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
             area.mSizeX = fn_800DC288(csv.fn_8005B9CC());
             area.mSizeY = fn_800DC288(csv.fn_8005B9CC());
             area.mSizeZ = fn_800DC288(csv.fn_8005B9CC());

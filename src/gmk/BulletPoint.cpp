@@ -13,6 +13,7 @@
 #include "game/GameSceneFind_unk.h"
 #include <stdlib.h>
 #include "game/PlayerManager.h"
+#include "game/TargetTest_unk.h"
 
 // inferred: bullet pool (class unknown)
 extern "C" atn::EffFile* fn_800EFD04(int id);                   // inferred: effect resources of a bullet
@@ -20,20 +21,6 @@ extern "C" atn::EfpFile* fn_800EFDA0(int id);
 // inferred: gravity per frame (names invented)
 static inline float Gravity_unk() {
     return -98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030);
-}
-// inferred: names invented (same checks as gmk/FlamingArrow)
-// inferred: flags of a word read by reference (name invented)
-static inline bool HasBits_unk(const unsigned int& word, unsigned int bits) {
-    return (word & bits) == bits;
-}
-template <class T> static inline int IsDown_unk(T* chara) {
-    return chara->IsFlag_unk(4) || HasBits_unk(chara->mFlags, 1);
-}
-static inline int IsHeld_unk(CharaTask* chara) {
-    return chara->m55C == 6 && chara->m560 == 28;
-}
-template <class T> static inline bool CanTarget_unk(T* chara) {
-    return !IsDown_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20 && !IsHeld_unk(chara);
 }
 // inferred: list of characters (16 entries; names invented)
 struct BulletTargets_unk : public atn::FixedArrayBase_unk {
@@ -45,7 +32,7 @@ struct BulletTargets_unk : public atn::FixedArrayBase_unk {
     template <class T>
     void Collect_unk(CharaManager<T>* manager) {
         for (T* chara = manager->mHead; chara != 0; chara = chara->mNext) {
-            if (CanTarget_unk(chara)) {
+            if (IsTarget_unk(chara)) {
                 push_back(chara);
                 if (size() >= 16) {
                     return;

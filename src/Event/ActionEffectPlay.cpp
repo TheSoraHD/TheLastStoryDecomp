@@ -175,11 +175,6 @@ extern "C" wchar_t* fn_800DC3C8(wchar_t* s, const wchar_t* delim, wchar_t** cont
 
 namespace Event {
 
-// inferred: degrees to radians
-static inline float ToRad_unk(float deg) {
-    return 0.017453292f * deg;
-}
-
 // inferred: integer value of a parameter, read into a local. Name invented.
 static inline int IntL_unk(const ActionParam_unk* param) {
     int value = param->m04.i;
@@ -211,9 +206,9 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
         float scale = arg->GetParam_unk(6)->m04.f;
         int follow = ParamInt_unk(arg, 7);
         atn::Vector3 rot;
-        rot.x = ToRad_unk(arg->GetParam_unk(8)->m04.f);
-        rot.y = ToRad_unk(arg->GetParam_unk(9)->m04.f);
-        rot.z = ToRad_unk(arg->GetParam_unk(10)->m04.f);
+        rot.x = atn::DegToRad_unk(arg->GetParam_unk(8)->m04.f);
+        rot.y = atn::DegToRad_unk(arg->GetParam_unk(9)->m04.f);
+        rot.z = atn::DegToRad_unk(arg->GetParam_unk(10)->m04.f);
         if (arg->GetParam_unk(12)->m04.i != 0) {
             int keyed = arg->GetParam_unk(13)->m04.i;
             int key = arg->GetParam_unk(14)->m04.i;

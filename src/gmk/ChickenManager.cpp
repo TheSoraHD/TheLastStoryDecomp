@@ -103,7 +103,7 @@ void Chicken_unk::fn_8040BC38() {
     mPos.x = mCenter.x + (2.0f * r * ((float)(rand() % 1001) / 1000.0f) - r);
     mPos.y = mCenter.y;
     mPos.z = mCenter.z + (2.0f * r * ((float)(rand() % 1001) / 1000.0f) - r);
-    m3E0.y = 0.017453292f * (float)(rand() % 360);
+    m3E0.y = atn::DegToRad_unk(rand() % 360);
     m3EC.x = (float)sin(m3E0.y);
     m3EC.z = (float)cos(-m3E0.y);
     m3EC.Normalize_unk();
@@ -146,7 +146,7 @@ void Chicken_unk::fn_8040BE88() {
         } else {
             m41C = rand() % 60 + 30;
         }
-        float d = 0.017453292f * (float)(rand() % 10 - 5);
+        float d = atn::DegToRad_unk(rand() % 10 - 5);
         m3E0.y += d;
         m3EC.x = (float)sin(m3E0.y);
         m3EC.z = (float)cos(-m3E0.y);
@@ -161,10 +161,10 @@ void Chicken_unk::fn_8040C058() {
     m3F8 = mPos;
     if (Dist_unk(next, mCenter) > mRadius) {
         if (m420 == 1) {
-            float d = 0.017453292f * (-1.0f * (float)(rand() % 5));
+            float d = atn::DegToRad_unk(-1.0f * (float)(rand() % 5));
             m3E0.y += d;
         } else {
-            float d = 0.017453292f * (float)(rand() % 5);
+            float d = atn::DegToRad_unk(rand() % 5);
             m3E0.y += d;
         }
         m3EC.x = (float)sin(m3E0.y);
@@ -181,10 +181,10 @@ void Chicken_unk::fn_8040C058() {
         float dot = m3EC.x * n.x + m3EC.z * n.z;
         if (dot > (float)cos(sAngle_unk)) {
             if (m420 == 1) {
-                float d = 0.017453292f * (-1.0f * (float)(rand() % 5));
+                float d = atn::DegToRad_unk(-1.0f * (float)(rand() % 5));
             m3E0.y += d;
             } else {
-                float d = 0.017453292f * (float)(rand() % 5);
+                float d = atn::DegToRad_unk(rand() % 5);
             m3E0.y += d;
             }
             mPos = m3F8;
@@ -202,10 +202,10 @@ void Chicken_unk::fn_8040C058() {
             m41C = rand() % 60 + 30;
         }
         if (m420 == 1) {
-            float d = 0.017453292f * (float)(rand() % 15 - 15);
+            float d = atn::DegToRad_unk(rand() % 15 - 15);
             m3E0.y += d;
         } else {
-            float d = 0.017453292f * (float)(rand() % 15);
+            float d = atn::DegToRad_unk(rand() % 15);
             m3E0.y += d;
         }
         m3EC.x = (float)sin(m3E0.y);
@@ -221,10 +221,10 @@ void Chicken_unk::fn_8040C610() {
     m3F8 = mPos;
     if (Dist_unk(next, mCenter) > mRadius) {
         if (m420 == 1) {
-            float d = 0.017453292f * (-1.0f * (float)(rand() % 5));
+            float d = atn::DegToRad_unk(-1.0f * (float)(rand() % 5));
             m3E0.y += d;
         } else {
-            float d = 0.017453292f * (float)(rand() % 5);
+            float d = atn::DegToRad_unk(rand() % 5);
             m3E0.y += d;
         }
         m3EC.x = (float)sin(m3E0.y);
@@ -241,10 +241,10 @@ void Chicken_unk::fn_8040C610() {
         float dot = m3EC.x * n.x + m3EC.z * n.z;
         if (dot > (float)cos(sAngle_unk)) {
             if (m420 == 1) {
-                float d = 0.017453292f * (-1.0f * (float)(rand() % 5));
+                float d = atn::DegToRad_unk(-1.0f * (float)(rand() % 5));
             m3E0.y += d;
             } else {
-                float d = 0.017453292f * (float)(rand() % 5);
+                float d = atn::DegToRad_unk(rand() % 5);
             m3E0.y += d;
             }
             mPos = m3F8;
@@ -258,10 +258,10 @@ void Chicken_unk::fn_8040C610() {
     float dot2 = m3EC.x * dp.x + m3EC.z * dp.z;
     if (dot2 > (float)cos(sAngle_unk)) {
         if (m420 == 1) {
-            float d = 0.017453292f * (-1.0f * (float)(rand() % 10));
+            float d = atn::DegToRad_unk(-1.0f * (float)(rand() % 10));
             m3E0.y += d;
         } else {
-            float d = 0.017453292f * (float)(rand() % 10);
+            float d = atn::DegToRad_unk(rand() % 10);
             m3E0.y += d;
         }
         mPos = m3F8;
@@ -285,10 +285,10 @@ void Chicken_unk::fn_8040C610() {
             }
         }
         if (m420 == 1) {
-            float d = 0.017453292f * (float)(rand() % 15 - 15);
+            float d = atn::DegToRad_unk(rand() % 15 - 15);
             m3E0.y += d;
         } else {
-            float d = 0.017453292f * (float)(rand() % 15);
+            float d = atn::DegToRad_unk(rand() % 15);
             m3E0.y += d;
         }
         m3EC.x = (float)sin(m3E0.y);
@@ -306,10 +306,10 @@ void Chicken_unk::fn_8040CD2C(CharaTask* player) {
         m414 = 1.0f;
         mState = 4;
         if (m420 == 1) {
-            float a = 0.017453292f * (-1.0f * (float)(rand() % 10));
+            float a = atn::DegToRad_unk(-1.0f * (float)(rand() % 10));
             m3E0.y += a;
         } else {
-            float a = 0.017453292f * (float)(rand() % 10);
+            float a = atn::DegToRad_unk(rand() % 10);
             m3E0.y += a;
         }
         m3EC.x = (float)sin(m3E0.y);
